@@ -1,0 +1,751 @@
+# 02 · Actores y permisos
+
+## Estado del documento
+
+**Estado:** VERSIÓN INICIAL CERRADA
+
+Este documento define los actores funcionales de CafeRacer, las acciones que puede realizar cada uno y los límites de autorización aplicables a los distintos recursos de la plataforma.
+
+La definición parte del contexto y alcance establecidos en `01_contexto_y_alcance.md`.
+
+---
+
+## 1. Modelo general de acceso
+
+[CONFIRMADO]
+
+CafeRacer diferenciará cinco actores funcionales principales:
+
+- visitante;
+- usuario registrado;
+- socio con membresía activa;
+- gestor de establecimiento;
+- administrador general.
+
+La autorización de un usuario dependerá de tres conceptos diferenciados:
+
+- la existencia y estado de su cuenta;
+- el estado de su membresía;
+- el rol administrativo que tenga asignado, cuando corresponda.
+
+Estos conceptos serán independientes entre sí.
+
+Una cuenta registrada podrá existir sin disponer de una membresía activa.
+
+Del mismo modo, disponer de un rol interno de gestor o administrador no implicará automáticamente disponer de las ventajas comerciales asociadas a una membresía CafeRacer.
+
+Cuando una cuenta con un rol interno disponga además de una membresía activa, podrá acceder también a las ventajas correspondientes a dicha membresía.
+
+### 1.1 Cuenta de usuario
+
+El registro en CafeRacer será gratuito.
+
+Una cuenta activa permitirá al usuario autenticarse y acceder a las funcionalidades privadas disponibles para usuarios registrados.
+
+El administrador general podrá activar o desactivar cuentas.
+
+Una cuenta desactivada no podrá utilizar las funcionalidades privadas de la plataforma mientras permanezca en ese estado.
+
+La desactivación de una cuenta no se considerará una eliminación de sus datos ni de su historial.
+
+La gestión avanzada de bajas y eliminación definitiva de cuentas no forma parte del alcance inicial.
+
+### 1.2 Membresía
+
+La membresía CafeRacer será opcional y estará asociada a una cuenta de usuario.
+
+El usuario podrá seleccionar una modalidad:
+
+- mensual;
+- trimestral;
+- anual.
+
+Dentro del alcance del TFG no se realizará un proceso de pago real.
+
+La contratación y renovación se representarán mediante un flujo controlado dentro de la aplicación en el que el usuario podrá seleccionar la modalidad correspondiente y el administrador general podrá confirmar la activación o renovación de la membresía.
+
+Mientras la membresía esté activa, el usuario dispondrá de las ventajas exclusivas definidas para los socios.
+
+Cuando expire, la cuenta continuará funcionando como una cuenta registrada ordinaria y conservará sus datos, historial y créditos.
+
+### 1.3 Roles administrativos
+
+CafeRacer contemplará inicialmente dos roles administrativos:
+
+- gestor de establecimiento;
+- administrador general.
+
+El administrador general será el único perfil autorizado para asignar o retirar estos roles.
+
+También será el responsable de asociar los gestores a los establecimientos que deban administrar.
+
+### 1.4 Autorización
+
+La autorización deberá comprobarse en el backend y no depender únicamente de los elementos visibles en la interfaz.
+
+Ocultar una opción en la interfaz no será suficiente para impedir una operación.
+
+El servidor deberá comprobar en cada operación protegida:
+
+- la identidad del usuario;
+- el estado de su cuenta;
+- su rol cuando la operación lo requiera;
+- el estado de su membresía cuando el recurso sea exclusivo para miembros;
+- la relación del gestor con el establecimiento afectado;
+- las demás reglas de negocio correspondientes al recurso.
+
+Un usuario no deberá poder acceder a información o ejecutar operaciones no autorizadas mediante la modificación manual de una URL, un identificador o los datos enviados a la API.
+
+---
+
+## 2. Visitante
+
+[CONFIRMADO]
+
+El visitante representa a cualquier persona que utiliza CafeRacer sin iniciar sesión.
+
+No necesita disponer de una cuenta.
+
+### 2.1 Contenidos públicos
+
+El visitante podrá:
+
+- consultar información general sobre CafeRacer;
+- consultar los establecimientos de la franquicia;
+- consultar la ubicación, horarios y servicios de cada establecimiento;
+- consultar eventos y actividades publicados;
+- consultar las salidas organizadas publicadas;
+- consultar el catálogo público de rutas;
+- consultar la información pública de las rutas;
+- consultar el catálogo de merchandising;
+- consultar precios y disponibilidad de productos por establecimiento;
+- utilizar la función para identificar el establecimiento CafeRacer más cercano, previa autorización de geolocalización;
+- consultar información sobre la membresía CafeRacer.
+
+### 2.2 Restricciones
+
+El visitante no podrá:
+
+- realizar reservas;
+- disponer de créditos;
+- recibir recompensas en créditos;
+- descargar recursos exclusivos para miembros;
+- consultar información privada de otros usuarios;
+- acceder a zonas de gestión;
+- crear o modificar contenidos de la plataforma.
+
+Para utilizar servicios que requieran identificación deberá registrarse.
+
+---
+
+## 3. Usuario registrado
+
+[CONFIRMADO]
+
+El usuario registrado dispone de una cuenta gratuita en CafeRacer.
+
+Además de todas las funcionalidades públicas, podrá acceder a servicios que requieran identificación y participar en el sistema interno de créditos.
+
+No será necesario disponer de una membresía activa para mantener la cuenta ni para utilizar las funcionalidades generales destinadas a usuarios registrados.
+
+### 3.1 Perfil
+
+El usuario podrá consultar y modificar sus propios datos permitidos.
+
+Dentro del alcance inicial podrá modificar:
+
+- nombre;
+- apellidos;
+- teléfono;
+- correo electrónico;
+- contraseña.
+
+Estas operaciones deberán aplicar las correspondientes reglas de validación y seguridad.
+
+El usuario no podrá modificar directamente:
+
+- su rol;
+- el estado administrativo de su cuenta;
+- el estado de su membresía fuera del flujo previsto para su contratación o renovación;
+- su saldo de créditos.
+
+### 3.2 Créditos
+
+Todo usuario registrado podrá disponer de un saldo de créditos.
+
+Podrá:
+
+- consultar su saldo;
+- consultar su historial de movimientos;
+- recibir recompensas procedentes de establecimientos;
+- recibir asignaciones realizadas por el administrador general;
+- utilizar créditos en servicios para los que tenga autorización.
+
+Los créditos no caducarán por la ausencia o expiración de una membresía.
+
+Disponer de saldo suficiente no otorgará acceso a un servicio cuando este requiera además una membresía activa.
+
+El usuario no podrá:
+
+- crear créditos;
+- modificar directamente su saldo;
+- transferir créditos a otros usuarios;
+- consultar el saldo privado de otros usuarios;
+- consultar el saldo promocional de los establecimientos.
+
+### 3.3 Eventos
+
+El usuario registrado podrá consultar todos los eventos publicados cuya información sea pública.
+
+Cuando un evento permita reservas para usuarios registrados podrá:
+
+- consultar su disponibilidad;
+- realizar una reserva;
+- utilizar créditos cuando exista un coste asociado;
+- consultar su propia reserva;
+- cancelarla dentro de las condiciones establecidas.
+
+No podrá reservar eventos identificados como exclusivos para miembros cuando no disponga de una membresía activa.
+
+### 3.4 Aparcamiento
+
+El usuario registrado podrá:
+
+- consultar bloques de aparcamiento disponibles;
+- consultar fecha, franja horaria, disponibilidad y coste;
+- reservar una plaza;
+- utilizar créditos cuando exista un coste asociado;
+- consultar su reserva;
+- cancelarla dentro de las condiciones establecidas.
+
+La reserva ordinaria de aparcamiento no requerirá una membresía activa.
+
+### 3.5 Salidas organizadas
+
+El usuario registrado podrá consultar la información pública de las salidas organizadas por CafeRacer.
+
+La reserva de una plaza estará reservada a usuarios con una membresía activa.
+
+### 3.6 Rutas
+
+El usuario registrado podrá consultar el mismo catálogo público de rutas disponible para los visitantes.
+
+La existencia de una cuenta no será suficiente para acceder a los recursos reservados a miembros, como la descarga de archivos GPX.
+
+---
+
+## 4. Socio con membresía activa
+
+[CONFIRMADO]
+
+El socio con membresía activa es un usuario registrado que mantiene vigente una membresía CafeRacer.
+
+Dispone de todos los permisos correspondientes a un usuario registrado y, adicionalmente, de las ventajas exclusivas vinculadas a la membresía.
+
+### 4.1 Créditos asociados a la membresía
+
+Mientras la membresía permanezca activa, el socio recibirá la asignación mensual de créditos definida para el programa.
+
+Estos créditos se acumularán con el resto de su saldo.
+
+La modalidad mensual, trimestral o anual determinará la duración de la membresía, pero la asignación ordinaria de créditos se realizará mensualmente.
+
+Cuando la membresía expire, dejarán de generarse nuevas asignaciones mensuales.
+
+Los créditos obtenidos anteriormente permanecerán disponibles.
+
+### 4.2 Eventos exclusivos
+
+El socio podrá reservar plazas en eventos identificados expresamente como exclusivos para miembros.
+
+La reserva estará sujeta a las mismas comprobaciones generales de:
+
+- disponibilidad;
+- capacidad;
+- periodo de reserva;
+- ausencia de una reserva equivalente;
+- saldo suficiente cuando exista coste en créditos.
+
+### 4.3 Salidas organizadas
+
+El socio podrá:
+
+- consultar las salidas organizadas publicadas;
+- consultar el recorrido y condiciones de participación;
+- reservar una plaza;
+- utilizar créditos cuando exista un coste asociado;
+- consultar su reserva;
+- cancelarla dentro de las condiciones establecidas.
+
+La participación en las salidas organizadas por CafeRacer requerirá una membresía activa en el momento de realizar la reserva.
+
+### 4.4 Rutas y archivos GPX
+
+El socio podrá acceder a los recursos de rutas identificados como exclusivos para miembros.
+
+Dentro del alcance inicial, la principal funcionalidad exclusiva será la descarga de archivos GPX cuando estén disponibles.
+
+### 4.5 Expiración de la membresía
+
+Cuando la membresía deje de estar activa:
+
+- la cuenta permanecerá activa;
+- el usuario conservará sus datos;
+- conservará su historial;
+- conservará sus créditos;
+- podrá continuar utilizando las funcionalidades generales para usuarios registrados;
+- dejará de recibir la asignación mensual de créditos;
+- no podrá realizar nuevas operaciones que requieran una membresía activa.
+
+La renovación de la membresía restaurará el acceso a estas ventajas.
+
+---
+
+## 5. Gestor de establecimiento
+
+[CONFIRMADO]
+
+El gestor de establecimiento es un usuario interno autorizado para administrar determinados contenidos y servicios de un establecimiento concreto.
+
+El rol será asignado por el administrador general.
+
+Un gestor solo podrá realizar operaciones de gestión sobre el establecimiento que tenga asignado.
+
+### 5.1 Información del establecimiento
+
+El gestor podrá modificar información relacionada con el funcionamiento habitual de su establecimiento, entre ella:
+
+- horarios;
+- información de contacto;
+- imágenes;
+- disponibilidad de servicios;
+- avisos;
+- información operativa.
+
+No podrá modificar información estructural o corporativa como:
+
+- nombre comercial;
+- descripción general;
+- dirección;
+- identidad del establecimiento;
+- configuración global.
+
+Estas operaciones corresponderán al administrador general.
+
+### 5.2 Eventos
+
+El gestor podrá administrar los eventos pertenecientes a su establecimiento.
+
+Podrá:
+
+- crear eventos;
+- modificar su información;
+- establecer fecha y horario;
+- establecer capacidad;
+- definir el periodo de reserva;
+- establecer un coste en créditos;
+- decidir su condición de acceso;
+- publicarlos;
+- retirarlos;
+- cancelarlos;
+- consultar las reservas asociadas;
+- consultar los participantes.
+
+El gestor podrá decidir de manera independiente si un evento:
+
+- tiene únicamente carácter informativo y público;
+- permite reservas para cualquier usuario registrado;
+- requiere una membresía activa para poder reservar.
+
+No será necesaria la aprobación del administrador general para establecer esta condición.
+
+### 5.3 Salidas organizadas
+
+El gestor podrá administrar las salidas organizadas por su establecimiento.
+
+Podrá:
+
+- crear salidas;
+- modificar su información;
+- establecer fecha y hora;
+- establecer el punto de encuentro;
+- definir capacidad;
+- definir periodo de inscripción;
+- establecer coste en créditos;
+- establecer condiciones de participación;
+- publicar o retirar la actividad;
+- cancelar la salida;
+- consultar reservas;
+- consultar participantes.
+
+Todas las salidas organizadas requerirán una membresía activa para realizar una reserva.
+
+### 5.4 Rutas
+
+El gestor podrá utilizar rutas existentes para las actividades de su establecimiento.
+
+También podrá crear las rutas necesarias para sus propias salidas organizadas y modificar aquellas que gestione desde su establecimiento.
+
+Una ruta creada por un gestor podrá utilizarse en una salida aunque no esté publicada en el catálogo general.
+
+El gestor no podrá:
+
+- publicar una ruta en el catálogo general;
+- retirar del catálogo una ruta publicada;
+- modificar rutas gestionadas por otros establecimientos;
+- modificar decisiones globales de publicación.
+
+La publicación de rutas dentro del catálogo general corresponderá exclusivamente al administrador general.
+
+### 5.5 Aparcamiento
+
+El gestor podrá administrar los bloques de aparcamiento correspondientes a su establecimiento.
+
+Podrá:
+
+- crear bloques de disponibilidad;
+- establecer fecha;
+- establecer franja horaria;
+- definir capacidad;
+- establecer coste en créditos;
+- modificar bloques;
+- cancelar bloques;
+- consultar las reservas asociadas.
+
+### 5.6 Gestión de reservas individuales
+
+El gestor podrá cancelar una reserva individual perteneciente a un recurso de su establecimiento cuando exista una necesidad operativa.
+
+Esta capacidad se aplicará a:
+
+- eventos;
+- salidas organizadas;
+- bloques de aparcamiento.
+
+La cancelación administrativa deberá:
+
+- modificar el estado de la reserva;
+- conservar el registro histórico;
+- devolver automáticamente los créditos consumidos por la reserva cuando corresponda;
+- registrar la operación de manera que pueda conocerse su origen.
+
+El gestor no podrá cancelar reservas correspondientes a otros establecimientos.
+
+### 5.7 Información de participantes
+
+El gestor podrá consultar únicamente la información necesaria para gestionar correctamente las reservas y actividades de su establecimiento.
+
+Podrá acceder, cuando resulte necesario, a:
+
+- nombre;
+- apellidos;
+- estado de la reserva;
+- fecha de la reserva;
+- correo electrónico;
+- teléfono.
+
+El correo electrónico y el teléfono deberán mostrarse únicamente cuando sean necesarios para la gestión de la actividad o reserva correspondiente.
+
+El gestor no tendrá acceso general al perfil privado completo del usuario.
+
+No podrá modificar:
+
+- los datos generales de la cuenta;
+- roles;
+- membresías;
+- estado administrativo de la cuenta;
+- saldo general de créditos.
+
+### 5.8 Créditos promocionales
+
+Cada establecimiento podrá disponer de un saldo propio de créditos promocionales.
+
+El gestor podrá:
+
+- consultar el saldo de su establecimiento;
+- consultar sus movimientos;
+- transferir créditos a un usuario registrado como recompensa.
+
+La recompensa podrá concederse a un usuario independientemente de que disponga o no de una membresía activa.
+
+Toda transferencia deberá:
+
+- utilizar únicamente créditos disponibles;
+- identificar al usuario beneficiario;
+- indicar la cantidad;
+- incluir un motivo o concepto;
+- conservarse en el historial de movimientos.
+
+El gestor no podrá:
+
+- crear créditos;
+- incrementar el saldo de su establecimiento;
+- utilizar créditos pertenecientes a otro establecimiento;
+- modificar directamente el saldo general de un usuario.
+
+La asignación de créditos al establecimiento será responsabilidad del administrador general.
+
+### 5.9 Merchandising
+
+El gestor podrá administrar la disponibilidad local de los productos pertenecientes al catálogo general.
+
+Podrá indicar qué productos se encuentran disponibles en su establecimiento.
+
+No podrá:
+
+- crear productos;
+- eliminar productos;
+- modificar su información general;
+- modificar precios;
+- modificar la disponibilidad correspondiente a otro establecimiento.
+
+### 5.10 Restricción por establecimiento
+
+El gestor únicamente podrá administrar los recursos pertenecientes al establecimiento que tenga asignado.
+
+No podrá gestionar:
+
+- otros establecimientos;
+- eventos de otros establecimientos;
+- salidas de otros establecimientos;
+- aparcamiento de otros establecimientos;
+- créditos promocionales de otros establecimientos;
+- disponibilidad de merchandising de otros establecimientos;
+- rutas privadas gestionadas por otros establecimientos.
+
+Podrá utilizar una ruta publicada en el catálogo general cuando resulte adecuada para una actividad propia.
+
+---
+
+## 6. Administrador general
+
+[CONFIRMADO]
+
+El administrador general dispone de capacidad de gestión global sobre CafeRacer.
+
+Sus permisos no estarán restringidos a un establecimiento concreto.
+
+Podrá realizar las operaciones administrativas necesarias sobre todos los recursos incluidos dentro del alcance del proyecto.
+
+### 6.1 Establecimientos
+
+El administrador podrá:
+
+- crear establecimientos;
+- modificar su información estructural;
+- modificar su información operativa;
+- configurar sus servicios;
+- administrar recursos pertenecientes a cualquier establecimiento.
+
+### 6.2 Usuarios
+
+El administrador podrá:
+
+- consultar las cuentas existentes;
+- activar cuentas;
+- desactivar cuentas;
+- consultar la información necesaria para su administración;
+- asignar roles administrativos;
+- retirar roles administrativos;
+- asignar gestores a establecimientos;
+- modificar la asignación de un gestor.
+
+La activación o desactivación de una cuenta será una operación administrativa y no equivaldrá a la eliminación definitiva de sus datos.
+
+### 6.3 Membresías
+
+El administrador podrá gestionar el estado de las membresías.
+
+Dentro del flujo previsto para el TFG podrá:
+
+- consultar la modalidad seleccionada por el usuario;
+- confirmar la activación de una membresía;
+- confirmar su renovación;
+- consultar su vigencia.
+
+No se procesará un pago económico real dentro de CafeRacer.
+
+La gestión de la membresía deberá mantenerse diferenciada de la gestión del rol del usuario.
+
+### 6.4 Créditos
+
+El administrador podrá:
+
+- consultar la información necesaria sobre los movimientos de créditos;
+- asignar créditos a un usuario registrado dejando constancia del motivo;
+- asignar créditos promocionales a un establecimiento;
+- consultar los movimientos necesarios para administrar el sistema.
+
+Las operaciones deberán conservar su trazabilidad.
+
+El administrador no deberá modificar los saldos mediante operaciones que eliminen o alteren el historial de movimientos.
+
+### 6.5 Rutas
+
+El administrador podrá:
+
+- consultar todas las rutas;
+- crear rutas;
+- modificar rutas;
+- administrar rutas independientemente del establecimiento que las haya creado;
+- publicar rutas en el catálogo general;
+- retirar rutas del catálogo.
+
+La retirada de una ruta del catálogo no deberá eliminar la información necesaria para conservar las salidas históricas asociadas a ella.
+
+### 6.6 Eventos y salidas organizadas
+
+El administrador podrá administrar los eventos y salidas de cualquier establecimiento.
+
+Podrá:
+
+- crear;
+- modificar;
+- publicar;
+- retirar;
+- cancelar;
+- consultar reservas;
+- consultar participantes.
+
+También podrá intervenir cuando sea necesario en la condición de acceso de los eventos.
+
+### 6.7 Aparcamiento
+
+El administrador podrá consultar y administrar los bloques de aparcamiento de cualquier establecimiento.
+
+### 6.8 Reservas
+
+El administrador podrá consultar las reservas existentes cuando sea necesario para gestionar la plataforma.
+
+También podrá cancelar reservas individuales de cualquier establecimiento.
+
+Cuando una cancelación administrativa afecte a una reserva que haya consumido créditos:
+
+- la reserva conservará su historial;
+- cambiará al estado correspondiente;
+- los créditos serán devueltos automáticamente;
+- la operación deberá quedar registrada.
+
+### 6.9 Merchandising
+
+El administrador será responsable del catálogo global de merchandising.
+
+Podrá:
+
+- crear productos;
+- modificar productos;
+- establecer precios;
+- gestionar imágenes;
+- publicar productos;
+- retirar productos;
+- desactivar o eliminar productos cuando proceda;
+- administrar la disponibilidad de productos en cualquier establecimiento.
+
+---
+
+## 7. Reglas transversales de permisos
+
+[CONFIRMADO]
+
+### 7.1 Acceso al recurso antes que saldo de créditos
+
+Disponer de créditos suficientes no implicará tener autorización para utilizar cualquier servicio.
+
+Antes de comprobar el saldo, el sistema deberá determinar si el usuario puede acceder al recurso.
+
+Por ejemplo, un usuario registrado con créditos suficientes no podrá reservar una salida organizada si no dispone de una membresía activa.
+
+### 7.2 Recursos propios del usuario
+
+Un usuario registrado únicamente podrá modificar o cancelar sus propios recursos privados cuando la funcionalidad lo permita.
+
+No podrá acceder a reservas, movimientos de créditos o información privada perteneciente a otro usuario.
+
+### 7.3 Recursos de establecimiento
+
+Toda operación realizada por un gestor deberá comprobar que el recurso pertenece al establecimiento que tiene asignado.
+
+La comprobación deberá realizarse en el backend incluso cuando la interfaz no muestre recursos pertenecientes a otros establecimientos.
+
+### 7.4 Cancelaciones y créditos
+
+Cuando una reserva que haya consumido créditos sea cancelada correctamente por el propio usuario dentro del plazo permitido, los créditos utilizados serán devueltos.
+
+Cuando la cancelación sea realizada administrativamente por un gestor o administrador, la devolución de los créditos consumidos será automática.
+
+Las cancelaciones deberán conservar su trazabilidad y no implicarán la eliminación de la reserva.
+
+### 7.5 Mínimo acceso a datos personales
+
+Los perfiles internos deberán acceder únicamente a los datos personales necesarios para realizar sus funciones.
+
+Un gestor no tendrá acceso general a la cuenta completa de los participantes de una actividad.
+
+### 7.6 Trazabilidad
+
+Las operaciones relevantes relacionadas con:
+
+- créditos;
+- reservas;
+- cancelaciones administrativas;
+- membresías;
+- gestión de recursos;
+
+deberán conservar la información necesaria para reconstruir el estado y evolución de la operación cuando resulte necesario.
+
+---
+
+## 8. Matriz general de permisos
+
+La siguiente tabla resume los permisos principales definidos para cada actor.
+
+| Recurso o acción                    | Visitante | Usuario registrado              | Socio con membresía activa | Gestor                           | Administrador                    |
+| ----------------------------------- | --------- | ------------------------------- | -------------------------- | -------------------------------- | -------------------------------- |
+| Consultar información pública       | Sí        | Sí                              | Sí                         | Sí                               | Sí                               |
+| Crear cuenta                        | Sí        | —                               | —                          | —                                | —                                |
+| Modificar perfil propio             | No        | Sí                              | Sí                         | Sí, sobre su cuenta              | Sí, sobre su cuenta              |
+| Consultar créditos propios          | No        | Sí                              | Sí                         | Sí, si dispone de saldo personal | Sí, si dispone de saldo personal |
+| Recibir recompensas                 | No        | Sí                              | Sí                         | Sí como usuario                  | Sí como usuario                  |
+| Recibir créditos mensuales          | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
+| Reservar aparcamiento               | No        | Sí                              | Sí                         | Sí como usuario                  | Sí como usuario                  |
+| Reservar evento general             | No        | Sí                              | Sí                         | Sí como usuario                  | Sí como usuario                  |
+| Reservar evento exclusivo           | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
+| Reservar salida organizada          | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
+| Descargar GPX exclusivo             | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
+| Gestionar establecimiento           | No        | No                              | No                         | Solo el asignado                 | Todos                            |
+| Gestionar eventos                   | No        | No                              | No                         | Solo los propios                 | Todos                            |
+| Definir acceso de eventos           | No        | No                              | No                         | Solo los propios                 | Todos                            |
+| Gestionar salidas                   | No        | No                              | No                         | Solo las propias                 | Todas                            |
+| Crear rutas para actividades        | No        | No                              | No                         | Sí, para su establecimiento      | Sí                               |
+| Publicar rutas en catálogo          | No        | No                              | No                         | No                               | Sí                               |
+| Gestionar aparcamiento              | No        | No                              | No                         | Solo el propio                   | Todos                            |
+| Cancelar reserva de otro usuario    | No        | No                              | No                         | Solo recursos propios            | Sí                               |
+| Consultar participantes             | No        | No                              | No                         | Solo actividades propias         | Sí                               |
+| Transferir créditos promocionales   | No        | No                              | No                         | Desde su establecimiento         | Gestión global                   |
+| Asignar créditos a establecimientos | No        | No                              | No                         | No                               | Sí                               |
+| Gestionar catálogo de merchandising | No        | No                              | No                         | No                               | Sí                               |
+| Gestionar disponibilidad local      | No        | No                              | No                         | Solo el propio establecimiento   | Todos                            |
+| Gestionar cuentas                   | No        | Solo la propia                  | Solo la propia             | No                               | Sí                               |
+| Activar o desactivar cuentas        | No        | No                              | No                         | No                               | Sí                               |
+| Gestionar membresías                | No        | Solicitar/seleccionar modalidad | Solicitar renovación       | No                               | Sí                               |
+| Asignar roles                       | No        | No                              | No                         | No                               | Sí                               |
+| Asignar gestores a establecimientos | No        | No                              | No                         | No                               | Sí                               |
+
+---
+
+## 9. Aspectos pendientes de concretar
+
+[PENDIENTE]
+
+El modelo general de actores y permisos queda definido.
+
+Los siguientes aspectos deberán concretarse durante la definición detallada de requisitos, reglas de negocio y autenticación:
+
+- comportamiento exacto de una reserva futura exclusiva cuando la membresía del usuario expire después de haber sido confirmada;
+- tratamiento de las reservas existentes cuando una cuenta sea desactivada;
+- procedimiento concreto de cambio y verificación del correo electrónico;
+- procedimiento de recuperación de contraseña;
+- información técnica que deberá registrarse en las acciones administrativas para garantizar su trazabilidad;
+- representación concreta en la base de datos de los estados de cuenta, membresía y roles.
+
+Estas cuestiones no modifican la separación general de responsabilidades y permisos establecida en este documento.

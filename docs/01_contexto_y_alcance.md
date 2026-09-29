@@ -19,9 +19,9 @@ El proyecto plantea una plataforma asociada a una franquicia ficticia de estable
 La plataforma combina dos vertientes principales:
 
 - la presencia digital pública de la franquicia y sus establecimientos;
-- un programa de membresía con servicios adicionales para usuarios registrados y una dimensión social vinculada a la cultura motociclista.
+- un sistema de cuentas de usuario con servicios privados, créditos y una membresía opcional que proporciona ventajas adicionales dentro del ecosistema CafeRacer.
 
-CafeRacer pretende reunir en un único entorno información sobre establecimientos, rutas, eventos, actividades y productos de merchandising, junto con funcionalidades privadas destinadas a los socios y herramientas internas de gestión para los responsables de los establecimientos y la administración general de la franquicia.
+CafeRacer pretende reunir en un único entorno información sobre establecimientos, rutas, eventos, actividades y productos de merchandising, junto con funcionalidades privadas destinadas a usuarios registrados, ventajas adicionales para miembros activos y herramientas internas de gestión para los responsables de los establecimientos y la administración general de la franquicia.
 
 ### 1.1 Concepto de establecimiento CafeRacer
 
@@ -86,74 +86,98 @@ La combinación de cafetería, aparcamiento para motocicletas, espacios sociales
 
 El sistema de créditos y recompensas podrá apoyar esta estrategia mediante acciones promocionales de los establecimientos. Otros incentivos o campañas más avanzadas podrán plantearse posteriormente sin formar parte necesariamente del alcance inicial.
 
-### 1.3 Membresía CafeRacer
+### 1.3 Registro y membresía CafeRacer
 
 [CONFIRMADO]
 
-La condición de socio de CafeRacer corresponde a un programa de membresía de la franquicia y no implica la pertenencia a un motoclub tradicional.
+CafeRacer diferenciará entre disponer de una cuenta de usuario y disponer de una membresía activa.
 
-La membresía pretende ofrecer ventajas y servicios adicionales a los usuarios habituales de CafeRacer y favorecer una sensación de comunidad alrededor de la cultura motociclista, sin establecer obligaciones, jerarquías o compromisos propios de las estructuras tradicionales de clubes motociclistas.
+El registro en la plataforma será gratuito. Una persona registrada podrá disponer de un perfil propio, participar en el sistema interno de créditos y acceder a determinados servicios que requieran identificación, sin necesidad de contratar una membresía.
 
-El acceso a la membresía estará asociado a una cuota y podrá contratarse con periodicidad mensual, trimestral o anual.
+La membresía CafeRacer será una suscripción opcional asociada a la cuenta del usuario. Su finalidad será ofrecer ventajas adicionales a los usuarios habituales de la franquicia y reforzar la sensación de pertenencia a la comunidad CafeRacer, sin implicar la pertenencia a un motoclub tradicional ni establecer obligaciones, jerarquías o compromisos propios de este tipo de organizaciones.
 
-La condición de socio permitirá acceder a determinados servicios exclusivos de la plataforma, entre ellos:
-
-- participación y reserva de plazas en eventos y salidas organizadas por CafeRacer;
-- reserva de plazas de aparcamiento para motocicletas;
-- acceso a contenidos y recursos exclusivos, como archivos GPX asociados a determinadas rutas;
-- consulta y utilización del saldo interno de créditos asociado a la membresía.
-
-Otras ventajas podrán incorporarse en el futuro sin formar parte necesariamente del alcance inicial del TFG.
-
-### 1.4 Sistema interno de créditos
-
-[CONFIRMADO]
-
-CafeRacer dispondrá de un sistema interno de créditos asociado a la membresía y a determinados servicios de la plataforma.
-
-Los créditos no representan dinero real ni podrán convertirse en dinero. Funcionarán como una unidad interna utilizada para acceder a determinados servicios, realizar reservas y recibir recompensas dentro del ecosistema CafeRacer.
-
-#### Créditos asociados a la membresía
-
-La membresía CafeRacer podrá contratarse con diferentes periodos de vigencia:
+La membresía podrá contratarse con periodicidad:
 
 - mensual;
 - trimestral;
 - anual.
 
-El periodo elegido determinará durante cuánto tiempo permanece activa la membresía y, por tanto, durante cuánto tiempo el socio recibe sus beneficios.
+Mientras la membresía permanezca activa, el usuario tendrá acceso a ventajas adicionales, entre ellas:
 
-Con independencia de la modalidad contratada, la asignación ordinaria de créditos se realizará mensualmente mientras la membresía permanezca activa.
+- asignación mensual de créditos incluida con la membresía;
+- participación en las salidas organizadas por CafeRacer;
+- acceso a eventos o actividades identificados expresamente como exclusivos para miembros;
+- descarga de archivos GPX asociados a las rutas cuando estén disponibles;
+- otros beneficios que puedan definirse dentro del alcance del proyecto.
 
-Por ejemplo, una membresía anual mantendrá los beneficios durante doce meses y permitirá recibir la asignación mensual de créditos correspondiente durante ese periodo.
+La información general de los establecimientos, rutas publicadas, eventos públicos y merchandising continuará siendo accesible sin membresía conforme a las reglas de acceso definidas para cada recurso.
+
+Cuando una membresía expire o no sea renovada, la cuenta del usuario permanecerá activa. El usuario conservará sus datos, historial, reservas anteriores y saldo de créditos.
+
+La expiración de la membresía únicamente supondrá la pérdida temporal de los beneficios que requieran una membresía activa. Estos beneficios volverán a estar disponibles cuando la membresía sea renovada.
+
+### 1.4 Sistema interno de créditos
+
+[CONFIRMADO]
+
+CafeRacer dispondrá de un sistema interno de créditos asociado a las cuentas de usuario registradas y a determinados servicios de la plataforma.
+
+Los créditos no representan dinero real ni podrán convertirse en dinero. Funcionarán como una unidad interna utilizada para realizar determinadas reservas, recibir recompensas y acceder a servicios dentro del ecosistema CafeRacer.
+
+#### Créditos y cuentas de usuario
+
+Todo usuario registrado podrá disponer de un saldo de créditos, independientemente de que tenga o no una membresía activa.
+
+Los créditos no utilizados se acumularán y no caducarán.
+
+La expiración de una membresía no eliminará ni congelará los créditos acumulados. El usuario podrá continuar utilizando su saldo en aquellas operaciones que no requieran una membresía activa.
+
+#### Créditos asociados a la membresía
+
+Los usuarios con una membresía activa recibirán una asignación periódica de créditos como parte de sus beneficios.
+
+Con independencia de que la membresía sea mensual, trimestral o anual, la asignación ordinaria de créditos se realizará mensualmente mientras la membresía permanezca activa.
+
+Por ejemplo, una membresía anual mantendrá sus beneficios durante doce meses y permitirá recibir la asignación mensual de créditos correspondiente durante ese periodo.
 
 Cuando una membresía sea renovada, se ampliará su periodo de vigencia y continuará la asignación mensual de créditos mientras permanezca activa.
 
-Los créditos no utilizados se acumularán en el saldo del socio y no caducarán.
+Cuando la membresía deje de estar activa, se interrumpirá la asignación mensual de nuevos créditos, pero el saldo acumulado permanecerá disponible.
 
 #### Utilización de los créditos
 
-Los créditos podrán utilizarse principalmente para:
+Los créditos podrán utilizarse en determinadas operaciones de la plataforma, entre ellas:
 
 - reservas de plazas de aparcamiento;
 - reservas de plazas en eventos;
-- reservas de plazas en salidas organizadas por CafeRacer.
+- reservas de plazas en salidas organizadas por CafeRacer cuando el usuario cumpla además los requisitos de acceso correspondientes.
 
 Cada recurso podrá tener un coste configurable en créditos, incluyendo la posibilidad de establecer un coste igual a cero.
 
-Antes de realizar una operación que consuma créditos, el sistema deberá comprobar que el socio dispone de saldo suficiente. El saldo de una cuenta nunca podrá ser inferior a cero.
+Disponer de créditos suficientes no implicará por sí solo tener permiso para realizar una operación. El sistema deberá comprobar también si el recurso requiere una membresía activa u otra condición específica de acceso.
 
-Cuando una reserva que haya consumido créditos se cancele correctamente dentro de las condiciones permitidas, los créditos utilizados se devolverán al saldo del socio.
+Antes de realizar una operación que consuma créditos, el sistema deberá comprobar:
+
+- que el usuario está autenticado;
+- que dispone de permiso para acceder al recurso;
+- que dispone de saldo suficiente;
+- que se cumplen las demás reglas aplicables a la operación.
+
+El saldo de una cuenta nunca podrá ser inferior a cero.
+
+Cuando una reserva que haya consumido créditos se cancele correctamente dentro de las condiciones permitidas, los créditos utilizados se devolverán al saldo del usuario.
 
 #### Recompensas y asignaciones adicionales
 
-Además de los créditos recibidos periódicamente mediante la membresía, un socio podrá recibir créditos adicionales.
+Además de los créditos recibidos mediante una membresía activa, cualquier usuario registrado podrá recibir créditos adicionales.
 
-El administrador general podrá añadir créditos al saldo de un socio. Toda modificación realizada de esta forma deberá quedar registrada junto con el motivo que justifica la operación.
+El administrador general podrá añadir créditos al saldo de un usuario. Toda modificación realizada de esta forma deberá quedar registrada junto con el motivo que justifica la operación.
 
-Los establecimientos CafeRacer dispondrán también de su propio saldo de créditos. El gestor de un establecimiento podrá transferir créditos desde el saldo de su establecimiento al saldo de un socio como recompensa por determinadas acciones, promociones, cupones u otras iniciativas relacionadas con la actividad del establecimiento.
+Los establecimientos CafeRacer dispondrán también de su propio saldo de créditos. El gestor de un establecimiento podrá transferir créditos desde el saldo de su establecimiento al saldo de un usuario registrado como recompensa por determinadas acciones, promociones, cupones u otras iniciativas relacionadas con la actividad del establecimiento.
 
-No es necesario definir dentro del alcance inicial todas las acciones que puedan generar estas recompensas. El objetivo es permitir que los establecimientos dispongan de un mecanismo controlado para premiar a los socios.
+Estas recompensas no requerirán que el usuario beneficiario disponga de una membresía activa.
+
+No es necesario definir dentro del alcance inicial todas las acciones que puedan generar estas recompensas. El objetivo es permitir que los establecimientos dispongan de un mecanismo controlado para premiar a los usuarios.
 
 Un gestor únicamente podrá utilizar créditos pertenecientes al establecimiento que tenga asignado y no podrá transferir una cantidad superior al saldo disponible.
 
@@ -193,7 +217,7 @@ No forman parte del alcance inicial del TFG:
 
 - compra directa de paquetes de créditos;
 - conversión de créditos en dinero;
-- transferencias de créditos entre socios;
+- transferencias de créditos entre usuarios;
 - generación automática de créditos a partir de consumiciones o compras registradas en sistemas de caja o TPV;
 - caducidad de créditos;
 - promociones avanzadas con multiplicadores o reglas automáticas.
@@ -208,7 +232,9 @@ CafeRacer plantea la centralización en una única aplicación web de la informa
 
 La aplicación debe permitir que una persona interesada pueda descubrir la franquicia, conocer sus establecimientos y consultar la actividad relacionada con ellos sin necesidad de estar registrada.
 
-Al mismo tiempo, los socios dispondrán de servicios adicionales que requieren identificación, gestión de datos y aplicación de reglas de negocio, como reservas, utilización de créditos internos o acceso a determinados recursos exclusivos.
+Los usuarios que decidan registrarse dispondrán de una cuenta gratuita desde la que podrán acceder a servicios que requieran identificación, participar en el sistema interno de créditos, gestionar sus reservas y recibir recompensas.
+
+Sobre esta cuenta podrá contratarse opcionalmente una membresía CafeRacer que proporcionará ventajas adicionales mientras permanezca activa, como créditos mensuales y acceso a determinados contenidos, actividades o servicios exclusivos.
 
 Desde el punto de vista interno, la plataforma permitirá que los responsables autorizados gestionen la información y los servicios correspondientes a sus establecimientos, mientras que la administración general podrá gestionar el conjunto de la plataforma.
 
@@ -218,7 +244,7 @@ Desde el punto de vista interno, la plataforma permitirá que los responsables a
 
 [CONFIRMADO]
 
-Diseñar, desarrollar y desplegar una aplicación web completa que permita gestionar la presencia digital y determinados servicios de una franquicia ficticia relacionada con la cultura motociclista, diferenciando entre usuarios públicos, socios registrados y perfiles internos de gestión.
+Diseñar, desarrollar y desplegar una aplicación web completa que permita gestionar la presencia digital y determinados servicios de una franquicia ficticia relacionada con la cultura motociclista, diferenciando entre visitantes, usuarios registrados, usuarios con membresía activa y perfiles internos de gestión.
 
 El proyecto debe permitir aplicar de manera integrada competencias de Desarrollo de Aplicaciones Web relacionadas con interfaz web, programación cliente-servidor, API, bases de datos relacionales, autenticación, autorización, validación, seguridad, gestión de recursos y despliegue.
 
@@ -228,14 +254,19 @@ El proyecto debe permitir aplicar de manera integrada competencias de Desarrollo
 
 [CONFIRMADO]
 
-CafeRacer contempla cuatro perfiles principales:
+CafeRacer contempla cinco actores funcionales principales:
 
 - **Visitante:** persona que accede a los contenidos públicos sin necesidad de iniciar sesión.
-- **Socio:** usuario registrado con membresía CafeRacer y acceso a funcionalidades exclusivas.
+- **Usuario registrado:** persona que dispone de una cuenta gratuita en CafeRacer y puede acceder a servicios que requieren autenticación, utilizar créditos y recibir recompensas.
+- **Socio con membresía activa:** usuario registrado que mantiene activa una membresía CafeRacer y dispone además de las ventajas exclusivas asociadas a ella.
 - **Gestor de establecimiento:** usuario autorizado para administrar determinados contenidos y servicios del establecimiento que tiene asignado.
 - **Administrador general:** usuario con capacidad de gestión global sobre la plataforma y los diferentes establecimientos.
 
-Las acciones concretas permitidas para cada perfil se desarrollarán en `02_actores_y_permisos.md`.
+La condición de usuario registrado y la existencia de una membresía son conceptos independientes del rol administrativo.
+
+Una persona podrá mantener su cuenta registrada aunque no tenga una membresía activa o esta haya expirado.
+
+Las acciones concretas permitidas para cada actor se desarrollarán en `02_actores_y_permisos.md`.
 
 ---
 
@@ -260,19 +291,33 @@ La parte pública incluirá además:
 
 La consulta de estos contenidos no requerirá disponer de una cuenta.
 
-### 5.2 Área de socios
+### 5.2 Área de usuarios registrados y miembros
 
 [CONFIRMADO]
 
-Los socios dispondrán de un área privada accesible mediante autenticación.
+Los usuarios registrados dispondrán de un área privada accesible mediante autenticación.
 
-Desde esta zona podrán consultar información asociada a su perfil y acceder a servicios exclusivos de la membresía.
+Desde esta zona podrán consultar la información asociada a su cuenta y acceder a las funcionalidades disponibles según su situación.
 
-El sistema contemplará un saldo interno de créditos asociado al socio. Estos créditos podrán intervenir en determinadas operaciones realizadas dentro de la aplicación.
+Todo usuario registrado podrá:
 
-Entre los servicios previstos se encuentran las reservas de plazas en eventos, salidas organizadas y aparcamiento.
+- consultar sus datos personales;
+- consultar su saldo de créditos;
+- consultar el historial de movimientos de créditos;
+- consultar y gestionar sus propias reservas;
+- recibir créditos mediante recompensas o asignaciones autorizadas;
+- utilizar sus créditos en aquellos servicios para los que cumpla las condiciones de acceso.
 
-Los socios podrán además acceder a recursos que no estarán disponibles para visitantes, como la descarga de archivos GPX asociados a determinadas rutas.
+La existencia de una cuenta registrada no requerirá una membresía activa.
+
+Los usuarios que dispongan de una membresía activa tendrán además acceso a las ventajas exclusivas asociadas a ella, entre ellas:
+
+- recepción mensual de créditos mientras la membresía permanezca activa;
+- participación en las salidas organizadas por CafeRacer;
+- acceso a eventos o actividades identificados como exclusivos para miembros;
+- descarga de archivos GPX asociados a determinadas rutas.
+
+Cuando una membresía expire, la cuenta continuará activa y conservará sus datos, historial, reservas y créditos acumulados. Únicamente dejarán de estar disponibles las funcionalidades que requieran expresamente una membresía activa.
 
 ### 5.3 Rutas para motocicletas
 
@@ -338,7 +383,11 @@ La presencia de un establecimiento CafeRacer no será obligatoria cuando su incl
 
 La información general de las rutas publicadas será pública y podrá consultarse sin necesidad de iniciar sesión.
 
-Los socios tendrán además acceso a recursos exclusivos asociados a determinadas rutas, especialmente la descarga de archivos GPX.
+Los usuarios registrados podrán consultar estas mismas rutas desde su cuenta.
+
+Los usuarios con una membresía activa tendrán además acceso a los recursos identificados como exclusivos para miembros, especialmente la descarga de archivos GPX cuando estén disponibles.
+
+En el alcance inicial, la consulta del catálogo público de rutas no requerirá una membresía activa.
 
 #### Relación con las salidas organizadas
 
@@ -371,7 +420,7 @@ No forman parte del alcance inicial:
 - generación automática de archivos GPX;
 - seguimiento de usuarios en tiempo real;
 - integración de tráfico o meteorología;
-- creación de rutas por parte de los socios;
+- creación de rutas por parte de usuarios registrados;
 - comentarios, valoraciones o edición colaborativa de rutas.
 
 ### 5.4 Salidas organizadas y puntos de encuentro
@@ -423,9 +472,11 @@ En el alcance inicial del TFG, únicamente las salidas organizadas por CafeRacer
 
 #### Participación
 
-La participación en las salidas organizadas por CafeRacer estará reservada a socios.
+La participación en las salidas organizadas por CafeRacer estará reservada a usuarios con una membresía activa.
 
 Cada salida podrá disponer de un número máximo de participantes y de un coste configurable en créditos, incluyendo la posibilidad de establecer un coste igual a cero.
+
+Disponer de créditos suficientes no permitirá reservar una salida si la membresía del usuario no se encuentra activa.
 
 La gestión de las plazas y de las reservas se realizará mediante el sistema general de reservas definido en el apartado correspondiente.
 
@@ -435,26 +486,32 @@ Una misma ruta podrá utilizarse en diferentes salidas organizadas a lo largo de
 
 [CONFIRMADO]
 
-La primera versión de CafeRacer contemplará tres tipos de reserva disponibles para socios:
+La primera versión de CafeRacer contemplará tres tipos principales de reserva:
 
 - plazas de aparcamiento para motocicletas;
 - plazas en eventos;
 - plazas en salidas organizadas por CafeRacer.
 
-Las reservas compartirán una lógica general basada en la autenticación del usuario, la disponibilidad del recurso, su capacidad y, cuando corresponda, el consumo de créditos.
+Para realizar una reserva será necesario disponer de una cuenta registrada y estar autenticado.
+
+Determinados recursos podrán requerir además una membresía activa.
+
+Las reservas compartirán una lógica general basada en la autenticación del usuario, sus permisos de acceso, la disponibilidad del recurso, su capacidad y, cuando corresponda, el consumo de créditos.
 
 Cada evento, salida organizada o reserva de aparcamiento podrá establecer un coste propio en créditos. Este coste será configurable y podrá ser igual a cero cuando el servicio no requiera consumir créditos.
 
 Antes de confirmar una reserva, el sistema deberá comprobar que:
 
-- el usuario es un socio autenticado con acceso al servicio;
+- el usuario está registrado y autenticado;
+- el usuario cumple las condiciones de acceso al recurso;
+- la membresía está activa cuando el recurso la requiera;
 - el recurso existe y se encuentra disponible;
 - el plazo de reserva continúa abierto;
 - existen plazas disponibles;
-- el socio no dispone ya de una reserva activa equivalente;
+- el usuario no dispone ya de una reserva activa equivalente;
 - el usuario dispone de suficientes créditos cuando la reserva tenga asociado un coste.
 
-Cada reserva corresponderá a una única plaza para el propio socio.
+Cada reserva corresponderá a una única plaza para el propio usuario.
 
 Las reservas deberán conservar su estado para permitir conocer si se encuentran confirmadas o han sido canceladas.
 
@@ -462,13 +519,21 @@ Las reservas deberán conservar su estado para permitir conocer si se encuentran
 
 Los eventos podrán estar asociados a un establecimiento y dispondrán de una fecha, capacidad máxima, periodo de reserva y, cuando corresponda, coste en créditos.
 
-Cada socio podrá disponer de una única reserva activa para un mismo evento.
+Cada evento podrá definir su condición de acceso.
+
+Dentro del alcance inicial podrán existir:
+
+- eventos públicos que únicamente requieran consulta;
+- eventos reservables por cualquier usuario registrado;
+- eventos exclusivos cuya reserva requiera una membresía activa.
+
+Cada usuario podrá disponer de una única reserva activa para un mismo evento.
 
 Cuando se alcance la capacidad máxima, el sistema impedirá realizar nuevas reservas.
 
 #### Salidas organizadas
 
-Las salidas gestionadas a través de CafeRacer serán actividades organizadas por la propia franquicia y deberán disponer de una ruta asociada.
+Las salidas gestionadas a través de CafeRacer serán actividades organizadas por la propia franquicia, deberán disponer de una ruta asociada y estarán reservadas a usuarios con una membresía activa.
 
 Podrán incluir:
 
@@ -481,15 +546,17 @@ Podrán incluir:
 - coste en créditos;
 - condiciones o información específica de participación.
 
-Cada socio podrá reservar una única plaza en cada salida organizada.
+Cada usuario con membresía activa podrá reservar una única plaza en cada salida organizada.
 
 Cuando se alcance el número máximo de participantes, no se admitirán nuevas reservas.
 
-La creación y publicación de salidas por parte de los propios socios no forma parte del alcance inicial de la aplicación. Esto no impide que particulares, grupos de amigos o clubes utilicen físicamente los establecimientos CafeRacer como puntos de encuentro para sus propias rutas organizadas fuera de la plataforma.
+La creación y publicación de salidas por parte de los propios usuarios no forma parte del alcance inicial de la aplicación. Esto no impide que particulares, grupos de amigos o clubes utilicen físicamente los establecimientos CafeRacer como puntos de encuentro para sus propias rutas organizadas fuera de la plataforma.
 
 #### Aparcamiento
 
-La reserva de aparcamiento se realizará sobre bloques de disponibilidad predefinidos por cada establecimiento.
+La reserva de aparcamiento estará disponible para usuarios registrados y no requerirá necesariamente una membresía activa.
+
+La reserva se realizará sobre bloques de disponibilidad predefinidos por cada establecimiento.
 
 Cada bloque estará asociado, como mínimo, a:
 
@@ -501,21 +568,21 @@ Cada bloque estará asociado, como mínimo, a:
 
 Por ejemplo, un establecimiento podrá ofrecer diferentes bloques de mañana, tarde o noche con capacidades independientes.
 
-El socio reservará una plaza dentro de un bloque determinado.
+El usuario reservará una plaza dentro de un bloque determinado.
 
 CafeRacer gestionará la disponibilidad y capacidad de dichos bloques, pero no asignará al usuario un hueco físico concreto dentro del aparcamiento.
 
-Un socio no podrá disponer de más de una reserva activa para el mismo establecimiento, fecha y bloque horario.
+Un usuario no podrá disponer de más de una reserva activa para el mismo establecimiento, fecha y bloque horario.
 
 #### Cancelaciones
 
 Las reservas podrán cancelarse mientras se encuentren dentro del plazo de cancelación establecido para el recurso.
 
-Cuando una reserva que haya consumido créditos sea cancelada correctamente dentro del plazo permitido, los créditos utilizados se devolverán al saldo del socio.
+Cuando una reserva que haya consumido créditos sea cancelada correctamente dentro del plazo permitido, los créditos utilizados se devolverán al saldo del usuario.
 
 Las reservas canceladas no deberán eliminarse de forma que se pierda su trazabilidad, sino conservar su estado correspondiente.
 
-Si CafeRacer cancela un evento, una salida organizada o un bloque de aparcamiento que tenga reservas asociadas, dichas reservas dejarán de ser válidas y deberán devolverse a los socios los créditos utilizados.
+Si CafeRacer cancela un evento, una salida organizada o un bloque de aparcamiento que tenga reservas asociadas, dichas reservas dejarán de ser válidas y deberán devolverse a los usuarios los créditos utilizados.
 
 Los plazos concretos de cancelación y los costes en créditos de cada servicio se definirán posteriormente como reglas de negocio y datos de configuración.
 
@@ -584,17 +651,19 @@ Podrá:
 
 El gestor podrá consultar el saldo de créditos asignado a su establecimiento.
 
-Podrá transferir créditos desde ese saldo al de un socio como recompensa por promociones, cupones, acciones u otras iniciativas relacionadas con la actividad del establecimiento.
+Podrá transferir créditos desde ese saldo al de cualquier usuario registrado como recompensa por promociones, cupones, acciones u otras iniciativas relacionadas con la actividad del establecimiento.
+
+El usuario beneficiario no necesitará disponer de una membresía activa para recibir estos créditos.
 
 Toda transferencia deberá:
 
 - utilizar únicamente créditos disponibles en el saldo del establecimiento;
-- identificar al socio beneficiario;
+- identificar al usuario beneficiario;
 - registrar la cantidad transferida;
 - incluir un motivo o concepto;
 - conservarse en el historial de movimientos.
 
-El gestor no podrá crear nuevos créditos ni modificar directamente el saldo general de un socio. La asignación de créditos a los establecimientos será responsabilidad del administrador general.
+El gestor no podrá crear nuevos créditos ni modificar directamente el saldo general de un usuario. La asignación de créditos a los establecimientos será responsabilidad del administrador general.
 
 #### Merchandising
 
@@ -606,7 +675,7 @@ Cada establecimiento podrá indicar qué productos del catálogo se encuentran d
 
 #### Acceso a reservas y usuarios
 
-El gestor podrá consultar la información de los socios necesaria para gestionar las reservas correspondientes a su establecimiento.
+El gestor podrá consultar la información de los usuarios necesaria para gestionar las reservas correspondientes a su establecimiento.
 
 Este acceso se limitará a la información necesaria para prestar el servicio y no implicará capacidad para modificar:
 
@@ -639,15 +708,17 @@ El administrador general dispondrá de acceso a la gestión global de la platafo
 El alcance inicial contempla la administración de:
 
 - establecimientos y su información estructural;
-- usuarios y roles;
-- membresías;
-- créditos de socios y establecimientos;
+- cuentas de usuario y roles;
+- membresías y su estado;
+- créditos de usuarios y establecimientos;
 - rutas y su publicación en el catálogo general;
 - eventos y actividades;
 - productos del catálogo general de merchandising;
 - reservas y recursos asociados.
 
 El administrador general será además responsable de las operaciones globales que no correspondan a un gestor de establecimiento, como la asignación de créditos promocionales a los establecimientos o la publicación de rutas en el catálogo público.
+
+La existencia de una cuenta de usuario, su rol administrativo y el estado de su membresía deberán tratarse como conceptos diferenciados.
 
 Las operaciones concretas disponibles sobre cada recurso deberán detallarse posteriormente mediante requisitos y casos de uso.
 
@@ -685,7 +756,7 @@ Las direcciones exactas, coordenadas, horarios, servicios concretos, imágenes y
 
 CafeRacer permitirá al usuario utilizar su ubicación actual para identificar el establecimiento de la franquicia más cercano.
 
-Esta funcionalidad estará disponible desde la parte pública de la aplicación y no requerirá disponer de una cuenta de socio.
+Esta funcionalidad estará disponible desde la parte pública de la aplicación y no requerirá disponer de una cuenta de usuario.
 
 Cada establecimiento tendrá asociadas unas coordenadas geográficas que permitirán comparar su posición con la ubicación facilitada por el dispositivo del usuario.
 
@@ -790,7 +861,7 @@ Quedan fuera del alcance comprometido, entre otros:
 - gestión avanzada de stock y variantes de producto;
 - reservas de mesas de cafetería o restaurante;
 - funcionalidades avanzadas de red social o comunidad;
-- creación de rutas o salidas por parte de socios;
+- creación de rutas o salidas por parte de usuarios registrados;
 - navegación GPS, seguimiento en tiempo real e integración avanzada con tráfico o meteorología;
 - integración con sistemas de caja o TPV;
 - sistemas avanzados de notificaciones;
@@ -840,7 +911,7 @@ El anteproyecto y las decisiones posteriores contemplan como posibles evolucione
 - compra directa de paquetes de créditos;
 - notificaciones avanzadas;
 - integración con servicios externos de navegación, tráfico o meteorología;
-- creación de rutas y salidas por parte de socios;
+- creación de rutas o salidas por parte de usuarios registrados;
 - comentarios, valoraciones y otras funcionalidades de comunidad;
 - integración con TPV u otros sistemas de los establecimientos.
 
@@ -856,8 +927,9 @@ La primera versión del contexto y alcance queda definida. Los siguientes puntos
 
 - importe de las cuotas de membresía mensual, trimestral y anual;
 - cantidad de créditos asignada mensualmente a una membresía activa;
-- mecanismo concreto de activación y renovación de la membresía dentro del sistema;
+- mecanismo concreto de contratación, activación y renovación de la membresía dentro del sistema;
 - costes en créditos de eventos, salidas y bloques de aparcamiento utilizados como datos de demostración;
+- identificación concreta de los eventos de demostración que serán generales o exclusivos para miembros;
 - plazos concretos de cancelación de cada tipo de reserva;
 - direcciones, coordenadas, horarios, servicios, imágenes y demás datos definitivos de los establecimientos ficticios de Sevilla, Málaga y Granada.
 
