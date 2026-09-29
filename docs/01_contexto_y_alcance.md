@@ -1,0 +1,864 @@
+# 01 · Contexto y alcance
+
+## Estado del documento
+
+**Estado:** VERSIÓN INICIAL CERRADA
+
+Documento base para definir el contexto general, los objetivos funcionales y los límites del proyecto CafeRacer.
+
+La línea base inicial procede del anteproyecto presentado el 25/09/2026. Las decisiones posteriores que modifiquen o concreten este alcance deberán quedar registradas en la documentación estable del proyecto.
+
+---
+
+## 1. Contexto del proyecto
+
+CafeRacer es una aplicación web desarrollada como Trabajo Fin de Grado del ciclo de Desarrollo de Aplicaciones Web.
+
+El proyecto plantea una plataforma asociada a una franquicia ficticia de establecimientos inspirados en la cultura de la motocicleta clásica, especialmente en los movimientos café racer y scrambler.
+
+La plataforma combina dos vertientes principales:
+
+- la presencia digital pública de la franquicia y sus establecimientos;
+- un programa de membresía con servicios adicionales para usuarios registrados y una dimensión social vinculada a la cultura motociclista.
+
+CafeRacer pretende reunir en un único entorno información sobre establecimientos, rutas, eventos, actividades y productos de merchandising, junto con funcionalidades privadas destinadas a los socios y herramientas internas de gestión para los responsables de los establecimientos y la administración general de la franquicia.
+
+### 1.1 Concepto de establecimiento CafeRacer
+
+[CONFIRMADO]
+
+Un establecimiento CafeRacer se concibe como un clubhouse motociclista de carácter comercial y abierto al público, inspirado principalmente en la cultura café racer, scrambler y en la reinterpretación contemporánea del motociclismo clásico.
+
+El concepto pretende trasladar parte de la dimensión social, cultural y comunitaria asociada tradicionalmente a los clubes motociclistas a un entorno más accesible y generalista, organizado mediante una franquicia y alejado de las estructuras, jerarquías y códigos internos propios de un motoclub tradicional.
+
+Los establecimientos se plantean como espacios urbanos vinculados al motociclismo y a la cultura retro contemporánea. Su ubicación ideal se sitúa dentro o en el entorno urbano de las ciudades, evitando tanto las zonas centrales poco adecuadas para el acceso y estacionamiento de motocicletas como una localización exclusivamente de carretera.
+
+Cada establecimiento combina distintas funciones y puede actuar como punto de encuentro, espacio cultural, lugar de descanso y centro de actividad para aficionados al motociclismo.
+
+#### Espacios y servicios base
+
+El concepto inicial contempla como elementos comunes:
+
+- cafetería;
+- terraza o espacio asociado a la cafetería;
+- aparcamiento para motocicletas;
+- espacio cultural polivalente destinado a exposiciones, conciertos y otros eventos;
+- oficina o zona interna de gestión;
+- zona de exposición y venta de merchandising CafeRacer.
+
+Estos elementos conforman la identidad básica de los establecimientos de la franquicia.
+
+#### Servicios adicionales
+
+[CONFIRMADO]
+
+La estructura modular del concepto permite que determinados establecimientos incorporen servicios adicionales dependiendo de sus características, dimensiones o ubicación.
+
+Entre las posibles ampliaciones físicas de un establecimiento se contemplan:
+
+- restaurante;
+- estudio de tatuajes;
+- barbería o peluquería;
+- librería o espacio dedicado a publicaciones;
+- zona dedicada a música y formatos físicos como discos de vinilo;
+- exposición o concesionario de marcas de motocicletas relacionadas con la identidad del establecimiento;
+- otros servicios compatibles con la cultura y orientación de la franquicia.
+
+La existencia de estos servicios adicionales no implica que deban disponer de funcionalidades específicas dentro de la aplicación. En el alcance inicial podrán tratarse simplemente como servicios asociados a la ficha de cada establecimiento.
+
+### 1.2 El establecimiento como punto de encuentro motociclista
+
+[CONFIRMADO]
+
+Los establecimientos CafeRacer aspiran a convertirse en puntos habituales de encuentro para motociclistas, tanto en actividades organizadas por la propia franquicia como en salidas y reuniones organizadas de manera independiente por grupos de amigos, clubes u otros aficionados.
+
+Esta función responde a una práctica habitual dentro del motociclismo: utilizar determinados establecimientos de confianza como lugar de reunión antes de iniciar una ruta, como punto de llegada al finalizarla o como parada intermedia para descansar, desayunar, comer, tomar café o simplemente reunirse con otros motociclistas.
+
+Dentro de este concepto, un establecimiento CafeRacer puede desempeñar distintos papeles:
+
+- punto de salida o reunión antes de una ruta;
+- punto de llegada y despedida después de una actividad;
+- parada de descanso para motociclistas que se encuentran de viaje;
+- lugar habitual de reunión para grupos locales;
+- sede o punto de referencia para eventos y actividades organizadas por la propia franquicia.
+
+La combinación de cafetería, aparcamiento para motocicletas, espacios sociales y ambiente relacionado con la cultura motociclista pretende favorecer de forma natural este uso.
+
+El sistema de créditos y recompensas podrá apoyar esta estrategia mediante acciones promocionales de los establecimientos. Otros incentivos o campañas más avanzadas podrán plantearse posteriormente sin formar parte necesariamente del alcance inicial.
+
+### 1.3 Membresía CafeRacer
+
+[CONFIRMADO]
+
+La condición de socio de CafeRacer corresponde a un programa de membresía de la franquicia y no implica la pertenencia a un motoclub tradicional.
+
+La membresía pretende ofrecer ventajas y servicios adicionales a los usuarios habituales de CafeRacer y favorecer una sensación de comunidad alrededor de la cultura motociclista, sin establecer obligaciones, jerarquías o compromisos propios de las estructuras tradicionales de clubes motociclistas.
+
+El acceso a la membresía estará asociado a una cuota y podrá contratarse con periodicidad mensual, trimestral o anual.
+
+La condición de socio permitirá acceder a determinados servicios exclusivos de la plataforma, entre ellos:
+
+- participación y reserva de plazas en eventos y salidas organizadas por CafeRacer;
+- reserva de plazas de aparcamiento para motocicletas;
+- acceso a contenidos y recursos exclusivos, como archivos GPX asociados a determinadas rutas;
+- consulta y utilización del saldo interno de créditos asociado a la membresía.
+
+Otras ventajas podrán incorporarse en el futuro sin formar parte necesariamente del alcance inicial del TFG.
+
+### 1.4 Sistema interno de créditos
+
+[CONFIRMADO]
+
+CafeRacer dispondrá de un sistema interno de créditos asociado a la membresía y a determinados servicios de la plataforma.
+
+Los créditos no representan dinero real ni podrán convertirse en dinero. Funcionarán como una unidad interna utilizada para acceder a determinados servicios, realizar reservas y recibir recompensas dentro del ecosistema CafeRacer.
+
+#### Créditos asociados a la membresía
+
+La membresía CafeRacer podrá contratarse con diferentes periodos de vigencia:
+
+- mensual;
+- trimestral;
+- anual.
+
+El periodo elegido determinará durante cuánto tiempo permanece activa la membresía y, por tanto, durante cuánto tiempo el socio recibe sus beneficios.
+
+Con independencia de la modalidad contratada, la asignación ordinaria de créditos se realizará mensualmente mientras la membresía permanezca activa.
+
+Por ejemplo, una membresía anual mantendrá los beneficios durante doce meses y permitirá recibir la asignación mensual de créditos correspondiente durante ese periodo.
+
+Cuando una membresía sea renovada, se ampliará su periodo de vigencia y continuará la asignación mensual de créditos mientras permanezca activa.
+
+Los créditos no utilizados se acumularán en el saldo del socio y no caducarán.
+
+#### Utilización de los créditos
+
+Los créditos podrán utilizarse principalmente para:
+
+- reservas de plazas de aparcamiento;
+- reservas de plazas en eventos;
+- reservas de plazas en salidas organizadas por CafeRacer.
+
+Cada recurso podrá tener un coste configurable en créditos, incluyendo la posibilidad de establecer un coste igual a cero.
+
+Antes de realizar una operación que consuma créditos, el sistema deberá comprobar que el socio dispone de saldo suficiente. El saldo de una cuenta nunca podrá ser inferior a cero.
+
+Cuando una reserva que haya consumido créditos se cancele correctamente dentro de las condiciones permitidas, los créditos utilizados se devolverán al saldo del socio.
+
+#### Recompensas y asignaciones adicionales
+
+Además de los créditos recibidos periódicamente mediante la membresía, un socio podrá recibir créditos adicionales.
+
+El administrador general podrá añadir créditos al saldo de un socio. Toda modificación realizada de esta forma deberá quedar registrada junto con el motivo que justifica la operación.
+
+Los establecimientos CafeRacer dispondrán también de su propio saldo de créditos. El gestor de un establecimiento podrá transferir créditos desde el saldo de su establecimiento al saldo de un socio como recompensa por determinadas acciones, promociones, cupones u otras iniciativas relacionadas con la actividad del establecimiento.
+
+No es necesario definir dentro del alcance inicial todas las acciones que puedan generar estas recompensas. El objetivo es permitir que los establecimientos dispongan de un mecanismo controlado para premiar a los socios.
+
+Un gestor únicamente podrá utilizar créditos pertenecientes al establecimiento que tenga asignado y no podrá transferir una cantidad superior al saldo disponible.
+
+El administrador general podrá asignar créditos a los establecimientos CafeRacer, incrementando su saldo disponible para acciones promocionales y recompensas. Dentro del alcance del TFG, esta asignación será gestionada directamente por el administrador general.
+
+En un escenario de negocio real, este saldo podría entenderse como un presupuesto promocional asociado a cada franquiciado o incrementarse mediante hitos, campañas, eventos u otros mecanismos definidos por la franquicia.
+
+#### Trazabilidad
+
+Todos los movimientos de créditos deberán quedar registrados.
+
+El sistema deberá permitir conocer, como mínimo:
+
+- la fecha del movimiento;
+- la cuenta de origen cuando exista;
+- la cuenta de destino;
+- la cantidad de créditos;
+- el tipo de operación;
+- el motivo o concepto asociado;
+- el saldo resultante cuando corresponda.
+
+Entre los tipos de movimiento podrán existir operaciones como:
+
+- asignación mensual por membresía;
+- consumo por reserva;
+- devolución por cancelación;
+- asignación realizada por el administrador;
+- recompensa transferida por un establecimiento.
+
+Las operaciones realizadas no deberán eliminarse de forma que se pierda su trazabilidad.
+
+#### Fuera del alcance inicial
+
+[FUTURO]
+
+No forman parte del alcance inicial del TFG:
+
+- compra directa de paquetes de créditos;
+- conversión de créditos en dinero;
+- transferencias de créditos entre socios;
+- generación automática de créditos a partir de consumiciones o compras registradas en sistemas de caja o TPV;
+- caducidad de créditos;
+- promociones avanzadas con multiplicadores o reglas automáticas.
+
+---
+
+## 2. Necesidad que pretende resolver
+
+[CONFIRMADO]
+
+CafeRacer plantea la centralización en una única aplicación web de la información pública y de determinados servicios de una franquicia motociclista ficticia.
+
+La aplicación debe permitir que una persona interesada pueda descubrir la franquicia, conocer sus establecimientos y consultar la actividad relacionada con ellos sin necesidad de estar registrada.
+
+Al mismo tiempo, los socios dispondrán de servicios adicionales que requieren identificación, gestión de datos y aplicación de reglas de negocio, como reservas, utilización de créditos internos o acceso a determinados recursos exclusivos.
+
+Desde el punto de vista interno, la plataforma permitirá que los responsables autorizados gestionen la información y los servicios correspondientes a sus establecimientos, mientras que la administración general podrá gestionar el conjunto de la plataforma.
+
+---
+
+## 3. Objetivo general
+
+[CONFIRMADO]
+
+Diseñar, desarrollar y desplegar una aplicación web completa que permita gestionar la presencia digital y determinados servicios de una franquicia ficticia relacionada con la cultura motociclista, diferenciando entre usuarios públicos, socios registrados y perfiles internos de gestión.
+
+El proyecto debe permitir aplicar de manera integrada competencias de Desarrollo de Aplicaciones Web relacionadas con interfaz web, programación cliente-servidor, API, bases de datos relacionales, autenticación, autorización, validación, seguridad, gestión de recursos y despliegue.
+
+---
+
+## 4. Usuarios contemplados
+
+[CONFIRMADO]
+
+CafeRacer contempla cuatro perfiles principales:
+
+- **Visitante:** persona que accede a los contenidos públicos sin necesidad de iniciar sesión.
+- **Socio:** usuario registrado con membresía CafeRacer y acceso a funcionalidades exclusivas.
+- **Gestor de establecimiento:** usuario autorizado para administrar determinados contenidos y servicios del establecimiento que tiene asignado.
+- **Administrador general:** usuario con capacidad de gestión global sobre la plataforma y los diferentes establecimientos.
+
+Las acciones concretas permitidas para cada perfil se desarrollarán en `02_actores_y_permisos.md`.
+
+---
+
+## 5. Alcance funcional incluido
+
+### 5.1 Área pública
+
+[CONFIRMADO]
+
+La aplicación permitirá consultar información general sobre la franquicia y sus establecimientos.
+
+Cada establecimiento podrá disponer de información como su localización, horarios, servicios y actividades asociadas.
+
+La parte pública incluirá además:
+
+- agenda de eventos y actividades;
+- catálogo informativo de productos de merchandising;
+- catálogo de rutas para motocicletas;
+- información básica y detallada de los recorridos publicados;
+- consulta de las actividades asociadas a los establecimientos;
+- utilización de la ubicación del usuario, previa autorización, para identificar el establecimiento CafeRacer más cercano.
+
+La consulta de estos contenidos no requerirá disponer de una cuenta.
+
+### 5.2 Área de socios
+
+[CONFIRMADO]
+
+Los socios dispondrán de un área privada accesible mediante autenticación.
+
+Desde esta zona podrán consultar información asociada a su perfil y acceder a servicios exclusivos de la membresía.
+
+El sistema contemplará un saldo interno de créditos asociado al socio. Estos créditos podrán intervenir en determinadas operaciones realizadas dentro de la aplicación.
+
+Entre los servicios previstos se encuentran las reservas de plazas en eventos, salidas organizadas y aparcamiento.
+
+Los socios podrán además acceder a recursos que no estarán disponibles para visitantes, como la descarga de archivos GPX asociados a determinadas rutas.
+
+### 5.3 Rutas para motocicletas
+
+[CONFIRMADO]
+
+CafeRacer dispondrá de un catálogo de rutas para motocicletas que podrán consultarse independientemente de las salidas organizadas por la franquicia.
+
+Una ruta representa un recorrido reutilizable y no está asociada necesariamente a una fecha o actividad concreta.
+
+Cada ruta podrá incluir:
+
+- nombre;
+- descripción breve;
+- descripción completa;
+- imagen principal;
+- galería de imágenes opcional;
+- zona o ámbito geográfico;
+- punto de salida;
+- punto de llegada;
+- puntos de interés intermedios, cuando existan;
+- distancia aproximada;
+- duración estimada;
+- nivel de dificultad;
+- tipo de recorrido;
+- porcentaje aproximado de recorrido offroad;
+- archivo GPX, cuando esté disponible;
+- estado de publicación.
+
+La distancia, duración, dificultad y porcentaje de recorrido offroad tendrán carácter informativo y serán establecidos durante la creación o edición de la ruta. CafeRacer no calculará automáticamente estos valores mediante servicios externos.
+
+El nivel de dificultad se expresará inicialmente mediante tres valores:
+
+- fácil;
+- media;
+- difícil.
+
+El tipo de recorrido distinguirá inicialmente entre:
+
+- circular;
+- lineal.
+
+El porcentaje de recorrido offroad indicará de forma aproximada qué parte del itinerario transcurre fuera de vías asfaltadas. Este dato permitirá al usuario valorar la adecuación de la ruta al tipo de motocicleta y al uso que pretende realizar.
+
+La interfaz podrá acompañar este porcentaje mediante indicadores descriptivos como nivel offroad bajo, medio o alto, sin sustituir el dato numérico principal.
+
+#### Puntos del recorrido
+
+Toda ruta deberá disponer de un punto de salida y un punto de llegada.
+
+Además, podrá incluir uno o varios puntos de interés intermedios relacionados con el recorrido, como lugares de descanso, miradores, poblaciones, establecimientos u otros puntos relevantes.
+
+Siempre que resulte coherente con el recorrido, se procurará que alguno de estos puntos corresponda a un establecimiento CafeRacer.
+
+Un establecimiento CafeRacer podrá actuar, según la ruta, como:
+
+- punto de salida;
+- punto de llegada;
+- punto de interés o parada intermedia.
+
+La presencia de un establecimiento CafeRacer no será obligatoria cuando su inclusión obligase a modificar artificialmente el recorrido o resultase poco lógica desde el punto de vista geográfico.
+
+#### Acceso a las rutas
+
+La información general de las rutas publicadas será pública y podrá consultarse sin necesidad de iniciar sesión.
+
+Los socios tendrán además acceso a recursos exclusivos asociados a determinadas rutas, especialmente la descarga de archivos GPX.
+
+#### Relación con las salidas organizadas
+
+[CONFIRMADO]
+
+Toda salida organizada por CafeRacer deberá disponer de una ruta asociada que describa el recorrido previsto para la actividad.
+
+La existencia de una ruta en el sistema no implica necesariamente que deba estar publicada dentro del catálogo público de rutas. Cada ruta podrá disponer de un criterio de publicación que determine si aparece como contenido independiente dentro del catálogo público de CafeRacer.
+
+De esta forma podrán existir:
+
+- rutas publicadas en el catálogo y utilizadas posteriormente para una o varias salidas organizadas;
+- rutas creadas específicamente para una salida o actividad y que no se encuentren publicadas como contenido independiente.
+
+Aunque la ruta asociada a una salida no forme parte del catálogo público, la página o información de dicha salida deberá mostrar los datos del recorrido necesarios para que el usuario pueda conocer sus características.
+
+Una misma ruta podrá utilizarse en diferentes salidas organizadas a lo largo del tiempo.
+
+La publicación o retirada de una ruta del catálogo no deberá eliminar la información histórica de las salidas que hayan estado asociadas a ella.
+
+#### Fuera del alcance inicial
+
+[FUTURO]
+
+No forman parte del alcance inicial:
+
+- navegación GPS integrada;
+- indicaciones giro a giro;
+- cálculo automático de recorridos;
+- generación automática de archivos GPX;
+- seguimiento de usuarios en tiempo real;
+- integración de tráfico o meteorología;
+- creación de rutas por parte de los socios;
+- comentarios, valoraciones o edición colaborativa de rutas.
+
+### 5.4 Salidas organizadas y puntos de encuentro
+
+[CONFIRMADO]
+
+CafeRacer organizará salidas en motocicleta asociadas a una fecha, un recorrido y unas condiciones concretas de participación.
+
+A diferencia de las rutas publicadas como contenido permanente, una salida organizada representa una actividad concreta de la franquicia y estará vinculada a una ruta existente dentro del sistema.
+
+La ruta asociada a una salida no tendrá que estar necesariamente publicada en el catálogo público de rutas. Esto permitirá utilizar tanto rutas visibles para cualquier visitante como recorridos creados específicamente para una actividad concreta.
+
+Cada salida organizada incluirá, como mínimo:
+
+- nombre o título de la actividad;
+- establecimiento organizador;
+- ruta asociada;
+- fecha y hora;
+- punto de encuentro;
+- número máximo de participantes;
+- periodo de inscripción;
+- coste en créditos, cuando corresponda;
+- condiciones o información específica de participación;
+- estado de la actividad.
+
+La página de cada salida deberá mostrar información suficiente sobre el recorrido asociado para que el usuario pueda conocer sus principales características, aunque la ruta no se encuentre publicada de manera independiente en el catálogo general.
+
+#### Establecimientos como puntos de encuentro
+
+Los establecimientos CafeRacer aspiran a funcionar como puntos habituales de encuentro para motociclistas.
+
+Dentro de las salidas organizadas por la franquicia, un establecimiento podrá actuar como:
+
+- punto de reunión previo a la salida;
+- punto de inicio;
+- punto de llegada;
+- punto de parada o descanso;
+- lugar de despedida al finalizar la actividad.
+
+Siempre que resulte coherente con el recorrido, se procurará utilizar los establecimientos CafeRacer como referencia física de las actividades motociclistas organizadas por la franquicia.
+
+#### Uso por grupos y particulares
+
+Los establecimientos CafeRacer podrán utilizarse también como lugar de encuentro por particulares, grupos de amigos, clubes u otros aficionados que organicen sus propias rutas de manera independiente.
+
+Este uso forma parte del concepto físico y social de los establecimientos, pero no implica que dichas salidas deban gestionarse dentro de la aplicación.
+
+En el alcance inicial del TFG, únicamente las salidas organizadas por CafeRacer serán creadas, publicadas y gestionadas desde la plataforma. La creación de salidas por parte de socios u otros usuarios queda fuera del alcance inicial.
+
+#### Participación
+
+La participación en las salidas organizadas por CafeRacer estará reservada a socios.
+
+Cada salida podrá disponer de un número máximo de participantes y de un coste configurable en créditos, incluyendo la posibilidad de establecer un coste igual a cero.
+
+La gestión de las plazas y de las reservas se realizará mediante el sistema general de reservas definido en el apartado correspondiente.
+
+Una misma ruta podrá utilizarse en diferentes salidas organizadas a lo largo del tiempo.
+
+### 5.5 Sistema de reservas
+
+[CONFIRMADO]
+
+La primera versión de CafeRacer contemplará tres tipos de reserva disponibles para socios:
+
+- plazas de aparcamiento para motocicletas;
+- plazas en eventos;
+- plazas en salidas organizadas por CafeRacer.
+
+Las reservas compartirán una lógica general basada en la autenticación del usuario, la disponibilidad del recurso, su capacidad y, cuando corresponda, el consumo de créditos.
+
+Cada evento, salida organizada o reserva de aparcamiento podrá establecer un coste propio en créditos. Este coste será configurable y podrá ser igual a cero cuando el servicio no requiera consumir créditos.
+
+Antes de confirmar una reserva, el sistema deberá comprobar que:
+
+- el usuario es un socio autenticado con acceso al servicio;
+- el recurso existe y se encuentra disponible;
+- el plazo de reserva continúa abierto;
+- existen plazas disponibles;
+- el socio no dispone ya de una reserva activa equivalente;
+- el usuario dispone de suficientes créditos cuando la reserva tenga asociado un coste.
+
+Cada reserva corresponderá a una única plaza para el propio socio.
+
+Las reservas deberán conservar su estado para permitir conocer si se encuentran confirmadas o han sido canceladas.
+
+#### Eventos
+
+Los eventos podrán estar asociados a un establecimiento y dispondrán de una fecha, capacidad máxima, periodo de reserva y, cuando corresponda, coste en créditos.
+
+Cada socio podrá disponer de una única reserva activa para un mismo evento.
+
+Cuando se alcance la capacidad máxima, el sistema impedirá realizar nuevas reservas.
+
+#### Salidas organizadas
+
+Las salidas gestionadas a través de CafeRacer serán actividades organizadas por la propia franquicia y deberán disponer de una ruta asociada.
+
+Podrán incluir:
+
+- establecimiento organizador;
+- ruta asociada;
+- fecha y hora;
+- punto de encuentro;
+- número máximo de participantes;
+- periodo de inscripción;
+- coste en créditos;
+- condiciones o información específica de participación.
+
+Cada socio podrá reservar una única plaza en cada salida organizada.
+
+Cuando se alcance el número máximo de participantes, no se admitirán nuevas reservas.
+
+La creación y publicación de salidas por parte de los propios socios no forma parte del alcance inicial de la aplicación. Esto no impide que particulares, grupos de amigos o clubes utilicen físicamente los establecimientos CafeRacer como puntos de encuentro para sus propias rutas organizadas fuera de la plataforma.
+
+#### Aparcamiento
+
+La reserva de aparcamiento se realizará sobre bloques de disponibilidad predefinidos por cada establecimiento.
+
+Cada bloque estará asociado, como mínimo, a:
+
+- establecimiento;
+- fecha;
+- franja horaria;
+- número de plazas disponibles;
+- coste en créditos, cuando corresponda.
+
+Por ejemplo, un establecimiento podrá ofrecer diferentes bloques de mañana, tarde o noche con capacidades independientes.
+
+El socio reservará una plaza dentro de un bloque determinado.
+
+CafeRacer gestionará la disponibilidad y capacidad de dichos bloques, pero no asignará al usuario un hueco físico concreto dentro del aparcamiento.
+
+Un socio no podrá disponer de más de una reserva activa para el mismo establecimiento, fecha y bloque horario.
+
+#### Cancelaciones
+
+Las reservas podrán cancelarse mientras se encuentren dentro del plazo de cancelación establecido para el recurso.
+
+Cuando una reserva que haya consumido créditos sea cancelada correctamente dentro del plazo permitido, los créditos utilizados se devolverán al saldo del socio.
+
+Las reservas canceladas no deberán eliminarse de forma que se pierda su trazabilidad, sino conservar su estado correspondiente.
+
+Si CafeRacer cancela un evento, una salida organizada o un bloque de aparcamiento que tenga reservas asociadas, dichas reservas dejarán de ser válidas y deberán devolverse a los socios los créditos utilizados.
+
+Los plazos concretos de cancelación y los costes en créditos de cada servicio se definirán posteriormente como reglas de negocio y datos de configuración.
+
+### 5.6 Gestión de establecimientos
+
+[CONFIRMADO]
+
+Los gestores de establecimiento dispondrán de una zona privada desde la que podrán administrar únicamente la información y los servicios operativos correspondientes al establecimiento que tengan asignado.
+
+El gestor no tendrá capacidad para modificar información estructural o corporativa del establecimiento, como:
+
+- nombre comercial;
+- descripción general;
+- dirección;
+- identidad o configuración global del establecimiento.
+
+Estos datos serán gestionados por el administrador general y podrán modificarse, cuando sea necesario, a petición del responsable del establecimiento.
+
+El gestor podrá modificar aquellos datos relacionados con la operación habitual de su establecimiento, entre ellos:
+
+- horarios;
+- información de contacto;
+- imágenes;
+- disponibilidad de servicios;
+- información operativa o avisos relacionados con el funcionamiento del establecimiento.
+
+#### Eventos
+
+El gestor podrá:
+
+- crear eventos asociados a su establecimiento;
+- modificar su información;
+- establecer fechas, aforo, periodo de reserva y coste en créditos;
+- publicarlos o retirarlos;
+- cancelarlos;
+- consultar las reservas y participantes asociados.
+
+#### Salidas organizadas
+
+El gestor podrá:
+
+- crear salidas organizadas por su establecimiento;
+- definir su fecha, condiciones, plazas y coste en créditos;
+- seleccionar una ruta existente o crear la ruta necesaria para la actividad;
+- modificar o cancelar las salidas;
+- consultar sus reservas y participantes.
+
+Las rutas creadas por un gestor podrán utilizarse en las salidas organizadas de su establecimiento aunque no estén publicadas en el catálogo general de rutas.
+
+La publicación de una ruta en el catálogo público de CafeRacer será responsabilidad exclusiva del administrador general. De esta forma, el gestor podrá preparar y utilizar recorridos para sus actividades, mientras que la franquicia mantendrá el control editorial sobre las rutas que se presentan como contenido público general.
+
+#### Aparcamiento
+
+El gestor podrá administrar la disponibilidad del aparcamiento de su establecimiento mediante bloques de reserva.
+
+Podrá:
+
+- crear bloques de disponibilidad;
+- establecer fecha y franja horaria;
+- definir el número de plazas disponibles;
+- establecer su coste en créditos;
+- modificar o cancelar bloques;
+- consultar las reservas realizadas.
+
+#### Créditos promocionales
+
+El gestor podrá consultar el saldo de créditos asignado a su establecimiento.
+
+Podrá transferir créditos desde ese saldo al de un socio como recompensa por promociones, cupones, acciones u otras iniciativas relacionadas con la actividad del establecimiento.
+
+Toda transferencia deberá:
+
+- utilizar únicamente créditos disponibles en el saldo del establecimiento;
+- identificar al socio beneficiario;
+- registrar la cantidad transferida;
+- incluir un motivo o concepto;
+- conservarse en el historial de movimientos.
+
+El gestor no podrá crear nuevos créditos ni modificar directamente el saldo general de un socio. La asignación de créditos a los establecimientos será responsabilidad del administrador general.
+
+#### Merchandising
+
+CafeRacer dispondrá de un catálogo general de productos gestionado por la administración de la franquicia.
+
+Los gestores no podrán crear, modificar ni eliminar productos del catálogo general.
+
+Cada establecimiento podrá indicar qué productos del catálogo se encuentran disponibles en su local. La gestión inicial se limitará a indicar disponibilidad y no requerirá mantener un sistema completo de inventario o control de unidades.
+
+#### Acceso a reservas y usuarios
+
+El gestor podrá consultar la información de los socios necesaria para gestionar las reservas correspondientes a su establecimiento.
+
+Este acceso se limitará a la información necesaria para prestar el servicio y no implicará capacidad para modificar:
+
+- cuentas de usuario;
+- roles;
+- membresías;
+- datos generales del perfil;
+- saldo general de créditos.
+
+#### Restricción por establecimiento
+
+Un gestor solo podrá administrar recursos pertenecientes al establecimiento que tenga asignado.
+
+No podrá modificar ni gestionar:
+
+- otros establecimientos;
+- eventos de otros establecimientos;
+- salidas de otros establecimientos;
+- disponibilidad de aparcamiento de otros establecimientos;
+- créditos promocionales de otros establecimientos;
+- disponibilidad de merchandising de otros establecimientos;
+- rutas creadas y gestionadas por otros establecimientos, aunque pueda utilizar una ruta publicada cuando resulte adecuada para una salida propia.
+
+### 5.7 Administración general
+
+[CONFIRMADO]
+
+El administrador general dispondrá de acceso a la gestión global de la plataforma.
+
+El alcance inicial contempla la administración de:
+
+- establecimientos y su información estructural;
+- usuarios y roles;
+- membresías;
+- créditos de socios y establecimientos;
+- rutas y su publicación en el catálogo general;
+- eventos y actividades;
+- productos del catálogo general de merchandising;
+- reservas y recursos asociados.
+
+El administrador general será además responsable de las operaciones globales que no correspondan a un gestor de establecimiento, como la asignación de créditos promocionales a los establecimientos o la publicación de rutas en el catálogo público.
+
+Las operaciones concretas disponibles sobre cada recurso deberán detallarse posteriormente mediante requisitos y casos de uso.
+
+### 5.8 Datos de demostración
+
+[CONFIRMADO]
+
+La versión inicial de CafeRacer utilizará tres establecimientos ficticios como datos de demostración, situados en:
+
+- Sevilla;
+- Málaga;
+- Granada.
+
+La elección de estas tres ciudades permitirá representar diferentes contextos dentro de Andalucía y ofrecer suficiente variedad para demostrar el funcionamiento de la franquicia.
+
+El uso de varios establecimientos permitirá probar y mostrar funcionalidades como:
+
+- diferenciación de servicios entre establecimientos;
+- autorización de gestores limitada a su propio establecimiento;
+- disponibilidad de productos por establecimiento;
+- organización independiente de eventos y salidas;
+- disponibilidad de aparcamiento;
+- asignación y utilización de créditos promocionales;
+- localización del establecimiento CafeRacer más cercano.
+
+Los tres establecimientos compartirán los elementos básicos definidos para la franquicia, pero podrán disponer de diferentes servicios adicionales, actividades y características.
+
+[PENDIENTE]
+
+Las direcciones exactas, coordenadas, horarios, servicios concretos, imágenes y demás datos específicos de cada establecimiento se definirán posteriormente al preparar los datos iniciales de demostración.
+
+### 5.9 Geolocalización de establecimientos
+
+[CONFIRMADO]
+
+CafeRacer permitirá al usuario utilizar su ubicación actual para identificar el establecimiento de la franquicia más cercano.
+
+Esta funcionalidad estará disponible desde la parte pública de la aplicación y no requerirá disponer de una cuenta de socio.
+
+Cada establecimiento tendrá asociadas unas coordenadas geográficas que permitirán comparar su posición con la ubicación facilitada por el dispositivo del usuario.
+
+Cuando el usuario solicite esta funcionalidad, el navegador deberá pedir su autorización antes de acceder a los datos de localización.
+
+Una vez obtenida la posición, CafeRacer podrá:
+
+- identificar el establecimiento más próximo;
+- mostrar su información básica;
+- indicar una distancia aproximada;
+- comparar, cuando resulte útil, la distancia respecto a los demás establecimientos disponibles.
+
+El cálculo inicial se basará en la distancia geográfica entre las coordenadas del usuario y las de los establecimientos.
+
+No será necesario calcular rutas por carretera, tiempos reales de viaje ni información de tráfico.
+
+Si el usuario no concede permiso de geolocalización, la aplicación continuará siendo completamente utilizable y permitirá consultar manualmente el listado y las fichas de los establecimientos.
+
+La ubicación obtenida para realizar esta consulta no deberá utilizarse para mantener un historial de posiciones del usuario.
+
+#### Fuera del alcance inicial
+
+[FUTURO]
+
+No forman parte del alcance inicial:
+
+- navegación desde la ubicación del usuario hasta el establecimiento;
+- cálculo de rutas por carretera;
+- estimación de tiempos según tráfico;
+- seguimiento continuo de la posición;
+- almacenamiento del historial de ubicaciones del usuario;
+- integración obligatoria con plataformas externas de mapas o navegación.
+
+### 5.10 Catálogo de merchandising
+
+[CONFIRMADO]
+
+CafeRacer dispondrá de un catálogo general de productos de merchandising gestionado por la administración de la franquicia.
+
+El catálogo será común para todos los establecimientos y tendrá carácter informativo dentro del alcance inicial del TFG.
+
+Cada producto podrá incluir:
+
+- nombre;
+- descripción;
+- categoría;
+- precio;
+- imagen principal;
+- imágenes adicionales, cuando proceda;
+- estado de publicación.
+
+Los datos y precios de los productos serán definidos globalmente por la franquicia y no podrán ser modificados por los gestores de los establecimientos.
+
+#### Disponibilidad por establecimiento
+
+Cada establecimiento podrá indicar cuáles de los productos existentes en el catálogo general se encuentran disponibles en su local.
+
+De esta forma, un mismo producto podrá estar disponible en varios establecimientos, en uno solo o temporalmente en ninguno de ellos.
+
+El gestor de un establecimiento únicamente podrá modificar la disponibilidad correspondiente a su propio local.
+
+La disponibilidad tendrá inicialmente carácter informativo y no representará un control detallado de unidades de inventario.
+
+La ficha de un producto podrá informar al usuario de los establecimientos CafeRacer en los que se encuentra disponible.
+
+#### Acceso público
+
+El catálogo podrá ser consultado por cualquier visitante sin necesidad de iniciar sesión.
+
+Los usuarios podrán conocer las características, precio y disponibilidad de los productos, pero no podrán realizar su compra a través de la aplicación dentro del alcance inicial.
+
+#### Fuera del alcance inicial
+
+[FUTURO]
+
+No forman parte del alcance inicial:
+
+- carrito de compra;
+- proceso de checkout;
+- pagos online;
+- pasarelas de pago;
+- pedidos;
+- envíos;
+- control detallado de stock;
+- variantes avanzadas de producto;
+- promociones comerciales complejas;
+- comercio electrónico completo.
+
+---
+
+## 6. Límites del alcance
+
+[CONFIRMADO]
+
+CafeRacer no pretende implementar una plataforma comercial completa ni reproducir todos los procesos que podrían existir en una franquicia real.
+
+El alcance se concentrará en las funcionalidades necesarias para demostrar de forma coherente las competencias técnicas previstas para el TFG y la lógica de negocio principal de la plataforma.
+
+Quedan fuera del alcance comprometido, entre otros:
+
+- comercio electrónico completo, pedidos, envíos y pagos online;
+- gestión avanzada de stock y variantes de producto;
+- reservas de mesas de cafetería o restaurante;
+- funcionalidades avanzadas de red social o comunidad;
+- creación de rutas o salidas por parte de socios;
+- navegación GPS, seguimiento en tiempo real e integración avanzada con tráfico o meteorología;
+- integración con sistemas de caja o TPV;
+- sistemas avanzados de notificaciones;
+- promociones complejas o automatizadas.
+
+Estas funcionalidades podrán estudiarse como posibles ampliaciones futuras, pero no deben condicionar la finalización del alcance principal.
+
+---
+
+## 7. Criterio de alcance
+
+[CONFIRMADO]
+
+El alcance del proyecto debe mantenerse dentro de una complejidad adecuada para un TFG de Desarrollo de Aplicaciones Web.
+
+Se priorizará completar correctamente un conjunto coherente de funcionalidades que permita demostrar:
+
+- frontend responsive;
+- backend;
+- API;
+- persistencia relacional;
+- autenticación;
+- autorización mediante roles;
+- reglas de negocio;
+- validación;
+- seguridad;
+- pruebas;
+- despliegue;
+- control de versiones.
+
+La incorporación de nuevas funcionalidades deberá valorarse según su impacto sobre el desarrollo y sobre la documentación necesaria.
+
+Una funcionalidad propuesta durante el desarrollo no se considerará parte del alcance confirmado hasta que se adopte expresamente como decisión del proyecto.
+
+---
+
+## 8. Posibles ampliaciones futuras
+
+[FUTURO]
+
+El anteproyecto y las decisiones posteriores contemplan como posibles evoluciones:
+
+- comercio electrónico completo e integración con pasarelas de pago;
+- reservas de mesas;
+- gestión avanzada de stock y variantes de producto;
+- promociones vinculadas a consumiciones, compras, hitos o justificantes de viaje;
+- compra directa de paquetes de créditos;
+- notificaciones avanzadas;
+- integración con servicios externos de navegación, tráfico o meteorología;
+- creación de rutas y salidas por parte de socios;
+- comentarios, valoraciones y otras funcionalidades de comunidad;
+- integración con TPV u otros sistemas de los establecimientos.
+
+Las ampliaciones futuras deberán mantenerse separadas de los requisitos comprometidos para la versión desarrollada como TFG.
+
+---
+
+## 9. Aspectos pendientes de concretar
+
+[PENDIENTE]
+
+La primera versión del contexto y alcance queda definida. Los siguientes puntos permanecen pendientes de parametrización o detalle y no modifican el alcance funcional confirmado:
+
+- importe de las cuotas de membresía mensual, trimestral y anual;
+- cantidad de créditos asignada mensualmente a una membresía activa;
+- mecanismo concreto de activación y renovación de la membresía dentro del sistema;
+- costes en créditos de eventos, salidas y bloques de aparcamiento utilizados como datos de demostración;
+- plazos concretos de cancelación de cada tipo de reserva;
+- direcciones, coordenadas, horarios, servicios, imágenes y demás datos definitivos de los establecimientos ficticios de Sevilla, Málaga y Granada.
+
+Estos valores deberán concretarse durante la definición detallada de requisitos, reglas de negocio y datos iniciales de demostración.
