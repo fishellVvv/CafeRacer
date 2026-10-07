@@ -326,6 +326,13 @@ El socio podrá acceder a los recursos de rutas identificados como exclusivos pa
 
 Dentro del alcance inicial, la principal funcionalidad exclusiva será la descarga de archivos GPX cuando estén disponibles.
 
+La descarga podrá realizarse desde:
+
+- las fichas de rutas publicadas;
+- la información de salidas organizadas que utilicen rutas no publicadas con un archivo GPX asociado.
+
+La descarga requerirá una membresía activa y deberá estar protegida mediante autorización en el backend.
+
 ### 4.5 Expiración de la membresía
 
 Cuando la membresía deje de estar activa:
@@ -369,7 +376,7 @@ No podrá modificar información estructural o corporativa como:
 - descripción general;
 - dirección;
 - identidad del establecimiento;
-- configuración global.
+- configuración global;
 - estado de actividad del establecimiento.
 
 Estas operaciones corresponderán al administrador general.
@@ -424,20 +431,34 @@ Todas las salidas organizadas requerirán una membresía activa para realizar un
 
 ### 5.4 Rutas
 
-El gestor podrá utilizar rutas existentes para las actividades de su establecimiento.
+El gestor podrá utilizar rutas publicadas en el catálogo general para las actividades de su establecimiento.
 
-También podrá crear las rutas necesarias para sus propias salidas organizadas y modificar aquellas que gestione desde su establecimiento.
+También podrá crear rutas para sus propias salidas organizadas.
 
-Una ruta creada por un gestor podrá utilizarse en una salida aunque no esté publicada en el catálogo general.
+Mientras una ruta permanezca bajo gestión de su establecimiento, podrá:
+
+- modificar su información;
+- modificar los puntos del recorrido;
+- gestionar sus imágenes;
+- incorporar o sustituir su archivo GPX;
+- utilizarla en salidas organizadas aunque no esté publicada.
+
+La publicación de rutas en el catálogo general corresponderá exclusivamente al administrador general.
+
+Cuando una ruta creada por un gestor sea publicada por primera vez, pasará a estar bajo gestión exclusiva de la administración central.
+
+El gestor original perderá desde ese momento los permisos de modificación, aunque podrá continuar utilizando la ruta en sus actividades.
+
+La retirada posterior de la ruta del catálogo no devolverá automáticamente su gestión al establecimiento original.
 
 El gestor no podrá:
 
-- publicar una ruta en el catálogo general;
-- retirar del catálogo una ruta publicada;
+- publicar o retirar rutas del catálogo general;
 - modificar rutas gestionadas por otros establecimientos;
+- modificar rutas que hayan pasado a gestión central;
 - modificar decisiones globales de publicación.
 
-La publicación de rutas dentro del catálogo general corresponderá exclusivamente al administrador general.
+Las solicitudes de modificación o retirada de rutas oficiales se gestionarán fuera de la aplicación.
 
 ### 5.5 Aparcamiento
 
@@ -652,6 +673,12 @@ El administrador podrá:
 - administrar rutas independientemente del establecimiento que las haya creado;
 - publicar rutas en el catálogo general;
 - retirar rutas del catálogo.
+
+El administrador general será el único perfil autorizado para publicar rutas en el catálogo oficial.
+
+Antes de su publicación podrá revisar y modificar las rutas creadas por los gestores.
+
+La primera publicación transferirá la gestión de la ruta a la administración central. Esta condición se mantendrá aunque la ruta sea retirada posteriormente del catálogo público.
 
 La retirada de una ruta del catálogo no deberá eliminar la información necesaria para conservar las salidas históricas asociadas a ella.
 

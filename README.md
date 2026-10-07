@@ -1,6 +1,6 @@
 # CafeRacer
 
-**Trabajo Fin de Grado · Desarrollo de Aplicaciones Web**
+**Trabajo Fin de Grado** · **Desarrollo de Aplicaciones Web**
 
 **Alumno:** Víctor García Vigil  
 **Tutor:** José Manuel Prieto Gordo  
@@ -49,7 +49,7 @@ Entre las funcionalidades previstas se encuentran:
 
 - consulta de establecimientos y sus servicios;
 - geolocalización del establecimiento CafeRacer más cercano;
-- catálogo de rutas para motocicletas;
+- catálogo de rutas para motos;
 - descarga de archivos GPX para socios;
 - salidas organizadas por CafeRacer;
 - eventos;

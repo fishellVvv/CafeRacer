@@ -58,7 +58,7 @@ Las cuestiones marcadas como pendientes solo se incorporarán al RFTP cuando exi
 | R03 | Membresía CafeRacer                    |
 | R04 | Sistema de créditos                    |
 | R05 | Franquicia y establecimientos          |
-| R06 | Rutas para motocicletas                |
+| R06 | Rutas para motos                       |
 | R07 | Eventos                                |
 | R08 | Salidas organizadas                    |
 | R09 | Aparcamiento                           |
@@ -1288,7 +1288,7 @@ Esta protección deberá aplicarse, como mínimo, a:
 - gestión de la información operativa por parte del gestor del establecimiento;
 - restricción de cada gestor al establecimiento que tenga asignado;
 - configuración de servicios;
-- utilización opcional de la geolocalización del usuario para identificar el establecimiento CafeRacer más cercano.
+- utilización opcional de la geolocalización del usuario para identificar el establecimiento CafeRacer más cercano;
 - desactivación y reactivación de establecimientos por el administrador general;
 - bloqueo de la desactivación cuando existan reservas futuras confirmadas;
 - exclusión de establecimientos inactivos del catálogo público y de la búsqueda por proximidad;
@@ -1650,9 +1650,9 @@ No deberá generarse un historial de posiciones del usuario asociado a su cuenta
 
 ---
 
-### R06 · Rutas para motocicletas
+### R06 · Rutas para motos
 
-**Requisito:** CafeRacer debe permitir consultar un catálogo público de rutas para motocicletas, utilizar rutas en las actividades de la franquicia y ofrecer a los miembros activos acceso a los recursos exclusivos asociados a ellas.
+**Requisito:** CafeRacer debe permitir consultar un catálogo público de rutas para motos, utilizar rutas en las actividades de la franquicia y ofrecer a los miembros activos acceso a los recursos exclusivos asociados a ellas.
 
 **Ámbito confirmado:** Este requisito comprende:
 
@@ -1674,13 +1674,415 @@ No deberá generarse un historial de posiciones del usuario asociado a su cuenta
 - creación de rutas por gestores para las actividades de su establecimiento;
 - utilización de rutas no publicadas en salidas organizadas;
 - reutilización de una misma ruta en distintas salidas;
-- publicación y retirada de rutas del catálogo general exclusivamente por parte del administrador general.
+- publicación y retirada de rutas del catálogo general exclusivamente por parte del administrador general;
+- transferencia de la gestión de una ruta a la administración central tras su primera publicación;
+- conservación de la gestión central cuando una ruta sea retirada del catálogo;
+- descarga de GPX desde salidas organizadas que utilicen rutas no publicadas, exclusivamente para miembros activos;
+
+Las solicitudes de modificación o retirada de rutas oficiales se resolverán fuera de la aplicación. No se desarrollará un sistema interno de solicitudes para este propósito.
 
 La retirada de una ruta del catálogo no deberá eliminar la información histórica necesaria para conservar las salidas asociadas.
 
 Quedan fuera del alcance inicial la navegación GPS, las indicaciones giro a giro, el cálculo automático de recorridos, la generación automática de GPX, el seguimiento en tiempo real, la integración con tráfico o meteorología y la creación de rutas por parte de usuarios registrados.
 
-Las funciones concretas asociadas a este requisito se desarrollarán posteriormente.
+#### R06F01 · Información y estructura de las rutas
+
+El sistema debe permitir almacenar rutas para motos como recorridos reutilizables, independientes de una salida organizada concreta.
+
+Cada ruta deberá contar con un punto de salida y un punto de llegada.
+
+La información contemplada incluirá, según corresponda:
+
+- nombre;
+- descripción breve;
+- descripción completa;
+- imagen principal;
+- imágenes adicionales;
+- zona geográfica;
+- punto de salida;
+- punto de llegada;
+- puntos de interés intermedios;
+- distancia aproximada;
+- duración estimada;
+- dificultad;
+- tipo de recorrido;
+- porcentaje aproximado de recorrido offroad;
+- archivo GPX opcional;
+- estado de publicación.
+
+La dificultad utilizará inicialmente los valores fácil, media y difícil.
+
+El tipo de recorrido distinguirá entre circular y lineal.
+
+La distancia, duración y proporción offroad tendrán carácter informativo. Serán introducidas durante la gestión de la ruta y no se calcularán mediante servicios externos.
+
+##### R06F01T01 · Representar las rutas y sus características
+
+Implementar la persistencia necesaria para almacenar la información general y las características de cada ruta.
+
+El modelo deberá permitir conocer también:
+
+- el establecimiento que creó o gestiona inicialmente una ruta, cuando corresponda;
+- si la ruta está publicada;
+- si ha pasado a estar bajo gestión exclusiva de la administración central.
+
+El estado de publicación deberá distinguirse de la responsabilidad sobre la gestión de la ruta.
+
+La representación concreta de estos datos se definirá al diseñar el modelo de datos.
+
+- **R06F01T01P01:** registrar una ruta y comprobar que se conservan sus datos principales.
+- **R06F01T01P02:** comprobar que pueden almacenarse rutas con dificultades diferentes.
+- **R06F01T01P03:** comprobar que pueden distinguirse rutas circulares y lineales.
+- **R06F01T01P04:** comprobar que se conservan correctamente los valores informativos de distancia, duración y porcentaje offroad.
+- **R06F01T01P05:** comprobar que puede distinguirse entre una ruta no publicada gestionada por un establecimiento y una ruta gestionada por la administración central.
+
+##### R06F01T02 · Representar los puntos del recorrido
+
+Implementar la estructura necesaria para almacenar el punto de salida, el punto de llegada y los posibles puntos de interés intermedios.
+
+Los puntos intermedios deberán conservar su orden dentro del recorrido.
+
+No será obligatorio que los puntos correspondan a establecimientos CafeRacer.
+
+- **R06F01T02P01:** registrar una ruta con punto de salida y llegada y comprobar que ambos se conservan.
+- **R06F01T02P02:** registrar varios puntos intermedios y comprobar que mantienen el orden establecido.
+- **R06F01T02P03:** comprobar que puede registrarse una ruta sin puntos intermedios.
+- **R06F01T02P04:** comprobar que puede identificarse un establecimiento CafeRacer como punto del recorrido cuando corresponda.
+
+##### R06F01T03 · Validar la información de las rutas
+
+Implementar en el backend las validaciones correspondientes a los campos obligatorios y a los valores restringidos de las rutas.
+
+Como mínimo, deberán comprobarse:
+
+- existencia de un nombre;
+- existencia de punto de salida y llegada;
+- dificultad perteneciente a los valores admitidos;
+- tipo de recorrido válido;
+- porcentaje offroad comprendido entre 0 y 100 cuando se informe.
+
+- **R06F01T03P01:** crear una ruta con datos válidos y comprobar que la operación es aceptada.
+- **R06F01T03P02:** intentar crear una ruta sin nombre y comprobar que se rechaza.
+- **R06F01T03P03:** intentar crear una ruta sin punto de salida o llegada y comprobar que se rechaza.
+- **R06F01T03P04:** introducir una dificultad o tipo de recorrido no admitidos y comprobar que se rechazan.
+- **R06F01T03P05:** introducir un porcentaje offroad fuera del intervalo permitido y comprobar que se rechaza.
+
+---
+
+#### R06F02 · Catálogo público de rutas
+
+El sistema debe ofrecer un catálogo público de rutas para motos.
+
+Cualquier visitante podrá consultar las rutas publicadas y acceder a sus fichas detalladas sin iniciar sesión.
+
+Las rutas no publicadas no aparecerán como contenido independiente dentro del catálogo público.
+
+La presentación del recorrido utilizará información descriptiva, imágenes y puntos de paso ordenados.
+
+Dentro del alcance inicial no será necesario representar gráficamente el trazado completo sobre un mapa interactivo.
+
+##### R06F02T01 · Implementar la consulta pública de rutas
+
+Implementar en el backend las operaciones necesarias para obtener las rutas publicadas y consultar su información pública.
+
+Las rutas no publicadas deberán quedar excluidas de estas consultas.
+
+- **R06F02T01P01:** consultar el catálogo sin autenticación y comprobar que devuelve las rutas publicadas.
+- **R06F02T01P02:** comprobar que una ruta no publicada no aparece en el catálogo.
+- **R06F02T01P03:** consultar la ficha de una ruta publicada y comprobar que se recuperan sus datos.
+- **R06F02T01P04:** intentar acceder directamente a la ficha pública de una ruta no publicada y comprobar que no se ofrece como contenido del catálogo.
+
+##### R06F02T02 · Implementar la interfaz del catálogo
+
+Crear una interfaz pública que presente las rutas disponibles y permita acceder a sus fichas individuales.
+
+La presentación deberá permitir identificar las principales características de cada recorrido.
+
+- **R06F02T02P01:** acceder al catálogo público y comprobar que se muestran las rutas publicadas.
+- **R06F02T02P02:** seleccionar una ruta y comprobar que se accede a su ficha.
+- **R06F02T02P03:** comprobar que se muestran correctamente sus características principales.
+- **R06F02T02P04:** comprobar que no se necesita autenticación para consultar la información pública.
+
+##### R06F02T03 · Implementar la presentación del recorrido
+
+Mostrar en la ficha los puntos de salida y llegada y, cuando existan, los puntos de interés intermedios.
+
+Los puntos deberán presentarse respetando el orden establecido en la ruta.
+
+No será necesario calcular indicaciones de navegación ni dibujar un trazado interactivo.
+
+- **R06F02T03P01:** consultar una ruta con puntos intermedios y comprobar que aparecen ordenados correctamente.
+- **R06F02T03P02:** consultar una ruta sin puntos intermedios y comprobar que se muestran su salida y llegada.
+- **R06F02T03P03:** comprobar que los datos descriptivos del recorrido pueden consultarse sin utilizar servicios externos de navegación.
+
+---
+
+#### R06F03 · Creación y gestión de rutas por establecimientos
+
+El gestor de un establecimiento debe poder crear rutas para utilizarlas en las actividades organizadas por su local.
+
+Estas rutas no se incorporarán automáticamente al catálogo público de CafeRacer.
+
+Mientras una ruta permanezca bajo gestión del establecimiento, su gestor podrá modificar sus datos, imágenes, puntos del recorrido y archivo GPX.
+
+El gestor únicamente podrá administrar rutas pertenecientes a su ámbito de gestión.
+
+Una vez que una ruta haya sido publicada por primera vez por el administrador general, pasará a estar bajo gestión exclusiva de la administración central.
+
+Desde ese momento, el gestor que la creó dejará de poder modificarla, aunque posteriormente sea retirada del catálogo público.
+
+##### R06F03T01 · Implementar la creación de rutas por gestores
+
+Implementar en el backend la operación que permita a un gestor crear una ruta asociada a su establecimiento.
+
+Las nuevas rutas creadas por gestores deberán permanecer inicialmente fuera del catálogo público.
+
+- **R06F03T01P01:** crear una ruta como gestor y comprobar que queda asociada a su establecimiento.
+- **R06F03T01P02:** comprobar que la ruta creada no aparece automáticamente en el catálogo público.
+- **R06F03T01P03:** comprobar que la ruta creada puede ser consultada desde el área de gestión correspondiente.
+- **R06F03T01P04:** intentar crear una ruta como usuario registrado sin rol administrativo y comprobar que la operación es rechazada.
+
+##### R06F03T02 · Implementar la modificación de rutas gestionadas por un establecimiento
+
+Implementar las operaciones que permitan al gestor modificar las rutas que continúen bajo gestión de su establecimiento.
+
+La modificación deberá abarcar la información descriptiva y los puntos del recorrido.
+
+Las imágenes y el archivo GPX se gestionarán mediante sus operaciones correspondientes.
+
+- **R06F03T02P01:** modificar una ruta propia todavía no publicada y comprobar que los cambios se conservan.
+- **R06F03T02P02:** modificar los puntos del recorrido y comprobar que se actualizan correctamente.
+- **R06F03T02P03:** intentar modificar una ruta gestionada por otro establecimiento y comprobar que la operación es rechazada.
+- **R06F03T02P04:** intentar modificar una ruta que ya haya pasado a gestión central y comprobar que la operación es rechazada.
+
+##### R06F03T03 · Aplicar las restricciones de gestión de rutas
+
+Integrar las operaciones de rutas con las comprobaciones de autorización definidas en R02.
+
+El backend deberá comprobar tanto la relación con el establecimiento como la responsabilidad actual sobre la ruta.
+
+El identificador del creador original no concederá permisos permanentes de edición.
+
+- **R06F03T03P01:** modificar una ruta propia todavía gestionada por el establecimiento y comprobar que la operación es autorizada.
+- **R06F03T03P02:** intentar modificar una ruta de otro establecimiento cambiando su identificador y comprobar que se rechaza.
+- **R06F03T03P03:** comprobar que el creador original pierde el permiso de modificación cuando la ruta pasa a gestión central.
+- **R06F03T03P04:** retirar una ruta publicada del catálogo y comprobar que dicha retirada no devuelve al gestor original los permisos de edición.
+
+##### R06F03T04 · Implementar la interfaz de gestión de rutas del establecimiento
+
+Crear una interfaz privada desde la que el gestor pueda consultar sus rutas y crear o modificar aquellas sobre las que conserve permisos de gestión.
+
+Las rutas transferidas a gestión central deberán diferenciarse de las que todavía pueda editar.
+
+- **R06F03T04P01:** acceder como gestor y comprobar que puede consultar las rutas de su establecimiento.
+- **R06F03T04P02:** crear una ruta desde la interfaz y comprobar que queda registrada.
+- **R06F03T04P03:** editar una ruta todavía gestionada por el establecimiento y comprobar que se guardan los cambios.
+- **R06F03T04P04:** comprobar que una ruta transferida a gestión central no presenta acciones de modificación para el gestor.
+
+---
+
+#### R06F04 · Administración central y publicación de rutas
+
+El administrador general debe poder consultar y gestionar todas las rutas registradas en CafeRacer.
+
+Será el único perfil autorizado para decidir qué rutas se incorporan al catálogo público oficial.
+
+Antes de publicar una ruta creada por un gestor, el administrador podrá revisar sus características y modificar la información que considere necesario.
+
+La primera publicación supondrá que la ruta pasa a estar gestionada exclusivamente por la administración central.
+
+Esta responsabilidad se mantendrá incluso si posteriormente se retira la ruta del catálogo.
+
+La revisión y publicación se resolverán mediante las herramientas administrativas existentes, sin desarrollar un sistema independiente de solicitudes o aprobaciones.
+
+##### R06F04T01 · Implementar la consulta administrativa de rutas
+
+Implementar las operaciones necesarias para que el administrador general consulte todas las rutas, incluidas las no publicadas y las creadas por gestores.
+
+- **R06F04T01P01:** consultar como administrador las rutas publicadas.
+- **R06F04T01P02:** consultar como administrador las rutas no publicadas creadas por gestores.
+- **R06F04T01P03:** comprobar que puede conocerse el establecimiento de origen de una ruta cuando corresponda.
+- **R06F04T01P04:** intentar utilizar estas operaciones administrativas sin permisos suficientes y comprobar que el acceso es rechazado.
+
+##### R06F04T02 · Implementar la creación y edición global de rutas
+
+Implementar las operaciones que permitan al administrador general crear rutas y modificar cualquiera de las existentes, independientemente de su origen o estado de publicación.
+
+- **R06F04T02P01:** crear una ruta como administrador general y comprobar que queda registrada.
+- **R06F04T02P02:** modificar una ruta creada por un gestor y comprobar que los cambios se conservan.
+- **R06F04T02P03:** modificar una ruta publicada y comprobar que se actualiza correctamente.
+- **R06F04T02P04:** modificar una ruta retirada del catálogo y comprobar que conserva su gestión central.
+
+##### R06F04T03 · Implementar la publicación de rutas
+
+Implementar una operación exclusiva del administrador general que permita publicar una ruta en el catálogo oficial.
+
+Antes de publicarla deberán comprobarse los datos obligatorios necesarios para presentar correctamente su ficha pública.
+
+En la primera publicación, la ruta pasará a estar bajo gestión central.
+
+- **R06F04T03P01:** publicar una ruta válida como administrador general y comprobar que aparece en el catálogo público.
+- **R06F04T03P02:** intentar publicar una ruta con información obligatoria incompleta y comprobar que se rechaza.
+- **R06F04T03P03:** intentar publicar una ruta como gestor y comprobar que la operación es rechazada.
+- **R06F04T03P04:** publicar una ruta creada por un gestor y comprobar que pasa a gestión central.
+- **R06F04T03P05:** comprobar que el gestor original deja de poder editarla después de la publicación.
+
+##### R06F04T04 · Implementar la retirada de rutas del catálogo
+
+Implementar una operación que permita al administrador general retirar una ruta del catálogo público sin eliminar su información.
+
+La retirada deberá conservar la gestión central y las relaciones existentes con salidas organizadas.
+
+- **R06F04T04P01:** retirar una ruta publicada y comprobar que deja de aparecer en el catálogo público.
+- **R06F04T04P02:** comprobar que la ruta retirada continúa disponible para su gestión administrativa.
+- **R06F04T04P03:** comprobar que la retirada no devuelve permisos de modificación al gestor original.
+- **R06F04T04P04:** comprobar que la retirada no elimina las relaciones históricas con salidas organizadas.
+- **R06F04T04P05:** volver a publicar una ruta retirada y comprobar que recupera su visibilidad pública.
+
+##### R06F04T05 · Implementar la interfaz de administración central
+
+Crear la interfaz administrativa para consultar, crear, revisar, modificar, publicar y retirar rutas.
+
+La interfaz deberá diferenciar las rutas publicadas de las no publicadas y permitir identificar su origen cuando corresponda.
+
+- **R06F04T05P01:** consultar desde la interfaz administrativa rutas creadas por distintos establecimientos.
+- **R06F04T05P02:** modificar una ruta desde el área administrativa y comprobar que se conservan los cambios.
+- **R06F04T05P03:** publicar una ruta desde la interfaz y comprobar que aparece en el catálogo.
+- **R06F04T05P04:** retirar una ruta y comprobar que deja de mostrarse públicamente.
+- **R06F04T05P05:** comprobar que las acciones de publicación y retirada no están disponibles para gestores.
+
+---
+
+#### R06F05 · Gestión y descarga de archivos GPX
+
+El sistema debe permitir asociar opcionalmente un archivo GPX a una ruta.
+
+Los gestores podrán incorporar o sustituir el archivo GPX de las rutas que todavía administren.
+
+El administrador general podrá gestionar los archivos GPX de cualquier ruta.
+
+La descarga para uso del usuario estará reservada a cuentas con una membresía activa.
+
+Un miembro activo podrá descargar el GPX:
+
+- desde la ficha de una ruta publicada;
+- desde la información de una salida organizada cuando esta utilice una ruta no publicada que disponga de GPX.
+
+La autorización de descarga deberá comprobarse en el backend. La existencia de una dirección directa al archivo no deberá permitir eludir las condiciones de acceso.
+
+CafeRacer no generará automáticamente archivos GPX.
+
+##### R06F05T01 · Implementar la incorporación de archivos GPX
+
+Implementar las operaciones necesarias para asociar un archivo GPX existente a una ruta.
+
+La operación deberá validar que el archivo proporcionado corresponde al formato admitido y aplicar las restricciones de gestión de la ruta.
+
+- **R06F05T01P01:** adjuntar un archivo GPX válido a una ruta y comprobar que queda asociado.
+- **R06F05T01P02:** intentar adjuntar un archivo de formato no admitido y comprobar que se rechaza.
+- **R06F05T01P03:** adjuntar un GPX como gestor a una ruta que administra y comprobar que se permite.
+- **R06F05T01P04:** intentar adjuntar un GPX como gestor a una ruta transferida a gestión central y comprobar que se rechaza.
+- **R06F05T01P05:** adjuntar un GPX como administrador general a una ruta y comprobar que se permite.
+
+##### R06F05T02 · Implementar la sustitución de archivos GPX
+
+Permitir que los perfiles autorizados sustituyan el archivo GPX asociado a una ruta.
+
+La sustitución deberá respetar la responsabilidad actual sobre su gestión.
+
+- **R06F05T02P01:** sustituir el GPX de una ruta administrada por un establecimiento y comprobar que queda asociado el nuevo archivo.
+- **R06F05T02P02:** sustituir el GPX de una ruta publicada como administrador general y comprobar que se actualiza.
+- **R06F05T02P03:** intentar sustituir el GPX de una ruta publicada como gestor y comprobar que se rechaza.
+
+##### R06F05T03 · Implementar la descarga protegida para miembros
+
+Implementar en el backend una operación que permita descargar el archivo GPX cuando el usuario disponga de una membresía activa y se cumplan las condiciones de acceso al recurso.
+
+La consulta pública de la información de una ruta no concederá permiso para descargar su GPX.
+
+- **R06F05T03P01:** descargar el GPX de una ruta publicada con una membresía activa y comprobar que se obtiene correctamente.
+- **R06F05T03P02:** intentar descargarlo sin autenticación y comprobar que se rechaza.
+- **R06F05T03P03:** intentar descargarlo con una cuenta registrada sin membresía activa y comprobar que se rechaza.
+- **R06F05T03P04:** intentar descargarlo con una membresía expirada y comprobar que se rechaza.
+- **R06F05T03P05:** intentar acceder directamente al recurso protegido mediante una petición manipulada y comprobar que no se eluden los permisos.
+
+##### R06F05T04 · Permitir el acceso al GPX desde salidas organizadas
+
+Implementar la posibilidad de descargar el GPX de una ruta no publicada cuando esté asociada a una salida organizada accesible y el usuario disponga de una membresía activa.
+
+Esta funcionalidad no supondrá que la ruta pase a estar publicada dentro del catálogo general.
+
+- **R06F05T04P01:** acceder como miembro activo a una salida con ruta no publicada y comprobar que puede descargarse su GPX cuando exista.
+- **R06F05T04P02:** comprobar que la ruta utilizada en la salida continúa excluida del catálogo público.
+- **R06F05T04P03:** intentar descargar el GPX desde la salida sin membresía activa y comprobar que se rechaza.
+- **R06F05T04P04:** intentar obtener el GPX de una ruta no publicada que no corresponda al contexto autorizado y comprobar que se rechaza.
+
+##### R06F05T05 · Implementar las interfaces de gestión y descarga de GPX
+
+Incorporar las acciones necesarias para adjuntar o sustituir archivos GPX desde las interfaces de gestión de rutas.
+
+En las fichas públicas y salidas organizadas, mostrar la descarga únicamente cuando exista archivo y el usuario cumpla las condiciones correspondientes.
+
+La ausencia de un archivo GPX no deberá impedir consultar la información de la ruta.
+
+- **R06F05T05P01:** adjuntar un GPX desde una interfaz de gestión autorizada y comprobar que queda asociado.
+- **R06F05T05P02:** acceder como miembro activo a una ruta publicada con GPX y comprobar que puede descargarlo.
+- **R06F05T05P03:** comprobar que un usuario sin membresía activa no dispone de la acción de descarga exclusiva.
+- **R06F05T05P04:** consultar una ruta sin GPX y comprobar que su información permanece disponible.
+- **R06F05T05P05:** comprobar que los controles visuales no sustituyen las restricciones aplicadas por el backend.
+
+---
+
+#### R06F06 · Reutilización de rutas en salidas organizadas
+
+Las rutas deben poder asociarse a salidas organizadas por CafeRacer.
+
+Una misma ruta podrá utilizarse en distintas salidas, con fechas y condiciones de participación diferentes.
+
+Los gestores podrán utilizar:
+
+- rutas publicadas del catálogo general;
+- rutas no publicadas que pertenezcan al ámbito de gestión de su establecimiento.
+
+El administrador general podrá gestionar las asociaciones dentro de su ámbito global de administración.
+
+Una ruta no publicada podrá utilizarse en una salida sin que ello implique incorporarla al catálogo oficial.
+
+La retirada de una ruta del catálogo público no deberá eliminar las asociaciones ni la información necesaria para conservar el historial de las salidas.
+
+##### R06F06T01 · Implementar la asociación de rutas con salidas
+
+Implementar la relación necesaria para que una salida organizada disponga de una ruta asociada.
+
+La creación y gestión de la salida se desarrollará dentro de `R08 · Salidas organizadas`.
+
+- **R06F06T01P01:** asociar una ruta publicada a una salida y comprobar que la relación queda registrada.
+- **R06F06T01P02:** asociar una ruta no publicada del establecimiento a una salida propia y comprobar que se permite.
+- **R06F06T01P03:** asociar la misma ruta a varias salidas y comprobar que se conservan todas las relaciones.
+- **R06F06T01P04:** intentar asociar como gestor una ruta no publicada de otro establecimiento y comprobar que se rechaza.
+
+##### R06F06T02 · Presentar la información del recorrido desde una salida
+
+Implementar la consulta de las características de la ruta asociada a una salida.
+
+Aunque la ruta no esté publicada en el catálogo general, la información pública de la salida deberá permitir conocer las características necesarias del recorrido.
+
+Esta consulta no concederá acceso general a la administración de la ruta ni a la descarga de su archivo GPX.
+
+- **R06F06T02P01:** consultar una salida con una ruta publicada y comprobar que puede mostrarse su información.
+- **R06F06T02P02:** consultar una salida con una ruta no publicada y comprobar que se muestran los datos necesarios del recorrido.
+- **R06F06T02P03:** comprobar que mostrar una ruta no publicada dentro de una salida no la incorpora al catálogo público.
+- **R06F06T02P04:** comprobar que la consulta pública de la salida no permite descargar directamente un GPX exclusivo.
+
+##### R06F06T03 · Conservar las relaciones históricas entre rutas y salidas
+
+Implementar las asociaciones de forma que la retirada de una ruta del catálogo no elimine los datos necesarios para reconstruir las salidas que la hayan utilizado.
+
+No se permitirá una eliminación física que destruya información requerida por salidas históricas.
+
+- **R06F06T03P01:** vincular una ruta a una salida y retirar posteriormente la ruta del catálogo, comprobando que la relación se conserva.
+- **R06F06T03P02:** comprobar que una salida histórica continúa identificando la ruta utilizada.
+- **R06F06T03P03:** comprobar que las operaciones de gestión no eliminan físicamente rutas cuando ello supondría perder asociaciones históricas.
 
 ---
 
@@ -1718,7 +2120,7 @@ Las funciones concretas asociadas a este requisito se desarrollarán posteriorme
 
 ### R08 · Salidas organizadas
 
-**Requisito:** CafeRacer debe permitir publicar y gestionar salidas en motocicleta organizadas por sus establecimientos, vinculadas a una ruta y reservadas a usuarios con una membresía activa.
+**Requisito:** CafeRacer debe permitir publicar y gestionar salidas en moto organizadas por sus establecimientos, vinculadas a una ruta y reservadas a usuarios con una membresía activa.
 
 **Ámbito confirmado:** Este requisito comprende:
 
@@ -1751,7 +2153,7 @@ Las funciones concretas asociadas a este requisito se desarrollarán posteriorme
 
 ### R09 · Aparcamiento
 
-**Requisito:** CafeRacer debe permitir consultar y gestionar la disponibilidad de aparcamiento para motocicletas mediante bloques asociados a un establecimiento, una fecha, una franja horaria, una capacidad y, cuando corresponda, un coste en créditos.
+**Requisito:** CafeRacer debe permitir consultar y gestionar la disponibilidad de aparcamiento para motos mediante bloques asociados a un establecimiento, una fecha, una franja horaria, una capacidad y, cuando corresponda, un coste en créditos.
 
 **Ámbito confirmado:** Este requisito comprende:
 

@@ -14,7 +14,7 @@ La línea base inicial procede del anteproyecto presentado el 25/09/2026. Las de
 
 CafeRacer es una aplicación web desarrollada como Trabajo Fin de Grado del ciclo de Desarrollo de Aplicaciones Web.
 
-El proyecto plantea una plataforma asociada a una franquicia ficticia de establecimientos inspirados en la cultura de la motocicleta clásica, especialmente en los movimientos café racer y scrambler.
+El proyecto plantea una plataforma asociada a una franquicia ficticia de establecimientos inspirados en la cultura de la moto clásica, especialmente en los movimientos café racer y scrambler.
 
 La plataforma combina dos vertientes principales:
 
@@ -31,7 +31,7 @@ Un establecimiento CafeRacer se concibe como un clubhouse motociclista de carác
 
 El concepto pretende trasladar parte de la dimensión social, cultural y comunitaria asociada tradicionalmente a los clubes motociclistas a un entorno más accesible y generalista, organizado mediante una franquicia y alejado de las estructuras, jerarquías y códigos internos propios de un motoclub tradicional.
 
-Los establecimientos se plantean como espacios urbanos vinculados al motociclismo y a la cultura retro contemporánea. Su ubicación ideal se sitúa dentro o en el entorno urbano de las ciudades, evitando tanto las zonas centrales poco adecuadas para el acceso y estacionamiento de motocicletas como una localización exclusivamente de carretera.
+Los establecimientos se plantean como espacios urbanos vinculados al motociclismo y a la cultura retro contemporánea. Su ubicación ideal se sitúa dentro o en el entorno urbano de las ciudades, evitando tanto las zonas centrales poco adecuadas para el acceso y estacionamiento de motos como una localización exclusivamente de carretera.
 
 Cada establecimiento combina distintas funciones y puede actuar como punto de encuentro, espacio cultural, lugar de descanso y centro de actividad para aficionados al motociclismo.
 
@@ -41,7 +41,7 @@ El concepto inicial contempla como elementos comunes:
 
 - cafetería;
 - terraza o espacio asociado a la cafetería;
-- aparcamiento para motocicletas;
+- aparcamiento para motos;
 - espacio cultural polivalente destinado a exposiciones, conciertos y otros eventos;
 - oficina o zona interna de gestión;
 - zona de exposición y venta de merchandising CafeRacer.
@@ -61,7 +61,7 @@ Entre las posibles ampliaciones físicas de un establecimiento se contemplan:
 - barbería o peluquería;
 - librería o espacio dedicado a publicaciones;
 - zona dedicada a música y formatos físicos como discos de vinilo;
-- exposición o concesionario de marcas de motocicletas relacionadas con la identidad del establecimiento;
+- exposición o concesionario de marcas de motos relacionadas con la identidad del establecimiento;
 - otros servicios compatibles con la cultura y orientación de la franquicia.
 
 La existencia de estos servicios adicionales no implica que deban disponer de funcionalidades específicas dentro de la aplicación. En el alcance inicial podrán tratarse simplemente como servicios asociados a la ficha de cada establecimiento.
@@ -82,7 +82,7 @@ Dentro de este concepto, un establecimiento CafeRacer puede desempeñar distinto
 - lugar habitual de reunión para grupos locales;
 - sede o punto de referencia para eventos y actividades organizadas por la propia franquicia.
 
-La combinación de cafetería, aparcamiento para motocicletas, espacios sociales y ambiente relacionado con la cultura motociclista pretende favorecer de forma natural este uso.
+La combinación de cafetería, aparcamiento para motos, espacios sociales y ambiente relacionado con la cultura motociclista pretende favorecer de forma natural este uso.
 
 El sistema de créditos y recompensas podrá apoyar esta estrategia mediante acciones promocionales de los establecimientos. Otros incentivos o campañas más avanzadas podrán plantearse posteriormente sin formar parte necesariamente del alcance inicial.
 
@@ -319,7 +319,7 @@ La parte pública incluirá además:
 
 - agenda de eventos y actividades;
 - catálogo informativo de productos de merchandising;
-- catálogo de rutas para motocicletas;
+- catálogo de rutas para motos;
 - información básica y detallada de los recorridos publicados;
 - consulta de las actividades asociadas a los establecimientos;
 - utilización de la ubicación del usuario, previa autorización, para identificar el establecimiento CafeRacer más cercano.
@@ -354,11 +354,11 @@ Los usuarios que dispongan de una membresía activa tendrán además acceso a la
 
 Cuando una membresía expire, la cuenta continuará activa y conservará sus datos, historial, reservas y créditos acumulados. Únicamente dejarán de estar disponibles las funcionalidades que requieran expresamente una membresía activa.
 
-### 5.3 Rutas para motocicletas
+### 5.3 Rutas para motos
 
 [CONFIRMADO]
 
-CafeRacer dispondrá de un catálogo de rutas para motocicletas que podrán consultarse independientemente de las salidas organizadas por la franquicia.
+CafeRacer dispondrá de un catálogo de rutas para motos que podrán consultarse independientemente de las salidas organizadas por la franquicia.
 
 Una ruta representa un recorrido reutilizable y no está asociada necesariamente a una fecha o actividad concreta.
 
@@ -394,7 +394,7 @@ El tipo de recorrido distinguirá inicialmente entre:
 - circular;
 - lineal.
 
-El porcentaje de recorrido offroad indicará de forma aproximada qué parte del itinerario transcurre fuera de vías asfaltadas. Este dato permitirá al usuario valorar la adecuación de la ruta al tipo de motocicleta y al uso que pretende realizar.
+El porcentaje de recorrido offroad indicará de forma aproximada qué parte del itinerario transcurre fuera de vías asfaltadas. Este dato permitirá al usuario valorar la adecuación de la ruta al tipo de moto y al uso que pretende realizar.
 
 La interfaz podrá acompañar este porcentaje mediante indicadores descriptivos como nivel offroad bajo, medio o alto, sin sustituir el dato numérico principal.
 
@@ -424,6 +424,10 @@ Los usuarios con una membresía activa tendrán además acceso a los recursos id
 
 En el alcance inicial, la consulta del catálogo público de rutas no requerirá una membresía activa.
 
+Las fichas públicas mostrarán las características del recorrido, sus imágenes y los puntos de paso ordenados. No será necesario representar el trazado completo sobre un mapa interactivo.
+
+Los archivos GPX, cuando estén disponibles, podrán descargarse únicamente por usuarios con una membresía activa. La autorización deberá comprobarse en el backend.
+
 #### Relación con las salidas organizadas
 
 [CONFIRMADO]
@@ -438,6 +442,10 @@ De esta forma podrán existir:
 - rutas creadas específicamente para una salida o actividad y que no se encuentren publicadas como contenido independiente.
 
 Aunque la ruta asociada a una salida no forme parte del catálogo público, la página o información de dicha salida deberá mostrar los datos del recorrido necesarios para que el usuario pueda conocer sus características.
+
+Cuando una salida organizada utilice una ruta no publicada que disponga de archivo GPX, los miembros activos podrán descargarlo desde la información de dicha salida.
+
+Este acceso no implicará la publicación de la ruta en el catálogo general.
 
 Una misma ruta podrá utilizarse en diferentes salidas organizadas a lo largo del tiempo.
 
@@ -457,12 +465,14 @@ No forman parte del alcance inicial:
 - integración de tráfico o meteorología;
 - creación de rutas por parte de usuarios registrados;
 - comentarios, valoraciones o edición colaborativa de rutas.
+- representación interactiva del trazado completo sobre mapas;
+- sistema interno de solicitudes de modificación o retirada de rutas oficiales.
 
 ### 5.4 Salidas organizadas y puntos de encuentro
 
 [CONFIRMADO]
 
-CafeRacer organizará salidas en motocicleta asociadas a una fecha, un recorrido y unas condiciones concretas de participación.
+CafeRacer organizará salidas en moto asociadas a una fecha, un recorrido y unas condiciones concretas de participación.
 
 A diferencia de las rutas publicadas como contenido permanente, una salida organizada representa una actividad concreta de la franquicia y estará vinculada a una ruta existente dentro del sistema.
 
@@ -523,7 +533,7 @@ Una misma ruta podrá utilizarse en diferentes salidas organizadas a lo largo de
 
 La primera versión de CafeRacer contemplará tres tipos principales de reserva:
 
-- plazas de aparcamiento para motocicletas;
+- plazas de aparcamiento para motos;
 - plazas en eventos;
 - plazas en salidas organizadas por CafeRacer.
 
@@ -677,9 +687,19 @@ El gestor podrá:
 - modificar o cancelar las salidas;
 - consultar sus reservas y participantes.
 
-Las rutas creadas por un gestor podrán utilizarse en las salidas organizadas de su establecimiento aunque no estén publicadas en el catálogo general de rutas.
+Los gestores podrán crear rutas para sus actividades y modificar aquellas que continúen bajo la gestión de su establecimiento, incluyendo sus datos, puntos de recorrido, imágenes y archivos GPX.
 
-La publicación de una ruta en el catálogo público de CafeRacer será responsabilidad exclusiva del administrador general. De esta forma, el gestor podrá preparar y utilizar recorridos para sus actividades, mientras que la franquicia mantendrá el control editorial sobre las rutas que se presentan como contenido público general.
+Estas rutas podrán utilizarse en salidas organizadas aunque no estén publicadas en el catálogo general.
+
+La publicación de rutas en el catálogo oficial corresponderá exclusivamente al administrador general, que podrá revisar y modificar su información antes de publicarlas.
+
+Cuando una ruta creada por un gestor sea publicada por primera vez, pasará a estar bajo gestión exclusiva de la administración central.
+
+Desde ese momento, el gestor original perderá los permisos de modificación, aunque podrá continuar utilizando la ruta en sus actividades.
+
+La retirada posterior de la ruta del catálogo público no devolverá automáticamente su gestión al establecimiento que la creó.
+
+Las solicitudes de modificación o retirada de rutas oficiales se comunicarán fuera de la aplicación. No se desarrollará un sistema interno de solicitudes dentro del alcance inicial.
 
 #### Gestión del aparcamiento
 
