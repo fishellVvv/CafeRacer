@@ -281,13 +281,17 @@ Dispone de todos los permisos correspondientes a un usuario registrado y, adicio
 
 ### 4.1 Créditos asociados a la membresía
 
-Mientras la membresía permanezca activa, el socio recibirá la asignación mensual de créditos definida para el programa.
+Mientras la membresía permanezca activa, el socio tendrá derecho a recibir créditos calculados por mes natural.
+
+La primera asignación se realizará al confirmar la activación y será proporcional a los días de vigencia restantes del mes.
+
+Al comenzar cada mes posterior, el sistema asignará los créditos correspondientes al periodo de vigencia cubierto durante ese mes.
+
+Cuando una renovación amplíe los días cubiertos por una membresía dentro del mismo mes, el usuario recibirá únicamente los créditos adicionales que correspondan.
 
 Estos créditos se acumularán con el resto de su saldo.
 
-La modalidad mensual, trimestral o anual determinará la duración de la membresía, pero la asignación ordinaria de créditos se realizará mensualmente.
-
-Cuando la membresía expire, dejarán de generarse nuevas asignaciones mensuales.
+Cuando la membresía expire, dejarán de generarse nuevas asignaciones por los periodos no cubiertos.
 
 Los créditos obtenidos anteriormente permanecerán disponibles.
 
@@ -508,10 +512,13 @@ La recompensa podrá concederse a un usuario independientemente de que disponga 
 Toda transferencia deberá:
 
 - utilizar únicamente créditos disponibles;
+- utilizar una cantidad positiva;
 - identificar al usuario beneficiario;
 - indicar la cantidad;
 - incluir un motivo o concepto;
 - conservarse en el historial de movimientos.
+
+La transferencia deberá descontar los créditos del saldo promocional del establecimiento y añadir la misma cantidad al saldo del usuario beneficiario como una única operación consistente.
 
 El gestor no podrá:
 
@@ -606,16 +613,23 @@ La gestión de la membresía deberá mantenerse diferenciada de la gestión del 
 
 ### 6.4 Créditos
 
-El administrador podrá:
+El administrador general podrá:
 
-- consultar la información necesaria sobre los movimientos de créditos;
-- asignar créditos a un usuario registrado dejando constancia del motivo;
-- asignar créditos promocionales a un establecimiento;
-- consultar los movimientos necesarios para administrar el sistema.
+- consultar los saldos y movimientos necesarios para administrar el sistema;
+- incrementar el saldo de créditos de un usuario registrado;
+- reducir el saldo de créditos de un usuario registrado;
+- incrementar el saldo promocional de un establecimiento;
+- reducir el saldo promocional de un establecimiento.
 
-Las operaciones deberán conservar su trazabilidad.
+Los incrementos y reducciones serán operaciones diferenciadas.
 
-El administrador no deberá modificar los saldos mediante operaciones que eliminen o alteren el historial de movimientos.
+Cada ajuste requerirá una cantidad positiva, un tipo de motivo seleccionado de una lista predefinida y un comentario obligatorio.
+
+Antes de ejecutarlo, el administrador deberá confirmar expresamente la operación.
+
+Ninguna reducción podrá provocar que un saldo quede por debajo de cero.
+
+Los movimientos confirmados no podrán editarse ni eliminarse. Las correcciones se realizarán mediante nuevos movimientos compensatorios que conserven la trazabilidad.
 
 ### 6.5 Rutas
 

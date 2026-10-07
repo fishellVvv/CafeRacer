@@ -818,8 +818,8 @@ Implementar el comportamiento necesario para que la expiración de una membresí
 
 - saldo de créditos para usuarios registrados;
 - historial de movimientos;
-- asignación mensual de créditos a miembros activos;
-- asignaciones realizadas por el administrador general;
+- asignación de créditos por membresía calculada proporcionalmente por mes natural;
+- ajustes administrativos positivos y negativos sobre saldos de usuarios y establecimientos;
 - saldo promocional propio de cada establecimiento;
 - transferencia de créditos promocionales desde un establecimiento a un usuario registrado;
 - consumo de créditos en servicios autorizados;
@@ -834,7 +834,438 @@ Disponer de saldo suficiente no concederá por sí mismo acceso a un servicio si
 
 Quedan fuera del alcance inicial la compra directa de créditos, las transferencias entre usuarios, la caducidad de créditos y la generación automática de créditos mediante TPV u otros sistemas externos.
 
-Las funciones concretas asociadas a este requisito se desarrollarán posteriormente.
+#### R04F01 · Saldos e historial de créditos
+
+El sistema debe mantener un saldo de créditos para cada usuario registrado y un saldo promocional para cada establecimiento CafeRacer.
+
+Todo cambio en un saldo deberá producirse mediante una operación de créditos registrada. Los saldos no podrán modificarse mediante la edición o eliminación de movimientos históricos.
+
+Los créditos no utilizados no caducarán y la expiración de una membresía no deberá eliminar ni bloquear el saldo acumulado.
+
+##### R04F01T01 · Representar los saldos y movimientos de créditos
+
+Implementar la persistencia necesaria para mantener los saldos de usuarios y establecimientos y registrar los movimientos que los modifican.
+
+Cada movimiento deberá permitir conservar, cuando corresponda:
+
+- fecha y hora;
+- tipo de operación;
+- cantidad;
+- origen;
+- destino;
+- motivo o concepto;
+- comentario cuando la operación lo requiera;
+- saldo resultante;
+- relación con el recurso u operación que haya originado el movimiento cuando exista.
+
+La representación concreta de cuentas, saldos y movimientos en la base de datos se definirá posteriormente al diseñar el modelo de datos.
+
+- **R04F01T01P01:** comprobar que un usuario registrado puede disponer de un saldo de créditos.
+- **R04F01T01P02:** comprobar que un establecimiento puede disponer de un saldo promocional independiente.
+- **R04F01T01P03:** registrar un movimiento y comprobar que conserva la información necesaria para reconstruir la operación.
+- **R04F01T01P04:** comprobar que los movimientos de usuarios y establecimientos pueden distinguirse correctamente.
+
+##### R04F01T02 · Implementar la consulta del saldo y movimientos propios
+
+Implementar en el backend las operaciones que permitan a un usuario registrado consultar su saldo actual y su historial de movimientos.
+
+El usuario únicamente podrá consultar la información correspondiente a su propia cuenta.
+
+- **R04F01T02P01:** consultar el saldo propio y comprobar que coincide con los movimientos registrados.
+- **R04F01T02P02:** consultar el historial propio y comprobar que se recuperan sus movimientos.
+- **R04F01T02P03:** intentar consultar el saldo o movimientos privados de otro usuario y comprobar que el acceso es rechazado.
+
+##### R04F01T03 · Implementar la interfaz de créditos del usuario
+
+Crear la interfaz privada que permita consultar el saldo disponible y el historial de movimientos.
+
+Cada movimiento deberá mostrar la información necesaria para que el usuario pueda identificar su naturaleza y efecto sobre el saldo.
+
+- **R04F01T03P01:** consultar desde la interfaz el saldo de un usuario y comprobar que se muestra correctamente.
+- **R04F01T03P02:** comprobar que el historial presenta los movimientos asociados a la cuenta autenticada.
+- **R04F01T03P03:** realizar una operación que modifique el saldo y comprobar que la interfaz refleja el nuevo saldo y movimiento.
+
+---
+
+#### R04F02 · Asignación de créditos por membresía
+
+Los usuarios con una membresía activa recibirán una cantidad de créditos definida para cada mes natural.
+
+La cantidad base mensual se determinará posteriormente como parámetro del sistema.
+
+La asignación deberá ser proporcional al número de días del mes natural durante los que la membresía se encuentre activa.
+
+La cantidad correspondiente a un mes se calculará a partir de:
+
+- la cantidad base mensual de créditos;
+- el número total de días del mes;
+- los días de ese mes cubiertos por una membresía activa.
+
+Si la membresía cubre el mes natural completo, corresponderá la asignación mensual completa.
+
+Si solo cubre una parte del mes, corresponderá la parte proporcional.
+
+La precisión o regla de redondeo necesaria para representar cantidades no enteras se concretará junto con la cantidad mensual y el modelo definitivo de créditos.
+
+##### R04F02T01 · Calcular la asignación correspondiente a un mes natural
+
+Implementar la lógica que determine la cantidad de créditos correspondiente a un usuario para un mes natural según los días durante los que disponga de una membresía activa.
+
+El cálculo deberá tener en cuenta las fechas de inicio y finalización de la membresía.
+
+- **R04F02T01P01:** utilizar una membresía activa durante todo un mes y comprobar que corresponde la asignación mensual completa.
+- **R04F02T01P02:** utilizar una membresía que comience durante el mes y comprobar que la asignación se calcula únicamente sobre los días cubiertos.
+- **R04F02T01P03:** utilizar una membresía que expire durante el mes y comprobar que la asignación se calcula únicamente sobre los días cubiertos.
+- **R04F02T01P04:** comprobar el cálculo en meses con diferente número de días.
+
+##### R04F02T02 · Realizar la primera asignación al activar una membresía
+
+Cuando el administrador confirme una primera activación, implementar la generación inmediata de los créditos correspondientes a los días cubiertos desde el inicio de la membresía hasta el final del mes natural.
+
+La operación deberá registrarse como una asignación por membresía.
+
+- **R04F02T02P01:** activar una membresía el primer día del mes y comprobar que se genera la asignación mensual completa.
+- **R04F02T02P02:** activar una membresía durante el mes y comprobar que se genera únicamente la cantidad proporcional correspondiente.
+- **R04F02T02P03:** comprobar que la asignación incrementa el saldo del usuario.
+- **R04F02T02P04:** comprobar que se registra un movimiento identificable como asignación por membresía.
+
+##### R04F02T03 · Implementar la asignación periódica al inicio de cada mes
+
+Implementar el proceso que, al comenzar un mes natural, determine los días de dicho mes que están cubiertos por la membresía vigente y genere la asignación correspondiente.
+
+Si en ese momento la membresía cubre el mes completo, se asignará la cantidad mensual completa.
+
+Si la fecha de finalización se encuentra dentro del mes, se asignará únicamente la parte proporcional conocida en ese momento.
+
+- **R04F02T03P01:** comenzar un mes con una membresía que cubra todo el periodo y comprobar que se genera la asignación completa.
+- **R04F02T03P02:** comenzar un mes con una membresía que expire antes de finalizarlo y comprobar que se genera una asignación proporcional.
+- **R04F02T03P03:** comenzar un mes sin una membresía activa y comprobar que no se genera una asignación.
+- **R04F02T03P04:** comprobar que ejecutar nuevamente el proceso para el mismo usuario y periodo no duplica una asignación ya realizada.
+
+##### R04F02T04 · Ajustar la asignación cuando una renovación amplíe la cobertura del mes
+
+Implementar la lógica necesaria para que una renovación confirmada durante un mes pueda completar la asignación correspondiente cuando amplíe los días de membresía activa de ese mismo mes.
+
+El sistema deberá calcular la diferencia entre los créditos que corresponden con la nueva cobertura y los que ya hayan sido asignados para ese mes.
+
+Únicamente deberá generarse la diferencia positiva pendiente.
+
+Esta operación deberá quedar registrada como parte de la asignación de créditos por membresía.
+
+- **R04F02T04P01:** haber recibido una asignación parcial y renovar posteriormente de forma que la membresía cubra todo el mes, comprobando que se asigna únicamente la diferencia pendiente.
+- **R04F02T04P02:** renovar una membresía sin ampliar los días cubiertos del mes actual y comprobar que no se generan créditos adicionales para dicho mes.
+- **R04F02T04P03:** comprobar que la suma de las asignaciones realizadas para un mismo mes coincide con la cantidad que corresponde a los días finalmente cubiertos.
+- **R04F02T04P04:** comprobar que una renovación no provoca una asignación duplicada del mismo periodo.
+
+##### R04F02T05 · Gestionar una reactivación dentro de un mes ya iniciado
+
+Cuando una membresía expirada vuelva a activarse mediante una renovación confirmada, implementar la asignación correspondiente a los nuevos días cubiertos del mes natural.
+
+Si el usuario ya hubiera recibido créditos por un periodo anterior del mismo mes, el sistema deberá conservar dicha asignación y añadir únicamente los créditos correspondientes al nuevo periodo de vigencia.
+
+- **R04F02T05P01:** expirar una membresía y renovarla posteriormente durante el mismo mes, comprobando que se asignan créditos por los nuevos días cubiertos.
+- **R04F02T05P02:** comprobar que los créditos recibidos anteriormente durante ese mes no se eliminan ni se vuelven a generar.
+- **R04F02T05P03:** comprobar que la asignación total del mes corresponde al conjunto de días en los que existió una membresía activa.
+
+---
+
+#### R04F03 · Ajustes administrativos sobre créditos de usuarios
+
+El administrador general debe poder incrementar o reducir de forma controlada el saldo de un usuario registrado.
+
+El incremento y la reducción se implementarán como operaciones distintas para evitar ambigüedades en la gestión.
+
+Cada ajuste deberá requerir:
+
+- una cantidad positiva introducida para la operación;
+- la selección de un tipo de motivo entre los disponibles;
+- un comentario obligatorio;
+- una confirmación explícita antes de ejecutar el movimiento.
+
+La reducción nunca podrá provocar un saldo inferior a cero.
+
+Un movimiento confirmado no podrá editarse ni eliminarse posteriormente.
+
+Si se detecta un error después de confirmar la operación, deberá realizarse un nuevo movimiento compensatorio.
+
+##### R04F03T01 · Implementar el incremento administrativo de créditos de un usuario
+
+Implementar en el backend una operación que permita al administrador general añadir una cantidad de créditos al saldo de un usuario.
+
+La cantidad introducida deberá ser superior a cero.
+
+La operación deberá registrar el tipo de motivo y el comentario obligatorio proporcionados por el administrador.
+
+- **R04F03T01P01:** incrementar el saldo de un usuario y comprobar que se añade la cantidad indicada.
+- **R04F03T01P02:** comprobar que el movimiento registra el administrador que realiza la operación, la cantidad, el tipo de motivo y el comentario.
+- **R04F03T01P03:** intentar realizar el incremento sin seleccionar un tipo de motivo y comprobar que la operación es rechazada.
+- **R04F03T01P04:** intentar realizar el incremento sin comentario y comprobar que la operación es rechazada.
+- **R04F03T01P05:** intentar utilizar una cantidad igual o inferior a cero y comprobar que la operación es rechazada.
+- **R04F03T01P06:** intentar realizar la operación con un usuario sin permisos de administrador general y comprobar que es rechazada.
+
+##### R04F03T02 · Implementar la reducción administrativa de créditos de un usuario
+
+Implementar en el backend una operación independiente que permita al administrador general restar créditos del saldo de un usuario.
+
+La cantidad indicada deberá ser positiva y representar los créditos que se desean retirar.
+
+La operación deberá rechazarse cuando su aplicación provocase un saldo negativo.
+
+- **R04F03T02P01:** reducir el saldo de un usuario y comprobar que se descuenta la cantidad indicada.
+- **R04F03T02P02:** intentar retirar una cantidad superior al saldo disponible y comprobar que la operación es rechazada.
+- **R04F03T02P03:** comprobar que el saldo nunca queda por debajo de cero.
+- **R04F03T02P04:** intentar realizar la reducción sin tipo de motivo o sin comentario y comprobar que la operación es rechazada.
+- **R04F03T02P05:** comprobar que el movimiento queda registrado sin modificar movimientos anteriores.
+
+##### R04F03T03 · Implementar la confirmación de ajustes administrativos sobre usuarios
+
+Crear en la interfaz administrativa acciones diferenciadas para añadir y retirar créditos.
+
+Antes de enviar definitivamente cualquiera de las operaciones, la interfaz deberá mostrar una confirmación con, al menos:
+
+- usuario afectado;
+- tipo de operación;
+- cantidad;
+- tipo de motivo;
+- comentario.
+
+- **R04F03T03P01:** preparar un incremento y comprobar que se solicita confirmación antes de ejecutarlo.
+- **R04F03T03P02:** preparar una reducción y comprobar que se solicita confirmación antes de ejecutarla.
+- **R04F03T03P03:** cancelar la confirmación y comprobar que no se genera ningún movimiento.
+- **R04F03T03P04:** confirmar la operación y comprobar que se genera un único movimiento.
+
+##### R04F03T04 · Corregir ajustes mediante movimientos compensatorios
+
+Permitir que un error administrativo se corrija mediante una nueva operación de signo contrario sin modificar ni eliminar el movimiento original.
+
+El nuevo movimiento deberá aplicar las mismas reglas de motivo, comentario y confirmación que cualquier otro ajuste administrativo.
+
+- **R04F03T04P01:** realizar un incremento erróneo y corregirlo mediante una reducción posterior, comprobando que ambos movimientos permanecen en el historial.
+- **R04F03T04P02:** realizar una reducción errónea y corregirla mediante un incremento posterior, comprobando que ambos movimientos permanecen registrados.
+- **R04F03T04P03:** comprobar que el movimiento original no puede editarse ni eliminarse como mecanismo de corrección.
+
+---
+
+#### R04F04 · Créditos promocionales de establecimientos
+
+Cada establecimiento CafeRacer debe disponer de un saldo de créditos promocionales independiente.
+
+El administrador general podrá incrementar o reducir este saldo mediante operaciones administrativas diferenciadas.
+
+Estas operaciones deberán aplicar las mismas reglas de control utilizadas en los ajustes administrativos sobre usuarios:
+
+- cantidad positiva;
+- tipo de motivo seleccionado;
+- comentario obligatorio;
+- confirmación previa;
+- conservación permanente del movimiento original.
+
+Una reducción no podrá provocar un saldo promocional negativo.
+
+##### R04F04T01 · Implementar el incremento administrativo del saldo de un establecimiento
+
+Implementar en el backend una operación que permita al administrador general añadir créditos promocionales a un establecimiento.
+
+- **R04F04T01P01:** incrementar el saldo promocional y comprobar que la cantidad indicada queda disponible.
+- **R04F04T01P02:** comprobar que el movimiento conserva el tipo de motivo y comentario.
+- **R04F04T01P03:** intentar realizar la operación sin los datos obligatorios y comprobar que es rechazada.
+- **R04F04T01P04:** intentar realizar la operación sin permisos de administrador general y comprobar que es rechazada.
+
+##### R04F04T02 · Implementar la reducción administrativa del saldo de un establecimiento
+
+Implementar una operación independiente que permita al administrador general retirar créditos promocionales de un establecimiento.
+
+La cantidad indicada deberá ser positiva y la reducción se rechazará si supera el saldo disponible.
+
+- **R04F04T02P01:** reducir el saldo promocional y comprobar que se descuenta la cantidad indicada.
+- **R04F04T02P02:** intentar retirar más créditos de los disponibles y comprobar que la operación es rechazada.
+- **R04F04T02P03:** comprobar que el saldo promocional nunca queda por debajo de cero.
+- **R04F04T02P04:** comprobar que la reducción se conserva como un nuevo movimiento independiente.
+
+##### R04F04T03 · Implementar la interfaz administrativa de ajustes de establecimientos
+
+Crear acciones diferenciadas para añadir y retirar créditos de un establecimiento.
+
+La interfaz deberá solicitar tipo de motivo y comentario y mostrar una confirmación antes de ejecutar el ajuste.
+
+- **R04F04T03P01:** preparar un incremento y comprobar que se solicita confirmación.
+- **R04F04T03P02:** preparar una reducción y comprobar que se solicita confirmación.
+- **R04F04T03P03:** cancelar la confirmación y comprobar que el saldo permanece sin cambios.
+- **R04F04T03P04:** confirmar el ajuste y comprobar que se genera el movimiento correspondiente.
+
+##### R04F04T04 · Consultar el saldo y movimientos promocionales
+
+Implementar las operaciones necesarias para consultar el saldo y el historial de créditos de los establecimientos.
+
+El administrador general podrá consultar cualquier establecimiento.
+
+Un gestor únicamente podrá consultar el saldo y los movimientos del establecimiento que tenga asignado.
+
+- **R04F04T04P01:** consultar como administrador el saldo y movimientos de un establecimiento.
+- **R04F04T04P02:** consultar como gestor los créditos promocionales de su propio establecimiento.
+- **R04F04T04P03:** intentar como gestor consultar el saldo promocional de otro establecimiento y comprobar que el acceso es rechazado.
+
+---
+
+#### R04F05 · Transferencia de créditos promocionales a usuarios
+
+El gestor de un establecimiento debe poder transferir créditos desde el saldo promocional de su establecimiento al saldo de cualquier usuario registrado como recompensa.
+
+La transferencia no requerirá que el usuario beneficiario disponga de una membresía activa.
+
+La cantidad transferida deberá ser positiva, no podrá superar el saldo disponible del establecimiento y deberá incluir un motivo o concepto.
+
+El gestor no podrá crear créditos durante esta operación ni utilizar créditos pertenecientes a otro establecimiento.
+
+##### R04F05T01 · Implementar la transferencia promocional
+
+Implementar en el backend una operación que retire créditos del saldo promocional del establecimiento y añada la misma cantidad al saldo del usuario beneficiario.
+
+Ambas modificaciones deberán formar parte de una única operación consistente, de forma que no pueda completarse únicamente uno de los dos cambios.
+
+- **R04F05T01P01:** transferir créditos a un usuario registrado y comprobar que disminuye el saldo del establecimiento y aumenta en la misma cantidad el saldo del usuario.
+- **R04F05T01P02:** realizar una transferencia a un usuario sin membresía activa y comprobar que la operación es válida.
+- **R04F05T01P03:** intentar transferir una cantidad superior al saldo del establecimiento y comprobar que la operación es rechazada.
+- **R04F05T01P04:** intentar transferir una cantidad igual o inferior a cero y comprobar que la operación es rechazada.
+- **R04F05T01P05:** intentar realizar la transferencia sin indicar un motivo o concepto y comprobar que es rechazada.
+
+##### R04F05T02 · Aplicar la restricción del gestor por establecimiento
+
+Integrar la transferencia promocional con las reglas de autorización de `R02 · Autenticación, autorización y permisos`.
+
+El gestor únicamente podrá utilizar el saldo promocional del establecimiento que tenga asignado.
+
+- **R04F05T02P01:** transferir como gestor créditos pertenecientes a su establecimiento y comprobar que la operación es autorizada.
+- **R04F05T02P02:** intentar utilizar créditos de otro establecimiento y comprobar que la operación es rechazada.
+- **R04F05T02P03:** modificar manualmente el identificador del establecimiento en la petición y comprobar que no se supera la restricción.
+
+##### R04F05T03 · Implementar la interfaz de recompensas promocionales
+
+Crear la interfaz que permita al gestor identificar a un usuario registrado, indicar la cantidad de créditos y registrar el motivo de la recompensa.
+
+La interfaz deberá mostrar el saldo promocional disponible del establecimiento gestionado.
+
+- **R04F05T03P01:** realizar una recompensa desde la interfaz y comprobar que la transferencia se completa correctamente.
+- **R04F05T03P02:** intentar indicar una cantidad superior al saldo disponible y comprobar que la operación no puede completarse.
+- **R04F05T03P03:** comprobar que el gestor únicamente dispone de las opciones correspondientes a su establecimiento.
+
+---
+
+#### R04F06 · Consumo de créditos
+
+El sistema debe permitir consumir créditos cuando un usuario realice una operación autorizada con un coste asociado.
+
+Dentro del alcance inicial, el consumo podrá producirse en reservas de:
+
+- aparcamiento;
+- eventos;
+- salidas organizadas.
+
+El saldo suficiente no deberá conceder por sí mismo permiso para utilizar un recurso.
+
+Las reglas de autenticación, membresía, disponibilidad, capacidad y demás condiciones de la reserva deberán comprobarse antes de realizar el consumo.
+
+La lógica que determina si una reserva puede confirmarse se desarrollará en `R10 · Sistema de reservas`.
+
+##### R04F06T01 · Implementar el débito de créditos por una operación autorizada
+
+Implementar una operación reutilizable que descuente del saldo del usuario el coste en créditos correspondiente a una operación previamente autorizada.
+
+El débito deberá registrar el recurso u operación que lo origina.
+
+- **R04F06T01P01:** realizar una operación autorizada con saldo suficiente y comprobar que se descuenta el coste correspondiente.
+- **R04F06T01P02:** comprobar que el movimiento queda asociado a la operación que produjo el consumo.
+- **R04F06T01P03:** intentar consumir una cantidad superior al saldo disponible y comprobar que la operación es rechazada.
+- **R04F06T01P04:** comprobar que el saldo nunca queda por debajo de cero.
+
+##### R04F06T02 · Mantener la consistencia entre la operación y el consumo de créditos
+
+Integrar el consumo de créditos de forma que la operación principal y el movimiento económico interno no queden en estados incompatibles.
+
+Una reserva que requiera créditos no deberá quedar confirmada si el débito correspondiente no puede completarse.
+
+Del mismo modo, no deberá descontarse el saldo si la operación principal finalmente no se confirma.
+
+- **R04F06T02P01:** provocar un fallo antes de confirmar una reserva y comprobar que no se descuentan créditos.
+- **R04F06T02P02:** provocar un fallo en el débito y comprobar que la reserva no queda confirmada.
+- **R04F06T02P03:** completar correctamente la operación y comprobar que existe tanto la reserva como su movimiento de consumo asociado.
+
+---
+
+#### R04F07 · Devolución de créditos
+
+Cuando una reserva que haya consumido créditos sea cancelada en condiciones que den derecho a devolución, el sistema deberá reintegrar al usuario los créditos efectivamente consumidos por dicha reserva.
+
+La devolución deberá basarse en el movimiento original y no en el coste actual que pudiera tener el recurso.
+
+La determinación de cuándo una cancelación da derecho a devolución se desarrollará en `R10 · Sistema de reservas`.
+
+##### R04F07T01 · Implementar la devolución asociada a una cancelación
+
+Implementar una operación que genere un nuevo movimiento de devolución y añada al saldo del usuario los créditos consumidos por la reserva correspondiente.
+
+El movimiento de consumo original deberá conservarse.
+
+- **R04F07T01P01:** cancelar una reserva con derecho a devolución y comprobar que se reintegra la cantidad originalmente consumida.
+- **R04F07T01P02:** comprobar que el movimiento de consumo original permanece en el historial.
+- **R04F07T01P03:** comprobar que se crea un movimiento independiente de devolución vinculado a la reserva.
+- **R04F07T01P04:** modificar posteriormente el coste del recurso y comprobar que la devolución utiliza la cantidad realmente consumida en la reserva original.
+
+##### R04F07T02 · Impedir devoluciones duplicadas
+
+Implementar las comprobaciones necesarias para que una misma operación de consumo no pueda ser devuelta más de una vez.
+
+- **R04F07T02P01:** procesar una devolución válida y comprobar que incrementa el saldo una única vez.
+- **R04F07T02P02:** intentar procesar nuevamente la devolución de la misma reserva y comprobar que no se genera un segundo reintegro.
+
+##### R04F07T03 · Mantener la consistencia entre cancelación y devolución
+
+Integrar la devolución con el proceso de cancelación correspondiente de forma que el estado de la reserva y los movimientos de créditos permanezcan coherentes.
+
+- **R04F07T03P01:** completar una cancelación con devolución y comprobar que se conserva tanto el nuevo estado de la reserva como el movimiento de reintegro.
+- **R04F07T03P02:** comprobar que una cancelación que no dé derecho a devolución no genera un movimiento de reintegro.
+
+---
+
+#### R04F08 · Integridad y trazabilidad de los movimientos de créditos
+
+El sistema debe conservar de forma permanente el historial necesario para reconstruir las modificaciones producidas sobre los saldos.
+
+Los movimientos confirmados no deberán editarse ni eliminarse como mecanismo ordinario de gestión o corrección.
+
+Cualquier corrección deberá representarse mediante un movimiento adicional que conserve la evolución completa del saldo.
+
+##### R04F08T01 · Impedir la modificación destructiva del historial
+
+Implementar la gestión de movimientos de forma que las operaciones confirmadas no puedan editarse o eliminarse mediante las funcionalidades normales de la aplicación.
+
+- **R04F08T01P01:** registrar un movimiento y comprobar que no existe una operación ordinaria para modificar su cantidad.
+- **R04F08T01P02:** registrar un movimiento y comprobar que no puede eliminarse para alterar el historial.
+- **R04F08T01P03:** realizar una corrección y comprobar que aparece como un nuevo movimiento independiente.
+
+##### R04F08T02 · Garantizar la consistencia de los saldos
+
+Implementar las operaciones que modifican créditos de forma que la validación del saldo y su modificación se ejecuten de manera consistente.
+
+Dos operaciones concurrentes no deberán permitir consumir o retirar una cantidad de créditos superior a la realmente disponible.
+
+- **R04F08T02P01:** intentar realizar una operación que produciría saldo negativo y comprobar que es rechazada.
+- **R04F08T02P02:** ejecutar operaciones concurrentes sobre un saldo limitado y comprobar que no se permite consumir más créditos de los disponibles.
+- **R04F08T02P03:** comprobar que el saldo final es coherente con los movimientos confirmados.
+
+##### R04F08T03 · Evitar la duplicación de operaciones automáticas
+
+Implementar mecanismos que permitan identificar las operaciones automáticas ya procesadas para impedir que una repetición técnica genere movimientos duplicados.
+
+Esta protección deberá aplicarse, como mínimo, a:
+
+- asignaciones por membresía;
+- consumos asociados a una misma operación;
+- devoluciones asociadas a una misma operación.
+
+- **R04F08T03P01:** repetir el procesamiento de una asignación mensual ya realizada y comprobar que no se duplica.
+- **R04F08T03P02:** repetir el procesamiento del consumo correspondiente a una misma reserva y comprobar que no se genera un segundo débito.
+- **R04F08T03P03:** repetir una devolución ya realizada y comprobar que no se genera un segundo reintegro.
 
 ---
 
@@ -1106,7 +1537,9 @@ No modifican los requisitos principales ya definidos, pero deberán resolverse a
 
 ### 4.3 Créditos
 
-- cantidad de créditos asignada mensualmente a una membresía activa;
+- cantidad base de créditos asignada por mes natural a una membresía activa;
+- precisión y regla de redondeo de las asignaciones proporcionales;
+- tipos de motivo disponibles para los ajustes administrativos;
 - cantidades utilizadas en los datos de demostración.
 
 ### 4.4 Reservas

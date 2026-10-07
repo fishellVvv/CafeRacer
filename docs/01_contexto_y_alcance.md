@@ -149,15 +149,23 @@ La expiración de una membresía no eliminará ni congelará los créditos acumu
 
 #### Créditos asociados a la membresía
 
-Los usuarios con una membresía activa recibirán una asignación periódica de créditos como parte de sus beneficios.
+Los usuarios con una membresía activa recibirán créditos como parte de sus beneficios.
 
-Con independencia de que la membresía sea mensual, trimestral o anual, la asignación ordinaria de créditos se realizará mensualmente mientras la membresía permanezca activa.
+La asignación se calculará por mes natural, independientemente de que la modalidad de membresía sea mensual, trimestral o anual.
 
-Por ejemplo, una membresía anual mantendrá sus beneficios durante doce meses y permitirá recibir la asignación mensual de créditos correspondiente durante ese periodo.
+La cantidad correspondiente a cada mes será proporcional al número de días de ese mes cubiertos por una membresía activa.
 
-Cuando una membresía sea renovada, se ampliará su periodo de vigencia y continuará la asignación mensual de créditos mientras permanezca activa.
+En la primera activación, el usuario recibirá inmediatamente los créditos correspondientes a los días restantes del mes natural.
 
-Cuando la membresía deje de estar activa, se interrumpirá la asignación mensual de nuevos créditos, pero el saldo acumulado permanecerá disponible.
+Al comenzar cada nuevo mes, el sistema asignará los créditos correspondientes a los días de dicho mes cubiertos por la membresía vigente. Si cubre el mes completo, se concederá la cantidad mensual completa.
+
+Cuando una renovación amplíe los días de vigencia dentro de un mes para el que ya se hayan asignado créditos, se concederá únicamente la diferencia correspondiente a los nuevos días cubiertos.
+
+El sistema deberá impedir que una misma asignación se genere más de una vez.
+
+Cuando la membresía deje de estar activa, se interrumpirán las nuevas asignaciones, pero el saldo acumulado permanecerá disponible.
+
+La cantidad mensual y la regla de redondeo para asignaciones proporcionales se definirán posteriormente.
 
 #### Utilización de los créditos
 
@@ -186,7 +194,11 @@ Cuando una reserva que haya consumido créditos se cancele correctamente dentro 
 
 Además de los créditos recibidos mediante una membresía activa, cualquier usuario registrado podrá recibir créditos adicionales.
 
-El administrador general podrá añadir créditos al saldo de un usuario. Toda modificación realizada de esta forma deberá quedar registrada junto con el motivo que justifica la operación.
+El administrador general podrá incrementar o reducir el saldo de créditos de un usuario mediante dos operaciones administrativas diferenciadas.
+
+Cada ajuste requerirá una cantidad positiva, la selección de un tipo de motivo de una lista predefinida, un comentario obligatorio y una confirmación previa.
+
+Las reducciones no podrán provocar saldos negativos.
 
 Los establecimientos CafeRacer dispondrán también de su propio saldo de créditos. El gestor de un establecimiento podrá transferir créditos desde el saldo de su establecimiento al saldo de un usuario registrado como recompensa por determinadas acciones, promociones, cupones u otras iniciativas relacionadas con la actividad del establecimiento.
 
@@ -196,7 +208,7 @@ No es necesario definir dentro del alcance inicial todas las acciones que puedan
 
 Un gestor únicamente podrá utilizar créditos pertenecientes al establecimiento que tenga asignado y no podrá transferir una cantidad superior al saldo disponible.
 
-El administrador general podrá asignar créditos a los establecimientos CafeRacer, incrementando su saldo disponible para acciones promocionales y recompensas. Dentro del alcance del TFG, esta asignación será gestionada directamente por el administrador general.
+El administrador general podrá incrementar o reducir el saldo promocional de los establecimientos CafeRacer mediante operaciones diferenciadas y sometidas a las mismas reglas de motivo, comentario, confirmación y control de saldo.
 
 En un escenario de negocio real, este saldo podría entenderse como un presupuesto promocional asociado a cada franquiciado o incrementarse mediante hitos, campañas, eventos u otros mecanismos definidos por la franquicia.
 
@@ -222,7 +234,11 @@ Entre los tipos de movimiento podrán existir operaciones como:
 - asignación realizada por el administrador;
 - recompensa transferida por un establecimiento.
 
-Las operaciones realizadas no deberán eliminarse de forma que se pierda su trazabilidad.
+Los movimientos confirmados no podrán editarse ni eliminarse mediante las funcionalidades ordinarias de la aplicación.
+
+Cualquier corrección se realizará mediante un nuevo movimiento compensatorio que conserve el historial original.
+
+Las operaciones que modifiquen créditos deberán mantener la consistencia entre el movimiento registrado y el saldo resultante.
 
 #### Fuera del alcance inicial del sistema de créditos
 
