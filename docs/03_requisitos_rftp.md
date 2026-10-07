@@ -544,7 +544,269 @@ Dentro del alcance del TFG no se procesarán pagos económicos reales.
 
 Las ventajas concretas asociadas a una membresía activa se implementarán dentro de los requisitos correspondientes a créditos, eventos, salidas y rutas.
 
-Las funciones concretas asociadas a este requisito se desarrollarán posteriormente.
+#### R03F01 · Solicitud de membresía
+
+El sistema debe permitir que un usuario registrado solicite una membresía CafeRacer seleccionando una de las modalidades disponibles:
+
+- mensual;
+- trimestral;
+- anual.
+
+La solicitud no activará inmediatamente la membresía. Deberá permanecer pendiente hasta que sea confirmada por el administrador general.
+
+Cada usuario podrá disponer como máximo de una solicitud de membresía pendiente.
+
+Mientras una solicitud permanezca pendiente, el usuario podrá modificar la modalidad seleccionada.
+
+##### R03F01T01 · Representar la información de membresía y solicitudes
+
+Implementar la persistencia necesaria para conservar la información asociada a la membresía de un usuario y a sus solicitudes.
+
+El sistema deberá poder conocer, cuando corresponda:
+
+- la modalidad seleccionada;
+- si existe una solicitud pendiente;
+- la modalidad incluida en dicha solicitud;
+- la fecha de inicio de la membresía;
+- la fecha de finalización;
+- si la membresía se encuentra vigente.
+
+La representación concreta de estos datos y estados en la base de datos se definirá posteriormente al diseñar el modelo de datos.
+
+- **R03F01T01P01:** comprobar que puede conservarse una solicitud de membresía con su modalidad asociada.
+- **R03F01T01P02:** comprobar que puede almacenarse la información necesaria para conocer el periodo de vigencia de una membresía.
+- **R03F01T01P03:** comprobar que la existencia de una membresía y el rol administrativo del usuario pueden mantenerse de forma independiente.
+
+##### R03F01T02 · Implementar la creación de solicitudes de membresía
+
+Implementar en el backend la operación que permita a un usuario registrado solicitar una membresía indicando la modalidad elegida.
+
+La operación deberá impedir la creación de más de una solicitud pendiente para el mismo usuario.
+
+La solicitud no deberá modificar las ventajas actuales del usuario hasta que sea confirmada.
+
+- **R03F01T02P01:** solicitar una membresía mensual y comprobar que queda registrada como pendiente.
+- **R03F01T02P02:** solicitar una membresía trimestral y comprobar que queda registrada con la modalidad correcta.
+- **R03F01T02P03:** solicitar una membresía anual y comprobar que queda registrada con la modalidad correcta.
+- **R03F01T02P04:** intentar crear una segunda solicitud mientras existe otra pendiente y comprobar que no se genera una nueva solicitud.
+- **R03F01T02P05:** comprobar que una solicitud pendiente no concede todavía las ventajas de una membresía activa.
+
+##### R03F01T03 · Implementar la modificación de una solicitud pendiente
+
+Implementar la operación que permita al usuario cambiar la modalidad seleccionada mientras su solicitud continúe pendiente de confirmación.
+
+La modificación deberá actuar sobre la solicitud existente y no crear una solicitud adicional.
+
+- **R03F01T03P01:** cambiar una solicitud pendiente de modalidad mensual a trimestral y comprobar que se actualiza correctamente.
+- **R03F01T03P02:** cambiar una solicitud pendiente a modalidad anual y comprobar que continúa existiendo una única solicitud.
+- **R03F01T03P03:** intentar modificar una solicitud que ya haya sido confirmada y comprobar que la operación es rechazada.
+
+##### R03F01T04 · Implementar la interfaz de solicitud de membresía
+
+Crear la interfaz privada que permita consultar las modalidades disponibles, seleccionar una de ellas y solicitar la membresía.
+
+Cuando exista una solicitud pendiente, la interfaz deberá mostrar su estado y permitir modificar la modalidad seleccionada.
+
+- **R03F01T04P01:** seleccionar una modalidad desde la interfaz y comprobar que la solicitud queda registrada.
+- **R03F01T04P02:** acceder con una solicitud pendiente y comprobar que su estado y modalidad se muestran correctamente.
+- **R03F01T04P03:** modificar desde la interfaz la modalidad de una solicitud pendiente y comprobar que el cambio queda reflejado.
+
+---
+
+#### R03F02 · Activación de la membresía
+
+El sistema debe permitir que el administrador general confirme una solicitud pendiente de membresía.
+
+En una primera activación, la vigencia comenzará en la fecha en que el administrador confirme la solicitud.
+
+La duración se determinará según la modalidad seleccionada:
+
+- mensual: un mes;
+- trimestral: tres meses;
+- anual: un año.
+
+La confirmación administrativa representa dentro del alcance del TFG el hito que permitiría activar la membresía tras un proceso de contratación. No se realizará ningún pago económico real.
+
+##### R03F02T01 · Implementar la confirmación administrativa de una primera membresía
+
+Implementar en el backend la operación que permita al administrador general confirmar una solicitud pendiente correspondiente a un usuario que no dispone de una membresía activa.
+
+La confirmación deberá:
+
+- utilizar la modalidad seleccionada en la solicitud;
+- establecer como inicio la fecha de confirmación;
+- calcular la fecha de finalización según la modalidad;
+- dejar de considerar pendiente la solicitud;
+- permitir que la membresía pase a considerarse activa.
+
+- **R03F02T01P01:** confirmar una solicitud mensual y comprobar que la membresía comienza en la fecha de confirmación y tiene una duración de un mes.
+- **R03F02T01P02:** confirmar una solicitud trimestral y comprobar que su periodo de vigencia corresponde a tres meses.
+- **R03F02T01P03:** confirmar una solicitud anual y comprobar que su periodo de vigencia corresponde a un año.
+- **R03F02T01P04:** comprobar que después de la confirmación deja de existir una solicitud pendiente.
+- **R03F02T01P05:** intentar confirmar una membresía con un usuario sin permisos de administrador general y comprobar que la operación es rechazada.
+
+##### R03F02T02 · Implementar la consulta administrativa de solicitudes pendientes
+
+Implementar en el backend las operaciones necesarias para que el administrador general pueda consultar las solicitudes de membresía pendientes y la modalidad elegida por cada usuario.
+
+- **R03F02T02P01:** consultar las solicitudes pendientes como administrador y comprobar que se recuperan correctamente.
+- **R03F02T02P02:** comprobar que cada solicitud permite conocer el usuario y la modalidad seleccionada.
+
+##### R03F02T03 · Implementar la interfaz administrativa de activación
+
+Crear la interfaz que permita al administrador general consultar las solicitudes pendientes y confirmar su activación.
+
+- **R03F02T03P01:** consultar desde la interfaz una solicitud pendiente y comprobar que se muestra su modalidad.
+- **R03F02T03P02:** confirmar una solicitud desde la interfaz y comprobar que la membresía pasa a estar activa.
+- **R03F02T03P03:** comprobar que las acciones de confirmación no están disponibles para perfiles sin permisos de administrador general.
+
+---
+
+#### R03F03 · Renovación de la membresía
+
+El sistema debe permitir que un usuario solicite la renovación de su membresía seleccionando cualquiera de las modalidades disponibles.
+
+La modalidad elegida para la renovación podrá ser diferente de la que tuviera anteriormente.
+
+La renovación permanecerá pendiente hasta su confirmación por parte del administrador general.
+
+Cuando la renovación se confirme:
+
+- si la membresía continúa activa, el nuevo periodo se añadirá a partir de su fecha de finalización actual;
+- si la membresía ya ha expirado, el nuevo periodo comenzará en la fecha de confirmación administrativa.
+
+##### R03F03T01 · Implementar la solicitud de renovación
+
+Implementar en el backend la operación que permita solicitar una renovación y seleccionar la modalidad correspondiente.
+
+La operación deberá utilizar la misma regla de una única solicitud pendiente por usuario.
+
+Mientras la solicitud permanezca pendiente, el usuario podrá modificar la modalidad seleccionada.
+
+- **R03F03T01P01:** solicitar la renovación de una membresía activa y comprobar que la solicitud queda pendiente.
+- **R03F03T01P02:** solicitar la renovación de una membresía expirada y comprobar que la solicitud queda pendiente.
+- **R03F03T01P03:** seleccionar para la renovación una modalidad diferente a la anterior y comprobar que la solicitud conserva la nueva modalidad.
+- **R03F03T01P04:** modificar la modalidad de una renovación pendiente y comprobar que no se crea una segunda solicitud.
+
+##### R03F03T02 · Implementar la renovación de una membresía todavía activa
+
+Implementar la confirmación administrativa de una renovación cuando la membresía continúe activa en el momento de la confirmación.
+
+El nuevo periodo deberá comenzar a partir de la fecha de finalización vigente, evitando que el usuario pierda los días que todavía tenga disponibles.
+
+- **R03F03T02P01:** renovar por un mes una membresía todavía activa y comprobar que un mes se añade a su fecha de finalización actual.
+- **R03F03T02P02:** renovar con modalidad trimestral y comprobar que se añaden tres meses a la fecha de finalización actual.
+- **R03F03T02P03:** renovar con modalidad anual y comprobar que se añade un año a la fecha de finalización actual.
+- **R03F03T02P04:** cambiar de modalidad durante la renovación y comprobar que la ampliación utiliza la nueva modalidad seleccionada.
+
+##### R03F03T03 · Implementar la renovación de una membresía expirada
+
+Implementar la confirmación administrativa de una renovación cuando la membresía haya expirado antes de ser confirmada.
+
+En este caso, el nuevo periodo deberá comenzar en la fecha de confirmación y no en la antigua fecha de finalización.
+
+- **R03F03T03P01:** renovar una membresía expirada y comprobar que el nuevo inicio coincide con la fecha de confirmación.
+- **R03F03T03P02:** comprobar que la nueva fecha de finalización se calcula desde el nuevo inicio conforme a la modalidad seleccionada.
+- **R03F03T03P03:** solicitar una renovación mientras la membresía está activa, dejar que expire antes de confirmarla y comprobar que al confirmarse comienza un nuevo periodo desde dicha confirmación.
+
+##### R03F03T04 · Implementar la interfaz de renovación
+
+Crear la interfaz que permita al usuario solicitar la renovación, seleccionar una modalidad y consultar el estado pendiente de la solicitud.
+
+- **R03F03T04P01:** solicitar una renovación desde la interfaz y comprobar que queda pendiente.
+- **R03F03T04P02:** seleccionar una modalidad diferente a la anterior y comprobar que la solicitud refleja correctamente el cambio.
+- **R03F03T04P03:** modificar una renovación pendiente y comprobar que la interfaz muestra la nueva modalidad seleccionada.
+
+---
+
+#### R03F04 · Consulta y vigencia de la membresía
+
+El sistema debe permitir conocer si un usuario dispone de una membresía activa y consultar la información básica sobre su vigencia.
+
+La condición de miembro activo deberá determinarse a partir del periodo vigente de la membresía.
+
+Cuando dicho periodo finalice, el usuario deberá dejar de disponer de las funcionalidades que requieran una membresía activa sin perder su cuenta, datos, historial, reservas anteriores ni créditos acumulados.
+
+##### R03F04T01 · Determinar la vigencia de la membresía
+
+Implementar la lógica que permita determinar si la membresía de un usuario se encuentra activa en el momento de realizar una operación.
+
+La comprobación deberá considerar las fechas de inicio y finalización correspondientes al periodo vigente.
+
+No será necesario depender de una modificación manual realizada por el administrador cuando llegue la fecha de expiración.
+
+- **R03F04T01P01:** comprobar que una membresía dentro de su periodo de vigencia se considera activa.
+- **R03F04T01P02:** comprobar que una membresía cuyo periodo haya finalizado deja de considerarse activa.
+- **R03F04T01P03:** comprobar que una solicitud pendiente no se considera una membresía activa.
+- **R03F04T01P04:** comprobar que una renovación confirmada vuelve a proporcionar una membresía activa durante su nuevo periodo.
+
+##### R03F04T02 · Implementar la consulta de la membresía propia
+
+Implementar en el backend la operación que permita al usuario consultar la información correspondiente a su propia membresía.
+
+La consulta deberá permitir conocer, cuando corresponda:
+
+- modalidad vigente;
+- fecha de inicio;
+- fecha de finalización;
+- estado de vigencia;
+- existencia y modalidad de una solicitud pendiente.
+
+- **R03F04T02P01:** consultar una membresía activa y comprobar que se muestran correctamente su modalidad y periodo.
+- **R03F04T02P02:** consultar una membresía expirada y comprobar que se identifica como no vigente.
+- **R03F04T02P03:** consultar una cuenta sin membresía y comprobar que el sistema representa correctamente dicha situación.
+- **R03F04T02P04:** consultar una cuenta con una solicitud pendiente y comprobar que puede conocerse su modalidad y estado.
+
+##### R03F04T03 · Implementar la interfaz de estado de membresía
+
+Crear la interfaz privada que permita al usuario consultar el estado de su membresía y, cuando corresponda, la solicitud pendiente asociada.
+
+- **R03F04T03P01:** acceder con una membresía activa y comprobar que la interfaz muestra correctamente su vigencia.
+- **R03F04T03P02:** acceder con una membresía expirada y comprobar que la interfaz muestra que ya no se encuentra activa.
+- **R03F04T03P03:** acceder con una solicitud pendiente y comprobar que la interfaz diferencia dicha solicitud de una membresía ya activa.
+
+---
+
+#### R03F05 · Aplicación de los efectos de la membresía
+
+El sistema debe utilizar el estado de vigencia de la membresía para determinar si están disponibles las funcionalidades reservadas a miembros activos.
+
+Mientras la membresía permanezca activa, el usuario podrá cumplir la condición de acceso a:
+
+- asignación mensual de créditos;
+- salidas organizadas por CafeRacer;
+- eventos o actividades exclusivos para miembros;
+- descarga de archivos GPX exclusivos.
+
+La lógica específica de cada una de estas funcionalidades se desarrollará en sus respectivos requisitos.
+
+Cuando la membresía expire, el usuario deberá conservar:
+
+- su cuenta;
+- sus datos personales;
+- su historial;
+- sus reservas anteriores;
+- su saldo de créditos.
+
+##### R03F05T01 · Proporcionar el estado de membresía a las funcionalidades dependientes
+
+Implementar un mecanismo reutilizable que permita al resto de funcionalidades determinar si el usuario dispone de una membresía activa.
+
+El control de autorización correspondiente se integrará con `R02 · Autenticación, autorización y permisos`.
+
+- **R03F05T01P01:** consultar el estado de una membresía activa desde una funcionalidad dependiente y comprobar que se identifica correctamente.
+- **R03F05T01P02:** realizar la misma comprobación con una membresía expirada y comprobar que se identifica como no activa.
+- **R03F05T01P03:** comprobar que disponer de una solicitud pendiente no satisface una condición que requiera membresía activa.
+
+##### R03F05T02 · Conservar los datos al expirar la membresía
+
+Implementar el comportamiento necesario para que la expiración de una membresía no elimine ni modifique indebidamente la información que debe conservar el usuario.
+
+- **R03F05T02P01:** dejar expirar una membresía y comprobar que la cuenta continúa activa.
+- **R03F05T02P02:** comprobar que los datos personales del usuario se conservan.
+- **R03F05T02P03:** comprobar que el historial anterior permanece disponible.
+- **R03F05T02P04:** comprobar que el saldo de créditos acumulado no se elimina ni se reinicia.
+- **R03F05T02P05:** comprobar que las reservas anteriores se conservan.
 
 ---
 
@@ -840,7 +1102,6 @@ No modifican los requisitos principales ya definidos, pero deberán resolverse a
 ### 4.2 Membresía
 
 - importe de las modalidades mensual, trimestral y anual;
-- mecanismo detallado de contratación, activación y renovación dentro del flujo ya definido;
 - representación concreta de los estados de membresía en la base de datos.
 
 ### 4.3 Créditos

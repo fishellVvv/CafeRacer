@@ -102,6 +102,21 @@ La membresía podrá contratarse con periodicidad:
 - trimestral;
 - anual.
 
+La contratación y renovación se representarán dentro del TFG mediante un flujo controlado sin pago económico real.
+
+El usuario podrá solicitar una membresía seleccionando una modalidad. La solicitud permanecerá pendiente hasta que el administrador general la confirme.
+
+En una primera activación, la vigencia comenzará en la fecha de confirmación administrativa.
+
+Cuando se solicite una renovación:
+
+- si la membresía continúa activa en el momento de la confirmación, el nuevo periodo se añadirá a partir de la fecha de finalización vigente;
+- si la membresía ya ha expirado, el nuevo periodo comenzará en la fecha de confirmación.
+
+El usuario podrá seleccionar una modalidad diferente al renovar.
+
+Cada usuario podrá disponer como máximo de una solicitud de membresía pendiente y podrá modificar su modalidad mientras no haya sido confirmada.
+
 Mientras la membresía permanezca activa, el usuario tendrá acceso a ventajas adicionales, entre ellas:
 
 - asignación mensual de créditos incluida con la membresía;
@@ -209,7 +224,7 @@ Entre los tipos de movimiento podrán existir operaciones como:
 
 Las operaciones realizadas no deberán eliminarse de forma que se pierda su trazabilidad.
 
-#### Fuera del alcance inicial
+#### Fuera del alcance inicial del sistema de créditos
 
 [FUTURO]
 
@@ -408,7 +423,7 @@ Una misma ruta podrá utilizarse en diferentes salidas organizadas a lo largo de
 
 La publicación o retirada de una ruta del catálogo no deberá eliminar la información histórica de las salidas que hayan estado asociadas a ella.
 
-#### Fuera del alcance inicial
+#### Fuera del alcance inicial de las rutas
 
 [FUTURO]
 
@@ -515,7 +530,7 @@ Cada reserva corresponderá a una única plaza para el propio usuario.
 
 Las reservas deberán conservar su estado para permitir conocer si se encuentran confirmadas o han sido canceladas.
 
-#### Eventos
+#### Reservas de eventos
 
 Los eventos podrán estar asociados a un establecimiento y dispondrán de una fecha, capacidad máxima, periodo de reserva y, cuando corresponda, coste en créditos.
 
@@ -531,7 +546,7 @@ Cada usuario podrá disponer de una única reserva activa para un mismo evento.
 
 Cuando se alcance la capacidad máxima, el sistema impedirá realizar nuevas reservas.
 
-#### Salidas organizadas
+#### Reservas de salidas organizadas
 
 Las salidas gestionadas a través de CafeRacer serán actividades organizadas por la propia franquicia, deberán disponer de una ruta asociada y estarán reservadas a usuarios con una membresía activa.
 
@@ -552,7 +567,7 @@ Cuando se alcance el número máximo de participantes, no se admitirán nuevas r
 
 La creación y publicación de salidas por parte de los propios usuarios no forma parte del alcance inicial de la aplicación. Esto no impide que particulares, grupos de amigos o clubes utilicen físicamente los establecimientos CafeRacer como puntos de encuentro para sus propias rutas organizadas fuera de la plataforma.
 
-#### Aparcamiento
+#### Reservas de aparcamiento
 
 La reserva de aparcamiento estará disponible para usuarios registrados y no requerirá necesariamente una membresía activa.
 
@@ -609,7 +624,7 @@ El gestor podrá modificar aquellos datos relacionados con la operación habitua
 - disponibilidad de servicios;
 - información operativa o avisos relacionados con el funcionamiento del establecimiento.
 
-#### Eventos
+#### Gestión de eventos
 
 El gestor podrá:
 
@@ -620,7 +635,7 @@ El gestor podrá:
 - cancelarlos;
 - consultar las reservas y participantes asociados.
 
-#### Salidas organizadas
+#### Gestión de salidas organizadas
 
 El gestor podrá:
 
@@ -634,7 +649,7 @@ Las rutas creadas por un gestor podrán utilizarse en las salidas organizadas de
 
 La publicación de una ruta en el catálogo público de CafeRacer será responsabilidad exclusiva del administrador general. De esta forma, el gestor podrá preparar y utilizar recorridos para sus actividades, mientras que la franquicia mantendrá el control editorial sobre las rutas que se presentan como contenido público general.
 
-#### Aparcamiento
+#### Gestión del aparcamiento
 
 El gestor podrá administrar la disponibilidad del aparcamiento de su establecimiento mediante bloques de reserva.
 
@@ -777,7 +792,7 @@ Si el usuario no concede permiso de geolocalización, la aplicación continuará
 
 La ubicación obtenida para realizar esta consulta no deberá utilizarse para mantener un historial de posiciones del usuario.
 
-#### Fuera del alcance inicial
+#### Fuera del alcance inicial de la geolocalización
 
 [FUTURO]
 
@@ -828,7 +843,7 @@ El catálogo podrá ser consultado por cualquier visitante sin necesidad de inic
 
 Los usuarios podrán conocer las características, precio y disponibilidad de los productos, pero no podrán realizar su compra a través de la aplicación dentro del alcance inicial.
 
-#### Fuera del alcance inicial
+#### Fuera del alcance inicial del merchandising
 
 [FUTURO]
 
@@ -927,7 +942,6 @@ La primera versión del contexto y alcance queda definida. Los siguientes puntos
 
 - importe de las cuotas de membresía mensual, trimestral y anual;
 - cantidad de créditos asignada mensualmente a una membresía activa;
-- mecanismo concreto de contratación, activación y renovación de la membresía dentro del sistema;
 - costes en créditos de eventos, salidas y bloques de aparcamiento utilizados como datos de demostración;
 - identificación concreta de los eventos de demostración que serán generales o exclusivos para miembros;
 - plazos concretos de cancelación de cada tipo de reserva;

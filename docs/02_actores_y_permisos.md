@@ -78,7 +78,22 @@ El usuario podrá seleccionar una modalidad:
 
 Dentro del alcance del TFG no se realizará un proceso de pago real.
 
-La contratación y renovación se representarán mediante un flujo controlado dentro de la aplicación en el que el usuario podrá seleccionar la modalidad correspondiente y el administrador general podrá confirmar la activación o renovación de la membresía.
+La contratación y renovación se representarán mediante un flujo controlado dentro de la aplicación.
+
+El usuario podrá solicitar una membresía seleccionando una modalidad. La solicitud permanecerá pendiente hasta que el administrador general la confirme.
+
+Cada usuario podrá disponer como máximo de una solicitud pendiente y podrá modificar la modalidad seleccionada mientras no haya sido confirmada.
+
+En una primera activación, la vigencia comenzará en la fecha de confirmación administrativa.
+
+Cuando se confirme una renovación:
+
+- si la membresía continúa activa, el nuevo periodo se añadirá a partir de la fecha de finalización vigente;
+- si la membresía ya ha expirado, el nuevo periodo comenzará en la fecha de confirmación.
+
+El usuario podrá seleccionar una modalidad diferente al renovar.
+
+Dentro del alcance del TFG no se realizará un proceso de pago real.
 
 Mientras la membresía esté activa, el usuario dispondrá de las ventajas exclusivas definidas para los socios.
 
