@@ -40,6 +40,18 @@ Cuando una cuenta con un rol interno disponga además de una membresía activa, 
 
 El registro en CafeRacer será gratuito.
 
+Para crear una cuenta será obligatorio proporcionar:
+
+- nombre;
+- apellidos;
+- teléfono;
+- correo electrónico;
+- contraseña.
+
+El correo electrónico deberá identificar de forma única a la cuenta.
+
+Una cuenta creada correctamente quedará activa desde el momento del registro.
+
 Una cuenta activa permitirá al usuario autenticarse y acceder a las funcionalidades privadas disponibles para usuarios registrados.
 
 El administrador general podrá activar o desactivar cuentas.
@@ -161,6 +173,12 @@ Dentro del alcance inicial podrá modificar:
 - contraseña.
 
 Estas operaciones deberán aplicar las correspondientes reglas de validación y seguridad.
+
+El cambio de correo electrónico requerirá que el usuario introduzca su contraseña actual.
+
+El nuevo correo deberá tener un formato válido y no podrá estar asociado a otra cuenta.
+
+Dentro del alcance inicial no será necesario verificar la propiedad del nuevo buzón mediante el envío de un correo electrónico externo.
 
 El usuario no podrá modificar directamente:
 
@@ -743,7 +761,6 @@ Los siguientes aspectos deberán concretarse durante la definición detallada de
 
 - comportamiento exacto de una reserva futura exclusiva cuando la membresía del usuario expire después de haber sido confirmada;
 - tratamiento de las reservas existentes cuando una cuenta sea desactivada;
-- procedimiento concreto de cambio y verificación del correo electrónico;
 - procedimiento de recuperación de contraseña;
 - información técnica que deberá registrarse en las acciones administrativas para garantizar su trazabilidad;
 - representación concreta en la base de datos de los estados de cuenta, membresía y roles.
