@@ -1289,6 +1289,10 @@ Esta protección deberá aplicarse, como mínimo, a:
 - restricción de cada gestor al establecimiento que tenga asignado;
 - configuración de servicios;
 - utilización opcional de la geolocalización del usuario para identificar el establecimiento CafeRacer más cercano.
+- desactivación y reactivación de establecimientos por el administrador general;
+- bloqueo de la desactivación cuando existan reservas futuras confirmadas;
+- exclusión de establecimientos inactivos del catálogo público y de la búsqueda por proximidad;
+- conservación de los datos y del historial de los establecimientos desactivados.
 
 El gestor no podrá modificar información estructural o corporativa como el nombre comercial, la descripción general, la dirección, la identidad del establecimiento o su configuración global.
 
@@ -1296,7 +1300,353 @@ La geolocalización requerirá autorización del usuario y no deberá utilizarse
 
 Los establecimientos ficticios utilizados como datos de demostración no constituyen requisitos independientes.
 
-Las funciones concretas asociadas a este requisito se desarrollarán posteriormente.
+#### R05F01 · Información pública de la franquicia
+
+El sistema debe ofrecer información general sobre CafeRacer y su concepto de franquicia motociclista.
+
+Dentro del alcance inicial, esta información será contenido estático definido en la aplicación.
+
+No será necesario desarrollar un sistema de gestión de contenidos para modificarla desde una interfaz administrativa.
+
+##### R05F01T01 · Implementar la presentación de la franquicia
+
+Crear las páginas o secciones públicas necesarias para presentar CafeRacer, su identidad y el concepto general de sus establecimientos.
+
+La información deberá ser accesible sin autenticación.
+
+- **R05F01T01P01:** acceder a la información general de CafeRacer sin iniciar sesión y comprobar que se muestra correctamente.
+- **R05F01T01P02:** comprobar que la navegación pública permite acceder a las secciones informativas previstas.
+- **R05F01T01P03:** comprobar que la consulta de esta información no requiere disponer de una cuenta registrada.
+
+---
+
+#### R05F02 · Consulta pública de establecimientos
+
+El sistema debe permitir consultar los establecimientos activos de CafeRacer mediante un listado público y una ficha individual para cada establecimiento.
+
+La información disponible incluirá, cuando corresponda:
+
+- nombre comercial;
+- descripción;
+- dirección y ubicación;
+- horarios;
+- información de contacto;
+- servicios;
+- imágenes;
+- avisos e información operativa.
+
+Los servicios adicionales de un establecimiento tendrán inicialmente carácter informativo y no implicarán desarrollar funcionalidades específicas para cada uno de ellos.
+
+Los establecimientos inactivos no deberán aparecer en el catálogo público.
+
+##### R05F02T01 · Representar la información de establecimientos
+
+Implementar la persistencia necesaria para almacenar la información de los establecimientos CafeRacer.
+
+El modelo deberá permitir distinguir entre:
+
+- información estructural o corporativa;
+- información operativa;
+- servicios asociados;
+- imágenes;
+- estado activo o inactivo.
+
+Cada establecimiento deberá disponer de la información de ubicación necesaria para identificarlo y utilizar posteriormente la funcionalidad de geolocalización.
+
+La representación concreta de estos datos y sus relaciones se definirá al diseñar el modelo de datos.
+
+- **R05F02T01P01:** almacenar un establecimiento y comprobar que se conservan sus datos principales.
+- **R05F02T01P02:** comprobar que pueden registrarse distintos horarios, servicios e imágenes para diferentes establecimientos.
+- **R05F02T01P03:** comprobar que puede conocerse el estado activo o inactivo de cada establecimiento.
+- **R05F02T01P04:** comprobar que cada establecimiento puede disponer de coordenadas geográficas asociadas.
+
+##### R05F02T02 · Implementar la consulta pública de establecimientos activos
+
+Implementar en el backend las operaciones necesarias para obtener el listado de establecimientos activos y la información pública de cada uno.
+
+Las consultas públicas deberán excluir los establecimientos inactivos.
+
+La consulta administrativa de establecimientos inactivos se contemplará de forma independiente.
+
+- **R05F02T02P01:** consultar el listado público y comprobar que devuelve los establecimientos activos.
+- **R05F02T02P02:** consultar un establecimiento activo y comprobar que se recupera correctamente su información pública.
+- **R05F02T02P03:** desactivar un establecimiento y comprobar que deja de aparecer en el listado público.
+- **R05F02T02P04:** intentar consultar desde la API pública la ficha de un establecimiento inactivo y comprobar que no se ofrece como establecimiento disponible.
+
+##### R05F02T03 · Implementar el listado y las fichas públicas
+
+Crear las interfaces públicas necesarias para presentar el listado de establecimientos y sus fichas individuales.
+
+El listado deberá permitir acceder a la información detallada de cada establecimiento activo.
+
+- **R05F02T03P01:** acceder al listado público y comprobar que se muestran los establecimientos activos.
+- **R05F02T03P02:** seleccionar un establecimiento y comprobar que se presenta su información correspondiente.
+- **R05F02T03P03:** comprobar que los horarios, servicios, imágenes y datos de contacto disponibles se muestran correctamente.
+- **R05F02T03P04:** comprobar que un establecimiento inactivo no se presenta como disponible en la navegación pública.
+
+---
+
+#### R05F03 · Administración general de establecimientos
+
+El sistema debe permitir que el administrador general cree establecimientos y modifique su información estructural y operativa.
+
+La información estructural comprende los datos que identifican y configuran globalmente un establecimiento, como:
+
+- nombre comercial;
+- descripción general;
+- dirección;
+- coordenadas geográficas;
+- identidad y configuración general;
+- servicios asociados.
+
+El administrador general también podrá modificar los datos operativos que correspondan.
+
+La eliminación física de establecimientos no formará parte del alcance inicial. Para retirarlos de la actividad pública se utilizará el mecanismo de desactivación.
+
+##### R05F03T01 · Implementar la creación administrativa de establecimientos
+
+Implementar en el backend una operación que permita al administrador general registrar un nuevo establecimiento.
+
+La operación deberá validar la información obligatoria definida para su creación.
+
+No permitirá crear establecimientos desde perfiles sin permisos administrativos suficientes.
+
+- **R05F03T01P01:** crear un establecimiento como administrador general y comprobar que queda registrado.
+- **R05F03T01P02:** comprobar que se conservan correctamente los datos estructurales proporcionados.
+- **R05F03T01P03:** intentar crear un establecimiento sin completar información obligatoria y comprobar que se rechaza la operación.
+- **R05F03T01P04:** intentar crear un establecimiento como gestor y comprobar que la operación es rechazada.
+- **R05F03T01P05:** intentar crear un establecimiento como usuario registrado sin rol administrativo y comprobar que la operación es rechazada.
+
+##### R05F03T02 · Implementar la modificación administrativa de establecimientos
+
+Implementar en el backend las operaciones necesarias para que el administrador general modifique los datos estructurales y operativos de cualquier establecimiento.
+
+Las modificaciones deberán conservar la identidad del establecimiento y sus relaciones con otros recursos.
+
+- **R05F03T02P01:** modificar el nombre o descripción de un establecimiento y comprobar que los cambios quedan registrados.
+- **R05F03T02P02:** modificar su dirección o coordenadas y comprobar que se actualizan correctamente.
+- **R05F03T02P03:** modificar su configuración de servicios y comprobar que se conserva el resultado.
+- **R05F03T02P04:** modificar información operativa como horarios o contacto y comprobar que se actualiza.
+- **R05F03T02P05:** intentar realizar estas modificaciones sin autorización de administrador general y comprobar que se aplican las restricciones correspondientes.
+
+##### R05F03T03 · Implementar la interfaz administrativa de establecimientos
+
+Crear una interfaz que permita al administrador general consultar los establecimientos registrados, crear nuevos establecimientos y modificar su información.
+
+La consulta administrativa deberá incluir tanto establecimientos activos como inactivos.
+
+- **R05F03T03P01:** acceder como administrador general y comprobar que se muestra el listado administrativo de establecimientos.
+- **R05F03T03P02:** crear un establecimiento desde la interfaz y comprobar que queda registrado.
+- **R05F03T03P03:** modificar información estructural y operativa desde la interfaz y comprobar que los cambios se conservan.
+- **R05F03T03P04:** comprobar que se pueden consultar administrativamente los establecimientos inactivos.
+
+---
+
+#### R05F04 · Gestión operativa del establecimiento
+
+El sistema debe permitir que un gestor modifique únicamente la información operativa del establecimiento que tenga asignado.
+
+Entre los datos operativos que podrá gestionar se encuentran:
+
+- horarios;
+- información de contacto;
+- imágenes;
+- disponibilidad de servicios;
+- avisos;
+- información relacionada con el funcionamiento habitual del establecimiento.
+
+El gestor no podrá modificar el nombre comercial, la descripción general, la dirección, las coordenadas, la identidad ni la configuración estructural del establecimiento.
+
+Tampoco podrá modificar información de establecimientos distintos al que tenga asignado.
+
+##### R05F04T01 · Implementar la modificación de información operativa
+
+Implementar en el backend las operaciones necesarias para actualizar los datos operativos permitidos.
+
+El sistema deberá impedir que estas operaciones modifiquen campos reservados al administrador general.
+
+- **R05F04T01P01:** modificar como gestor los horarios de su establecimiento y comprobar que se actualizan.
+- **R05F04T01P02:** modificar la información de contacto y comprobar que los cambios se conservan.
+- **R05F04T01P03:** actualizar imágenes o avisos operativos y comprobar que se refleja la nueva información.
+- **R05F04T01P04:** modificar la disponibilidad de servicios y comprobar que la información se actualiza.
+- **R05F04T01P05:** intentar modificar el nombre comercial o la dirección como gestor y comprobar que la operación es rechazada.
+
+##### R05F04T02 · Restringir la gestión al establecimiento asignado
+
+Integrar las operaciones de gestión operativa con las comprobaciones de autorización de `R02 · Autenticación, autorización y permisos`.
+
+El backend deberá determinar el establecimiento que corresponde al gestor autenticado.
+
+No deberá confiar únicamente en el identificador de establecimiento enviado desde la interfaz.
+
+- **R05F04T02P01:** modificar como gestor información de su establecimiento y comprobar que la operación es autorizada.
+- **R05F04T02P02:** intentar modificar información de otro establecimiento y comprobar que la operación es rechazada.
+- **R05F04T02P03:** modificar manualmente el identificador del establecimiento en una petición y comprobar que no se supera la restricción.
+- **R05F04T02P04:** comprobar que un usuario sin rol administrativo no puede utilizar las operaciones de gestión.
+
+##### R05F04T03 · Implementar la interfaz de gestión operativa
+
+Crear la interfaz privada que permita al gestor consultar y modificar los datos operativos de su establecimiento.
+
+La interfaz no deberá presentar como editables los campos estructurales reservados al administrador general.
+
+- **R05F04T03P01:** acceder como gestor y comprobar que se muestra el establecimiento que tiene asignado.
+- **R05F04T03P02:** modificar un dato operativo desde la interfaz y comprobar que se guarda correctamente.
+- **R05F04T03P03:** comprobar que el gestor no dispone de acciones para modificar información estructural.
+- **R05F04T03P04:** comprobar que la interfaz no permite seleccionar otros establecimientos para administrarlos.
+
+---
+
+#### R05F05 · Desactivación y reactivación de establecimientos
+
+El sistema debe permitir que el administrador general desactive y reactive establecimientos sin eliminar sus datos.
+
+Un establecimiento inactivo:
+
+- no aparecerá en el catálogo público;
+- no participará en la búsqueda del establecimiento más cercano;
+- no admitirá nuevas reservas de aparcamiento, eventos o salidas organizadas;
+- conservará su información e historial.
+
+La desactivación no deberá modificar ni eliminar automáticamente los recursos y movimientos históricos asociados al establecimiento.
+
+No se permitirá desactivar un establecimiento que tenga reservas futuras confirmadas.
+
+En ese caso, el administrador deberá resolver previamente las reservas existentes mediante los procedimientos previstos en los requisitos correspondientes.
+
+##### R05F05T01 · Implementar el estado de actividad del establecimiento
+
+Implementar la representación y consulta del estado activo o inactivo de cada establecimiento.
+
+Este estado deberá estar disponible para las operaciones que necesiten comprobar si el establecimiento continúa operativo.
+
+- **R05F05T01P01:** comprobar que puede identificarse correctamente un establecimiento activo.
+- **R05F05T01P02:** comprobar que puede identificarse correctamente un establecimiento inactivo.
+- **R05F05T01P03:** comprobar que el estado de actividad puede consultarse desde las operaciones que lo requieran.
+
+##### R05F05T02 · Comprobar las reservas antes de desactivar un establecimiento
+
+Implementar en el backend la comprobación que determine si existen reservas futuras confirmadas asociadas al establecimiento.
+
+La comprobación deberá considerar los recursos reservables incluidos en CafeRacer:
+
+- eventos;
+- salidas organizadas;
+- bloques de aparcamiento.
+
+Si existe alguna reserva futura confirmada, la desactivación deberá rechazarse.
+
+Las reservas canceladas no deberán considerarse reservas activas que impidan esta operación.
+
+- **R05F05T02P01:** intentar desactivar un establecimiento con una reserva futura confirmada de un evento y comprobar que se rechaza.
+- **R05F05T02P02:** intentar desactivar un establecimiento con una reserva futura confirmada de una salida y comprobar que se rechaza.
+- **R05F05T02P03:** intentar desactivar un establecimiento con una reserva futura confirmada de aparcamiento y comprobar que se rechaza.
+- **R05F05T02P04:** comprobar que una reserva futura cancelada no impide por sí sola la desactivación.
+- **R05F05T02P05:** desactivar un establecimiento sin reservas futuras confirmadas y comprobar que la operación es autorizada.
+- **R05F05T02P06:** comprobar que una desactivación rechazada no modifica el estado del establecimiento.
+
+##### R05F05T03 · Implementar la desactivación y reactivación administrativa
+
+Implementar las operaciones que permitan al administrador general cambiar el estado de actividad de un establecimiento.
+
+Estas operaciones no deberán eliminar su información ni romper las relaciones existentes con reservas, eventos, salidas, créditos u otros recursos asociados.
+
+- **R05F05T03P01:** desactivar un establecimiento como administrador general y comprobar que pasa a estar inactivo.
+- **R05F05T03P02:** reactivar un establecimiento y comprobar que vuelve a estar activo.
+- **R05F05T03P03:** comprobar que la desactivación conserva sus datos e historial.
+- **R05F05T03P04:** intentar desactivar o reactivar un establecimiento como gestor y comprobar que la operación es rechazada.
+- **R05F05T03P05:** comprobar que no se realiza una eliminación física del establecimiento.
+
+##### R05F05T04 · Aplicar las restricciones de los establecimientos inactivos
+
+Implementar o integrar las comprobaciones necesarias para que los establecimientos inactivos queden excluidos de las funcionalidades que requieren un establecimiento operativo.
+
+La creación de nuevas reservas deberá comprobar el estado de actividad del establecimiento asociado.
+
+La lógica general de las reservas se desarrollará dentro de `R10 · Sistema de reservas`.
+
+- **R05F05T04P01:** desactivar un establecimiento y comprobar que desaparece del listado público.
+- **R05F05T04P02:** comprobar que el establecimiento inactivo queda excluido de los resultados de proximidad.
+- **R05F05T04P03:** intentar realizar una nueva reserva vinculada a un establecimiento inactivo y comprobar que es rechazada.
+- **R05F05T04P04:** reactivar un establecimiento y comprobar que vuelve a aparecer en el catálogo público.
+- **R05F05T04P05:** comprobar que la reactivación no elimina ni altera los recursos históricos conservados.
+
+##### R05F05T05 · Implementar la interfaz administrativa de activación y desactivación
+
+Incorporar al área administrativa acciones para activar y desactivar establecimientos.
+
+La interfaz deberá identificar su estado actual e informar cuando una desactivación no pueda completarse debido a la existencia de reservas futuras confirmadas.
+
+- **R05F05T05P01:** desactivar un establecimiento desde la interfaz administrativa y comprobar que el cambio se refleja.
+- **R05F05T05P02:** intentar desactivar un establecimiento con reservas futuras confirmadas y comprobar que se informa del impedimento.
+- **R05F05T05P03:** reactivar un establecimiento desde la interfaz y comprobar que vuelve a mostrarse como activo.
+- **R05F05T05P04:** comprobar que estas acciones no están disponibles para perfiles distintos del administrador general.
+
+---
+
+#### R05F06 · Localización del establecimiento más cercano
+
+El sistema debe permitir que cualquier visitante o usuario registrado utilice opcionalmente la ubicación de su dispositivo para identificar el establecimiento CafeRacer activo más cercano.
+
+La funcionalidad deberá solicitar autorización antes de acceder a la ubicación del dispositivo.
+
+El cálculo inicial se basará en la distancia geográfica aproximada entre las coordenadas del usuario y las de los establecimientos activos.
+
+No será necesario calcular rutas por carretera, tiempos de desplazamiento ni información de tráfico.
+
+La posición del usuario utilizada para la consulta no deberá almacenarse como un historial de ubicaciones.
+
+##### R05F06T01 · Obtener la ubicación del usuario con su autorización
+
+Implementar la solicitud de geolocalización mediante las capacidades disponibles en el navegador.
+
+La ubicación solo deberá consultarse cuando el usuario solicite expresamente la funcionalidad.
+
+Si el usuario deniega el permiso o la geolocalización no está disponible, la aplicación deberá continuar permitiendo consultar los establecimientos manualmente.
+
+- **R05F06T01P01:** solicitar la búsqueda del establecimiento más cercano y comprobar que se solicita autorización para acceder a la ubicación.
+- **R05F06T01P02:** conceder el permiso y comprobar que se obtiene una posición utilizable.
+- **R05F06T01P03:** denegar el permiso y comprobar que la aplicación continúa funcionando.
+- **R05F06T01P04:** utilizar la funcionalidad en un entorno sin geolocalización disponible y comprobar que sigue siendo posible consultar manualmente los establecimientos.
+- **R05F06T01P05:** comprobar que la consulta puede iniciarse sin disponer de una cuenta registrada.
+
+##### R05F06T02 · Calcular la distancia a los establecimientos activos
+
+Implementar el cálculo de distancia geográfica aproximada entre la posición obtenida y las coordenadas de los establecimientos activos.
+
+El sistema deberá identificar el establecimiento situado a menor distancia.
+
+Los establecimientos inactivos deberán excluirse del cálculo.
+
+- **R05F06T02P01:** utilizar una posición de prueba y varios establecimientos con coordenadas conocidas y comprobar que se identifica el más cercano.
+- **R05F06T02P02:** comprobar que las distancias aproximadas se calculan utilizando las coordenadas correspondientes.
+- **R05F06T02P03:** desactivar el establecimiento más cercano y comprobar que el sistema selecciona el siguiente establecimiento activo.
+- **R05F06T02P04:** comprobar que no se devuelve como establecimiento disponible uno que se encuentre inactivo.
+
+##### R05F06T03 · Implementar la interfaz de búsqueda por proximidad
+
+Incorporar a la zona pública una acción que permita localizar el establecimiento CafeRacer más cercano.
+
+Cuando la geolocalización se complete correctamente, la interfaz deberá presentar el establecimiento identificado y su distancia aproximada.
+
+También podrá mostrar las distancias respecto a otros establecimientos activos.
+
+La consulta manual del listado y de las fichas deberá permanecer disponible.
+
+- **R05F06T03P01:** utilizar la acción de búsqueda y comprobar que se muestra el establecimiento activo más cercano.
+- **R05F06T03P02:** comprobar que se indica una distancia aproximada comprensible para el usuario.
+- **R05F06T03P03:** denegar el permiso de ubicación y comprobar que se mantiene el acceso al catálogo manual.
+- **R05F06T03P04:** comprobar que la interfaz no presenta establecimientos inactivos como resultados disponibles.
+
+##### R05F06T04 · Evitar la conservación innecesaria de la ubicación del usuario
+
+Implementar la funcionalidad de forma que las coordenadas obtenidas se utilicen únicamente para realizar la consulta solicitada.
+
+No deberá generarse un historial de posiciones del usuario asociado a su cuenta.
+
+- **R05F06T04P01:** realizar una consulta de proximidad y comprobar que no se crea un registro de historial de ubicación del usuario.
+- **R05F06T04P02:** realizar consultas sucesivas y comprobar que no se almacenan como una secuencia histórica de desplazamientos.
+- **R05F06T04P03:** comprobar que la funcionalidad no requiere disponer de una cuenta para guardar o identificar al usuario.
 
 ---
 
@@ -1558,6 +1908,7 @@ No modifican los requisitos principales ya definidos, pero deberán resolverse a
 - servicios concretos;
 - imágenes;
 - resto de datos definitivos de los establecimientos ficticios de Sevilla, Málaga y Granada.
+- campos obligatorios y validaciones concretas para crear establecimientos;
 
 ### 4.6 Trazabilidad
 

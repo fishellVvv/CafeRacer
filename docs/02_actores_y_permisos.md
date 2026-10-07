@@ -370,6 +370,7 @@ No podrá modificar información estructural o corporativa como:
 - dirección;
 - identidad del establecimiento;
 - configuración global.
+- estado de actividad del establecimiento.
 
 Estas operaciones corresponderán al administrador general.
 
@@ -573,13 +574,23 @@ Podrá realizar las operaciones administrativas necesarias sobre todos los recur
 
 ### 6.1 Establecimientos
 
-El administrador podrá:
+El administrador general podrá:
 
 - crear establecimientos;
 - modificar su información estructural;
 - modificar su información operativa;
 - configurar sus servicios;
+- desactivar establecimientos;
+- reactivar establecimientos;
 - administrar recursos pertenecientes a cualquier establecimiento.
+
+La desactivación de un establecimiento únicamente estará permitida cuando no existan reservas futuras confirmadas asociadas a sus eventos, salidas organizadas o bloques de aparcamiento.
+
+Los establecimientos inactivos no aparecerán en el catálogo público ni admitirán nuevas reservas.
+
+La desactivación conservará la información y el historial del establecimiento. La eliminación física de establecimientos queda fuera del alcance inicial.
+
+Solo el administrador general podrá modificar el estado de actividad de un establecimiento.
 
 ### 6.2 Usuarios
 
@@ -764,6 +775,7 @@ La siguiente tabla resume los permisos principales definidos para cada actor.
 | Reservar salida organizada          | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
 | Descargar GPX exclusivo             | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
 | Gestionar establecimiento           | No        | No                              | No                         | Solo el asignado                 | Todos                            |
+| Activar/desactivar establecimientos | No        | No                              | No                         | No                               | Sí                               |
 | Gestionar eventos                   | No        | No                              | No                         | Solo los propios                 | Todos                            |
 | Definir acceso de eventos           | No        | No                              | No                         | Solo los propios                 | Todos                            |
 | Gestionar salidas                   | No        | No                              | No                         | Solo las propias                 | Todas                            |

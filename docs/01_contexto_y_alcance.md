@@ -309,6 +309,10 @@ Las acciones concretas permitidas para cada actor se desarrollarán en `02_actor
 
 La aplicación permitirá consultar información general sobre la franquicia y sus establecimientos.
 
+La información corporativa general de CafeRacer será contenido estático definido en la aplicación. No será necesario desarrollar un sistema de gestión de contenidos para modificarla desde un panel administrativo.
+
+La información específica de los establecimientos sí podrá gestionarse mediante las herramientas administrativas correspondientes.
+
 Cada establecimiento podrá disponer de información como su localización, horarios, servicios y actividades asociadas.
 
 La parte pública incluirá además:
@@ -621,6 +625,18 @@ Los plazos concretos de cancelación y los costes en créditos de cada servicio 
 
 [CONFIRMADO]
 
+El administrador general podrá crear, modificar, desactivar y reactivar establecimientos.
+
+La eliminación física de establecimientos no formará parte del alcance inicial.
+
+Un establecimiento inactivo dejará de aparecer en el catálogo público y no admitirá nuevas reservas de eventos, salidas organizadas o aparcamiento.
+
+La desactivación únicamente podrá realizarse cuando el establecimiento no tenga reservas futuras confirmadas. Si existen, deberán resolverse previamente mediante los procedimientos de cancelación correspondientes.
+
+La desactivación conservará la información del establecimiento y su historial de actividades, reservas y movimientos de créditos.
+
+La reactivación permitirá que el establecimiento vuelva a estar disponible públicamente.
+
 Los gestores de establecimiento dispondrán de una zona privada desde la que podrán administrar únicamente la información y los servicios operativos correspondientes al establecimiento que tengan asignado.
 
 El gestor no tendrá capacidad para modificar información estructural o corporativa del establecimiento, como:
@@ -790,6 +806,8 @@ CafeRacer permitirá al usuario utilizar su ubicación actual para identificar e
 Esta funcionalidad estará disponible desde la parte pública de la aplicación y no requerirá disponer de una cuenta de usuario.
 
 Cada establecimiento tendrá asociadas unas coordenadas geográficas que permitirán comparar su posición con la ubicación facilitada por el dispositivo del usuario.
+
+La búsqueda por proximidad considerará únicamente los establecimientos activos.
 
 Cuando el usuario solicite esta funcionalidad, el navegador deberá pedir su autorización antes de acceder a los datos de localización.
 
