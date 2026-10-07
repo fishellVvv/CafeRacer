@@ -54,6 +54,10 @@ Una cuenta creada correctamente quedará activa desde el momento del registro.
 
 Una cuenta activa permitirá al usuario autenticarse y acceder a las funcionalidades privadas disponibles para usuarios registrados.
 
+El inicio de sesión se realizará mediante correo electrónico y contraseña.
+
+Un usuario autenticado podrá cerrar su sesión cuando lo desee. El cierre de sesión deberá impedir el acceso posterior a funcionalidades privadas hasta que el usuario vuelva a autenticarse.
+
 El administrador general podrá activar o desactivar cuentas.
 
 Una cuenta desactivada no podrá utilizar las funcionalidades privadas de la plataforma mientras permanezca en ese estado.

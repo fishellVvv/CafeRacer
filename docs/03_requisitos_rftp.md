@@ -26,9 +26,7 @@ La estructura utilizada sigue el modelo RFTP establecido en la documentación of
 - **T · Tarea:** trabajo necesario para implementar una función.
 - **P · Prueba:** comprobación planificada para verificar el cumplimiento de una tarea.
 
-La trazabilidad del proyecto deberá mantenerse mediante la cadena:
-
-**Requisito → Función → Tarea → Prueba → Código → Commit**
+La trazabilidad del proyecto deberá mantenerse mediante la cadena: **Requisito → Función → Tarea → Prueba → Código → Commit**.
 
 En esta versión inicial se consideran cerrados los requisitos principales `R`. Las funciones `F`, tareas `T` y pruebas `P` se desarrollan progresivamente a partir de estos requisitos, manteniendo la trazabilidad definida en este documento.
 
@@ -74,13 +72,9 @@ Las cuestiones marcadas como pendientes solo se incorporarán al RFTP cuando exi
 
 ### R01 · Cuenta de usuario y perfil
 
-**Requisito**
+**Requisito:** CafeRacer debe permitir que una persona cree una cuenta gratuita y gestione sus datos personales, manteniendo su información e historial mientras la cuenta exista. La administración debe poder consultar, activar y desactivar las cuentas de usuario.
 
-CafeRacer debe permitir que una persona cree una cuenta gratuita y gestione sus datos personales, manteniendo su información e historial mientras la cuenta exista. La administración debe poder consultar, activar y desactivar las cuentas de usuario.
-
-**Ámbito confirmado**
-
-Este requisito comprende:
+**Ámbito confirmado:** este requisito comprende:
 
 - creación de una cuenta gratuita;
 - existencia de un perfil propio;
@@ -287,13 +281,9 @@ Crear la interfaz de administración necesaria para consultar las cuentas y ejec
 
 ### R02 · Autenticación, autorización y permisos
 
-**Requisito**
+**Requisito:** CafeRacer debe controlar el acceso a las funcionalidades privadas y de gestión según la identidad del usuario, el estado de su cuenta, su membresía, su rol administrativo y, cuando corresponda, el establecimiento que tenga asignado.
 
-CafeRacer debe controlar el acceso a las funcionalidades privadas y de gestión según la identidad del usuario, el estado de su cuenta, su membresía, su rol administrativo y, cuando corresponda, el establecimiento que tenga asignado.
-
-**Ámbito confirmado**
-
-Este requisito comprende:
+**Ámbito confirmado:** Este requisito comprende:
 
 - autenticación de usuarios registrados;
 - restricción del acceso privado para cuentas desactivadas;
@@ -308,19 +298,237 @@ Este requisito comprende:
 
 La ocultación de opciones en la interfaz no sustituirá a las comprobaciones de autorización del servidor.
 
-Las funciones concretas asociadas a este requisito se desarrollarán posteriormente.
+#### R02F01 · Inicio de sesión
+
+El sistema debe permitir que un usuario registrado inicie sesión utilizando su correo electrónico y contraseña.
+
+La autenticación únicamente deberá completarse cuando las credenciales sean válidas y la cuenta se encuentre activa.
+
+El mecanismo técnico utilizado para mantener la autenticación entre peticiones se definirá posteriormente junto con la arquitectura de seguridad del proyecto.
+
+##### R02F01T01 · Implementar la autenticación de credenciales
+
+Implementar en el backend la operación de inicio de sesión mediante correo electrónico y contraseña.
+
+La operación deberá:
+
+- localizar la cuenta asociada al correo indicado;
+- comprobar la contraseña proporcionada mediante el mecanismo seguro utilizado para las credenciales almacenadas;
+- comprobar que la cuenta se encuentra activa;
+- rechazar la autenticación cuando alguna de estas condiciones no se cumpla.
+
+- **R02F01T01P01:** introducir un correo y una contraseña válidos de una cuenta activa y comprobar que la autenticación es aceptada.
+- **R02F01T01P02:** introducir una contraseña incorrecta y comprobar que la autenticación es rechazada.
+- **R02F01T01P03:** introducir un correo no asociado a ninguna cuenta y comprobar que la autenticación es rechazada.
+- **R02F01T01P04:** utilizar credenciales válidas de una cuenta desactivada y comprobar que la autenticación es rechazada.
+
+##### R02F01T02 · Crear el contexto de usuario autenticado
+
+Implementar el mecanismo que permita identificar al usuario autenticado durante las operaciones privadas posteriores al inicio de sesión.
+
+El mecanismo deberá permitir recuperar de forma fiable la identidad de la cuenta asociada a cada petición protegida.
+
+- **R02F01T02P01:** iniciar sesión correctamente y comprobar que una petición privada posterior identifica al usuario autenticado.
+- **R02F01T02P02:** realizar una petición privada sin autenticación válida y comprobar que el sistema rechaza el acceso.
+- **R02F01T02P03:** comprobar que la identidad utilizada por el backend procede del contexto de autenticación y no de un identificador de usuario proporcionado libremente por el cliente.
+
+##### R02F01T03 · Implementar la interfaz de inicio de sesión
+
+Crear la interfaz que permita introducir correo electrónico y contraseña e iniciar la autenticación.
+
+La interfaz deberá informar cuando no sea posible completar el acceso sin exponer información sensible innecesaria.
+
+- **R02F01T03P01:** iniciar sesión desde la interfaz con credenciales válidas y comprobar que se accede al área privada correspondiente.
+- **R02F01T03P02:** introducir credenciales incorrectas y comprobar que la interfaz informa de que no puede completarse el acceso.
+- **R02F01T03P03:** intentar iniciar sesión con una cuenta desactivada y comprobar que no se concede acceso a la zona privada.
+
+---
+
+#### R02F02 · Cierre de sesión
+
+El sistema debe permitir que un usuario autenticado cierre su sesión cuando lo desee.
+
+El cierre deberá eliminar o invalidar el contexto de autenticación utilizado por la sesión actual, de forma que las operaciones privadas posteriores requieran una nueva autenticación.
+
+##### R02F02T01 · Implementar el cierre de la sesión autenticada
+
+Implementar en el backend la operación necesaria para finalizar o invalidar la autenticación actual del usuario.
+
+- **R02F02T01P01:** cerrar una sesión autenticada y comprobar que la operación se completa correctamente.
+- **R02F02T01P02:** intentar acceder a una funcionalidad privada después de cerrar sesión y comprobar que se requiere una nueva autenticación.
+
+##### R02F02T02 · Implementar la acción de cierre de sesión en la interfaz
+
+Incorporar a la zona autenticada una acción que permita al usuario cerrar su sesión.
+
+Tras completar la operación, la interfaz deberá dejar de presentar al usuario como autenticado.
+
+- **R02F02T02P01:** utilizar la acción de cierre de sesión desde la interfaz y comprobar que se abandona correctamente el área privada.
+- **R02F02T02P02:** comprobar que después del cierre no permanecen accesibles mediante la interfaz acciones que requieran una sesión autenticada.
+
+---
+
+#### R02F03 · Control del estado de la cuenta
+
+El sistema debe impedir el uso de funcionalidades privadas cuando la cuenta del usuario se encuentre desactivada.
+
+La comprobación del estado de la cuenta deberá realizarse en el backend en las operaciones protegidas y no depender únicamente del estado existente en la interfaz.
+
+##### R02F03T01 · Incorporar la comprobación de cuenta activa a las operaciones protegidas
+
+Implementar un control reutilizable que compruebe que la cuenta identificada mediante la autenticación continúa activa antes de permitir una operación privada.
+
+Esta comprobación deberá aplicarse aunque el usuario hubiese iniciado sesión antes de que su cuenta fuera desactivada.
+
+- **R02F03T01P01:** utilizar una cuenta activa y comprobar que puede continuar accediendo a las funcionalidades privadas para las que tenga autorización.
+- **R02F03T01P02:** desactivar una cuenta y comprobar que las operaciones privadas posteriores son rechazadas.
+- **R02F03T01P03:** comprobar que disponer de un contexto de autenticación previo no permite a una cuenta desactivada seguir utilizando funcionalidades privadas.
+
+---
+
+#### R02F04 · Gestión de roles administrativos y asignación de gestores
+
+El sistema debe permitir que el administrador general asigne y retire los roles administrativos contemplados por CafeRacer.
+
+También debe permitir asociar los gestores de establecimiento con el establecimiento que deban administrar y modificar dicha asignación cuando corresponda.
+
+La condición de gestor o administrador será independiente de la existencia de una membresía activa.
+
+##### R02F04T01 · Representar los roles y asignaciones administrativas
+
+Implementar la persistencia necesaria para conocer:
+
+- qué usuarios disponen de un rol administrativo;
+- qué rol tienen asignado;
+- qué establecimiento corresponde a un gestor cuando proceda.
+
+La representación concreta en la base de datos se definirá al diseñar el modelo de datos.
+
+- **R02F04T01P01:** comprobar que puede identificarse correctamente a un usuario con rol de gestor.
+- **R02F04T01P02:** comprobar que puede identificarse correctamente a un usuario con rol de administrador general.
+- **R02F04T01P03:** comprobar que puede conocerse el establecimiento asociado a un gestor.
+- **R02F04T01P04:** comprobar que el rol administrativo y el estado de membresía pueden mantenerse de forma independiente.
+
+##### R02F04T02 · Implementar la asignación y retirada de roles
+
+Implementar las operaciones administrativas que permitan al administrador general asignar o retirar los roles internos definidos por CafeRacer.
+
+Estas operaciones deberán estar protegidas para impedir que otros perfiles modifiquen roles administrativos.
+
+- **R02F04T02P01:** asignar un rol administrativo como administrador general y comprobar que queda registrado.
+- **R02F04T02P02:** retirar un rol administrativo como administrador general y comprobar que deja de estar disponible.
+- **R02F04T02P03:** intentar modificar roles con un usuario sin permisos de administrador general y comprobar que la operación es rechazada.
+
+##### R02F04T03 · Implementar la asignación de gestores a establecimientos
+
+Implementar las operaciones necesarias para asociar un gestor al establecimiento que deba administrar y modificar dicha asociación.
+
+- **R02F04T03P01:** asignar un gestor a un establecimiento y comprobar que la relación queda registrada.
+- **R02F04T03P02:** modificar la asignación de un gestor y comprobar que la nueva relación sustituye a la anterior conforme al modelo definido.
+- **R02F04T03P03:** intentar modificar una asignación sin permisos de administrador general y comprobar que la operación es rechazada.
+
+##### R02F04T04 · Implementar la interfaz administrativa de roles y gestores
+
+Crear la interfaz necesaria para que el administrador general pueda consultar y gestionar los roles y las asignaciones de gestores.
+
+- **R02F04T04P01:** asignar y retirar un rol desde la interfaz administrativa y comprobar que el resultado se refleja correctamente.
+- **R02F04T04P02:** asignar o modificar el establecimiento de un gestor desde la interfaz y comprobar que la relación resultante es correcta.
+- **R02F04T04P03:** comprobar que estas acciones no se encuentran disponibles para perfiles no autorizados.
+
+---
+
+#### R02F05 · Autorización por rol, membresía y establecimiento
+
+El sistema debe determinar si un usuario autenticado puede realizar una operación protegida teniendo en cuenta, según corresponda:
+
+- el estado de su cuenta;
+- su rol administrativo;
+- el estado de su membresía;
+- la relación del gestor con el establecimiento afectado;
+- las reglas de negocio específicas del recurso.
+
+Disponer de un rol administrativo no concederá automáticamente las ventajas asociadas a una membresía.
+
+Del mismo modo, disponer de una membresía activa no concederá permisos administrativos.
+
+##### R02F05T01 · Implementar el control de acceso por rol
+
+Implementar en el backend las comprobaciones necesarias para limitar las operaciones administrativas a los roles autorizados.
+
+El administrador general deberá disponer de acceso global a las operaciones administrativas contempladas por el proyecto.
+
+Los gestores únicamente podrán realizar las operaciones correspondientes a su ámbito de gestión.
+
+- **R02F05T01P01:** realizar una operación reservada al administrador general con dicho rol y comprobar que es autorizada.
+- **R02F05T01P02:** intentar la misma operación con un gestor y comprobar que es rechazada.
+- **R02F05T01P03:** intentar una operación administrativa con un usuario registrado sin rol interno y comprobar que es rechazada.
+
+##### R02F05T02 · Implementar el control de acceso por membresía
+
+Implementar en el backend la comprobación del estado de membresía cuando una funcionalidad requiera expresamente una membresía activa.
+
+La gestión del alta, renovación y expiración de la membresía se desarrollará dentro de `R03 · Membresía CafeRacer`.
+
+- **R02F05T02P01:** acceder a una funcionalidad exclusiva para miembros con una membresía activa y comprobar que el control de acceso la autoriza.
+- **R02F05T02P02:** intentar acceder a la misma funcionalidad con una cuenta registrada sin membresía activa y comprobar que el acceso es rechazado.
+- **R02F05T02P03:** comprobar que un gestor sin membresía activa no obtiene ventajas exclusivas para miembros por disponer de un rol administrativo.
+- **R02F05T02P04:** comprobar que un administrador sin membresía activa no obtiene ventajas exclusivas para miembros por disponer de un rol administrativo.
+
+##### R02F05T03 · Implementar la restricción de los gestores por establecimiento
+
+Implementar en el backend la comprobación que limite las operaciones de cada gestor a los recursos pertenecientes al establecimiento que tenga asignado.
+
+- **R02F05T03P01:** realizar como gestor una operación autorizada sobre un recurso de su establecimiento y comprobar que se permite.
+- **R02F05T03P02:** intentar como gestor la misma operación sobre un recurso perteneciente a otro establecimiento y comprobar que se rechaza.
+- **R02F05T03P03:** comprobar que modificar manualmente el identificador del establecimiento o del recurso no permite superar esta restricción.
+
+##### R02F05T04 · Adaptar la interfaz a los permisos del usuario
+
+Configurar la interfaz para mostrar las zonas y acciones correspondientes a las capacidades del usuario autenticado.
+
+Esta adaptación tendrá carácter de presentación y usabilidad y no sustituirá las comprobaciones de autorización realizadas en el backend.
+
+- **R02F05T04P01:** acceder como usuario registrado y comprobar que no se muestran acciones administrativas.
+- **R02F05T04P02:** acceder como gestor y comprobar que se muestran las herramientas correspondientes a su ámbito de gestión.
+- **R02F05T04P03:** acceder como administrador general y comprobar que se encuentran disponibles las herramientas globales previstas.
+- **R02F05T04P04:** intentar ejecutar directamente desde la API una operación oculta por la interfaz y comprobar que el backend sigue aplicando la autorización correspondiente.
+
+---
+
+#### R02F06 · Protección de recursos privados y operaciones de la API
+
+El sistema debe impedir que un usuario acceda a información privada o ejecute operaciones sobre recursos para los que no dispone de autorización, aunque intente modificar manualmente URLs, identificadores o datos enviados al backend.
+
+Los controles deberán aplicarse sobre los recursos propios de los usuarios y sobre los recursos administrados por los perfiles internos.
+
+##### R02F06T01 · Comprobar la propiedad de los recursos privados de usuario
+
+Implementar las comprobaciones necesarias para garantizar que un usuario solo accede o actúa sobre sus propios recursos privados cuando la funcionalidad así lo requiera.
+
+La identidad del propietario deberá contrastarse en el backend con el usuario autenticado.
+
+- **R02F06T01P01:** consultar un recurso privado propio y comprobar que el acceso es autorizado.
+- **R02F06T01P02:** modificar manualmente el identificador para intentar consultar un recurso privado de otro usuario y comprobar que el acceso es rechazado.
+- **R02F06T01P03:** intentar modificar o cancelar un recurso privado perteneciente a otro usuario y comprobar que la operación es rechazada.
+
+##### R02F06T02 · Proteger las operaciones frente a manipulación del cliente
+
+Implementar la validación de autorización en el backend sin confiar en permisos, identificadores o estados enviados únicamente desde la interfaz.
+
+Las peticiones directas a la API deberán estar sometidas a las mismas reglas que las operaciones iniciadas desde la interfaz web.
+
+- **R02F06T02P01:** enviar directamente una petición a una operación protegida sin autenticación y comprobar que es rechazada.
+- **R02F06T02P02:** enviar una petición autenticada con un rol insuficiente y comprobar que es rechazada.
+- **R02F06T02P03:** modificar manualmente identificadores de usuario, establecimiento o recurso y comprobar que no se obtiene acceso no autorizado.
+- **R02F06T02P04:** comprobar que una operación válida realizada mediante la interfaz y la misma operación realizada directamente contra la API aplican las mismas reglas de autorización.
 
 ---
 
 ### R03 · Membresía CafeRacer
 
-**Requisito**
+**Requisito:** CafeRacer debe permitir que un usuario registrado solicite una membresía mensual, trimestral o anual y que la administración gestione su activación y renovación, concediendo sus ventajas únicamente mientras permanezca activa.
 
-CafeRacer debe permitir que un usuario registrado solicite una membresía mensual, trimestral o anual y que la administración gestione su activación y renovación, concediendo sus ventajas únicamente mientras permanezca activa.
-
-**Ámbito confirmado**
-
-Este requisito comprende:
+**Ámbito confirmado:** Este requisito comprende:
 
 - membresía opcional asociada a una cuenta;
 - modalidades mensual, trimestral y anual;
@@ -342,13 +550,9 @@ Las funciones concretas asociadas a este requisito se desarrollarán posteriorme
 
 ### R04 · Sistema de créditos
 
-**Requisito**
+**Requisito:** CafeRacer debe disponer de un sistema interno de créditos que permita mantener saldos de usuarios y establecimientos, registrar sus movimientos y utilizar los créditos en los servicios autorizados de la plataforma.
 
-CafeRacer debe disponer de un sistema interno de créditos que permita mantener saldos de usuarios y establecimientos, registrar sus movimientos y utilizar los créditos en los servicios autorizados de la plataforma.
-
-**Ámbito confirmado**
-
-Este requisito comprende:
+**Ámbito confirmado:** Este requisito comprende:
 
 - saldo de créditos para usuarios registrados;
 - historial de movimientos;
@@ -374,13 +578,9 @@ Las funciones concretas asociadas a este requisito se desarrollarán posteriorme
 
 ### R05 · Franquicia y establecimientos
 
-**Requisito**
+**Requisito:** CafeRacer debe permitir consultar públicamente la información de la franquicia y sus establecimientos y proporcionar a los perfiles autorizados las herramientas necesarias para administrar la información correspondiente a cada local.
 
-CafeRacer debe permitir consultar públicamente la información de la franquicia y sus establecimientos y proporcionar a los perfiles autorizados las herramientas necesarias para administrar la información correspondiente a cada local.
-
-**Ámbito confirmado**
-
-Este requisito comprende:
+**Ámbito confirmado:** Este requisito comprende:
 
 - información general sobre CafeRacer;
 - listado de establecimientos;
@@ -409,13 +609,9 @@ Las funciones concretas asociadas a este requisito se desarrollarán posteriorme
 
 ### R06 · Rutas para motocicletas
 
-**Requisito**
+**Requisito:** CafeRacer debe permitir consultar un catálogo público de rutas para motocicletas, utilizar rutas en las actividades de la franquicia y ofrecer a los miembros activos acceso a los recursos exclusivos asociados a ellas.
 
-CafeRacer debe permitir consultar un catálogo público de rutas para motocicletas, utilizar rutas en las actividades de la franquicia y ofrecer a los miembros activos acceso a los recursos exclusivos asociados a ellas.
-
-**Ámbito confirmado**
-
-Este requisito comprende:
+**Ámbito confirmado:** Este requisito comprende:
 
 - catálogo público de rutas;
 - consulta de información general y detallada;
@@ -447,13 +643,9 @@ Las funciones concretas asociadas a este requisito se desarrollarán posteriorme
 
 ### R07 · Eventos
 
-**Requisito**
+**Requisito:** CafeRacer debe permitir publicar y gestionar eventos asociados a sus establecimientos, diferenciando entre actividades informativas, eventos reservables por usuarios registrados y eventos cuya reserva sea exclusiva para miembros activos.
 
-CafeRacer debe permitir publicar y gestionar eventos asociados a sus establecimientos, diferenciando entre actividades informativas, eventos reservables por usuarios registrados y eventos cuya reserva sea exclusiva para miembros activos.
-
-**Ámbito confirmado**
-
-Este requisito comprende:
+**Ámbito confirmado:** Este requisito comprende:
 
 - consulta pública de eventos publicados;
 - creación de eventos;
@@ -483,13 +675,9 @@ Las funciones concretas asociadas a este requisito se desarrollarán posteriorme
 
 ### R08 · Salidas organizadas
 
-**Requisito**
+**Requisito:** CafeRacer debe permitir publicar y gestionar salidas en motocicleta organizadas por sus establecimientos, vinculadas a una ruta y reservadas a usuarios con una membresía activa.
 
-CafeRacer debe permitir publicar y gestionar salidas en motocicleta organizadas por sus establecimientos, vinculadas a una ruta y reservadas a usuarios con una membresía activa.
-
-**Ámbito confirmado**
-
-Este requisito comprende:
+**Ámbito confirmado:** Este requisito comprende:
 
 - consulta pública de salidas publicadas;
 - establecimiento organizador;
@@ -520,13 +708,9 @@ Las funciones concretas asociadas a este requisito se desarrollarán posteriorme
 
 ### R09 · Aparcamiento
 
-**Requisito**
+**Requisito:** CafeRacer debe permitir consultar y gestionar la disponibilidad de aparcamiento para motocicletas mediante bloques asociados a un establecimiento, una fecha, una franja horaria, una capacidad y, cuando corresponda, un coste en créditos.
 
-CafeRacer debe permitir consultar y gestionar la disponibilidad de aparcamiento para motocicletas mediante bloques asociados a un establecimiento, una fecha, una franja horaria, una capacidad y, cuando corresponda, un coste en créditos.
-
-**Ámbito confirmado**
-
-Este requisito comprende:
+**Ámbito confirmado:** Este requisito comprende:
 
 - bloques de disponibilidad por establecimiento;
 - fecha;
@@ -549,13 +733,9 @@ Las funciones concretas asociadas a este requisito se desarrollarán posteriorme
 
 ### R10 · Sistema de reservas
 
-**Requisito**
+**Requisito:** CafeRacer debe permitir que los usuarios registrados realicen, consulten y cancelen sus propias reservas en los servicios autorizados, aplicando las condiciones de acceso, disponibilidad, capacidad y créditos correspondientes, y permitiendo su gestión administrativa cuando sea necesario.
 
-CafeRacer debe permitir que los usuarios registrados realicen, consulten y cancelen sus propias reservas en los servicios autorizados, aplicando las condiciones de acceso, disponibilidad, capacidad y créditos correspondientes, y permitiendo su gestión administrativa cuando sea necesario.
-
-**Ámbito confirmado**
-
-Este requisito comprende las reservas de:
+**Ámbito confirmado:** Este requisito comprende las reservas de:
 
 - plazas de aparcamiento;
 - eventos;
@@ -594,13 +774,9 @@ Las funciones concretas asociadas a este requisito se desarrollarán posteriorme
 
 ### R11 · Merchandising
 
-**Requisito**
+**Requisito:** CafeRacer debe ofrecer un catálogo público de merchandising con información de los productos, sus precios y su disponibilidad por establecimiento, permitiendo a la administración gestionar el catálogo global y a cada gestor administrar únicamente la disponibilidad de su local.
 
-CafeRacer debe ofrecer un catálogo público de merchandising con información de los productos, sus precios y su disponibilidad por establecimiento, permitiendo a la administración gestionar el catálogo global y a cada gestor administrar únicamente la disponibilidad de su local.
-
-**Ámbito confirmado**
-
-Este requisito comprende:
+**Ámbito confirmado:** Este requisito comprende:
 
 - catálogo público;
 - nombre del producto;
@@ -629,13 +805,9 @@ Las funciones concretas asociadas a este requisito se desarrollarán posteriorme
 
 ### R12 · Trazabilidad de operaciones
 
-**Requisito**
+**Requisito:** CafeRacer debe conservar la información necesaria para reconstruir las operaciones relevantes realizadas sobre créditos, reservas, membresías y recursos gestionados, evitando que las modificaciones o cancelaciones eliminen su historial.
 
-CafeRacer debe conservar la información necesaria para reconstruir las operaciones relevantes realizadas sobre créditos, reservas, membresías y recursos gestionados, evitando que las modificaciones o cancelaciones eliminen su historial.
-
-**Ámbito confirmado**
-
-Este requisito establece una regla transversal aplicable, cuando corresponda, a:
+**Ámbito confirmado:** Este requisito establece una regla transversal aplicable, cuando corresponda, a:
 
 - movimientos de créditos;
 - reservas;
