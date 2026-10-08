@@ -1302,7 +1302,7 @@ Los establecimientos ficticios utilizados como datos de demostración no constit
 
 #### R05F01 · Información pública de la franquicia
 
-El sistema debe ofrecer información general sobre CafeRacer y su concepto de franquicia motociclista.
+El sistema debe ofrecer información general sobre CafeRacer y su concepto de franquicia de temática motera.
 
 Dentro del alcance inicial, esta información será contenido estático definido en la aplicación.
 
@@ -2114,7 +2114,330 @@ El gestor podrá decidir si un evento:
 
 La lógica común de creación, consulta y cancelación de reservas se desarrollará dentro de `R10 · Sistema de reservas`.
 
-Las funciones concretas asociadas a este requisito se desarrollarán posteriormente.
+Los eventos podrán ser informativos, reservables por cualquier usuario registrado o reservables exclusivamente por miembros con una membresía activa.
+
+Los eventos informativos no dispondrán de reservas, capacidad reservable, periodo de inscripción ni coste en créditos.
+
+Los eventos reservables dispondrán de capacidad, periodo de reserva y coste configurable en créditos, que podrá ser igual a cero.
+
+Cuando existan reservas confirmadas, podrán modificarse los contenidos descriptivos y las imágenes del evento.
+
+La capacidad podrá aumentarse o reducirse siempre que no quede por debajo del número de reservas confirmadas.
+
+Los cambios de fecha, horario, establecimiento o condición de acceso quedarán bloqueados mientras existan reservas confirmadas.
+
+La retirada de un evento del catálogo público solo estará permitida cuando no existan reservas futuras confirmadas.
+
+Cuando deba dejar de celebrarse un evento con reservas confirmadas, deberá utilizarse la cancelación del evento, que invalidará las reservas asociadas y devolverá los créditos consumidos mediante el sistema general de reservas.
+
+No se desarrollarán mecanismos adicionales de notificación automática ni reprogramación de eventos dentro del alcance inicial.
+
+#### R07F01 · Información y modalidades de eventos
+
+El sistema debe permitir almacenar eventos asociados a establecimientos CafeRacer.
+
+Cada evento dispondrá de información que permita identificarlo, describirlo y establecer cuándo se celebra.
+
+Los eventos deberán diferenciar tres modalidades:
+
+- evento informativo, sin reservas;
+- evento reservable por cualquier usuario registrado;
+- evento reservable exclusivamente por miembros activos.
+
+La modalidad determinará si deben configurarse capacidad, periodo de reserva y coste en créditos.
+
+##### R07F01T01 · Representar la información de los eventos
+
+Implementar la persistencia necesaria para almacenar los eventos y su relación con los establecimientos.
+
+La información contemplada incluirá:
+
+- identificador;
+- establecimiento organizador;
+- título;
+- descripción;
+- fecha y horario;
+- imágenes, cuando corresponda;
+- modalidad del evento;
+- capacidad, cuando admita reservas;
+- periodo de reserva, cuando corresponda;
+- coste en créditos, cuando corresponda;
+- estado de publicación;
+- estado de cancelación.
+
+La representación concreta de estos datos y de los estados se definirá al diseñar el modelo de datos.
+
+- **R07F01T01P01:** registrar un evento y comprobar que se conservan sus datos principales.
+- **R07F01T01P02:** comprobar que el evento queda asociado al establecimiento correspondiente.
+- **R07F01T01P03:** registrar eventos de las tres modalidades y comprobar que pueden distinguirse.
+- **R07F01T01P04:** comprobar que pueden identificarse los estados de publicación y cancelación del evento.
+
+##### R07F01T02 · Validar la información según la modalidad
+
+Implementar las validaciones necesarias para asegurar que los datos de cada evento son coherentes con su modalidad.
+
+Los eventos informativos deberán poder registrarse sin capacidad reservable, periodo de inscripción ni coste en créditos.
+
+Los eventos reservables requerirán una capacidad válida, un periodo de reserva coherente y un coste en créditos no negativo.
+
+La modalidad deberá pertenecer a los valores admitidos.
+
+- **R07F01T02P01:** registrar un evento informativo sin datos de reserva y comprobar que se acepta.
+- **R07F01T02P02:** registrar un evento reservable con capacidad, periodo y coste válidos.
+- **R07F01T02P03:** registrar un evento reservable con coste de cero créditos y comprobar que se acepta.
+- **R07F01T02P04:** intentar registrar un evento reservable sin capacidad válida y comprobar que se rechaza.
+- **R07F01T02P05:** introducir un periodo de reserva incoherente y comprobar que se rechaza.
+- **R07F01T02P06:** introducir un coste negativo o una modalidad no admitida y comprobar que se rechaza.
+
+---
+
+#### R07F02 · Consulta pública de eventos
+
+El sistema debe permitir consultar los eventos publicados de CafeRacer sin necesidad de autenticación.
+
+La información pública deberá permitir conocer las características del evento, su establecimiento organizador, la fecha, el horario y las condiciones de participación.
+
+Los eventos reservables deberán mostrar su condición de acceso y la información necesaria sobre disponibilidad y coste.
+
+Los eventos informativos no deberán presentar acciones de reserva.
+
+La creación efectiva de reservas corresponderá a R10.
+
+##### R07F02T01 · Implementar la consulta pública de eventos
+
+Implementar en el backend las operaciones necesarias para recuperar los eventos publicados y consultar su información individual.
+
+Los eventos no publicados no deberán ofrecerse como contenido independiente en la agenda pública.
+
+- **R07F02T01P01:** consultar los eventos publicados sin autenticación y comprobar que se obtienen correctamente.
+- **R07F02T01P02:** comprobar que los eventos no publicados quedan excluidos de la agenda pública.
+- **R07F02T01P03:** consultar la información de un evento publicado y comprobar que se recuperan sus datos.
+- **R07F02T01P04:** comprobar que puede identificarse la modalidad de cada evento publicado.
+
+##### R07F02T02 · Implementar la agenda y las fichas de eventos
+
+Crear las interfaces públicas necesarias para consultar los eventos y acceder a sus fichas individuales.
+
+La interfaz deberá diferenciar los eventos informativos de los reservables y comunicar las condiciones de acceso correspondientes.
+
+- **R07F02T02P01:** acceder a la agenda pública sin iniciar sesión.
+- **R07F02T02P02:** seleccionar un evento y comprobar que se muestra su información detallada.
+- **R07F02T02P03:** consultar un evento informativo y comprobar que no presenta acciones de reserva.
+- **R07F02T02P04:** consultar un evento reservable y comprobar que muestra su modalidad de acceso y coste.
+- **R07F02T02P05:** comprobar que los datos públicos se corresponden con los registrados para el evento.
+
+---
+
+#### R07F03 · Gestión de eventos por perfiles autorizados
+
+El sistema debe permitir que los gestores creen y administren eventos correspondientes a su establecimiento.
+
+El administrador general podrá gestionar los eventos de cualquier establecimiento.
+
+Los gestores podrán determinar la modalidad de los eventos que organizan sin requerir aprobación previa del administrador general.
+
+Las operaciones deberán respetar las restricciones de modificación, publicación y cancelación definidas para los eventos.
+
+##### R07F03T01 · Implementar la creación de eventos
+
+Implementar en el backend una operación que permita crear eventos a los perfiles autorizados.
+
+Cuando la operación sea realizada por un gestor, el evento deberá quedar asociado al establecimiento que tiene asignado.
+
+El administrador general podrá crear eventos para cualquier establecimiento.
+
+- **R07F03T01P01:** crear un evento como gestor y comprobar que queda asociado a su establecimiento.
+- **R07F03T01P02:** crear un evento como administrador general para un establecimiento determinado.
+- **R07F03T01P03:** comprobar que un gestor puede crear eventos de cualquiera de las tres modalidades.
+- **R07F03T01P04:** intentar crear un evento sin permisos de gestión y comprobar que se rechaza.
+
+##### R07F03T02 · Implementar la edición de eventos
+
+Implementar las operaciones necesarias para modificar la información de los eventos por parte de los perfiles autorizados.
+
+La edición deberá respetar las restricciones que correspondan cuando existan reservas confirmadas.
+
+- **R07F03T02P01:** modificar un evento propio como gestor y comprobar que se conservan los cambios permitidos.
+- **R07F03T02P02:** modificar como administrador general un evento perteneciente a otro establecimiento.
+- **R07F03T02P03:** modificar información descriptiva e imágenes y comprobar que se actualizan correctamente.
+- **R07F03T02P04:** comprobar que las operaciones de edición aplican las validaciones correspondientes.
+
+##### R07F03T03 · Restringir la gestión al establecimiento autorizado
+
+Integrar las operaciones de eventos con las comprobaciones de autenticación y autorización de R02.
+
+Un gestor únicamente podrá administrar eventos asociados a su establecimiento.
+
+La autorización deberá comprobarse en el backend, independientemente de las restricciones visibles en la interfaz.
+
+- **R07F03T03P01:** modificar como gestor un evento propio y comprobar que se permite.
+- **R07F03T03P02:** intentar modificar un evento de otro establecimiento y comprobar que se rechaza.
+- **R07F03T03P03:** manipular el identificador del evento en una petición y comprobar que no se elude la autorización.
+- **R07F03T03P04:** comprobar que el administrador general puede gestionar eventos de distintos establecimientos.
+- **R07F03T03P05:** comprobar que un usuario registrado sin rol administrativo no puede crear ni modificar eventos.
+
+##### R07F03T04 · Implementar las interfaces de gestión de eventos
+
+Crear las interfaces privadas necesarias para que los perfiles autorizados consulten, creen y editen eventos.
+
+El gestor deberá trabajar únicamente con los eventos de su establecimiento.
+
+La interfaz deberá adaptar los campos disponibles a la modalidad seleccionada.
+
+- **R07F03T04P01:** acceder como gestor y comprobar que se muestran sus eventos.
+- **R07F03T04P02:** crear un evento desde la interfaz y comprobar que queda registrado.
+- **R07F03T04P03:** seleccionar la modalidad informativa y comprobar que no se exigen campos de reserva.
+- **R07F03T04P04:** seleccionar una modalidad reservable y comprobar que se solicitan capacidad, periodo y coste.
+- **R07F03T04P05:** acceder como administrador general y comprobar que puede gestionar eventos de distintos establecimientos.
+
+---
+
+#### R07F04 · Protección de eventos con reservas confirmadas
+
+El sistema debe impedir que las modificaciones de un evento invaliden las condiciones esenciales de las reservas ya confirmadas.
+
+Cuando existan reservas confirmadas:
+
+- podrán modificarse las descripciones y las imágenes;
+- podrá aumentarse la capacidad;
+- podrá reducirse la capacidad sin bajar del número de reservas confirmadas;
+- no podrán modificarse la fecha, el horario, el establecimiento ni la condición de acceso.
+
+Estas comprobaciones deberán integrarse con la información de reservas gestionada por R10.
+
+El tratamiento de los cambios en el coste de un evento que ya tenga reservas confirmadas queda pendiente de concretar dentro de las reglas de negocio de las reservas.
+
+##### R07F04T01 · Consultar las reservas confirmadas de un evento
+
+Implementar la consulta necesaria para determinar si un evento tiene reservas confirmadas y conocer su número.
+
+La comprobación utilizará los datos del sistema general de reservas.
+
+Las reservas canceladas no deberán contarse como plazas confirmadas.
+
+- **R07F04T01P01:** consultar un evento sin reservas y comprobar que el número de reservas confirmadas es cero.
+- **R07F04T01P02:** consultar un evento con varias reservas confirmadas y comprobar que se obtiene el número correcto.
+- **R07F04T01P03:** cancelar una reserva y comprobar que deja de contar como confirmada.
+- **R07F04T01P04:** comprobar que la consulta se utiliza al validar modificaciones que dependan de las reservas existentes.
+
+##### R07F04T02 · Bloquear modificaciones de condiciones esenciales
+
+Impedir la modificación de la fecha, el horario, el establecimiento y la modalidad de acceso cuando el evento tenga reservas confirmadas.
+
+El bloqueo deberá aplicarse desde el backend.
+
+- **R07F04T02P01:** intentar modificar la fecha de un evento con reservas confirmadas y comprobar que se rechaza.
+- **R07F04T02P02:** intentar modificar su horario y comprobar que se rechaza.
+- **R07F04T02P03:** intentar cambiar su establecimiento y comprobar que se rechaza.
+- **R07F04T02P04:** intentar modificar su modalidad de acceso y comprobar que se rechaza.
+- **R07F04T02P05:** comprobar que las operaciones rechazadas conservan los valores originales.
+
+##### R07F04T03 · Controlar las modificaciones de capacidad
+
+Permitir que la capacidad de un evento reservable aumente o disminuya, siempre que el resultado no sea inferior al número de reservas confirmadas.
+
+La comprobación deberá realizarse de forma consistente con el estado de las reservas para evitar que una operación concurrente invalide el límite.
+
+- **R07F04T03P01:** aumentar la capacidad de un evento y comprobar que se actualiza.
+- **R07F04T03P02:** reducir la capacidad manteniéndola por encima del número de reservas confirmadas y comprobar que se permite.
+- **R07F04T03P03:** establecer una capacidad igual al número de reservas confirmadas y comprobar que se permite.
+- **R07F04T03P04:** intentar reducirla por debajo del número de reservas confirmadas y comprobar que se rechaza.
+- **R07F04T03P05:** comprobar que la capacidad no queda por debajo de las reservas confirmadas ante operaciones simultáneas.
+
+##### R07F04T04 · Permitir modificaciones descriptivas
+
+Permitir la actualización de descripciones e imágenes de un evento aunque ya tenga reservas confirmadas.
+
+Estas modificaciones no deberán alterar las condiciones esenciales protegidas.
+
+- **R07F04T04P01:** modificar la descripción de un evento con reservas confirmadas y comprobar que se permite.
+- **R07F04T04P02:** modificar sus imágenes y comprobar que los cambios se conservan.
+- **R07F04T04P03:** comprobar que la edición descriptiva no modifica la fecha, el horario, el establecimiento ni la condición de acceso.
+
+---
+
+#### R07F05 · Publicación, retirada y cancelación de eventos
+
+El sistema debe permitir publicar, retirar del catálogo y cancelar eventos mediante operaciones diferenciadas.
+
+Los gestores podrán realizar estas operaciones sobre los eventos de su establecimiento.
+
+El administrador general podrá realizarlas sobre cualquier establecimiento.
+
+La retirada de un evento del catálogo público no deberá utilizarse para eludir la gestión de reservas futuras confirmadas.
+
+Cuando existan reservas futuras confirmadas y el evento deba dejar de celebrarse, se deberá utilizar la cancelación.
+
+La cancelación del evento deberá integrarse con R10 para cancelar las reservas afectadas y con R04 para devolver los créditos correspondientes.
+
+Las operaciones deberán conservar la información histórica necesaria para su trazabilidad.
+
+##### R07F05T01 · Implementar la publicación de eventos
+
+Implementar la operación que permita publicar un evento válido desde los perfiles autorizados.
+
+La publicación deberá hacer que el evento sea accesible desde la agenda pública.
+
+El gestor podrá publicar directamente los eventos de su establecimiento, sin aprobación del administrador general.
+
+- **R07F05T01P01:** publicar un evento como gestor y comprobar que aparece en la agenda pública.
+- **R07F05T01P02:** publicar un evento como administrador general y comprobar que se permite.
+- **R07F05T01P03:** intentar publicar un evento con información obligatoria incompleta y comprobar que se rechaza.
+- **R07F05T01P04:** intentar publicar un evento de otro establecimiento como gestor y comprobar que se rechaza.
+
+##### R07F05T02 · Implementar la retirada de eventos
+
+Implementar una operación que permita retirar un evento del catálogo público cuando no existan reservas futuras confirmadas.
+
+La retirada no eliminará físicamente el evento ni su información histórica.
+
+- **R07F05T02P01:** retirar un evento sin reservas futuras confirmadas y comprobar que deja de aparecer en la agenda pública.
+- **R07F05T02P02:** intentar retirar un evento con reservas futuras confirmadas y comprobar que se rechaza.
+- **R07F05T02P03:** comprobar que las reservas canceladas no impiden por sí solas la retirada.
+- **R07F05T02P04:** retirar un evento sin reservas futuras confirmadas, pero con reservas históricas, y comprobar que estas se conservan.
+- **R07F05T02P05:** comprobar que una retirada rechazada mantiene el estado anterior del evento.
+
+##### R07F05T03 · Implementar la cancelación de eventos
+
+Implementar la operación que permita cancelar un evento cuando no vaya a celebrarse.
+
+La cancelación deberá impedir nuevas reservas.
+
+Cuando el evento tenga reservas confirmadas, la operación se integrará con R10 para cancelarlas y con R04 para devolver los créditos efectivamente consumidos.
+
+La cancelación del evento y las operaciones asociadas deberán mantener un estado consistente.
+
+- **R07F05T03P01:** cancelar un evento sin reservas y comprobar que queda registrado como cancelado.
+- **R07F05T03P02:** cancelar un evento con reservas confirmadas y comprobar que estas dejan de estar activas.
+- **R07F05T03P03:** comprobar que los créditos consumidos por las reservas canceladas son devueltos.
+- **R07F05T03P04:** comprobar que no se producen devoluciones duplicadas.
+- **R07F05T03P05:** intentar realizar una nueva reserva sobre un evento cancelado y comprobar que se rechaza.
+- **R07F05T03P06:** comprobar que una operación de cancelación fallida no deja incoherentes el evento, sus reservas y los movimientos de créditos.
+
+##### R07F05T04 · Conservar el historial de los eventos
+
+Implementar la conservación de los datos y estados necesarios para identificar los eventos retirados o cancelados.
+
+La cancelación no deberá eliminar los registros históricos de las reservas ni los movimientos de créditos asociados.
+
+- **R07F05T04P01:** retirar un evento y comprobar que continúa disponible para consulta administrativa.
+- **R07F05T04P02:** cancelar un evento y comprobar que se conserva su información.
+- **R07F05T04P03:** comprobar que se mantiene la relación histórica entre el evento y sus reservas canceladas.
+- **R07F05T04P04:** comprobar que los movimientos de créditos asociados a las cancelaciones pueden consultarse en su historial.
+
+##### R07F05T05 · Implementar las acciones de publicación y cancelación en la interfaz
+
+Incorporar a las interfaces de gestión las acciones necesarias para publicar, retirar y cancelar eventos.
+
+Cuando una retirada sea rechazada por la existencia de reservas futuras confirmadas, deberá informarse del motivo.
+
+Las acciones disponibles deberán respetar los permisos del perfil autenticado.
+
+- **R07F05T05P01:** publicar un evento desde la interfaz y comprobar que aparece públicamente.
+- **R07F05T05P02:** retirar un evento sin reservas futuras confirmadas y comprobar que desaparece de la agenda.
+- **R07F05T05P03:** intentar retirar un evento con reservas futuras confirmadas y comprobar que se informa del impedimento.
+- **R07F05T05P04:** cancelar un evento desde la interfaz y comprobar que se refleja su nuevo estado.
+- **R07F05T05P05:** comprobar que un gestor no dispone de acciones de gestión sobre eventos de otros establecimientos.
 
 ---
 
@@ -2301,6 +2624,7 @@ No modifican los requisitos principales ya definidos, pero deberán resolverse a
 - plazos concretos de cancelación de cada tipo de reserva;
 - costes en créditos utilizados en los datos de demostración;
 - identificación de los eventos de demostración que serán generales o exclusivos para miembros.
+- tratamiento de los cambios en el coste en créditos de un evento que ya tenga reservas confirmadas;
 
 ### 4.5 Establecimientos y datos de demostración
 

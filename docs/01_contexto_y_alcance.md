@@ -27,13 +27,13 @@ CafeRacer pretende reunir en un único entorno información sobre establecimient
 
 [CONFIRMADO]
 
-Un establecimiento CafeRacer se concibe como un clubhouse motociclista de carácter comercial y abierto al público, inspirado principalmente en la cultura café racer, scrambler y en la reinterpretación contemporánea del motociclismo clásico.
+Un establecimiento CafeRacer se concibe como un clubhouse motero de carácter comercial y abierto al público, inspirado principalmente en la cultura café racer, scrambler y en la reinterpretación contemporánea del estética de las motos clásicas.
 
-El concepto pretende trasladar parte de la dimensión social, cultural y comunitaria asociada tradicionalmente a los clubes motociclistas a un entorno más accesible y generalista, organizado mediante una franquicia y alejado de las estructuras, jerarquías y códigos internos propios de un motoclub tradicional.
+El concepto pretende trasladar parte de la dimensión social, cultural y comunitaria asociada tradicionalmente a los clubes moteros a un entorno más accesible y generalista, organizado mediante una franquicia y alejado de las estructuras, jerarquías y códigos internos propios de un motoclub tradicional.
 
-Los establecimientos se plantean como espacios urbanos vinculados al motociclismo y a la cultura retro contemporánea. Su ubicación ideal se sitúa dentro o en el entorno urbano de las ciudades, evitando tanto las zonas centrales poco adecuadas para el acceso y estacionamiento de motos como una localización exclusivamente de carretera.
+Los establecimientos se plantean como espacios urbanos vinculados al mundo de las motos y a la cultura retro contemporánea. Su ubicación ideal se sitúa dentro o en el entorno urbano de las ciudades, evitando tanto las zonas centrales poco adecuadas para el acceso y estacionamiento de motos como una localización exclusivamente de carretera.
 
-Cada establecimiento combina distintas funciones y puede actuar como punto de encuentro, espacio cultural, lugar de descanso y centro de actividad para aficionados al motociclismo.
+Cada establecimiento combina distintas funciones y puede actuar como punto de encuentro, espacio cultural, lugar de descanso y centro de actividad para aficionados a las motos.
 
 #### Espacios y servicios base
 
@@ -66,23 +66,23 @@ Entre las posibles ampliaciones físicas de un establecimiento se contemplan:
 
 La existencia de estos servicios adicionales no implica que deban disponer de funcionalidades específicas dentro de la aplicación. En el alcance inicial podrán tratarse simplemente como servicios asociados a la ficha de cada establecimiento.
 
-### 1.2 El establecimiento como punto de encuentro motociclista
+### 1.2 El establecimiento como punto de encuentro motero
 
 [CONFIRMADO]
 
-Los establecimientos CafeRacer aspiran a convertirse en puntos habituales de encuentro para motociclistas, tanto en actividades organizadas por la propia franquicia como en salidas y reuniones organizadas de manera independiente por grupos de amigos, clubes u otros aficionados.
+Los establecimientos CafeRacer aspiran a convertirse en puntos habituales de encuentro para moteros, tanto en actividades organizadas por la propia franquicia como en salidas y reuniones organizadas de manera independiente por grupos de amigos, clubes u otros aficionados.
 
-Esta función responde a una práctica habitual dentro del motociclismo: utilizar determinados establecimientos de confianza como lugar de reunión antes de iniciar una ruta, como punto de llegada al finalizarla o como parada intermedia para descansar, desayunar, comer, tomar café o simplemente reunirse con otros motociclistas.
+Esta función responde a una práctica habitual entre los moteros: utilizar determinados establecimientos de confianza como lugar de reunión antes de iniciar una ruta, como punto de llegada al finalizarla o como parada intermedia para descansar, desayunar, comer, tomar café o simplemente reunirse con otros moteros.
 
 Dentro de este concepto, un establecimiento CafeRacer puede desempeñar distintos papeles:
 
 - punto de salida o reunión antes de una ruta;
 - punto de llegada y despedida después de una actividad;
-- parada de descanso para motociclistas que se encuentran de viaje;
+- parada de descanso para moteros que se encuentran de viaje;
 - lugar habitual de reunión para grupos locales;
 - sede o punto de referencia para eventos y actividades organizadas por la propia franquicia.
 
-La combinación de cafetería, aparcamiento para motos, espacios sociales y ambiente relacionado con la cultura motociclista pretende favorecer de forma natural este uso.
+La combinación de cafetería, aparcamiento para motos, espacios sociales y ambiente relacionado con la cultura motera pretende favorecer de forma natural este uso.
 
 El sistema de créditos y recompensas podrá apoyar esta estrategia mediante acciones promocionales de los establecimientos. Otros incentivos o campañas más avanzadas podrán plantearse posteriormente sin formar parte necesariamente del alcance inicial.
 
@@ -259,7 +259,7 @@ No forman parte del alcance inicial del TFG:
 
 [CONFIRMADO]
 
-CafeRacer plantea la centralización en una única aplicación web de la información pública y de determinados servicios de una franquicia motociclista ficticia.
+CafeRacer plantea la centralización en una única aplicación web de la información pública y de determinados servicios de una franquicia de temática motera ficticia.
 
 La aplicación debe permitir que una persona interesada pueda descubrir la franquicia, conocer sus establecimientos y consultar la actividad relacionada con ellos sin necesidad de estar registrada.
 
@@ -275,7 +275,7 @@ Desde el punto de vista interno, la plataforma permitirá que los responsables a
 
 [CONFIRMADO]
 
-Diseñar, desarrollar y desplegar una aplicación web completa que permita gestionar la presencia digital y determinados servicios de una franquicia ficticia relacionada con la cultura motociclista, diferenciando entre visitantes, usuarios registrados, usuarios con membresía activa y perfiles internos de gestión.
+Diseñar, desarrollar y desplegar una aplicación web completa que permita gestionar la presencia digital y determinados servicios de una franquicia ficticia relacionada con la cultura motera, diferenciando entre visitantes, usuarios registrados, usuarios con membresía activa y perfiles internos de gestión.
 
 El proyecto debe permitir aplicar de manera integrada competencias de Desarrollo de Aplicaciones Web relacionadas con interfaz web, programación cliente-servidor, API, bases de datos relacionales, autenticación, autorización, validación, seguridad, gestión de recursos y despliegue.
 
@@ -495,7 +495,7 @@ La página de cada salida deberá mostrar información suficiente sobre el recor
 
 #### Establecimientos como puntos de encuentro
 
-Los establecimientos CafeRacer aspiran a funcionar como puntos habituales de encuentro para motociclistas.
+Los establecimientos CafeRacer aspiran a funcionar como puntos habituales de encuentro para moteros.
 
 Dentro de las salidas organizadas por la franquicia, un establecimiento podrá actuar como:
 
@@ -505,7 +505,7 @@ Dentro de las salidas organizadas por la franquicia, un establecimiento podrá a
 - punto de parada o descanso;
 - lugar de despedida al finalizar la actividad.
 
-Siempre que resulte coherente con el recorrido, se procurará utilizar los establecimientos CafeRacer como referencia física de las actividades motociclistas organizadas por la franquicia.
+Siempre que resulte coherente con el recorrido, se procurará utilizar los establecimientos CafeRacer como referencia física de las actividades moteras organizadas por la franquicia.
 
 #### Uso por grupos y particulares
 
@@ -562,9 +562,13 @@ Las reservas deberán conservar su estado para permitir conocer si se encuentran
 
 #### Reservas de eventos
 
-Los eventos podrán estar asociados a un establecimiento y dispondrán de una fecha, capacidad máxima, periodo de reserva y, cuando corresponda, coste en créditos.
+Todos los eventos estarán asociados a un establecimiento y dispondrán de información descriptiva, fecha y horario.
 
-Cada evento podrá definir su condición de acceso.
+Los eventos informativos tendrán carácter exclusivamente público y no dispondrán de reservas, capacidad reservable, periodo de inscripción ni coste en créditos.
+
+Los eventos que permitan reservas dispondrán de una capacidad máxima, un periodo de reserva y un coste configurable en créditos, que podrá ser igual a cero.
+
+Cada evento reservable definirá su condición de acceso, diferenciando entre reservas disponibles para cualquier usuario registrado y reservas exclusivas para miembros activos.
 
 Dentro del alcance inicial podrán existir:
 
@@ -676,6 +680,22 @@ El gestor podrá:
 - publicarlos o retirarlos;
 - cancelarlos;
 - consultar las reservas y participantes asociados.
+
+El gestor podrá publicar directamente los eventos de su establecimiento y establecer sus condiciones de acceso sin requerir aprobación previa del administrador general.
+
+Cuando un evento tenga reservas confirmadas, podrán modificarse sus descripciones e imágenes.
+
+También podrá modificarse su capacidad, siempre que no se reduzca por debajo del número de reservas confirmadas.
+
+Mientras existan reservas confirmadas, no podrán modificarse la fecha, el horario, el establecimiento organizador ni la condición de acceso.
+
+La retirada de un evento del catálogo público únicamente estará permitida cuando no existan reservas futuras confirmadas.
+
+Cuando un evento con reservas confirmadas deba dejar de celebrarse, deberá cancelarse. Esta operación provocará la cancelación de las reservas asociadas y la devolución de los créditos efectivamente consumidos, mediante los mecanismos generales de reservas y créditos.
+
+La retirada y cancelación conservarán los datos históricos necesarios para garantizar la trazabilidad.
+
+No se desarrollarán sistemas adicionales de notificación automática ni reprogramación de eventos dentro del alcance inicial.
 
 #### Gestión de salidas organizadas
 

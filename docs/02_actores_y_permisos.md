@@ -234,6 +234,10 @@ El usuario no podrá:
 
 El usuario registrado podrá consultar todos los eventos publicados cuya información sea pública.
 
+Los eventos informativos no permitirán realizar reservas.
+
+Los eventos reservables deberán indicar sus condiciones de acceso, disponibilidad y coste en créditos cuando corresponda.
+
 Cuando un evento permita reservas para usuarios registrados podrá:
 
 - consultar su disponibilidad;
@@ -407,6 +411,27 @@ El gestor podrá decidir de manera independiente si un evento:
 - requiere una membresía activa para poder reservar.
 
 No será necesaria la aprobación del administrador general para establecer esta condición.
+
+Los eventos informativos no dispondrán de reservas, capacidad reservable, periodo de inscripción ni coste en créditos.
+
+Los eventos reservables podrán establecer un coste de cero créditos.
+
+Cuando existan reservas confirmadas, el gestor podrá modificar las descripciones y las imágenes del evento.
+
+También podrá aumentar o reducir su capacidad, siempre que no quede por debajo del número de reservas confirmadas.
+
+Mientras existan reservas confirmadas, no podrá modificar:
+
+- fecha;
+- horario;
+- establecimiento organizador;
+- condición de acceso.
+
+La retirada de un evento del catálogo únicamente estará permitida cuando no existan reservas futuras confirmadas.
+
+Si un evento con reservas confirmadas debe dejar de celebrarse, el gestor deberá cancelarlo. La cancelación provocará la anulación de las reservas afectadas y la devolución de los créditos consumidos.
+
+Estas operaciones deberán conservar la información histórica correspondiente.
 
 ### 5.3 Salidas organizadas
 
@@ -697,6 +722,12 @@ Podrá:
 - consultar participantes.
 
 También podrá intervenir cuando sea necesario en la condición de acceso de los eventos.
+
+La gestión de eventos realizada por el administrador general estará sometida a las mismas restricciones de modificación, retirada y cancelación aplicables a los gestores.
+
+Su ámbito de actuación será global, pero no podrá modificar las condiciones protegidas de un evento con reservas confirmadas ni retirarlo del catálogo cuando existan reservas futuras confirmadas.
+
+La cancelación administrativa de un evento deberá conservar su historial y gestionar las reservas y devoluciones de créditos correspondientes.
 
 ### 6.7 Aparcamiento
 

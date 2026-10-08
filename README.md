@@ -11,9 +11,9 @@
 
 CafeRacer es el proyecto desarrollado como Trabajo Fin de Grado del ciclo de Desarrollo de Aplicaciones Web.
 
-La aplicación plantea una plataforma web para una franquicia ficticia de establecimientos inspirados en la cultura café racer, scrambler y en la reinterpretación contemporánea del motociclismo clásico.
+La aplicación plantea una plataforma web para una franquicia ficticia de establecimientos inspirados en la cultura café racer, scrambler y en la reinterpretación contemporánea del estética de las motos clásicas.
 
-Los establecimientos se conciben como espacios de encuentro para motociclistas, combinando cafetería, aparcamiento, eventos, actividades, rutas y merchandising dentro de una experiencia de franquicia orientada a la cultura de la moto.
+Los establecimientos se conciben como espacios de encuentro para moteros, combinando cafetería, aparcamiento, eventos, actividades, rutas y merchandising dentro de una experiencia de franquicia orientada a la cultura de la moto.
 
 La plataforma dispondrá de una parte pública y de diferentes áreas privadas según el tipo de usuario.
 
