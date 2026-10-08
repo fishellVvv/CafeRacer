@@ -411,18 +411,19 @@ El gestor podrá administrar los eventos pertenecientes a su establecimiento.
 
 Podrá:
 
-- crear eventos;
-- modificar su información;
-- establecer fecha y horario;
-- establecer capacidad;
-- definir el periodo de reserva;
-- establecer un coste en créditos;
-- decidir su condición de acceso;
-- publicarlos;
-- retirarlos;
-- cancelarlos;
-- consultar las reservas asociadas;
-- consultar los participantes.
+- crear eventos
+- modificar su información
+- establecer fecha y hora de inicio
+- establecer fecha y hora de finalización prevista
+- establecer capacidad
+- definir el periodo de reserva
+- establecer un coste en créditos
+- decidir su condición de acceso
+- publicarlos
+- retirarlos
+- cancelarlos
+- consultar las reservas asociadas
+- consultar los participantes
 
 El gestor podrá decidir de manera independiente si un evento:
 
@@ -442,14 +443,19 @@ También podrá aumentar o reducir su capacidad, siempre que no quede por debajo
 
 Mientras existan reservas confirmadas, no podrá modificar:
 
-- fecha;
-- horario;
-- establecimiento organizador;
-- condición de acceso.
+- fecha y hora de inicio
+- fecha y hora de finalización prevista
+- establecimiento organizador
+- condición de acceso
+- coste en créditos
 
 La retirada de un evento del catálogo únicamente estará permitida cuando no existan reservas futuras confirmadas.
 
 Si un evento con reservas confirmadas debe dejar de celebrarse, el gestor deberá cancelarlo. La cancelación provocará la anulación de las reservas afectadas y la devolución de los créditos consumidos.
+
+La cancelación de un evento, con o sin reservas confirmadas, únicamente estará permitida antes de su fecha y hora de finalización prevista.
+
+Esta restricción también será aplicable al administrador general.
 
 Estas operaciones deberán conservar la información histórica correspondiente.
 
@@ -459,18 +465,19 @@ El gestor podrá administrar las salidas organizadas por su establecimiento.
 
 Podrá:
 
-- crear salidas;
-- modificar su información;
-- establecer fecha y hora;
-- establecer el punto de encuentro;
-- definir capacidad;
-- definir periodo de inscripción;
-- establecer coste en créditos;
-- establecer condiciones de participación;
-- publicar o retirar la actividad;
-- cancelar la salida;
-- consultar reservas;
-- consultar participantes.
+- crear salidas
+- modificar su información
+- establecer fecha y hora de inicio
+- establecer fecha y hora de finalización prevista
+- establecer el punto de encuentro
+- definir capacidad
+- definir periodo de inscripción
+- establecer coste en créditos
+- establecer condiciones de participación
+- publicar o retirar la actividad
+- cancelar la salida
+- consultar reservas
+- consultar participantes
 
 Todas las salidas organizadas requerirán una membresía activa para realizar una reserva.
 
@@ -486,15 +493,20 @@ También podrá aumentar o reducir su capacidad, siempre que no quede por debajo
 
 Mientras existan reservas confirmadas, no podrá modificar:
 
-- fecha;
-- hora;
-- punto de encuentro;
-- establecimiento organizador;
-- ruta asociada.
+- fecha y hora de inicio
+- fecha y hora de finalización prevista
+- punto de encuentro
+- establecimiento organizador
+- ruta asociada
+- coste en créditos
 
 La retirada de una salida del catálogo público únicamente estará permitida cuando no existan reservas futuras confirmadas.
 
 Si una salida con reservas confirmadas debe dejar de celebrarse, el gestor deberá cancelarla. Esta operación provocará la cancelación de las reservas afectadas y la devolución de los créditos consumidos.
+
+La cancelación de una salida, con o sin reservas confirmadas, únicamente estará permitida antes de su fecha y hora de finalización prevista.
+
+Esta restricción también será aplicable al administrador general.
 
 La retirada y cancelación deberán conservar el historial de la actividad, sus reservas y la ruta asociada.
 
@@ -552,14 +564,19 @@ Cuando existan reservas confirmadas, podrá modificar la capacidad siempre que n
 
 Mientras existan reservas confirmadas, no podrá modificar:
 
-- fecha;
-- hora de inicio;
-- hora de fin;
-- establecimiento asociado;
+- fecha
+- hora de inicio
+- hora de fin
+- establecimiento asociado
+- coste en créditos
 
 Cuando no existan reservas confirmadas, podrá modificar estos datos respetando las validaciones generales y la ausencia de solapamientos.
 
-El gestor podrá cancelar bloques de su establecimiento, incluso cuando existan reservas confirmadas.
+El gestor podrá cancelar bloques de su establecimiento, incluso cuando existan reservas confirmadas, siempre que todavía no haya finalizado su franja horaria.
+
+Una vez alcanzada la fecha y hora de finalización del bloque, no podrá cancelarlo mediante las operaciones ordinarias, independientemente de que existan reservas confirmadas.
+
+Esta restricción también será aplicable al administrador general.
 
 La cancelación provocará la anulación de las reservas asociadas y la devolución de los créditos efectivamente consumidos.
 
@@ -585,6 +602,12 @@ La cancelación administrativa deberá:
 - registrar la operación de manera que pueda conocerse su origen.
 
 El gestor no podrá cancelar reservas correspondientes a otros establecimientos.
+
+Las cancelaciones administrativas individuales únicamente estarán permitidas antes de la finalización del servicio correspondiente.
+
+Esta restricción se aplicará aunque haya transcurrido el plazo de cancelación voluntaria del usuario.
+
+Una vez finalizado el servicio, el gestor no podrá cancelar sus reservas históricas.
 
 ### 5.7 Información de participantes
 
@@ -818,6 +841,10 @@ El administrador podrá consultar las reservas existentes cuando sea necesario p
 
 También podrá cancelar reservas individuales de cualquier establecimiento.
 
+La capacidad de cancelación administrativa del administrador general estará sujeta al mismo límite temporal que la de los gestores: solamente podrá ejercerse antes de la finalización del servicio.
+
+Una vez finalizado, las reservas conservarán su estado histórico. Las posibles compensaciones posteriores deberán gestionarse mediante los ajustes administrativos de créditos definidos en R04.
+
 Cuando una cancelación administrativa afecte a una reserva que haya consumido créditos:
 
 - la reserva conservará su historial;
@@ -890,7 +917,21 @@ Los gestores podrán cancelar administrativamente las reservas de los recursos d
 
 El administrador general podrá cancelar administrativamente reservas de cualquier establecimiento.
 
-Las cancelaciones administrativas no estarán sujetas a los plazos de cancelación voluntaria.
+Las cancelaciones administrativas no estarán sujetas a los plazos de cancelación voluntaria, pero solamente podrán realizarse antes de que finalice el servicio correspondiente.
+
+El límite temporal se determinará mediante:
+
+- fecha y hora de finalización prevista de los eventos
+- fecha y hora de finalización prevista de las salidas organizadas
+- fecha y hora de fin de los bloques de aparcamiento
+
+Esta restricción será aplicable tanto a la cancelación administrativa de reservas individuales como a la cancelación de recursos completos, incluso cuando estos últimos no tengan reservas confirmadas.
+
+Una vez alcanzada la finalización del servicio, las operaciones ordinarias no permitirán cancelar el recurso ni sus reservas históricas.
+
+Las posibles compensaciones posteriores corresponderán al administrador general mediante los ajustes de créditos definidos en R04, sin modificar el estado histórico de las reservas.
+
+Las comprobaciones temporales deberán realizarse en el backend.
 
 Toda cancelación válida, voluntaria o administrativa, devolverá los créditos efectivamente consumidos por la reserva cuando corresponda.
 
@@ -969,10 +1010,8 @@ El modelo general de actores y permisos queda definido.
 
 Los siguientes aspectos deberán concretarse durante la definición detallada de requisitos, reglas de negocio y autenticación:
 
-- comportamiento exacto de una reserva futura exclusiva cuando la membresía del usuario expire después de haber sido confirmada;
-- tratamiento de las reservas existentes cuando una cuenta sea desactivada;
-- procedimiento de recuperación de contraseña;
-- información técnica que deberá registrarse en las acciones administrativas para garantizar su trazabilidad;
-- representación concreta en la base de datos de los estados de cuenta, membresía y roles.
+- procedimiento de recuperación de contraseña
+- información técnica que deberá registrarse en las acciones administrativas para garantizar su trazabilidad
+- representación concreta en la base de datos de los estados de cuenta, membresía y roles
 
 Estas cuestiones no modifican la separación general de responsabilidades y permisos establecida en este documento.

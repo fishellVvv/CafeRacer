@@ -1209,7 +1209,7 @@ El movimiento de consumo original deberá conservarse.
 - **R04F07T01P01:** cancelar una reserva con derecho a devolución y comprobar que se reintegra la cantidad originalmente consumida.
 - **R04F07T01P02:** comprobar que el movimiento de consumo original permanece en el historial.
 - **R04F07T01P03:** comprobar que se crea un movimiento independiente de devolución vinculado a la reserva.
-- **R04F07T01P04:** modificar posteriormente el coste del recurso y comprobar que la devolución utiliza la cantidad realmente consumida en la reserva original.
+- **R04F07T01P04:** cancelar una reserva con derecho a devolución y, cuando el recurso ya no tenga reservas confirmadas, modificar su coste en créditos. Comprobar que el movimiento de devolución conserva el importe originalmente consumido, sin alterarse por el cambio posterior.
 
 ##### R04F07T02 · Impedir devoluciones duplicadas
 
@@ -2092,25 +2092,25 @@ No se permitirá una eliminación física que destruya información requerida po
 
 **Ámbito confirmado:** Este requisito comprende:
 
-- consulta pública de eventos publicados;
-- creación de eventos;
-- modificación de su información;
-- establecimiento de fecha y horario;
-- capacidad;
-- periodo de reserva;
-- coste en créditos;
-- condición de acceso;
-- publicación;
-- retirada;
-- cancelación;
-- gestión de los eventos del propio establecimiento por parte de su gestor;
-- gestión global por parte del administrador general.
+- consulta pública de eventos publicados
+- creación de eventos
+- modificación de su información
+- establecimiento de fecha y hora de inicio y de finalización prevista
+- capacidad
+- periodo de reserva
+- coste en créditos
+- condición de acceso
+- publicación
+- retirada
+- cancelación
+- gestión de los eventos del propio establecimiento por parte de su gestor
+- gestión global por parte del administrador general
 
 El gestor podrá decidir si un evento:
 
-- tiene únicamente carácter informativo;
-- puede ser reservado por cualquier usuario registrado;
-- requiere una membresía activa para reservar.
+- tiene únicamente carácter informativo
+- puede ser reservado por cualquier usuario registrado
+- requiere una membresía activa para reservar
 
 La lógica común de creación, consulta y cancelación de reservas se desarrollará dentro de `R10 · Sistema de reservas`.
 
@@ -2152,18 +2152,19 @@ Implementar la persistencia necesaria para almacenar los eventos y su relación 
 
 La información contemplada incluirá:
 
-- identificador;
-- establecimiento organizador;
-- título;
-- descripción;
-- fecha y horario;
-- imágenes, cuando corresponda;
-- modalidad del evento;
-- capacidad, cuando admita reservas;
-- periodo de reserva, cuando corresponda;
-- coste en créditos, cuando corresponda;
-- estado de publicación;
-- estado de cancelación.
+- identificador
+- establecimiento organizador
+- título
+- descripción
+- fecha y hora de inicio
+- fecha y hora de finalización prevista
+- imágenes, cuando corresponda
+- modalidad del evento
+- capacidad, cuando admita reservas
+- periodo de reserva, cuando corresponda
+- coste en créditos, cuando corresponda
+- estado de publicación
+- estado de cancelación
 
 La representación concreta de estos datos y de los estados se definirá al diseñar el modelo de datos.
 
@@ -2171,6 +2172,7 @@ La representación concreta de estos datos y de los estados se definirá al dise
 - **R07F01T01P02:** comprobar que el evento queda asociado al establecimiento correspondiente.
 - **R07F01T01P03:** registrar eventos de las tres modalidades y comprobar que pueden distinguirse.
 - **R07F01T01P04:** comprobar que pueden identificarse los estados de publicación y cancelación del evento.
+- **R07F01T01P05:** registrar un evento y comprobar que conserva correctamente sus fechas y horas de inicio y finalización prevista.
 
 ##### R07F01T02 · Validar la información según la modalidad
 
@@ -2182,12 +2184,21 @@ Los eventos reservables requerirán una capacidad válida, un periodo de reserva
 
 La modalidad deberá pertenecer a los valores admitidos.
 
+Todos los eventos deberán disponer de una fecha y hora de inicio y otra de finalización prevista.
+
+La finalización prevista deberá ser posterior al inicio. Se permitirán eventos que terminen en una fecha posterior a la de comienzo.
+
+Estas comprobaciones se realizarán en el backend y serán aplicables tanto a eventos informativos como reservables.
+
 - **R07F01T02P01:** registrar un evento informativo sin datos de reserva y comprobar que se acepta.
 - **R07F01T02P02:** registrar un evento reservable con capacidad, periodo y coste válidos.
 - **R07F01T02P03:** registrar un evento reservable con coste de cero créditos y comprobar que se acepta.
 - **R07F01T02P04:** intentar registrar un evento reservable sin capacidad válida y comprobar que se rechaza.
 - **R07F01T02P05:** introducir un periodo de reserva incoherente y comprobar que se rechaza.
 - **R07F01T02P06:** introducir un coste negativo o una modalidad no admitida y comprobar que se rechaza.
+- **R07F01T02P07:** intentar registrar un evento cuya finalización prevista sea anterior o igual al inicio y comprobar que se rechaza.
+- **R07F01T02P08:** registrar un evento que comience un día y termine al siguiente y comprobar que se acepta.
+- **R07F01T02P09:** intentar registrar un evento sin fecha y hora de finalización prevista y comprobar que se rechaza.
 
 ---
 
@@ -2195,7 +2206,7 @@ La modalidad deberá pertenecer a los valores admitidos.
 
 El sistema debe permitir consultar los eventos publicados de CafeRacer sin necesidad de autenticación.
 
-La información pública deberá permitir conocer las características del evento, su establecimiento organizador, la fecha, el horario y las condiciones de participación.
+La información pública deberá permitir conocer las características del evento, su establecimiento organizador, las fechas y horas de inicio y finalización prevista y las condiciones de participación.
 
 Los eventos reservables deberán mostrar su condición de acceso y la información necesaria sobre disponibilidad y coste.
 
@@ -2225,6 +2236,7 @@ La interfaz deberá diferenciar los eventos informativos de los reservables y co
 - **R07F02T02P03:** consultar un evento informativo y comprobar que no presenta acciones de reserva.
 - **R07F02T02P04:** consultar un evento reservable y comprobar que muestra su modalidad de acceso y coste.
 - **R07F02T02P05:** comprobar que los datos públicos se corresponden con los registrados para el evento.
+- **R07F02T02P06:** consultar la ficha de un evento y comprobar que muestra correctamente las fechas y horas de inicio y finalización prevista.
 
 ---
 
@@ -2284,11 +2296,14 @@ El gestor deberá trabajar únicamente con los eventos de su establecimiento.
 
 La interfaz deberá adaptar los campos disponibles a la modalidad seleccionada.
 
+Los formularios de creación y edición deberán permitir introducir las fechas y horas de inicio y finalización prevista, aplicando las validaciones temporales correspondientes.
+
 - **R07F03T04P01:** acceder como gestor y comprobar que se muestran sus eventos.
 - **R07F03T04P02:** crear un evento desde la interfaz y comprobar que queda registrado.
 - **R07F03T04P03:** seleccionar la modalidad informativa y comprobar que no se exigen campos de reserva.
 - **R07F03T04P04:** seleccionar una modalidad reservable y comprobar que se solicitan capacidad, periodo y coste.
 - **R07F03T04P05:** acceder como administrador general y comprobar que puede gestionar eventos de distintos establecimientos.
+- **R07F03T04P06:** crear un evento desde la interfaz y comprobar que se solicitan y validan las fechas y horas de inicio y finalización prevista.
 
 ---
 
@@ -2301,11 +2316,11 @@ Cuando existan reservas confirmadas:
 - podrán modificarse las descripciones y las imágenes;
 - podrá aumentarse la capacidad;
 - podrá reducirse la capacidad sin bajar del número de reservas confirmadas;
-- no podrán modificarse la fecha, el horario, el establecimiento ni la condición de acceso.
+- no podrán modificarse las fechas y horas de inicio y finalización prevista, el establecimiento ni la condición de acceso.
 
 Estas comprobaciones deberán integrarse con la información de reservas gestionada por R10.
 
-El tratamiento de los cambios en el coste de un evento que ya tenga reservas confirmadas queda pendiente de concretar dentro de las reglas de negocio de las reservas.
+El coste en créditos de un evento no podrá modificarse mientras existan reservas confirmadas. Esta restricción se integra con R10F05T04.
 
 ##### R07F04T01 · Consultar las reservas confirmadas de un evento
 
@@ -2322,15 +2337,16 @@ Las reservas canceladas no deberán contarse como plazas confirmadas.
 
 ##### R07F04T02 · Bloquear modificaciones de condiciones esenciales
 
-Impedir la modificación de la fecha, el horario, el establecimiento y la modalidad de acceso cuando el evento tenga reservas confirmadas.
+Impedir la modificación de las fechas y horas de inicio y finalización prevista, el establecimiento y la modalidad de acceso cuando el evento tenga reservas confirmadas.
 
 El bloqueo deberá aplicarse desde el backend.
 
 - **R07F04T02P01:** intentar modificar la fecha de un evento con reservas confirmadas y comprobar que se rechaza.
-- **R07F04T02P02:** intentar modificar su horario y comprobar que se rechaza.
+- **R07F04T02P02:** intentar modificar las horas de inicio o finalización prevista de un evento con reservas confirmadas y comprobar que ambas operaciones se rechazan.
 - **R07F04T02P03:** intentar cambiar su establecimiento y comprobar que se rechaza.
 - **R07F04T02P04:** intentar modificar su modalidad de acceso y comprobar que se rechaza.
 - **R07F04T02P05:** comprobar que las operaciones rechazadas conservan los valores originales.
+- **R07F04T02P06:** intentar modificar la fecha de finalización prevista de un evento con reservas confirmadas y comprobar que se rechaza.
 
 ##### R07F04T03 · Controlar las modificaciones de capacidad
 
@@ -2352,7 +2368,7 @@ Estas modificaciones no deberán alterar las condiciones esenciales protegidas.
 
 - **R07F04T04P01:** modificar la descripción de un evento con reservas confirmadas y comprobar que se permite.
 - **R07F04T04P02:** modificar sus imágenes y comprobar que los cambios se conservan.
-- **R07F04T04P03:** comprobar que la edición descriptiva no modifica la fecha, el horario, el establecimiento ni la condición de acceso.
+- **R07F04T04P03:** comprobar que la edición descriptiva no modifica las fechas y horas de inicio y finalización prevista, el establecimiento ni la condición de acceso.
 
 ---
 
@@ -2369,6 +2385,10 @@ La retirada de un evento del catálogo público no deberá utilizarse para eludi
 Cuando existan reservas futuras confirmadas y el evento deba dejar de celebrarse, se deberá utilizar la cancelación.
 
 La cancelación del evento deberá integrarse con R10 para cancelar las reservas afectadas y con R04 para devolver los créditos correspondientes.
+
+La cancelación de un evento únicamente estará permitida antes de su fecha y hora de finalización prevista, incluso cuando no existan reservas confirmadas.
+
+Una vez alcanzada la finalización prevista, el evento conservará su estado y su historial. Las posibles compensaciones posteriores se realizarán mediante los ajustes administrativos de créditos de R04, sin cancelar las reservas históricas.
 
 Las operaciones deberán conservar la información histórica necesaria para su trazabilidad.
 
@@ -2399,7 +2419,11 @@ La retirada no eliminará físicamente el evento ni su información histórica.
 
 ##### R07F05T03 · Implementar la cancelación de eventos
 
-Implementar la operación que permita cancelar un evento cuando no vaya a celebrarse.
+Implementar la operación que permita cancelar un evento cuando no vaya a celebrarse o deba interrumpirse antes de su finalización prevista.
+
+La cancelación solamente podrá realizarse antes de la fecha y hora de finalización prevista del evento.
+
+El backend deberá comprobar este límite temporal y rechazar la cancelación cuando el evento ya haya finalizado, aunque no tenga reservas confirmadas.
 
 La cancelación deberá impedir nuevas reservas.
 
@@ -2413,6 +2437,10 @@ La cancelación del evento y las operaciones asociadas deberán mantener un esta
 - **R07F05T03P04:** comprobar que no se producen devoluciones duplicadas.
 - **R07F05T03P05:** intentar realizar una nueva reserva sobre un evento cancelado y comprobar que se rechaza.
 - **R07F05T03P06:** comprobar que una operación de cancelación fallida no deja incoherentes el evento, sus reservas y los movimientos de créditos.
+- **R07F05T03P07:** cancelar un evento después de su inicio, pero antes de su finalización prevista, y comprobar que se permite.
+- **R07F05T03P08:** intentar cancelar un evento exactamente en su fecha y hora de finalización prevista y comprobar que se rechaza.
+- **R07F05T03P09:** intentar cancelar un evento finalizado sin reservas confirmadas y comprobar que se rechaza.
+- **R07F05T03P10:** comprobar que una cancelación rechazada por finalización conserva el estado del evento, sus reservas y los movimientos de créditos.
 
 ##### R07F05T04 · Conservar el historial de los eventos
 
@@ -2433,11 +2461,16 @@ Cuando una retirada sea rechazada por la existencia de reservas futuras confirma
 
 Las acciones disponibles deberán respetar los permisos del perfil autenticado.
 
+La interfaz no deberá permitir completar la cancelación de eventos cuya fecha y hora de finalización prevista ya se haya alcanzado.
+
+La comprobación definitiva corresponderá al backend.
+
 - **R07F05T05P01:** publicar un evento desde la interfaz y comprobar que aparece públicamente.
 - **R07F05T05P02:** retirar un evento sin reservas futuras confirmadas y comprobar que desaparece de la agenda.
 - **R07F05T05P03:** intentar retirar un evento con reservas futuras confirmadas y comprobar que se informa del impedimento.
 - **R07F05T05P04:** cancelar un evento desde la interfaz y comprobar que se refleja su nuevo estado.
 - **R07F05T05P05:** comprobar que un gestor no dispone de acciones de gestión sobre eventos de otros establecimientos.
+- **R07F05T05P06:** consultar desde la interfaz administrativa un evento finalizado y comprobar que no puede completarse su cancelación.
 
 ---
 
@@ -2447,27 +2480,28 @@ Las acciones disponibles deberán respetar los permisos del perfil autenticado.
 
 **Ámbito confirmado:** Este requisito comprende:
 
-- consulta pública de salidas publicadas;
-- establecimiento organizador;
-- ruta asociada;
-- fecha y hora;
-- punto de encuentro;
-- capacidad;
-- periodo de inscripción;
-- coste en créditos;
-- condiciones o información específica de participación;
-- publicación;
-- retirada;
-- cancelación;
-- gestión de las salidas del propio establecimiento por parte de su gestor;
-- gestión global por parte del administrador general;
-- publicación directa de salidas por los gestores autorizados;
-- utilización de rutas publicadas o rutas no publicadas gestionadas por el establecimiento;
-- protección de las condiciones esenciales cuando existan reservas confirmadas;
-- modificación de capacidad sin reducirla por debajo de las reservas confirmadas;
-- retirada condicionada a la ausencia de reservas futuras confirmadas;
-- cancelación de reservas asociadas y devolución de créditos cuando se cancele la salida;
-- conservación del historial y de la ruta asociada;
+- consulta pública de salidas publicadas
+- establecimiento organizador
+- ruta asociada
+- fecha y hora de inicio
+- fecha y hora de finalización prevista
+- punto de encuentro
+- capacidad
+- periodo de inscripción
+- coste en créditos
+- condiciones o información específica de participación
+- publicación
+- retirada
+- cancelación
+- gestión de las salidas del propio establecimiento por parte de su gestor
+- gestión global por parte del administrador general
+- publicación directa de salidas por los gestores autorizados
+- utilización de rutas publicadas o rutas no publicadas gestionadas por el establecimiento
+- protección de las condiciones esenciales cuando existan reservas confirmadas
+- modificación de capacidad sin reducirla por debajo de las reservas confirmadas
+- retirada condicionada a la ausencia de reservas futuras confirmadas
+- cancelación de reservas asociadas y devolución de créditos cuando se cancele la salida
+- conservación del historial y de la ruta asociada
 
 Toda salida organizada por CafeRacer deberá disponer de una ruta asociada.
 
@@ -2489,7 +2523,7 @@ Cuando existan reservas confirmadas, podrán modificarse los contenidos descript
 
 La capacidad podrá aumentarse o reducirse siempre que no quede por debajo del número de reservas confirmadas.
 
-Los cambios de fecha, hora, punto de encuentro, establecimiento organizador o ruta asociada quedarán bloqueados mientras existan reservas confirmadas.
+Los cambios de las fechas y horas de inicio y finalización prevista, del punto de encuentro, del establecimiento organizador o de la ruta asociada quedarán bloqueados mientras existan reservas confirmadas.
 
 La retirada de una salida del catálogo público solo estará permitida cuando no existan reservas futuras confirmadas.
 
@@ -2501,22 +2535,23 @@ No se desarrollarán mecanismos adicionales de notificación automática ni repr
 
 El sistema debe permitir almacenar salidas en moto organizadas por los establecimientos CafeRacer.
 
-Una salida representa una actividad programada para una fecha y hora determinadas, vinculada a un establecimiento y a una ruta existente.
+Una salida representa una actividad programada con fecha y hora de inicio y de finalización prevista, vinculada a un establecimiento y a una ruta existente.
 
 Cada salida dispondrá de:
 
-- título;
-- establecimiento organizador;
-- ruta asociada;
-- fecha y hora;
-- punto de encuentro;
-- capacidad máxima;
-- periodo de inscripción;
-- coste en créditos;
-- condiciones o información específica de participación;
-- imágenes, cuando corresponda;
-- estado de publicación;
-- estado de cancelación.
+- título
+- establecimiento organizador
+- ruta asociada
+- fecha y hora de inicio
+- fecha y hora de finalización prevista
+- punto de encuentro
+- capacidad máxima
+- periodo de inscripción
+- coste en créditos
+- condiciones o información específica de participación
+- imágenes, cuando corresponda
+- estado de publicación
+- estado de cancelación
 
 La ruta asociada será obligatoria y podrá reutilizarse en diferentes salidas.
 
@@ -2535,6 +2570,7 @@ La representación concreta de estos datos se definirá al diseñar el modelo de
 - **R08F01T01P03:** comprobar que la salida conserva su relación con la ruta seleccionada.
 - **R08F01T01P04:** registrar distintas salidas asociadas a una misma ruta y comprobar que todas las relaciones se conservan.
 - **R08F01T01P05:** comprobar que pueden distinguirse los estados de publicación y cancelación.
+- **R08F01T01P06:** registrar una salida y comprobar que conserva correctamente sus fechas y horas de inicio y finalización prevista.
 
 ##### R08F01T02 · Validar la información de las salidas
 
@@ -2542,14 +2578,21 @@ Implementar en el backend las validaciones necesarias para registrar y modificar
 
 Como mínimo, deberán comprobarse:
 
-- existencia de un título;
-- establecimiento organizador válido;
-- ruta asociada válida;
-- fecha y hora;
-- punto de encuentro;
-- capacidad positiva;
-- periodo de inscripción coherente con la fecha de la actividad;
-- coste en créditos no negativo.
+- existencia de un título
+- establecimiento organizador válido
+- ruta asociada válida
+- fecha y hora de inicio
+- fecha y hora de finalización prevista
+- punto de encuentro
+- capacidad positiva
+- periodo de inscripción coherente con la fecha de la actividad
+- coste en créditos no negativo
+
+La fecha y hora de finalización prevista deberán ser posteriores a las de inicio.
+
+Se permitirán salidas que comiencen un día y finalicen en una fecha posterior.
+
+Estas comprobaciones deberán realizarse en el backend.
 
 - **R08F01T02P01:** registrar una salida con información válida y comprobar que se acepta.
 - **R08F01T02P02:** intentar registrar una salida sin ruta asociada y comprobar que se rechaza.
@@ -2558,6 +2601,9 @@ Como mínimo, deberán comprobarse:
 - **R08F01T02P05:** introducir un periodo de inscripción incoherente y comprobar que se rechaza.
 - **R08F01T02P06:** registrar una salida con coste de cero créditos y comprobar que se acepta.
 - **R08F01T02P07:** introducir un coste negativo y comprobar que se rechaza.
+- **R08F01T02P08:** intentar registrar una salida cuya finalización prevista sea anterior o igual al inicio y comprobar que se rechaza.
+- **R08F01T02P09:** registrar una salida que comience un día y finalice al siguiente y comprobar que se acepta.
+- **R08F01T02P10:** intentar registrar una salida sin fecha y hora de finalización prevista y comprobar que se rechaza.
 
 ##### R08F01T03 · Validar la ruta asociada
 
@@ -2609,14 +2655,14 @@ Crear las interfaces públicas necesarias para consultar las salidas organizadas
 
 Las fichas deberán presentar:
 
-- título y descripción;
-- establecimiento organizador;
-- fecha y hora;
-- punto de encuentro;
-- características del recorrido;
-- condiciones de participación;
-- capacidad y disponibilidad;
-- coste en créditos.
+- título y descripción
+- establecimiento organizador
+- fechas y horas de inicio y finalización prevista
+- punto de encuentro
+- características del recorrido
+- condiciones de participación
+- capacidad y disponibilidad
+- coste en créditos
 
 La disponibilidad de plazas se obtendrá del sistema general de reservas.
 
@@ -2625,6 +2671,7 @@ La disponibilidad de plazas se obtendrá del sistema general de reservas.
 - **R08F02T02P03:** comprobar que se muestran correctamente las condiciones de participación.
 - **R08F02T02P04:** comprobar que se informa de la necesidad de disponer de una membresía activa para reservar.
 - **R08F02T02P05:** comprobar que la consulta pública no requiere disponer de una cuenta registrada.
+- **R08F02T02P06:** consultar la ficha pública de una salida y comprobar que muestra correctamente las fechas y horas de inicio y finalización prevista.
 
 ##### R08F02T03 · Mostrar el recorrido de la salida
 
@@ -2700,12 +2747,15 @@ La selección de rutas deberá respetar las restricciones de R06.
 
 El gestor deberá trabajar únicamente con las salidas correspondientes a su establecimiento.
 
+Los formularios de creación y edición deberán permitir introducir las fechas y horas de inicio y finalización prevista, aplicando las validaciones temporales correspondientes.
+
 - **R08F03T04P01:** acceder como gestor y comprobar que puede consultar las salidas de su establecimiento.
 - **R08F03T04P02:** crear una salida desde la interfaz y comprobar que queda registrada.
 - **R08F03T04P03:** seleccionar una ruta publicada y comprobar que puede asociarse a una nueva salida.
 - **R08F03T04P04:** seleccionar una ruta no publicada propia y comprobar que puede utilizarse.
 - **R08F03T04P05:** comprobar que no se ofrecen al gestor rutas no publicadas de otros establecimientos.
 - **R08F03T04P06:** acceder como administrador general y comprobar que puede gestionar salidas de distintos establecimientos.
+- **R08F03T04P07:** crear una salida desde la interfaz y comprobar que se solicitan y validan las fechas y horas de inicio y finalización prevista.
 
 ---
 
@@ -2715,14 +2765,14 @@ El sistema debe impedir que las modificaciones de una salida alteren las condici
 
 Cuando existan reservas confirmadas:
 
-- podrán modificarse las descripciones y las imágenes;
-- podrá aumentarse la capacidad;
-- podrá reducirse la capacidad sin bajar del número de reservas confirmadas;
-- no podrán modificarse la fecha, la hora, el punto de encuentro, el establecimiento ni la ruta asociada.
+- podrán modificarse las descripciones y las imágenes
+- podrá aumentarse la capacidad
+- podrá reducirse la capacidad sin bajar del número de reservas confirmadas
+- no podrán modificarse las fechas y horas de inicio y finalización prevista, el punto de encuentro, el establecimiento ni la ruta asociada
 
 Las comprobaciones deberán utilizar la información del sistema general de reservas definido en R10.
 
-El tratamiento de los cambios en el coste en créditos de una salida con reservas confirmadas queda pendiente de concretar dentro de las reglas generales de reservas.
+El coste en créditos de una salida organizada no podrá modificarse mientras existan reservas confirmadas. Esta restricción se integra con R10F05T04.
 
 ##### R08F04T01 · Consultar las reservas confirmadas de una salida
 
@@ -2737,16 +2787,17 @@ Las reservas canceladas no deberán contar como plazas confirmadas.
 
 ##### R08F04T02 · Bloquear modificaciones de condiciones esenciales
 
-Impedir la modificación de la fecha, la hora, el punto de encuentro, el establecimiento y la ruta asociada cuando existan reservas confirmadas.
+Impedir la modificación de las fechas y horas de inicio y finalización prevista, el punto de encuentro, el establecimiento y la ruta asociada cuando existan reservas confirmadas.
 
 La restricción deberá aplicarse en el backend.
 
 - **R08F04T02P01:** intentar modificar la fecha de una salida con reservas confirmadas y comprobar que se rechaza.
-- **R08F04T02P02:** intentar modificar la hora y comprobar que se rechaza.
+- **R08F04T02P02:** intentar modificar las horas de inicio o finalización prevista de una salida con reservas confirmadas y comprobar que ambas operaciones se rechazan.
 - **R08F04T02P03:** intentar modificar el punto de encuentro y comprobar que se rechaza.
 - **R08F04T02P04:** intentar cambiar el establecimiento organizador y comprobar que se rechaza.
 - **R08F04T02P05:** intentar sustituir la ruta asociada y comprobar que se rechaza.
 - **R08F04T02P06:** comprobar que las operaciones rechazadas conservan los valores originales.
+- **R08F04T02P07:** intentar modificar la fecha de finalización prevista de una salida con reservas confirmadas y comprobar que se rechaza.
 
 ##### R08F04T03 · Controlar las modificaciones de capacidad
 
@@ -2768,7 +2819,7 @@ Estas modificaciones no deberán alterar las condiciones esenciales protegidas.
 
 - **R08F04T04P01:** modificar la descripción de una salida con reservas confirmadas y comprobar que se permite.
 - **R08F04T04P02:** modificar sus imágenes y comprobar que los cambios se conservan.
-- **R08F04T04P03:** comprobar que una modificación descriptiva no altera la fecha, hora, ruta ni punto de encuentro.
+- **R08F04T04P03:** comprobar que una modificación descriptiva no altera las fechas y horas de inicio y finalización prevista, la ruta, el punto de encuentro ni el establecimiento organizador.
 
 ---
 
@@ -2785,6 +2836,10 @@ La retirada de una salida del catálogo público no deberá utilizarse para elud
 Cuando existan reservas futuras confirmadas y la salida deba dejar de celebrarse, deberá utilizarse la cancelación.
 
 La cancelación de una salida deberá integrarse con R10 para cancelar las reservas afectadas y con R04 para devolver los créditos correspondientes.
+
+La cancelación de una salida únicamente estará permitida antes de su fecha y hora de finalización prevista, incluso cuando no existan reservas confirmadas.
+
+Una vez alcanzada la finalización prevista, la salida conservará su estado y su historial. Las posibles compensaciones posteriores se realizarán mediante los ajustes administrativos de créditos de R04, sin cancelar las reservas históricas.
 
 Las operaciones deberán conservar el historial necesario para su trazabilidad.
 
@@ -2816,7 +2871,11 @@ La retirada no eliminará físicamente la salida ni su información histórica.
 
 ##### R08F05T03 · Implementar la cancelación de salidas
 
-Implementar la operación que permita cancelar una salida cuando no vaya a celebrarse.
+Implementar la operación que permita cancelar una salida cuando no vaya a celebrarse o deba interrumpirse antes de su finalización prevista.
+
+La cancelación solamente podrá realizarse antes de la fecha y hora de finalización prevista de la salida.
+
+El backend deberá comprobar este límite temporal y rechazar la cancelación cuando la salida ya haya finalizado, aunque no tenga reservas confirmadas.
 
 La cancelación deberá impedir nuevas reservas.
 
@@ -2830,6 +2889,10 @@ La cancelación de la salida y sus operaciones asociadas deberán mantener un es
 - **R08F05T03P04:** comprobar que no se producen devoluciones duplicadas.
 - **R08F05T03P05:** intentar reservar una plaza en una salida cancelada y comprobar que se rechaza.
 - **R08F05T03P06:** comprobar que una cancelación fallida no deja incoherentes la salida, sus reservas y los movimientos de créditos.
+- **R08F05T03P07:** cancelar una salida después de su inicio, pero antes de su finalización prevista, y comprobar que se permite.
+- **R08F05T03P08:** intentar cancelar una salida exactamente en su fecha y hora de finalización prevista y comprobar que se rechaza.
+- **R08F05T03P09:** intentar cancelar una salida finalizada sin reservas confirmadas y comprobar que se rechaza.
+- **R08F05T03P10:** comprobar que una cancelación rechazada por finalización conserva el estado de la salida, sus reservas y los movimientos de créditos.
 
 ##### R08F05T04 · Conservar el historial de salidas
 
@@ -2853,11 +2916,16 @@ Cuando una retirada sea rechazada por la existencia de reservas futuras confirma
 
 Las acciones disponibles deberán respetar los permisos del perfil autenticado.
 
+La interfaz no deberá permitir completar la cancelación de salidas cuya fecha y hora de finalización prevista ya se haya alcanzado.
+
+La comprobación definitiva corresponderá al backend.
+
 - **R08F05T05P01:** publicar una salida desde la interfaz y comprobar que aparece públicamente.
 - **R08F05T05P02:** retirar una salida sin reservas futuras confirmadas y comprobar que desaparece del listado público.
 - **R08F05T05P03:** intentar retirar una salida con reservas futuras confirmadas y comprobar que se informa del impedimento.
 - **R08F05T05P04:** cancelar una salida desde la interfaz y comprobar que se refleja su nuevo estado.
 - **R08F05T05P05:** comprobar que un gestor no dispone de acciones de gestión sobre salidas de otros establecimientos.
+- **R08F05T05P06:** consultar desde la interfaz administrativa una salida finalizada y comprobar que no puede completarse su cancelación.
 
 ---
 
@@ -2900,7 +2968,7 @@ Cuando un bloque tenga reservas confirmadas, podrá modificarse su capacidad sie
 
 Mientras existan reservas confirmadas, no podrán modificarse su fecha, horario ni establecimiento.
 
-El tratamiento de los cambios en el coste en créditos de un bloque con reservas confirmadas quedará pendiente de concretar dentro de R10.
+El coste en créditos de un bloque de aparcamiento no podrá modificarse mientras existan reservas confirmadas.
 
 Los gestores podrán cancelar bloques de su establecimiento, incluso cuando existan reservas confirmadas.
 
@@ -3097,7 +3165,7 @@ Cuando un bloque tenga reservas confirmadas:
 
 Cuando no existan reservas confirmadas, podrán modificarse estos datos respetando las validaciones generales y la ausencia de solapamientos.
 
-El tratamiento de los cambios de coste con reservas confirmadas se resolverá dentro de R10.
+La restricción de modificación del coste en créditos se integrará con R10F05T04.
 
 ##### R09F04T01 · Consultar las reservas confirmadas de un bloque
 
@@ -3158,6 +3226,12 @@ El administrador general podrá cancelar bloques de cualquier establecimiento.
 
 Un bloque podrá cancelarse aunque existan reservas confirmadas.
 
+La cancelación de un bloque solamente estará permitida antes de la fecha y hora de finalización de su franja, incluso cuando no existan reservas confirmadas.
+
+Podrá cancelarse un bloque cuya franja ya haya comenzado, siempre que todavía no haya finalizado.
+
+Una vez alcanzada la finalización de la franja, el bloque conservará su estado y su historial. Las posibles compensaciones posteriores se realizarán mediante los ajustes administrativos de créditos de R04, sin modificar las reservas históricas.
+
 La cancelación impedirá nuevas reservas y deberá integrarse con R10 para cancelar las reservas asociadas y con R04 para devolver los créditos efectivamente consumidos.
 
 No será necesario desarrollar operaciones independientes de retirada o despublicación de bloques.
@@ -3166,7 +3240,11 @@ La cancelación deberá conservar el bloque y sus relaciones históricas.
 
 ##### R09F05T01 · Implementar la cancelación de bloques
 
-Implementar una operación que permita cancelar un bloque de aparcamiento.
+Implementar una operación que permita cancelar un bloque de aparcamiento antes de la finalización de su franja horaria.
+
+El backend deberá comprobar que la fecha y hora actuales sean anteriores a la finalización del bloque.
+
+La cancelación deberá rechazarse cuando la franja haya finalizado, aunque no existan reservas confirmadas.
 
 La cancelación deberá impedir nuevas reservas.
 
@@ -3180,6 +3258,10 @@ El cambio de estado del bloque y las operaciones asociadas deberán mantener un 
 - **R09F05T01P04:** comprobar que no se producen devoluciones duplicadas.
 - **R09F05T01P05:** intentar realizar una nueva reserva sobre un bloque cancelado y comprobar que se rechaza.
 - **R09F05T01P06:** comprobar que una cancelación fallida no deja incoherentes el bloque, sus reservas y los movimientos de créditos.
+- **R09F05T01P07:** cancelar un bloque después del comienzo de su franja, pero antes de su finalización, y comprobar que se permite.
+- **R09F05T01P08:** intentar cancelar un bloque exactamente en su fecha y hora de finalización y comprobar que se rechaza.
+- **R09F05T01P09:** intentar cancelar un bloque finalizado sin reservas confirmadas y comprobar que se rechaza.
+- **R09F05T01P10:** comprobar que una cancelación rechazada por finalización conserva el estado del bloque, sus reservas y los movimientos de créditos.
 
 ##### R09F05T02 · Conservar el historial de los bloques
 
@@ -3198,11 +3280,16 @@ Incorporar a la interfaz administrativa una acción para cancelar bloques de apa
 
 La interfaz deberá reflejar el estado de cancelación y evitar presentar el bloque como disponible para nuevas reservas.
 
+La interfaz no deberá permitir completar la cancelación de bloques cuya fecha y hora de finalización ya se haya alcanzado.
+
+La comprobación definitiva corresponderá al backend.
+
 - **R09F05T03P01:** cancelar un bloque desde la interfaz de gestión y comprobar que se actualiza su estado.
 - **R09F05T03P02:** cancelar un bloque con reservas y comprobar que se refleja su cancelación.
 - **R09F05T03P03:** comprobar que un gestor no puede cancelar bloques pertenecientes a otros establecimientos.
 - **R09F05T03P04:** comprobar que el administrador general puede cancelar bloques de cualquier establecimiento.
 - **R09F05T03P05:** comprobar que los bloques cancelados continúan siendo identificables en las consultas administrativas.
+- **R09F05T03P06:** consultar desde la interfaz administrativa un bloque finalizado y comprobar que no puede completarse su cancelación.
 
 ---
 
@@ -3243,10 +3330,6 @@ El requisito comprende además:
 
 Las reglas específicas todavía pendientes de concretar se documentan en el apartado correspondiente de este documento.
 
-### Reglas generales de las reservas
-
-Cada reserva corresponderá a una única plaza para el usuario que la realiza.
-
 Un usuario no podrá mantener dos reservas confirmadas para el mismo evento, la misma salida organizada o el mismo bloque de aparcamiento.
 
 La reserva de eventos generales y de aparcamiento estará disponible para usuarios registrados con cuentas activas.
@@ -3263,7 +3346,15 @@ Los plazos de cancelación voluntaria serán:
 - salidas organizadas: hasta 24 horas antes de su inicio
 - aparcamiento: hasta el comienzo de la franja reservada
 
-Las cancelaciones administrativas no estarán sujetas a estos plazos y devolverán los créditos efectivamente consumidos.
+Las cancelaciones administrativas no estarán sujetas a los plazos de cancelación voluntaria, pero únicamente podrán realizarse antes de que finalice el servicio correspondiente.
+
+Para determinar este límite se utilizará la fecha y hora de finalización prevista de los eventos y las salidas organizadas, o la fecha y hora de fin del bloque de aparcamiento.
+
+Una vez alcanzada la finalización del servicio, sus reservas permanecerán en el historial y no podrán cancelarse mediante las operaciones ordinarias.
+
+Cuando sea necesario compensar posteriormente a un usuario, el administrador general podrá utilizar los ajustes administrativos de créditos definidos en R04, sin modificar el estado histórico de la reserva.
+
+Toda cancelación administrativa válida devolverá automáticamente los créditos efectivamente consumidos.
 
 Cuando un evento, salida organizada o bloque de aparcamiento tenga reservas confirmadas, no podrá modificarse su coste en créditos.
 
@@ -3493,7 +3584,7 @@ El sistema debe permitir la cancelación voluntaria de reservas dentro de los pl
 
 Los gestores y el administrador general podrán cancelar reservas individuales dentro de sus respectivos ámbitos de autorización cuando exista una necesidad operativa.
 
-Las cancelaciones administrativas no estarán sujetas a los plazos de cancelación voluntaria.
+Las cancelaciones administrativas no estarán sujetas a los plazos de cancelación voluntaria, pero deberán realizarse antes de la finalización del servicio correspondiente.
 
 Cuando corresponda devolver créditos, el reintegro utilizará la cantidad efectivamente consumida por la reserva y se realizará mediante R04.
 
@@ -3528,13 +3619,24 @@ Permitir que un gestor cancele reservas de los recursos de su establecimiento.
 
 El administrador general podrá cancelar reservas correspondientes a cualquier establecimiento.
 
-Estas cancelaciones no dependerán de los plazos de cancelación voluntaria y deberán conservar la identificación de su origen administrativo.
+Estas cancelaciones no dependerán de los plazos de cancelación voluntaria, pero solamente se permitirán mientras no haya finalizado el servicio correspondiente.
+
+La comprobación deberá realizarse en el backend utilizando las fechas y horas del recurso.
+
+Una vez alcanzada la finalización del servicio, la cancelación administrativa deberá rechazarse.
+
+Las cancelaciones válidas deberán conservar la identificación de su origen administrativo.
 
 - **R10F04T02P01:** cancelar como gestor una reserva perteneciente a su establecimiento.
-- **R10F04T02P02:** cancelar administrativamente una reserva fuera del plazo voluntario y comprobar que se permite.
+- **R10F04T02P02:** cancelar administrativamente una reserva fuera del plazo voluntario, pero antes de la finalización del servicio, y comprobar que se permite.
 - **R10F04T02P03:** intentar cancelar como gestor una reserva de otro establecimiento y comprobar que se rechaza.
 - **R10F04T02P04:** cancelar como administrador general una reserva de cualquier establecimiento.
 - **R10F04T02P05:** comprobar que se conserva la información necesaria para identificar el origen administrativo de la cancelación.
+- **R10F04T02P06:** cancelar administrativamente una reserva de evento después de su inicio y antes de su finalización prevista y comprobar que se permite.
+- **R10F04T02P07:** intentar cancelar administrativamente una reserva de evento una vez alcanzada su finalización prevista y comprobar que se rechaza.
+- **R10F04T02P08:** intentar cancelar administrativamente una reserva de salida organizada finalizada y comprobar que se rechaza.
+- **R10F04T02P09:** intentar cancelar administrativamente una reserva de aparcamiento cuya franja ya ha finalizado y comprobar que se rechaza.
+- **R10F04T02P10:** comprobar que el rechazo de una cancelación administrativa de un servicio finalizado conserva el estado de la reserva y no genera devoluciones de créditos.
 
 ##### R10F04T03 · Integrar las devoluciones de créditos
 
@@ -3577,11 +3679,25 @@ Estas operaciones deberán mantener la consistencia entre la disponibilidad, los
 
 ##### R10F05T01 · Cancelar reservas al cancelar un recurso
 
-Integrar la cancelación de eventos, salidas organizadas y bloques de aparcamiento con el sistema general de reservas.
+Integrar la cancelación administrativa de eventos, salidas organizadas y bloques de aparcamiento con el sistema general de reservas.
 
-Cuando se cancele un recurso con reservas confirmadas, estas deberán cancelarse y los créditos consumidos deberán devolverse automáticamente.
+La cancelación de un recurso completo solamente estará permitida antes de que finalice el servicio correspondiente, incluso cuando no tenga reservas confirmadas.
+
+El límite temporal se determinará mediante:
+
+- fecha y hora de finalización prevista del evento
+- fecha y hora de finalización prevista de la salida organizada
+- fecha y hora de fin del bloque de aparcamiento
+
+La comprobación deberá realizarse en el backend.
+
+Cuando se cancele un recurso antes de su finalización y existan reservas confirmadas, estas deberán cancelarse y los créditos efectivamente consumidos deberán devolverse automáticamente.
 
 La cancelación del recurso y de sus reservas deberá ejecutarse de forma consistente.
+
+Una vez alcanzada la finalización del servicio, no podrá utilizarse la cancelación administrativa ordinaria para modificar su estado ni el de sus reservas históricas.
+
+Las posibles compensaciones posteriores se gestionarán mediante los ajustes administrativos de créditos de R04, sin modificar los registros históricos de las reservas.
 
 - **R10F05T01P01:** cancelar un evento con reservas confirmadas y comprobar que todas las reservas afectadas se cancelan.
 - **R10F05T01P02:** cancelar una salida con reservas confirmadas y comprobar que se anulan sus reservas.
@@ -3589,6 +3705,12 @@ La cancelación del recurso y de sus reservas deberá ejecutarse de forma consis
 - **R10F05T01P04:** comprobar que los usuarios reciben los créditos efectivamente consumidos por las reservas canceladas.
 - **R10F05T01P05:** comprobar que no se producen devoluciones duplicadas ante operaciones repetidas.
 - **R10F05T01P06:** provocar un fallo durante una cancelación múltiple y comprobar que no quedan estados inconsistentes entre el recurso, sus reservas y los créditos.
+- **R10F05T01P07:** cancelar un evento antes de su finalización prevista y comprobar que se permite.
+- **R10F05T01P08:** intentar cancelar un evento cuya finalización prevista ya se ha alcanzado y comprobar que se rechaza.
+- **R10F05T01P09:** intentar cancelar una salida organizada finalizada y comprobar que se rechaza.
+- **R10F05T01P10:** intentar cancelar un bloque de aparcamiento cuya franja ya ha terminado y comprobar que se rechaza.
+- **R10F05T01P11:** intentar cancelar un recurso finalizado sin reservas confirmadas y comprobar que también se rechaza.
+- **R10F05T01P12:** comprobar que una cancelación rechazada conserva el estado del recurso, las reservas históricas y los movimientos de créditos.
 
 ##### R10F05T02 · Gestionar las reservas al desactivar una cuenta
 

@@ -480,16 +480,17 @@ La ruta asociada a una salida no tendrá que estar necesariamente publicada en e
 
 Cada salida organizada incluirá, como mínimo:
 
-- nombre o título de la actividad;
-- establecimiento organizador;
-- ruta asociada;
-- fecha y hora;
-- punto de encuentro;
-- número máximo de participantes;
-- periodo de inscripción;
-- coste en créditos, cuando corresponda;
-- condiciones o información específica de participación;
-- estado de la actividad.
+- nombre o título de la actividad
+- establecimiento organizador
+- ruta asociada
+- fecha y hora de inicio
+- fecha y hora de finalización prevista
+- punto de encuentro
+- número máximo de participantes
+- periodo de inscripción
+- coste en créditos, cuando corresponda
+- condiciones o información específica de participación
+- estado de la actividad
 
 La página de cada salida deberá mostrar información suficiente sobre el recorrido asociado para que el usuario pueda conocer sus principales características, aunque la ruta no se encuentre publicada de manera independiente en el catálogo general.
 
@@ -539,11 +540,13 @@ Cuando una salida tenga reservas confirmadas, podrán modificarse sus descripcio
 
 La capacidad podrá aumentarse o reducirse siempre que no quede por debajo del número de reservas confirmadas.
 
-Mientras existan reservas confirmadas, no podrán modificarse la fecha, la hora, el punto de encuentro, el establecimiento organizador ni la ruta asociada.
+Mientras existan reservas confirmadas, no podrán modificarse las fechas y horas de inicio y finalización prevista, el punto de encuentro, el establecimiento organizador ni la ruta asociada.
 
 La retirada de una salida del catálogo público únicamente estará permitida cuando no existan reservas futuras confirmadas.
 
 Cuando una salida con reservas confirmadas deba dejar de celebrarse, deberá cancelarse. La cancelación provocará la anulación de las reservas afectadas y la devolución de los créditos efectivamente consumidos.
+
+La cancelación de una salida únicamente estará permitida antes de su fecha y hora de finalización prevista, incluso cuando no existan reservas confirmadas. Una vez alcanzada esa finalización, la salida y sus reservas conservarán su estado histórico.
 
 Las operaciones de retirada y cancelación conservarán la información histórica de la salida, sus reservas y la ruta asociada.
 
@@ -596,7 +599,9 @@ Cada reserva conservará la información necesaria para identificar los crédito
 
 #### Reservas de eventos
 
-Todos los eventos estarán asociados a un establecimiento y dispondrán de información descriptiva, fecha y horario.
+Todos los eventos estarán asociados a un establecimiento y dispondrán de información descriptiva, fecha y hora de inicio y fecha y hora de finalización prevista.
+
+La finalización prevista deberá ser posterior al inicio. Se permitirán eventos que comiencen un día y finalicen en una fecha posterior.
 
 Los eventos informativos tendrán carácter exclusivamente público y no dispondrán de reservas, capacidad reservable, periodo de inscripción ni coste en créditos.
 
@@ -620,14 +625,15 @@ Las salidas gestionadas a través de CafeRacer serán actividades organizadas po
 
 Podrán incluir:
 
-- establecimiento organizador;
-- ruta asociada;
-- fecha y hora;
-- punto de encuentro;
-- número máximo de participantes;
-- periodo de inscripción;
-- coste en créditos;
-- condiciones o información específica de participación.
+- establecimiento organizador
+- ruta asociada
+- fecha y hora de inicio
+- fecha y hora de finalización prevista
+- punto de encuentro
+- número máximo de participantes
+- periodo de inscripción
+- coste en créditos
+- condiciones o información específica de participación
 
 Cada usuario con membresía activa podrá reservar una única plaza en cada salida organizada.
 
@@ -678,9 +684,19 @@ Una cancelación voluntaria realizada correctamente dentro del plazo permitido d
 
 Los gestores podrán cancelar administrativamente las reservas correspondientes a los recursos de su establecimiento. El administrador general podrá hacerlo sobre cualquier establecimiento.
 
-Las cancelaciones administrativas no estarán sujetas a los plazos de cancelación voluntaria y devolverán automáticamente los créditos consumidos.
+Las cancelaciones administrativas no estarán sujetas a los plazos de cancelación voluntaria, pero solamente podrán realizarse antes de que finalice el servicio correspondiente.
 
-Si CafeRacer cancela un evento, una salida organizada o un bloque de aparcamiento con reservas confirmadas, estas se cancelarán y se devolverán los créditos correspondientes.
+Para determinar este límite se utilizará la fecha y hora de finalización prevista de los eventos y las salidas organizadas, o la fecha y hora de fin del bloque de aparcamiento.
+
+Esta restricción se aplicará tanto a la cancelación administrativa de reservas individuales como a la cancelación de recursos completos, incluso cuando estos últimos no tengan reservas confirmadas.
+
+Cuando se cancele un evento, una salida organizada o un bloque de aparcamiento antes de su finalización y existan reservas confirmadas, dichas reservas se cancelarán y se devolverán los créditos efectivamente consumidos.
+
+Una vez alcanzada la finalización del servicio, no podrán cancelarse administrativamente el recurso ni sus reservas mediante las operaciones ordinarias.
+
+Si posteriormente resulta necesario compensar a un usuario, el administrador general podrá realizar un ajuste de créditos conforme a R04, sin alterar el estado histórico de la reserva.
+
+Las operaciones de cancelación autorizadas deberán conservar la consistencia entre el recurso, sus reservas y los movimientos de créditos.
 
 Cuando el administrador general desactive una cuenta, las reservas futuras confirmadas de ese usuario se cancelarán automáticamente y se reintegrarán los créditos consumidos. La desactivación no eliminará la cuenta, sus reservas históricas ni sus movimientos de créditos.
 
@@ -748,11 +764,15 @@ Cuando un evento tenga reservas confirmadas, podrán modificarse sus descripcion
 
 También podrá modificarse su capacidad, siempre que no se reduzca por debajo del número de reservas confirmadas.
 
-Mientras existan reservas confirmadas, no podrán modificarse la fecha, el horario, el establecimiento organizador ni la condición de acceso.
+Todos los eventos deberán disponer de fechas y horas de inicio y finalización prevista coherentes, siendo la finalización posterior al inicio.
+
+Mientras existan reservas confirmadas, no podrán modificarse las fechas y horas de inicio y finalización prevista, el establecimiento organizador, la condición de acceso ni el coste en créditos.
 
 La retirada de un evento del catálogo público únicamente estará permitida cuando no existan reservas futuras confirmadas.
 
 Cuando un evento con reservas confirmadas deba dejar de celebrarse, deberá cancelarse. Esta operación provocará la cancelación de las reservas asociadas y la devolución de los créditos efectivamente consumidos, mediante los mecanismos generales de reservas y créditos.
+
+La cancelación de un evento solo estará permitida antes de su fecha y hora de finalización prevista, incluso cuando no existan reservas confirmadas. Una vez alcanzada esa finalización, no podrá utilizarse la cancelación ordinaria para alterar el evento ni sus reservas históricas.
 
 La retirada y cancelación conservarán los datos históricos necesarios para garantizar la trazabilidad.
 
@@ -762,15 +782,19 @@ No se desarrollarán sistemas adicionales de notificación automática ni reprog
 
 El gestor podrá:
 
-- crear salidas organizadas por su establecimiento;
-- definir su fecha, condiciones, plazas y coste en créditos;
-- seleccionar una ruta existente o crear la ruta necesaria para la actividad;
-- modificar o cancelar las salidas;
-- consultar sus reservas y participantes.
+- crear salidas organizadas por su establecimiento
+- definir las fechas y horas de inicio y finalización prevista, condiciones, plazas y coste en créditos
+- seleccionar una ruta existente o crear la ruta necesaria para la actividad
+- modificar o cancelar las salidas
+- consultar sus reservas y participantes
 
 El gestor podrá publicar directamente las salidas organizadas por su establecimiento, sin requerir aprobación previa del administrador general.
 
 La edición, retirada y cancelación de salidas estarán sometidas a las restricciones definidas en el apartado correspondiente.
+
+Las fechas y horas de inicio y finalización prevista deberán ser coherentes y no podrán modificarse mientras existan reservas confirmadas. Tampoco podrá modificarse el coste en créditos mientras existan dichas reservas.
+
+La cancelación de una salida, con o sin reservas confirmadas, solamente estará permitida antes de su finalización prevista.
 
 Estas restricciones también serán aplicables al administrador general cuando gestione salidas de cualquier establecimiento.
 
@@ -803,11 +827,13 @@ Podrá:
 
 Cuando un bloque tenga reservas confirmadas, el gestor podrá aumentar su capacidad o reducirla sin quedar por debajo del número de reservas confirmadas.
 
-Mientras existan reservas confirmadas, no podrán modificarse la fecha, el horario ni el establecimiento asociado.
+Mientras existan reservas confirmadas, no podrán modificarse la fecha, el horario, el establecimiento asociado ni el coste en créditos.
 
 Los cambios de horario de un bloque sin reservas deberán respetar las reglas de validación y ausencia de solapamientos.
 
-El gestor podrá cancelar bloques de su establecimiento aunque existan reservas confirmadas.
+El gestor podrá cancelar bloques de su establecimiento aunque existan reservas confirmadas, siempre que todavía no haya finalizado la franja horaria correspondiente.
+
+Una vez alcanzada la finalización del bloque, no podrá cancelarse mediante las operaciones ordinarias, independientemente de que tenga reservas confirmadas.
 
 La cancelación impedirá nuevas reservas y provocará la cancelación de las reservas asociadas y la devolución de los créditos efectivamente consumidos.
 
@@ -1101,7 +1127,6 @@ La primera versión del contexto y alcance queda definida. Los siguientes puntos
 - cantidad de créditos asignada mensualmente a una membresía activa;
 - costes en créditos de eventos, salidas y bloques de aparcamiento utilizados como datos de demostración;
 - identificación concreta de los eventos de demostración que serán generales o exclusivos para miembros;
-- plazos concretos de cancelación de cada tipo de reserva;
 - direcciones, coordenadas, horarios, servicios, imágenes y demás datos definitivos de los establecimientos ficticios de Sevilla, Málaga y Granada.
 
 Estos valores deberán concretarse durante la definición detallada de requisitos, reglas de negocio y datos iniciales de demostración.
