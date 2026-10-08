@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** INVENTARIO VALIDADO (29 CASOS DE USO) — FICHAS REDACTADAS; REVISIÓN FINAL Y DIAGRAMA PENDIENTES
+**Estado:** INVENTARIO VALIDADO (29 CASOS DE USO) — FICHAS Y DIAGRAMAS DOCUMENTADOS; IMPLEMENTACIÓN PENDIENTE
 
 Este documento identifica y describe los casos de uso de CafeRacer, estableciendo las principales interacciones entre los actores y la aplicación.
 
@@ -235,7 +235,7 @@ Los requisitos transversales de autenticación, autorización, membresía, integ
 
 ## 5. Especificación detallada de casos de uso
 
-**Estado:** CU-01 A CU-29 REDACTADOS — REVISIÓN FINAL Y DIAGRAMA PENDIENTES
+**Estado:** CU-01 A CU-29 REDACTADOS — REVISIÓN FUNCIONAL INICIAL REALIZADA; IMPLEMENTACIÓN PENDIENTE
 
 Cada caso de uso se documentará mediante una ficha individual que recogerá, cuando corresponda:
 
@@ -3073,15 +3073,71 @@ Se requerirán operaciones protegidas de consulta del registro común, comprobac
 
 ---
 
-## 6. Diagrama general de casos de uso
+## 6. Diagramas de casos de uso
 
-**Estado:** PENDIENTE
+**Estado:** DIAGRAMAS DEFINIDOS Y EXPORTADOS
 
-Se elaborará un diagrama general que represente los actores y sus principales interacciones con CafeRacer.
+Los 29 casos de uso de CafeRacer se representan mediante cuatro diagramas UML organizados por ámbito funcional.
 
-El diagrama utilizará los identificadores y nombres establecidos en este documento.
+Esta división facilita la lectura y evita concentrar todos los actores y funcionalidades en un único diagrama excesivamente complejo.
 
-Se priorizará su legibilidad y la representación correcta de las relaciones funcionales, evitando introducir relaciones UML innecesarias o sin justificación.
+Las representaciones utilizan los identificadores definidos en el inventario, actores externos al límite del sistema y asociaciones UML simples.
+
+Los diagramas se mantienen en un archivo editable de Draw.io y se proporcionan también en formato SVG para su incorporación a la documentación técnica y a la memoria académica.
+
+**Archivo editable:** [`use-cases.drawio`](diagrams/use-cases/use-cases.drawio)
+
+### 6.1 Área pública
+
+**Casos representados:** CU-01 a CU-06.
+
+**Actor principal:** visitante.
+
+Representa las funcionalidades de consulta pública y registro. Estas capacidades también estarán disponibles para los usuarios autenticados y los perfiles administrativos.
+
+![Diagrama UML de casos de uso del área pública de CafeRacer](diagrams/use-cases/01_public.svg)
+
+### 6.2 Cuenta y servicios
+
+**Casos representados:** CU-07 a CU-15.
+
+**Actores:** usuario registrado y socio con membresía activa.
+
+El diagrama diferencia los servicios generales de las funcionalidades exclusivas para socios. La membresía constituye una condición de la cuenta, independiente de los roles administrativos.
+
+Las condiciones específicas de reserva de eventos se detallan en CU-11.
+
+![Diagrama UML de casos de uso de cuenta y servicios de CafeRacer](diagrams/use-cases/02_accounts-services.svg)
+
+### 6.3 Gestión de establecimientos
+
+**Casos representados:** CU-16 a CU-22.
+
+**Actores:** gestor de establecimiento y administrador general.
+
+Ambos actores pueden realizar las operaciones representadas, con ámbitos de autorización diferentes.
+
+El gestor actúa exclusivamente sobre los recursos de su establecimiento asignado. El administrador general puede operar sobre cualquier establecimiento, respetando las restricciones funcionales correspondientes.
+
+![Diagrama UML de casos de uso de gestión de establecimientos de CafeRacer](diagrams/use-cases/03_store-management.svg)
+
+### 6.4 Administración general
+
+**Casos representados:** CU-23 a CU-29.
+
+**Actor principal:** administrador general.
+
+Representa las operaciones reservadas a la administración central, incluidas la gestión de cuentas y roles, las membresías, los ajustes de créditos, la publicación oficial de rutas y la consulta del registro de trazabilidad.
+
+![Diagrama UML de casos de uso de administración general de CafeRacer](diagrams/use-cases/04_administration.svg)
+
+### 6.5 Archivos y mantenimiento
+
+El archivo `docs/diagrams/use-cases/use-cases.drawio` constituye la fuente editable de los cuatro diagramas.
+
+Los archivos SVG son sus representaciones exportadas para consulta e incorporación a otros documentos.
+
+Si durante el desarrollo se modifica el inventario, los actores o sus relaciones funcionales, se actualizarán los diagramas afectados y se regenerarán sus exportaciones.
 
 ---
 

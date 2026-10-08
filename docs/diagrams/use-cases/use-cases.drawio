@@ -1,0 +1,271 @@
+<mxfile host="65bd71144e">
+    <diagram id="owxRamPMRNV85jGussol" name="01 - Área pública">
+        <mxGraphModel dx="628" dy="473" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="SZq3h2EoJ7gzMdV_R5w4-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontSize=16;fontStyle=1;fillColor=none;" value="CafeRacer" vertex="1">
+                    <mxGeometry height="470" width="260" x="120" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="ymij13JU2LZiQJKWQPDl-1" parent="1" style="shape=umlActor;html=1;outlineConnect=0;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=180;labelPosition=center;align=center;spacingRight=0;spacing=2;" value="Visitante" vertex="1">
+                    <mxGeometry height="60" width="30" x="50" y="260" as="geometry"/>
+                </mxCell>
+                <mxCell id="ymij13JU2LZiQJKWQPDl-3" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="&lt;span style=&quot;color: rgb(63, 63, 63);&quot;&gt;CU-01 Consultar información de la franquicia y establecimientos&lt;/span&gt;" vertex="1">
+                    <mxGeometry height="60" width="220" x="140" y="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="ymij13JU2LZiQJKWQPDl-4" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="&lt;span style=&quot;color: rgb(63, 63, 63);&quot;&gt;CU-02 Localizar el establecimiento más cercano&lt;/span&gt;" vertex="1">
+                    <mxGeometry height="60" width="220" x="140" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="ymij13JU2LZiQJKWQPDl-5" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="&lt;span style=&quot;color: rgb(63, 63, 63);&quot;&gt;CU-03 Consultar catálogo y fichas de rutas&lt;/span&gt;" vertex="1">
+                    <mxGeometry height="60" width="220" x="140" y="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="ymij13JU2LZiQJKWQPDl-6" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="&lt;span style=&quot;color: rgb(63, 63, 63);&quot;&gt;CU-04 Consultar eventos y salidas organizadas&lt;/span&gt;" vertex="1">
+                    <mxGeometry height="60" width="220" x="140" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="ymij13JU2LZiQJKWQPDl-7" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="&lt;span style=&quot;color: rgb(63, 63, 63);&quot;&gt;CU-05 Consultar catálogo de merchandising&lt;/span&gt;" vertex="1">
+                    <mxGeometry height="60" width="220" x="140" y="360" as="geometry"/>
+                </mxCell>
+                <mxCell id="ymij13JU2LZiQJKWQPDl-8" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="&lt;span style=&quot;color: rgb(63, 63, 63);&quot;&gt;CU-06 Registrarse en CafeRacer&lt;/span&gt;" vertex="1">
+                    <mxGeometry height="60" width="220" x="140" y="430" as="geometry"/>
+                </mxCell>
+                <mxCell id="ymij13JU2LZiQJKWQPDl-10" edge="1" parent="1" source="ymij13JU2LZiQJKWQPDl-1" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="ymij13JU2LZiQJKWQPDl-3">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="ymij13JU2LZiQJKWQPDl-11" edge="1" parent="1" source="ymij13JU2LZiQJKWQPDl-1" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="ymij13JU2LZiQJKWQPDl-4">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="ymij13JU2LZiQJKWQPDl-12" edge="1" parent="1" source="ymij13JU2LZiQJKWQPDl-1" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="ymij13JU2LZiQJKWQPDl-5">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="ymij13JU2LZiQJKWQPDl-13" edge="1" parent="1" source="ymij13JU2LZiQJKWQPDl-1" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="ymij13JU2LZiQJKWQPDl-6">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="ymij13JU2LZiQJKWQPDl-14" edge="1" parent="1" source="ymij13JU2LZiQJKWQPDl-1" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="ymij13JU2LZiQJKWQPDl-7">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="ymij13JU2LZiQJKWQPDl-15" edge="1" parent="1" source="ymij13JU2LZiQJKWQPDl-1" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="ymij13JU2LZiQJKWQPDl-8">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="gmcX39YZ5M0D13KF_-UJ" name="02 - Cuenta y servicios">
+        <mxGraphModel dx="907" dy="684" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1510" pageHeight="1030" math="0" shadow="0">
+            <root>
+                <mxCell id="MBFkyh1JrUqunw8UvYMS-0"/>
+                <mxCell id="MBFkyh1JrUqunw8UvYMS-1" parent="MBFkyh1JrUqunw8UvYMS-0"/>
+                <mxCell id="cr-cu-p02-system" parent="MBFkyh1JrUqunw8UvYMS-1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontSize=16;fontStyle=1;fillColor=none;strokeColor=#000000;" value="CafeRacer" vertex="1">
+                    <mxGeometry height="600" width="500" x="320" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-registered" parent="MBFkyh1JrUqunw8UvYMS-1" style="shape=umlActor;html=1;outlineConnect=0;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=180;labelPosition=center;align=center;spacingRight=0;" value="Usuario&lt;div&gt;registrado&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="30" x="250" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-member" parent="MBFkyh1JrUqunw8UvYMS-1" style="shape=umlActor;html=1;outlineConnect=0;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=180;labelPosition=center;align=center;spacingLeft=0;" value="Socio con&lt;div&gt;membresía&lt;/div&gt;&lt;div&gt;activa&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="30" x="860" y="360" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-CU-07" parent="MBFkyh1JrUqunw8UvYMS-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-07 Gestionar la sesión de usuario" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-CU-08" parent="MBFkyh1JrUqunw8UvYMS-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-08 Consultar y modificar el perfil propio" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-CU-09" parent="MBFkyh1JrUqunw8UvYMS-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-09 Solicitar o renovar una membresía" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-CU-10" parent="MBFkyh1JrUqunw8UvYMS-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-10 Consultar saldo e historial de créditos" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-CU-11" parent="MBFkyh1JrUqunw8UvYMS-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-11 Reservar una plaza en un evento" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="360" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-CU-13" parent="MBFkyh1JrUqunw8UvYMS-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-13 Reservar una plaza de aparcamiento" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-CU-14" parent="MBFkyh1JrUqunw8UvYMS-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-14 Consultar y cancelar reservas propias" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="510" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-CU-12" parent="MBFkyh1JrUqunw8UvYMS-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-12 Reservar una plaza en una salida organizada" vertex="1">
+                    <mxGeometry height="60" width="220" x="580" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-CU-15" parent="MBFkyh1JrUqunw8UvYMS-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-15 Descargar un archivo GPX" vertex="1">
+                    <mxGeometry height="60" width="220" x="580" y="510" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-assoc-registered-CU-07" edge="1" parent="MBFkyh1JrUqunw8UvYMS-1" source="cr-cu-p02-registered" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p02-CU-07">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-assoc-registered-CU-08" edge="1" parent="MBFkyh1JrUqunw8UvYMS-1" source="cr-cu-p02-registered" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p02-CU-08">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-assoc-registered-CU-09" edge="1" parent="MBFkyh1JrUqunw8UvYMS-1" source="cr-cu-p02-registered" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p02-CU-09">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-assoc-registered-CU-10" edge="1" parent="MBFkyh1JrUqunw8UvYMS-1" source="cr-cu-p02-registered" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p02-CU-10">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-assoc-registered-CU-11" edge="1" parent="MBFkyh1JrUqunw8UvYMS-1" source="cr-cu-p02-registered" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p02-CU-11">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-assoc-registered-CU-13" edge="1" parent="MBFkyh1JrUqunw8UvYMS-1" source="cr-cu-p02-registered" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p02-CU-13">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-assoc-registered-CU-14" edge="1" parent="MBFkyh1JrUqunw8UvYMS-1" source="cr-cu-p02-registered" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p02-CU-14">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-assoc-member-CU-11" edge="1" parent="MBFkyh1JrUqunw8UvYMS-1" source="cr-cu-p02-member" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;entryX=1;" target="cr-cu-p02-CU-11">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-assoc-member-CU-12" edge="1" parent="MBFkyh1JrUqunw8UvYMS-1" source="cr-cu-p02-member" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;entryX=1;" target="cr-cu-p02-CU-12">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-assoc-member-CU-15" edge="1" parent="MBFkyh1JrUqunw8UvYMS-1" source="cr-cu-p02-member" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;entryX=1;" target="cr-cu-p02-CU-15">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-event-conditions" parent="MBFkyh1JrUqunw8UvYMS-1" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontSize=12;" value="CU-11: eventos generales para usuarios registrados; eventos exclusivos para socios con membresía activa al confirmar la reserva. Los eventos informativos no admiten reservas." vertex="1">
+                    <mxGeometry height="80" width="220" x="580" y="400" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p02-membership-conditions" parent="MBFkyh1JrUqunw8UvYMS-1" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontSize=12;" value="El socio dispone también de las capacidades del usuario registrado.&#xa;La membresía es una condición de la cuenta, independiente de los roles administrativos." vertex="1">
+                    <mxGeometry height="30" width="480" x="330" y="590" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="7jYWbx3tB6uvQkiCAsmN" name="03 - Gestión de establecimientos">
+        <mxGraphModel dx="907" dy="684" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1140" pageHeight="1050" math="0" shadow="0">
+            <root>
+                <mxCell id="JMQenRwJRoGd3uc77ULK-0"/>
+                <mxCell id="JMQenRwJRoGd3uc77ULK-1" parent="JMQenRwJRoGd3uc77ULK-0"/>
+                <mxCell id="cr-cu-p03-system" parent="JMQenRwJRoGd3uc77ULK-1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontSize=16;fontStyle=1;fillColor=none;strokeColor=#000000;" value="CafeRacer" vertex="1">
+                    <mxGeometry height="640" width="260" x="320" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-manager" parent="JMQenRwJRoGd3uc77ULK-1" style="shape=umlActor;html=1;outlineConnect=0;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=180;labelPosition=center;align=center;spacingRight=0;" value="Gestor de&lt;div&gt;establecimiento&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="30" x="250" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-admin" parent="JMQenRwJRoGd3uc77ULK-1" style="shape=umlActor;html=1;outlineConnect=0;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=180;labelPosition=center;align=center;spacingLeft=0;" value="Administrador&lt;div&gt;general&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="30" x="620" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-CU-16" parent="JMQenRwJRoGd3uc77ULK-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-16 Gestionar información operativa del establecimiento" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-CU-17" parent="JMQenRwJRoGd3uc77ULK-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-17 Gestionar eventos del establecimiento" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-CU-18" parent="JMQenRwJRoGd3uc77ULK-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-18 Gestionar salidas organizadas" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-CU-19" parent="JMQenRwJRoGd3uc77ULK-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-19 Crear y gestionar rutas del establecimiento" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-CU-20" parent="JMQenRwJRoGd3uc77ULK-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-20 Gestionar bloques de aparcamiento" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="360" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-CU-21" parent="JMQenRwJRoGd3uc77ULK-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-21 Gestionar reservas y participantes del establecimiento" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="430" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-CU-22" parent="JMQenRwJRoGd3uc77ULK-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-22 Gestionar créditos promocionales del establecimiento" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="500" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-assoc-manager-CU-16" edge="1" parent="JMQenRwJRoGd3uc77ULK-1" source="cr-cu-p03-manager" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p03-CU-16">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-assoc-admin-CU-16" edge="1" parent="JMQenRwJRoGd3uc77ULK-1" source="cr-cu-p03-admin" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;entryX=1;" target="cr-cu-p03-CU-16">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-assoc-manager-CU-17" edge="1" parent="JMQenRwJRoGd3uc77ULK-1" source="cr-cu-p03-manager" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p03-CU-17">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-assoc-admin-CU-17" edge="1" parent="JMQenRwJRoGd3uc77ULK-1" source="cr-cu-p03-admin" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;entryX=1;" target="cr-cu-p03-CU-17">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-assoc-manager-CU-18" edge="1" parent="JMQenRwJRoGd3uc77ULK-1" source="cr-cu-p03-manager" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p03-CU-18">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-assoc-admin-CU-18" edge="1" parent="JMQenRwJRoGd3uc77ULK-1" source="cr-cu-p03-admin" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;entryX=1;" target="cr-cu-p03-CU-18">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-assoc-manager-CU-19" edge="1" parent="JMQenRwJRoGd3uc77ULK-1" source="cr-cu-p03-manager" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p03-CU-19">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-assoc-admin-CU-19" edge="1" parent="JMQenRwJRoGd3uc77ULK-1" source="cr-cu-p03-admin" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;entryX=1;" target="cr-cu-p03-CU-19">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-assoc-manager-CU-20" edge="1" parent="JMQenRwJRoGd3uc77ULK-1" source="cr-cu-p03-manager" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p03-CU-20">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-assoc-admin-CU-20" edge="1" parent="JMQenRwJRoGd3uc77ULK-1" source="cr-cu-p03-admin" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;entryX=1;" target="cr-cu-p03-CU-20">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-assoc-manager-CU-21" edge="1" parent="JMQenRwJRoGd3uc77ULK-1" source="cr-cu-p03-manager" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p03-CU-21">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-assoc-admin-CU-21" edge="1" parent="JMQenRwJRoGd3uc77ULK-1" source="cr-cu-p03-admin" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;entryX=1;" target="cr-cu-p03-CU-21">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-assoc-manager-CU-22" edge="1" parent="JMQenRwJRoGd3uc77ULK-1" source="cr-cu-p03-manager" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p03-CU-22">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-assoc-admin-CU-22" edge="1" parent="JMQenRwJRoGd3uc77ULK-1" source="cr-cu-p03-admin" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;entryX=1;" target="cr-cu-p03-CU-22">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p03-management-scope" parent="JMQenRwJRoGd3uc77ULK-1" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontSize=12;" value="Gestor: solo su establecimiento asignado.&#xa;Administrador: cualquier establecimiento, con las mismas restricciones funcionales.&#xa;CU-22: consulta administrativa global de saldos y movimientos; los ajustes se realizan en CU-26." vertex="1">
+                    <mxGeometry height="85" width="240" x="330" y="580" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="efQIFiqaQr0-1dcCZV_u" name="04 - Administración general">
+        <mxGraphModel dx="753" dy="568" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="790" pageHeight="870" math="0" shadow="0">
+            <root>
+                <mxCell id="IQdkECBzcxBxKmrTFs4u-0"/>
+                <mxCell id="IQdkECBzcxBxKmrTFs4u-1" parent="IQdkECBzcxBxKmrTFs4u-0"/>
+                <mxCell id="cr-cu-p04-system" parent="IQdkECBzcxBxKmrTFs4u-1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontSize=16;fontStyle=1;fillColor=none;strokeColor=#000000;" value="CafeRacer" vertex="1">
+                    <mxGeometry height="540" width="260" x="320" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p04-admin" parent="IQdkECBzcxBxKmrTFs4u-1" style="shape=umlActor;html=1;outlineConnect=0;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;verticalLabelPosition=bottom;verticalAlign=top;labelWidth=180;labelPosition=center;align=center;spacingRight=0;" value="Administrador&lt;div&gt;general&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="60" width="30" x="250" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p04-CU-23" parent="IQdkECBzcxBxKmrTFs4u-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-23 Administrar establecimientos" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p04-CU-24" parent="IQdkECBzcxBxKmrTFs4u-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-24 Administrar cuentas y roles de usuario" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p04-CU-25" parent="IQdkECBzcxBxKmrTFs4u-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-25 Confirmar activaciones y renovaciones de membresía" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p04-CU-26" parent="IQdkECBzcxBxKmrTFs4u-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-26 Realizar ajustes administrativos de créditos" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p04-CU-27" parent="IQdkECBzcxBxKmrTFs4u-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-27 Administrar rutas y su publicación oficial" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="360" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p04-CU-28" parent="IQdkECBzcxBxKmrTFs4u-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-28 Gestionar el catálogo global de merchandising" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="430" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p04-CU-29" parent="IQdkECBzcxBxKmrTFs4u-1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;" value="CU-29 Consultar el registro de trazabilidad" vertex="1">
+                    <mxGeometry height="60" width="220" x="340" y="500" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p04-assoc-admin-CU-23" edge="1" parent="IQdkECBzcxBxKmrTFs4u-1" source="cr-cu-p04-admin" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p04-CU-23">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p04-assoc-admin-CU-24" edge="1" parent="IQdkECBzcxBxKmrTFs4u-1" source="cr-cu-p04-admin" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p04-CU-24">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p04-assoc-admin-CU-25" edge="1" parent="IQdkECBzcxBxKmrTFs4u-1" source="cr-cu-p04-admin" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p04-CU-25">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p04-assoc-admin-CU-26" edge="1" parent="IQdkECBzcxBxKmrTFs4u-1" source="cr-cu-p04-admin" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p04-CU-26">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p04-assoc-admin-CU-27" edge="1" parent="IQdkECBzcxBxKmrTFs4u-1" source="cr-cu-p04-admin" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p04-CU-27">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p04-assoc-admin-CU-28" edge="1" parent="IQdkECBzcxBxKmrTFs4u-1" source="cr-cu-p04-admin" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p04-CU-28">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cr-cu-p04-assoc-admin-CU-29" edge="1" parent="IQdkECBzcxBxKmrTFs4u-1" source="cr-cu-p04-admin" style="edgeStyle=none;html=1;rounded=0;dashed=0;startArrow=none;startFill=0;endArrow=none;endFill=0;strokeColor=#000000;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;entryX=0;" target="cr-cu-p04-CU-29">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
