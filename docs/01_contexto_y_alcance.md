@@ -524,7 +524,7 @@ En el alcance inicial del TFG, únicamente las salidas organizadas por CafeRacer
 
 #### Participación
 
-La participación en las salidas organizadas por CafeRacer estará reservada a usuarios con una membresía activa.
+La reserva de plazas en las salidas organizadas por CafeRacer requerirá una membresía activa en el momento de su confirmación. La expiración posterior de la membresía no invalidará las reservas ya confirmadas.
 
 Cada salida podrá disponer de un número máximo de participantes y de un coste configurable en créditos, incluyendo la posibilidad de establecer un coste igual a cero.
 
@@ -621,7 +621,7 @@ Cuando se alcance la capacidad máxima, el sistema impedirá realizar nuevas res
 
 #### Reservas de salidas organizadas
 
-Las salidas gestionadas a través de CafeRacer serán actividades organizadas por la propia franquicia, deberán disponer de una ruta asociada y estarán reservadas a usuarios con una membresía activa.
+Las salidas gestionadas a través de CafeRacer serán actividades organizadas por la propia franquicia, deberán disponer de una ruta asociada y requerirán una membresía activa para confirmar una reserva.
 
 Podrán incluir:
 
@@ -863,11 +863,11 @@ El gestor no podrá crear nuevos créditos ni modificar directamente el saldo ge
 
 #### Merchandising
 
-CafeRacer dispondrá de un catálogo general de productos gestionado por la administración de la franquicia.
+CafeRacer dispondrá de un catálogo general de productos gestionado exclusivamente por el administrador general.
 
-Los gestores no podrán crear, modificar ni eliminar productos del catálogo general.
+Los gestores de establecimientos no podrán crear, modificar, publicar ni retirar productos del catálogo.
 
-Cada establecimiento podrá indicar qué productos del catálogo se encuentran disponibles en su local. La gestión inicial se limitará a indicar disponibilidad y no requerirá mantener un sistema completo de inventario o control de unidades.
+La versión inicial no contemplará operaciones de gestión de existencias o disponibilidad de merchandising por establecimiento.
 
 #### Acceso a reservas y usuarios
 
@@ -892,7 +892,6 @@ No podrá modificar ni gestionar:
 - salidas de otros establecimientos;
 - disponibilidad de aparcamiento de otros establecimientos;
 - créditos promocionales de otros establecimientos;
-- disponibilidad de merchandising de otros establecimientos;
 - rutas creadas y gestionadas por otros establecimientos, aunque pueda utilizar una ruta publicada cuando resulte adecuada para una salida propia.
 
 ### 5.7 Administración general
@@ -934,7 +933,6 @@ El uso de varios establecimientos permitirá probar y mostrar funcionalidades co
 
 - diferenciación de servicios entre establecimientos;
 - autorización de gestores limitada a su propio establecimiento;
-- disponibilidad de productos por establecimiento;
 - organización independiente de eventos y salidas;
 - disponibilidad de aparcamiento;
 - asignación y utilización de créditos promocionales;
@@ -992,56 +990,105 @@ No forman parte del alcance inicial:
 
 [CONFIRMADO]
 
-CafeRacer dispondrá de un catálogo general de productos de merchandising gestionado por la administración de la franquicia.
+CafeRacer dispondrá de un catálogo general de productos de merchandising gestionado exclusivamente por el administrador general de la franquicia.
 
-El catálogo será común para todos los establecimientos y tendrá carácter informativo dentro del alcance inicial del TFG.
+El catálogo será único para todos los establecimientos y tendrá carácter informativo dentro del alcance inicial del TFG.
 
-Cada producto podrá incluir:
+Los visitantes podrán consultar los productos publicados sin necesidad de autenticación ni membresía.
 
-- nombre;
-- descripción;
-- categoría;
-- precio;
-- imagen principal;
-- imágenes adicionales, cuando proceda;
-- estado de publicación.
+#### Información de los productos
 
-Los datos y precios de los productos serán definidos globalmente por la franquicia y no podrán ser modificados por los gestores de los establecimientos.
+Cada producto podrá almacenar:
 
-#### Disponibilidad por establecimiento
+- nombre
+- descripción
+- categoría
+- precio en euros
+- imagen principal
+- imágenes adicionales, cuando proceda
+- tallas, colores y otras características descriptivas, cuando corresponda
+- estado de publicación
 
-Cada establecimiento podrá indicar cuáles de los productos existentes en el catálogo general se encuentran disponibles en su local.
+Las categorías iniciales serán Ropa, Accesorios, Complementos y Otros.
 
-De esta forma, un mismo producto podrá estar disponible en varios establecimientos, en uno solo o temporalmente en ninguno de ellos.
+El administrador seleccionará una categoría para cada producto. No será necesario implementar una gestión independiente de categorías.
 
-El gestor de un establecimiento únicamente podrá modificar la disponibilidad correspondiente a su propio local.
+Las tallas, los colores y otras características tendrán carácter informativo. No se gestionarán como variantes independientes de producto.
 
-La disponibilidad tendrá inicialmente carácter informativo y no representará un control detallado de unidades de inventario.
+El precio será único para toda la franquicia, positivo, expresado en euros con dos decimales y mostrado con IVA incluido.
 
-La ficha de un producto podrá informar al usuario de los establecimientos CafeRacer en los que se encuentra disponible.
+No se implementarán cálculos fiscales, descuentos, promociones comerciales ni precios diferenciados por establecimiento.
 
-#### Acceso público
+#### Gestión administrativa
 
-El catálogo podrá ser consultado por cualquier visitante sin necesidad de iniciar sesión.
+El administrador general podrá:
 
-Los usuarios podrán conocer las características, precio y disponibilidad de los productos, pero no podrán realizar su compra a través de la aplicación dentro del alcance inicial.
+- crear productos como borradores
+- modificar su información
+- establecer categorías y precios
+- gestionar la imagen principal y las imágenes adicionales
+- publicar productos
+- retirar productos del catálogo
+- recuperar productos retirados mediante una nueva publicación
 
-#### Fuera del alcance inicial del merchandising
+Para publicar un producto será obligatorio disponer de nombre, descripción, categoría, precio válido e imagen principal.
+
+Los borradores podrán conservar información incompleta mientras no se publiquen.
+
+Los productos retirados dejarán de aparecer públicamente, pero conservarán su información para permitir su consulta administrativa y posterior recuperación.
+
+No se implementará la eliminación física de productos desde la interfaz administrativa.
+
+Los gestores de establecimientos no podrán crear, modificar, publicar ni retirar productos.
+
+#### Consulta pública
+
+El catálogo público mostrará los productos publicados mediante tarjetas con su información principal.
+
+Cada producto dispondrá de una ficha en la que podrán consultarse su descripción, precio, imágenes y características disponibles.
+
+La ficha podrá incluir una galería de imágenes cuando el producto disponga de fotografías adicionales.
+
+El catálogo incorporará:
+
+- búsqueda de productos por nombre
+- filtro por categoría
+- acceso a la ficha de cada producto
+
+No se desarrollarán filtros avanzados por tallas, colores, disponibilidad o combinaciones de atributos.
+
+#### Disponibilidad y compra presencial
+
+La aplicación no gestionará existencias ni disponibilidad de productos por establecimiento.
+
+Las fichas mostrarán el mensaje «Consulta disponibilidad en tu establecimiento CafeRacer» y podrán ofrecer acceso al listado de establecimientos.
+
+La disponibilidad real y la compra de los artículos se gestionarán presencialmente, fuera de la aplicación.
+
+No se ofrecerán operaciones de compra, reserva de artículos o solicitud de pedidos desde el catálogo.
+
+#### Datos de demostración
+
+Se preparará posteriormente un catálogo ficticio de aproximadamente seis a ocho productos que permita demostrar diferentes categorías y características.
+
+Los productos, imágenes y precios concretos se determinarán durante la preparación de los datos de demostración.
+
+#### Posibles ampliaciones futuras
 
 [FUTURO]
 
-No forman parte del alcance inicial:
+Quedan fuera del alcance inicial:
 
-- carrito de compra;
-- proceso de checkout;
-- pagos online;
-- pasarelas de pago;
-- pedidos;
-- envíos;
-- control detallado de stock;
-- variantes avanzadas de producto;
-- promociones comerciales complejas;
-- comercio electrónico completo.
+- disponibilidad de productos por establecimiento
+- gestión de existencias y control de stock
+- variantes independientes de tallas y colores
+- administración dinámica de categorías
+- filtros y opciones avanzadas de catálogo
+- carrito de compra y proceso de checkout
+- pedidos, envíos y pagos online
+- precios diferenciados por establecimiento
+- promociones comerciales complejas
+- comercio electrónico completo
 
 ---
 

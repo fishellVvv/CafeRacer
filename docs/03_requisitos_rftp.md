@@ -3767,32 +3767,409 @@ Las reservas históricas deberán conservar la cantidad efectivamente consumida.
 
 ### R11 · Merchandising
 
-**Requisito:** CafeRacer debe ofrecer un catálogo público de merchandising con información de los productos, sus precios y su disponibilidad por establecimiento, permitiendo a la administración gestionar el catálogo global y a cada gestor administrar únicamente la disponibilidad de su local.
+**Requisito:** CafeRacer debe ofrecer un catálogo público de merchandising que permita consultar productos, características, imágenes y precios, con gestión centralizada por parte del administrador general y sin operaciones de comercio electrónico.
 
 **Ámbito confirmado:** Este requisito comprende:
 
-- catálogo público;
-- nombre del producto;
-- descripción;
-- categoría;
-- precio;
-- imagen principal;
-- imágenes adicionales cuando proceda;
-- estado de publicación;
-- disponibilidad por establecimiento;
-- creación y modificación de productos por parte del administrador general;
-- gestión de precios e imágenes;
-- publicación y retirada;
-- administración de la disponibilidad global por parte del administrador;
-- modificación de la disponibilidad local por parte del gestor de cada establecimiento.
+- catálogo público de productos
+- nombre y descripción
+- categoría predefinida
+- precio único para toda la franquicia
+- imagen principal
+- imágenes adicionales, cuando corresponda
+- tallas, colores y otras características descriptivas opcionales
+- búsqueda por nombre
+- filtro por categoría
+- ficha pública de cada producto
+- creación de productos como borradores
+- modificación de productos
+- publicación y retirada del catálogo
+- recuperación de productos retirados
+- consulta administrativa de productos no publicados
+- gestión exclusiva por parte del administrador general
+- conservación de productos retirados sin eliminación física
 
-Los gestores no podrán crear productos, eliminarlos, modificar su información general ni modificar precios.
+El catálogo será común para todos los establecimientos CafeRacer y podrá consultarse sin autenticación ni membresía.
 
-La disponibilidad tendrá carácter informativo y no representará un sistema completo de control de inventario.
+Las categorías iniciales serán:
 
-Quedan fuera del alcance inicial el carrito de compra, checkout, pagos online, pedidos, envíos, control detallado de stock y comercio electrónico completo.
+- Ropa
+- Accesorios
+- Complementos
+- Otros
 
-Las funciones concretas asociadas a este requisito se desarrollarán posteriormente.
+Estas categorías serán valores predefinidos. No se desarrollará un sistema independiente de administración de categorías.
+
+Cada producto tendrá un precio positivo en euros, expresado con dos decimales y mostrado con IVA incluido.
+
+No se desarrollarán cálculos fiscales, descuentos, promociones comerciales ni precios diferenciados por establecimiento.
+
+Las tallas, colores y otras características se almacenarán como información descriptiva opcional, sin generar variantes independientes de producto.
+
+Los productos podrán encontrarse en los siguientes estados:
+
+- borrador
+- publicado
+- retirado
+
+Los borradores podrán conservar información incompleta. Para publicar un producto será obligatorio disponer de nombre, descripción, categoría válida, precio válido e imagen principal.
+
+Los productos publicados serán visibles en el catálogo público. Los borradores y productos retirados solamente podrán consultarse desde las herramientas administrativas autorizadas.
+
+La retirada de un producto no provocará su eliminación física y permitirá volver a publicarlo posteriormente.
+
+La aplicación no gestionará existencias ni disponibilidad por establecimiento.
+
+Las fichas mostrarán el mensaje «Consulta disponibilidad en tu establecimiento CafeRacer» y podrán ofrecer un enlace al listado de establecimientos.
+
+No se implementarán operaciones de compra, reserva de artículos o solicitud de pedidos.
+
+Quedan fuera del alcance inicial:
+
+- control de inventario y stock
+- disponibilidad por establecimiento
+- variantes independientes de productos
+- administración dinámica de categorías
+- filtros avanzados
+- carrito de compra
+- checkout
+- pedidos
+- envíos
+- pagos online
+- comercio electrónico completo
+
+La disponibilidad por establecimiento y las funcionalidades comerciales podrán considerarse posibles ampliaciones futuras.
+
+#### R11F01 · Información y validación de productos
+
+El sistema debe permitir almacenar la información necesaria para identificar y describir los productos del catálogo.
+
+La persistencia deberá contemplar los campos obligatorios para la publicación, los datos descriptivos opcionales y el estado de cada producto.
+
+Las validaciones deberán realizarse en el backend, sin depender exclusivamente de las comprobaciones de la interfaz.
+
+##### R11F01T01 · Representar la información de los productos
+
+Implementar la persistencia necesaria para almacenar los productos de merchandising.
+
+La información contemplada incluirá:
+
+- identificador
+- nombre
+- descripción
+- categoría
+- precio en euros
+- imagen principal
+- imágenes adicionales, cuando corresponda
+- tallas, colores y características descriptivas opcionales
+- estado de publicación
+
+El modelo deberá permitir conservar productos incompletos como borradores y distinguir los productos publicados de los retirados.
+
+Las categorías utilizarán los valores predefinidos, sin requerir una entidad administrativa independiente.
+
+Las características descriptivas no representarán variantes con precios, identificadores o existencias independientes.
+
+La representación concreta de los datos y sus relaciones se definirá durante el diseño del modelo de datos.
+
+- **R11F01T01P01:** registrar un producto y comprobar que se conservan sus datos principales.
+- **R11F01T01P02:** comprobar que cada producto dispone de un identificador que permite distinguirlo de los demás.
+- **R11F01T01P03:** registrar productos de diferentes categorías y comprobar que se conserva su clasificación.
+- **R11F01T01P04:** almacenar tallas, colores y características descriptivas y comprobar que no generan variantes independientes.
+- **R11F01T01P05:** registrar un borrador incompleto y comprobar que puede conservarse.
+- **R11F01T01P06:** comprobar que pueden distinguirse los estados de borrador, publicado y retirado.
+
+##### R11F01T02 · Validar la información y las imágenes de los productos
+
+Implementar las validaciones necesarias para garantizar la coherencia de los datos almacenados y publicados.
+
+La publicación requerirá:
+
+- nombre
+- descripción
+- categoría perteneciente a los valores admitidos
+- precio positivo en euros con dos decimales
+- imagen principal válida
+
+Los datos opcionales podrán omitirse sin impedir la publicación.
+
+Los precios deberán tratarse mediante una representación decimal adecuada para evitar errores de precisión.
+
+Las imágenes deberán validarse en el backend antes de incorporarse al catálogo.
+
+La validación incluirá el tipo de archivo y los límites de tamaño configurados para la aplicación. Los formatos y límites concretos se determinarán durante el diseño técnico.
+
+Los borradores podrán conservar campos obligatorios sin completar, pero los valores proporcionados deberán respetar las validaciones aplicables.
+
+- **R11F01T02P01:** validar un producto con todos los datos obligatorios y comprobar que se acepta.
+- **R11F01T02P02:** intentar publicar un producto sin nombre o descripción y comprobar que se rechaza.
+- **R11F01T02P03:** intentar publicar un producto sin categoría o con una categoría no admitida y comprobar que se rechaza.
+- **R11F01T02P04:** intentar publicar un producto con precio ausente, igual a cero o negativo y comprobar que se rechaza.
+- **R11F01T02P05:** introducir un precio con más de dos decimales y comprobar que se rechaza.
+- **R11F01T02P06:** comprobar que el precio válido se conserva sin errores de precisión decimal.
+- **R11F01T02P07:** intentar publicar un producto sin imagen principal y comprobar que se rechaza.
+- **R11F01T02P08:** intentar incorporar una imagen de tipo no admitido o que supere el límite configurado y comprobar que se rechaza.
+- **R11F01T02P09:** publicar un producto sin imágenes adicionales, tallas ni colores y comprobar que se permite.
+- **R11F01T02P10:** comprobar que un borrador puede conservar campos obligatorios incompletos sin hacerse público.
+
+#### R11F02 · Gestión administrativa del catálogo
+
+El sistema debe permitir al administrador general crear y modificar productos desde las herramientas privadas de administración.
+
+La gestión será global para toda la franquicia.
+
+Los gestores de establecimientos no tendrán facultades administrativas sobre los productos, sus precios, imágenes o estados.
+
+##### R11F02T01 · Implementar la creación de borradores
+
+Implementar la operación que permita registrar nuevos productos en estado de borrador.
+
+La creación no exigirá completar todos los datos necesarios para la publicación.
+
+El producto creado deberá permanecer fuera del catálogo público hasta que se publique expresamente.
+
+- **R11F02T01P01:** crear un producto como administrador general y comprobar que se registra como borrador.
+- **R11F02T01P02:** crear un borrador incompleto y comprobar que se permite.
+- **R11F02T01P03:** comprobar que un borrador recién creado no aparece en el catálogo público.
+- **R11F02T01P04:** consultar administrativamente el borrador y comprobar que sus datos se conservan.
+- **R11F02T01P05:** completar posteriormente los datos de un borrador y comprobar que pueden guardarse.
+
+##### R11F02T02 · Implementar la modificación de productos
+
+Permitir al administrador general modificar los datos de los productos existentes.
+
+Las modificaciones podrán afectar a:
+
+- nombre y descripción
+- categoría
+- precio
+- imagen principal
+- imágenes adicionales
+- tallas, colores y otras características descriptivas
+
+El sistema deberá permitir incorporar, sustituir y retirar imágenes adicionales, así como sustituir la imagen principal.
+
+Las modificaciones de productos publicados deberán respetar los requisitos obligatorios para mantener su publicación.
+
+Los cambios realizados sobre un producto deberán persistirse sin alterar accidentalmente otros productos del catálogo.
+
+- **R11F02T02P01:** modificar el nombre y la descripción de un producto y comprobar que se guardan los cambios.
+- **R11F02T02P02:** cambiar la categoría de un producto y comprobar que se actualiza.
+- **R11F02T02P03:** modificar el precio de un producto y comprobar que se conserva el nuevo importe.
+- **R11F02T02P04:** incorporar imágenes adicionales y comprobar que quedan asociadas al producto correcto.
+- **R11F02T02P05:** sustituir la imagen principal de un producto y comprobar que se actualiza su referencia.
+- **R11F02T02P06:** modificar las tallas, colores o características descriptivas y comprobar que se conservan.
+- **R11F02T02P07:** intentar guardar una modificación que deje inválido un producto publicado y comprobar que se rechaza.
+- **R11F02T02P08:** modificar un producto y comprobar que no se alteran los datos de otros productos.
+
+##### R11F02T03 · Implementar las interfaces de administración de productos
+
+Desarrollar las interfaces necesarias para que el administrador general pueda consultar, crear y editar productos.
+
+La interfaz deberá permitir:
+
+- consultar los productos independientemente de su estado
+- identificar los borradores, publicados y retirados
+- acceder a la información de un producto
+- crear borradores
+- modificar sus datos
+- gestionar las imágenes
+- introducir características descriptivas
+
+Los formularios deberán mostrar los errores de validación y diferenciar el guardado de un borrador de su publicación.
+
+- **R11F02T03P01:** acceder como administrador general al listado de gestión y comprobar que muestra productos en diferentes estados.
+- **R11F02T03P02:** crear un borrador desde la interfaz y comprobar que queda registrado.
+- **R11F02T03P03:** editar un producto desde la interfaz y comprobar que se muestran los cambios.
+- **R11F02T03P04:** incorporar y sustituir imágenes desde la interfaz y comprobar que se actualiza su visualización.
+- **R11F02T03P05:** introducir datos inválidos y comprobar que la interfaz informa del motivo del rechazo.
+- **R11F02T03P06:** comprobar que el guardado de un borrador no provoca su publicación automática.
+
+#### R11F03 · Publicación, retirada y conservación de productos
+
+El sistema debe permitir diferenciar los productos disponibles en el catálogo público de aquellos que todavía se encuentran en preparación o han sido retirados.
+
+La publicación y la retirada serán operaciones administrativas exclusivas del administrador general.
+
+La retirada conservará los datos del producto y permitirá su recuperación posterior.
+
+##### R11F03T01 · Implementar la publicación de productos
+
+Implementar la operación que permita publicar productos válidos desde el panel administrativo.
+
+Antes de publicar deberá comprobarse en el backend que se cumplen todos los requisitos obligatorios.
+
+La publicación hará que el producto pueda consultarse desde el catálogo público.
+
+No se permitirá publicar productos incompletos o con datos inválidos.
+
+- **R11F03T01P01:** publicar un borrador válido y comprobar que cambia al estado publicado.
+- **R11F03T01P02:** comprobar que un producto recién publicado aparece en el catálogo público.
+- **R11F03T01P03:** intentar publicar un borrador sin los datos obligatorios y comprobar que se rechaza.
+- **R11F03T01P04:** intentar publicar un producto con precio inválido y comprobar que se rechaza.
+- **R11F03T01P05:** intentar publicar un producto sin imagen principal válida y comprobar que se rechaza.
+- **R11F03T01P06:** comprobar que una publicación rechazada conserva el estado anterior del producto.
+
+##### R11F03T02 · Implementar la retirada y nueva publicación
+
+Implementar una operación que permita retirar productos del catálogo público sin eliminarlos.
+
+La retirada impedirá su consulta pública, pero mantendrá el producto accesible para el administrador general.
+
+Un producto retirado podrá volver a publicarse cuando cumpla los requisitos correspondientes.
+
+- **R11F03T02P01:** retirar un producto publicado y comprobar que cambia al estado retirado.
+- **R11F03T02P02:** comprobar que un producto retirado deja de aparecer en el catálogo público.
+- **R11F03T02P03:** comprobar que el administrador general puede seguir consultando un producto retirado.
+- **R11F03T02P04:** volver a publicar un producto retirado válido y comprobar que reaparece públicamente.
+- **R11F03T02P05:** intentar volver a publicar un producto retirado con datos inválidos y comprobar que se rechaza.
+- **R11F03T02P06:** comprobar que una retirada no elimina la información ni las imágenes asociadas al producto.
+
+##### R11F03T03 · Conservar los productos sin eliminación física
+
+Implementar la conservación de los registros de productos independientemente de su estado de publicación.
+
+La interfaz administrativa y la API no ofrecerán operaciones ordinarias de eliminación física de productos.
+
+La retirada será el procedimiento utilizado cuando un producto deba dejar de ofrecerse públicamente.
+
+Las operaciones relevantes de gestión deberán respetar las reglas de trazabilidad que se concreten en R12.
+
+- **R11F03T03P01:** retirar un producto y comprobar que su registro permanece almacenado.
+- **R11F03T03P02:** comprobar que un producto retirado conserva su identificador y sus datos.
+- **R11F03T03P03:** comprobar que no existe una acción de eliminación física de productos en la interfaz administrativa.
+- **R11F03T03P04:** comprobar que la retirada y recuperación de un producto conservan su continuidad como registro.
+- **R11F03T03P05:** comprobar que no existe una operación administrativa que permita eliminar físicamente un producto mediante una petición directa al backend.
+
+#### R11F04 · Consulta pública del catálogo
+
+El sistema debe permitir consultar los productos publicados desde la zona pública de CafeRacer.
+
+La consulta estará disponible para visitantes, usuarios registrados y miembros, sin diferencias de acceso.
+
+El catálogo tendrá carácter informativo y no permitirá realizar operaciones comerciales.
+
+##### R11F04T01 · Implementar el listado público de productos
+
+Desarrollar la consulta de productos publicados y su presentación mediante tarjetas.
+
+Cada tarjeta deberá mostrar información suficiente para identificar el producto y acceder a su ficha.
+
+La información principal comprenderá:
+
+- imagen principal
+- nombre
+- categoría
+- precio en euros con IVA incluido
+
+Los productos que no estén publicados deberán excluirse de la consulta pública.
+
+- **R11F04T01P01:** acceder al catálogo sin autenticación y comprobar que se muestra correctamente.
+- **R11F04T01P02:** consultar varios productos publicados y comprobar que aparecen sus tarjetas.
+- **R11F04T01P03:** comprobar que cada tarjeta muestra nombre, imagen principal, categoría y precio.
+- **R11F04T01P04:** comprobar que los borradores y productos retirados no aparecen en el listado.
+- **R11F04T01P05:** consultar el catálogo sin productos publicados y comprobar que se muestra un estado vacío adecuado.
+
+##### R11F04T02 · Implementar la búsqueda y el filtro por categoría
+
+Incorporar una búsqueda de productos por nombre y un filtro basado en las categorías predefinidas.
+
+La búsqueda permitirá localizar productos publicados mediante coincidencias parciales en su nombre, sin distinguir mayúsculas y minúsculas.
+
+El filtro por categoría limitará el listado a los productos de la categoría seleccionada.
+
+Ambos mecanismos podrán utilizarse conjuntamente.
+
+No se implementarán filtros avanzados por atributos, disponibilidad o establecimiento.
+
+- **R11F04T02P01:** buscar un producto por su nombre y comprobar que aparece en los resultados.
+- **R11F04T02P02:** realizar una búsqueda parcial y comprobar que encuentra los productos correspondientes.
+- **R11F04T02P03:** buscar utilizando diferentes combinaciones de mayúsculas y minúsculas y comprobar que el resultado es equivalente.
+- **R11F04T02P04:** seleccionar una categoría y comprobar que solamente aparecen productos publicados de esa categoría.
+- **R11F04T02P05:** combinar búsqueda por nombre y filtro por categoría y comprobar que se aplican ambas condiciones.
+- **R11F04T02P06:** realizar una búsqueda sin coincidencias y comprobar que se muestra un resultado vacío adecuado.
+- **R11F04T02P07:** comprobar que las búsquedas y los filtros no muestran borradores ni productos retirados.
+
+##### R11F04T03 · Implementar las fichas públicas de productos
+
+Desarrollar una ficha pública para consultar la información detallada de cada producto publicado.
+
+La ficha deberá mostrar:
+
+- nombre
+- descripción
+- categoría
+- precio en euros con IVA incluido
+- imagen principal
+- imágenes adicionales, cuando existan
+- tallas, colores y otras características descriptivas, cuando correspondan
+
+Cuando existan varias imágenes, deberán poder consultarse mediante una galería sencilla.
+
+Las características opcionales no deberán presentarse como opciones de selección para una compra.
+
+La ficha deberá mantener una presentación adaptable a diferentes tamaños de pantalla.
+
+- **R11F04T03P01:** abrir la ficha de un producto publicado y comprobar que muestra su información principal.
+- **R11F04T03P02:** consultar un producto con imágenes adicionales y comprobar que pueden visualizarse.
+- **R11F04T03P03:** consultar un producto sin imágenes adicionales y comprobar que su ficha funciona correctamente.
+- **R11F04T03P04:** comprobar que las tallas y colores aparecen como información descriptiva y no como variantes seleccionables.
+- **R11F04T03P05:** consultar un producto sin características opcionales y comprobar que no aparecen campos vacíos innecesarios.
+- **R11F04T03P06:** comprobar que la ficha resulta utilizable en una pantalla de escritorio y en un dispositivo móvil.
+
+##### R11F04T04 · Mostrar la información sobre disponibilidad y compra presencial
+
+Incorporar a la ficha un mensaje que informe de que la disponibilidad debe consultarse en los establecimientos CafeRacer.
+
+La ficha podrá ofrecer un enlace al listado público de establecimientos.
+
+No se mostrarán existencias, cantidades disponibles ni información de disponibilidad individual por local.
+
+Tampoco se incluirán acciones de compra, reserva de artículos o realización de pedidos.
+
+- **R11F04T04P01:** consultar la ficha de un producto y comprobar que informa sobre la consulta presencial de disponibilidad.
+- **R11F04T04P02:** comprobar que, cuando se incluya un enlace al listado de establecimientos, este dirige correctamente a dicho listado.
+- **R11F04T04P03:** comprobar que la ficha no muestra existencias ni disponibilidad por establecimiento.
+- **R11F04T04P04:** comprobar que el catálogo y las fichas no ofrecen operaciones de compra, reserva de artículos o pedidos.
+
+#### R11F05 · Autorización y protección del catálogo
+
+El sistema debe garantizar que la gestión administrativa del merchandising corresponda exclusivamente al administrador general.
+
+Las restricciones deberán aplicarse en el backend y no depender solamente de la ocultación de controles en la interfaz.
+
+La consulta pública estará limitada a productos publicados.
+
+##### R11F05T01 · Restringir la gestión al administrador general
+
+Integrar las operaciones administrativas de R11 con el sistema de autenticación y autorización de R02.
+
+Solamente el administrador general podrá crear, modificar, publicar y retirar productos.
+
+Los gestores de establecimientos, usuarios registrados y visitantes no podrán utilizar las operaciones administrativas, aunque intenten invocarlas directamente.
+
+- **R11F05T01P01:** crear un producto como administrador general y comprobar que se permite.
+- **R11F05T01P02:** intentar crear un producto como gestor de establecimiento y comprobar que se rechaza.
+- **R11F05T01P03:** intentar modificar el precio de un producto como gestor y comprobar que se rechaza.
+- **R11F05T01P04:** intentar publicar o retirar un producto como usuario registrado sin permisos administrativos y comprobar que se rechaza.
+- **R11F05T01P05:** intentar realizar una operación administrativa sin autenticación y comprobar que se rechaza.
+- **R11F05T01P06:** comprobar que las restricciones se aplican también al invocar directamente las operaciones del backend.
+
+##### R11F05T02 · Proteger la visibilidad y la integridad de los productos
+
+Aplicar en las consultas y operaciones del backend las restricciones correspondientes al estado de publicación y a la validez de los datos.
+
+Las consultas públicas solamente podrán devolver productos publicados.
+
+Las consultas administrativas autorizadas podrán acceder a borradores y productos retirados.
+
+No deberá ser posible modificar estados o datos protegidos evitando las validaciones del sistema mediante peticiones directas.
+
+- **R11F05T02P01:** solicitar públicamente la ficha de un borrador y comprobar que no se permite acceder a su información privada.
+- **R11F05T02P02:** solicitar públicamente la ficha de un producto retirado y comprobar que no se permite acceder a ella.
+- **R11F05T02P03:** consultar como administrador general un producto no publicado y comprobar que puede accederse a sus datos.
+- **R11F05T02P04:** intentar publicar directamente un producto incompleto mediante el backend y comprobar que se rechaza.
+- **R11F05T02P05:** comprobar que una operación administrativa rechazada no modifica el estado ni los datos del producto.
 
 ---
 

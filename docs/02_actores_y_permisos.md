@@ -155,7 +155,7 @@ El visitante podrá:
 - consultar el catálogo público de rutas;
 - consultar la información pública de las rutas;
 - consultar el catálogo de merchandising;
-- consultar precios y disponibilidad de productos por establecimiento;
+- consultar los precios, imágenes y características de los productos publicados;
 - utilizar la función para identificar el establecimiento CafeRacer más cercano, previa autorización de geolocalización;
 - consultar información sobre la membresía CafeRacer.
 
@@ -668,17 +668,20 @@ La asignación de créditos al establecimiento será responsabilidad del adminis
 
 ### 5.9 Merchandising
 
-El gestor podrá administrar la disponibilidad local de los productos pertenecientes al catálogo general.
+El catálogo de merchandising será único para toda la franquicia y estará gestionado exclusivamente por el administrador general.
 
-Podrá indicar qué productos se encuentran disponibles en su establecimiento.
+Los gestores de establecimientos podrán consultar públicamente los productos publicados, al igual que cualquier visitante.
 
-No podrá:
+No dispondrán de permisos administrativos para:
 
-- crear productos;
-- eliminar productos;
-- modificar su información general;
-- modificar precios;
-- modificar la disponibilidad correspondiente a otro establecimiento.
+- crear productos
+- modificar sus datos, categorías o características
+- establecer o modificar precios
+- gestionar imágenes
+- publicar o retirar productos
+- modificar su estado de publicación
+
+La versión inicial no contemplará la gestión de existencias ni de disponibilidad de productos por establecimiento.
 
 ### 5.10 Restricción por establecimiento
 
@@ -691,7 +694,6 @@ No podrá gestionar:
 - salidas de otros establecimientos;
 - aparcamiento de otros establecimientos;
 - créditos promocionales de otros establecimientos;
-- disponibilidad de merchandising de otros establecimientos;
 - rutas privadas gestionadas por otros establecimientos.
 
 Podrá utilizar una ruta publicada en el catálogo general cuando resulte adecuada para una actividad propia.
@@ -854,18 +856,29 @@ Cuando una cancelación administrativa afecte a una reserva que haya consumido c
 
 ### 6.9 Merchandising
 
-El administrador será responsable del catálogo global de merchandising.
+El administrador general será el único perfil autorizado para gestionar el catálogo global de merchandising.
 
 Podrá:
 
-- crear productos;
-- modificar productos;
-- establecer precios;
-- gestionar imágenes;
-- publicar productos;
-- retirar productos;
-- desactivar o eliminar productos cuando proceda;
-- administrar la disponibilidad de productos en cualquier establecimiento.
+- crear productos como borradores
+- modificar la información de los productos
+- asignar categorías predefinidas
+- establecer y modificar precios
+- gestionar imágenes principales y adicionales
+- publicar productos que cumplan los requisitos obligatorios
+- retirar productos del catálogo público
+- volver a publicar productos retirados
+- consultar los productos independientemente de su estado de publicación
+
+La publicación requerirá que el producto disponga de nombre, descripción, categoría, precio válido e imagen principal.
+
+Los borradores podrán conservar información incompleta, pero no serán visibles en el catálogo público.
+
+La retirada de un producto impedirá su consulta pública sin eliminar sus datos.
+
+No se permitirá la eliminación física de productos desde la interfaz administrativa.
+
+Los gestores de establecimientos no tendrán permisos para administrar el catálogo.
 
 ---
 
