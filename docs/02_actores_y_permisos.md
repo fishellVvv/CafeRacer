@@ -524,6 +524,10 @@ Mientras una ruta permanezca bajo gestión de su establecimiento, podrá:
 - incorporar o sustituir su archivo GPX;
 - utilizarla en salidas organizadas aunque no esté publicada.
 
+Estas operaciones estarán sujetas a la protección del recorrido cuando la ruta esté asociada a una salida no finalizada con reservas confirmadas.
+
+En ese caso, el gestor no podrá modificar los datos esenciales del recorrido ni incorporar o sustituir su GPX, aunque conserve los permisos de gestión sobre la ruta.
+
 La publicación de rutas en el catálogo general corresponderá exclusivamente al administrador general.
 
 Cuando una ruta creada por un gestor sea publicada por primera vez, pasará a estar bajo gestión exclusiva de la administración central.
@@ -790,6 +794,10 @@ El administrador podrá:
 - administrar rutas independientemente del establecimiento que las haya creado;
 - publicar rutas en el catálogo general;
 - retirar rutas del catálogo.
+
+La capacidad de gestión global del administrador general no permitirá eludir la protección de las rutas asociadas a salidas no finalizadas con reservas confirmadas.
+
+Las modificaciones del recorrido y de sus archivos GPX estarán sometidas a las mismas restricciones que las operaciones realizadas por los gestores.
 
 El administrador general será el único perfil autorizado para publicar rutas en el catálogo oficial.
 

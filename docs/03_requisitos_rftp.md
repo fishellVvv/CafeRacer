@@ -1683,6 +1683,20 @@ Las solicitudes de modificación o retirada de rutas oficiales se resolverán fu
 
 La retirada de una ruta del catálogo no deberá eliminar la información histórica necesaria para conservar las salidas asociadas.
 
+Cuando una ruta esté asociada a una salida no finalizada con reservas confirmadas, quedarán protegidos los datos que definen su recorrido y su archivo GPX.
+
+La protección incluirá los puntos de salida, llegada e intermedios y su orden, la zona geográfica, la distancia, la duración estimada, la dificultad, el tipo de recorrido y el porcentaje offroad.
+
+No podrán modificarse estos datos ni incorporar o sustituir el GPX mientras exista alguna salida asociada que cumpla dichas condiciones.
+
+La restricción se aplicará tanto a gestores como al administrador general, con independencia del estado de publicación de la ruta.
+
+Las reservas canceladas no bloquearán por sí solas estas modificaciones.
+
+Las descripciones e imágenes podrán modificarse siempre que no se alteren las características esenciales del recorrido.
+
+Las comprobaciones deberán realizarse en el backend utilizando las relaciones con R08 y las reservas confirmadas de R10.
+
 Quedan fuera del alcance inicial la navegación GPS, las indicaciones giro a giro, el cálculo automático de recorridos, la generación automática de GPX, el seguimiento en tiempo real, la integración con tráfico o meteorología y la creación de rutas por parte de usuarios registrados.
 
 #### R06F01 · Información y estructura de las rutas
@@ -1850,10 +1864,14 @@ La modificación deberá abarcar la información descriptiva y los puntos del re
 
 Las imágenes y el archivo GPX se gestionarán mediante sus operaciones correspondientes.
 
+Las modificaciones deberán respetar la protección de los datos esenciales del recorrido cuando existan salidas asociadas no finalizadas con reservas confirmadas.
+
 - **R06F03T02P01:** modificar una ruta propia todavía no publicada y comprobar que los cambios se conservan.
 - **R06F03T02P02:** modificar los puntos del recorrido y comprobar que se actualizan correctamente.
 - **R06F03T02P03:** intentar modificar una ruta gestionada por otro establecimiento y comprobar que la operación es rechazada.
 - **R06F03T02P04:** intentar modificar una ruta que ya haya pasado a gestión central y comprobar que la operación es rechazada.
+- **R06F03T02P05:** intentar modificar los puntos de una ruta asociada a una salida no finalizada con reservas confirmadas y comprobar que se rechaza.
+- **R06F03T02P06:** modificar la descripción o las imágenes de esa ruta sin alterar el recorrido y comprobar que se permite.
 
 ##### R06F03T03 · Aplicar las restricciones de gestión de rutas
 
@@ -1908,10 +1926,13 @@ Implementar las operaciones necesarias para que el administrador general consult
 
 Implementar las operaciones que permitan al administrador general crear rutas y modificar cualquiera de las existentes, independientemente de su origen o estado de publicación.
 
+La administración general deberá respetar las mismas restricciones de protección del recorrido aplicables a las rutas utilizadas en salidas no finalizadas con reservas confirmadas.
+
 - **R06F04T02P01:** crear una ruta como administrador general y comprobar que queda registrada.
 - **R06F04T02P02:** modificar una ruta creada por un gestor y comprobar que los cambios se conservan.
 - **R06F04T02P03:** modificar una ruta publicada y comprobar que se actualiza correctamente.
 - **R06F04T02P04:** modificar una ruta retirada del catálogo y comprobar que conserva su gestión central.
+- **R06F04T02P05:** intentar modificar como administrador general las características esenciales de una ruta protegida por reservas confirmadas y comprobar que se rechaza.
 
 ##### R06F04T03 · Implementar la publicación de rutas
 
@@ -1961,6 +1982,8 @@ Los gestores podrán incorporar o sustituir el archivo GPX de las rutas que toda
 
 El administrador general podrá gestionar los archivos GPX de cualquier ruta.
 
+La incorporación o sustitución de un GPX estará bloqueada cuando la ruta se encuentre protegida por su asociación con alguna salida no finalizada que tenga reservas confirmadas.
+
 La descarga para uso del usuario estará reservada a cuentas con una membresía activa.
 
 Un miembro activo podrá descargar el GPX:
@@ -1983,6 +2006,7 @@ La operación deberá validar que el archivo proporcionado corresponde al format
 - **R06F05T01P03:** adjuntar un GPX como gestor a una ruta que administra y comprobar que se permite.
 - **R06F05T01P04:** intentar adjuntar un GPX como gestor a una ruta transferida a gestión central y comprobar que se rechaza.
 - **R06F05T01P05:** adjuntar un GPX como administrador general a una ruta y comprobar que se permite.
+- **R06F05T01P06:** intentar incorporar un GPX a una ruta protegida por una salida no finalizada con reservas confirmadas y comprobar que se rechaza.
 
 ##### R06F05T02 · Implementar la sustitución de archivos GPX
 
@@ -1993,6 +2017,7 @@ La sustitución deberá respetar la responsabilidad actual sobre su gestión.
 - **R06F05T02P01:** sustituir el GPX de una ruta administrada por un establecimiento y comprobar que queda asociado el nuevo archivo.
 - **R06F05T02P02:** sustituir el GPX de una ruta publicada como administrador general y comprobar que se actualiza.
 - **R06F05T02P03:** intentar sustituir el GPX de una ruta publicada como gestor y comprobar que se rechaza.
+- **R06F05T02P04:** intentar sustituir el GPX de una ruta protegida por una salida no finalizada con reservas confirmadas y comprobar que se rechaza.
 
 ##### R06F05T03 · Implementar la descarga protegida para miembros
 
@@ -2772,6 +2797,8 @@ Cuando existan reservas confirmadas:
 
 Las comprobaciones deberán utilizar la información del sistema general de reservas definido en R10.
 
+La protección también se extenderá indirectamente al recorrido de la ruta asociada, conforme a R06, para impedir que se modifiquen sus características esenciales sin sustituir formalmente la ruta de la salida.
+
 El coste en créditos de una salida organizada no podrá modificarse mientras existan reservas confirmadas. Esta restricción se integra con R10F05T04.
 
 ##### R08F04T01 · Consultar las reservas confirmadas de una salida
@@ -2798,6 +2825,7 @@ La restricción deberá aplicarse en el backend.
 - **R08F04T02P05:** intentar sustituir la ruta asociada y comprobar que se rechaza.
 - **R08F04T02P06:** comprobar que las operaciones rechazadas conservan los valores originales.
 - **R08F04T02P07:** intentar modificar la fecha de finalización prevista de una salida con reservas confirmadas y comprobar que se rechaza.
+- **R08F04T02P08:** intentar alterar indirectamente el recorrido de una salida no finalizada con reservas confirmadas mediante la modificación de su ruta asociada y comprobar que se rechaza.
 
 ##### R08F04T03 · Controlar las modificaciones de capacidad
 

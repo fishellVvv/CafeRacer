@@ -449,6 +449,14 @@ Este acceso no implicará la publicación de la ruta en el catálogo general.
 
 Una misma ruta podrá utilizarse en diferentes salidas organizadas a lo largo del tiempo.
 
+Cuando una ruta esté asociada a una salida no finalizada con reservas confirmadas, no podrán modificarse los datos que definen su recorrido ni incorporar o sustituir su archivo GPX.
+
+Esta protección comprenderá los puntos del recorrido y su orden, la zona geográfica, la distancia, la duración estimada, la dificultad, el tipo de recorrido y el porcentaje offroad.
+
+La restricción se aplicará mientras exista al menos una salida asociada que cumpla estas condiciones, independientemente de que la ruta sea gestionada por un establecimiento o por el administrador general.
+
+Podrán continuar realizándose modificaciones descriptivas o visuales que no alteren el recorrido ni sus características esenciales.
+
 La publicación o retirada de una ruta del catálogo no deberá eliminar la información histórica de las salidas que hayan estado asociadas a ella.
 
 #### Fuera del alcance inicial de las rutas
