@@ -902,14 +902,15 @@ El administrador general dispondrá de acceso a la gestión global de la platafo
 
 El alcance inicial contempla la administración de:
 
-- establecimientos y su información estructural;
-- cuentas de usuario y roles;
-- membresías y su estado;
-- créditos de usuarios y establecimientos;
-- rutas y su publicación en el catálogo general;
-- eventos y actividades;
-- productos del catálogo general de merchandising;
-- reservas y recursos asociados.
+- establecimientos y su información estructural
+- cuentas de usuario y roles
+- membresías y su estado
+- créditos de usuarios y establecimientos
+- rutas y su publicación en el catálogo general
+- eventos y actividades
+- productos del catálogo general de merchandising
+- reservas y recursos asociados
+- consulta del registro común de trazabilidad de operaciones administrativas
 
 El administrador general será además responsable de las operaciones globales que no correspondan a un gestor de establecimiento, como la asignación de créditos promocionales a los establecimientos o la publicación de rutas en el catálogo público.
 
@@ -1089,6 +1090,75 @@ Quedan fuera del alcance inicial:
 - precios diferenciados por establecimiento
 - promociones comerciales complejas
 - comercio electrónico completo
+
+### 5.11 Trazabilidad de operaciones
+
+[CONFIRMADO]
+
+CafeRacer deberá conservar información suficiente para reconstruir las operaciones relevantes que modifiquen datos o estados de la plataforma.
+
+La trazabilidad comprenderá, cuando corresponda:
+
+- activación y desactivación de cuentas
+- asignación y retirada de roles administrativos
+- activación, renovación y cambios de estado de membresías
+- movimientos y ajustes de créditos
+- confirmación y cancelación de reservas
+- operaciones de gestión sobre establecimientos, rutas, eventos, salidas organizadas, bloques de aparcamiento y productos de merchandising
+
+Las consultas ordinarias, la navegación y la visualización de contenidos no requerirán registros específicos de trazabilidad.
+
+#### Información de las operaciones
+
+Los registros deberán permitir identificar:
+
+- fecha y hora de la operación
+- usuario responsable o identificación del sistema cuando sea automática
+- tipo de operación realizada
+- tipo e identificador del recurso afectado
+- información necesaria para conocer el cambio realizado
+- valores anteriores y nuevos cuando sean relevantes para reconstruir la modificación
+
+No será necesario almacenar copias completas de los recursos cuando la información pueda conservarse mediante referencias y datos concretos del cambio.
+
+La trazabilidad no deberá registrar contraseñas, tokens ni información personal innecesaria.
+
+#### Integración con los historiales existentes
+
+Los movimientos de créditos conservarán su historial específico conforme a R04.
+
+Las reservas, cancelaciones y devoluciones conservarán sus relaciones y estados históricos conforme a R10.
+
+Estos mecanismos se complementarán con un registro común y sencillo de operaciones administrativas cuando resulte necesario identificar quién realizó una actuación y qué recurso modificó.
+
+El registro común no deberá duplicar innecesariamente los datos almacenados en los historiales funcionales.
+
+Las operaciones automáticas deberán poder identificarse por su origen en el sistema.
+
+El registro de trazabilidad funcional se aplicará a las operaciones completadas correctamente. Los errores e intentos fallidos se tratarán mediante registros técnicos separados, sin requerir un sistema avanzado de auditoría de seguridad.
+
+#### Integridad y consulta
+
+Los registros de trazabilidad no podrán modificarse ni eliminarse mediante las operaciones ordinarias de la aplicación.
+
+La operación principal y su trazabilidad deberán mantenerse consistentes para evitar cambios confirmados sin el registro correspondiente.
+
+El administrador general dispondrá de una interfaz sencilla de consulta del registro común, exclusivamente de lectura.
+
+Los gestores y usuarios mantendrán acceso únicamente a los historiales funcionales que les correspondan según sus permisos.
+
+#### Límites del alcance
+
+No se implementarán:
+
+- cuadros de mando avanzados de auditoría
+- análisis estadísticos de operaciones
+- exportaciones específicas del registro
+- sistemas automáticos de alertas
+- auditorías de seguridad complejas
+- registro exhaustivo de navegación o consultas públicas
+
+La representación técnica concreta del registro se determinará durante el diseño del modelo de datos, priorizando una solución sencilla y mantenible.
 
 ---
 

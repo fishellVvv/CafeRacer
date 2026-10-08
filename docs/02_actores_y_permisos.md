@@ -880,6 +880,20 @@ No se permitirá la eliminación física de productos desde la interfaz administ
 
 Los gestores de establecimientos no tendrán permisos para administrar el catálogo.
 
+### 6.10 Trazabilidad de operaciones
+
+El administrador general podrá consultar el registro común de trazabilidad de operaciones administrativas.
+
+La consulta permitirá conocer la fecha y hora, el responsable, el tipo de operación, el recurso afectado y la información relevante del cambio realizado.
+
+Esta consulta será exclusivamente de lectura.
+
+El administrador general no podrá modificar ni eliminar registros de trazabilidad mediante las operaciones ordinarias de la aplicación.
+
+Los gestores de establecimientos no dispondrán de acceso al registro común.
+
+La consulta de historiales funcionales de créditos, reservas y otros recursos continuará regulada por los permisos específicos de cada requisito.
+
 ---
 
 ## 7. Reglas transversales de permisos
@@ -964,15 +978,32 @@ Un gestor no tendrá acceso general a la cuenta completa de los participantes de
 
 ### 7.6 Trazabilidad
 
-Las operaciones relevantes relacionadas con:
+Las operaciones que modifiquen información relevante de cuentas, roles, membresías, créditos, reservas y recursos gestionados deberán conservar la información necesaria para reconstruir su origen y evolución.
 
-- créditos;
-- reservas;
-- cancelaciones administrativas;
-- membresías;
-- gestión de recursos;
+Cada operación registrada deberá permitir identificar:
 
-deberán conservar la información necesaria para reconstruir el estado y evolución de la operación cuando resulte necesario.
+- fecha y hora
+- usuario responsable o sistema automático
+- tipo de operación
+- recurso afectado
+- cambio realizado
+- valores anteriores y nuevos cuando sean necesarios
+
+La trazabilidad deberá aprovechar los historiales funcionales existentes y complementarlos con un registro común de operaciones administrativas cuando corresponda.
+
+No se registrarán como operaciones de negocio las simples consultas o acciones de navegación.
+
+Los registros técnicos de errores e intentos fallidos permanecerán diferenciados de la trazabilidad funcional.
+
+Los registros confirmados no podrán modificarse ni eliminarse mediante las operaciones ordinarias.
+
+El registro deberá mantenerse consistente con la operación que lo origina.
+
+La información almacenada se limitará a la necesaria para la trazabilidad y no incluirá contraseñas, tokens ni datos personales innecesarios.
+
+Solamente el administrador general podrá consultar el registro común desde una interfaz de solo lectura.
+
+Los demás perfiles conservarán exclusivamente los permisos de consulta de historiales establecidos para sus funcionalidades.
 
 ---
 
@@ -980,38 +1011,39 @@ deberán conservar la información necesaria para reconstruir el estado y evoluc
 
 La siguiente tabla resume los permisos principales definidos para cada actor.
 
-| Recurso o acción                    | Visitante | Usuario registrado              | Socio con membresía activa | Gestor                           | Administrador                    |
-| ----------------------------------- | --------- | ------------------------------- | -------------------------- | -------------------------------- | -------------------------------- |
-| Consultar información pública       | Sí        | Sí                              | Sí                         | Sí                               | Sí                               |
-| Crear cuenta                        | Sí        | —                               | —                          | —                                | —                                |
-| Modificar perfil propio             | No        | Sí                              | Sí                         | Sí, sobre su cuenta              | Sí, sobre su cuenta              |
-| Consultar créditos propios          | No        | Sí                              | Sí                         | Sí, si dispone de saldo personal | Sí, si dispone de saldo personal |
-| Recibir recompensas                 | No        | Sí                              | Sí                         | Sí como usuario                  | Sí como usuario                  |
-| Recibir créditos mensuales          | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
-| Reservar aparcamiento               | No        | Sí                              | Sí                         | Sí como usuario                  | Sí como usuario                  |
-| Reservar evento general             | No        | Sí                              | Sí                         | Sí como usuario                  | Sí como usuario                  |
-| Reservar evento exclusivo           | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
-| Reservar salida organizada          | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
-| Descargar GPX exclusivo             | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
-| Gestionar establecimiento           | No        | No                              | No                         | Solo el asignado                 | Todos                            |
-| Activar/desactivar establecimientos | No        | No                              | No                         | No                               | Sí                               |
-| Gestionar eventos                   | No        | No                              | No                         | Solo los propios                 | Todos                            |
-| Definir acceso de eventos           | No        | No                              | No                         | Solo los propios                 | Todos                            |
-| Gestionar salidas                   | No        | No                              | No                         | Solo las propias                 | Todas                            |
-| Crear rutas para actividades        | No        | No                              | No                         | Sí, para su establecimiento      | Sí                               |
-| Publicar rutas en catálogo          | No        | No                              | No                         | No                               | Sí                               |
-| Gestionar aparcamiento              | No        | No                              | No                         | Solo el propio                   | Todos                            |
-| Cancelar reserva de otro usuario    | No        | No                              | No                         | Solo recursos propios            | Sí                               |
-| Consultar participantes             | No        | No                              | No                         | Solo actividades propias         | Sí                               |
-| Transferir créditos promocionales   | No        | No                              | No                         | Desde su establecimiento         | Gestión global                   |
-| Asignar créditos a establecimientos | No        | No                              | No                         | No                               | Sí                               |
-| Gestionar catálogo de merchandising | No        | No                              | No                         | No                               | Sí                               |
-| Gestionar disponibilidad local      | No        | No                              | No                         | Solo el propio establecimiento   | Todos                            |
-| Gestionar cuentas                   | No        | Solo la propia                  | Solo la propia             | No                               | Sí                               |
-| Activar o desactivar cuentas        | No        | No                              | No                         | No                               | Sí                               |
-| Gestionar membresías                | No        | Solicitar/seleccionar modalidad | Solicitar renovación       | No                               | Sí                               |
-| Asignar roles                       | No        | No                              | No                         | No                               | Sí                               |
-| Asignar gestores a establecimientos | No        | No                              | No                         | No                               | Sí                               |
+| Recurso o acción                         | Visitante | Usuario registrado              | Socio con membresía activa | Gestor                           | Administrador                    |
+| ---------------------------------------- | --------- | ------------------------------- | -------------------------- | -------------------------------- | -------------------------------- |
+| Consultar información pública            | Sí        | Sí                              | Sí                         | Sí                               | Sí                               |
+| Crear cuenta                             | Sí        | —                               | —                          | —                                | —                                |
+| Modificar perfil propio                  | No        | Sí                              | Sí                         | Sí, sobre su cuenta              | Sí, sobre su cuenta              |
+| Consultar créditos propios               | No        | Sí                              | Sí                         | Sí, si dispone de saldo personal | Sí, si dispone de saldo personal |
+| Recibir recompensas                      | No        | Sí                              | Sí                         | Sí como usuario                  | Sí como usuario                  |
+| Recibir créditos mensuales               | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
+| Reservar aparcamiento                    | No        | Sí                              | Sí                         | Sí como usuario                  | Sí como usuario                  |
+| Reservar evento general                  | No        | Sí                              | Sí                         | Sí como usuario                  | Sí como usuario                  |
+| Reservar evento exclusivo                | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
+| Reservar salida organizada               | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
+| Descargar GPX exclusivo                  | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
+| Gestionar establecimiento                | No        | No                              | No                         | Solo el asignado                 | Todos                            |
+| Activar/desactivar establecimientos      | No        | No                              | No                         | No                               | Sí                               |
+| Gestionar eventos                        | No        | No                              | No                         | Solo los propios                 | Todos                            |
+| Definir acceso de eventos                | No        | No                              | No                         | Solo los propios                 | Todos                            |
+| Gestionar salidas                        | No        | No                              | No                         | Solo las propias                 | Todas                            |
+| Crear rutas para actividades             | No        | No                              | No                         | Sí, para su establecimiento      | Sí                               |
+| Publicar rutas en catálogo               | No        | No                              | No                         | No                               | Sí                               |
+| Gestionar aparcamiento                   | No        | No                              | No                         | Solo el propio                   | Todos                            |
+| Cancelar reserva de otro usuario         | No        | No                              | No                         | Solo recursos propios            | Sí                               |
+| Consultar participantes                  | No        | No                              | No                         | Solo actividades propias         | Sí                               |
+| Transferir créditos promocionales        | No        | No                              | No                         | Desde su establecimiento         | Gestión global                   |
+| Asignar créditos a establecimientos      | No        | No                              | No                         | No                               | Sí                               |
+| Gestionar catálogo de merchandising      | No        | No                              | No                         | No                               | Sí                               |
+| Consultar registro común de trazabilidad | No        | No                              | No                         | No                               | Sí                               |
+| Gestionar disponibilidad local           | No        | No                              | No                         | Solo el propio establecimiento   | Todos                            |
+| Gestionar cuentas                        | No        | Solo la propia                  | Solo la propia             | No                               | Sí                               |
+| Activar o desactivar cuentas             | No        | No                              | No                         | No                               | Sí                               |
+| Gestionar membresías                     | No        | Solicitar/seleccionar modalidad | Solicitar renovación       | No                               | Sí                               |
+| Asignar roles                            | No        | No                              | No                         | No                               | Sí                               |
+| Asignar gestores a establecimientos      | No        | No                              | No                         | No                               | Sí                               |
 
 ---
 
@@ -1024,7 +1056,6 @@ El modelo general de actores y permisos queda definido.
 Los siguientes aspectos deberán concretarse durante la definición detallada de requisitos, reglas de negocio y autenticación:
 
 - procedimiento de recuperación de contraseña
-- información técnica que deberá registrarse en las acciones administrativas para garantizar su trazabilidad
 - representación concreta en la base de datos de los estados de cuenta, membresía y roles
 
 Estas cuestiones no modifican la separación general de responsabilidades y permisos establecida en este documento.

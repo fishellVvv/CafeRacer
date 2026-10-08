@@ -4175,24 +4175,291 @@ No deberá ser posible modificar estados o datos protegidos evitando las validac
 
 ### R12 · Trazabilidad de operaciones
 
-**Requisito:** CafeRacer debe conservar la información necesaria para reconstruir las operaciones relevantes realizadas sobre créditos, reservas, membresías y recursos gestionados, evitando que las modificaciones o cancelaciones eliminen su historial.
+**Requisito:** CafeRacer debe conservar la información necesaria para identificar y reconstruir las operaciones relevantes realizadas sobre cuentas, roles, membresías, créditos, reservas y recursos gestionados, garantizando la integridad del historial y una consulta administrativa autorizada.
 
-**Ámbito confirmado:** Este requisito establece una regla transversal aplicable, cuando corresponda, a:
+**Ámbito confirmado:** Este requisito comprende:
 
-- movimientos de créditos;
-- reservas;
-- cancelaciones realizadas por usuarios;
-- cancelaciones administrativas;
-- membresías;
-- operaciones de gestión de recursos.
+- identificación de operaciones relevantes que modifican datos o estados
+- conservación de la fecha y hora de las operaciones
+- identificación del usuario responsable o del sistema automático
+- identificación del tipo de operación y recurso afectado
+- conservación de información relevante sobre los cambios
+- registro común de operaciones administrativas
+- integración con los historiales funcionales existentes
+- diferenciación entre operaciones de negocio y registros técnicos de errores
+- consulta administrativa del registro común
+- protección frente a modificaciones y eliminaciones del historial
+- consistencia entre las operaciones y sus registros de trazabilidad
+- minimización de datos personales y exclusión de información sensible
 
-La trazabilidad deberá permitir conservar la información suficiente para conocer el estado y la evolución de las operaciones relevantes.
+La trazabilidad funcional se aplicará a las operaciones completadas correctamente que modifiquen información relevante.
 
-Las cancelaciones no deberán eliminar registros cuando dicha eliminación impida reconstruir el historial de la operación.
+Comprenderá, cuando corresponda, operaciones relacionadas con:
 
-Los detalles técnicos concretos que deban registrarse en cada operación se definirán posteriormente.
+- activación y desactivación de cuentas
+- asignación y retirada de roles administrativos
+- activación, renovación y cambios de estado de membresías
+- movimientos y ajustes de créditos
+- confirmación y cancelación de reservas
+- gestión de establecimientos
+- gestión de rutas
+- gestión de eventos y salidas organizadas
+- gestión de bloques de aparcamiento
+- gestión de productos de merchandising
 
-Las funciones concretas asociadas a este requisito se desarrollarán posteriormente.
+Las consultas ordinarias, la navegación y la visualización de contenidos no requerirán registros específicos de trazabilidad.
+
+El requisito aprovechará los historiales existentes de R04 y R10, así como los estados y relaciones conservados por los demás requisitos.
+
+Estos mecanismos se complementarán con un registro común para las operaciones administrativas cuando resulte necesario identificar su responsable, el recurso afectado y el cambio realizado.
+
+No se duplicarán innecesariamente los datos que ya se encuentren conservados en los historiales funcionales.
+
+Los registros de trazabilidad no podrán modificarse ni eliminarse mediante las operaciones ordinarias de la aplicación.
+
+El administrador general podrá consultar el registro común mediante una interfaz sencilla de solo lectura.
+
+Los gestores y usuarios conservarán los permisos de consulta de sus respectivos historiales funcionales, sin acceso al registro común.
+
+Los errores e intentos fallidos se tratarán mediante registros técnicos separados, sin desarrollar un sistema avanzado de auditoría de seguridad.
+
+No se implementarán cuadros de mando de auditoría, exportaciones específicas, alertas automáticas ni registros exhaustivos de navegación.
+
+La trazabilidad de operaciones de la aplicación será independiente de la trazabilidad del desarrollo basada en la relación `R → F → T → P → Código → Commit`.
+
+#### R12F01 · Información de trazabilidad
+
+El sistema debe representar la información necesaria para identificar las operaciones relevantes realizadas sobre los recursos de CafeRacer.
+
+El registro común deberá conservar los datos mínimos que permitan conocer el origen y resultado de una operación administrativa sin duplicar innecesariamente los historiales existentes.
+
+##### R12F01T01 · Representar el registro común de operaciones
+
+Implementar la persistencia necesaria para almacenar registros de trazabilidad de operaciones administrativas.
+
+La información contemplada incluirá:
+
+- identificador del registro
+- fecha y hora de la operación
+- identificador del usuario responsable, cuando corresponda
+- identificación del sistema como origen, cuando la operación sea automática
+- tipo de operación
+- tipo de recurso afectado
+- identificador del recurso afectado
+- información relevante del cambio realizado
+- valores anteriores y nuevos, cuando sean necesarios
+- referencias a registros funcionales relacionados, cuando corresponda
+
+No será obligatorio almacenar todos los valores anteriores y nuevos de un recurso cuando su modificación pueda reconstruirse mediante la información ya conservada.
+
+La representación concreta de estos datos se determinará durante el diseño del modelo de datos.
+
+- **R12F01T01P01:** registrar una operación administrativa y comprobar que se conserva su fecha y hora.
+- **R12F01T01P02:** comprobar que puede identificarse al usuario responsable de la operación.
+- **R12F01T01P03:** comprobar que se conserva el tipo de operación realizada.
+- **R12F01T01P04:** registrar operaciones sobre recursos diferentes y comprobar que puede identificarse el tipo e identificador del recurso afectado.
+- **R12F01T01P05:** registrar una modificación que requiera conservar valores anteriores y nuevos y comprobar que pueden consultarse.
+- **R12F01T01P06:** comprobar que un registro puede conservar referencias a movimientos o recursos relacionados sin duplicar sus datos completos.
+
+##### R12F01T02 · Limitar la información registrada a los datos necesarios
+
+Definir y aplicar los criterios de minimización de información utilizada para la trazabilidad.
+
+Los registros deberán almacenar únicamente la información necesaria para identificar y reconstruir las operaciones relevantes.
+
+No deberán incluir:
+
+- contraseñas
+- tokens de autenticación o sesión
+- credenciales
+- copias innecesarias de datos personales
+- contenido ajeno a la operación registrada
+
+Los datos anteriores y nuevos solamente se conservarán cuando resulten necesarios para comprender la modificación.
+
+Las operaciones de consulta y navegación ordinaria no generarán registros funcionales específicos.
+
+- **R12F01T02P01:** registrar una modificación administrativa y comprobar que solamente se conservan los datos necesarios para su trazabilidad.
+- **R12F01T02P02:** realizar una operación relacionada con una cuenta y comprobar que no se almacenan contraseñas ni credenciales.
+- **R12F01T02P03:** comprobar que los registros no incluyen tokens de autenticación o sesión.
+- **R12F01T02P04:** consultar contenidos públicos y comprobar que no se generan registros funcionales de trazabilidad por la simple navegación.
+- **R12F01T02P05:** registrar una operación que no requiera valores anteriores y nuevos y comprobar que no se almacenan datos adicionales innecesarios.
+
+#### R12F02 · Registro de operaciones relevantes
+
+El sistema debe incorporar la trazabilidad a las operaciones administrativas y a los mecanismos funcionales que ya conservan información histórica.
+
+El registro deberá producirse en el backend y no depender de las acciones realizadas desde una interfaz concreta.
+
+##### R12F02T01 · Registrar las operaciones administrativas relevantes
+
+Integrar el registro común de trazabilidad con las operaciones administrativas que modifiquen información relevante.
+
+La integración comprenderá, cuando corresponda:
+
+- activación y desactivación de cuentas
+- asignación y retirada de roles
+- activación y renovación administrativa de membresías
+- gestión de establecimientos
+- gestión de rutas
+- gestión de eventos y salidas organizadas
+- gestión de bloques de aparcamiento
+- gestión de productos de merchandising
+
+El registro deberá identificar al administrador o gestor autorizado que ejecuta la operación.
+
+Las operaciones deberán respetar los permisos establecidos en R02 y en los requisitos específicos de cada recurso.
+
+No se exigirá un comentario obligatorio para todas las operaciones administrativas. Se conservarán los motivos y comentarios cuando formen parte de las reglas particulares de la funcionalidad correspondiente.
+
+- **R12F02T01P01:** desactivar una cuenta y comprobar que se registra la operación y su responsable.
+- **R12F02T01P02:** asignar o retirar un rol administrativo y comprobar que queda identificado el cambio.
+- **R12F02T01P03:** activar o renovar administrativamente una membresía y comprobar que se conserva la información relevante de la operación.
+- **R12F02T01P04:** modificar un establecimiento y comprobar que se genera el registro administrativo correspondiente.
+- **R12F02T01P05:** modificar una ruta, evento o salida organizada y comprobar que puede identificarse el recurso afectado y el responsable.
+- **R12F02T01P06:** cancelar un bloque de aparcamiento mediante una operación válida y comprobar que queda registrada.
+- **R12F02T01P07:** publicar o retirar un producto de merchandising y comprobar que se conserva la trazabilidad administrativa.
+
+##### R12F02T02 · Integrar la trazabilidad con los historiales funcionales
+
+Aprovechar los mecanismos de historial y conservación de información definidos en los requisitos anteriores.
+
+Los movimientos de créditos mantendrán su historial específico conforme a R04.
+
+Las reservas y cancelaciones conservarán sus estados, relaciones y movimientos asociados conforme a R10.
+
+El registro común identificará las intervenciones administrativas relevantes cuando resulte necesario complementar esos historiales.
+
+La integración no deberá generar movimientos de créditos o reservas adicionales únicamente para representar un registro de trazabilidad.
+
+- **R12F02T02P01:** realizar un ajuste administrativo de créditos y comprobar que el historial de R04 conserva el movimiento correspondiente.
+- **R12F02T02P02:** comprobar que puede identificarse al administrador responsable de un ajuste de créditos.
+- **R12F02T02P03:** confirmar una reserva y comprobar que R10 conserva la información necesaria para identificarla.
+- **R12F02T02P04:** cancelar administrativamente una reserva y comprobar que pueden identificarse la cancelación, su origen y la devolución correspondiente.
+- **R12F02T02P05:** comprobar que el registro común puede referenciar una operación administrativa sin duplicar movimientos económicos internos.
+- **R12F02T02P06:** comprobar que una corrección mediante movimientos compensatorios conserva los registros originales y los nuevos movimientos de R04.
+
+##### R12F02T03 · Identificar las operaciones automáticas y separar los errores técnicos
+
+Permitir que las operaciones automáticas puedan distinguirse de las realizadas directamente por un usuario.
+
+Los mecanismos funcionales correspondientes deberán identificar el origen automático cuando resulte necesario para reconstruir la operación.
+
+Los errores de ejecución y los intentos fallidos se tratarán mediante registros técnicos separados de los registros funcionales de operaciones completadas.
+
+Se utilizarán mecanismos de registro técnico proporcionados por la aplicación y sus herramientas habituales, sin desarrollar una plataforma independiente de auditoría de seguridad.
+
+Los registros técnicos deberán respetar las restricciones de información sensible definidas en R12F01.
+
+- **R12F02T03P01:** ejecutar una asignación automática de créditos y comprobar que su historial permite identificar el origen automático.
+- **R12F02T03P02:** ejecutar una operación administrativa y comprobar que puede distinguirse de una operación automática.
+- **R12F02T03P03:** provocar el rechazo de una operación inválida y comprobar que no aparece como operación de negocio completada.
+- **R12F02T03P04:** provocar un error técnico controlado y comprobar que puede registrarse mediante los mecanismos técnicos correspondientes.
+- **R12F02T03P05:** comprobar que un registro técnico de error no incluye contraseñas, tokens ni credenciales.
+
+#### R12F03 · Consulta administrativa de la trazabilidad
+
+El sistema debe permitir al administrador general consultar el registro común de operaciones administrativas.
+
+Esta consulta tendrá carácter exclusivamente informativo y no permitirá modificar los registros.
+
+El acceso deberá limitarse al perfil autorizado.
+
+##### R12F03T01 · Implementar la consulta autorizada del registro común
+
+Desarrollar una operación de backend que permita recuperar los registros de trazabilidad administrativa.
+
+La consulta deberá devolver la información necesaria para identificar:
+
+- fecha y hora
+- responsable u origen automático
+- tipo de operación
+- recurso afectado
+- cambio registrado
+
+Los registros podrán presentarse ordenados desde los más recientes.
+
+La consulta estará reservada al administrador general.
+
+Los gestores, usuarios registrados y visitantes no podrán acceder al registro común, aunque intenten invocar directamente la operación del backend.
+
+Esta restricción no afectará al acceso a los historiales funcionales que los distintos perfiles tengan autorizados.
+
+- **R12F03T01P01:** consultar el registro común como administrador general y comprobar que se permite.
+- **R12F03T01P02:** comprobar que la consulta devuelve los datos necesarios para identificar las operaciones registradas.
+- **R12F03T01P03:** recuperar varios registros y comprobar que pueden ordenarse cronológicamente.
+- **R12F03T01P04:** intentar consultar el registro común como gestor y comprobar que se rechaza.
+- **R12F03T01P05:** intentar consultar el registro común como usuario registrado o visitante y comprobar que se rechaza.
+- **R12F03T01P06:** comprobar que la restricción de acceso se aplica también a las peticiones directas al backend.
+
+##### R12F03T02 · Implementar la interfaz de consulta administrativa
+
+Crear una interfaz sencilla que permita al administrador general consultar los registros disponibles.
+
+La interfaz incluirá:
+
+- listado de operaciones registradas
+- fecha y hora
+- responsable
+- tipo de operación
+- recurso afectado
+- acceso a la información adicional del registro, cuando exista
+
+La interfaz será exclusivamente de lectura.
+
+No se desarrollarán herramientas de edición, eliminación, exportación, estadísticas ni cuadros de mando avanzados de auditoría.
+
+- **R12F03T02P01:** acceder como administrador general a la interfaz y comprobar que muestra los registros.
+- **R12F03T02P02:** consultar diferentes operaciones y comprobar que se identifican sus responsables y recursos.
+- **R12F03T02P03:** consultar un registro con información adicional y comprobar que puede visualizarse.
+- **R12F03T02P04:** comprobar que la interfaz no ofrece acciones para modificar o eliminar registros.
+- **R12F03T02P05:** comprobar que un gestor no puede acceder a la interfaz administrativa de trazabilidad.
+
+#### R12F04 · Integridad y protección de la trazabilidad
+
+El sistema debe proteger los registros de trazabilidad frente a modificaciones o eliminaciones mediante operaciones ordinarias.
+
+Las operaciones que requieran un registro común deberán mantener la consistencia entre el cambio realizado y su trazabilidad.
+
+##### R12F04T01 · Mantener la consistencia entre la operación y su registro
+
+Integrar la escritura de los registros comunes con las operaciones administrativas correspondientes.
+
+Cuando una operación requiera un registro común, su ejecución y el almacenamiento de la trazabilidad deberán mantenerse consistentes.
+
+Se utilizarán los mecanismos transaccionales adecuados cuando las operaciones afecten a datos que deban confirmarse conjuntamente.
+
+No deberá quedar registrada como completada una operación administrativa que finalmente haya sido rechazada o revertida.
+
+Tampoco deberá confirmarse una modificación que requiera trazabilidad si falla la persistencia de su registro correspondiente.
+
+Las operaciones que afecten además a créditos o reservas deberán mantener las garantías específicas definidas en R04 y R10.
+
+- **R12F04T01P01:** completar una operación administrativa y comprobar que se conserva tanto el cambio como su registro.
+- **R12F04T01P02:** provocar un fallo al registrar la trazabilidad y comprobar que no se confirma una modificación que requiera ese registro.
+- **R12F04T01P03:** provocar un fallo en la operación principal y comprobar que no aparece como operación completada en el registro común.
+- **R12F04T01P04:** comprobar que una operación rechazada por falta de permisos no produce un registro funcional de operación completada.
+- **R12F04T01P05:** realizar una cancelación administrativa con devolución de créditos y comprobar la consistencia de sus registros e historiales.
+- **R12F04T01P06:** comprobar que una operación administrativa repetida no genera registros que representen falsamente modificaciones adicionales.
+
+##### R12F04T02 · Impedir modificaciones y eliminaciones de los registros
+
+Proteger el registro común frente a operaciones ordinarias que pretendan modificar o eliminar su historial.
+
+La aplicación no ofrecerá funciones administrativas de edición o eliminación de estos registros.
+
+Las operaciones de consulta deberán mantener intacta la información almacenada.
+
+Las restricciones deberán aplicarse en el backend y no depender únicamente de la interfaz.
+
+La protección del registro común se complementará con las reglas de conservación específicas de los movimientos de créditos, reservas y demás recursos.
+
+- **R12F04T02P01:** registrar una operación y comprobar que no existe una función ordinaria para modificar su contenido.
+- **R12F04T02P02:** comprobar que no existe una función ordinaria para eliminar registros del historial común.
+- **R12F04T02P03:** intentar modificar un registro mediante una petición directa al backend y comprobar que no se permite.
+- **R12F04T02P04:** intentar eliminar un registro mediante una petición directa al backend y comprobar que no se permite.
+- **R12F04T02P05:** consultar repetidamente un registro y comprobar que permanece inalterado.
+- **R12F04T02P06:** comprobar que una operación posterior no sobrescribe ni destruye la información de trazabilidad de una operación anterior.
 
 ---
 
@@ -4236,7 +4503,7 @@ No modifican los requisitos principales ya definidos, pero deberán resolverse a
 
 ### 4.6 Trazabilidad
 
-- información técnica concreta que deberá registrarse en las acciones administrativas para reconstruir correctamente su origen y evolución.
+- representación concreta del registro común en el modelo de datos y definición técnica de los tipos de operación y cambios almacenados
 
 ---
 
