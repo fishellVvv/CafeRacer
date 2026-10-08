@@ -582,6 +582,18 @@ Cada reserva corresponderá a una única plaza para el propio usuario.
 
 Las reservas deberán conservar su estado para permitir conocer si se encuentran confirmadas o han sido canceladas.
 
+Cada usuario podrá mantener una única reserva confirmada para un mismo evento, salida organizada o bloque de aparcamiento. Las reservas canceladas no ocuparán plazas y no impedirán realizar una nueva reserva válida del mismo recurso.
+
+La confirmación de una reserva deberá realizarse mediante comprobaciones en el backend que impidan superar la capacidad disponible, confirmar reservas duplicadas o eludir las condiciones de acceso.
+
+Cuando una reserva tenga un coste en créditos, su confirmación y el consumo correspondiente deberán mantenerse consistentes. Una reserva no podrá quedar confirmada si falla el consumo, ni podrán descontarse créditos si la reserva no llega a confirmarse.
+
+Las operaciones deberán impedir reservas y consumos duplicados como consecuencia de peticiones repetidas o simultáneas.
+
+El coste en créditos de un evento, salida organizada o bloque de aparcamiento no podrá modificarse mientras existan reservas confirmadas.
+
+Cada reserva conservará la información necesaria para identificar los créditos efectivamente consumidos, de manera que las devoluciones se calculen a partir del movimiento original.
+
 #### Reservas de eventos
 
 Todos los eventos estarán asociados a un establecimiento y dispondrán de información descriptiva, fecha y horario.
@@ -654,15 +666,35 @@ Un usuario no podrá disponer de más de una reserva activa para el mismo establ
 
 #### Cancelaciones
 
-Las reservas podrán cancelarse mientras se encuentren dentro del plazo de cancelación establecido para el recurso.
+Los usuarios registrados podrán cancelar sus propias reservas confirmadas dentro de los plazos establecidos para cada servicio.
 
-Cuando una reserva que haya consumido créditos sea cancelada correctamente dentro del plazo permitido, los créditos utilizados se devolverán al saldo del usuario.
+Los plazos de cancelación voluntaria serán:
 
-Las reservas canceladas no deberán eliminarse de forma que se pierda su trazabilidad, sino conservar su estado correspondiente.
+- eventos: hasta 24 horas antes del inicio
+- salidas organizadas: hasta 24 horas antes del inicio
+- aparcamiento: hasta el comienzo de la franja reservada
 
-Si CafeRacer cancela un evento, una salida organizada o un bloque de aparcamiento que tenga reservas asociadas, dichas reservas dejarán de ser válidas y deberán devolverse a los usuarios los créditos utilizados.
+Una cancelación voluntaria realizada correctamente dentro del plazo permitido devolverá al usuario los créditos efectivamente consumidos por la reserva.
 
-Los plazos concretos de cancelación y los costes en créditos de cada servicio se definirán posteriormente como reglas de negocio y datos de configuración.
+Los gestores podrán cancelar administrativamente las reservas correspondientes a los recursos de su establecimiento. El administrador general podrá hacerlo sobre cualquier establecimiento.
+
+Las cancelaciones administrativas no estarán sujetas a los plazos de cancelación voluntaria y devolverán automáticamente los créditos consumidos.
+
+Si CafeRacer cancela un evento, una salida organizada o un bloque de aparcamiento con reservas confirmadas, estas se cancelarán y se devolverán los créditos correspondientes.
+
+Cuando el administrador general desactive una cuenta, las reservas futuras confirmadas de ese usuario se cancelarán automáticamente y se reintegrarán los créditos consumidos. La desactivación no eliminará la cuenta, sus reservas históricas ni sus movimientos de créditos.
+
+La expiración de una membresía no cancelará las reservas exclusivas confirmadas mientras estaba activa. Estas continuarán siendo válidas, aunque el usuario necesitará renovar su membresía para realizar nuevas reservas exclusivas.
+
+El usuario cuya membresía haya expirado podrá cancelar una reserva exclusiva previamente confirmada, siempre que su cuenta permanezca activa y se encuentre dentro del plazo de cancelación permitido.
+
+Las cancelaciones deberán conservar su trazabilidad y no eliminarán los registros históricos de las reservas.
+
+Los movimientos de devolución se vincularán a los consumos originales y deberán impedir que una misma reserva genere devoluciones duplicadas.
+
+La cancelación de reservas y las devoluciones de créditos deberán realizarse de forma consistente para evitar estados incompatibles.
+
+Los costes concretos en créditos que se utilizarán en los datos de demostración se definirán posteriormente.
 
 ### 5.6 Gestión de establecimientos
 

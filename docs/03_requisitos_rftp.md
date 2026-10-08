@@ -3243,7 +3243,403 @@ El requisito comprende además:
 
 Las reglas específicas todavía pendientes de concretar se documentan en el apartado correspondiente de este documento.
 
-Las funciones concretas asociadas a este requisito se desarrollarán posteriormente.
+### Reglas generales de las reservas
+
+Cada reserva corresponderá a una única plaza para el usuario que la realiza.
+
+Un usuario no podrá mantener dos reservas confirmadas para el mismo evento, la misma salida organizada o el mismo bloque de aparcamiento.
+
+La reserva de eventos generales y de aparcamiento estará disponible para usuarios registrados con cuentas activas.
+
+Las reservas de eventos exclusivos y salidas organizadas requerirán una membresía activa en el momento de su confirmación.
+
+Cuando una membresía expire después de haberse confirmado una reserva exclusiva, dicha reserva continuará siendo válida. La expiración impedirá realizar nuevas reservas exclusivas mientras no se renueve la membresía.
+
+Si el administrador general desactiva una cuenta, las reservas futuras confirmadas del usuario se cancelarán automáticamente y se devolverán los créditos consumidos. La cuenta y su historial se conservarán.
+
+Los plazos de cancelación voluntaria serán:
+
+- eventos: hasta 24 horas antes de su inicio
+- salidas organizadas: hasta 24 horas antes de su inicio
+- aparcamiento: hasta el comienzo de la franja reservada
+
+Las cancelaciones administrativas no estarán sujetas a estos plazos y devolverán los créditos efectivamente consumidos.
+
+Cuando un evento, salida organizada o bloque de aparcamiento tenga reservas confirmadas, no podrá modificarse su coste en créditos.
+
+El importe consumido por una reserva deberá conservarse para permitir una devolución correcta, independientemente de los cambios posteriores que pudiera experimentar el recurso.
+
+Las operaciones deberán mantener la consistencia entre las reservas, la disponibilidad de plazas y los movimientos de créditos.
+
+La gestión de saldos, consumos y devoluciones de créditos corresponderá a R04. La autorización de perfiles se integrará con R02 y las operaciones sobre eventos, salidas y bloques de aparcamiento respetarán las reglas definidas en R07, R08 y R09.
+
+#### R10F01 · Información y estados de las reservas
+
+El sistema debe almacenar las reservas realizadas por los usuarios sobre los recursos autorizados de CafeRacer.
+
+Cada reserva deberá identificar al usuario, al recurso reservado y al establecimiento correspondiente.
+
+Dentro del alcance inicial, una reserva podrá encontrarse confirmada o cancelada.
+
+La cancelación no eliminará la información histórica de la reserva.
+
+##### R10F01T01 · Representar las reservas y sus relaciones
+
+Implementar la persistencia necesaria para almacenar reservas correspondientes a eventos, salidas organizadas y bloques de aparcamiento.
+
+La información deberá permitir identificar:
+
+- reserva
+- usuario titular
+- tipo de recurso
+- recurso reservado
+- establecimiento asociado
+- fecha y hora de confirmación
+- estado de la reserva
+- créditos consumidos, cuando corresponda
+- movimiento de consumo asociado, cuando exista
+- fecha y origen de la cancelación, cuando corresponda
+- movimiento de devolución asociado, cuando exista
+
+La representación concreta de estas relaciones se definirá durante el diseño del modelo de datos.
+
+- **R10F01T01P01:** registrar una reserva de evento y comprobar que queda vinculada al usuario y al evento.
+- **R10F01T01P02:** registrar una reserva de salida y comprobar que se conserva su relación con la actividad.
+- **R10F01T01P03:** registrar una reserva de aparcamiento y comprobar que queda asociada al bloque correspondiente.
+- **R10F01T01P04:** comprobar que puede identificarse el establecimiento asociado a cada reserva.
+- **R10F01T01P05:** registrar una reserva con consumo de créditos y comprobar que conserva la referencia al movimiento correspondiente.
+
+##### R10F01T02 · Gestionar los estados de las reservas
+
+Implementar la representación de los estados confirmado y cancelado.
+
+Una reserva confirmada ocupará una plaza del recurso correspondiente.
+
+Una reserva cancelada no ocupará una plaza y deberá conservarse en el historial.
+
+El cambio de estado deberá producirse mediante las operaciones autorizadas.
+
+- **R10F01T02P01:** confirmar una reserva y comprobar que queda registrada con el estado correspondiente.
+- **R10F01T02P02:** cancelar una reserva y comprobar que cambia de estado.
+- **R10F01T02P03:** comprobar que una reserva cancelada permanece almacenada.
+- **R10F01T02P04:** comprobar que una reserva cancelada deja de ocupar una plaza.
+- **R10F01T02P05:** intentar modificar directamente el estado sin utilizar una operación autorizada y comprobar que se rechaza.
+
+---
+
+#### R10F02 · Confirmación y validación de reservas
+
+El sistema debe permitir confirmar reservas cuando el usuario y el recurso cumplan todas las condiciones establecidas.
+
+Las comprobaciones deberán realizarse en el backend.
+
+La confirmación deberá impedir reservas no autorizadas, duplicadas, fuera de plazo o que superen la capacidad disponible.
+
+Cuando exista un coste en créditos, la reserva solamente podrá quedar confirmada si el consumo correspondiente se completa correctamente.
+
+##### R10F02T01 · Comprobar la identidad y el acceso del usuario
+
+Implementar las comprobaciones de autenticación, estado de cuenta y permisos necesarias para realizar reservas.
+
+No se permitirá reservar sin autenticación ni desde cuentas desactivadas.
+
+La comprobación de la membresía dependerá del recurso:
+
+- evento general: cuenta registrada y activa
+- evento exclusivo: cuenta registrada y membresía activa
+- salida organizada: cuenta registrada y membresía activa
+- aparcamiento: cuenta registrada y activa
+
+Disponer de créditos suficientes no sustituirá los requisitos de acceso.
+
+- **R10F02T01P01:** intentar reservar sin iniciar sesión y comprobar que se rechaza.
+- **R10F02T01P02:** reservar un evento general desde una cuenta registrada activa sin membresía y comprobar que se permite.
+- **R10F02T01P03:** intentar reservar un evento exclusivo sin membresía activa y comprobar que se rechaza.
+- **R10F02T01P04:** intentar reservar una salida organizada sin membresía activa y comprobar que se rechaza.
+- **R10F02T01P05:** reservar aparcamiento sin membresía activa y comprobar que se permite.
+- **R10F02T01P06:** intentar reservar desde una cuenta desactivada y comprobar que se rechaza.
+- **R10F02T01P07:** comprobar que disponer de créditos suficientes no permite eludir las restricciones de membresía.
+
+##### R10F02T02 · Validar la disponibilidad y el periodo de reserva
+
+Comprobar que el recurso existe, pertenece a un establecimiento activo y admite nuevas reservas.
+
+Los eventos y salidas deberán encontrarse publicados y dentro de su periodo de inscripción.
+
+Los eventos informativos no permitirán reservas.
+
+Los bloques de aparcamiento admitirán reservas desde su creación hasta el comienzo de su franja horaria, siempre que no estén cancelados.
+
+Los recursos cancelados no admitirán nuevas reservas.
+
+- **R10F02T02P01:** reservar un evento publicado dentro de su periodo de inscripción y comprobar que se permite.
+- **R10F02T02P02:** intentar reservar un evento informativo y comprobar que se rechaza.
+- **R10F02T02P03:** intentar reservar un evento o salida no publicados y comprobar que se rechaza.
+- **R10F02T02P04:** intentar reservar antes de abrirse el periodo de inscripción y comprobar que se rechaza.
+- **R10F02T02P05:** intentar reservar después de finalizar el periodo de inscripción y comprobar que se rechaza.
+- **R10F02T02P06:** reservar un bloque de aparcamiento futuro disponible y comprobar que se permite.
+- **R10F02T02P07:** intentar reservar un bloque cuando su franja ya ha comenzado y comprobar que se rechaza.
+- **R10F02T02P08:** intentar reservar un recurso cancelado y comprobar que se rechaza.
+- **R10F02T02P09:** intentar reservar un recurso de un establecimiento inactivo y comprobar que se rechaza.
+
+##### R10F02T03 · Controlar la capacidad y las reservas duplicadas
+
+Implementar las comprobaciones necesarias para asegurar que cada reserva confirmada ocupa una única plaza.
+
+El sistema deberá impedir superar la capacidad del recurso y mantener más de una reserva confirmada equivalente para un mismo usuario.
+
+Las reservas canceladas no deberán consumir capacidad.
+
+Las comprobaciones deberán seguir siendo válidas cuando diferentes usuarios intenten reservar simultáneamente.
+
+- **R10F02T03P01:** confirmar una reserva y comprobar que disminuye la disponibilidad del recurso.
+- **R10F02T03P02:** intentar reservar un recurso completo y comprobar que se rechaza.
+- **R10F02T03P03:** intentar confirmar una segunda reserva para el mismo usuario y evento y comprobar que se rechaza.
+- **R10F02T03P04:** intentar confirmar una segunda reserva para el mismo usuario y salida y comprobar que se rechaza.
+- **R10F02T03P05:** intentar confirmar una segunda reserva para el mismo usuario y bloque de aparcamiento y comprobar que se rechaza.
+- **R10F02T03P06:** cancelar una reserva y comprobar que la plaza vuelve a estar disponible.
+- **R10F02T03P07:** comprobar que una reserva cancelada no impide por sí sola realizar una nueva reserva válida del mismo recurso.
+- **R10F02T03P08:** realizar intentos simultáneos sobre la última plaza disponible y comprobar que no se supera la capacidad.
+
+##### R10F02T04 · Integrar la confirmación con el consumo de créditos
+
+Integrar la confirmación de reservas con las operaciones de consumo establecidas en R04.
+
+Cuando el recurso tenga un coste superior a cero, deberá comprobarse el saldo del usuario y realizarse el consumo correspondiente.
+
+La confirmación de la reserva y el movimiento de créditos deberán formar parte de una operación consistente.
+
+Los recursos con coste de cero créditos no requerirán un débito.
+
+Las operaciones deberán impedir consumos duplicados como consecuencia de peticiones repetidas o simultáneas.
+
+- **R10F02T04P01:** confirmar una reserva con saldo suficiente y comprobar que se descuentan los créditos correspondientes.
+- **R10F02T04P02:** intentar reservar con saldo insuficiente y comprobar que se rechaza sin crear una reserva confirmada.
+- **R10F02T04P03:** confirmar una reserva gratuita y comprobar que no se descuentan créditos.
+- **R10F02T04P04:** provocar un fallo durante el consumo y comprobar que la reserva no queda confirmada.
+- **R10F02T04P05:** provocar un fallo durante la confirmación y comprobar que no se conserva un consumo de créditos sin reserva.
+- **R10F02T04P06:** repetir una petición de confirmación y comprobar que no se generan reservas ni débitos duplicados.
+- **R10F02T04P07:** comprobar que el consumo queda asociado a la reserva que lo originó.
+
+##### R10F02T05 · Implementar la confirmación desde la interfaz
+
+Incorporar las acciones necesarias para que un usuario pueda consultar las condiciones de un recurso y confirmar su reserva.
+
+Antes de confirmar, la interfaz deberá informar de las condiciones de acceso y del coste en créditos, cuando exista.
+
+Las restricciones de la interfaz no sustituirán las validaciones del backend.
+
+- **R10F02T05P01:** iniciar una reserva desde la ficha de un evento reservable y comprobar que puede confirmarse.
+- **R10F02T05P02:** iniciar una reserva desde una salida organizada y comprobar que se exige una membresía activa.
+- **R10F02T05P03:** iniciar una reserva de aparcamiento y comprobar que se identifica el bloque seleccionado.
+- **R10F02T05P04:** comprobar que el usuario puede conocer el coste antes de confirmar.
+- **R10F02T05P05:** intentar reservar sin cumplir las condiciones y comprobar que se informa del rechazo.
+- **R10F02T05P06:** confirmar correctamente una reserva y comprobar que se presenta su resultado.
+
+---
+
+#### R10F03 · Consulta de reservas y autorización
+
+El sistema debe permitir que cada usuario consulte sus propias reservas.
+
+Los gestores podrán consultar las reservas correspondientes a los recursos de su establecimiento.
+
+El administrador general podrá consultar reservas de cualquier establecimiento.
+
+La consulta deberá respetar las restricciones de acceso a datos privados.
+
+##### R10F03T01 · Implementar la consulta de reservas propias
+
+Implementar las operaciones necesarias para recuperar las reservas correspondientes a la cuenta autenticada.
+
+La consulta deberá incluir las reservas confirmadas y canceladas, conservando la información necesaria para identificar el recurso y las condiciones de la reserva.
+
+- **R10F03T01P01:** consultar las reservas de un usuario y comprobar que se recuperan correctamente.
+- **R10F03T01P02:** comprobar que se distinguen las reservas confirmadas de las canceladas.
+- **R10F03T01P03:** comprobar que se identifica el recurso correspondiente a cada reserva.
+- **R10F03T01P04:** intentar consultar las reservas privadas de otro usuario y comprobar que se rechaza.
+
+##### R10F03T02 · Implementar la consulta administrativa de reservas
+
+Permitir a los gestores consultar las reservas de los recursos asociados a su establecimiento.
+
+El administrador general podrá consultar las reservas de todos los establecimientos.
+
+La información de los participantes deberá limitarse a los datos necesarios para la gestión de las reservas.
+
+- **R10F03T02P01:** consultar como gestor las reservas de un evento propio y comprobar que se obtienen.
+- **R10F03T02P02:** consultar como gestor las reservas de una salida de su establecimiento.
+- **R10F03T02P03:** consultar como gestor las reservas de un bloque de aparcamiento propio.
+- **R10F03T02P04:** intentar consultar reservas de otro establecimiento como gestor y comprobar que se rechaza.
+- **R10F03T02P05:** consultar como administrador general reservas de distintos establecimientos y comprobar que se permite.
+
+##### R10F03T03 · Implementar las interfaces de consulta
+
+Crear una interfaz privada que permita al usuario consultar sus reservas y su estado.
+
+Incorporar a las herramientas de gestión las consultas de reservas correspondientes al ámbito de cada perfil autorizado.
+
+- **R10F03T03P01:** consultar desde la cuenta de usuario sus reservas confirmadas.
+- **R10F03T03P02:** consultar una reserva cancelada y comprobar que continúa apareciendo en el historial.
+- **R10F03T03P03:** acceder como gestor a las reservas de su establecimiento.
+- **R10F03T03P04:** acceder como administrador general a las reservas de diferentes establecimientos.
+- **R10F03T03P05:** comprobar que la interfaz no permite acceder a reservas ajenas sin autorización.
+
+---
+
+#### R10F04 · Cancelación individual y devolución de créditos
+
+El sistema debe permitir la cancelación voluntaria de reservas dentro de los plazos establecidos.
+
+Los gestores y el administrador general podrán cancelar reservas individuales dentro de sus respectivos ámbitos de autorización cuando exista una necesidad operativa.
+
+Las cancelaciones administrativas no estarán sujetas a los plazos de cancelación voluntaria.
+
+Cuando corresponda devolver créditos, el reintegro utilizará la cantidad efectivamente consumida por la reserva y se realizará mediante R04.
+
+Toda cancelación deberá conservar el historial de la operación.
+
+##### R10F04T01 · Implementar la cancelación voluntaria de reservas
+
+Permitir que un usuario autenticado cancele sus propias reservas confirmadas dentro del plazo correspondiente.
+
+Los límites serán:
+
+- eventos: hasta 24 horas antes del inicio
+- salidas organizadas: hasta 24 horas antes del inicio
+- aparcamiento: hasta el comienzo de la franja reservada
+
+Una vez superado el plazo, la cancelación voluntaria deberá rechazarse.
+
+La comprobación se realizará en el backend utilizando las fechas y horas del recurso.
+
+- **R10F04T01P01:** cancelar un evento con más de 24 horas de antelación y comprobar que se permite.
+- **R10F04T01P02:** cancelar un evento exactamente 24 horas antes y comprobar que se permite.
+- **R10F04T01P03:** intentar cancelar un evento con menos de 24 horas de antelación y comprobar que se rechaza.
+- **R10F04T01P04:** cancelar una salida organizada dentro del plazo permitido.
+- **R10F04T01P05:** intentar cancelar una salida fuera del plazo y comprobar que se rechaza.
+- **R10F04T01P06:** cancelar una reserva de aparcamiento antes del comienzo de su franja.
+- **R10F04T01P07:** intentar cancelar una reserva de aparcamiento cuando la franja ya ha comenzado y comprobar que se rechaza.
+- **R10F04T01P08:** intentar cancelar una reserva perteneciente a otro usuario y comprobar que se rechaza.
+
+##### R10F04T02 · Implementar la cancelación administrativa individual
+
+Permitir que un gestor cancele reservas de los recursos de su establecimiento.
+
+El administrador general podrá cancelar reservas correspondientes a cualquier establecimiento.
+
+Estas cancelaciones no dependerán de los plazos de cancelación voluntaria y deberán conservar la identificación de su origen administrativo.
+
+- **R10F04T02P01:** cancelar como gestor una reserva perteneciente a su establecimiento.
+- **R10F04T02P02:** cancelar administrativamente una reserva fuera del plazo voluntario y comprobar que se permite.
+- **R10F04T02P03:** intentar cancelar como gestor una reserva de otro establecimiento y comprobar que se rechaza.
+- **R10F04T02P04:** cancelar como administrador general una reserva de cualquier establecimiento.
+- **R10F04T02P05:** comprobar que se conserva la información necesaria para identificar el origen administrativo de la cancelación.
+
+##### R10F04T03 · Integrar las devoluciones de créditos
+
+Integrar las cancelaciones con el mecanismo de devolución de créditos definido en R04.
+
+Las cancelaciones voluntarias válidas y las cancelaciones administrativas devolverán los créditos efectivamente consumidos por la reserva.
+
+La devolución deberá vincularse al movimiento original y no depender del coste actual del recurso.
+
+Las operaciones deberán impedir devoluciones duplicadas y mantener la consistencia entre el estado de la reserva y el saldo del usuario.
+
+- **R10F04T03P01:** cancelar una reserva válida con coste en créditos y comprobar que se reintegra la cantidad consumida.
+- **R10F04T03P02:** cancelar una reserva gratuita y comprobar que no se genera un reintegro.
+- **R10F04T03P03:** realizar una cancelación administrativa y comprobar que se devuelven los créditos consumidos.
+- **R10F04T03P04:** intentar cancelar nuevamente una reserva cancelada y comprobar que no se produce otra devolución.
+- **R10F04T03P05:** comprobar que se conservan los movimientos originales de consumo y devolución.
+- **R10F04T03P06:** provocar un fallo durante la devolución y comprobar que la cancelación y los movimientos de créditos no quedan en estados incompatibles.
+
+##### R10F04T04 · Implementar la cancelación individual desde la interfaz
+
+Incorporar a la cuenta de usuario la posibilidad de cancelar sus reservas dentro de los plazos establecidos.
+
+Las herramientas administrativas deberán permitir cancelar reservas dentro del ámbito de gestión correspondiente.
+
+La interfaz deberá reflejar el estado final de la reserva y el resultado de la devolución cuando exista.
+
+- **R10F04T04P01:** cancelar una reserva propia desde la interfaz y comprobar que cambia su estado.
+- **R10F04T04P02:** consultar una reserva fuera de plazo y comprobar que no puede completarse su cancelación voluntaria.
+- **R10F04T04P03:** cancelar administrativamente una reserva desde el panel de un gestor autorizado.
+- **R10F04T04P04:** comprobar que el usuario puede consultar una reserva cancelada en su historial.
+- **R10F04T04P05:** comprobar que se informa correctamente de los errores de autorización o plazo.
+
+---
+
+#### R10F05 · Protección de reservas y operaciones asociadas
+
+El sistema debe aplicar las reglas generales de reservas cuando se produzcan cambios sobre los recursos reservados, las membresías o las cuentas de usuario.
+
+Estas operaciones deberán mantener la consistencia entre la disponibilidad, los estados de las reservas y los movimientos de créditos.
+
+##### R10F05T01 · Cancelar reservas al cancelar un recurso
+
+Integrar la cancelación de eventos, salidas organizadas y bloques de aparcamiento con el sistema general de reservas.
+
+Cuando se cancele un recurso con reservas confirmadas, estas deberán cancelarse y los créditos consumidos deberán devolverse automáticamente.
+
+La cancelación del recurso y de sus reservas deberá ejecutarse de forma consistente.
+
+- **R10F05T01P01:** cancelar un evento con reservas confirmadas y comprobar que todas las reservas afectadas se cancelan.
+- **R10F05T01P02:** cancelar una salida con reservas confirmadas y comprobar que se anulan sus reservas.
+- **R10F05T01P03:** cancelar un bloque de aparcamiento con reservas confirmadas y comprobar que se anulan sus reservas.
+- **R10F05T01P04:** comprobar que los usuarios reciben los créditos efectivamente consumidos por las reservas canceladas.
+- **R10F05T01P05:** comprobar que no se producen devoluciones duplicadas ante operaciones repetidas.
+- **R10F05T01P06:** provocar un fallo durante una cancelación múltiple y comprobar que no quedan estados inconsistentes entre el recurso, sus reservas y los créditos.
+
+##### R10F05T02 · Gestionar las reservas al desactivar una cuenta
+
+Integrar la desactivación administrativa de cuentas con la gestión de reservas.
+
+Cuando una cuenta sea desactivada, sus reservas futuras confirmadas deberán cancelarse automáticamente.
+
+Los créditos consumidos por esas reservas deberán devolverse al saldo del usuario, aunque la cuenta deje de estar habilitada para acceder a las funcionalidades privadas.
+
+Las reservas históricas y los movimientos de créditos deberán conservarse.
+
+- **R10F05T02P01:** desactivar una cuenta con reservas futuras confirmadas y comprobar que se cancelan.
+- **R10F05T02P02:** comprobar que se devuelven los créditos consumidos por esas reservas.
+- **R10F05T02P03:** desactivar una cuenta sin reservas futuras y comprobar que no se generan cancelaciones innecesarias.
+- **R10F05T02P04:** comprobar que las reservas históricas del usuario se conservan.
+- **R10F05T02P05:** comprobar que la devolución de créditos se conserva en el saldo y el historial de la cuenta desactivada.
+- **R10F05T02P06:** comprobar que una desactivación fallida no deja reservas canceladas sin sus devoluciones correspondientes.
+
+##### R10F05T03 · Conservar las reservas ante la expiración de una membresía
+
+Implementar la regla que mantiene válidas las reservas exclusivas confirmadas mientras la membresía del usuario estaba activa.
+
+La expiración posterior de la membresía no cancelará estas reservas ni provocará una devolución de créditos.
+
+El usuario podrá consultar la reserva y cancelarla voluntariamente dentro del plazo permitido mientras su cuenta permanezca activa.
+
+La membresía deberá estar activa para confirmar nuevas reservas exclusivas.
+
+- **R10F05T03P01:** confirmar una reserva exclusiva con membresía activa y comprobar que se permite.
+- **R10F05T03P02:** provocar la expiración posterior de la membresía y comprobar que la reserva continúa confirmada.
+- **R10F05T03P03:** comprobar que la expiración no provoca una devolución automática de créditos.
+- **R10F05T03P04:** intentar realizar una nueva reserva exclusiva con la membresía expirada y comprobar que se rechaza.
+- **R10F05T03P05:** cancelar dentro de plazo una reserva exclusiva previamente confirmada y comprobar que se permite aunque la membresía haya expirado.
+
+##### R10F05T04 · Proteger el coste de los recursos con reservas confirmadas
+
+Integrar las operaciones de modificación de eventos, salidas organizadas y bloques de aparcamiento con la información del sistema de reservas.
+
+Mientras un recurso tenga reservas confirmadas, su coste en créditos no podrá modificarse.
+
+Cuando no existan reservas confirmadas, el coste podrá modificarse respetando las validaciones correspondientes al recurso.
+
+Las reservas históricas deberán conservar la cantidad efectivamente consumida.
+
+- **R10F05T04P01:** intentar modificar el coste de un evento con reservas confirmadas y comprobar que se rechaza.
+- **R10F05T04P02:** intentar modificar el coste de una salida con reservas confirmadas y comprobar que se rechaza.
+- **R10F05T04P03:** intentar modificar el coste de un bloque de aparcamiento con reservas confirmadas y comprobar que se rechaza.
+- **R10F05T04P04:** modificar el coste de un recurso sin reservas confirmadas y comprobar que se permite.
+- **R10F05T04P05:** comprobar que las reservas canceladas no bloquean por sí solas la modificación del coste.
+- **R10F05T04P06:** comprobar que un cambio de coste posterior no altera la cantidad consumida por reservas históricas.
+- **R10F05T04P07:** comprobar que una modificación simultánea del coste y una confirmación de reserva no produce una reserva con un importe incoherente.
 
 ---
 
@@ -3326,14 +3722,8 @@ No modifican los requisitos principales ya definidos, pero deberán resolverse a
 
 ### 4.4 Reservas
 
-- comportamiento de una reserva futura exclusiva cuando la membresía del usuario expire después de haber sido confirmada;
-- tratamiento de las reservas existentes cuando una cuenta sea desactivada;
-- plazos concretos de cancelación de cada tipo de reserva;
-- costes en créditos utilizados en los datos de demostración;
-- identificación de los eventos de demostración que serán generales o exclusivos para miembros;
-- tratamiento de los cambios en el coste en créditos de un evento que ya tenga reservas confirmadas;
-- tratamiento de los cambios en el coste en créditos de una salida organizada que ya tenga reservas confirmadas;
-- tratamiento de los cambios en el coste en créditos de un bloque de aparcamiento que ya tenga reservas confirmadas;
+- costes en créditos utilizados en los datos de demostración
+- identificación de los eventos de demostración que serán generales o exclusivos para miembros
 
 ### 4.5 Establecimientos y datos de demostración
 

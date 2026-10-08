@@ -64,6 +64,12 @@ Una cuenta desactivada no podrá utilizar las funcionalidades privadas de la pla
 
 La desactivación de una cuenta no se considerará una eliminación de sus datos ni de su historial.
 
+Cuando el administrador general desactive una cuenta, las reservas futuras confirmadas del usuario se cancelarán automáticamente y se devolverán los créditos efectivamente consumidos.
+
+Los créditos devueltos permanecerán en el saldo de la cuenta desactivada.
+
+La desactivación conservará las reservas históricas y los movimientos de créditos del usuario.
+
 La gestión avanzada de bajas y eliminación definitiva de cuentas no forma parte del alcance inicial.
 
 ### 1.2 Membresía
@@ -356,6 +362,14 @@ Cuando la membresía deje de estar activa:
 - no podrá realizar nuevas operaciones que requieran una membresía activa.
 
 La renovación de la membresía restaurará el acceso a estas ventajas.
+
+Las reservas exclusivas confirmadas mientras la membresía estaba activa conservarán su validez aunque esta expire antes de celebrarse la actividad.
+
+La expiración no provocará la cancelación de estas reservas ni la devolución automática de los créditos consumidos.
+
+Mientras su cuenta permanezca activa, el usuario podrá consultar estas reservas y cancelarlas voluntariamente dentro del plazo establecido.
+
+Para confirmar nuevas reservas exclusivas deberá disponer nuevamente de una membresía activa.
 
 ---
 
@@ -840,6 +854,14 @@ Antes de comprobar el saldo, el sistema deberá determinar si el usuario puede a
 
 Por ejemplo, un usuario registrado con créditos suficientes no podrá reservar una salida organizada si no dispone de una membresía activa.
 
+La confirmación de cualquier reserva requerirá comprobar en el backend que la cuenta está activa, el recurso admite reservas, el periodo correspondiente está abierto y existen plazas disponibles.
+
+El sistema deberá impedir que un usuario mantenga dos reservas confirmadas para el mismo recurso.
+
+Estas comprobaciones deberán mantener su validez ante solicitudes repetidas o simultáneas, evitando superar la capacidad del recurso o generar consumos duplicados de créditos.
+
+La confirmación de la reserva y el consumo de créditos correspondiente deberán mantener un resultado consistente.
+
 ### 7.2 Recursos propios del usuario
 
 Un usuario registrado únicamente podrá modificar o cancelar sus propios recursos privados cuando la funcionalidad lo permita.
@@ -854,11 +876,31 @@ La comprobación deberá realizarse en el backend incluso cuando la interfaz no 
 
 ### 7.4 Cancelaciones y créditos
 
-Cuando una reserva que haya consumido créditos sea cancelada correctamente por el propio usuario dentro del plazo permitido, los créditos utilizados serán devueltos.
+Los usuarios registrados podrán cancelar únicamente sus propias reservas confirmadas dentro del plazo establecido para cada servicio.
 
-Cuando la cancelación sea realizada administrativamente por un gestor o administrador, la devolución de los créditos consumidos será automática.
+Los límites de cancelación voluntaria serán:
 
-Las cancelaciones deberán conservar su trazabilidad y no implicarán la eliminación de la reserva.
+- eventos: hasta 24 horas antes del inicio
+- salidas organizadas: hasta 24 horas antes del inicio
+- aparcamiento: hasta el comienzo de la franja reservada
+
+Una vez superado el plazo correspondiente, la cancelación voluntaria no estará permitida.
+
+Los gestores podrán cancelar administrativamente las reservas de los recursos de su establecimiento cuando exista una necesidad operativa.
+
+El administrador general podrá cancelar administrativamente reservas de cualquier establecimiento.
+
+Las cancelaciones administrativas no estarán sujetas a los plazos de cancelación voluntaria.
+
+Toda cancelación válida, voluntaria o administrativa, devolverá los créditos efectivamente consumidos por la reserva cuando corresponda.
+
+La devolución deberá utilizar el movimiento original de consumo y no el coste actual del recurso.
+
+Las operaciones deberán impedir devoluciones duplicadas y mantener la consistencia entre el estado de la reserva y los movimientos de créditos.
+
+Mientras un evento, salida organizada o bloque de aparcamiento tenga reservas confirmadas, su coste en créditos no podrá modificarse.
+
+Las cancelaciones conservarán el historial de las reservas, sus movimientos de créditos y la información necesaria para identificar el origen de cada operación.
 
 ### 7.5 Mínimo acceso a datos personales
 
