@@ -107,14 +107,18 @@ Cuando expire, la cuenta continuará funcionando como una cuenta registrada ordi
 
 ### 1.3 Roles administrativos
 
-CafeRacer contemplará inicialmente dos roles administrativos:
+Cada usuario podrá tener cero o un rol administrativo. Los roles posibles serán:
 
 - gestor de establecimiento
 - administrador general
 
-El administrador general será el único perfil autorizado para asignar o retirar estos roles.
+La membresía será independiente del rol administrativo. No se contempla un sistema de múltiples roles.
 
-También será el responsable de asociar los gestores a los establecimientos que deban administrar.
+Cada gestor podrá tener como máximo un establecimiento asignado. Sin esa asignación no podrá realizar operaciones de gestión local. Un establecimiento podrá tener varios gestores.
+
+Solo el administrador general podrá asignar, modificar o retirar roles y asignaciones de establecimientos.
+
+Una reasignación sustituirá la asignación anterior y cambiará el ámbito de autorización del gestor, sin modificar la pertenencia histórica de los recursos. Los cambios relevantes quedarán sujetos a la trazabilidad de R12, sin un historial independiente de asignaciones. No será necesario asignar un establecimiento a los administradores generales, cuyo ámbito será global.
 
 ### 1.4 Autorización
 
@@ -390,7 +394,7 @@ El gestor podrá modificar información relacionada con el funcionamiento habitu
 - horarios
 - información de contacto
 - imágenes
-- disponibilidad de servicios
+- disponibilidad operativa de los servicios existentes
 - avisos
 - información operativa
 
@@ -400,7 +404,7 @@ No podrá modificar información estructural o corporativa como:
 - descripción general
 - dirección
 - identidad del establecimiento
-- configuración global
+- configuración global y configuración estructural de los servicios asociados
 - estado de actividad del establecimiento
 
 Estas operaciones corresponderán al administrador general.
@@ -721,10 +725,14 @@ El administrador general podrá:
 - crear establecimientos
 - modificar su información estructural
 - modificar su información operativa
-- configurar sus servicios
+- configurar estructuralmente los servicios concretos asociados
 - desactivar establecimientos
 - reactivar establecimientos
 - administrar recursos pertenecientes a cualquier establecimiento
+
+Los servicios concretos se clasificarán mediante el catálogo común de tipos y podrán disponer de nombre propio, descripción y disponibilidad operativa. Su información se integrará en la ficha pública del establecimiento, sin páginas independientes ni reservas, pagos o módulos específicos para servicios adicionales. No se requiere una administración independiente de tipos de servicio.
+
+La configuración estructural corresponderá al administrador general; el gestor podrá actualizar la disponibilidad operativa de los servicios existentes de su establecimiento. Esta disponibilidad informativa no sustituirá los bloques de aparcamiento de R09.
 
 La desactivación de un establecimiento únicamente estará permitida cuando no existan reservas futuras confirmadas asociadas a sus eventos, salidas organizadas o bloques de aparcamiento.
 
@@ -742,10 +750,10 @@ El administrador podrá:
 - activar cuentas
 - desactivar cuentas
 - consultar la información necesaria para su administración
-- asignar roles administrativos
+- asignar o modificar el rol administrativo de una cuenta
 - retirar roles administrativos
-- asignar gestores a establecimientos
-- modificar la asignación de un gestor
+- asignar un establecimiento a cada gestor
+- modificar o retirar la asignación de un gestor
 
 La activación o desactivación de una cuenta será una operación administrativa y no equivaldrá a la eliminación definitiva de sus datos.
 

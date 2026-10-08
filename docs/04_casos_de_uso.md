@@ -284,7 +284,7 @@ La documentación evitará reproducir innecesariamente las tareas y pruebas que 
 
 Permite consultar la información general de CafeRacer y conocer los establecimientos activos de la franquicia.
 
-El usuario puede acceder al contenido corporativo, visualizar el listado de establecimientos y consultar la ficha individual de cada uno, incluyendo su ubicación, horarios, servicios y demás información pública disponible.
+El usuario puede acceder al contenido corporativo, visualizar el listado de establecimientos y consultar la ficha individual de cada uno, incluyendo su ubicación, horarios, servicios y demás información pública disponible. Los servicios concretos se clasificarán mediante el catálogo común de tipos y podrán mostrar nombre propio, descripción y disponibilidad operativa dentro de esa ficha.
 
 La consulta es pública y no requiere autenticación.
 
@@ -345,7 +345,7 @@ No se requieren datos personales del usuario.
   - dirección y ubicación;
   - horarios;
   - información de contacto;
-  - servicios disponibles;
+  - servicios concretos con su tipo, nombre propio, descripción y disponibilidad operativa, cuando corresponda;
   - imágenes;
   - avisos e información operativa.
 
@@ -354,7 +354,7 @@ No se requieren datos personales del usuario.
 Se identifican conceptualmente las siguientes entidades y recursos:
 
 - Establecimiento.
-- Información y servicios asociados al establecimiento.
+- Información operativa, tipos de servicio del catálogo común y servicios concretos asociados al establecimiento.
 - Recursos de imágenes vinculados al establecimiento.
 
 La información corporativa general será contenido estático de la aplicación y no requerirá una entidad persistente específica.
@@ -386,6 +386,7 @@ La estructura concreta de componentes frontend, módulos backend y operaciones d
 - La localización automática del establecimiento más cercano se documenta independientemente en CU-02.
 - La consulta de rutas, eventos, salidas organizadas y merchandising se desarrolla en sus respectivos casos de uso.
 - La consulta pública no concede permisos para modificar información o realizar operaciones privadas.
+- Los servicios se presentan integrados en la ficha del establecimiento, sin páginas independientes, reservas, pagos ni módulos específicos para servicios adicionales. Su disponibilidad informativa no sustituye los bloques de aparcamiento de R09.
 
 ---
 
@@ -1717,7 +1718,7 @@ El gestor podrá actualizar únicamente los datos operativos del establecimiento
 1. El gestor accede al área privada de gestión de su establecimiento.
 2. El sistema identifica el establecimiento que tiene asignado y muestra su información operativa.
 3. El gestor selecciona los datos que desea modificar.
-4. Actualiza horarios, información de contacto, imágenes, disponibilidad de servicios o avisos operativos.
+4. Actualiza horarios, información de contacto, imágenes, disponibilidad operativa de los servicios existentes o avisos operativos.
 5. El sistema valida los datos introducidos y los permisos del actor.
 6. El sistema guarda los cambios autorizados.
 7. La aplicación muestra la información actualizada.
@@ -1725,7 +1726,7 @@ El gestor podrá actualizar únicamente los datos operativos del establecimiento
 #### CU-16 · Flujos alternativos y excepciones
 
 - **FA-01 · Datos no válidos:** se rechaza la modificación y se informa del error.
-- **FA-02 · Información estructural:** se impide modificar el nombre comercial, la descripción general, dirección, coordenadas o configuración global mediante las operaciones del gestor.
+- **FA-02 · Información estructural:** se impide modificar el nombre comercial, la descripción general, dirección, coordenadas o configuración estructural del establecimiento y de sus servicios mediante las operaciones del gestor.
 - **FA-03 · Establecimiento ajeno:** se rechaza cualquier intento de modificar información de otro establecimiento.
 - **FA-04 · Administración general:** el administrador general podrá modificar los datos operativos de cualquier establecimiento autorizado.
 
@@ -1747,7 +1748,7 @@ El gestor podrá actualizar únicamente los datos operativos del establecimiento
 
 #### CU-16 · Entidades y tablas implicadas
 
-Entidades conceptuales: establecimiento, información operativa, servicios y recursos de imágenes.
+Entidades conceptuales: establecimiento, información operativa, servicios concretos del establecimiento y recursos de imágenes.
 
 **Tablas y relaciones concretas:** PENDIENTES de definir.
 
@@ -1766,7 +1767,7 @@ Se requerirán operaciones protegidas de consulta y actualización, validación 
 
 #### CU-16 · Observaciones y límites
 
-- El gestor no podrá modificar información corporativa o estructural.
+- El gestor no podrá modificar información corporativa o estructural; respecto a los servicios existentes, solo podrá actualizar su disponibilidad operativa. Esta información no sustituye los bloques de aparcamiento de R09.
 - La comprobación del establecimiento autorizado deberá realizarse en el backend.
 - La creación, activación y desactivación de establecimientos corresponden al administrador general y se documentan en CU-23.
 - La gestión de eventos, salidas, rutas y aparcamiento se documenta en sus respectivos casos.
@@ -2402,7 +2403,7 @@ El administrador general podrá gestionar tanto la información estructural como
 2. El sistema presenta los establecimientos registrados, incluidos los inactivos.
 3. El administrador selecciona la creación de un establecimiento.
 4. Introduce su nombre comercial, descripción general, dirección, coordenadas geográficas y demás información necesaria.
-5. Configura los servicios y datos operativos correspondientes.
+5. Configura los servicios concretos asociados al establecimiento, seleccionando sus tipos del catálogo común e indicando sus nombres propios y descripciones cuando corresponda, y completa los datos operativos.
 6. El sistema valida la información y los permisos.
 7. El sistema registra el establecimiento.
 8. La aplicación muestra el resultado y permite continuar con su administración.
@@ -2425,7 +2426,7 @@ El administrador general podrá gestionar tanto la información estructural como
 
 #### CU-23 · Datos de entrada
 
-- Información estructural y operativa del establecimiento.
+- Información estructural y operativa del establecimiento, incluida la configuración de sus servicios concretos.
 - Identificador del establecimiento, cuando corresponda.
 - Solicitud de creación, modificación, desactivación o reactivación.
 
@@ -2437,7 +2438,7 @@ El administrador general podrá gestionar tanto la información estructural como
 
 #### CU-23 · Entidades y tablas implicadas
 
-Entidades conceptuales: establecimiento, servicios, recursos asociados y reservas, estas últimas para validar la desactivación.
+Entidades conceptuales: establecimiento, tipos de servicio del catálogo común, servicios concretos del establecimiento, recursos asociados y reservas, estas últimas para validar la desactivación.
 
 **Tablas y relaciones concretas:** PENDIENTES de definir.
 
@@ -2457,7 +2458,8 @@ Se requerirán operaciones administrativas protegidas, validación de datos y co
 
 #### CU-23 · Observaciones y límites
 
-- Solo el administrador general podrá crear establecimientos y modificar sus datos estructurales o su estado de actividad.
+- Solo el administrador general podrá crear establecimientos y modificar sus datos estructurales, la configuración estructural de sus servicios o su estado de actividad.
+- La configuración utilizará el catálogo común de tipos de servicio, sin una administración independiente de dicho catálogo.
 - La desactivación no cancelará automáticamente recursos o reservas asociados.
 - Un establecimiento inactivo no admitirá nuevas reservas.
 - La reactivación conservará los recursos históricos, sin sustituir sus estados específicos ni las condiciones de disponibilidad.
@@ -2481,7 +2483,7 @@ Se requerirán operaciones administrativas protegidas, validación de datos y co
 
 Permite consultar las cuentas de usuario, modificar su estado administrativo y gestionar la asignación de roles internos de CafeRacer.
 
-Incluye la asignación y retirada de roles administrativos, así como la vinculación de gestores a los establecimientos que deben administrar.
+Incluye la asignación, modificación y retirada del rol administrativo de cada cuenta y de las asignaciones de establecimientos a gestores. Cada cuenta podrá tener cero o un rol administrativo: gestor de establecimiento o administrador general.
 
 #### CU-24 · Precondiciones
 
@@ -2494,7 +2496,7 @@ Incluye la asignación y retirada de roles administrativos, así como la vincula
 1. El administrador accede a la gestión de usuarios.
 2. El sistema presenta el listado de cuentas y permite consultar su información administrativa.
 3. El administrador selecciona una cuenta.
-4. El sistema muestra su estado y los roles o asignaciones administrativas correspondientes.
+4. El sistema muestra su estado, su rol administrativo si lo tiene y el establecimiento asignado si corresponde a un gestor.
 5. El administrador selecciona una operación de gestión.
 6. El sistema comprueba los permisos y valida el cambio solicitado.
 7. El sistema aplica la modificación autorizada.
@@ -2504,9 +2506,9 @@ Incluye la asignación y retirada de roles administrativos, así como la vincula
 
 - **FA-01 · Desactivación de cuenta:** el administrador desactiva una cuenta. El sistema impide sus operaciones privadas posteriores, cancela sus reservas futuras confirmadas y devuelve los créditos consumidos por ellas mediante operaciones consistentes.
 - **FA-02 · Reactivación de cuenta:** el administrador vuelve a activar una cuenta desactivada, conservando sus datos e historial.
-- **FA-03 · Asignación de rol:** el administrador concede a una cuenta uno de los roles administrativos definidos.
+- **FA-03 · Asignación o cambio de rol:** el administrador asigna a una cuenta uno de los roles administrativos definidos o sustituye el anterior, sin acumular más de un rol.
 - **FA-04 · Retirada de rol:** el administrador retira un rol administrativo y el usuario pierde los permisos correspondientes.
-- **FA-05 · Asignación o cambio de establecimiento:** el administrador vincula un gestor a un establecimiento o modifica su asignación.
+- **FA-05 · Asignación, cambio o retirada de establecimiento:** el administrador asigna un establecimiento a un gestor, sustituye la asignación anterior o la retira. La reasignación cambia su ámbito de autorización sin modificar la pertenencia histórica de los recursos.
 - **FA-06 · Datos o asignación no válidos:** el sistema rechaza la modificación y conserva la configuración anterior.
 - **FA-07 · Operación no autorizada:** se impide que un usuario sin permisos de administración general modifique estados de cuentas, roles o asignaciones.
 
@@ -2522,13 +2524,13 @@ Incluye la asignación y retirada de roles administrativos, así como la vincula
 
 - Identificador de la cuenta seleccionada.
 - Solicitud de activación o desactivación.
-- Rol administrativo que se desea asignar o retirar.
+- Rol administrativo que se desea asignar, modificar o retirar.
 - Establecimiento asociado al gestor, cuando corresponda.
 
 #### CU-24 · Datos de salida
 
 - Información y estado administrativo de la cuenta.
-- Roles y asignaciones existentes.
+- Rol administrativo y establecimiento asignado, cuando correspondan.
 - Confirmación o rechazo de las operaciones.
 - Resultado de las cancelaciones y devoluciones vinculadas a una desactivación, cuando existan.
 
@@ -2560,9 +2562,11 @@ La desactivación de cuentas deberá coordinarse con las operaciones de reservas
 - La desactivación de una cuenta no supone su eliminación física.
 - Las reservas históricas y los movimientos de créditos deberán conservarse.
 - La cancelación automática por desactivación se aplicará a las reservas futuras confirmadas, no a las reservas históricas.
+- Cada gestor podrá tener como máximo un establecimiento asignado; sin esa asignación no podrá realizar operaciones de gestión local. Un establecimiento podrá tener varios gestores.
 - La condición de gestor o administrador general es independiente de la membresía.
 - La asignación de un rol administrativo no concede automáticamente beneficios exclusivos de socio.
 - Los gestores no podrán administrar las cuentas de otros usuarios.
+- Solo el administrador general podrá gestionar roles y asignaciones. Los cambios relevantes se conservarán mediante la trazabilidad de R12, sin un historial independiente de asignaciones ni un sistema de múltiples roles.
 - La recuperación de credenciales y la eliminación definitiva de cuentas no se incorporan mediante este caso.
 
 ---

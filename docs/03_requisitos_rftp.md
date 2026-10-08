@@ -289,8 +289,8 @@ Crear la interfaz de administración necesaria para consultar las cuentas y ejec
 - restricción del acceso privado para cuentas desactivadas
 - separación entre cuenta, membresía y rol administrativo
 - gestión de los roles de gestor de establecimiento y administrador general
-- asignación y retirada de roles por parte del administrador general
-- asociación de gestores a establecimientos
+- asignación, modificación y retirada del rol administrativo por parte del administrador general
+- asignación de como máximo un establecimiento por gestor, admitiendo varios gestores por establecimiento
 - comprobación de permisos en el backend
 - restricción de los gestores al establecimiento que tengan asignado
 - protección de recursos privados pertenecientes a otros usuarios
@@ -388,11 +388,13 @@ Esta comprobación deberá aplicarse aunque el usuario hubiese iniciado sesión 
 
 #### R02F04 · Gestión de roles administrativos y asignación de gestores
 
-El sistema debe permitir que el administrador general asigne y retire los roles administrativos contemplados por CafeRacer.
+El sistema debe permitir que únicamente el administrador general asigne, modifique o retire los roles administrativos y las asignaciones de gestores.
 
-También debe permitir asociar los gestores de establecimiento con el establecimiento que deban administrar y modificar dicha asignación cuando corresponda.
+Cada usuario podrá tener cero o un rol administrativo: gestor de establecimiento o administrador general. La membresía será independiente de ese rol y no se contempla un sistema de múltiples roles.
 
-La condición de gestor o administrador será independiente de la existencia de una membresía activa.
+Cada gestor podrá tener como máximo un establecimiento asignado y cada establecimiento podrá tener varios gestores. Sin establecimiento asignado, el gestor no podrá realizar operaciones de gestión local.
+
+Una reasignación sustituirá la asignación anterior y cambiará los permisos del gestor sin modificar la pertenencia histórica de los recursos. Los cambios relevantes se integrarán con la trazabilidad de R12, sin un historial independiente de asignaciones.
 
 ##### R02F04T01 · Representar los roles y asignaciones administrativas
 
@@ -400,39 +402,39 @@ Implementar la persistencia necesaria para conocer:
 
 - qué usuarios disponen de un rol administrativo
 - qué rol tienen asignado
-- qué establecimiento corresponde a un gestor cuando proceda
+- qué establecimiento corresponde a un gestor cuando proceda, sin superar una asignación por gestor y admitiendo varios gestores por establecimiento
 
-La representación concreta en la base de datos se definirá al diseñar el modelo de datos.
+La representación relacional se definirá a partir de la decisión conceptual D04 de `05_modelo_de_datos.md`.
 
-- **R02F04T01P01:** comprobar que puede identificarse correctamente a un usuario con rol de gestor
+- **R02F04T01P01:** comprobar que puede identificarse correctamente a un usuario con rol de gestor y a otro sin rol administrativo
 - **R02F04T01P02:** comprobar que puede identificarse correctamente a un usuario con rol de administrador general
-- **R02F04T01P03:** comprobar que puede conocerse el establecimiento asociado a un gestor
+- **R02F04T01P03:** comprobar que un gestor puede tener cero o un establecimiento asignado y que un establecimiento admite varios gestores
 - **R02F04T01P04:** comprobar que el rol administrativo y el estado de membresía pueden mantenerse de forma independiente
 
 ##### R02F04T02 · Implementar la asignación y retirada de roles
 
-Implementar las operaciones administrativas que permitan al administrador general asignar o retirar los roles internos definidos por CafeRacer.
+Implementar las operaciones administrativas que permitan al administrador general asignar, modificar o retirar el rol administrativo de una cuenta, sin acumular más de un rol.
 
 Estas operaciones deberán estar protegidas para impedir que otros perfiles modifiquen roles administrativos.
 
-- **R02F04T02P01:** asignar un rol administrativo como administrador general y comprobar que queda registrado
+- **R02F04T02P01:** asignar o cambiar el rol administrativo como administrador general y comprobar que queda registrado sin acumular más de un rol
 - **R02F04T02P02:** retirar un rol administrativo como administrador general y comprobar que deja de estar disponible
 - **R02F04T02P03:** intentar modificar roles con un usuario sin permisos de administrador general y comprobar que la operación es rechazada
 
 ##### R02F04T03 · Implementar la asignación de gestores a establecimientos
 
-Implementar las operaciones necesarias para asociar un gestor al establecimiento que deba administrar y modificar dicha asociación.
+Implementar las operaciones necesarias para que únicamente el administrador general asigne, modifique o retire el establecimiento de un gestor conforme a las cardinalidades de D04. La reasignación deberá sustituir la relación anterior sin trasladar los recursos que pertenezcan al establecimiento previo.
 
-- **R02F04T03P01:** asignar un gestor a un establecimiento y comprobar que la relación queda registrada
-- **R02F04T03P02:** modificar la asignación de un gestor y comprobar que la nueva relación sustituye a la anterior conforme al modelo definido
-- **R02F04T03P03:** intentar modificar una asignación sin permisos de administrador general y comprobar que la operación es rechazada
+- **R02F04T03P01:** asignar varios gestores a un mismo establecimiento y comprobar que las relaciones quedan registradas sin que cada gestor tenga más de un establecimiento asignado
+- **R02F04T03P02:** reasignar un gestor y comprobar que la nueva relación sustituye a la anterior, cambia su ámbito de autorización y conserva la pertenencia de los recursos del establecimiento previo
+- **R02F04T03P03:** intentar asignar, modificar o retirar una asignación sin permisos de administrador general y comprobar que la operación es rechazada
 
 ##### R02F04T04 · Implementar la interfaz administrativa de roles y gestores
 
 Crear la interfaz necesaria para que el administrador general pueda consultar y gestionar los roles y las asignaciones de gestores.
 
 - **R02F04T04P01:** asignar y retirar un rol desde la interfaz administrativa y comprobar que el resultado se refleja correctamente
-- **R02F04T04P02:** asignar o modificar el establecimiento de un gestor desde la interfaz y comprobar que la relación resultante es correcta
+- **R02F04T04P02:** asignar, modificar o retirar el establecimiento de un gestor desde la interfaz y comprobar que la relación resultante es correcta
 - **R02F04T04P03:** comprobar que estas acciones no se encuentran disponibles para perfiles no autorizados
 
 ---
@@ -476,9 +478,9 @@ La gestión del alta, renovación y expiración de la membresía se desarrollar�
 
 ##### R02F05T03 · Implementar la restricción de los gestores por establecimiento
 
-Implementar en el backend la comprobación que limite las operaciones de cada gestor a los recursos pertenecientes al establecimiento que tenga asignado.
+Implementar en el backend la comprobación que limite las operaciones de cada gestor a los recursos pertenecientes al establecimiento que tenga asignado. Un gestor sin asignación no podrá realizar operaciones de gestión local.
 
-- **R02F05T03P01:** realizar como gestor una operación autorizada sobre un recurso de su establecimiento y comprobar que se permite
+- **R02F05T03P01:** realizar como gestor una operación autorizada sobre un recurso de su establecimiento y comprobar que se permite; repetirla sin establecimiento asignado y comprobar que se rechaza
 - **R02F05T03P02:** intentar como gestor la misma operación sobre un recurso perteneciente a otro establecimiento y comprobar que se rechaza
 - **R02F05T03P03:** comprobar que modificar manualmente el identificador del establecimiento o del recurso no permite superar esta restricción
 
@@ -1281,13 +1283,13 @@ Esta protección deberá aplicarse, como mínimo, a:
 - ubicación
 - horarios
 - información de contacto
-- servicios
+- catálogo común de tipos de servicio y servicios concretos de cada establecimiento
 - imágenes
 - avisos e información operativa
 - gestión de la información estructural por parte del administrador general
 - gestión de la información operativa por parte del gestor del establecimiento
 - restricción de cada gestor al establecimiento que tenga asignado
-- configuración de servicios
+- configuración estructural de servicios por parte del administrador general
 - utilización opcional de la geolocalización del usuario para identificar el establecimiento CafeRacer más cercano
 - desactivación y reactivación de establecimientos por el administrador general
 - bloqueo de la desactivación cuando existan reservas futuras confirmadas
@@ -1335,7 +1337,9 @@ La información disponible incluirá, cuando corresponda:
 - imágenes
 - avisos e información operativa
 
-Los servicios adicionales de un establecimiento tendrán inicialmente carácter informativo y no implicarán desarrollar funcionalidades específicas para cada uno de ellos.
+Existirá un catálogo común de tipos de servicio. Cada establecimiento podrá tener servicios concretos clasificados por esos tipos. Cada servicio concreto podrá disponer de nombre propio, descripción y disponibilidad operativa. Su información se integrará en la ficha pública del establecimiento.
+
+No se desarrollarán fichas independientes por servicio, reservas, pagos ni módulos específicos para servicios adicionales, ni una administración independiente de los tipos. La disponibilidad informativa de los servicios no sustituirá los bloques de aparcamiento de R09.
 
 Los establecimientos inactivos no deberán aparecer en el catálogo público.
 
@@ -1347,16 +1351,16 @@ El modelo deberá permitir distinguir entre:
 
 - información estructural o corporativa
 - información operativa
-- servicios asociados
+- tipos de servicio del catálogo común y servicios concretos asociados a cada establecimiento
 - imágenes
 - estado activo o inactivo
 
 Cada establecimiento deberá disponer de la información de ubicación necesaria para identificarlo y utilizar posteriormente la funcionalidad de geolocalización.
 
-La representación concreta de estos datos y sus relaciones se definirá al diseñar el modelo de datos.
+La representación relacional de estos datos se definirá a partir de la decisión conceptual D06 de `05_modelo_de_datos.md`.
 
 - **R05F02T01P01:** almacenar un establecimiento y comprobar que se conservan sus datos principales
-- **R05F02T01P02:** comprobar que pueden registrarse distintos horarios, servicios e imágenes para diferentes establecimientos
+- **R05F02T01P02:** comprobar que pueden registrarse distintos horarios e imágenes y servicios concretos de un mismo tipo para diferentes establecimientos, conservando sus nombres, descripciones y disponibilidades
 - **R05F02T01P03:** comprobar que puede conocerse el estado activo o inactivo de cada establecimiento
 - **R05F02T01P04:** comprobar que cada establecimiento puede disponer de coordenadas geográficas asociadas
 
@@ -1381,7 +1385,7 @@ El listado deberá permitir acceder a la información detallada de cada establec
 
 - **R05F02T03P01:** acceder al listado público y comprobar que se muestran los establecimientos activos
 - **R05F02T03P02:** seleccionar un establecimiento y comprobar que se presenta su información correspondiente
-- **R05F02T03P03:** comprobar que los horarios, servicios, imágenes y datos de contacto disponibles se muestran correctamente
+- **R05F02T03P03:** comprobar que los horarios, imágenes y datos de contacto se muestran correctamente y que los nombres, descripciones y disponibilidades de los servicios concretos se integran en la ficha del establecimiento, sin fichas independientes
 - **R05F02T03P04:** comprobar que un establecimiento inactivo no se presenta como disponible en la navegación pública
 
 ---
@@ -1397,7 +1401,9 @@ La información estructural comprende los datos que identifican y configuran glo
 - dirección
 - coordenadas geográficas
 - identidad y configuración general
-- servicios asociados
+- configuración de los servicios concretos asociados: tipo, nombre propio y descripción
+
+La configuración utilizará el catálogo común de tipos de servicio y no requerirá una administración independiente de dicho catálogo.
 
 El administrador general también podrá modificar los datos operativos que correspondan.
 
@@ -1425,7 +1431,7 @@ Las modificaciones deberán conservar la identidad del establecimiento y sus rel
 
 - **R05F03T02P01:** modificar el nombre o descripción de un establecimiento y comprobar que los cambios quedan registrados
 - **R05F03T02P02:** modificar su dirección o coordenadas y comprobar que se actualizan correctamente
-- **R05F03T02P03:** modificar su configuración de servicios y comprobar que se conserva el resultado
+- **R05F03T02P03:** modificar como administrador general el tipo, nombre propio o descripción de un servicio concreto del establecimiento y comprobar que se conserva la configuración
 - **R05F03T02P04:** modificar información operativa como horarios o contacto y comprobar que se actualiza
 - **R05F03T02P05:** intentar realizar estas modificaciones sin autorización de administrador general y comprobar que se aplican las restricciones correspondientes
 
@@ -1451,11 +1457,11 @@ Entre los datos operativos que podrá gestionar se encuentran:
 - horarios
 - información de contacto
 - imágenes
-- disponibilidad de servicios
+- disponibilidad operativa de los servicios existentes
 - avisos
 - información relacionada con el funcionamiento habitual del establecimiento
 
-El gestor no podrá modificar el nombre comercial, la descripción general, la dirección, las coordenadas, la identidad ni la configuración estructural del establecimiento.
+El gestor no podrá modificar el nombre comercial, la descripción general, la dirección, las coordenadas, la identidad ni la configuración estructural del establecimiento o de sus servicios asociados. La disponibilidad informativa de los servicios no sustituirá la gestión de bloques de aparcamiento de R09.
 
 Tampoco podrá modificar información de establecimientos distintos al que tenga asignado.
 
@@ -1468,8 +1474,8 @@ El sistema deberá impedir que estas operaciones modifiquen campos reservados al
 - **R05F04T01P01:** modificar como gestor los horarios de su establecimiento y comprobar que se actualizan
 - **R05F04T01P02:** modificar la información de contacto y comprobar que los cambios se conservan
 - **R05F04T01P03:** actualizar imágenes o avisos operativos y comprobar que se refleja la nueva información
-- **R05F04T01P04:** modificar la disponibilidad de servicios y comprobar que la información se actualiza
-- **R05F04T01P05:** intentar modificar el nombre comercial o la dirección como gestor y comprobar que la operación es rechazada
+- **R05F04T01P04:** modificar la disponibilidad operativa de un servicio existente de su establecimiento y comprobar que se actualiza sin alterar su configuración estructural
+- **R05F04T01P05:** intentar modificar el nombre comercial, la dirección o la configuración estructural de los servicios como gestor y comprobar que la operación es rechazada
 
 ##### R05F04T02 · Restringir la gestión al establecimiento asignado
 

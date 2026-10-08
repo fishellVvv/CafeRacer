@@ -69,7 +69,7 @@ Su inclusión no implica necesariamente la creación de una tabla independiente 
 | ------------------ | ------------------------------------------------------------------------- | ------------- |
 | Identidad y acceso | Cuenta de usuario, credenciales, rol administrativo, asignación de gestor | R01, R02      |
 | Membresías         | Membresía, solicitud de membresía, periodos de vigencia                   | R03           |
-| Establecimientos   | Establecimiento, servicios e información operativa                        | R05           |
+| Establecimientos   | Establecimiento, tipo de servicio, servicio concreto y datos operativos   | R05           |
 | Créditos           | Cuenta de créditos, movimiento de créditos                                | R04           |
 | Rutas              | Ruta, punto del recorrido, imágenes y archivo GPX                         | R06           |
 | Actividades        | Evento, salida organizada, bloque de aparcamiento                         | R07, R08, R09 |

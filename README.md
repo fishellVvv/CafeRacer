@@ -72,9 +72,11 @@ El comercio electrónico completo, los pagos online, los pedidos y otras funcion
 
 ## Tecnologías previstas
 
-La arquitectura y las tecnologías definitivas se concretarán durante el diseño técnico del proyecto.
+PostgreSQL está confirmado como sistema gestor de base de datos relacional de CafeRacer.
 
-Como línea base inicial se plantea:
+La arquitectura y el resto de las tecnologías definitivas se concretarán durante el diseño técnico del proyecto.
+
+Como línea base técnica inicial se plantea:
 
 - HTML
 - CSS
@@ -82,11 +84,10 @@ Como línea base inicial se plantea:
 - Vite
 - Node.js
 - Express
-- PostgreSQL
 
 Podrán incorporarse librerías y herramientas auxiliares cuando exista una necesidad concreta y su utilización quede justificada.
 
-La selección tecnológica definitiva se documentará antes de su implementación.
+La selección definitiva del resto del stack se documentará antes de su implementación.
 
 ## Documentación
 
@@ -114,13 +115,9 @@ No debe confundirse con la memoria académica final del TFG, que se elaborará p
 
 El proyecto recibió autorización del tutor para comenzar su desarrollo el **27 de septiembre de 2026**.
 
-El trabajo seguirá un proceso iterativo:
+El trabajo seguirá un proceso iterativo: **definición → documentación → diseño → implementación → pruebas → revisión → commit → actualización documental**
 
-**definición → documentación → diseño → implementación → pruebas → revisión → commit → actualización documental**
-
-La trazabilidad se mantendrá mediante la relación:
-
-**Requisito → Función → Tarea → Prueba → Código → Commit**
+La trazabilidad se mantendrá mediante la relación: **Requisito → Función → Tarea → Prueba → Código → Commit**
 
 Los cambios se registrarán mediante Git, utilizando mensajes de commit basados en Conventional Commits.
 

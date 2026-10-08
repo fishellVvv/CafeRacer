@@ -44,9 +44,7 @@ Cada nuevo conjunto de diagramas deberá conservar, siempre que sea posible:
 
 La documentación se desarrolla de forma progresiva y relacionada.
 
-El flujo principal actual es:
-
-**Contexto y alcance → Actores y permisos → RFTP → Casos de uso → Modelo de datos**
+El flujo principal actual es: **Contexto y alcance → Actores y permisos → RFTP → Casos de uso → Modelo de datos**
 
 Cada documento debe apoyarse en las decisiones ya consolidadas en los anteriores sin duplicarlas innecesariamente.
 
@@ -56,9 +54,7 @@ Cuando una decisión posterior obligue a modificar documentación previa, deber�
 
 ## 4. Trazabilidad
 
-La trazabilidad principal de CafeRacer seguirá la cadena:
-
-**Requisito → Función → Tarea → Prueba → Código → Commit**
+La trazabilidad principal de CafeRacer seguirá la cadena: **Requisito → Función → Tarea → Prueba → Código → Commit**
 
 Cuando proceda, también se mantendrán las relaciones entre:
 

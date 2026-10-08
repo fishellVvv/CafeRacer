@@ -64,7 +64,9 @@ Entre las posibles ampliaciones físicas de un establecimiento se contemplan:
 - exposición o concesionario de marcas de motos relacionadas con la identidad del establecimiento
 - otros servicios compatibles con la cultura y orientación de la franquicia
 
-La existencia de estos servicios adicionales no implica que deban disponer de funcionalidades específicas dentro de la aplicación. En el alcance inicial podrán tratarse simplemente como servicios asociados a la ficha de cada establecimiento.
+Los servicios se clasificarán mediante un catálogo común de tipos. Cada establecimiento podrá tener servicios concretos asociados a esos tipos. Cada servicio concreto podrá disponer de nombre propio, descripción y disponibilidad operativa.
+
+La información de estos servicios se integrará en la ficha pública del establecimiento, sin fichas o páginas independientes por servicio. No se desarrollarán reservas, pagos ni módulos específicos para restaurantes, barberías, estudios de tatuajes u otros servicios adicionales. No será necesaria una administración independiente del catálogo de tipos.
 
 ### 1.2 El establecimiento como punto de encuentro motero
 
@@ -745,15 +747,17 @@ El gestor no tendrá capacidad para modificar información estructural o corpora
 - dirección
 - identidad o configuración global del establecimiento
 
-Estos datos serán gestionados por el administrador general y podrán modificarse, cuando sea necesario, a petición del responsable del establecimiento.
+Estos datos serán gestionados por el administrador general y podrán modificarse, cuando sea necesario, a petición del responsable del establecimiento. También le corresponderá la configuración estructural de los servicios concretos asociados al local, incluidos su tipo, nombre propio y descripción.
 
 El gestor podrá modificar aquellos datos relacionados con la operación habitual de su establecimiento, entre ellos:
 
 - horarios
 - información de contacto
 - imágenes
-- disponibilidad de servicios
+- disponibilidad operativa de los servicios existentes
 - información operativa o avisos relacionados con el funcionamiento del establecimiento
+
+La disponibilidad informativa de los servicios no sustituirá la gestión de bloques de aparcamiento definida en R09.
 
 #### Gestión de eventos
 
