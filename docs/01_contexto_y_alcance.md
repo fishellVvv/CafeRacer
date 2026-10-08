@@ -493,6 +493,12 @@ Cada salida organizada incluirá, como mínimo:
 
 La página de cada salida deberá mostrar información suficiente sobre el recorrido asociado para que el usuario pueda conocer sus principales características, aunque la ruta no se encuentre publicada de manera independiente en el catálogo general.
 
+Las salidas publicadas podrán consultarse sin necesidad de autenticación.
+
+Los gestores podrán utilizar rutas publicadas del catálogo general o rutas no publicadas que continúen bajo la gestión de su establecimiento.
+
+La asociación de una ruta no publicada a una salida no implicará su incorporación al catálogo público de rutas.
+
 #### Establecimientos como puntos de encuentro
 
 Los establecimientos CafeRacer aspiran a funcionar como puntos habituales de encuentro para moteros.
@@ -526,6 +532,22 @@ Disponer de créditos suficientes no permitirá reservar una salida si la membre
 La gestión de las plazas y de las reservas se realizará mediante el sistema general de reservas definido en el apartado correspondiente.
 
 Una misma ruta podrá utilizarse en diferentes salidas organizadas a lo largo del tiempo.
+
+#### Modificación y cancelación de salidas
+
+Cuando una salida tenga reservas confirmadas, podrán modificarse sus descripciones e imágenes.
+
+La capacidad podrá aumentarse o reducirse siempre que no quede por debajo del número de reservas confirmadas.
+
+Mientras existan reservas confirmadas, no podrán modificarse la fecha, la hora, el punto de encuentro, el establecimiento organizador ni la ruta asociada.
+
+La retirada de una salida del catálogo público únicamente estará permitida cuando no existan reservas futuras confirmadas.
+
+Cuando una salida con reservas confirmadas deba dejar de celebrarse, deberá cancelarse. La cancelación provocará la anulación de las reservas afectadas y la devolución de los créditos efectivamente consumidos.
+
+Las operaciones de retirada y cancelación conservarán la información histórica de la salida, sus reservas y la ruta asociada.
+
+No se desarrollarán sistemas adicionales de notificación automática ni reprogramación de salidas dentro del alcance inicial.
 
 ### 5.5 Sistema de reservas
 
@@ -706,6 +728,12 @@ El gestor podrá:
 - seleccionar una ruta existente o crear la ruta necesaria para la actividad;
 - modificar o cancelar las salidas;
 - consultar sus reservas y participantes.
+
+El gestor podrá publicar directamente las salidas organizadas por su establecimiento, sin requerir aprobación previa del administrador general.
+
+La edición, retirada y cancelación de salidas estarán sometidas a las restricciones definidas en el apartado correspondiente.
+
+Estas restricciones también serán aplicables al administrador general cuando gestione salidas de cualquier establecimiento.
 
 Los gestores podrán crear rutas para sus actividades y modificar aquellas que continúen bajo la gestión de su establecimiento, incluyendo sus datos, puntos de recorrido, imágenes y archivos GPX.
 

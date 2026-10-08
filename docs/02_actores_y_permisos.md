@@ -454,6 +454,30 @@ Podrá:
 
 Todas las salidas organizadas requerirán una membresía activa para realizar una reserva.
 
+El gestor podrá publicar directamente las salidas de su establecimiento, sin necesitar aprobación del administrador general.
+
+La ruta asociada podrá ser una ruta publicada del catálogo general o una ruta no publicada que continúe bajo la gestión de su establecimiento.
+
+No podrá utilizar rutas no publicadas gestionadas por otros establecimientos.
+
+Cuando una salida tenga reservas confirmadas, el gestor podrá modificar las descripciones y las imágenes.
+
+También podrá aumentar o reducir su capacidad, siempre que no quede por debajo del número de reservas confirmadas.
+
+Mientras existan reservas confirmadas, no podrá modificar:
+
+- fecha;
+- hora;
+- punto de encuentro;
+- establecimiento organizador;
+- ruta asociada.
+
+La retirada de una salida del catálogo público únicamente estará permitida cuando no existan reservas futuras confirmadas.
+
+Si una salida con reservas confirmadas debe dejar de celebrarse, el gestor deberá cancelarla. Esta operación provocará la cancelación de las reservas afectadas y la devolución de los créditos consumidos.
+
+La retirada y cancelación deberán conservar el historial de la actividad, sus reservas y la ruta asociada.
+
 ### 5.4 Rutas
 
 El gestor podrá utilizar rutas publicadas en el catálogo general para las actividades de su establecimiento.
@@ -728,6 +752,12 @@ La gestión de eventos realizada por el administrador general estará sometida a
 Su ámbito de actuación será global, pero no podrá modificar las condiciones protegidas de un evento con reservas confirmadas ni retirarlo del catálogo cuando existan reservas futuras confirmadas.
 
 La cancelación administrativa de un evento deberá conservar su historial y gestionar las reservas y devoluciones de créditos correspondientes.
+
+La gestión de salidas organizadas realizada por el administrador general estará sometida a las mismas restricciones de modificación, retirada y cancelación aplicables a los gestores.
+
+Su ámbito de actuación será global, pero no podrá modificar las condiciones protegidas de una salida con reservas confirmadas ni retirarla del catálogo cuando existan reservas futuras confirmadas.
+
+La cancelación administrativa de una salida deberá conservar su historial, mantener la relación con su ruta y gestionar las reservas y devoluciones de créditos correspondientes.
 
 ### 6.7 Aparcamiento
 

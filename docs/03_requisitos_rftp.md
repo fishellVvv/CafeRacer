@@ -2461,6 +2461,13 @@ Las acciones disponibles deberán respetar los permisos del perfil autenticado.
 - cancelación;
 - gestión de las salidas del propio establecimiento por parte de su gestor;
 - gestión global por parte del administrador general.
+- publicación directa de salidas por los gestores autorizados;
+- utilización de rutas publicadas o rutas no publicadas gestionadas por el establecimiento;
+- protección de las condiciones esenciales cuando existan reservas confirmadas;
+- modificación de capacidad sin reducirla por debajo de las reservas confirmadas;
+- retirada condicionada a la ausencia de reservas futuras confirmadas;
+- cancelación de reservas asociadas y devolución de créditos cuando se cancele la salida;
+- conservación del historial y de la ruta asociada.
 
 Toda salida organizada por CafeRacer deberá disponer de una ruta asociada.
 
@@ -2470,7 +2477,387 @@ La creación de salidas por parte de usuarios registrados, socios, grupos de ami
 
 La lógica común de reservas se desarrollará dentro de `R10 · Sistema de reservas`.
 
-Las funciones concretas asociadas a este requisito se desarrollarán posteriormente.
+Las salidas organizadas tendrán una ruta asociada obligatoria, que podrá ser una ruta publicada del catálogo general o una ruta no publicada gestionada por el establecimiento organizador.
+
+Los gestores podrán publicar directamente las salidas de su establecimiento, sin aprobación previa del administrador general.
+
+La consulta de las salidas publicadas será pública, pero la reserva de plazas requerirá una membresía activa.
+
+Las salidas tendrán capacidad limitada y un coste configurable en créditos, que podrá ser igual a cero.
+
+Cuando existan reservas confirmadas, podrán modificarse los contenidos descriptivos y las imágenes de la salida.
+
+La capacidad podrá aumentarse o reducirse siempre que no quede por debajo del número de reservas confirmadas.
+
+Los cambios de fecha, hora, punto de encuentro, establecimiento organizador o ruta asociada quedarán bloqueados mientras existan reservas confirmadas.
+
+La retirada de una salida del catálogo público solo estará permitida cuando no existan reservas futuras confirmadas.
+
+Cuando una salida con reservas confirmadas deba dejar de celebrarse, deberá cancelarse. Esta operación invalidará las reservas asociadas y devolverá los créditos consumidos mediante el sistema general de reservas.
+
+No se desarrollarán mecanismos adicionales de notificación automática ni reprogramación de salidas dentro del alcance inicial.
+
+#### R08F01 · Información y estructura de las salidas organizadas
+
+El sistema debe permitir almacenar salidas en moto organizadas por los establecimientos CafeRacer.
+
+Una salida representa una actividad programada para una fecha y hora determinadas, vinculada a un establecimiento y a una ruta existente.
+
+Cada salida dispondrá de:
+
+- título;
+- establecimiento organizador;
+- ruta asociada;
+- fecha y hora;
+- punto de encuentro;
+- capacidad máxima;
+- periodo de inscripción;
+- coste en créditos;
+- condiciones o información específica de participación;
+- imágenes, cuando corresponda;
+- estado de publicación;
+- estado de cancelación.
+
+La ruta asociada será obligatoria y podrá reutilizarse en diferentes salidas.
+
+##### R08F01T01 · Representar la información de las salidas
+
+Implementar la persistencia necesaria para almacenar las salidas organizadas y sus características.
+
+El modelo deberá conservar las relaciones de cada salida con su establecimiento organizador y su ruta asociada.
+
+También deberá permitir distinguir su estado de publicación y cancelación.
+
+La representación concreta de estos datos se definirá al diseñar el modelo de datos.
+
+- **R08F01T01P01:** registrar una salida y comprobar que se conservan sus datos principales.
+- **R08F01T01P02:** comprobar que la salida queda asociada al establecimiento correspondiente.
+- **R08F01T01P03:** comprobar que la salida conserva su relación con la ruta seleccionada.
+- **R08F01T01P04:** registrar distintas salidas asociadas a una misma ruta y comprobar que todas las relaciones se conservan.
+- **R08F01T01P05:** comprobar que pueden distinguirse los estados de publicación y cancelación.
+
+##### R08F01T02 · Validar la información de las salidas
+
+Implementar en el backend las validaciones necesarias para registrar y modificar salidas organizadas.
+
+Como mínimo, deberán comprobarse:
+
+- existencia de un título;
+- establecimiento organizador válido;
+- ruta asociada válida;
+- fecha y hora;
+- punto de encuentro;
+- capacidad positiva;
+- periodo de inscripción coherente con la fecha de la actividad;
+- coste en créditos no negativo.
+
+- **R08F01T02P01:** registrar una salida con información válida y comprobar que se acepta.
+- **R08F01T02P02:** intentar registrar una salida sin ruta asociada y comprobar que se rechaza.
+- **R08F01T02P03:** intentar registrar una salida sin punto de encuentro y comprobar que se rechaza.
+- **R08F01T02P04:** introducir una capacidad nula o negativa y comprobar que se rechaza.
+- **R08F01T02P05:** introducir un periodo de inscripción incoherente y comprobar que se rechaza.
+- **R08F01T02P06:** registrar una salida con coste de cero créditos y comprobar que se acepta.
+- **R08F01T02P07:** introducir un coste negativo y comprobar que se rechaza.
+
+##### R08F01T03 · Validar la ruta asociada
+
+Integrar la selección de rutas con las reglas de gestión y autorización establecidas en R06.
+
+Un gestor podrá asociar a las salidas de su establecimiento:
+
+- rutas publicadas del catálogo general;
+- rutas no publicadas que continúen bajo gestión de su establecimiento.
+
+El administrador general podrá utilizar las rutas disponibles dentro de su ámbito global de gestión.
+
+La existencia de una ruta no publicada no impedirá utilizarla en una salida autorizada.
+
+- **R08F01T03P01:** asociar una ruta publicada a una salida y comprobar que se permite.
+- **R08F01T03P02:** asociar una ruta no publicada gestionada por el mismo establecimiento y comprobar que se permite.
+- **R08F01T03P03:** intentar asociar como gestor una ruta no publicada de otro establecimiento y comprobar que se rechaza.
+- **R08F01T03P04:** comprobar que una ruta asociada a una salida no se publica automáticamente en el catálogo general.
+- **R08F01T03P05:** comprobar que las relaciones con las rutas se mantienen cuando estas son retiradas posteriormente del catálogo público.
+
+---
+
+#### R08F02 · Consulta pública de salidas organizadas
+
+El sistema debe ofrecer una consulta pública de las salidas organizadas publicadas por CafeRacer.
+
+Cualquier visitante podrá consultar su información sin iniciar sesión.
+
+Las fichas deberán mostrar los datos de la actividad y las características necesarias del recorrido asociado.
+
+La ruta podrá ser pública o no estar publicada en el catálogo general.
+
+La consulta pública de una salida no concederá permiso para reservar una plaza ni para descargar recursos exclusivos para miembros.
+
+##### R08F02T01 · Implementar la consulta pública de salidas
+
+Implementar en el backend las operaciones necesarias para obtener las salidas publicadas y consultar su información individual.
+
+Las salidas no publicadas deberán quedar excluidas de estas consultas públicas.
+
+- **R08F02T01P01:** consultar las salidas publicadas sin autenticación y comprobar que se obtienen correctamente.
+- **R08F02T01P02:** comprobar que las salidas no publicadas quedan excluidas del listado.
+- **R08F02T01P03:** consultar una salida publicada y comprobar que se recupera su información.
+- **R08F02T01P04:** comprobar que la respuesta permite identificar su establecimiento y su ruta asociada.
+
+##### R08F02T02 · Implementar el listado y las fichas públicas
+
+Crear las interfaces públicas necesarias para consultar las salidas organizadas y acceder a sus fichas.
+
+Las fichas deberán presentar:
+
+- título y descripción;
+- establecimiento organizador;
+- fecha y hora;
+- punto de encuentro;
+- características del recorrido;
+- condiciones de participación;
+- capacidad y disponibilidad;
+- coste en créditos.
+
+La disponibilidad de plazas se obtendrá del sistema general de reservas.
+
+- **R08F02T02P01:** acceder al listado de salidas sin iniciar sesión.
+- **R08F02T02P02:** seleccionar una salida y comprobar que se presenta su información.
+- **R08F02T02P03:** comprobar que se muestran correctamente las condiciones de participación.
+- **R08F02T02P04:** comprobar que se informa de la necesidad de disponer de una membresía activa para reservar.
+- **R08F02T02P05:** comprobar que la consulta pública no requiere disponer de una cuenta registrada.
+
+##### R08F02T03 · Mostrar el recorrido de la salida
+
+Integrar la ficha de la salida con la información de la ruta asociada definida en R06.
+
+La presentación deberá mostrar las principales características del recorrido y sus puntos de paso, aunque la ruta no se encuentre publicada de forma independiente.
+
+No será necesario desarrollar un visor de navegación adicional.
+
+El acceso a archivos GPX continuará sometido a las condiciones de autorización definidas en R06.
+
+- **R08F02T03P01:** consultar una salida vinculada a una ruta publicada y comprobar que se muestra la información del recorrido.
+- **R08F02T03P02:** consultar una salida vinculada a una ruta no publicada y comprobar que se muestran sus características.
+- **R08F02T03P03:** comprobar que los puntos del recorrido se presentan en el orden establecido.
+- **R08F02T03P04:** comprobar que mostrar una ruta no publicada desde una salida no la incorpora al catálogo general.
+- **R08F02T03P05:** comprobar que la consulta pública de la salida no permite obtener un archivo GPX exclusivo sin autorización.
+
+---
+
+#### R08F03 · Gestión de salidas por perfiles autorizados
+
+El sistema debe permitir que los gestores creen y administren las salidas organizadas por su establecimiento.
+
+El administrador general podrá gestionar las salidas de cualquier establecimiento.
+
+Las operaciones de creación y modificación deberán respetar las validaciones y restricciones de las salidas.
+
+La creación de actividades por usuarios registrados, socios o grupos externos queda fuera del alcance inicial.
+
+##### R08F03T01 · Implementar la creación de salidas
+
+Implementar en el backend la operación que permita crear salidas organizadas a los perfiles autorizados.
+
+Cuando la operación sea realizada por un gestor, la salida deberá quedar vinculada a su establecimiento.
+
+El administrador general podrá crear salidas para cualquiera de los establecimientos.
+
+- **R08F03T01P01:** crear una salida como gestor y comprobar que queda asociada a su establecimiento.
+- **R08F03T01P02:** crear una salida como administrador general para otro establecimiento y comprobar que se permite.
+- **R08F03T01P03:** comprobar que la salida creada conserva su ruta y condiciones de participación.
+- **R08F03T01P04:** intentar crear una salida como usuario registrado sin rol administrativo y comprobar que se rechaza.
+
+##### R08F03T02 · Implementar la modificación de salidas
+
+Implementar las operaciones necesarias para que los perfiles autorizados modifiquen la información de las salidas.
+
+Las modificaciones deberán respetar las restricciones aplicables cuando existan reservas confirmadas.
+
+- **R08F03T02P01:** modificar una salida propia como gestor y comprobar que se conservan los cambios permitidos.
+- **R08F03T02P02:** modificar una salida como administrador general y comprobar que se permite.
+- **R08F03T02P03:** comprobar que pueden modificarse las condiciones de una salida sin reservas confirmadas.
+- **R08F03T02P04:** comprobar que la edición aplica las validaciones correspondientes.
+
+##### R08F03T03 · Restringir la gestión al establecimiento autorizado
+
+Integrar las operaciones de salidas con las comprobaciones de autenticación y autorización de R02.
+
+Un gestor únicamente podrá administrar las salidas pertenecientes a su establecimiento.
+
+Las comprobaciones deberán realizarse en el backend y no depender exclusivamente de la interfaz.
+
+- **R08F03T03P01:** modificar como gestor una salida de su establecimiento y comprobar que se permite.
+- **R08F03T03P02:** intentar modificar una salida de otro establecimiento y comprobar que se rechaza.
+- **R08F03T03P03:** manipular el identificador de la salida en una petición y comprobar que no se elude la autorización.
+- **R08F03T03P04:** comprobar que el administrador general puede gestionar salidas de distintos establecimientos.
+- **R08F03T03P05:** comprobar que un usuario sin permisos administrativos no puede utilizar las operaciones de gestión.
+
+##### R08F03T04 · Implementar las interfaces de gestión de salidas
+
+Crear las interfaces privadas necesarias para consultar, crear y modificar salidas organizadas.
+
+La selección de rutas deberá respetar las restricciones de R06.
+
+El gestor deberá trabajar únicamente con las salidas correspondientes a su establecimiento.
+
+- **R08F03T04P01:** acceder como gestor y comprobar que puede consultar las salidas de su establecimiento.
+- **R08F03T04P02:** crear una salida desde la interfaz y comprobar que queda registrada.
+- **R08F03T04P03:** seleccionar una ruta publicada y comprobar que puede asociarse a una nueva salida.
+- **R08F03T04P04:** seleccionar una ruta no publicada propia y comprobar que puede utilizarse.
+- **R08F03T04P05:** comprobar que no se ofrecen al gestor rutas no publicadas de otros establecimientos.
+- **R08F03T04P06:** acceder como administrador general y comprobar que puede gestionar salidas de distintos establecimientos.
+
+---
+
+#### R08F04 · Protección de salidas con reservas confirmadas
+
+El sistema debe impedir que las modificaciones de una salida alteren las condiciones esenciales de las reservas ya confirmadas.
+
+Cuando existan reservas confirmadas:
+
+- podrán modificarse las descripciones y las imágenes;
+- podrá aumentarse la capacidad;
+- podrá reducirse la capacidad sin bajar del número de reservas confirmadas;
+- no podrán modificarse la fecha, la hora, el punto de encuentro, el establecimiento ni la ruta asociada.
+
+Las comprobaciones deberán utilizar la información del sistema general de reservas definido en R10.
+
+El tratamiento de los cambios en el coste en créditos de una salida con reservas confirmadas queda pendiente de concretar dentro de las reglas generales de reservas.
+
+##### R08F04T01 · Consultar las reservas confirmadas de una salida
+
+Implementar la consulta necesaria para determinar si una salida tiene reservas confirmadas y conocer su número.
+
+Las reservas canceladas no deberán contar como plazas confirmadas.
+
+- **R08F04T01P01:** consultar una salida sin reservas y comprobar que su número de reservas confirmadas es cero.
+- **R08F04T01P02:** consultar una salida con varias reservas confirmadas y comprobar que se obtiene el número correcto.
+- **R08F04T01P03:** cancelar una reserva y comprobar que deja de contar como confirmada.
+- **R08F04T01P04:** comprobar que esta información se utiliza al validar las modificaciones de la salida.
+
+##### R08F04T02 · Bloquear modificaciones de condiciones esenciales
+
+Impedir la modificación de la fecha, la hora, el punto de encuentro, el establecimiento y la ruta asociada cuando existan reservas confirmadas.
+
+La restricción deberá aplicarse en el backend.
+
+- **R08F04T02P01:** intentar modificar la fecha de una salida con reservas confirmadas y comprobar que se rechaza.
+- **R08F04T02P02:** intentar modificar la hora y comprobar que se rechaza.
+- **R08F04T02P03:** intentar modificar el punto de encuentro y comprobar que se rechaza.
+- **R08F04T02P04:** intentar cambiar el establecimiento organizador y comprobar que se rechaza.
+- **R08F04T02P05:** intentar sustituir la ruta asociada y comprobar que se rechaza.
+- **R08F04T02P06:** comprobar que las operaciones rechazadas conservan los valores originales.
+
+##### R08F04T03 · Controlar las modificaciones de capacidad
+
+Permitir que la capacidad de una salida aumente o disminuya siempre que el resultado no sea inferior al número de reservas confirmadas.
+
+La comprobación deberá mantener la consistencia de la capacidad frente a operaciones de reserva simultáneas.
+
+- **R08F04T03P01:** aumentar la capacidad de una salida y comprobar que se actualiza.
+- **R08F04T03P02:** reducir la capacidad manteniéndola por encima del número de reservas confirmadas y comprobar que se permite.
+- **R08F04T03P03:** establecer una capacidad igual al número de reservas confirmadas y comprobar que se permite.
+- **R08F04T03P04:** intentar reducirla por debajo del número de reservas confirmadas y comprobar que se rechaza.
+- **R08F04T03P05:** comprobar que las operaciones simultáneas no producen una capacidad inferior al número de reservas confirmadas.
+
+##### R08F04T04 · Permitir modificaciones descriptivas
+
+Permitir la actualización de descripciones e imágenes aunque una salida tenga reservas confirmadas.
+
+Estas modificaciones no deberán alterar las condiciones esenciales protegidas.
+
+- **R08F04T04P01:** modificar la descripción de una salida con reservas confirmadas y comprobar que se permite.
+- **R08F04T04P02:** modificar sus imágenes y comprobar que los cambios se conservan.
+- **R08F04T04P03:** comprobar que una modificación descriptiva no altera la fecha, hora, ruta ni punto de encuentro.
+
+---
+
+#### R08F05 · Publicación, retirada y cancelación de salidas
+
+El sistema debe permitir publicar, retirar del catálogo y cancelar salidas organizadas mediante operaciones diferenciadas.
+
+Los gestores podrán realizar estas operaciones sobre las salidas de su establecimiento.
+
+El administrador general podrá realizarlas sobre las salidas de cualquier establecimiento.
+
+La retirada de una salida del catálogo público no deberá utilizarse para eludir la gestión de reservas futuras confirmadas.
+
+Cuando existan reservas futuras confirmadas y la salida deba dejar de celebrarse, deberá utilizarse la cancelación.
+
+La cancelación de una salida deberá integrarse con R10 para cancelar las reservas afectadas y con R04 para devolver los créditos correspondientes.
+
+Las operaciones deberán conservar el historial necesario para su trazabilidad.
+
+##### R08F05T01 · Implementar la publicación de salidas
+
+Implementar la operación que permita publicar una salida válida desde los perfiles autorizados.
+
+La publicación hará que la salida resulte accesible desde la consulta pública.
+
+El gestor podrá publicar directamente las salidas de su establecimiento.
+
+- **R08F05T01P01:** publicar una salida como gestor y comprobar que aparece en el listado público.
+- **R08F05T01P02:** publicar una salida como administrador general y comprobar que se permite.
+- **R08F05T01P03:** intentar publicar una salida sin ruta asociada y comprobar que se rechaza.
+- **R08F05T01P04:** intentar publicar una salida con información obligatoria incompleta y comprobar que se rechaza.
+- **R08F05T01P05:** intentar publicar como gestor una salida de otro establecimiento y comprobar que se rechaza.
+
+##### R08F05T02 · Implementar la retirada de salidas
+
+Implementar una operación que permita retirar una salida del catálogo público cuando no existan reservas futuras confirmadas.
+
+La retirada no eliminará físicamente la salida ni su información histórica.
+
+- **R08F05T02P01:** retirar una salida sin reservas futuras confirmadas y comprobar que deja de aparecer públicamente.
+- **R08F05T02P02:** intentar retirar una salida con reservas futuras confirmadas y comprobar que se rechaza.
+- **R08F05T02P03:** comprobar que las reservas canceladas no impiden por sí solas la retirada.
+- **R08F05T02P04:** retirar una salida con reservas históricas y comprobar que estas se conservan.
+- **R08F05T02P05:** comprobar que una retirada rechazada mantiene el estado anterior de la salida.
+
+##### R08F05T03 · Implementar la cancelación de salidas
+
+Implementar la operación que permita cancelar una salida cuando no vaya a celebrarse.
+
+La cancelación deberá impedir nuevas reservas.
+
+Cuando existan reservas confirmadas, la operación se integrará con R10 para cancelarlas y con R04 para devolver los créditos efectivamente consumidos.
+
+La cancelación de la salida y sus operaciones asociadas deberán mantener un estado consistente.
+
+- **R08F05T03P01:** cancelar una salida sin reservas y comprobar que queda registrada como cancelada.
+- **R08F05T03P02:** cancelar una salida con reservas confirmadas y comprobar que estas dejan de estar activas.
+- **R08F05T03P03:** comprobar que se devuelven los créditos consumidos por las reservas canceladas.
+- **R08F05T03P04:** comprobar que no se producen devoluciones duplicadas.
+- **R08F05T03P05:** intentar reservar una plaza en una salida cancelada y comprobar que se rechaza.
+- **R08F05T03P06:** comprobar que una cancelación fallida no deja incoherentes la salida, sus reservas y los movimientos de créditos.
+
+##### R08F05T04 · Conservar el historial de salidas
+
+Implementar la conservación de los datos necesarios para identificar las salidas retiradas o canceladas.
+
+La cancelación no deberá eliminar los registros históricos de las reservas ni los movimientos de créditos asociados.
+
+La relación entre la salida y su ruta deberá conservarse para permitir consultar posteriormente el recorrido previsto.
+
+- **R08F05T04P01:** retirar una salida y comprobar que sigue disponible para consulta administrativa.
+- **R08F05T04P02:** cancelar una salida y comprobar que se conserva su información.
+- **R08F05T04P03:** comprobar que se mantiene la relación histórica entre una salida y su ruta.
+- **R08F05T04P04:** comprobar que se conservan sus reservas canceladas.
+- **R08F05T04P05:** comprobar que los movimientos de créditos asociados pueden consultarse en el historial correspondiente.
+
+##### R08F05T05 · Implementar las acciones de publicación y cancelación en la interfaz
+
+Incorporar a las interfaces de gestión las acciones necesarias para publicar, retirar y cancelar salidas.
+
+Cuando una retirada sea rechazada por la existencia de reservas futuras confirmadas, deberá informarse del motivo.
+
+Las acciones disponibles deberán respetar los permisos del perfil autenticado.
+
+- **R08F05T05P01:** publicar una salida desde la interfaz y comprobar que aparece públicamente.
+- **R08F05T05P02:** retirar una salida sin reservas futuras confirmadas y comprobar que desaparece del listado público.
+- **R08F05T05P03:** intentar retirar una salida con reservas futuras confirmadas y comprobar que se informa del impedimento.
+- **R08F05T05P04:** cancelar una salida desde la interfaz y comprobar que se refleja su nuevo estado.
+- **R08F05T05P05:** comprobar que un gestor no dispone de acciones de gestión sobre salidas de otros establecimientos.
 
 ---
 
@@ -2623,8 +3010,9 @@ No modifican los requisitos principales ya definidos, pero deberán resolverse a
 - tratamiento de las reservas existentes cuando una cuenta sea desactivada;
 - plazos concretos de cancelación de cada tipo de reserva;
 - costes en créditos utilizados en los datos de demostración;
-- identificación de los eventos de demostración que serán generales o exclusivos para miembros.
+- identificación de los eventos de demostración que serán generales o exclusivos para miembros;
 - tratamiento de los cambios en el coste en créditos de un evento que ya tenga reservas confirmadas;
+- tratamiento de los cambios en el coste en créditos de una salida organizada que ya tenga reservas confirmadas;
 
 ### 4.5 Establecimientos y datos de demostración
 
@@ -2633,7 +3021,7 @@ No modifican los requisitos principales ya definidos, pero deberán resolverse a
 - horarios;
 - servicios concretos;
 - imágenes;
-- resto de datos definitivos de los establecimientos ficticios de Sevilla, Málaga y Granada.
+- resto de datos definitivos de los establecimientos ficticios de Sevilla, Málaga y Granada;
 - campos obligatorios y validaciones concretas para crear establecimientos;
 
 ### 4.6 Trazabilidad
