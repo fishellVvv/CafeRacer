@@ -261,6 +261,12 @@ El usuario registrado podrá:
 
 La reserva ordinaria de aparcamiento no requerirá una membresía activa.
 
+Los bloques admitirán nuevas reservas desde su creación hasta el comienzo de la franja horaria, siempre que se encuentren disponibles.
+
+Cada reserva corresponderá a una plaza dentro del bloque, sin asignación de un hueco físico concreto.
+
+Los bloques cancelados o cuya franja horaria ya haya comenzado no admitirán nuevas reservas.
+
 ### 3.5 Salidas organizadas
 
 El usuario registrado podrá consultar la información pública de las salidas organizadas por CafeRacer.
@@ -522,7 +528,30 @@ Podrá:
 - establecer coste en créditos;
 - modificar bloques;
 - cancelar bloques;
-- consultar las reservas asociadas.
+- consultar las reservas asociadas;
+
+Los bloques estarán disponibles para reservas desde su creación, sin necesidad de una publicación independiente.
+
+El gestor no podrá crear bloques activos con franjas horarias solapadas dentro de su establecimiento.
+
+Cuando existan reservas confirmadas, podrá modificar la capacidad siempre que no quede por debajo del número de plazas reservadas.
+
+Mientras existan reservas confirmadas, no podrá modificar:
+
+- fecha;
+- hora de inicio;
+- hora de fin;
+- establecimiento asociado;
+
+Cuando no existan reservas confirmadas, podrá modificar estos datos respetando las validaciones generales y la ausencia de solapamientos.
+
+El gestor podrá cancelar bloques de su establecimiento, incluso cuando existan reservas confirmadas.
+
+La cancelación provocará la anulación de las reservas asociadas y la devolución de los créditos efectivamente consumidos.
+
+Los bloques cancelados conservarán su información y su historial.
+
+El gestor no podrá administrar bloques pertenecientes a otros establecimientos.
 
 ### 5.6 Gestión de reservas individuales
 
@@ -762,6 +791,12 @@ La cancelación administrativa de una salida deberá conservar su historial, man
 ### 6.7 Aparcamiento
 
 El administrador podrá consultar y administrar los bloques de aparcamiento de cualquier establecimiento.
+
+El administrador general podrá crear, modificar y cancelar bloques de aparcamiento de cualquier establecimiento.
+
+Estas operaciones estarán sometidas a las mismas restricciones de validación, solapamientos, capacidad y protección de reservas confirmadas aplicables a los gestores.
+
+La cancelación administrativa de un bloque deberá conservar su historial y gestionar las reservas y devoluciones de créditos correspondientes.
 
 ### 6.8 Reservas
 

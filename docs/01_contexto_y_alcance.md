@@ -625,19 +625,26 @@ La creación y publicación de salidas por parte de los propios usuarios no form
 
 #### Reservas de aparcamiento
 
-La reserva de aparcamiento estará disponible para usuarios registrados y no requerirá necesariamente una membresía activa.
+La reserva de aparcamiento estará disponible para usuarios registrados y no requerirá una membresía activa.
 
-La reserva se realizará sobre bloques de disponibilidad predefinidos por cada establecimiento.
+La reserva se realizará sobre bloques de disponibilidad definidos por cada establecimiento.
 
 Cada bloque estará asociado, como mínimo, a:
 
 - establecimiento;
 - fecha;
-- franja horaria;
-- número de plazas disponibles;
-- coste en créditos, cuando corresponda.
+- hora de inicio;
+- hora de fin;
+- capacidad;
+- coste en créditos.
 
-Por ejemplo, un establecimiento podrá ofrecer diferentes bloques de mañana, tarde o noche con capacidades independientes.
+El coste será configurable y podrá ser igual a cero.
+
+Los bloques admitirán reservas desde su creación hasta el comienzo de su franja horaria, siempre que no estén cancelados, existan plazas disponibles y se cumplan las condiciones generales de reserva.
+
+No podrán existir bloques activos con franjas horarias solapadas dentro de un mismo establecimiento. Se permitirán bloques consecutivos cuyos horarios no se superpongan.
+
+No será necesario publicar los bloques mediante una operación independiente para permitir su reserva.
 
 El usuario reservará una plaza dentro de un bloque determinado.
 
@@ -760,7 +767,23 @@ Podrá:
 - definir el número de plazas disponibles;
 - establecer su coste en créditos;
 - modificar o cancelar bloques;
-- consultar las reservas realizadas.
+- consultar las reservas realizadas;
+
+Cuando un bloque tenga reservas confirmadas, el gestor podrá aumentar su capacidad o reducirla sin quedar por debajo del número de reservas confirmadas.
+
+Mientras existan reservas confirmadas, no podrán modificarse la fecha, el horario ni el establecimiento asociado.
+
+Los cambios de horario de un bloque sin reservas deberán respetar las reglas de validación y ausencia de solapamientos.
+
+El gestor podrá cancelar bloques de su establecimiento aunque existan reservas confirmadas.
+
+La cancelación impedirá nuevas reservas y provocará la cancelación de las reservas asociadas y la devolución de los créditos efectivamente consumidos.
+
+Los bloques cancelados conservarán su información y las relaciones históricas con las reservas y los movimientos de créditos correspondientes.
+
+Los bloques no dispondrán de operaciones independientes de publicación o retirada.
+
+Estas mismas restricciones serán aplicables al administrador general cuando gestione bloques de cualquier establecimiento.
 
 #### Créditos promocionales
 

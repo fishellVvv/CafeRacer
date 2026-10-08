@@ -2460,14 +2460,14 @@ Las acciones disponibles deberán respetar los permisos del perfil autenticado.
 - retirada;
 - cancelación;
 - gestión de las salidas del propio establecimiento por parte de su gestor;
-- gestión global por parte del administrador general.
+- gestión global por parte del administrador general;
 - publicación directa de salidas por los gestores autorizados;
 - utilización de rutas publicadas o rutas no publicadas gestionadas por el establecimiento;
 - protección de las condiciones esenciales cuando existan reservas confirmadas;
 - modificación de capacidad sin reducirla por debajo de las reservas confirmadas;
 - retirada condicionada a la ausencia de reservas futuras confirmadas;
 - cancelación de reservas asociadas y devolución de créditos cuando se cancele la salida;
-- conservación del historial y de la ruta asociada.
+- conservación del historial y de la ruta asociada;
 
 Toda salida organizada por CafeRacer deberá disponer de una ruta asociada.
 
@@ -2876,13 +2876,333 @@ Las acciones disponibles deberán respetar los permisos del perfil autenticado.
 - cancelación de bloques;
 - consulta de las reservas asociadas por perfiles autorizados;
 - gestión de los bloques del propio establecimiento por parte de su gestor;
-- gestión global por parte del administrador general.
+- gestión global por parte del administrador general;
+- reserva de bloques desde su creación hasta el comienzo de la franja horaria;
+- ausencia de solapamientos entre bloques activos de un mismo establecimiento;
+- protección de fecha, horario y establecimiento cuando existan reservas confirmadas;
+- modificación de capacidad sin reducirla por debajo de las reservas confirmadas;
+- cancelación de bloques con anulación de reservas y devolución de créditos;
+- conservación del historial de los bloques cancelados;
 
 CafeRacer gestionará la disponibilidad y capacidad de los bloques, pero no asignará al usuario un hueco físico concreto dentro del aparcamiento.
 
 La lógica común de reservas se desarrollará dentro de `R10 · Sistema de reservas`.
 
-Las funciones concretas asociadas a este requisito se desarrollarán posteriormente.
+Los bloques de aparcamiento estarán asociados a un establecimiento y dispondrán de una fecha, hora de inicio, hora de fin, capacidad y coste configurable en créditos, que podrá ser igual a cero.
+
+Cada bloque estará disponible para nuevas reservas desde su creación hasta el comienzo de su franja horaria, siempre que no esté cancelado, existan plazas disponibles y se cumplan las condiciones generales de reserva.
+
+No podrán existir bloques activos con franjas horarias solapadas dentro de un mismo establecimiento.
+
+Los usuarios registrados podrán reservar una plaza sin necesidad de disponer de una membresía activa.
+
+Cuando un bloque tenga reservas confirmadas, podrá modificarse su capacidad siempre que no quede por debajo del número de plazas reservadas.
+
+Mientras existan reservas confirmadas, no podrán modificarse su fecha, horario ni establecimiento.
+
+El tratamiento de los cambios en el coste en créditos de un bloque con reservas confirmadas quedará pendiente de concretar dentro de R10.
+
+Los gestores podrán cancelar bloques de su establecimiento, incluso cuando existan reservas confirmadas.
+
+La cancelación de un bloque provocará la cancelación de sus reservas y la devolución de los créditos efectivamente consumidos mediante los mecanismos generales de reservas y créditos.
+
+No será necesario desarrollar un sistema independiente de publicación o retirada de bloques.
+
+#### R09F01 · Información y estructura de los bloques de aparcamiento
+
+El sistema debe permitir almacenar bloques de disponibilidad de aparcamiento asociados a los establecimientos CafeRacer.
+
+Cada bloque representará un conjunto de plazas disponibles durante una franja horaria determinada.
+
+La información incluirá:
+
+- identificador;
+- establecimiento;
+- fecha;
+- hora de inicio;
+- hora de fin;
+- capacidad;
+- coste en créditos;
+- estado de cancelación.
+
+Los bloques no representarán plazas físicas individuales.
+
+##### R09F01T01 · Representar los bloques de aparcamiento
+
+Implementar la persistencia necesaria para almacenar los bloques y su relación con los establecimientos.
+
+El modelo deberá permitir conocer la capacidad de cada bloque y distinguir los bloques disponibles de aquellos que hayan sido cancelados.
+
+La representación concreta de los datos se definirá al diseñar el modelo de datos.
+
+- **R09F01T01P01:** registrar un bloque y comprobar que se conservan sus datos principales.
+- **R09F01T01P02:** comprobar que queda asociado al establecimiento correspondiente.
+- **R09F01T01P03:** registrar varios bloques en diferentes fechas y comprobar que pueden distinguirse.
+- **R09F01T01P04:** comprobar que se conserva su capacidad y coste en créditos.
+- **R09F01T01P05:** comprobar que puede identificarse si un bloque está cancelado.
+
+##### R09F01T02 · Validar la información de los bloques
+
+Implementar las validaciones necesarias para asegurar que los bloques presentan datos coherentes.
+
+Como mínimo, deberán comprobarse:
+
+- existencia de un establecimiento válido;
+- fecha y horario válidos;
+- coherencia entre el inicio y el fin de la franja;
+- capacidad positiva;
+- coste en créditos no negativo.
+
+- **R09F01T02P01:** crear un bloque con datos válidos y comprobar que se acepta.
+- **R09F01T02P02:** intentar crear un bloque sin establecimiento válido y comprobar que se rechaza.
+- **R09F01T02P03:** intentar crear un bloque con una franja horaria incoherente y comprobar que se rechaza.
+- **R09F01T02P04:** introducir una capacidad nula o negativa y comprobar que se rechaza.
+- **R09F01T02P05:** crear un bloque con coste de cero créditos y comprobar que se acepta.
+- **R09F01T02P06:** introducir un coste negativo y comprobar que se rechaza.
+
+##### R09F01T03 · Impedir solapamientos entre bloques
+
+Implementar una comprobación que impida registrar bloques activos con franjas horarias solapadas dentro de un mismo establecimiento.
+
+La comprobación deberá aplicarse tanto durante la creación como al modificar los horarios de un bloque.
+
+Los bloques cancelados no deberán impedir por sí solos la creación de nuevos bloques para la misma franja.
+
+Se permitirán bloques consecutivos siempre que sus intervalos horarios no se superpongan.
+
+- **R09F01T03P01:** crear dos bloques con franjas diferentes en un mismo establecimiento y comprobar que se permite.
+- **R09F01T03P02:** intentar crear dos bloques activos con horarios parcialmente solapados y comprobar que se rechaza.
+- **R09F01T03P03:** intentar crear un bloque con el mismo horario que otro activo del establecimiento y comprobar que se rechaza.
+- **R09F01T03P04:** crear bloques coincidentes en establecimientos diferentes y comprobar que se permite.
+- **R09F01T03P05:** crear dos bloques consecutivos sin solapamiento y comprobar que se permite.
+- **R09F01T03P06:** cancelar un bloque y comprobar que puede registrarse uno nuevo para la misma franja.
+- **R09F01T03P07:** intentar modificar un bloque provocando un solapamiento y comprobar que se rechaza.
+
+---
+
+#### R09F02 · Consulta de disponibilidad de aparcamiento
+
+El sistema debe permitir que los usuarios registrados consulten los bloques de aparcamiento disponibles.
+
+La consulta deberá mostrar la fecha, la franja horaria, las plazas disponibles y el coste en créditos.
+
+Un bloque comenzará a admitir reservas desde su creación, sin requerir una operación adicional de publicación.
+
+Dejará de admitir nuevas reservas al comenzar su franja horaria.
+
+Los bloques cancelados no estarán disponibles para nuevas reservas.
+
+La disponibilidad efectiva deberá calcularse teniendo en cuenta las reservas confirmadas y la capacidad de cada bloque.
+
+La creación efectiva de reservas corresponderá a R10.
+
+##### R09F02T01 · Implementar la consulta de bloques disponibles
+
+Implementar en el backend las operaciones necesarias para consultar los bloques de aparcamiento de los establecimientos.
+
+La información deberá permitir distinguir los bloques disponibles de aquellos que ya no admitan nuevas reservas.
+
+- **R09F02T01P01:** consultar los bloques de un establecimiento y comprobar que se obtienen correctamente.
+- **R09F02T01P02:** crear un bloque futuro y comprobar que queda disponible sin necesidad de publicarlo.
+- **R09F02T01P03:** comprobar que un bloque cancelado no se ofrece para nuevas reservas.
+- **R09F02T01P04:** comprobar que un bloque cuya franja ya ha comenzado no admite nuevas reservas.
+- **R09F02T01P05:** comprobar que se identifica correctamente el establecimiento al que pertenece cada bloque.
+
+##### R09F02T02 · Calcular las plazas disponibles
+
+Integrar la capacidad de los bloques con las reservas confirmadas gestionadas por R10.
+
+La disponibilidad se determinará a partir de la capacidad del bloque y del número de reservas confirmadas.
+
+Las reservas canceladas no deberán ocupar plazas.
+
+- **R09F02T02P01:** consultar un bloque sin reservas y comprobar que todas sus plazas están disponibles.
+- **R09F02T02P02:** consultar un bloque con reservas confirmadas y comprobar que se descuentan de la disponibilidad.
+- **R09F02T02P03:** cancelar una reserva y comprobar que deja de ocupar una plaza.
+- **R09F02T02P04:** consultar un bloque cuya capacidad esté completa y comprobar que no ofrece nuevas plazas.
+- **R09F02T02P05:** comprobar que la disponibilidad nunca presenta un número negativo de plazas.
+
+##### R09F02T03 · Implementar la interfaz de consulta de aparcamiento
+
+Crear las interfaces necesarias para que el usuario registrado consulte la disponibilidad de aparcamiento por establecimiento y franja horaria.
+
+La presentación deberá permitir conocer las condiciones de cada bloque antes de realizar una reserva.
+
+- **R09F02T03P01:** consultar los bloques disponibles de un establecimiento desde la interfaz.
+- **R09F02T03P02:** comprobar que se muestran la fecha y las horas correspondientes.
+- **R09F02T03P03:** comprobar que se presentan la capacidad disponible y el coste en créditos.
+- **R09F02T03P04:** comprobar que un bloque sin plazas disponibles no permite iniciar una nueva reserva válida.
+- **R09F02T03P05:** comprobar que los bloques cancelados no aparecen como opciones reservables.
+
+---
+
+#### R09F03 · Gestión de bloques por perfiles autorizados
+
+El sistema debe permitir que los gestores creen y administren bloques de aparcamiento correspondientes a su establecimiento.
+
+El administrador general podrá administrar los bloques de cualquier establecimiento.
+
+Las operaciones deberán comprobar los permisos del perfil autenticado y respetar las validaciones del recurso.
+
+##### R09F03T01 · Implementar la creación de bloques
+
+Implementar en el backend una operación que permita crear bloques de aparcamiento a los perfiles autorizados.
+
+Cuando la operación sea realizada por un gestor, el bloque deberá quedar asociado a su establecimiento.
+
+El administrador general podrá crear bloques para cualquier establecimiento.
+
+- **R09F03T01P01:** crear un bloque como gestor y comprobar que queda asociado a su establecimiento.
+- **R09F03T01P02:** crear un bloque como administrador general para otro establecimiento.
+- **R09F03T01P03:** comprobar que el bloque queda disponible para reservas desde su creación, cuando corresponda.
+- **R09F03T01P04:** intentar crear un bloque como usuario registrado sin rol administrativo y comprobar que se rechaza.
+
+##### R09F03T02 · Restringir la gestión al establecimiento autorizado
+
+Integrar las operaciones de aparcamiento con las comprobaciones de autenticación y autorización definidas en R02.
+
+Un gestor únicamente podrá administrar bloques pertenecientes a su establecimiento.
+
+Las restricciones deberán aplicarse en el backend, independientemente de la interfaz.
+
+- **R09F03T02P01:** gestionar como gestor un bloque de su establecimiento y comprobar que se permite.
+- **R09F03T02P02:** intentar modificar un bloque de otro establecimiento y comprobar que se rechaza.
+- **R09F03T02P03:** manipular el identificador de un bloque en una petición y comprobar que no se elude la autorización.
+- **R09F03T02P04:** comprobar que el administrador general puede gestionar bloques de distintos establecimientos.
+- **R09F03T02P05:** comprobar que un usuario sin permisos administrativos no puede utilizar las operaciones de gestión.
+
+##### R09F03T03 · Implementar la interfaz de gestión de aparcamiento
+
+Crear una interfaz privada para que los gestores consulten y administren los bloques de su establecimiento.
+
+El administrador general podrá utilizar las herramientas de gestión correspondientes sobre cualquier establecimiento.
+
+- **R09F03T03P01:** acceder como gestor y comprobar que puede consultar los bloques de su establecimiento.
+- **R09F03T03P02:** crear un bloque desde la interfaz y comprobar que queda registrado.
+- **R09F03T03P03:** introducir información inválida y comprobar que se informa del error.
+- **R09F03T03P04:** intentar crear un bloque solapado y comprobar que la interfaz informa del rechazo.
+- **R09F03T03P05:** acceder como administrador general y comprobar que puede gestionar bloques de distintos establecimientos.
+
+---
+
+#### R09F04 · Modificación de bloques con reservas confirmadas
+
+El sistema debe permitir modificar los bloques de aparcamiento respetando las reservas ya confirmadas.
+
+Cuando un bloque tenga reservas confirmadas:
+
+- podrá aumentarse su capacidad;
+- podrá reducirse su capacidad sin quedar por debajo del número de reservas confirmadas;
+- no podrán modificarse su fecha, horario ni establecimiento.
+
+Cuando no existan reservas confirmadas, podrán modificarse estos datos respetando las validaciones generales y la ausencia de solapamientos.
+
+El tratamiento de los cambios de coste con reservas confirmadas se resolverá dentro de R10.
+
+##### R09F04T01 · Consultar las reservas confirmadas de un bloque
+
+Implementar la consulta necesaria para determinar cuántas reservas confirmadas tiene un bloque.
+
+Las reservas canceladas no deberán considerarse plazas ocupadas.
+
+- **R09F04T01P01:** consultar un bloque sin reservas y comprobar que su número de reservas confirmadas es cero.
+- **R09F04T01P02:** consultar un bloque con reservas confirmadas y comprobar que se obtiene el número correcto.
+- **R09F04T01P03:** cancelar una reserva y comprobar que deja de contar como confirmada.
+- **R09F04T01P04:** comprobar que esta información se utiliza al validar las modificaciones del bloque.
+
+##### R09F04T02 · Proteger la fecha, el horario y el establecimiento
+
+Impedir que se modifiquen la fecha, las horas o el establecimiento de un bloque que tenga reservas confirmadas.
+
+La restricción deberá aplicarse en el backend.
+
+- **R09F04T02P01:** intentar modificar la fecha de un bloque con reservas confirmadas y comprobar que se rechaza.
+- **R09F04T02P02:** intentar modificar su hora de inicio y comprobar que se rechaza.
+- **R09F04T02P03:** intentar modificar su hora de fin y comprobar que se rechaza.
+- **R09F04T02P04:** intentar modificar su establecimiento y comprobar que se rechaza.
+- **R09F04T02P05:** comprobar que las operaciones rechazadas conservan los valores originales.
+
+##### R09F04T03 · Controlar las modificaciones de capacidad
+
+Permitir que la capacidad de un bloque aumente o disminuya siempre que el resultado no sea inferior al número de reservas confirmadas.
+
+La comprobación deberá mantener la consistencia frente a nuevas reservas realizadas simultáneamente.
+
+- **R09F04T03P01:** aumentar la capacidad de un bloque y comprobar que se actualiza.
+- **R09F04T03P02:** reducir su capacidad manteniéndola por encima del número de reservas confirmadas y comprobar que se permite.
+- **R09F04T03P03:** establecer una capacidad igual al número de reservas confirmadas y comprobar que se permite.
+- **R09F04T03P04:** intentar reducirla por debajo del número de reservas confirmadas y comprobar que se rechaza.
+- **R09F04T03P05:** comprobar que las operaciones simultáneas no producen una capacidad inferior a las reservas confirmadas.
+
+##### R09F04T04 · Implementar la edición de bloques
+
+Implementar las operaciones y controles de interfaz necesarios para modificar bloques respetando las restricciones establecidas.
+
+La interfaz deberá informar cuando una modificación no sea válida debido a reservas confirmadas o solapamientos.
+
+- **R09F04T04P01:** modificar un bloque sin reservas y comprobar que se conservan los cambios.
+- **R09F04T04P02:** modificar la capacidad de un bloque con reservas confirmadas dentro de los límites permitidos.
+- **R09F04T04P03:** intentar modificar su horario con reservas confirmadas y comprobar que se informa del rechazo.
+- **R09F04T04P04:** intentar modificar un horario provocando un solapamiento y comprobar que se rechaza.
+- **R09F04T04P05:** comprobar que la interfaz no permite eludir las validaciones del backend.
+
+---
+
+#### R09F05 · Cancelación de bloques de aparcamiento
+
+El sistema debe permitir cancelar bloques de aparcamiento mediante una operación administrativa.
+
+Los gestores podrán cancelar los bloques de su establecimiento.
+
+El administrador general podrá cancelar bloques de cualquier establecimiento.
+
+Un bloque podrá cancelarse aunque existan reservas confirmadas.
+
+La cancelación impedirá nuevas reservas y deberá integrarse con R10 para cancelar las reservas asociadas y con R04 para devolver los créditos efectivamente consumidos.
+
+No será necesario desarrollar operaciones independientes de retirada o despublicación de bloques.
+
+La cancelación deberá conservar el bloque y sus relaciones históricas.
+
+##### R09F05T01 · Implementar la cancelación de bloques
+
+Implementar una operación que permita cancelar un bloque de aparcamiento.
+
+La cancelación deberá impedir nuevas reservas.
+
+Cuando existan reservas confirmadas, deberán cancelarse mediante el sistema general de reservas y devolverse los créditos correspondientes.
+
+El cambio de estado del bloque y las operaciones asociadas deberán mantener un resultado consistente.
+
+- **R09F05T01P01:** cancelar un bloque sin reservas y comprobar que queda registrado como cancelado.
+- **R09F05T01P02:** cancelar un bloque con reservas confirmadas y comprobar que estas dejan de estar activas.
+- **R09F05T01P03:** comprobar que se devuelven los créditos consumidos por las reservas canceladas.
+- **R09F05T01P04:** comprobar que no se producen devoluciones duplicadas.
+- **R09F05T01P05:** intentar realizar una nueva reserva sobre un bloque cancelado y comprobar que se rechaza.
+- **R09F05T01P06:** comprobar que una cancelación fallida no deja incoherentes el bloque, sus reservas y los movimientos de créditos.
+
+##### R09F05T02 · Conservar el historial de los bloques
+
+Implementar la conservación de los datos necesarios para identificar los bloques cancelados.
+
+La cancelación no deberá eliminar físicamente el bloque ni los registros históricos de sus reservas y movimientos de créditos.
+
+- **R09F05T02P01:** cancelar un bloque y comprobar que continúa disponible para consulta administrativa.
+- **R09F05T02P02:** comprobar que se conserva la relación entre el bloque y sus reservas canceladas.
+- **R09F05T02P03:** comprobar que los movimientos de créditos asociados permanecen consultables.
+- **R09F05T02P04:** comprobar que los bloques cancelados no impiden por sí solos crear nuevos bloques para la misma franja horaria.
+
+##### R09F05T03 · Implementar la cancelación desde la interfaz
+
+Incorporar a la interfaz administrativa una acción para cancelar bloques de aparcamiento.
+
+La interfaz deberá reflejar el estado de cancelación y evitar presentar el bloque como disponible para nuevas reservas.
+
+- **R09F05T03P01:** cancelar un bloque desde la interfaz de gestión y comprobar que se actualiza su estado.
+- **R09F05T03P02:** cancelar un bloque con reservas y comprobar que se refleja su cancelación.
+- **R09F05T03P03:** comprobar que un gestor no puede cancelar bloques pertenecientes a otros establecimientos.
+- **R09F05T03P04:** comprobar que el administrador general puede cancelar bloques de cualquier establecimiento.
+- **R09F05T03P05:** comprobar que los bloques cancelados continúan siendo identificables en las consultas administrativas.
 
 ---
 
@@ -3013,6 +3333,7 @@ No modifican los requisitos principales ya definidos, pero deberán resolverse a
 - identificación de los eventos de demostración que serán generales o exclusivos para miembros;
 - tratamiento de los cambios en el coste en créditos de un evento que ya tenga reservas confirmadas;
 - tratamiento de los cambios en el coste en créditos de una salida organizada que ya tenga reservas confirmadas;
+- tratamiento de los cambios en el coste en créditos de un bloque de aparcamiento que ya tenga reservas confirmadas;
 
 ### 4.5 Establecimientos y datos de demostración
 
