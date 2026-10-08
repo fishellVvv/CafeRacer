@@ -1,0 +1,185 @@
+# AGENTS.md
+
+## Project overview
+
+CafeRacer is the final project for the Higher Technician in Web Application Development (DAW) by Víctor García Vigil.
+
+This repository contains both the project source code and the stable internal documentation used to define, design, implement and validate the application.
+
+The stable project documentation is located in `docs/` and must be treated as the main functional and technical source of truth.
+
+## Primary instructions for agents
+
+Before making any functional, technical or structural decision, review the relevant documentation in `docs/`.
+
+Do not start implementing based only on assumptions, partial memory or inferred behaviour.
+
+If a task affects a feature, business rule, permission, entity, interface or workflow, first identify which stable documents apply and read them.
+
+At minimum, consider these documents when relevant:
+
+- `docs/01_contexto_y_alcance.md`
+- `docs/02_actores_y_permisos.md`
+- `docs/03_requisitos_rftp.md`
+- `docs/04_casos_de_uso.md`
+- `docs/05_modelo_de_datos.md`
+- any later stable document added to `docs/`
+
+If a later stable document exists, prefer it over older planning material.
+
+## Source of truth and priority
+
+Use this priority order for CafeRacer decisions:
+
+1. Stable documentation in `docs/`
+2. Explicit instructions in the current task
+3. Existing implementation, only when it reflects or complements documented decisions
+
+Do not invent new functionality, business rules, permissions, entities or flows unless the current task explicitly requires proposing them.
+
+If documentation is missing, ambiguous or contradictory, stop and report the issue instead of silently deciding on your own.
+
+## Scope control
+
+Keep the project realistic for a DAW final project.
+
+Prefer solutions that are:
+
+- understandable
+- maintainable
+- academically justifiable
+- consistent with the documented scope
+
+Avoid unnecessary complexity, overengineering, speculative abstractions and dependencies that do not provide clear value.
+
+Do not expand the project scope just because an implementation idea seems attractive.
+
+## Traceability
+
+Maintain traceability whenever possible:
+
+**Requirement → Function → Task → Test → Code → Commit**
+
+When working on a change, identify the related requirement or use case if it is known.
+
+Use `docs/03_requisitos_rftp.md` and `docs/04_casos_de_uso.md` as the main references for this traceability.
+
+## Working method
+
+Use an iterative workflow:
+
+**definition → documentation → design → implementation → tests → review → commit → documentation update**
+
+When performing a task:
+
+1. Understand the requested scope.
+2. Review the relevant `docs/` files.
+3. Identify impacted files and decisions.
+4. Implement only the requested change.
+5. Update tests when applicable.
+6. Review the result.
+7. Report any documentation impact or pending decision.
+
+Do not mix unrelated changes in the same task unless clearly necessary.
+
+## Documentation rules
+
+The Markdown files in `docs/` are stable internal project documentation. They are not the final academic report, but they are the main foundation for it.
+
+Before modifying a document in `docs/`:
+
+- review related documents
+- avoid contradictions
+- avoid unnecessary duplication
+- preserve coherence with the rest of the project documentation
+
+Do not present something as implemented, tested or verified if it is not.
+
+If implementation reveals that a documented decision must change, report the discrepancy and update the affected documentation only when the task requires or allows it.
+
+If some information is still unknown, mark it clearly as pending instead of inventing it.
+
+## Language conventions
+
+Use these conventions unless the current task explicitly requires otherwise:
+
+- stable project documentation in `docs/`: **Spanish**
+- academic writing and memory-related content: **Spanish**
+- commit messages: **English**
+- code, identifiers and technical naming: **English**
+- agent operational instructions such as this file: **English**
+
+Keep the language clear, precise and concise.
+
+## Technical expectations
+
+CafeRacer must demonstrate DAW-related competencies, so implementations should consider, when applicable:
+
+- frontend and backend separation
+- API design
+- relational database design
+- authentication
+- role-based authorization
+- validation
+- business rules
+- security
+- testing
+- deployment readiness
+- version control discipline
+
+Apply appropriate safeguards in implementation, especially around:
+
+- authentication and authorization
+- ownership restrictions
+- input validation
+- relational integrity
+- secure credential handling
+- error handling
+- protected administrative actions
+
+Never expose secrets or credentials in source code.
+
+## Git conventions
+
+Use Conventional Commits:
+
+`type(scope): description`
+
+Scope is optional.
+
+Common types:
+
+- `feat`
+- `fix`
+- `docs`
+- `refactor`
+- `test`
+- `style`
+- `chore`
+- `build`
+- `ci`
+- `perf`
+- `revert`
+
+Commit messages must be:
+
+- in English
+- lowercase
+- brief
+- specific
+- without a final period
+
+Each commit should represent one logical unit of change.
+
+## Agent behaviour expectations
+
+When asked to implement or modify something, do not jump directly into code if the relevant documentation has not been reviewed first.
+
+When useful, explicitly mention:
+
+- which `docs/` files were reviewed
+- which requirement or use case is affected
+- whether the change may require updating documentation
+- whether there are pending decisions or ambiguities
+
+If the request is underspecified and the missing detail could affect functional correctness, stop and ask for clarification or report the ambiguity instead of guessing.

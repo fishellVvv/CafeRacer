@@ -5,7 +5,7 @@
 **Alumno:** Víctor García Vigil  
 **Tutor:** José Manuel Prieto Gordo  
 **Curso:** 2026  
-**Estado:** Definición funcional completada · Diseño técnico pendiente
+**Estado:** Definición funcional completada · Modelo de datos en desarrollo
 
 ## Descripción
 
@@ -56,7 +56,7 @@ Las funcionalidades previstas incluyen:
 - Membresías mensuales, trimestrales y anuales
 - Sistema interno de créditos, asignaciones y recompensas
 - Catálogo público de rutas para motos
-- Descarga de archivos GPX para miembros activos
+- Descarga de archivos GPX para socios con membresía activa
 - Organización de salidas en moto vinculadas a rutas
 - Publicación y gestión de eventos
 - Reservas de eventos, salidas organizadas y plazas de aparcamiento
@@ -92,47 +92,66 @@ La selección tecnológica definitiva se documentará antes de su implementació
 
 La documentación técnica y funcional estable del proyecto se encuentra en [`docs/`](./docs/).
 
-Actualmente incluye:
+El punto de entrada y estado general de la documentación se mantiene en:
+
+- [`00_indice.md`](./docs/00_indice.md) — índice, estado y relación entre los documentos del proyecto
+
+Actualmente la documentación principal incluye:
 
 - [`01_contexto_y_alcance.md`](./docs/01_contexto_y_alcance.md) — contexto, objetivos, alcance funcional y límites del proyecto
 - [`02_actores_y_permisos.md`](./docs/02_actores_y_permisos.md) — actores, roles, permisos y reglas de autorización
 - [`03_requisitos_rftp.md`](./docs/03_requisitos_rftp.md) — requisitos, funciones, tareas y pruebas previstas
+- [`04_casos_de_uso.md`](./docs/04_casos_de_uso.md) — 29 casos de uso documentados y sus diagramas UML
+- [`05_modelo_de_datos.md`](./docs/05_modelo_de_datos.md) — modelo de datos, actualmente en desarrollo
 
-Esta documentación constituye la referencia interna del desarrollo y evolucionará conforme se adopten decisiones técnicas y se implementen las funcionalidades.
+Los diagramas y sus fuentes editables se almacenan en [`docs/diagrams/`](./docs/diagrams/).
 
-No debe confundirse con la memoria académica final del TFG, que se elaborará progresivamente a partir de las decisiones, implementaciones y resultados comprobados.
+La documentación constituye la referencia interna estable del desarrollo y evolucionará conforme se adopten decisiones técnicas y se implementen las funcionalidades.
+
+No debe confundirse con la memoria académica final del TFG, que se elaborará progresivamente a partir de la definición, diseño, implementación y resultados comprobados.
 
 ## Desarrollo
 
 El proyecto recibió autorización del tutor para comenzar su desarrollo el **27 de septiembre de 2026**.
 
-El desarrollo seguirá un proceso iterativo de definición, documentación, implementación, pruebas, revisión y actualización documental.
+El trabajo seguirá un proceso iterativo:
 
-La trazabilidad se mantendrá mediante la relación: **Requisito → Función → Tarea → Prueba → Código → Commit**
+**definición → documentación → diseño → implementación → pruebas → revisión → commit → actualización documental**
 
-Los cambios se registrarán mediante Git, utilizando mensajes de commit basados en la convención Conventional Commits.
+La trazabilidad se mantendrá mediante la relación:
 
-La documentación se actualizará cuando se adopten decisiones relevantes o existan diferencias justificadas entre lo planificado y lo implementado.
+**Requisito → Función → Tarea → Prueba → Código → Commit**
+
+Los cambios se registrarán mediante Git, utilizando mensajes de commit basados en Conventional Commits.
+
+Las instrucciones operativas para agentes que trabajen sobre el repositorio se encuentran en [`AGENTS.md`](./AGENTS.md).
+
+Antes de implementar o modificar funcionalidades deberán revisarse los documentos estables relacionados en `docs/`.
 
 ## Estado del proyecto
 
-La definición funcional principal de CafeRacer está completada.
+La definición funcional principal de CafeRacer se encuentra consolidada.
 
-Se han documentado los doce requisitos principales, identificados como **R01–R12**, con sus correspondientes funciones, tareas y pruebas previstas.
+Actualmente se han completado:
 
-También se encuentran definidos los actores funcionales, sus permisos y las reglas de negocio principales.
+- contexto, alcance y límites del proyecto
+- definición de actores, roles y permisos
+- RFTP con los doce requisitos principales, sus funciones, tareas y pruebas previstas
+- inventario y especificación de 29 casos de uso
+- diagramas UML de casos de uso, con fuente editable Draw.io y exportaciones SVG
 
-El proyecto continúa en desarrollo y todavía quedan pendientes:
+La fase actual corresponde al **diseño del modelo de datos**.
 
-- Determinadas parametrizaciones y datos de demostración
-- Definición de la arquitectura y selección tecnológica definitiva
-- Diseño del modelo de datos relacional
-- Diseño de la API y las interfaces
-- Implementación de las funcionalidades
-- Ejecución y documentación de las pruebas
-- Despliegue de la aplicación
-- Elaboración progresiva y cierre de la memoria académica
+La implementación de la aplicación todavía no ha comenzado.
 
-Las funciones, tareas y pruebas del RFTP representan el trabajo planificado. No deben interpretarse como funcionalidades ya implementadas ni como pruebas ejecutadas.
+Después del modelo de datos se abordarán progresivamente:
 
-El siguiente objetivo del proyecto es abordar el diseño técnico y preparar una implementación progresiva que mantenga la coherencia con la documentación funcional aprobada.
+- arquitectura técnica
+- navegación e interfaces
+- diseño de la API
+- implementación de las funcionalidades
+- ejecución y documentación de las pruebas
+- despliegue
+- elaboración y cierre progresivo de la memoria académica
+
+Las funciones, tareas y pruebas del RFTP representan trabajo planificado. No deben interpretarse como funcionalidades ya implementadas ni como pruebas ejecutadas.
