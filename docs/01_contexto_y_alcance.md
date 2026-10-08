@@ -18,8 +18,8 @@ El proyecto plantea una plataforma asociada a una franquicia ficticia de estable
 
 La plataforma combina dos vertientes principales:
 
-- la presencia digital pública de la franquicia y sus establecimientos;
-- un sistema de cuentas de usuario con servicios privados, créditos y una membresía opcional que proporciona ventajas adicionales dentro del ecosistema CafeRacer.
+- la presencia digital pública de la franquicia y sus establecimientos
+- un sistema de cuentas de usuario con servicios privados, créditos y una membresía opcional que proporciona ventajas adicionales dentro del ecosistema CafeRacer
 
 CafeRacer pretende reunir en un único entorno información sobre establecimientos, rutas, eventos, actividades y productos de merchandising, junto con funcionalidades privadas destinadas a usuarios registrados, ventajas adicionales para miembros activos y herramientas internas de gestión para los responsables de los establecimientos y la administración general de la franquicia.
 
@@ -39,12 +39,12 @@ Cada establecimiento combina distintas funciones y puede actuar como punto de en
 
 El concepto inicial contempla como elementos comunes:
 
-- cafetería;
-- terraza o espacio asociado a la cafetería;
-- aparcamiento para motos;
-- espacio cultural polivalente destinado a exposiciones, conciertos y otros eventos;
-- oficina o zona interna de gestión;
-- zona de exposición y venta de merchandising CafeRacer.
+- cafetería
+- terraza o espacio asociado a la cafetería
+- aparcamiento para motos
+- espacio cultural polivalente destinado a exposiciones, conciertos y otros eventos
+- oficina o zona interna de gestión
+- zona de exposición y venta de merchandising CafeRacer
 
 Estos elementos conforman la identidad básica de los establecimientos de la franquicia.
 
@@ -56,13 +56,13 @@ La estructura modular del concepto permite que determinados establecimientos inc
 
 Entre las posibles ampliaciones físicas de un establecimiento se contemplan:
 
-- restaurante;
-- estudio de tatuajes;
-- barbería o peluquería;
-- librería o espacio dedicado a publicaciones;
-- zona dedicada a música y formatos físicos como discos de vinilo;
-- exposición o concesionario de marcas de motos relacionadas con la identidad del establecimiento;
-- otros servicios compatibles con la cultura y orientación de la franquicia.
+- restaurante
+- estudio de tatuajes
+- barbería o peluquería
+- librería o espacio dedicado a publicaciones
+- zona dedicada a música y formatos físicos como discos de vinilo
+- exposición o concesionario de marcas de motos relacionadas con la identidad del establecimiento
+- otros servicios compatibles con la cultura y orientación de la franquicia
 
 La existencia de estos servicios adicionales no implica que deban disponer de funcionalidades específicas dentro de la aplicación. En el alcance inicial podrán tratarse simplemente como servicios asociados a la ficha de cada establecimiento.
 
@@ -76,11 +76,11 @@ Esta función responde a una práctica habitual entre los moteros: utilizar dete
 
 Dentro de este concepto, un establecimiento CafeRacer puede desempeñar distintos papeles:
 
-- punto de salida o reunión antes de una ruta;
-- punto de llegada y despedida después de una actividad;
-- parada de descanso para moteros que se encuentran de viaje;
-- lugar habitual de reunión para grupos locales;
-- sede o punto de referencia para eventos y actividades organizadas por la propia franquicia.
+- punto de salida o reunión antes de una ruta
+- punto de llegada y despedida después de una actividad
+- parada de descanso para moteros que se encuentran de viaje
+- lugar habitual de reunión para grupos locales
+- sede o punto de referencia para eventos y actividades organizadas por la propia franquicia
 
 La combinación de cafetería, aparcamiento para motos, espacios sociales y ambiente relacionado con la cultura motera pretende favorecer de forma natural este uso.
 
@@ -98,9 +98,9 @@ La membresía CafeRacer será una suscripción opcional asociada a la cuenta del
 
 La membresía podrá contratarse con periodicidad:
 
-- mensual;
-- trimestral;
-- anual.
+- mensual
+- trimestral
+- anual
 
 La contratación y renovación se representarán dentro del TFG mediante un flujo controlado sin pago económico real.
 
@@ -110,8 +110,8 @@ En una primera activación, la vigencia comenzará en la fecha de confirmación 
 
 Cuando se solicite una renovación:
 
-- si la membresía continúa activa en el momento de la confirmación, el nuevo periodo se añadirá a partir de la fecha de finalización vigente;
-- si la membresía ya ha expirado, el nuevo periodo comenzará en la fecha de confirmación.
+- si la membresía continúa activa en el momento de la confirmación, el nuevo periodo se añadirá a partir de la fecha de finalización vigente
+- si la membresía ya ha expirado, el nuevo periodo comenzará en la fecha de confirmación
 
 El usuario podrá seleccionar una modalidad diferente al renovar.
 
@@ -119,11 +119,11 @@ Cada usuario podrá disponer como máximo de una solicitud de membresía pendien
 
 Mientras la membresía permanezca activa, el usuario tendrá acceso a ventajas adicionales, entre ellas:
 
-- asignación mensual de créditos incluida con la membresía;
-- participación en las salidas organizadas por CafeRacer;
-- acceso a eventos o actividades identificados expresamente como exclusivos para miembros;
-- descarga de archivos GPX asociados a las rutas cuando estén disponibles;
-- otros beneficios que puedan definirse dentro del alcance del proyecto.
+- asignación mensual de créditos incluida con la membresía
+- participación en las salidas organizadas por CafeRacer
+- acceso a eventos o actividades identificados expresamente como exclusivos para miembros
+- descarga de archivos GPX asociados a las rutas cuando estén disponibles
+- otros beneficios que puedan definirse dentro del alcance del proyecto
 
 La información general de los establecimientos, rutas publicadas, eventos públicos y merchandising continuará siendo accesible sin membresía conforme a las reglas de acceso definidas para cada recurso.
 
@@ -171,9 +171,9 @@ La cantidad mensual y la regla de redondeo para asignaciones proporcionales se d
 
 Los créditos podrán utilizarse en determinadas operaciones de la plataforma, entre ellas:
 
-- reservas de plazas de aparcamiento;
-- reservas de plazas en eventos;
-- reservas de plazas en salidas organizadas por CafeRacer cuando el usuario cumpla además los requisitos de acceso correspondientes.
+- reservas de plazas de aparcamiento
+- reservas de plazas en eventos
+- reservas de plazas en salidas organizadas por CafeRacer cuando el usuario cumpla además los requisitos de acceso correspondientes
 
 Cada recurso podrá tener un coste configurable en créditos, incluyendo la posibilidad de establecer un coste igual a cero.
 
@@ -181,10 +181,10 @@ Disponer de créditos suficientes no implicará por sí solo tener permiso para 
 
 Antes de realizar una operación que consuma créditos, el sistema deberá comprobar:
 
-- que el usuario está autenticado;
-- que dispone de permiso para acceder al recurso;
-- que dispone de saldo suficiente;
-- que se cumplen las demás reglas aplicables a la operación.
+- que el usuario está autenticado
+- que dispone de permiso para acceder al recurso
+- que dispone de saldo suficiente
+- que se cumplen las demás reglas aplicables a la operación
 
 El saldo de una cuenta nunca podrá ser inferior a cero.
 
@@ -218,21 +218,21 @@ Todos los movimientos de créditos deberán quedar registrados.
 
 El sistema deberá permitir conocer, como mínimo:
 
-- la fecha del movimiento;
-- la cuenta de origen cuando exista;
-- la cuenta de destino;
-- la cantidad de créditos;
-- el tipo de operación;
-- el motivo o concepto asociado;
-- el saldo resultante cuando corresponda.
+- la fecha del movimiento
+- la cuenta de origen cuando exista
+- la cuenta de destino
+- la cantidad de créditos
+- el tipo de operación
+- el motivo o concepto asociado
+- el saldo resultante cuando corresponda
 
 Entre los tipos de movimiento podrán existir operaciones como:
 
-- asignación mensual por membresía;
-- consumo por reserva;
-- devolución por cancelación;
-- asignación realizada por el administrador;
-- recompensa transferida por un establecimiento.
+- asignación mensual por membresía
+- consumo por reserva
+- devolución por cancelación
+- asignación realizada por el administrador
+- recompensa transferida por un establecimiento
 
 Los movimientos confirmados no podrán editarse ni eliminarse mediante las funcionalidades ordinarias de la aplicación.
 
@@ -246,12 +246,12 @@ Las operaciones que modifiquen créditos deberán mantener la consistencia entre
 
 No forman parte del alcance inicial del TFG:
 
-- compra directa de paquetes de créditos;
-- conversión de créditos en dinero;
-- transferencias de créditos entre usuarios;
-- generación automática de créditos a partir de consumiciones o compras registradas en sistemas de caja o TPV;
-- caducidad de créditos;
-- promociones avanzadas con multiplicadores o reglas automáticas.
+- compra directa de paquetes de créditos
+- conversión de créditos en dinero
+- transferencias de créditos entre usuarios
+- generación automática de créditos a partir de consumiciones o compras registradas en sistemas de caja o TPV
+- caducidad de créditos
+- promociones avanzadas con multiplicadores o reglas automáticas
 
 ---
 
@@ -287,11 +287,11 @@ El proyecto debe permitir aplicar de manera integrada competencias de Desarrollo
 
 CafeRacer contempla cinco actores funcionales principales:
 
-- **Visitante:** persona que accede a los contenidos públicos sin necesidad de iniciar sesión.
-- **Usuario registrado:** persona que dispone de una cuenta gratuita en CafeRacer y puede acceder a servicios que requieren autenticación, utilizar créditos y recibir recompensas.
-- **Socio con membresía activa:** usuario registrado que mantiene activa una membresía CafeRacer y dispone además de las ventajas exclusivas asociadas a ella.
-- **Gestor de establecimiento:** usuario autorizado para administrar determinados contenidos y servicios del establecimiento que tiene asignado.
-- **Administrador general:** usuario con capacidad de gestión global sobre la plataforma y los diferentes establecimientos.
+- **Visitante:** persona que accede a los contenidos públicos sin necesidad de iniciar sesión
+- **Usuario registrado:** persona que dispone de una cuenta gratuita en CafeRacer y puede acceder a servicios que requieren autenticación, utilizar créditos y recibir recompensas
+- **Socio con membresía activa:** usuario registrado que mantiene activa una membresía CafeRacer y dispone además de las ventajas exclusivas asociadas a ella
+- **Gestor de establecimiento:** usuario autorizado para administrar determinados contenidos y servicios del establecimiento que tiene asignado
+- **Administrador general:** usuario con capacidad de gestión global sobre la plataforma y los diferentes establecimientos
 
 La condición de usuario registrado y la existencia de una membresía son conceptos independientes del rol administrativo.
 
@@ -317,12 +317,12 @@ Cada establecimiento podrá disponer de información como su localización, hora
 
 La parte pública incluirá además:
 
-- agenda de eventos y actividades;
-- catálogo informativo de productos de merchandising;
-- catálogo de rutas para motos;
-- información básica y detallada de los recorridos publicados;
-- consulta de las actividades asociadas a los establecimientos;
-- utilización de la ubicación del usuario, previa autorización, para identificar el establecimiento CafeRacer más cercano.
+- agenda de eventos y actividades
+- catálogo informativo de productos de merchandising
+- catálogo de rutas para motos
+- información básica y detallada de los recorridos publicados
+- consulta de las actividades asociadas a los establecimientos
+- utilización de la ubicación del usuario, previa autorización, para identificar el establecimiento CafeRacer más cercano
 
 La consulta de estos contenidos no requerirá disponer de una cuenta.
 
@@ -336,21 +336,21 @@ Desde esta zona podrán consultar la información asociada a su cuenta y acceder
 
 Todo usuario registrado podrá:
 
-- consultar sus datos personales;
-- consultar su saldo de créditos;
-- consultar el historial de movimientos de créditos;
-- consultar y gestionar sus propias reservas;
-- recibir créditos mediante recompensas o asignaciones autorizadas;
-- utilizar sus créditos en aquellos servicios para los que cumpla las condiciones de acceso.
+- consultar sus datos personales
+- consultar su saldo de créditos
+- consultar el historial de movimientos de créditos
+- consultar y gestionar sus propias reservas
+- recibir créditos mediante recompensas o asignaciones autorizadas
+- utilizar sus créditos en aquellos servicios para los que cumpla las condiciones de acceso
 
 La existencia de una cuenta registrada no requerirá una membresía activa.
 
 Los usuarios que dispongan de una membresía activa tendrán además acceso a las ventajas exclusivas asociadas a ella, entre ellas:
 
-- recepción mensual de créditos mientras la membresía permanezca activa;
-- participación en las salidas organizadas por CafeRacer;
-- acceso a eventos o actividades identificados como exclusivos para miembros;
-- descarga de archivos GPX asociados a determinadas rutas.
+- recepción mensual de créditos mientras la membresía permanezca activa
+- participación en las salidas organizadas por CafeRacer
+- acceso a eventos o actividades identificados como exclusivos para miembros
+- descarga de archivos GPX asociados a determinadas rutas
 
 Cuando una membresía expire, la cuenta continuará activa y conservará sus datos, historial, reservas y créditos acumulados. Únicamente dejarán de estar disponibles las funcionalidades que requieran expresamente una membresía activa.
 
@@ -364,35 +364,35 @@ Una ruta representa un recorrido reutilizable y no está asociada necesariamente
 
 Cada ruta podrá incluir:
 
-- nombre;
-- descripción breve;
-- descripción completa;
-- imagen principal;
-- galería de imágenes opcional;
-- zona o ámbito geográfico;
-- punto de salida;
-- punto de llegada;
-- puntos de interés intermedios, cuando existan;
-- distancia aproximada;
-- duración estimada;
-- nivel de dificultad;
-- tipo de recorrido;
-- porcentaje aproximado de recorrido offroad;
-- archivo GPX, cuando esté disponible;
-- estado de publicación.
+- nombre
+- descripción breve
+- descripción completa
+- imagen principal
+- galería de imágenes opcional
+- zona o ámbito geográfico
+- punto de salida
+- punto de llegada
+- puntos de interés intermedios, cuando existan
+- distancia aproximada
+- duración estimada
+- nivel de dificultad
+- tipo de recorrido
+- porcentaje aproximado de recorrido offroad
+- archivo GPX, cuando esté disponible
+- estado de publicación
 
 La distancia, duración, dificultad y porcentaje de recorrido offroad tendrán carácter informativo y serán establecidos durante la creación o edición de la ruta. CafeRacer no calculará automáticamente estos valores mediante servicios externos.
 
 El nivel de dificultad se expresará inicialmente mediante tres valores:
 
-- fácil;
-- media;
-- difícil.
+- fácil
+- media
+- difícil
 
 El tipo de recorrido distinguirá inicialmente entre:
 
-- circular;
-- lineal.
+- circular
+- lineal
 
 El porcentaje de recorrido offroad indicará de forma aproximada qué parte del itinerario transcurre fuera de vías asfaltadas. Este dato permitirá al usuario valorar la adecuación de la ruta al tipo de moto y al uso que pretende realizar.
 
@@ -408,9 +408,9 @@ Siempre que resulte coherente con el recorrido, se procurará que alguno de esto
 
 Un establecimiento CafeRacer podrá actuar, según la ruta, como:
 
-- punto de salida;
-- punto de llegada;
-- punto de interés o parada intermedia.
+- punto de salida
+- punto de llegada
+- punto de interés o parada intermedia
 
 La presencia de un establecimiento CafeRacer no será obligatoria cuando su inclusión obligase a modificar artificialmente el recorrido o resultase poco lógica desde el punto de vista geográfico.
 
@@ -438,8 +438,8 @@ La existencia de una ruta en el sistema no implica necesariamente que deba estar
 
 De esta forma podrán existir:
 
-- rutas publicadas en el catálogo y utilizadas posteriormente para una o varias salidas organizadas;
-- rutas creadas específicamente para una salida o actividad y que no se encuentren publicadas como contenido independiente.
+- rutas publicadas en el catálogo y utilizadas posteriormente para una o varias salidas organizadas
+- rutas creadas específicamente para una salida o actividad y que no se encuentren publicadas como contenido independiente
 
 Aunque la ruta asociada a una salida no forme parte del catálogo público, la página o información de dicha salida deberá mostrar los datos del recorrido necesarios para que el usuario pueda conocer sus características.
 
@@ -465,16 +465,16 @@ La publicación o retirada de una ruta del catálogo no deberá eliminar la info
 
 No forman parte del alcance inicial:
 
-- navegación GPS integrada;
-- indicaciones giro a giro;
-- cálculo automático de recorridos;
-- generación automática de archivos GPX;
-- seguimiento de usuarios en tiempo real;
-- integración de tráfico o meteorología;
-- creación de rutas por parte de usuarios registrados;
-- comentarios, valoraciones o edición colaborativa de rutas.
-- representación interactiva del trazado completo sobre mapas;
-- sistema interno de solicitudes de modificación o retirada de rutas oficiales.
+- navegación GPS integrada
+- indicaciones giro a giro
+- cálculo automático de recorridos
+- generación automática de archivos GPX
+- seguimiento de usuarios en tiempo real
+- integración de tráfico o meteorología
+- creación de rutas por parte de usuarios registrados
+- comentarios, valoraciones o edición colaborativa de rutas
+- representación interactiva del trazado completo sobre mapas
+- sistema interno de solicitudes de modificación o retirada de rutas oficiales
 
 ### 5.4 Salidas organizadas y puntos de encuentro
 
@@ -514,11 +514,11 @@ Los establecimientos CafeRacer aspiran a funcionar como puntos habituales de enc
 
 Dentro de las salidas organizadas por la franquicia, un establecimiento podrá actuar como:
 
-- punto de reunión previo a la salida;
-- punto de inicio;
-- punto de llegada;
-- punto de parada o descanso;
-- lugar de despedida al finalizar la actividad.
+- punto de reunión previo a la salida
+- punto de inicio
+- punto de llegada
+- punto de parada o descanso
+- lugar de despedida al finalizar la actividad
 
 Siempre que resulte coherente con el recorrido, se procurará utilizar los establecimientos CafeRacer como referencia física de las actividades moteras organizadas por la franquicia.
 
@@ -566,9 +566,9 @@ No se desarrollarán sistemas adicionales de notificación automática ni reprog
 
 La primera versión de CafeRacer contemplará tres tipos principales de reserva:
 
-- plazas de aparcamiento para motos;
-- plazas en eventos;
-- plazas en salidas organizadas por CafeRacer.
+- plazas de aparcamiento para motos
+- plazas en eventos
+- plazas en salidas organizadas por CafeRacer
 
 Para realizar una reserva será necesario disponer de una cuenta registrada y estar autenticado.
 
@@ -580,14 +580,14 @@ Cada evento, salida organizada o reserva de aparcamiento podrá establecer un co
 
 Antes de confirmar una reserva, el sistema deberá comprobar que:
 
-- el usuario está registrado y autenticado;
-- el usuario cumple las condiciones de acceso al recurso;
-- la membresía está activa cuando el recurso la requiera;
-- el recurso existe y se encuentra disponible;
-- el plazo de reserva continúa abierto;
-- existen plazas disponibles;
-- el usuario no dispone ya de una reserva activa equivalente;
-- el usuario dispone de suficientes créditos cuando la reserva tenga asociado un coste.
+- el usuario está registrado y autenticado
+- el usuario cumple las condiciones de acceso al recurso
+- la membresía está activa cuando el recurso la requiera
+- el recurso existe y se encuentra disponible
+- el plazo de reserva continúa abierto
+- existen plazas disponibles
+- el usuario no dispone ya de una reserva activa equivalente
+- el usuario dispone de suficientes créditos cuando la reserva tenga asociado un coste
 
 Cada reserva corresponderá a una única plaza para el propio usuario.
 
@@ -619,9 +619,9 @@ Cada evento reservable definirá su condición de acceso, diferenciando entre re
 
 Dentro del alcance inicial podrán existir:
 
-- eventos públicos que únicamente requieran consulta;
-- eventos reservables por cualquier usuario registrado;
-- eventos exclusivos cuya reserva requiera una membresía activa.
+- eventos públicos que únicamente requieran consulta
+- eventos reservables por cualquier usuario registrado
+- eventos exclusivos cuya reserva requiera una membresía activa
 
 Cada usuario podrá disponer de una única reserva activa para un mismo evento.
 
@@ -657,12 +657,12 @@ La reserva se realizará sobre bloques de disponibilidad definidos por cada esta
 
 Cada bloque estará asociado, como mínimo, a:
 
-- establecimiento;
-- fecha;
-- hora de inicio;
-- hora de fin;
-- capacidad;
-- coste en créditos.
+- establecimiento
+- fecha
+- hora de inicio
+- hora de fin
+- capacidad
+- coste en créditos
 
 El coste será configurable y podrá ser igual a cero.
 
@@ -740,31 +740,31 @@ Los gestores de establecimiento dispondrán de una zona privada desde la que pod
 
 El gestor no tendrá capacidad para modificar información estructural o corporativa del establecimiento, como:
 
-- nombre comercial;
-- descripción general;
-- dirección;
-- identidad o configuración global del establecimiento.
+- nombre comercial
+- descripción general
+- dirección
+- identidad o configuración global del establecimiento
 
 Estos datos serán gestionados por el administrador general y podrán modificarse, cuando sea necesario, a petición del responsable del establecimiento.
 
 El gestor podrá modificar aquellos datos relacionados con la operación habitual de su establecimiento, entre ellos:
 
-- horarios;
-- información de contacto;
-- imágenes;
-- disponibilidad de servicios;
-- información operativa o avisos relacionados con el funcionamiento del establecimiento.
+- horarios
+- información de contacto
+- imágenes
+- disponibilidad de servicios
+- información operativa o avisos relacionados con el funcionamiento del establecimiento
 
 #### Gestión de eventos
 
 El gestor podrá:
 
-- crear eventos asociados a su establecimiento;
-- modificar su información;
-- establecer fechas, aforo, periodo de reserva y coste en créditos;
-- publicarlos o retirarlos;
-- cancelarlos;
-- consultar las reservas y participantes asociados.
+- crear eventos asociados a su establecimiento
+- modificar su información
+- establecer fechas, aforo, periodo de reserva y coste en créditos
+- publicarlos o retirarlos
+- cancelarlos
+- consultar las reservas y participantes asociados
 
 El gestor podrá publicar directamente los eventos de su establecimiento y establecer sus condiciones de acceso sin requerir aprobación previa del administrador general.
 
@@ -826,12 +826,12 @@ El gestor podrá administrar la disponibilidad del aparcamiento de su establecim
 
 Podrá:
 
-- crear bloques de disponibilidad;
-- establecer fecha y franja horaria;
-- definir el número de plazas disponibles;
-- establecer su coste en créditos;
-- modificar o cancelar bloques;
-- consultar las reservas realizadas;
+- crear bloques de disponibilidad
+- establecer fecha y franja horaria
+- definir el número de plazas disponibles
+- establecer su coste en créditos
+- modificar o cancelar bloques
+- consultar las reservas realizadas
 
 Cuando un bloque tenga reservas confirmadas, el gestor podrá aumentar su capacidad o reducirla sin quedar por debajo del número de reservas confirmadas.
 
@@ -861,11 +861,11 @@ El usuario beneficiario no necesitará disponer de una membresía activa para re
 
 Toda transferencia deberá:
 
-- utilizar únicamente créditos disponibles en el saldo del establecimiento;
-- identificar al usuario beneficiario;
-- registrar la cantidad transferida;
-- incluir un motivo o concepto;
-- conservarse en el historial de movimientos.
+- utilizar únicamente créditos disponibles en el saldo del establecimiento
+- identificar al usuario beneficiario
+- registrar la cantidad transferida
+- incluir un motivo o concepto
+- conservarse en el historial de movimientos
 
 El gestor no podrá crear nuevos créditos ni modificar directamente el saldo general de un usuario. La asignación de créditos a los establecimientos será responsabilidad del administrador general.
 
@@ -883,11 +883,11 @@ El gestor podrá consultar la información de los usuarios necesaria para gestio
 
 Este acceso se limitará a la información necesaria para prestar el servicio y no implicará capacidad para modificar:
 
-- cuentas de usuario;
-- roles;
-- membresías;
-- datos generales del perfil;
-- saldo general de créditos.
+- cuentas de usuario
+- roles
+- membresías
+- datos generales del perfil
+- saldo general de créditos
 
 #### Restricción por establecimiento
 
@@ -895,12 +895,12 @@ Un gestor solo podrá administrar recursos pertenecientes al establecimiento que
 
 No podrá modificar ni gestionar:
 
-- otros establecimientos;
-- eventos de otros establecimientos;
-- salidas de otros establecimientos;
-- disponibilidad de aparcamiento de otros establecimientos;
-- créditos promocionales de otros establecimientos;
-- rutas creadas y gestionadas por otros establecimientos, aunque pueda utilizar una ruta publicada cuando resulte adecuada para una salida propia.
+- otros establecimientos
+- eventos de otros establecimientos
+- salidas de otros establecimientos
+- disponibilidad de aparcamiento de otros establecimientos
+- créditos promocionales de otros establecimientos
+- rutas creadas y gestionadas por otros establecimientos, aunque pueda utilizar una ruta publicada cuando resulte adecuada para una salida propia
 
 ### 5.7 Administración general
 
@@ -932,20 +932,20 @@ Las operaciones concretas disponibles sobre cada recurso deberán detallarse pos
 
 La versión inicial de CafeRacer utilizará tres establecimientos ficticios como datos de demostración, situados en:
 
-- Sevilla;
-- Málaga;
-- Granada.
+- Sevilla
+- Málaga
+- Granada
 
 La elección de estas tres ciudades permitirá representar diferentes contextos dentro de Andalucía y ofrecer suficiente variedad para demostrar el funcionamiento de la franquicia.
 
 El uso de varios establecimientos permitirá probar y mostrar funcionalidades como:
 
-- diferenciación de servicios entre establecimientos;
-- autorización de gestores limitada a su propio establecimiento;
-- organización independiente de eventos y salidas;
-- disponibilidad de aparcamiento;
-- asignación y utilización de créditos promocionales;
-- localización del establecimiento CafeRacer más cercano.
+- diferenciación de servicios entre establecimientos
+- autorización de gestores limitada a su propio establecimiento
+- organización independiente de eventos y salidas
+- disponibilidad de aparcamiento
+- asignación y utilización de créditos promocionales
+- localización del establecimiento CafeRacer más cercano
 
 Los tres establecimientos compartirán los elementos básicos definidos para la franquicia, pero podrán disponer de diferentes servicios adicionales, actividades y características.
 
@@ -969,10 +969,10 @@ Cuando el usuario solicite esta funcionalidad, el navegador deberá pedir su aut
 
 Una vez obtenida la posición, CafeRacer podrá:
 
-- identificar el establecimiento más próximo;
-- mostrar su información básica;
-- indicar una distancia aproximada;
-- comparar, cuando resulte útil, la distancia respecto a los demás establecimientos disponibles.
+- identificar el establecimiento más próximo
+- mostrar su información básica
+- indicar una distancia aproximada
+- comparar, cuando resulte útil, la distancia respecto a los demás establecimientos disponibles
 
 El cálculo inicial se basará en la distancia geográfica entre las coordenadas del usuario y las de los establecimientos.
 
@@ -988,12 +988,12 @@ La ubicación obtenida para realizar esta consulta no deberá utilizarse para ma
 
 No forman parte del alcance inicial:
 
-- navegación desde la ubicación del usuario hasta el establecimiento;
-- cálculo de rutas por carretera;
-- estimación de tiempos según tráfico;
-- seguimiento continuo de la posición;
-- almacenamiento del historial de ubicaciones del usuario;
-- integración obligatoria con plataformas externas de mapas o navegación.
+- navegación desde la ubicación del usuario hasta el establecimiento
+- cálculo de rutas por carretera
+- estimación de tiempos según tráfico
+- seguimiento continuo de la posición
+- almacenamiento del historial de ubicaciones del usuario
+- integración obligatoria con plataformas externas de mapas o navegación
 
 ### 5.10 Catálogo de merchandising
 
@@ -1180,15 +1180,15 @@ El alcance se concentrará en las funcionalidades necesarias para demostrar de f
 
 Quedan fuera del alcance comprometido, entre otros:
 
-- comercio electrónico completo, pedidos, envíos y pagos online;
-- gestión avanzada de stock y variantes de producto;
-- reservas de mesas de cafetería o restaurante;
-- funcionalidades avanzadas de red social o comunidad;
-- creación de rutas o salidas por parte de usuarios registrados;
-- navegación GPS, seguimiento en tiempo real e integración avanzada con tráfico o meteorología;
-- integración con sistemas de caja o TPV;
-- sistemas avanzados de notificaciones;
-- promociones complejas o automatizadas.
+- comercio electrónico completo, pedidos, envíos y pagos online
+- gestión avanzada de stock y variantes de producto
+- reservas de mesas de cafetería o restaurante
+- funcionalidades avanzadas de red social o comunidad
+- creación de rutas o salidas por parte de usuarios registrados
+- navegación GPS, seguimiento en tiempo real e integración avanzada con tráfico o meteorología
+- integración con sistemas de caja o TPV
+- sistemas avanzados de notificaciones
+- promociones complejas o automatizadas
 
 Estas funcionalidades podrán estudiarse como posibles ampliaciones futuras, pero no deben condicionar la finalización del alcance principal.
 
@@ -1202,18 +1202,18 @@ El alcance del proyecto debe mantenerse dentro de una complejidad adecuada para 
 
 Se priorizará completar correctamente un conjunto coherente de funcionalidades que permita demostrar:
 
-- frontend responsive;
-- backend;
-- API;
-- persistencia relacional;
-- autenticación;
-- autorización mediante roles;
-- reglas de negocio;
-- validación;
-- seguridad;
-- pruebas;
-- despliegue;
-- control de versiones.
+- frontend responsive
+- backend
+- API
+- persistencia relacional
+- autenticación
+- autorización mediante roles
+- reglas de negocio
+- validación
+- seguridad
+- pruebas
+- despliegue
+- control de versiones
 
 La incorporación de nuevas funcionalidades deberá valorarse según su impacto sobre el desarrollo y sobre la documentación necesaria.
 
@@ -1227,16 +1227,16 @@ Una funcionalidad propuesta durante el desarrollo no se considerará parte del a
 
 El anteproyecto y las decisiones posteriores contemplan como posibles evoluciones:
 
-- comercio electrónico completo e integración con pasarelas de pago;
-- reservas de mesas;
-- gestión avanzada de stock y variantes de producto;
-- promociones vinculadas a consumiciones, compras, hitos o justificantes de viaje;
-- compra directa de paquetes de créditos;
-- notificaciones avanzadas;
-- integración con servicios externos de navegación, tráfico o meteorología;
-- creación de rutas o salidas por parte de usuarios registrados;
-- comentarios, valoraciones y otras funcionalidades de comunidad;
-- integración con TPV u otros sistemas de los establecimientos.
+- comercio electrónico completo e integración con pasarelas de pago
+- reservas de mesas
+- gestión avanzada de stock y variantes de producto
+- promociones vinculadas a consumiciones, compras, hitos o justificantes de viaje
+- compra directa de paquetes de créditos
+- notificaciones avanzadas
+- integración con servicios externos de navegación, tráfico o meteorología
+- creación de rutas o salidas por parte de usuarios registrados
+- comentarios, valoraciones y otras funcionalidades de comunidad
+- integración con TPV u otros sistemas de los establecimientos
 
 Las ampliaciones futuras deberán mantenerse separadas de los requisitos comprometidos para la versión desarrollada como TFG.
 
@@ -1248,10 +1248,10 @@ Las ampliaciones futuras deberán mantenerse separadas de los requisitos comprom
 
 La primera versión del contexto y alcance queda definida. Los siguientes puntos permanecen pendientes de parametrización o detalle y no modifican el alcance funcional confirmado:
 
-- importe de las cuotas de membresía mensual, trimestral y anual;
-- cantidad de créditos asignada mensualmente a una membresía activa;
-- costes en créditos de eventos, salidas y bloques de aparcamiento utilizados como datos de demostración;
-- identificación concreta de los eventos de demostración que serán generales o exclusivos para miembros;
-- direcciones, coordenadas, horarios, servicios, imágenes y demás datos definitivos de los establecimientos ficticios de Sevilla, Málaga y Granada.
+- importe de las cuotas de membresía mensual, trimestral y anual
+- cantidad de créditos asignada mensualmente a una membresía activa
+- costes en créditos de eventos, salidas y bloques de aparcamiento utilizados como datos de demostración
+- identificación concreta de los eventos de demostración que serán generales o exclusivos para miembros
+- direcciones, coordenadas, horarios, servicios, imágenes y demás datos definitivos de los establecimientos ficticios de Sevilla, Málaga y Granada
 
 Estos valores deberán concretarse durante la definición detallada de requisitos, reglas de negocio y datos iniciales de demostración.

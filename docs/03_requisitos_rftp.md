@@ -2,14 +2,14 @@
 
 ## Estado del documento
 
-**Estado:** BORRADOR INICIAL — REQUISITOS R CERRADOS, DESARROLLO F/T/P EN CURSO
+**Estado:** DEFINICIÓN FUNCIONAL COMPLETADA — R01–R12 Y F/T/P DEFINIDOS; IMPLEMENTACIÓN PENDIENTE
 
 Este documento define la estructura inicial del RFTP de CafeRacer.
 
 La referencia funcional actual del proyecto está formada por:
 
-- `01_contexto_y_alcance.md`;
-- `02_actores_y_permisos.md`.
+- `01_contexto_y_alcance.md`
+- `02_actores_y_permisos.md`
 
 El anteproyecto constituye la línea base inicial del TFG, pero las decisiones posteriores confirmadas en la documentación estable prevalecen cuando concretan o modifican aspectos planteados inicialmente.
 
@@ -21,10 +21,10 @@ El RFTP evolucionará de forma iterativa junto con el desarrollo. No deberán in
 
 La estructura utilizada sigue el modelo RFTP establecido en la documentación oficial del TFG:
 
-- **R · Requisito:** capacidad que debe ofrecer el programa, expresada en lenguaje funcional o coloquial.
-- **F · Función:** desglose técnico o subrequisito asociado a un requisito.
-- **T · Tarea:** trabajo necesario para implementar una función.
-- **P · Prueba:** comprobación planificada para verificar el cumplimiento de una tarea.
+- **R · Requisito:** capacidad que debe ofrecer el programa, expresada en lenguaje funcional o coloquial
+- **F · Función:** desglose técnico o subrequisito asociado a un requisito
+- **T · Tarea:** trabajo necesario para implementar una función
+- **P · Prueba:** comprobación planificada para verificar el cumplimiento de una tarea
 
 La trazabilidad del proyecto deberá mantenerse mediante la cadena: **Requisito → Función → Tarea → Prueba → Código → Commit**.
 
@@ -36,12 +36,12 @@ Las referencias a código y commits se incorporarán únicamente cuando exista u
 
 Los requisitos deberán:
 
-- estar respaldados por el alcance funcional confirmado del proyecto;
-- representar capacidades reconocibles del sistema;
-- evitar solapamientos entre requisitos;
-- mantener una granularidad suficiente para poder descomponerse posteriormente en varias funciones;
-- mantener separadas las funcionalidades confirmadas de las posibles ampliaciones futuras;
-- respetar los actores, permisos y restricciones establecidos en `02_actores_y_permisos.md`.
+- estar respaldados por el alcance funcional confirmado del proyecto
+- representar capacidades reconocibles del sistema
+- evitar solapamientos entre requisitos
+- mantener una granularidad suficiente para poder descomponerse posteriormente en varias funciones
+- mantener separadas las funcionalidades confirmadas de las posibles ampliaciones futuras
+- respetar los actores, permisos y restricciones establecidos en `02_actores_y_permisos.md`
 
 Las restricciones de acceso no se convertirán de forma automática en requisitos independientes. Cuando corresponda, se desarrollarán dentro de las funciones de autorización y mediante pruebas positivas y negativas.
 
@@ -76,14 +76,14 @@ Las cuestiones marcadas como pendientes solo se incorporarán al RFTP cuando exi
 
 **Ámbito confirmado:** este requisito comprende:
 
-- creación de una cuenta gratuita;
-- existencia de un perfil propio;
-- consulta de los datos personales;
-- modificación de nombre, apellidos, teléfono, correo electrónico y contraseña;
-- existencia de un estado administrativo de la cuenta;
-- consulta de cuentas por parte del administrador general;
-- activación y desactivación de cuentas;
-- conservación de los datos y del historial cuando una cuenta sea desactivada.
+- creación de una cuenta gratuita
+- existencia de un perfil propio
+- consulta de los datos personales
+- modificación de nombre, apellidos, teléfono, correo electrónico y contraseña
+- existencia de un estado administrativo de la cuenta
+- consulta de cuentas por parte del administrador general
+- activación y desactivación de cuentas
+- conservación de los datos y del historial cuando una cuenta sea desactivada
 
 La gestión avanzada de bajas y la eliminación definitiva de cuentas no forman parte del alcance inicial.
 
@@ -91,11 +91,11 @@ La gestión avanzada de bajas y la eliminación definitiva de cuentas no forman 
 
 El sistema debe permitir que un visitante cree gratuitamente una cuenta de usuario proporcionando como datos obligatorios:
 
-- nombre;
-- apellidos;
-- teléfono;
-- correo electrónico;
-- contraseña.
+- nombre
+- apellidos
+- teléfono
+- correo electrónico
+- contraseña
 
 El correo electrónico deberá identificar de forma única a la cuenta.
 
@@ -109,10 +109,10 @@ El correo electrónico deberá disponer de una restricción que impida que exist
 
 La contraseña deberá almacenarse de forma segura y no conservarse como texto legible.
 
-- **R01F01T01P01:** comprobar que puede almacenarse una cuenta con todos los datos obligatorios.
-- **R01F01T01P02:** comprobar que una cuenta nueva queda registrada con estado activo.
-- **R01F01T01P03:** intentar registrar una segunda cuenta con un correo electrónico ya utilizado y comprobar que la operación es rechazada.
-- **R01F01T01P04:** comprobar que la contraseña almacenada no coincide con la contraseña original en texto legible.
+- **R01F01T01P01:** comprobar que puede almacenarse una cuenta con todos los datos obligatorios
+- **R01F01T01P02:** comprobar que una cuenta nueva queda registrada con estado activo
+- **R01F01T01P03:** intentar registrar una segunda cuenta con un correo electrónico ya utilizado y comprobar que la operación es rechazada
+- **R01F01T01P04:** comprobar que la contraseña almacenada no coincide con la contraseña original en texto legible
 
 ##### R01F01T02 · Implementar la lógica de registro
 
@@ -120,15 +120,15 @@ Implementar en el backend la operación de creación de cuentas, validando los d
 
 La operación deberá comprobar como mínimo:
 
-- presencia de todos los datos obligatorios;
-- formato válido del correo electrónico;
-- inexistencia de otra cuenta con el mismo correo;
-- validez de los datos conforme a las reglas establecidas para cada campo.
+- presencia de todos los datos obligatorios
+- formato válido del correo electrónico
+- inexistencia de otra cuenta con el mismo correo
+- validez de los datos conforme a las reglas establecidas para cada campo
 
-- **R01F01T02P01:** enviar datos de registro válidos y comprobar que la cuenta se crea correctamente.
-- **R01F01T02P02:** omitir individualmente cada dato obligatorio y comprobar que el sistema rechaza el registro.
-- **R01F01T02P03:** introducir un correo con formato no válido y comprobar que el sistema rechaza el registro.
-- **R01F01T02P04:** intentar registrar un correo ya utilizado y comprobar que el sistema rechaza la operación.
+- **R01F01T02P01:** enviar datos de registro válidos y comprobar que la cuenta se crea correctamente
+- **R01F01T02P02:** omitir individualmente cada dato obligatorio y comprobar que el sistema rechaza el registro
+- **R01F01T02P03:** introducir un correo con formato no válido y comprobar que el sistema rechaza el registro
+- **R01F01T02P04:** intentar registrar un correo ya utilizado y comprobar que el sistema rechaza la operación
 
 ##### R01F01T03 · Implementar la interfaz de registro
 
@@ -136,9 +136,9 @@ Crear la interfaz que permita introducir los datos necesarios y solicitar la cre
 
 La interfaz deberá informar al usuario cuando los datos introducidos no permitan completar el registro.
 
-- **R01F01T03P01:** comprobar que el formulario muestra todos los campos obligatorios definidos para el registro.
-- **R01F01T03P02:** completar el formulario con datos válidos y comprobar que permite finalizar correctamente el registro.
-- **R01F01T03P03:** provocar un error de validación y comprobar que la interfaz informa del problema sin crear la cuenta.
+- **R01F01T03P01:** comprobar que el formulario muestra todos los campos obligatorios definidos para el registro
+- **R01F01T03P02:** completar el formulario con datos válidos y comprobar que permite finalizar correctamente el registro
+- **R01F01T03P03:** provocar un error de validación y comprobar que la interfaz informa del problema sin crear la cuenta
 
 ---
 
@@ -154,15 +154,15 @@ Implementar en el backend la operación necesaria para recuperar los datos perso
 
 La respuesta deberá limitarse a los datos que deban estar disponibles en el perfil del propio usuario y no deberá exponer información interna o sensible innecesaria.
 
-- **R01F02T01P01:** consultar el perfil de un usuario autenticado y comprobar que se recuperan los datos correspondientes a su propia cuenta.
-- **R01F02T01P02:** comprobar que la respuesta no expone información sensible que no deba formar parte del perfil.
+- **R01F02T01P01:** consultar el perfil de un usuario autenticado y comprobar que se recuperan los datos correspondientes a su propia cuenta
+- **R01F02T01P02:** comprobar que la respuesta no expone información sensible que no deba formar parte del perfil
 
 ##### R01F02T02 · Implementar la interfaz del perfil
 
 Crear la interfaz privada que permita al usuario visualizar los datos asociados a su cuenta.
 
-- **R01F02T02P01:** acceder al perfil con una cuenta autenticada y comprobar que se muestran correctamente sus datos personales.
-- **R01F02T02P02:** comprobar que los datos mostrados coinciden con los almacenados para la cuenta autenticada.
+- **R01F02T02P01:** acceder al perfil con una cuenta autenticada y comprobar que se muestran correctamente sus datos personales
+- **R01F02T02P02:** comprobar que los datos mostrados coinciden con los almacenados para la cuenta autenticada
 
 ---
 
@@ -170,10 +170,10 @@ Crear la interfaz privada que permita al usuario visualizar los datos asociados 
 
 El sistema debe permitir que un usuario autenticado modifique los datos de su propio perfil autorizados dentro del alcance inicial:
 
-- nombre;
-- apellidos;
-- teléfono;
-- correo electrónico.
+- nombre
+- apellidos
+- teléfono
+- correo electrónico
 
 El usuario no podrá modificar mediante esta funcionalidad su rol, el estado administrativo de su cuenta, su membresía ni su saldo de créditos.
 
@@ -181,37 +181,37 @@ El usuario no podrá modificar mediante esta funcionalidad su rol, el estado adm
 
 Implementar en el backend la actualización de nombre, apellidos y teléfono, aplicando las validaciones correspondientes antes de almacenar los cambios.
 
-- **R01F03T01P01:** modificar correctamente el nombre, apellidos y teléfono y comprobar que los nuevos valores quedan almacenados.
-- **R01F03T01P02:** enviar datos no válidos y comprobar que la modificación es rechazada.
-- **R01F03T01P03:** intentar incluir en la operación campos no autorizados del usuario y comprobar que no pueden modificarse.
+- **R01F03T01P01:** modificar correctamente el nombre, apellidos y teléfono y comprobar que los nuevos valores quedan almacenados
+- **R01F03T01P02:** enviar datos no válidos y comprobar que la modificación es rechazada
+- **R01F03T01P03:** intentar incluir en la operación campos no autorizados del usuario y comprobar que no pueden modificarse
 
 ##### R01F03T02 · Implementar el cambio de correo electrónico
 
 Implementar la modificación del correo electrónico solicitando:
 
-- contraseña actual;
-- nuevo correo electrónico.
+- contraseña actual
+- nuevo correo electrónico
 
 Antes de realizar el cambio, el sistema deberá comprobar:
 
-- que la contraseña actual es correcta;
-- que el nuevo correo tiene un formato válido;
-- que el nuevo correo no pertenece a otra cuenta.
+- que la contraseña actual es correcta
+- que el nuevo correo tiene un formato válido
+- que el nuevo correo no pertenece a otra cuenta
 
 Dentro del alcance inicial no será necesario enviar un mensaje externo para verificar la propiedad del nuevo buzón.
 
-- **R01F03T02P01:** introducir la contraseña correcta y un correo válido y disponible y comprobar que el cambio se realiza.
-- **R01F03T02P02:** introducir una contraseña incorrecta y comprobar que el correo no se modifica.
-- **R01F03T02P03:** intentar utilizar el correo de otra cuenta y comprobar que el cambio es rechazado.
-- **R01F03T02P04:** introducir un correo con formato no válido y comprobar que el cambio es rechazado.
+- **R01F03T02P01:** introducir la contraseña correcta y un correo válido y disponible y comprobar que el cambio se realiza
+- **R01F03T02P02:** introducir una contraseña incorrecta y comprobar que el correo no se modifica
+- **R01F03T02P03:** intentar utilizar el correo de otra cuenta y comprobar que el cambio es rechazado
+- **R01F03T02P04:** introducir un correo con formato no válido y comprobar que el cambio es rechazado
 
 ##### R01F03T03 · Implementar la interfaz de edición del perfil
 
 Crear la interfaz que permita modificar los datos personales autorizados y comunicar los errores de validación producidos durante la operación.
 
-- **R01F03T03P01:** modificar desde la interfaz los datos generales del perfil y comprobar que los cambios se reflejan correctamente.
-- **R01F03T03P02:** solicitar un cambio de correo y comprobar que la interfaz requiere la contraseña actual.
-- **R01F03T03P03:** provocar un error de validación y comprobar que la interfaz informa del problema sin aplicar cambios incorrectos.
+- **R01F03T03P01:** modificar desde la interfaz los datos generales del perfil y comprobar que los cambios se reflejan correctamente
+- **R01F03T03P02:** solicitar un cambio de correo y comprobar que la interfaz requiere la contraseña actual
+- **R01F03T03P03:** provocar un error de validación y comprobar que la interfaz informa del problema sin aplicar cambios incorrectos
 
 ---
 
@@ -231,17 +231,17 @@ Antes de almacenar la nueva credencial, el sistema deberá comprobar la contrase
 
 La nueva contraseña deberá almacenarse de forma segura y no como texto legible.
 
-- **R01F04T01P01:** proporcionar la contraseña actual correcta y una nueva contraseña válida y comprobar que el cambio se realiza.
-- **R01F04T01P02:** proporcionar una contraseña actual incorrecta y comprobar que el cambio es rechazado.
-- **R01F04T01P03:** comprobar que después del cambio la nueva contraseña es válida para la autenticación y la anterior deja de serlo.
-- **R01F04T01P04:** comprobar que la nueva contraseña no queda almacenada como texto legible.
+- **R01F04T01P01:** proporcionar la contraseña actual correcta y una nueva contraseña válida y comprobar que el cambio se realiza
+- **R01F04T01P02:** proporcionar una contraseña actual incorrecta y comprobar que el cambio es rechazado
+- **R01F04T01P03:** comprobar que después del cambio la nueva contraseña es válida para la autenticación y la anterior deja de serlo
+- **R01F04T01P04:** comprobar que la nueva contraseña no queda almacenada como texto legible
 
 ##### R01F04T02 · Implementar la interfaz de cambio de contraseña
 
 Crear la interfaz que permita introducir la contraseña actual y la nueva contraseña y mostrar el resultado de la operación.
 
-- **R01F04T02P01:** realizar correctamente un cambio de contraseña desde la interfaz.
-- **R01F04T02P02:** introducir una contraseña actual incorrecta y comprobar que la interfaz informa del error y no modifica la contraseña.
+- **R01F04T02P01:** realizar correctamente un cambio de contraseña desde la interfaz
+- **R01F04T02P02:** introducir una contraseña actual incorrecta y comprobar que la interfaz informa del error y no modifica la contraseña
 
 ---
 
@@ -257,25 +257,25 @@ El efecto de una cuenta desactivada sobre el acceso a funcionalidades privadas s
 
 Implementar en el backend las operaciones necesarias para que el administrador general pueda consultar las cuentas existentes y acceder a la información necesaria para su administración.
 
-- **R01F05T01P01:** consultar el listado de cuentas como administrador y comprobar que se recuperan las cuentas existentes.
-- **R01F05T01P02:** consultar una cuenta concreta y comprobar que se obtiene la información necesaria para su administración.
+- **R01F05T01P01:** consultar el listado de cuentas como administrador y comprobar que se recuperan las cuentas existentes
+- **R01F05T01P02:** consultar una cuenta concreta y comprobar que se obtiene la información necesaria para su administración
 
 ##### R01F05T02 · Implementar la activación y desactivación de cuentas
 
 Implementar las operaciones administrativas que permitan modificar el estado de una cuenta entre activa y desactivada sin eliminar sus datos.
 
-- **R01F05T02P01:** desactivar una cuenta activa y comprobar que su estado cambia correctamente.
-- **R01F05T02P02:** comprobar que la desactivación conserva los datos de la cuenta.
-- **R01F05T02P03:** reactivar una cuenta desactivada y comprobar que vuelve al estado activo.
-- **R01F05T02P04:** comprobar que la operación de desactivación no elimina físicamente la cuenta.
+- **R01F05T02P01:** desactivar una cuenta activa y comprobar que su estado cambia correctamente
+- **R01F05T02P02:** comprobar que la desactivación conserva los datos de la cuenta
+- **R01F05T02P03:** reactivar una cuenta desactivada y comprobar que vuelve al estado activo
+- **R01F05T02P04:** comprobar que la operación de desactivación no elimina físicamente la cuenta
 
 ##### R01F05T03 · Implementar la interfaz administrativa de cuentas
 
 Crear la interfaz de administración necesaria para consultar las cuentas y ejecutar las operaciones de activación y desactivación.
 
-- **R01F05T03P01:** acceder como administrador al listado de cuentas y comprobar que puede consultarse.
-- **R01F05T03P02:** desactivar una cuenta desde la interfaz y comprobar que se refleja su nuevo estado.
-- **R01F05T03P03:** reactivar una cuenta desde la interfaz y comprobar que el cambio queda reflejado.
+- **R01F05T03P01:** acceder como administrador al listado de cuentas y comprobar que puede consultarse
+- **R01F05T03P02:** desactivar una cuenta desde la interfaz y comprobar que se refleja su nuevo estado
+- **R01F05T03P03:** reactivar una cuenta desde la interfaz y comprobar que el cambio queda reflejado
 
 ---
 
@@ -285,16 +285,16 @@ Crear la interfaz de administración necesaria para consultar las cuentas y ejec
 
 **Ámbito confirmado:** Este requisito comprende:
 
-- autenticación de usuarios registrados;
-- restricción del acceso privado para cuentas desactivadas;
-- separación entre cuenta, membresía y rol administrativo;
-- gestión de los roles de gestor de establecimiento y administrador general;
-- asignación y retirada de roles por parte del administrador general;
-- asociación de gestores a establecimientos;
-- comprobación de permisos en el backend;
-- restricción de los gestores al establecimiento que tengan asignado;
-- protección de recursos privados pertenecientes a otros usuarios;
-- protección frente a intentos de acceso mediante manipulación de URLs, identificadores o datos enviados a la API.
+- autenticación de usuarios registrados
+- restricción del acceso privado para cuentas desactivadas
+- separación entre cuenta, membresía y rol administrativo
+- gestión de los roles de gestor de establecimiento y administrador general
+- asignación y retirada de roles por parte del administrador general
+- asociación de gestores a establecimientos
+- comprobación de permisos en el backend
+- restricción de los gestores al establecimiento que tengan asignado
+- protección de recursos privados pertenecientes a otros usuarios
+- protección frente a intentos de acceso mediante manipulación de URLs, identificadores o datos enviados a la API
 
 La ocultación de opciones en la interfaz no sustituirá a las comprobaciones de autorización del servidor.
 
@@ -312,15 +312,15 @@ Implementar en el backend la operación de inicio de sesión mediante correo ele
 
 La operación deberá:
 
-- localizar la cuenta asociada al correo indicado;
-- comprobar la contraseña proporcionada mediante el mecanismo seguro utilizado para las credenciales almacenadas;
-- comprobar que la cuenta se encuentra activa;
-- rechazar la autenticación cuando alguna de estas condiciones no se cumpla.
+- localizar la cuenta asociada al correo indicado
+- comprobar la contraseña proporcionada mediante el mecanismo seguro utilizado para las credenciales almacenadas
+- comprobar que la cuenta se encuentra activa
+- rechazar la autenticación cuando alguna de estas condiciones no se cumpla
 
-- **R02F01T01P01:** introducir un correo y una contraseña válidos de una cuenta activa y comprobar que la autenticación es aceptada.
-- **R02F01T01P02:** introducir una contraseña incorrecta y comprobar que la autenticación es rechazada.
-- **R02F01T01P03:** introducir un correo no asociado a ninguna cuenta y comprobar que la autenticación es rechazada.
-- **R02F01T01P04:** utilizar credenciales válidas de una cuenta desactivada y comprobar que la autenticación es rechazada.
+- **R02F01T01P01:** introducir un correo y una contraseña válidos de una cuenta activa y comprobar que la autenticación es aceptada
+- **R02F01T01P02:** introducir una contraseña incorrecta y comprobar que la autenticación es rechazada
+- **R02F01T01P03:** introducir un correo no asociado a ninguna cuenta y comprobar que la autenticación es rechazada
+- **R02F01T01P04:** utilizar credenciales válidas de una cuenta desactivada y comprobar que la autenticación es rechazada
 
 ##### R02F01T02 · Crear el contexto de usuario autenticado
 
@@ -328,9 +328,9 @@ Implementar el mecanismo que permita identificar al usuario autenticado durante 
 
 El mecanismo deberá permitir recuperar de forma fiable la identidad de la cuenta asociada a cada petición protegida.
 
-- **R02F01T02P01:** iniciar sesión correctamente y comprobar que una petición privada posterior identifica al usuario autenticado.
-- **R02F01T02P02:** realizar una petición privada sin autenticación válida y comprobar que el sistema rechaza el acceso.
-- **R02F01T02P03:** comprobar que la identidad utilizada por el backend procede del contexto de autenticación y no de un identificador de usuario proporcionado libremente por el cliente.
+- **R02F01T02P01:** iniciar sesión correctamente y comprobar que una petición privada posterior identifica al usuario autenticado
+- **R02F01T02P02:** realizar una petición privada sin autenticación válida y comprobar que el sistema rechaza el acceso
+- **R02F01T02P03:** comprobar que la identidad utilizada por el backend procede del contexto de autenticación y no de un identificador de usuario proporcionado libremente por el cliente
 
 ##### R02F01T03 · Implementar la interfaz de inicio de sesión
 
@@ -338,9 +338,9 @@ Crear la interfaz que permita introducir correo electrónico y contraseña e ini
 
 La interfaz deberá informar cuando no sea posible completar el acceso sin exponer información sensible innecesaria.
 
-- **R02F01T03P01:** iniciar sesión desde la interfaz con credenciales válidas y comprobar que se accede al área privada correspondiente.
-- **R02F01T03P02:** introducir credenciales incorrectas y comprobar que la interfaz informa de que no puede completarse el acceso.
-- **R02F01T03P03:** intentar iniciar sesión con una cuenta desactivada y comprobar que no se concede acceso a la zona privada.
+- **R02F01T03P01:** iniciar sesión desde la interfaz con credenciales válidas y comprobar que se accede al área privada correspondiente
+- **R02F01T03P02:** introducir credenciales incorrectas y comprobar que la interfaz informa de que no puede completarse el acceso
+- **R02F01T03P03:** intentar iniciar sesión con una cuenta desactivada y comprobar que no se concede acceso a la zona privada
 
 ---
 
@@ -354,8 +354,8 @@ El cierre deberá eliminar o invalidar el contexto de autenticación utilizado p
 
 Implementar en el backend la operación necesaria para finalizar o invalidar la autenticación actual del usuario.
 
-- **R02F02T01P01:** cerrar una sesión autenticada y comprobar que la operación se completa correctamente.
-- **R02F02T01P02:** intentar acceder a una funcionalidad privada después de cerrar sesión y comprobar que se requiere una nueva autenticación.
+- **R02F02T01P01:** cerrar una sesión autenticada y comprobar que la operación se completa correctamente
+- **R02F02T01P02:** intentar acceder a una funcionalidad privada después de cerrar sesión y comprobar que se requiere una nueva autenticación
 
 ##### R02F02T02 · Implementar la acción de cierre de sesión en la interfaz
 
@@ -363,8 +363,8 @@ Incorporar a la zona autenticada una acción que permita al usuario cerrar su se
 
 Tras completar la operación, la interfaz deberá dejar de presentar al usuario como autenticado.
 
-- **R02F02T02P01:** utilizar la acción de cierre de sesión desde la interfaz y comprobar que se abandona correctamente el área privada.
-- **R02F02T02P02:** comprobar que después del cierre no permanecen accesibles mediante la interfaz acciones que requieran una sesión autenticada.
+- **R02F02T02P01:** utilizar la acción de cierre de sesión desde la interfaz y comprobar que se abandona correctamente el área privada
+- **R02F02T02P02:** comprobar que después del cierre no permanecen accesibles mediante la interfaz acciones que requieran una sesión autenticada
 
 ---
 
@@ -380,9 +380,9 @@ Implementar un control reutilizable que compruebe que la cuenta identificada med
 
 Esta comprobación deberá aplicarse aunque el usuario hubiese iniciado sesión antes de que su cuenta fuera desactivada.
 
-- **R02F03T01P01:** utilizar una cuenta activa y comprobar que puede continuar accediendo a las funcionalidades privadas para las que tenga autorización.
-- **R02F03T01P02:** desactivar una cuenta y comprobar que las operaciones privadas posteriores son rechazadas.
-- **R02F03T01P03:** comprobar que disponer de un contexto de autenticación previo no permite a una cuenta desactivada seguir utilizando funcionalidades privadas.
+- **R02F03T01P01:** utilizar una cuenta activa y comprobar que puede continuar accediendo a las funcionalidades privadas para las que tenga autorización
+- **R02F03T01P02:** desactivar una cuenta y comprobar que las operaciones privadas posteriores son rechazadas
+- **R02F03T01P03:** comprobar que disponer de un contexto de autenticación previo no permite a una cuenta desactivada seguir utilizando funcionalidades privadas
 
 ---
 
@@ -398,16 +398,16 @@ La condición de gestor o administrador será independiente de la existencia de 
 
 Implementar la persistencia necesaria para conocer:
 
-- qué usuarios disponen de un rol administrativo;
-- qué rol tienen asignado;
-- qué establecimiento corresponde a un gestor cuando proceda.
+- qué usuarios disponen de un rol administrativo
+- qué rol tienen asignado
+- qué establecimiento corresponde a un gestor cuando proceda
 
 La representación concreta en la base de datos se definirá al diseñar el modelo de datos.
 
-- **R02F04T01P01:** comprobar que puede identificarse correctamente a un usuario con rol de gestor.
-- **R02F04T01P02:** comprobar que puede identificarse correctamente a un usuario con rol de administrador general.
-- **R02F04T01P03:** comprobar que puede conocerse el establecimiento asociado a un gestor.
-- **R02F04T01P04:** comprobar que el rol administrativo y el estado de membresía pueden mantenerse de forma independiente.
+- **R02F04T01P01:** comprobar que puede identificarse correctamente a un usuario con rol de gestor
+- **R02F04T01P02:** comprobar que puede identificarse correctamente a un usuario con rol de administrador general
+- **R02F04T01P03:** comprobar que puede conocerse el establecimiento asociado a un gestor
+- **R02F04T01P04:** comprobar que el rol administrativo y el estado de membresía pueden mantenerse de forma independiente
 
 ##### R02F04T02 · Implementar la asignación y retirada de roles
 
@@ -415,25 +415,25 @@ Implementar las operaciones administrativas que permitan al administrador genera
 
 Estas operaciones deberán estar protegidas para impedir que otros perfiles modifiquen roles administrativos.
 
-- **R02F04T02P01:** asignar un rol administrativo como administrador general y comprobar que queda registrado.
-- **R02F04T02P02:** retirar un rol administrativo como administrador general y comprobar que deja de estar disponible.
-- **R02F04T02P03:** intentar modificar roles con un usuario sin permisos de administrador general y comprobar que la operación es rechazada.
+- **R02F04T02P01:** asignar un rol administrativo como administrador general y comprobar que queda registrado
+- **R02F04T02P02:** retirar un rol administrativo como administrador general y comprobar que deja de estar disponible
+- **R02F04T02P03:** intentar modificar roles con un usuario sin permisos de administrador general y comprobar que la operación es rechazada
 
 ##### R02F04T03 · Implementar la asignación de gestores a establecimientos
 
 Implementar las operaciones necesarias para asociar un gestor al establecimiento que deba administrar y modificar dicha asociación.
 
-- **R02F04T03P01:** asignar un gestor a un establecimiento y comprobar que la relación queda registrada.
-- **R02F04T03P02:** modificar la asignación de un gestor y comprobar que la nueva relación sustituye a la anterior conforme al modelo definido.
-- **R02F04T03P03:** intentar modificar una asignación sin permisos de administrador general y comprobar que la operación es rechazada.
+- **R02F04T03P01:** asignar un gestor a un establecimiento y comprobar que la relación queda registrada
+- **R02F04T03P02:** modificar la asignación de un gestor y comprobar que la nueva relación sustituye a la anterior conforme al modelo definido
+- **R02F04T03P03:** intentar modificar una asignación sin permisos de administrador general y comprobar que la operación es rechazada
 
 ##### R02F04T04 · Implementar la interfaz administrativa de roles y gestores
 
 Crear la interfaz necesaria para que el administrador general pueda consultar y gestionar los roles y las asignaciones de gestores.
 
-- **R02F04T04P01:** asignar y retirar un rol desde la interfaz administrativa y comprobar que el resultado se refleja correctamente.
-- **R02F04T04P02:** asignar o modificar el establecimiento de un gestor desde la interfaz y comprobar que la relación resultante es correcta.
-- **R02F04T04P03:** comprobar que estas acciones no se encuentran disponibles para perfiles no autorizados.
+- **R02F04T04P01:** asignar y retirar un rol desde la interfaz administrativa y comprobar que el resultado se refleja correctamente
+- **R02F04T04P02:** asignar o modificar el establecimiento de un gestor desde la interfaz y comprobar que la relación resultante es correcta
+- **R02F04T04P03:** comprobar que estas acciones no se encuentran disponibles para perfiles no autorizados
 
 ---
 
@@ -441,11 +441,11 @@ Crear la interfaz necesaria para que el administrador general pueda consultar y 
 
 El sistema debe determinar si un usuario autenticado puede realizar una operación protegida teniendo en cuenta, según corresponda:
 
-- el estado de su cuenta;
-- su rol administrativo;
-- el estado de su membresía;
-- la relación del gestor con el establecimiento afectado;
-- las reglas de negocio específicas del recurso.
+- el estado de su cuenta
+- su rol administrativo
+- el estado de su membresía
+- la relación del gestor con el establecimiento afectado
+- las reglas de negocio específicas del recurso
 
 Disponer de un rol administrativo no concederá automáticamente las ventajas asociadas a una membresía.
 
@@ -459,9 +459,9 @@ El administrador general deberá disponer de acceso global a las operaciones adm
 
 Los gestores únicamente podrán realizar las operaciones correspondientes a su ámbito de gestión.
 
-- **R02F05T01P01:** realizar una operación reservada al administrador general con dicho rol y comprobar que es autorizada.
-- **R02F05T01P02:** intentar la misma operación con un gestor y comprobar que es rechazada.
-- **R02F05T01P03:** intentar una operación administrativa con un usuario registrado sin rol interno y comprobar que es rechazada.
+- **R02F05T01P01:** realizar una operación reservada al administrador general con dicho rol y comprobar que es autorizada
+- **R02F05T01P02:** intentar la misma operación con un gestor y comprobar que es rechazada
+- **R02F05T01P03:** intentar una operación administrativa con un usuario registrado sin rol interno y comprobar que es rechazada
 
 ##### R02F05T02 · Implementar el control de acceso por membresía
 
@@ -469,18 +469,18 @@ Implementar en el backend la comprobación del estado de membresía cuando una f
 
 La gestión del alta, renovación y expiración de la membresía se desarrollará dentro de `R03 · Membresía CafeRacer`.
 
-- **R02F05T02P01:** acceder a una funcionalidad exclusiva para miembros con una membresía activa y comprobar que el control de acceso la autoriza.
-- **R02F05T02P02:** intentar acceder a la misma funcionalidad con una cuenta registrada sin membresía activa y comprobar que el acceso es rechazado.
-- **R02F05T02P03:** comprobar que un gestor sin membresía activa no obtiene ventajas exclusivas para miembros por disponer de un rol administrativo.
-- **R02F05T02P04:** comprobar que un administrador sin membresía activa no obtiene ventajas exclusivas para miembros por disponer de un rol administrativo.
+- **R02F05T02P01:** acceder a una funcionalidad exclusiva para miembros con una membresía activa y comprobar que el control de acceso la autoriza
+- **R02F05T02P02:** intentar acceder a la misma funcionalidad con una cuenta registrada sin membresía activa y comprobar que el acceso es rechazado
+- **R02F05T02P03:** comprobar que un gestor sin membresía activa no obtiene ventajas exclusivas para miembros por disponer de un rol administrativo
+- **R02F05T02P04:** comprobar que un administrador sin membresía activa no obtiene ventajas exclusivas para miembros por disponer de un rol administrativo
 
 ##### R02F05T03 · Implementar la restricción de los gestores por establecimiento
 
 Implementar en el backend la comprobación que limite las operaciones de cada gestor a los recursos pertenecientes al establecimiento que tenga asignado.
 
-- **R02F05T03P01:** realizar como gestor una operación autorizada sobre un recurso de su establecimiento y comprobar que se permite.
-- **R02F05T03P02:** intentar como gestor la misma operación sobre un recurso perteneciente a otro establecimiento y comprobar que se rechaza.
-- **R02F05T03P03:** comprobar que modificar manualmente el identificador del establecimiento o del recurso no permite superar esta restricción.
+- **R02F05T03P01:** realizar como gestor una operación autorizada sobre un recurso de su establecimiento y comprobar que se permite
+- **R02F05T03P02:** intentar como gestor la misma operación sobre un recurso perteneciente a otro establecimiento y comprobar que se rechaza
+- **R02F05T03P03:** comprobar que modificar manualmente el identificador del establecimiento o del recurso no permite superar esta restricción
 
 ##### R02F05T04 · Adaptar la interfaz a los permisos del usuario
 
@@ -488,10 +488,10 @@ Configurar la interfaz para mostrar las zonas y acciones correspondientes a las 
 
 Esta adaptación tendrá carácter de presentación y usabilidad y no sustituirá las comprobaciones de autorización realizadas en el backend.
 
-- **R02F05T04P01:** acceder como usuario registrado y comprobar que no se muestran acciones administrativas.
-- **R02F05T04P02:** acceder como gestor y comprobar que se muestran las herramientas correspondientes a su ámbito de gestión.
-- **R02F05T04P03:** acceder como administrador general y comprobar que se encuentran disponibles las herramientas globales previstas.
-- **R02F05T04P04:** intentar ejecutar directamente desde la API una operación oculta por la interfaz y comprobar que el backend sigue aplicando la autorización correspondiente.
+- **R02F05T04P01:** acceder como usuario registrado y comprobar que no se muestran acciones administrativas
+- **R02F05T04P02:** acceder como gestor y comprobar que se muestran las herramientas correspondientes a su ámbito de gestión
+- **R02F05T04P03:** acceder como administrador general y comprobar que se encuentran disponibles las herramientas globales previstas
+- **R02F05T04P04:** intentar ejecutar directamente desde la API una operación oculta por la interfaz y comprobar que el backend sigue aplicando la autorización correspondiente
 
 ---
 
@@ -507,9 +507,9 @@ Implementar las comprobaciones necesarias para garantizar que un usuario solo ac
 
 La identidad del propietario deberá contrastarse en el backend con el usuario autenticado.
 
-- **R02F06T01P01:** consultar un recurso privado propio y comprobar que el acceso es autorizado.
-- **R02F06T01P02:** modificar manualmente el identificador para intentar consultar un recurso privado de otro usuario y comprobar que el acceso es rechazado.
-- **R02F06T01P03:** intentar modificar o cancelar un recurso privado perteneciente a otro usuario y comprobar que la operación es rechazada.
+- **R02F06T01P01:** consultar un recurso privado propio y comprobar que el acceso es autorizado
+- **R02F06T01P02:** modificar manualmente el identificador para intentar consultar un recurso privado de otro usuario y comprobar que el acceso es rechazado
+- **R02F06T01P03:** intentar modificar o cancelar un recurso privado perteneciente a otro usuario y comprobar que la operación es rechazada
 
 ##### R02F06T02 · Proteger las operaciones frente a manipulación del cliente
 
@@ -517,10 +517,10 @@ Implementar la validación de autorización en el backend sin confiar en permiso
 
 Las peticiones directas a la API deberán estar sometidas a las mismas reglas que las operaciones iniciadas desde la interfaz web.
 
-- **R02F06T02P01:** enviar directamente una petición a una operación protegida sin autenticación y comprobar que es rechazada.
-- **R02F06T02P02:** enviar una petición autenticada con un rol insuficiente y comprobar que es rechazada.
-- **R02F06T02P03:** modificar manualmente identificadores de usuario, establecimiento o recurso y comprobar que no se obtiene acceso no autorizado.
-- **R02F06T02P04:** comprobar que una operación válida realizada mediante la interfaz y la misma operación realizada directamente contra la API aplican las mismas reglas de autorización.
+- **R02F06T02P01:** enviar directamente una petición a una operación protegida sin autenticación y comprobar que es rechazada
+- **R02F06T02P02:** enviar una petición autenticada con un rol insuficiente y comprobar que es rechazada
+- **R02F06T02P03:** modificar manualmente identificadores de usuario, establecimiento o recurso y comprobar que no se obtiene acceso no autorizado
+- **R02F06T02P04:** comprobar que una operación válida realizada mediante la interfaz y la misma operación realizada directamente contra la API aplican las mismas reglas de autorización
 
 ---
 
@@ -530,15 +530,15 @@ Las peticiones directas a la API deberán estar sometidas a las mismas reglas qu
 
 **Ámbito confirmado:** Este requisito comprende:
 
-- membresía opcional asociada a una cuenta;
-- modalidades mensual, trimestral y anual;
-- selección de modalidad por parte del usuario;
-- confirmación administrativa de la activación;
-- renovación de la membresía;
-- consulta de su vigencia;
-- expiración de la membresía;
-- conservación de la cuenta, datos, historial y créditos tras la expiración;
-- recuperación de las ventajas exclusivas cuando la membresía vuelva a estar activa.
+- membresía opcional asociada a una cuenta
+- modalidades mensual, trimestral y anual
+- selección de modalidad por parte del usuario
+- confirmación administrativa de la activación
+- renovación de la membresía
+- consulta de su vigencia
+- expiración de la membresía
+- conservación de la cuenta, datos, historial y créditos tras la expiración
+- recuperación de las ventajas exclusivas cuando la membresía vuelva a estar activa
 
 Dentro del alcance del TFG no se procesarán pagos económicos reales.
 
@@ -548,9 +548,9 @@ Las ventajas concretas asociadas a una membresía activa se implementarán dentr
 
 El sistema debe permitir que un usuario registrado solicite una membresía CafeRacer seleccionando una de las modalidades disponibles:
 
-- mensual;
-- trimestral;
-- anual.
+- mensual
+- trimestral
+- anual
 
 La solicitud no activará inmediatamente la membresía. Deberá permanecer pendiente hasta que sea confirmada por el administrador general.
 
@@ -564,18 +564,18 @@ Implementar la persistencia necesaria para conservar la información asociada a 
 
 El sistema deberá poder conocer, cuando corresponda:
 
-- la modalidad seleccionada;
-- si existe una solicitud pendiente;
-- la modalidad incluida en dicha solicitud;
-- la fecha de inicio de la membresía;
-- la fecha de finalización;
-- si la membresía se encuentra vigente.
+- la modalidad seleccionada
+- si existe una solicitud pendiente
+- la modalidad incluida en dicha solicitud
+- la fecha de inicio de la membresía
+- la fecha de finalización
+- si la membresía se encuentra vigente
 
 La representación concreta de estos datos y estados en la base de datos se definirá posteriormente al diseñar el modelo de datos.
 
-- **R03F01T01P01:** comprobar que puede conservarse una solicitud de membresía con su modalidad asociada.
-- **R03F01T01P02:** comprobar que puede almacenarse la información necesaria para conocer el periodo de vigencia de una membresía.
-- **R03F01T01P03:** comprobar que la existencia de una membresía y el rol administrativo del usuario pueden mantenerse de forma independiente.
+- **R03F01T01P01:** comprobar que puede conservarse una solicitud de membresía con su modalidad asociada
+- **R03F01T01P02:** comprobar que puede almacenarse la información necesaria para conocer el periodo de vigencia de una membresía
+- **R03F01T01P03:** comprobar que la existencia de una membresía y el rol administrativo del usuario pueden mantenerse de forma independiente
 
 ##### R03F01T02 · Implementar la creación de solicitudes de membresía
 
@@ -585,11 +585,11 @@ La operación deberá impedir la creación de más de una solicitud pendiente pa
 
 La solicitud no deberá modificar las ventajas actuales del usuario hasta que sea confirmada.
 
-- **R03F01T02P01:** solicitar una membresía mensual y comprobar que queda registrada como pendiente.
-- **R03F01T02P02:** solicitar una membresía trimestral y comprobar que queda registrada con la modalidad correcta.
-- **R03F01T02P03:** solicitar una membresía anual y comprobar que queda registrada con la modalidad correcta.
-- **R03F01T02P04:** intentar crear una segunda solicitud mientras existe otra pendiente y comprobar que no se genera una nueva solicitud.
-- **R03F01T02P05:** comprobar que una solicitud pendiente no concede todavía las ventajas de una membresía activa.
+- **R03F01T02P01:** solicitar una membresía mensual y comprobar que queda registrada como pendiente
+- **R03F01T02P02:** solicitar una membresía trimestral y comprobar que queda registrada con la modalidad correcta
+- **R03F01T02P03:** solicitar una membresía anual y comprobar que queda registrada con la modalidad correcta
+- **R03F01T02P04:** intentar crear una segunda solicitud mientras existe otra pendiente y comprobar que no se genera una nueva solicitud
+- **R03F01T02P05:** comprobar que una solicitud pendiente no concede todavía las ventajas de una membresía activa
 
 ##### R03F01T03 · Implementar la modificación de una solicitud pendiente
 
@@ -597,9 +597,9 @@ Implementar la operación que permita al usuario cambiar la modalidad selecciona
 
 La modificación deberá actuar sobre la solicitud existente y no crear una solicitud adicional.
 
-- **R03F01T03P01:** cambiar una solicitud pendiente de modalidad mensual a trimestral y comprobar que se actualiza correctamente.
-- **R03F01T03P02:** cambiar una solicitud pendiente a modalidad anual y comprobar que continúa existiendo una única solicitud.
-- **R03F01T03P03:** intentar modificar una solicitud que ya haya sido confirmada y comprobar que la operación es rechazada.
+- **R03F01T03P01:** cambiar una solicitud pendiente de modalidad mensual a trimestral y comprobar que se actualiza correctamente
+- **R03F01T03P02:** cambiar una solicitud pendiente a modalidad anual y comprobar que continúa existiendo una única solicitud
+- **R03F01T03P03:** intentar modificar una solicitud que ya haya sido confirmada y comprobar que la operación es rechazada
 
 ##### R03F01T04 · Implementar la interfaz de solicitud de membresía
 
@@ -607,9 +607,9 @@ Crear la interfaz privada que permita consultar las modalidades disponibles, sel
 
 Cuando exista una solicitud pendiente, la interfaz deberá mostrar su estado y permitir modificar la modalidad seleccionada.
 
-- **R03F01T04P01:** seleccionar una modalidad desde la interfaz y comprobar que la solicitud queda registrada.
-- **R03F01T04P02:** acceder con una solicitud pendiente y comprobar que su estado y modalidad se muestran correctamente.
-- **R03F01T04P03:** modificar desde la interfaz la modalidad de una solicitud pendiente y comprobar que el cambio queda reflejado.
+- **R03F01T04P01:** seleccionar una modalidad desde la interfaz y comprobar que la solicitud queda registrada
+- **R03F01T04P02:** acceder con una solicitud pendiente y comprobar que su estado y modalidad se muestran correctamente
+- **R03F01T04P03:** modificar desde la interfaz la modalidad de una solicitud pendiente y comprobar que el cambio queda reflejado
 
 ---
 
@@ -621,9 +621,9 @@ En una primera activación, la vigencia comenzará en la fecha en que el adminis
 
 La duración se determinará según la modalidad seleccionada:
 
-- mensual: un mes;
-- trimestral: tres meses;
-- anual: un año.
+- mensual: un mes
+- trimestral: tres meses
+- anual: un año
 
 La confirmación administrativa representa dentro del alcance del TFG el hito que permitiría activar la membresía tras un proceso de contratación. No se realizará ningún pago económico real.
 
@@ -633,32 +633,32 @@ Implementar en el backend la operación que permita al administrador general con
 
 La confirmación deberá:
 
-- utilizar la modalidad seleccionada en la solicitud;
-- establecer como inicio la fecha de confirmación;
-- calcular la fecha de finalización según la modalidad;
-- dejar de considerar pendiente la solicitud;
-- permitir que la membresía pase a considerarse activa.
+- utilizar la modalidad seleccionada en la solicitud
+- establecer como inicio la fecha de confirmación
+- calcular la fecha de finalización según la modalidad
+- dejar de considerar pendiente la solicitud
+- permitir que la membresía pase a considerarse activa
 
-- **R03F02T01P01:** confirmar una solicitud mensual y comprobar que la membresía comienza en la fecha de confirmación y tiene una duración de un mes.
-- **R03F02T01P02:** confirmar una solicitud trimestral y comprobar que su periodo de vigencia corresponde a tres meses.
-- **R03F02T01P03:** confirmar una solicitud anual y comprobar que su periodo de vigencia corresponde a un año.
-- **R03F02T01P04:** comprobar que después de la confirmación deja de existir una solicitud pendiente.
-- **R03F02T01P05:** intentar confirmar una membresía con un usuario sin permisos de administrador general y comprobar que la operación es rechazada.
+- **R03F02T01P01:** confirmar una solicitud mensual y comprobar que la membresía comienza en la fecha de confirmación y tiene una duración de un mes
+- **R03F02T01P02:** confirmar una solicitud trimestral y comprobar que su periodo de vigencia corresponde a tres meses
+- **R03F02T01P03:** confirmar una solicitud anual y comprobar que su periodo de vigencia corresponde a un año
+- **R03F02T01P04:** comprobar que después de la confirmación deja de existir una solicitud pendiente
+- **R03F02T01P05:** intentar confirmar una membresía con un usuario sin permisos de administrador general y comprobar que la operación es rechazada
 
 ##### R03F02T02 · Implementar la consulta administrativa de solicitudes pendientes
 
 Implementar en el backend las operaciones necesarias para que el administrador general pueda consultar las solicitudes de membresía pendientes y la modalidad elegida por cada usuario.
 
-- **R03F02T02P01:** consultar las solicitudes pendientes como administrador y comprobar que se recuperan correctamente.
-- **R03F02T02P02:** comprobar que cada solicitud permite conocer el usuario y la modalidad seleccionada.
+- **R03F02T02P01:** consultar las solicitudes pendientes como administrador y comprobar que se recuperan correctamente
+- **R03F02T02P02:** comprobar que cada solicitud permite conocer el usuario y la modalidad seleccionada
 
 ##### R03F02T03 · Implementar la interfaz administrativa de activación
 
 Crear la interfaz que permita al administrador general consultar las solicitudes pendientes y confirmar su activación.
 
-- **R03F02T03P01:** consultar desde la interfaz una solicitud pendiente y comprobar que se muestra su modalidad.
-- **R03F02T03P02:** confirmar una solicitud desde la interfaz y comprobar que la membresía pasa a estar activa.
-- **R03F02T03P03:** comprobar que las acciones de confirmación no están disponibles para perfiles sin permisos de administrador general.
+- **R03F02T03P01:** consultar desde la interfaz una solicitud pendiente y comprobar que se muestra su modalidad
+- **R03F02T03P02:** confirmar una solicitud desde la interfaz y comprobar que la membresía pasa a estar activa
+- **R03F02T03P03:** comprobar que las acciones de confirmación no están disponibles para perfiles sin permisos de administrador general
 
 ---
 
@@ -672,8 +672,8 @@ La renovación permanecerá pendiente hasta su confirmación por parte del admin
 
 Cuando la renovación se confirme:
 
-- si la membresía continúa activa, el nuevo periodo se añadirá a partir de su fecha de finalización actual;
-- si la membresía ya ha expirado, el nuevo periodo comenzará en la fecha de confirmación administrativa.
+- si la membresía continúa activa, el nuevo periodo se añadirá a partir de su fecha de finalización actual
+- si la membresía ya ha expirado, el nuevo periodo comenzará en la fecha de confirmación administrativa
 
 ##### R03F03T01 · Implementar la solicitud de renovación
 
@@ -683,10 +683,10 @@ La operación deberá utilizar la misma regla de una única solicitud pendiente 
 
 Mientras la solicitud permanezca pendiente, el usuario podrá modificar la modalidad seleccionada.
 
-- **R03F03T01P01:** solicitar la renovación de una membresía activa y comprobar que la solicitud queda pendiente.
-- **R03F03T01P02:** solicitar la renovación de una membresía expirada y comprobar que la solicitud queda pendiente.
-- **R03F03T01P03:** seleccionar para la renovación una modalidad diferente a la anterior y comprobar que la solicitud conserva la nueva modalidad.
-- **R03F03T01P04:** modificar la modalidad de una renovación pendiente y comprobar que no se crea una segunda solicitud.
+- **R03F03T01P01:** solicitar la renovación de una membresía activa y comprobar que la solicitud queda pendiente
+- **R03F03T01P02:** solicitar la renovación de una membresía expirada y comprobar que la solicitud queda pendiente
+- **R03F03T01P03:** seleccionar para la renovación una modalidad diferente a la anterior y comprobar que la solicitud conserva la nueva modalidad
+- **R03F03T01P04:** modificar la modalidad de una renovación pendiente y comprobar que no se crea una segunda solicitud
 
 ##### R03F03T02 · Implementar la renovación de una membresía todavía activa
 
@@ -694,10 +694,10 @@ Implementar la confirmación administrativa de una renovación cuando la membres
 
 El nuevo periodo deberá comenzar a partir de la fecha de finalización vigente, evitando que el usuario pierda los días que todavía tenga disponibles.
 
-- **R03F03T02P01:** renovar por un mes una membresía todavía activa y comprobar que un mes se añade a su fecha de finalización actual.
-- **R03F03T02P02:** renovar con modalidad trimestral y comprobar que se añaden tres meses a la fecha de finalización actual.
-- **R03F03T02P03:** renovar con modalidad anual y comprobar que se añade un año a la fecha de finalización actual.
-- **R03F03T02P04:** cambiar de modalidad durante la renovación y comprobar que la ampliación utiliza la nueva modalidad seleccionada.
+- **R03F03T02P01:** renovar por un mes una membresía todavía activa y comprobar que un mes se añade a su fecha de finalización actual
+- **R03F03T02P02:** renovar con modalidad trimestral y comprobar que se añaden tres meses a la fecha de finalización actual
+- **R03F03T02P03:** renovar con modalidad anual y comprobar que se añade un año a la fecha de finalización actual
+- **R03F03T02P04:** cambiar de modalidad durante la renovación y comprobar que la ampliación utiliza la nueva modalidad seleccionada
 
 ##### R03F03T03 · Implementar la renovación de una membresía expirada
 
@@ -705,17 +705,17 @@ Implementar la confirmación administrativa de una renovación cuando la membres
 
 En este caso, el nuevo periodo deberá comenzar en la fecha de confirmación y no en la antigua fecha de finalización.
 
-- **R03F03T03P01:** renovar una membresía expirada y comprobar que el nuevo inicio coincide con la fecha de confirmación.
-- **R03F03T03P02:** comprobar que la nueva fecha de finalización se calcula desde el nuevo inicio conforme a la modalidad seleccionada.
-- **R03F03T03P03:** solicitar una renovación mientras la membresía está activa, dejar que expire antes de confirmarla y comprobar que al confirmarse comienza un nuevo periodo desde dicha confirmación.
+- **R03F03T03P01:** renovar una membresía expirada y comprobar que el nuevo inicio coincide con la fecha de confirmación
+- **R03F03T03P02:** comprobar que la nueva fecha de finalización se calcula desde el nuevo inicio conforme a la modalidad seleccionada
+- **R03F03T03P03:** solicitar una renovación mientras la membresía está activa, dejar que expire antes de confirmarla y comprobar que al confirmarse comienza un nuevo periodo desde dicha confirmación
 
 ##### R03F03T04 · Implementar la interfaz de renovación
 
 Crear la interfaz que permita al usuario solicitar la renovación, seleccionar una modalidad y consultar el estado pendiente de la solicitud.
 
-- **R03F03T04P01:** solicitar una renovación desde la interfaz y comprobar que queda pendiente.
-- **R03F03T04P02:** seleccionar una modalidad diferente a la anterior y comprobar que la solicitud refleja correctamente el cambio.
-- **R03F03T04P03:** modificar una renovación pendiente y comprobar que la interfaz muestra la nueva modalidad seleccionada.
+- **R03F03T04P01:** solicitar una renovación desde la interfaz y comprobar que queda pendiente
+- **R03F03T04P02:** seleccionar una modalidad diferente a la anterior y comprobar que la solicitud refleja correctamente el cambio
+- **R03F03T04P03:** modificar una renovación pendiente y comprobar que la interfaz muestra la nueva modalidad seleccionada
 
 ---
 
@@ -735,10 +735,10 @@ La comprobación deberá considerar las fechas de inicio y finalización corresp
 
 No será necesario depender de una modificación manual realizada por el administrador cuando llegue la fecha de expiración.
 
-- **R03F04T01P01:** comprobar que una membresía dentro de su periodo de vigencia se considera activa.
-- **R03F04T01P02:** comprobar que una membresía cuyo periodo haya finalizado deja de considerarse activa.
-- **R03F04T01P03:** comprobar que una solicitud pendiente no se considera una membresía activa.
-- **R03F04T01P04:** comprobar que una renovación confirmada vuelve a proporcionar una membresía activa durante su nuevo periodo.
+- **R03F04T01P01:** comprobar que una membresía dentro de su periodo de vigencia se considera activa
+- **R03F04T01P02:** comprobar que una membresía cuyo periodo haya finalizado deja de considerarse activa
+- **R03F04T01P03:** comprobar que una solicitud pendiente no se considera una membresía activa
+- **R03F04T01P04:** comprobar que una renovación confirmada vuelve a proporcionar una membresía activa durante su nuevo periodo
 
 ##### R03F04T02 · Implementar la consulta de la membresía propia
 
@@ -746,24 +746,24 @@ Implementar en el backend la operación que permita al usuario consultar la info
 
 La consulta deberá permitir conocer, cuando corresponda:
 
-- modalidad vigente;
-- fecha de inicio;
-- fecha de finalización;
-- estado de vigencia;
-- existencia y modalidad de una solicitud pendiente.
+- modalidad vigente
+- fecha de inicio
+- fecha de finalización
+- estado de vigencia
+- existencia y modalidad de una solicitud pendiente
 
-- **R03F04T02P01:** consultar una membresía activa y comprobar que se muestran correctamente su modalidad y periodo.
-- **R03F04T02P02:** consultar una membresía expirada y comprobar que se identifica como no vigente.
-- **R03F04T02P03:** consultar una cuenta sin membresía y comprobar que el sistema representa correctamente dicha situación.
-- **R03F04T02P04:** consultar una cuenta con una solicitud pendiente y comprobar que puede conocerse su modalidad y estado.
+- **R03F04T02P01:** consultar una membresía activa y comprobar que se muestran correctamente su modalidad y periodo
+- **R03F04T02P02:** consultar una membresía expirada y comprobar que se identifica como no vigente
+- **R03F04T02P03:** consultar una cuenta sin membresía y comprobar que el sistema representa correctamente dicha situación
+- **R03F04T02P04:** consultar una cuenta con una solicitud pendiente y comprobar que puede conocerse su modalidad y estado
 
 ##### R03F04T03 · Implementar la interfaz de estado de membresía
 
 Crear la interfaz privada que permita al usuario consultar el estado de su membresía y, cuando corresponda, la solicitud pendiente asociada.
 
-- **R03F04T03P01:** acceder con una membresía activa y comprobar que la interfaz muestra correctamente su vigencia.
-- **R03F04T03P02:** acceder con una membresía expirada y comprobar que la interfaz muestra que ya no se encuentra activa.
-- **R03F04T03P03:** acceder con una solicitud pendiente y comprobar que la interfaz diferencia dicha solicitud de una membresía ya activa.
+- **R03F04T03P01:** acceder con una membresía activa y comprobar que la interfaz muestra correctamente su vigencia
+- **R03F04T03P02:** acceder con una membresía expirada y comprobar que la interfaz muestra que ya no se encuentra activa
+- **R03F04T03P03:** acceder con una solicitud pendiente y comprobar que la interfaz diferencia dicha solicitud de una membresía ya activa
 
 ---
 
@@ -773,20 +773,20 @@ El sistema debe utilizar el estado de vigencia de la membresía para determinar 
 
 Mientras la membresía permanezca activa, el usuario podrá cumplir la condición de acceso a:
 
-- asignación mensual de créditos;
-- salidas organizadas por CafeRacer;
-- eventos o actividades exclusivos para miembros;
-- descarga de archivos GPX exclusivos.
+- asignación mensual de créditos
+- salidas organizadas por CafeRacer
+- eventos o actividades exclusivos para miembros
+- descarga de archivos GPX exclusivos
 
 La lógica específica de cada una de estas funcionalidades se desarrollará en sus respectivos requisitos.
 
 Cuando la membresía expire, el usuario deberá conservar:
 
-- su cuenta;
-- sus datos personales;
-- su historial;
-- sus reservas anteriores;
-- su saldo de créditos.
+- su cuenta
+- sus datos personales
+- su historial
+- sus reservas anteriores
+- su saldo de créditos
 
 ##### R03F05T01 · Proporcionar el estado de membresía a las funcionalidades dependientes
 
@@ -794,19 +794,19 @@ Implementar un mecanismo reutilizable que permita al resto de funcionalidades de
 
 El control de autorización correspondiente se integrará con `R02 · Autenticación, autorización y permisos`.
 
-- **R03F05T01P01:** consultar el estado de una membresía activa desde una funcionalidad dependiente y comprobar que se identifica correctamente.
-- **R03F05T01P02:** realizar la misma comprobación con una membresía expirada y comprobar que se identifica como no activa.
-- **R03F05T01P03:** comprobar que disponer de una solicitud pendiente no satisface una condición que requiera membresía activa.
+- **R03F05T01P01:** consultar el estado de una membresía activa desde una funcionalidad dependiente y comprobar que se identifica correctamente
+- **R03F05T01P02:** realizar la misma comprobación con una membresía expirada y comprobar que se identifica como no activa
+- **R03F05T01P03:** comprobar que disponer de una solicitud pendiente no satisface una condición que requiera membresía activa
 
 ##### R03F05T02 · Conservar los datos al expirar la membresía
 
 Implementar el comportamiento necesario para que la expiración de una membresía no elimine ni modifique indebidamente la información que debe conservar el usuario.
 
-- **R03F05T02P01:** dejar expirar una membresía y comprobar que la cuenta continúa activa.
-- **R03F05T02P02:** comprobar que los datos personales del usuario se conservan.
-- **R03F05T02P03:** comprobar que el historial anterior permanece disponible.
-- **R03F05T02P04:** comprobar que el saldo de créditos acumulado no se elimina ni se reinicia.
-- **R03F05T02P05:** comprobar que las reservas anteriores se conservan.
+- **R03F05T02P01:** dejar expirar una membresía y comprobar que la cuenta continúa activa
+- **R03F05T02P02:** comprobar que los datos personales del usuario se conservan
+- **R03F05T02P03:** comprobar que el historial anterior permanece disponible
+- **R03F05T02P04:** comprobar que el saldo de créditos acumulado no se elimina ni se reinicia
+- **R03F05T02P05:** comprobar que las reservas anteriores se conservan
 
 ---
 
@@ -816,17 +816,17 @@ Implementar el comportamiento necesario para que la expiración de una membresí
 
 **Ámbito confirmado:** Este requisito comprende:
 
-- saldo de créditos para usuarios registrados;
-- historial de movimientos;
-- asignación de créditos por membresía calculada proporcionalmente por mes natural;
-- ajustes administrativos positivos y negativos sobre saldos de usuarios y establecimientos;
-- saldo promocional propio de cada establecimiento;
-- transferencia de créditos promocionales desde un establecimiento a un usuario registrado;
-- consumo de créditos en servicios autorizados;
-- devolución de créditos cuando corresponda por una cancelación válida;
-- conservación de créditos cuando una membresía expire;
-- control para impedir saldos negativos;
-- registro del origen, destino, cantidad, tipo y motivo de los movimientos.
+- saldo de créditos para usuarios registrados
+- historial de movimientos
+- asignación de créditos por membresía calculada proporcionalmente por mes natural
+- ajustes administrativos positivos y negativos sobre saldos de usuarios y establecimientos
+- saldo promocional propio de cada establecimiento
+- transferencia de créditos promocionales desde un establecimiento a un usuario registrado
+- consumo de créditos en servicios autorizados
+- devolución de créditos cuando corresponda por una cancelación válida
+- conservación de créditos cuando una membresía expire
+- control para impedir saldos negativos
+- registro del origen, destino, cantidad, tipo y motivo de los movimientos
 
 Los créditos no representan dinero real ni podrán convertirse en dinero.
 
@@ -848,22 +848,22 @@ Implementar la persistencia necesaria para mantener los saldos de usuarios y est
 
 Cada movimiento deberá permitir conservar, cuando corresponda:
 
-- fecha y hora;
-- tipo de operación;
-- cantidad;
-- origen;
-- destino;
-- motivo o concepto;
-- comentario cuando la operación lo requiera;
-- saldo resultante;
-- relación con el recurso u operación que haya originado el movimiento cuando exista.
+- fecha y hora
+- tipo de operación
+- cantidad
+- origen
+- destino
+- motivo o concepto
+- comentario cuando la operación lo requiera
+- saldo resultante
+- relación con el recurso u operación que haya originado el movimiento cuando exista
 
 La representación concreta de cuentas, saldos y movimientos en la base de datos se definirá posteriormente al diseñar el modelo de datos.
 
-- **R04F01T01P01:** comprobar que un usuario registrado puede disponer de un saldo de créditos.
-- **R04F01T01P02:** comprobar que un establecimiento puede disponer de un saldo promocional independiente.
-- **R04F01T01P03:** registrar un movimiento y comprobar que conserva la información necesaria para reconstruir la operación.
-- **R04F01T01P04:** comprobar que los movimientos de usuarios y establecimientos pueden distinguirse correctamente.
+- **R04F01T01P01:** comprobar que un usuario registrado puede disponer de un saldo de créditos
+- **R04F01T01P02:** comprobar que un establecimiento puede disponer de un saldo promocional independiente
+- **R04F01T01P03:** registrar un movimiento y comprobar que conserva la información necesaria para reconstruir la operación
+- **R04F01T01P04:** comprobar que los movimientos de usuarios y establecimientos pueden distinguirse correctamente
 
 ##### R04F01T02 · Implementar la consulta del saldo y movimientos propios
 
@@ -871,9 +871,9 @@ Implementar en el backend las operaciones que permitan a un usuario registrado c
 
 El usuario únicamente podrá consultar la información correspondiente a su propia cuenta.
 
-- **R04F01T02P01:** consultar el saldo propio y comprobar que coincide con los movimientos registrados.
-- **R04F01T02P02:** consultar el historial propio y comprobar que se recuperan sus movimientos.
-- **R04F01T02P03:** intentar consultar el saldo o movimientos privados de otro usuario y comprobar que el acceso es rechazado.
+- **R04F01T02P01:** consultar el saldo propio y comprobar que coincide con los movimientos registrados
+- **R04F01T02P02:** consultar el historial propio y comprobar que se recuperan sus movimientos
+- **R04F01T02P03:** intentar consultar el saldo o movimientos privados de otro usuario y comprobar que el acceso es rechazado
 
 ##### R04F01T03 · Implementar la interfaz de créditos del usuario
 
@@ -881,9 +881,9 @@ Crear la interfaz privada que permita consultar el saldo disponible y el histori
 
 Cada movimiento deberá mostrar la información necesaria para que el usuario pueda identificar su naturaleza y efecto sobre el saldo.
 
-- **R04F01T03P01:** consultar desde la interfaz el saldo de un usuario y comprobar que se muestra correctamente.
-- **R04F01T03P02:** comprobar que el historial presenta los movimientos asociados a la cuenta autenticada.
-- **R04F01T03P03:** realizar una operación que modifique el saldo y comprobar que la interfaz refleja el nuevo saldo y movimiento.
+- **R04F01T03P01:** consultar desde la interfaz el saldo de un usuario y comprobar que se muestra correctamente
+- **R04F01T03P02:** comprobar que el historial presenta los movimientos asociados a la cuenta autenticada
+- **R04F01T03P03:** realizar una operación que modifique el saldo y comprobar que la interfaz refleja el nuevo saldo y movimiento
 
 ---
 
@@ -897,9 +897,9 @@ La asignación deberá ser proporcional al número de días del mes natural dura
 
 La cantidad correspondiente a un mes se calculará a partir de:
 
-- la cantidad base mensual de créditos;
-- el número total de días del mes;
-- los días de ese mes cubiertos por una membresía activa.
+- la cantidad base mensual de créditos
+- el número total de días del mes
+- los días de ese mes cubiertos por una membresía activa
 
 Si la membresía cubre el mes natural completo, corresponderá la asignación mensual completa.
 
@@ -913,10 +913,10 @@ Implementar la lógica que determine la cantidad de créditos correspondiente a 
 
 El cálculo deberá tener en cuenta las fechas de inicio y finalización de la membresía.
 
-- **R04F02T01P01:** utilizar una membresía activa durante todo un mes y comprobar que corresponde la asignación mensual completa.
-- **R04F02T01P02:** utilizar una membresía que comience durante el mes y comprobar que la asignación se calcula únicamente sobre los días cubiertos.
-- **R04F02T01P03:** utilizar una membresía que expire durante el mes y comprobar que la asignación se calcula únicamente sobre los días cubiertos.
-- **R04F02T01P04:** comprobar el cálculo en meses con diferente número de días.
+- **R04F02T01P01:** utilizar una membresía activa durante todo un mes y comprobar que corresponde la asignación mensual completa
+- **R04F02T01P02:** utilizar una membresía que comience durante el mes y comprobar que la asignación se calcula únicamente sobre los días cubiertos
+- **R04F02T01P03:** utilizar una membresía que expire durante el mes y comprobar que la asignación se calcula únicamente sobre los días cubiertos
+- **R04F02T01P04:** comprobar el cálculo en meses con diferente número de días
 
 ##### R04F02T02 · Realizar la primera asignación al activar una membresía
 
@@ -924,10 +924,10 @@ Cuando el administrador confirme una primera activación, implementar la generac
 
 La operación deberá registrarse como una asignación por membresía.
 
-- **R04F02T02P01:** activar una membresía el primer día del mes y comprobar que se genera la asignación mensual completa.
-- **R04F02T02P02:** activar una membresía durante el mes y comprobar que se genera únicamente la cantidad proporcional correspondiente.
-- **R04F02T02P03:** comprobar que la asignación incrementa el saldo del usuario.
-- **R04F02T02P04:** comprobar que se registra un movimiento identificable como asignación por membresía.
+- **R04F02T02P01:** activar una membresía el primer día del mes y comprobar que se genera la asignación mensual completa
+- **R04F02T02P02:** activar una membresía durante el mes y comprobar que se genera únicamente la cantidad proporcional correspondiente
+- **R04F02T02P03:** comprobar que la asignación incrementa el saldo del usuario
+- **R04F02T02P04:** comprobar que se registra un movimiento identificable como asignación por membresía
 
 ##### R04F02T03 · Implementar la asignación periódica al inicio de cada mes
 
@@ -937,10 +937,10 @@ Si en ese momento la membresía cubre el mes completo, se asignará la cantidad 
 
 Si la fecha de finalización se encuentra dentro del mes, se asignará únicamente la parte proporcional conocida en ese momento.
 
-- **R04F02T03P01:** comenzar un mes con una membresía que cubra todo el periodo y comprobar que se genera la asignación completa.
-- **R04F02T03P02:** comenzar un mes con una membresía que expire antes de finalizarlo y comprobar que se genera una asignación proporcional.
-- **R04F02T03P03:** comenzar un mes sin una membresía activa y comprobar que no se genera una asignación.
-- **R04F02T03P04:** comprobar que ejecutar nuevamente el proceso para el mismo usuario y periodo no duplica una asignación ya realizada.
+- **R04F02T03P01:** comenzar un mes con una membresía que cubra todo el periodo y comprobar que se genera la asignación completa
+- **R04F02T03P02:** comenzar un mes con una membresía que expire antes de finalizarlo y comprobar que se genera una asignación proporcional
+- **R04F02T03P03:** comenzar un mes sin una membresía activa y comprobar que no se genera una asignación
+- **R04F02T03P04:** comprobar que ejecutar nuevamente el proceso para el mismo usuario y periodo no duplica una asignación ya realizada
 
 ##### R04F02T04 · Ajustar la asignación cuando una renovación amplíe la cobertura del mes
 
@@ -952,10 +952,10 @@ El sistema deberá calcular la diferencia entre los créditos que corresponden c
 
 Esta operación deberá quedar registrada como parte de la asignación de créditos por membresía.
 
-- **R04F02T04P01:** haber recibido una asignación parcial y renovar posteriormente de forma que la membresía cubra todo el mes, comprobando que se asigna únicamente la diferencia pendiente.
-- **R04F02T04P02:** renovar una membresía sin ampliar los días cubiertos del mes actual y comprobar que no se generan créditos adicionales para dicho mes.
-- **R04F02T04P03:** comprobar que la suma de las asignaciones realizadas para un mismo mes coincide con la cantidad que corresponde a los días finalmente cubiertos.
-- **R04F02T04P04:** comprobar que una renovación no provoca una asignación duplicada del mismo periodo.
+- **R04F02T04P01:** haber recibido una asignación parcial y renovar posteriormente de forma que la membresía cubra todo el mes, comprobando que se asigna únicamente la diferencia pendiente
+- **R04F02T04P02:** renovar una membresía sin ampliar los días cubiertos del mes actual y comprobar que no se generan créditos adicionales para dicho mes
+- **R04F02T04P03:** comprobar que la suma de las asignaciones realizadas para un mismo mes coincide con la cantidad que corresponde a los días finalmente cubiertos
+- **R04F02T04P04:** comprobar que una renovación no provoca una asignación duplicada del mismo periodo
 
 ##### R04F02T05 · Gestionar una reactivación dentro de un mes ya iniciado
 
@@ -963,9 +963,9 @@ Cuando una membresía expirada vuelva a activarse mediante una renovación confi
 
 Si el usuario ya hubiera recibido créditos por un periodo anterior del mismo mes, el sistema deberá conservar dicha asignación y añadir únicamente los créditos correspondientes al nuevo periodo de vigencia.
 
-- **R04F02T05P01:** expirar una membresía y renovarla posteriormente durante el mismo mes, comprobando que se asignan créditos por los nuevos días cubiertos.
-- **R04F02T05P02:** comprobar que los créditos recibidos anteriormente durante ese mes no se eliminan ni se vuelven a generar.
-- **R04F02T05P03:** comprobar que la asignación total del mes corresponde al conjunto de días en los que existió una membresía activa.
+- **R04F02T05P01:** expirar una membresía y renovarla posteriormente durante el mismo mes, comprobando que se asignan créditos por los nuevos días cubiertos
+- **R04F02T05P02:** comprobar que los créditos recibidos anteriormente durante ese mes no se eliminan ni se vuelven a generar
+- **R04F02T05P03:** comprobar que la asignación total del mes corresponde al conjunto de días en los que existió una membresía activa
 
 ---
 
@@ -977,10 +977,10 @@ El incremento y la reducción se implementarán como operaciones distintas para 
 
 Cada ajuste deberá requerir:
 
-- una cantidad positiva introducida para la operación;
-- la selección de un tipo de motivo entre los disponibles;
-- un comentario obligatorio;
-- una confirmación explícita antes de ejecutar el movimiento.
+- una cantidad positiva introducida para la operación
+- la selección de un tipo de motivo entre los disponibles
+- un comentario obligatorio
+- una confirmación explícita antes de ejecutar el movimiento
 
 La reducción nunca podrá provocar un saldo inferior a cero.
 
@@ -996,12 +996,12 @@ La cantidad introducida deberá ser superior a cero.
 
 La operación deberá registrar el tipo de motivo y el comentario obligatorio proporcionados por el administrador.
 
-- **R04F03T01P01:** incrementar el saldo de un usuario y comprobar que se añade la cantidad indicada.
-- **R04F03T01P02:** comprobar que el movimiento registra el administrador que realiza la operación, la cantidad, el tipo de motivo y el comentario.
-- **R04F03T01P03:** intentar realizar el incremento sin seleccionar un tipo de motivo y comprobar que la operación es rechazada.
-- **R04F03T01P04:** intentar realizar el incremento sin comentario y comprobar que la operación es rechazada.
-- **R04F03T01P05:** intentar utilizar una cantidad igual o inferior a cero y comprobar que la operación es rechazada.
-- **R04F03T01P06:** intentar realizar la operación con un usuario sin permisos de administrador general y comprobar que es rechazada.
+- **R04F03T01P01:** incrementar el saldo de un usuario y comprobar que se añade la cantidad indicada
+- **R04F03T01P02:** comprobar que el movimiento registra el administrador que realiza la operación, la cantidad, el tipo de motivo y el comentario
+- **R04F03T01P03:** intentar realizar el incremento sin seleccionar un tipo de motivo y comprobar que la operación es rechazada
+- **R04F03T01P04:** intentar realizar el incremento sin comentario y comprobar que la operación es rechazada
+- **R04F03T01P05:** intentar utilizar una cantidad igual o inferior a cero y comprobar que la operación es rechazada
+- **R04F03T01P06:** intentar realizar la operación con un usuario sin permisos de administrador general y comprobar que es rechazada
 
 ##### R04F03T02 · Implementar la reducción administrativa de créditos de un usuario
 
@@ -1011,11 +1011,11 @@ La cantidad indicada deberá ser positiva y representar los créditos que se des
 
 La operación deberá rechazarse cuando su aplicación provocase un saldo negativo.
 
-- **R04F03T02P01:** reducir el saldo de un usuario y comprobar que se descuenta la cantidad indicada.
-- **R04F03T02P02:** intentar retirar una cantidad superior al saldo disponible y comprobar que la operación es rechazada.
-- **R04F03T02P03:** comprobar que el saldo nunca queda por debajo de cero.
-- **R04F03T02P04:** intentar realizar la reducción sin tipo de motivo o sin comentario y comprobar que la operación es rechazada.
-- **R04F03T02P05:** comprobar que el movimiento queda registrado sin modificar movimientos anteriores.
+- **R04F03T02P01:** reducir el saldo de un usuario y comprobar que se descuenta la cantidad indicada
+- **R04F03T02P02:** intentar retirar una cantidad superior al saldo disponible y comprobar que la operación es rechazada
+- **R04F03T02P03:** comprobar que el saldo nunca queda por debajo de cero
+- **R04F03T02P04:** intentar realizar la reducción sin tipo de motivo o sin comentario y comprobar que la operación es rechazada
+- **R04F03T02P05:** comprobar que el movimiento queda registrado sin modificar movimientos anteriores
 
 ##### R04F03T03 · Implementar la confirmación de ajustes administrativos sobre usuarios
 
@@ -1023,16 +1023,16 @@ Crear en la interfaz administrativa acciones diferenciadas para añadir y retira
 
 Antes de enviar definitivamente cualquiera de las operaciones, la interfaz deberá mostrar una confirmación con, al menos:
 
-- usuario afectado;
-- tipo de operación;
-- cantidad;
-- tipo de motivo;
-- comentario.
+- usuario afectado
+- tipo de operación
+- cantidad
+- tipo de motivo
+- comentario
 
-- **R04F03T03P01:** preparar un incremento y comprobar que se solicita confirmación antes de ejecutarlo.
-- **R04F03T03P02:** preparar una reducción y comprobar que se solicita confirmación antes de ejecutarla.
-- **R04F03T03P03:** cancelar la confirmación y comprobar que no se genera ningún movimiento.
-- **R04F03T03P04:** confirmar la operación y comprobar que se genera un único movimiento.
+- **R04F03T03P01:** preparar un incremento y comprobar que se solicita confirmación antes de ejecutarlo
+- **R04F03T03P02:** preparar una reducción y comprobar que se solicita confirmación antes de ejecutarla
+- **R04F03T03P03:** cancelar la confirmación y comprobar que no se genera ningún movimiento
+- **R04F03T03P04:** confirmar la operación y comprobar que se genera un único movimiento
 
 ##### R04F03T04 · Corregir ajustes mediante movimientos compensatorios
 
@@ -1040,9 +1040,9 @@ Permitir que un error administrativo se corrija mediante una nueva operación de
 
 El nuevo movimiento deberá aplicar las mismas reglas de motivo, comentario y confirmación que cualquier otro ajuste administrativo.
 
-- **R04F03T04P01:** realizar un incremento erróneo y corregirlo mediante una reducción posterior, comprobando que ambos movimientos permanecen en el historial.
-- **R04F03T04P02:** realizar una reducción errónea y corregirla mediante un incremento posterior, comprobando que ambos movimientos permanecen registrados.
-- **R04F03T04P03:** comprobar que el movimiento original no puede editarse ni eliminarse como mecanismo de corrección.
+- **R04F03T04P01:** realizar un incremento erróneo y corregirlo mediante una reducción posterior, comprobando que ambos movimientos permanecen en el historial
+- **R04F03T04P02:** realizar una reducción errónea y corregirla mediante un incremento posterior, comprobando que ambos movimientos permanecen registrados
+- **R04F03T04P03:** comprobar que el movimiento original no puede editarse ni eliminarse como mecanismo de corrección
 
 ---
 
@@ -1054,11 +1054,11 @@ El administrador general podrá incrementar o reducir este saldo mediante operac
 
 Estas operaciones deberán aplicar las mismas reglas de control utilizadas en los ajustes administrativos sobre usuarios:
 
-- cantidad positiva;
-- tipo de motivo seleccionado;
-- comentario obligatorio;
-- confirmación previa;
-- conservación permanente del movimiento original.
+- cantidad positiva
+- tipo de motivo seleccionado
+- comentario obligatorio
+- confirmación previa
+- conservación permanente del movimiento original
 
 Una reducción no podrá provocar un saldo promocional negativo.
 
@@ -1066,10 +1066,10 @@ Una reducción no podrá provocar un saldo promocional negativo.
 
 Implementar en el backend una operación que permita al administrador general añadir créditos promocionales a un establecimiento.
 
-- **R04F04T01P01:** incrementar el saldo promocional y comprobar que la cantidad indicada queda disponible.
-- **R04F04T01P02:** comprobar que el movimiento conserva el tipo de motivo y comentario.
-- **R04F04T01P03:** intentar realizar la operación sin los datos obligatorios y comprobar que es rechazada.
-- **R04F04T01P04:** intentar realizar la operación sin permisos de administrador general y comprobar que es rechazada.
+- **R04F04T01P01:** incrementar el saldo promocional y comprobar que la cantidad indicada queda disponible
+- **R04F04T01P02:** comprobar que el movimiento conserva el tipo de motivo y comentario
+- **R04F04T01P03:** intentar realizar la operación sin los datos obligatorios y comprobar que es rechazada
+- **R04F04T01P04:** intentar realizar la operación sin permisos de administrador general y comprobar que es rechazada
 
 ##### R04F04T02 · Implementar la reducción administrativa del saldo de un establecimiento
 
@@ -1077,10 +1077,10 @@ Implementar una operación independiente que permita al administrador general re
 
 La cantidad indicada deberá ser positiva y la reducción se rechazará si supera el saldo disponible.
 
-- **R04F04T02P01:** reducir el saldo promocional y comprobar que se descuenta la cantidad indicada.
-- **R04F04T02P02:** intentar retirar más créditos de los disponibles y comprobar que la operación es rechazada.
-- **R04F04T02P03:** comprobar que el saldo promocional nunca queda por debajo de cero.
-- **R04F04T02P04:** comprobar que la reducción se conserva como un nuevo movimiento independiente.
+- **R04F04T02P01:** reducir el saldo promocional y comprobar que se descuenta la cantidad indicada
+- **R04F04T02P02:** intentar retirar más créditos de los disponibles y comprobar que la operación es rechazada
+- **R04F04T02P03:** comprobar que el saldo promocional nunca queda por debajo de cero
+- **R04F04T02P04:** comprobar que la reducción se conserva como un nuevo movimiento independiente
 
 ##### R04F04T03 · Implementar la interfaz administrativa de ajustes de establecimientos
 
@@ -1088,10 +1088,10 @@ Crear acciones diferenciadas para añadir y retirar créditos de un establecimie
 
 La interfaz deberá solicitar tipo de motivo y comentario y mostrar una confirmación antes de ejecutar el ajuste.
 
-- **R04F04T03P01:** preparar un incremento y comprobar que se solicita confirmación.
-- **R04F04T03P02:** preparar una reducción y comprobar que se solicita confirmación.
-- **R04F04T03P03:** cancelar la confirmación y comprobar que el saldo permanece sin cambios.
-- **R04F04T03P04:** confirmar el ajuste y comprobar que se genera el movimiento correspondiente.
+- **R04F04T03P01:** preparar un incremento y comprobar que se solicita confirmación
+- **R04F04T03P02:** preparar una reducción y comprobar que se solicita confirmación
+- **R04F04T03P03:** cancelar la confirmación y comprobar que el saldo permanece sin cambios
+- **R04F04T03P04:** confirmar el ajuste y comprobar que se genera el movimiento correspondiente
 
 ##### R04F04T04 · Consultar el saldo y movimientos promocionales
 
@@ -1101,9 +1101,9 @@ El administrador general podrá consultar cualquier establecimiento.
 
 Un gestor únicamente podrá consultar el saldo y los movimientos del establecimiento que tenga asignado.
 
-- **R04F04T04P01:** consultar como administrador el saldo y movimientos de un establecimiento.
-- **R04F04T04P02:** consultar como gestor los créditos promocionales de su propio establecimiento.
-- **R04F04T04P03:** intentar como gestor consultar el saldo promocional de otro establecimiento y comprobar que el acceso es rechazado.
+- **R04F04T04P01:** consultar como administrador el saldo y movimientos de un establecimiento
+- **R04F04T04P02:** consultar como gestor los créditos promocionales de su propio establecimiento
+- **R04F04T04P03:** intentar como gestor consultar el saldo promocional de otro establecimiento y comprobar que el acceso es rechazado
 
 ---
 
@@ -1123,11 +1123,11 @@ Implementar en el backend una operación que retire créditos del saldo promocio
 
 Ambas modificaciones deberán formar parte de una única operación consistente, de forma que no pueda completarse únicamente uno de los dos cambios.
 
-- **R04F05T01P01:** transferir créditos a un usuario registrado y comprobar que disminuye el saldo del establecimiento y aumenta en la misma cantidad el saldo del usuario.
-- **R04F05T01P02:** realizar una transferencia a un usuario sin membresía activa y comprobar que la operación es válida.
-- **R04F05T01P03:** intentar transferir una cantidad superior al saldo del establecimiento y comprobar que la operación es rechazada.
-- **R04F05T01P04:** intentar transferir una cantidad igual o inferior a cero y comprobar que la operación es rechazada.
-- **R04F05T01P05:** intentar realizar la transferencia sin indicar un motivo o concepto y comprobar que es rechazada.
+- **R04F05T01P01:** transferir créditos a un usuario registrado y comprobar que disminuye el saldo del establecimiento y aumenta en la misma cantidad el saldo del usuario
+- **R04F05T01P02:** realizar una transferencia a un usuario sin membresía activa y comprobar que la operación es válida
+- **R04F05T01P03:** intentar transferir una cantidad superior al saldo del establecimiento y comprobar que la operación es rechazada
+- **R04F05T01P04:** intentar transferir una cantidad igual o inferior a cero y comprobar que la operación es rechazada
+- **R04F05T01P05:** intentar realizar la transferencia sin indicar un motivo o concepto y comprobar que es rechazada
 
 ##### R04F05T02 · Aplicar la restricción del gestor por establecimiento
 
@@ -1135,9 +1135,9 @@ Integrar la transferencia promocional con las reglas de autorización de `R02 ·
 
 El gestor únicamente podrá utilizar el saldo promocional del establecimiento que tenga asignado.
 
-- **R04F05T02P01:** transferir como gestor créditos pertenecientes a su establecimiento y comprobar que la operación es autorizada.
-- **R04F05T02P02:** intentar utilizar créditos de otro establecimiento y comprobar que la operación es rechazada.
-- **R04F05T02P03:** modificar manualmente el identificador del establecimiento en la petición y comprobar que no se supera la restricción.
+- **R04F05T02P01:** transferir como gestor créditos pertenecientes a su establecimiento y comprobar que la operación es autorizada
+- **R04F05T02P02:** intentar utilizar créditos de otro establecimiento y comprobar que la operación es rechazada
+- **R04F05T02P03:** modificar manualmente el identificador del establecimiento en la petición y comprobar que no se supera la restricción
 
 ##### R04F05T03 · Implementar la interfaz de recompensas promocionales
 
@@ -1145,9 +1145,9 @@ Crear la interfaz que permita al gestor identificar a un usuario registrado, ind
 
 La interfaz deberá mostrar el saldo promocional disponible del establecimiento gestionado.
 
-- **R04F05T03P01:** realizar una recompensa desde la interfaz y comprobar que la transferencia se completa correctamente.
-- **R04F05T03P02:** intentar indicar una cantidad superior al saldo disponible y comprobar que la operación no puede completarse.
-- **R04F05T03P03:** comprobar que el gestor únicamente dispone de las opciones correspondientes a su establecimiento.
+- **R04F05T03P01:** realizar una recompensa desde la interfaz y comprobar que la transferencia se completa correctamente
+- **R04F05T03P02:** intentar indicar una cantidad superior al saldo disponible y comprobar que la operación no puede completarse
+- **R04F05T03P03:** comprobar que el gestor únicamente dispone de las opciones correspondientes a su establecimiento
 
 ---
 
@@ -1157,9 +1157,9 @@ El sistema debe permitir consumir créditos cuando un usuario realice una operac
 
 Dentro del alcance inicial, el consumo podrá producirse en reservas de:
 
-- aparcamiento;
-- eventos;
-- salidas organizadas.
+- aparcamiento
+- eventos
+- salidas organizadas
 
 El saldo suficiente no deberá conceder por sí mismo permiso para utilizar un recurso.
 
@@ -1173,10 +1173,10 @@ Implementar una operación reutilizable que descuente del saldo del usuario el c
 
 El débito deberá registrar el recurso u operación que lo origina.
 
-- **R04F06T01P01:** realizar una operación autorizada con saldo suficiente y comprobar que se descuenta el coste correspondiente.
-- **R04F06T01P02:** comprobar que el movimiento queda asociado a la operación que produjo el consumo.
-- **R04F06T01P03:** intentar consumir una cantidad superior al saldo disponible y comprobar que la operación es rechazada.
-- **R04F06T01P04:** comprobar que el saldo nunca queda por debajo de cero.
+- **R04F06T01P01:** realizar una operación autorizada con saldo suficiente y comprobar que se descuenta el coste correspondiente
+- **R04F06T01P02:** comprobar que el movimiento queda asociado a la operación que produjo el consumo
+- **R04F06T01P03:** intentar consumir una cantidad superior al saldo disponible y comprobar que la operación es rechazada
+- **R04F06T01P04:** comprobar que el saldo nunca queda por debajo de cero
 
 ##### R04F06T02 · Mantener la consistencia entre la operación y el consumo de créditos
 
@@ -1186,9 +1186,9 @@ Una reserva que requiera créditos no deberá quedar confirmada si el débito co
 
 Del mismo modo, no deberá descontarse el saldo si la operación principal finalmente no se confirma.
 
-- **R04F06T02P01:** provocar un fallo antes de confirmar una reserva y comprobar que no se descuentan créditos.
-- **R04F06T02P02:** provocar un fallo en el débito y comprobar que la reserva no queda confirmada.
-- **R04F06T02P03:** completar correctamente la operación y comprobar que existe tanto la reserva como su movimiento de consumo asociado.
+- **R04F06T02P01:** provocar un fallo antes de confirmar una reserva y comprobar que no se descuentan créditos
+- **R04F06T02P02:** provocar un fallo en el débito y comprobar que la reserva no queda confirmada
+- **R04F06T02P03:** completar correctamente la operación y comprobar que existe tanto la reserva como su movimiento de consumo asociado
 
 ---
 
@@ -1206,24 +1206,24 @@ Implementar una operación que genere un nuevo movimiento de devolución y añad
 
 El movimiento de consumo original deberá conservarse.
 
-- **R04F07T01P01:** cancelar una reserva con derecho a devolución y comprobar que se reintegra la cantidad originalmente consumida.
-- **R04F07T01P02:** comprobar que el movimiento de consumo original permanece en el historial.
-- **R04F07T01P03:** comprobar que se crea un movimiento independiente de devolución vinculado a la reserva.
-- **R04F07T01P04:** cancelar una reserva con derecho a devolución y, cuando el recurso ya no tenga reservas confirmadas, modificar su coste en créditos. Comprobar que el movimiento de devolución conserva el importe originalmente consumido, sin alterarse por el cambio posterior.
+- **R04F07T01P01:** cancelar una reserva con derecho a devolución y comprobar que se reintegra la cantidad originalmente consumida
+- **R04F07T01P02:** comprobar que el movimiento de consumo original permanece en el historial
+- **R04F07T01P03:** comprobar que se crea un movimiento independiente de devolución vinculado a la reserva
+- **R04F07T01P04:** cancelar una reserva con derecho a devolución y, cuando el recurso ya no tenga reservas confirmadas, modificar su coste en créditos. Comprobar que el movimiento de devolución conserva el importe originalmente consumido, sin alterarse por el cambio posterior
 
 ##### R04F07T02 · Impedir devoluciones duplicadas
 
 Implementar las comprobaciones necesarias para que una misma operación de consumo no pueda ser devuelta más de una vez.
 
-- **R04F07T02P01:** procesar una devolución válida y comprobar que incrementa el saldo una única vez.
-- **R04F07T02P02:** intentar procesar nuevamente la devolución de la misma reserva y comprobar que no se genera un segundo reintegro.
+- **R04F07T02P01:** procesar una devolución válida y comprobar que incrementa el saldo una única vez
+- **R04F07T02P02:** intentar procesar nuevamente la devolución de la misma reserva y comprobar que no se genera un segundo reintegro
 
 ##### R04F07T03 · Mantener la consistencia entre cancelación y devolución
 
 Integrar la devolución con el proceso de cancelación correspondiente de forma que el estado de la reserva y los movimientos de créditos permanezcan coherentes.
 
-- **R04F07T03P01:** completar una cancelación con devolución y comprobar que se conserva tanto el nuevo estado de la reserva como el movimiento de reintegro.
-- **R04F07T03P02:** comprobar que una cancelación que no dé derecho a devolución no genera un movimiento de reintegro.
+- **R04F07T03P01:** completar una cancelación con devolución y comprobar que se conserva tanto el nuevo estado de la reserva como el movimiento de reintegro
+- **R04F07T03P02:** comprobar que una cancelación que no dé derecho a devolución no genera un movimiento de reintegro
 
 ---
 
@@ -1239,9 +1239,9 @@ Cualquier corrección deberá representarse mediante un movimiento adicional que
 
 Implementar la gestión de movimientos de forma que las operaciones confirmadas no puedan editarse o eliminarse mediante las funcionalidades normales de la aplicación.
 
-- **R04F08T01P01:** registrar un movimiento y comprobar que no existe una operación ordinaria para modificar su cantidad.
-- **R04F08T01P02:** registrar un movimiento y comprobar que no puede eliminarse para alterar el historial.
-- **R04F08T01P03:** realizar una corrección y comprobar que aparece como un nuevo movimiento independiente.
+- **R04F08T01P01:** registrar un movimiento y comprobar que no existe una operación ordinaria para modificar su cantidad
+- **R04F08T01P02:** registrar un movimiento y comprobar que no puede eliminarse para alterar el historial
+- **R04F08T01P03:** realizar una corrección y comprobar que aparece como un nuevo movimiento independiente
 
 ##### R04F08T02 · Garantizar la consistencia de los saldos
 
@@ -1249,9 +1249,9 @@ Implementar las operaciones que modifican créditos de forma que la validación 
 
 Dos operaciones concurrentes no deberán permitir consumir o retirar una cantidad de créditos superior a la realmente disponible.
 
-- **R04F08T02P01:** intentar realizar una operación que produciría saldo negativo y comprobar que es rechazada.
-- **R04F08T02P02:** ejecutar operaciones concurrentes sobre un saldo limitado y comprobar que no se permite consumir más créditos de los disponibles.
-- **R04F08T02P03:** comprobar que el saldo final es coherente con los movimientos confirmados.
+- **R04F08T02P01:** intentar realizar una operación que produciría saldo negativo y comprobar que es rechazada
+- **R04F08T02P02:** ejecutar operaciones concurrentes sobre un saldo limitado y comprobar que no se permite consumir más créditos de los disponibles
+- **R04F08T02P03:** comprobar que el saldo final es coherente con los movimientos confirmados
 
 ##### R04F08T03 · Evitar la duplicación de operaciones automáticas
 
@@ -1259,13 +1259,13 @@ Implementar mecanismos que permitan identificar las operaciones automáticas ya 
 
 Esta protección deberá aplicarse, como mínimo, a:
 
-- asignaciones por membresía;
-- consumos asociados a una misma operación;
-- devoluciones asociadas a una misma operación.
+- asignaciones por membresía
+- consumos asociados a una misma operación
+- devoluciones asociadas a una misma operación
 
-- **R04F08T03P01:** repetir el procesamiento de una asignación mensual ya realizada y comprobar que no se duplica.
-- **R04F08T03P02:** repetir el procesamiento del consumo correspondiente a una misma reserva y comprobar que no se genera un segundo débito.
-- **R04F08T03P03:** repetir una devolución ya realizada y comprobar que no se genera un segundo reintegro.
+- **R04F08T03P01:** repetir el procesamiento de una asignación mensual ya realizada y comprobar que no se duplica
+- **R04F08T03P02:** repetir el procesamiento del consumo correspondiente a una misma reserva y comprobar que no se genera un segundo débito
+- **R04F08T03P03:** repetir una devolución ya realizada y comprobar que no se genera un segundo reintegro
 
 ---
 
@@ -1275,24 +1275,24 @@ Esta protección deberá aplicarse, como mínimo, a:
 
 **Ámbito confirmado:** Este requisito comprende:
 
-- información general sobre CafeRacer;
-- listado de establecimientos;
-- ficha individual de cada establecimiento;
-- ubicación;
-- horarios;
-- información de contacto;
-- servicios;
-- imágenes;
-- avisos e información operativa;
-- gestión de la información estructural por parte del administrador general;
-- gestión de la información operativa por parte del gestor del establecimiento;
-- restricción de cada gestor al establecimiento que tenga asignado;
-- configuración de servicios;
-- utilización opcional de la geolocalización del usuario para identificar el establecimiento CafeRacer más cercano;
-- desactivación y reactivación de establecimientos por el administrador general;
-- bloqueo de la desactivación cuando existan reservas futuras confirmadas;
-- exclusión de establecimientos inactivos del catálogo público y de la búsqueda por proximidad;
-- conservación de los datos y del historial de los establecimientos desactivados.
+- información general sobre CafeRacer
+- listado de establecimientos
+- ficha individual de cada establecimiento
+- ubicación
+- horarios
+- información de contacto
+- servicios
+- imágenes
+- avisos e información operativa
+- gestión de la información estructural por parte del administrador general
+- gestión de la información operativa por parte del gestor del establecimiento
+- restricción de cada gestor al establecimiento que tenga asignado
+- configuración de servicios
+- utilización opcional de la geolocalización del usuario para identificar el establecimiento CafeRacer más cercano
+- desactivación y reactivación de establecimientos por el administrador general
+- bloqueo de la desactivación cuando existan reservas futuras confirmadas
+- exclusión de establecimientos inactivos del catálogo público y de la búsqueda por proximidad
+- conservación de los datos y del historial de los establecimientos desactivados
 
 El gestor no podrá modificar información estructural o corporativa como el nombre comercial, la descripción general, la dirección, la identidad del establecimiento o su configuración global.
 
@@ -1314,9 +1314,9 @@ Crear las páginas o secciones públicas necesarias para presentar CafeRacer, su
 
 La información deberá ser accesible sin autenticación.
 
-- **R05F01T01P01:** acceder a la información general de CafeRacer sin iniciar sesión y comprobar que se muestra correctamente.
-- **R05F01T01P02:** comprobar que la navegación pública permite acceder a las secciones informativas previstas.
-- **R05F01T01P03:** comprobar que la consulta de esta información no requiere disponer de una cuenta registrada.
+- **R05F01T01P01:** acceder a la información general de CafeRacer sin iniciar sesión y comprobar que se muestra correctamente
+- **R05F01T01P02:** comprobar que la navegación pública permite acceder a las secciones informativas previstas
+- **R05F01T01P03:** comprobar que la consulta de esta información no requiere disponer de una cuenta registrada
 
 ---
 
@@ -1326,14 +1326,14 @@ El sistema debe permitir consultar los establecimientos activos de CafeRacer med
 
 La información disponible incluirá, cuando corresponda:
 
-- nombre comercial;
-- descripción;
-- dirección y ubicación;
-- horarios;
-- información de contacto;
-- servicios;
-- imágenes;
-- avisos e información operativa.
+- nombre comercial
+- descripción
+- dirección y ubicación
+- horarios
+- información de contacto
+- servicios
+- imágenes
+- avisos e información operativa
 
 Los servicios adicionales de un establecimiento tendrán inicialmente carácter informativo y no implicarán desarrollar funcionalidades específicas para cada uno de ellos.
 
@@ -1345,20 +1345,20 @@ Implementar la persistencia necesaria para almacenar la información de los esta
 
 El modelo deberá permitir distinguir entre:
 
-- información estructural o corporativa;
-- información operativa;
-- servicios asociados;
-- imágenes;
-- estado activo o inactivo.
+- información estructural o corporativa
+- información operativa
+- servicios asociados
+- imágenes
+- estado activo o inactivo
 
 Cada establecimiento deberá disponer de la información de ubicación necesaria para identificarlo y utilizar posteriormente la funcionalidad de geolocalización.
 
 La representación concreta de estos datos y sus relaciones se definirá al diseñar el modelo de datos.
 
-- **R05F02T01P01:** almacenar un establecimiento y comprobar que se conservan sus datos principales.
-- **R05F02T01P02:** comprobar que pueden registrarse distintos horarios, servicios e imágenes para diferentes establecimientos.
-- **R05F02T01P03:** comprobar que puede conocerse el estado activo o inactivo de cada establecimiento.
-- **R05F02T01P04:** comprobar que cada establecimiento puede disponer de coordenadas geográficas asociadas.
+- **R05F02T01P01:** almacenar un establecimiento y comprobar que se conservan sus datos principales
+- **R05F02T01P02:** comprobar que pueden registrarse distintos horarios, servicios e imágenes para diferentes establecimientos
+- **R05F02T01P03:** comprobar que puede conocerse el estado activo o inactivo de cada establecimiento
+- **R05F02T01P04:** comprobar que cada establecimiento puede disponer de coordenadas geográficas asociadas
 
 ##### R05F02T02 · Implementar la consulta pública de establecimientos activos
 
@@ -1368,10 +1368,10 @@ Las consultas públicas deberán excluir los establecimientos inactivos.
 
 La consulta administrativa de establecimientos inactivos se contemplará de forma independiente.
 
-- **R05F02T02P01:** consultar el listado público y comprobar que devuelve los establecimientos activos.
-- **R05F02T02P02:** consultar un establecimiento activo y comprobar que se recupera correctamente su información pública.
-- **R05F02T02P03:** desactivar un establecimiento y comprobar que deja de aparecer en el listado público.
-- **R05F02T02P04:** intentar consultar desde la API pública la ficha de un establecimiento inactivo y comprobar que no se ofrece como establecimiento disponible.
+- **R05F02T02P01:** consultar el listado público y comprobar que devuelve los establecimientos activos
+- **R05F02T02P02:** consultar un establecimiento activo y comprobar que se recupera correctamente su información pública
+- **R05F02T02P03:** desactivar un establecimiento y comprobar que deja de aparecer en el listado público
+- **R05F02T02P04:** intentar consultar desde la API pública la ficha de un establecimiento inactivo y comprobar que no se ofrece como establecimiento disponible
 
 ##### R05F02T03 · Implementar el listado y las fichas públicas
 
@@ -1379,10 +1379,10 @@ Crear las interfaces públicas necesarias para presentar el listado de estableci
 
 El listado deberá permitir acceder a la información detallada de cada establecimiento activo.
 
-- **R05F02T03P01:** acceder al listado público y comprobar que se muestran los establecimientos activos.
-- **R05F02T03P02:** seleccionar un establecimiento y comprobar que se presenta su información correspondiente.
-- **R05F02T03P03:** comprobar que los horarios, servicios, imágenes y datos de contacto disponibles se muestran correctamente.
-- **R05F02T03P04:** comprobar que un establecimiento inactivo no se presenta como disponible en la navegación pública.
+- **R05F02T03P01:** acceder al listado público y comprobar que se muestran los establecimientos activos
+- **R05F02T03P02:** seleccionar un establecimiento y comprobar que se presenta su información correspondiente
+- **R05F02T03P03:** comprobar que los horarios, servicios, imágenes y datos de contacto disponibles se muestran correctamente
+- **R05F02T03P04:** comprobar que un establecimiento inactivo no se presenta como disponible en la navegación pública
 
 ---
 
@@ -1392,12 +1392,12 @@ El sistema debe permitir que el administrador general cree establecimientos y mo
 
 La información estructural comprende los datos que identifican y configuran globalmente un establecimiento, como:
 
-- nombre comercial;
-- descripción general;
-- dirección;
-- coordenadas geográficas;
-- identidad y configuración general;
-- servicios asociados.
+- nombre comercial
+- descripción general
+- dirección
+- coordenadas geográficas
+- identidad y configuración general
+- servicios asociados
 
 El administrador general también podrá modificar los datos operativos que correspondan.
 
@@ -1411,11 +1411,11 @@ La operación deberá validar la información obligatoria definida para su creac
 
 No permitirá crear establecimientos desde perfiles sin permisos administrativos suficientes.
 
-- **R05F03T01P01:** crear un establecimiento como administrador general y comprobar que queda registrado.
-- **R05F03T01P02:** comprobar que se conservan correctamente los datos estructurales proporcionados.
-- **R05F03T01P03:** intentar crear un establecimiento sin completar información obligatoria y comprobar que se rechaza la operación.
-- **R05F03T01P04:** intentar crear un establecimiento como gestor y comprobar que la operación es rechazada.
-- **R05F03T01P05:** intentar crear un establecimiento como usuario registrado sin rol administrativo y comprobar que la operación es rechazada.
+- **R05F03T01P01:** crear un establecimiento como administrador general y comprobar que queda registrado
+- **R05F03T01P02:** comprobar que se conservan correctamente los datos estructurales proporcionados
+- **R05F03T01P03:** intentar crear un establecimiento sin completar información obligatoria y comprobar que se rechaza la operación
+- **R05F03T01P04:** intentar crear un establecimiento como gestor y comprobar que la operación es rechazada
+- **R05F03T01P05:** intentar crear un establecimiento como usuario registrado sin rol administrativo y comprobar que la operación es rechazada
 
 ##### R05F03T02 · Implementar la modificación administrativa de establecimientos
 
@@ -1423,11 +1423,11 @@ Implementar en el backend las operaciones necesarias para que el administrador g
 
 Las modificaciones deberán conservar la identidad del establecimiento y sus relaciones con otros recursos.
 
-- **R05F03T02P01:** modificar el nombre o descripción de un establecimiento y comprobar que los cambios quedan registrados.
-- **R05F03T02P02:** modificar su dirección o coordenadas y comprobar que se actualizan correctamente.
-- **R05F03T02P03:** modificar su configuración de servicios y comprobar que se conserva el resultado.
-- **R05F03T02P04:** modificar información operativa como horarios o contacto y comprobar que se actualiza.
-- **R05F03T02P05:** intentar realizar estas modificaciones sin autorización de administrador general y comprobar que se aplican las restricciones correspondientes.
+- **R05F03T02P01:** modificar el nombre o descripción de un establecimiento y comprobar que los cambios quedan registrados
+- **R05F03T02P02:** modificar su dirección o coordenadas y comprobar que se actualizan correctamente
+- **R05F03T02P03:** modificar su configuración de servicios y comprobar que se conserva el resultado
+- **R05F03T02P04:** modificar información operativa como horarios o contacto y comprobar que se actualiza
+- **R05F03T02P05:** intentar realizar estas modificaciones sin autorización de administrador general y comprobar que se aplican las restricciones correspondientes
 
 ##### R05F03T03 · Implementar la interfaz administrativa de establecimientos
 
@@ -1435,10 +1435,10 @@ Crear una interfaz que permita al administrador general consultar los establecim
 
 La consulta administrativa deberá incluir tanto establecimientos activos como inactivos.
 
-- **R05F03T03P01:** acceder como administrador general y comprobar que se muestra el listado administrativo de establecimientos.
-- **R05F03T03P02:** crear un establecimiento desde la interfaz y comprobar que queda registrado.
-- **R05F03T03P03:** modificar información estructural y operativa desde la interfaz y comprobar que los cambios se conservan.
-- **R05F03T03P04:** comprobar que se pueden consultar administrativamente los establecimientos inactivos.
+- **R05F03T03P01:** acceder como administrador general y comprobar que se muestra el listado administrativo de establecimientos
+- **R05F03T03P02:** crear un establecimiento desde la interfaz y comprobar que queda registrado
+- **R05F03T03P03:** modificar información estructural y operativa desde la interfaz y comprobar que los cambios se conservan
+- **R05F03T03P04:** comprobar que se pueden consultar administrativamente los establecimientos inactivos
 
 ---
 
@@ -1448,12 +1448,12 @@ El sistema debe permitir que un gestor modifique únicamente la información ope
 
 Entre los datos operativos que podrá gestionar se encuentran:
 
-- horarios;
-- información de contacto;
-- imágenes;
-- disponibilidad de servicios;
-- avisos;
-- información relacionada con el funcionamiento habitual del establecimiento.
+- horarios
+- información de contacto
+- imágenes
+- disponibilidad de servicios
+- avisos
+- información relacionada con el funcionamiento habitual del establecimiento
 
 El gestor no podrá modificar el nombre comercial, la descripción general, la dirección, las coordenadas, la identidad ni la configuración estructural del establecimiento.
 
@@ -1465,11 +1465,11 @@ Implementar en el backend las operaciones necesarias para actualizar los datos o
 
 El sistema deberá impedir que estas operaciones modifiquen campos reservados al administrador general.
 
-- **R05F04T01P01:** modificar como gestor los horarios de su establecimiento y comprobar que se actualizan.
-- **R05F04T01P02:** modificar la información de contacto y comprobar que los cambios se conservan.
-- **R05F04T01P03:** actualizar imágenes o avisos operativos y comprobar que se refleja la nueva información.
-- **R05F04T01P04:** modificar la disponibilidad de servicios y comprobar que la información se actualiza.
-- **R05F04T01P05:** intentar modificar el nombre comercial o la dirección como gestor y comprobar que la operación es rechazada.
+- **R05F04T01P01:** modificar como gestor los horarios de su establecimiento y comprobar que se actualizan
+- **R05F04T01P02:** modificar la información de contacto y comprobar que los cambios se conservan
+- **R05F04T01P03:** actualizar imágenes o avisos operativos y comprobar que se refleja la nueva información
+- **R05F04T01P04:** modificar la disponibilidad de servicios y comprobar que la información se actualiza
+- **R05F04T01P05:** intentar modificar el nombre comercial o la dirección como gestor y comprobar que la operación es rechazada
 
 ##### R05F04T02 · Restringir la gestión al establecimiento asignado
 
@@ -1479,10 +1479,10 @@ El backend deberá determinar el establecimiento que corresponde al gestor auten
 
 No deberá confiar únicamente en el identificador de establecimiento enviado desde la interfaz.
 
-- **R05F04T02P01:** modificar como gestor información de su establecimiento y comprobar que la operación es autorizada.
-- **R05F04T02P02:** intentar modificar información de otro establecimiento y comprobar que la operación es rechazada.
-- **R05F04T02P03:** modificar manualmente el identificador del establecimiento en una petición y comprobar que no se supera la restricción.
-- **R05F04T02P04:** comprobar que un usuario sin rol administrativo no puede utilizar las operaciones de gestión.
+- **R05F04T02P01:** modificar como gestor información de su establecimiento y comprobar que la operación es autorizada
+- **R05F04T02P02:** intentar modificar información de otro establecimiento y comprobar que la operación es rechazada
+- **R05F04T02P03:** modificar manualmente el identificador del establecimiento en una petición y comprobar que no se supera la restricción
+- **R05F04T02P04:** comprobar que un usuario sin rol administrativo no puede utilizar las operaciones de gestión
 
 ##### R05F04T03 · Implementar la interfaz de gestión operativa
 
@@ -1490,10 +1490,10 @@ Crear la interfaz privada que permita al gestor consultar y modificar los datos 
 
 La interfaz no deberá presentar como editables los campos estructurales reservados al administrador general.
 
-- **R05F04T03P01:** acceder como gestor y comprobar que se muestra el establecimiento que tiene asignado.
-- **R05F04T03P02:** modificar un dato operativo desde la interfaz y comprobar que se guarda correctamente.
-- **R05F04T03P03:** comprobar que el gestor no dispone de acciones para modificar información estructural.
-- **R05F04T03P04:** comprobar que la interfaz no permite seleccionar otros establecimientos para administrarlos.
+- **R05F04T03P01:** acceder como gestor y comprobar que se muestra el establecimiento que tiene asignado
+- **R05F04T03P02:** modificar un dato operativo desde la interfaz y comprobar que se guarda correctamente
+- **R05F04T03P03:** comprobar que el gestor no dispone de acciones para modificar información estructural
+- **R05F04T03P04:** comprobar que la interfaz no permite seleccionar otros establecimientos para administrarlos
 
 ---
 
@@ -1503,10 +1503,10 @@ El sistema debe permitir que el administrador general desactive y reactive estab
 
 Un establecimiento inactivo:
 
-- no aparecerá en el catálogo público;
-- no participará en la búsqueda del establecimiento más cercano;
-- no admitirá nuevas reservas de aparcamiento, eventos o salidas organizadas;
-- conservará su información e historial.
+- no aparecerá en el catálogo público
+- no participará en la búsqueda del establecimiento más cercano
+- no admitirá nuevas reservas de aparcamiento, eventos o salidas organizadas
+- conservará su información e historial
 
 La desactivación no deberá modificar ni eliminar automáticamente los recursos y movimientos históricos asociados al establecimiento.
 
@@ -1520,9 +1520,9 @@ Implementar la representación y consulta del estado activo o inactivo de cada e
 
 Este estado deberá estar disponible para las operaciones que necesiten comprobar si el establecimiento continúa operativo.
 
-- **R05F05T01P01:** comprobar que puede identificarse correctamente un establecimiento activo.
-- **R05F05T01P02:** comprobar que puede identificarse correctamente un establecimiento inactivo.
-- **R05F05T01P03:** comprobar que el estado de actividad puede consultarse desde las operaciones que lo requieran.
+- **R05F05T01P01:** comprobar que puede identificarse correctamente un establecimiento activo
+- **R05F05T01P02:** comprobar que puede identificarse correctamente un establecimiento inactivo
+- **R05F05T01P03:** comprobar que el estado de actividad puede consultarse desde las operaciones que lo requieran
 
 ##### R05F05T02 · Comprobar las reservas antes de desactivar un establecimiento
 
@@ -1530,20 +1530,20 @@ Implementar en el backend la comprobación que determine si existen reservas fut
 
 La comprobación deberá considerar los recursos reservables incluidos en CafeRacer:
 
-- eventos;
-- salidas organizadas;
-- bloques de aparcamiento.
+- eventos
+- salidas organizadas
+- bloques de aparcamiento
 
 Si existe alguna reserva futura confirmada, la desactivación deberá rechazarse.
 
 Las reservas canceladas no deberán considerarse reservas activas que impidan esta operación.
 
-- **R05F05T02P01:** intentar desactivar un establecimiento con una reserva futura confirmada de un evento y comprobar que se rechaza.
-- **R05F05T02P02:** intentar desactivar un establecimiento con una reserva futura confirmada de una salida y comprobar que se rechaza.
-- **R05F05T02P03:** intentar desactivar un establecimiento con una reserva futura confirmada de aparcamiento y comprobar que se rechaza.
-- **R05F05T02P04:** comprobar que una reserva futura cancelada no impide por sí sola la desactivación.
-- **R05F05T02P05:** desactivar un establecimiento sin reservas futuras confirmadas y comprobar que la operación es autorizada.
-- **R05F05T02P06:** comprobar que una desactivación rechazada no modifica el estado del establecimiento.
+- **R05F05T02P01:** intentar desactivar un establecimiento con una reserva futura confirmada de un evento y comprobar que se rechaza
+- **R05F05T02P02:** intentar desactivar un establecimiento con una reserva futura confirmada de una salida y comprobar que se rechaza
+- **R05F05T02P03:** intentar desactivar un establecimiento con una reserva futura confirmada de aparcamiento y comprobar que se rechaza
+- **R05F05T02P04:** comprobar que una reserva futura cancelada no impide por sí sola la desactivación
+- **R05F05T02P05:** desactivar un establecimiento sin reservas futuras confirmadas y comprobar que la operación es autorizada
+- **R05F05T02P06:** comprobar que una desactivación rechazada no modifica el estado del establecimiento
 
 ##### R05F05T03 · Implementar la desactivación y reactivación administrativa
 
@@ -1551,11 +1551,11 @@ Implementar las operaciones que permitan al administrador general cambiar el est
 
 Estas operaciones no deberán eliminar su información ni romper las relaciones existentes con reservas, eventos, salidas, créditos u otros recursos asociados.
 
-- **R05F05T03P01:** desactivar un establecimiento como administrador general y comprobar que pasa a estar inactivo.
-- **R05F05T03P02:** reactivar un establecimiento y comprobar que vuelve a estar activo.
-- **R05F05T03P03:** comprobar que la desactivación conserva sus datos e historial.
-- **R05F05T03P04:** intentar desactivar o reactivar un establecimiento como gestor y comprobar que la operación es rechazada.
-- **R05F05T03P05:** comprobar que no se realiza una eliminación física del establecimiento.
+- **R05F05T03P01:** desactivar un establecimiento como administrador general y comprobar que pasa a estar inactivo
+- **R05F05T03P02:** reactivar un establecimiento y comprobar que vuelve a estar activo
+- **R05F05T03P03:** comprobar que la desactivación conserva sus datos e historial
+- **R05F05T03P04:** intentar desactivar o reactivar un establecimiento como gestor y comprobar que la operación es rechazada
+- **R05F05T03P05:** comprobar que no se realiza una eliminación física del establecimiento
 
 ##### R05F05T04 · Aplicar las restricciones de los establecimientos inactivos
 
@@ -1565,11 +1565,11 @@ La creación de nuevas reservas deberá comprobar el estado de actividad del est
 
 La lógica general de las reservas se desarrollará dentro de `R10 · Sistema de reservas`.
 
-- **R05F05T04P01:** desactivar un establecimiento y comprobar que desaparece del listado público.
-- **R05F05T04P02:** comprobar que el establecimiento inactivo queda excluido de los resultados de proximidad.
-- **R05F05T04P03:** intentar realizar una nueva reserva vinculada a un establecimiento inactivo y comprobar que es rechazada.
-- **R05F05T04P04:** reactivar un establecimiento y comprobar que vuelve a aparecer en el catálogo público.
-- **R05F05T04P05:** comprobar que la reactivación no elimina ni altera los recursos históricos conservados.
+- **R05F05T04P01:** desactivar un establecimiento y comprobar que desaparece del listado público
+- **R05F05T04P02:** comprobar que el establecimiento inactivo queda excluido de los resultados de proximidad
+- **R05F05T04P03:** intentar realizar una nueva reserva vinculada a un establecimiento inactivo y comprobar que es rechazada
+- **R05F05T04P04:** reactivar un establecimiento y comprobar que vuelve a aparecer en el catálogo público
+- **R05F05T04P05:** comprobar que la reactivación no elimina ni altera los recursos históricos conservados
 
 ##### R05F05T05 · Implementar la interfaz administrativa de activación y desactivación
 
@@ -1577,10 +1577,10 @@ Incorporar al área administrativa acciones para activar y desactivar establecim
 
 La interfaz deberá identificar su estado actual e informar cuando una desactivación no pueda completarse debido a la existencia de reservas futuras confirmadas.
 
-- **R05F05T05P01:** desactivar un establecimiento desde la interfaz administrativa y comprobar que el cambio se refleja.
-- **R05F05T05P02:** intentar desactivar un establecimiento con reservas futuras confirmadas y comprobar que se informa del impedimento.
-- **R05F05T05P03:** reactivar un establecimiento desde la interfaz y comprobar que vuelve a mostrarse como activo.
-- **R05F05T05P04:** comprobar que estas acciones no están disponibles para perfiles distintos del administrador general.
+- **R05F05T05P01:** desactivar un establecimiento desde la interfaz administrativa y comprobar que el cambio se refleja
+- **R05F05T05P02:** intentar desactivar un establecimiento con reservas futuras confirmadas y comprobar que se informa del impedimento
+- **R05F05T05P03:** reactivar un establecimiento desde la interfaz y comprobar que vuelve a mostrarse como activo
+- **R05F05T05P04:** comprobar que estas acciones no están disponibles para perfiles distintos del administrador general
 
 ---
 
@@ -1604,11 +1604,11 @@ La ubicación solo deberá consultarse cuando el usuario solicite expresamente l
 
 Si el usuario deniega el permiso o la geolocalización no está disponible, la aplicación deberá continuar permitiendo consultar los establecimientos manualmente.
 
-- **R05F06T01P01:** solicitar la búsqueda del establecimiento más cercano y comprobar que se solicita autorización para acceder a la ubicación.
-- **R05F06T01P02:** conceder el permiso y comprobar que se obtiene una posición utilizable.
-- **R05F06T01P03:** denegar el permiso y comprobar que la aplicación continúa funcionando.
-- **R05F06T01P04:** utilizar la funcionalidad en un entorno sin geolocalización disponible y comprobar que sigue siendo posible consultar manualmente los establecimientos.
-- **R05F06T01P05:** comprobar que la consulta puede iniciarse sin disponer de una cuenta registrada.
+- **R05F06T01P01:** solicitar la búsqueda del establecimiento más cercano y comprobar que se solicita autorización para acceder a la ubicación
+- **R05F06T01P02:** conceder el permiso y comprobar que se obtiene una posición utilizable
+- **R05F06T01P03:** denegar el permiso y comprobar que la aplicación continúa funcionando
+- **R05F06T01P04:** utilizar la funcionalidad en un entorno sin geolocalización disponible y comprobar que sigue siendo posible consultar manualmente los establecimientos
+- **R05F06T01P05:** comprobar que la consulta puede iniciarse sin disponer de una cuenta registrada
 
 ##### R05F06T02 · Calcular la distancia a los establecimientos activos
 
@@ -1618,10 +1618,10 @@ El sistema deberá identificar el establecimiento situado a menor distancia.
 
 Los establecimientos inactivos deberán excluirse del cálculo.
 
-- **R05F06T02P01:** utilizar una posición de prueba y varios establecimientos con coordenadas conocidas y comprobar que se identifica el más cercano.
-- **R05F06T02P02:** comprobar que las distancias aproximadas se calculan utilizando las coordenadas correspondientes.
-- **R05F06T02P03:** desactivar el establecimiento más cercano y comprobar que el sistema selecciona el siguiente establecimiento activo.
-- **R05F06T02P04:** comprobar que no se devuelve como establecimiento disponible uno que se encuentre inactivo.
+- **R05F06T02P01:** utilizar una posición de prueba y varios establecimientos con coordenadas conocidas y comprobar que se identifica el más cercano
+- **R05F06T02P02:** comprobar que las distancias aproximadas se calculan utilizando las coordenadas correspondientes
+- **R05F06T02P03:** desactivar el establecimiento más cercano y comprobar que el sistema selecciona el siguiente establecimiento activo
+- **R05F06T02P04:** comprobar que no se devuelve como establecimiento disponible uno que se encuentre inactivo
 
 ##### R05F06T03 · Implementar la interfaz de búsqueda por proximidad
 
@@ -1633,10 +1633,10 @@ También podrá mostrar las distancias respecto a otros establecimientos activos
 
 La consulta manual del listado y de las fichas deberá permanecer disponible.
 
-- **R05F06T03P01:** utilizar la acción de búsqueda y comprobar que se muestra el establecimiento activo más cercano.
-- **R05F06T03P02:** comprobar que se indica una distancia aproximada comprensible para el usuario.
-- **R05F06T03P03:** denegar el permiso de ubicación y comprobar que se mantiene el acceso al catálogo manual.
-- **R05F06T03P04:** comprobar que la interfaz no presenta establecimientos inactivos como resultados disponibles.
+- **R05F06T03P01:** utilizar la acción de búsqueda y comprobar que se muestra el establecimiento activo más cercano
+- **R05F06T03P02:** comprobar que se indica una distancia aproximada comprensible para el usuario
+- **R05F06T03P03:** denegar el permiso de ubicación y comprobar que se mantiene el acceso al catálogo manual
+- **R05F06T03P04:** comprobar que la interfaz no presenta establecimientos inactivos como resultados disponibles
 
 ##### R05F06T04 · Evitar la conservación innecesaria de la ubicación del usuario
 
@@ -1644,9 +1644,9 @@ Implementar la funcionalidad de forma que las coordenadas obtenidas se utilicen 
 
 No deberá generarse un historial de posiciones del usuario asociado a su cuenta.
 
-- **R05F06T04P01:** realizar una consulta de proximidad y comprobar que no se crea un registro de historial de ubicación del usuario.
-- **R05F06T04P02:** realizar consultas sucesivas y comprobar que no se almacenan como una secuencia histórica de desplazamientos.
-- **R05F06T04P03:** comprobar que la funcionalidad no requiere disponer de una cuenta para guardar o identificar al usuario.
+- **R05F06T04P01:** realizar una consulta de proximidad y comprobar que no se crea un registro de historial de ubicación del usuario
+- **R05F06T04P02:** realizar consultas sucesivas y comprobar que no se almacenan como una secuencia histórica de desplazamientos
+- **R05F06T04P03:** comprobar que la funcionalidad no requiere disponer de una cuenta para guardar o identificar al usuario
 
 ---
 
@@ -1656,28 +1656,28 @@ No deberá generarse un historial de posiciones del usuario asociado a su cuenta
 
 **Ámbito confirmado:** Este requisito comprende:
 
-- catálogo público de rutas;
-- consulta de información general y detallada;
-- nombre y descripciones;
-- imágenes;
-- zona geográfica;
-- punto de salida y punto de llegada;
-- puntos de interés intermedios;
-- distancia aproximada;
-- duración estimada;
-- dificultad;
-- tipo de recorrido;
-- porcentaje aproximado de recorrido offroad;
-- archivo GPX cuando esté disponible;
-- acceso exclusivo de los miembros activos a la descarga de GPX;
-- creación y edición de rutas por perfiles autorizados;
-- creación de rutas por gestores para las actividades de su establecimiento;
-- utilización de rutas no publicadas en salidas organizadas;
-- reutilización de una misma ruta en distintas salidas;
-- publicación y retirada de rutas del catálogo general exclusivamente por parte del administrador general;
-- transferencia de la gestión de una ruta a la administración central tras su primera publicación;
-- conservación de la gestión central cuando una ruta sea retirada del catálogo;
-- descarga de GPX desde salidas organizadas que utilicen rutas no publicadas, exclusivamente para miembros activos;
+- catálogo público de rutas
+- consulta de información general y detallada
+- nombre y descripciones
+- imágenes
+- zona geográfica
+- punto de salida y punto de llegada
+- puntos de interés intermedios
+- distancia aproximada
+- duración estimada
+- dificultad
+- tipo de recorrido
+- porcentaje aproximado de recorrido offroad
+- archivo GPX cuando esté disponible
+- acceso exclusivo de los miembros activos a la descarga de GPX
+- creación y edición de rutas por perfiles autorizados
+- creación de rutas por gestores para las actividades de su establecimiento
+- utilización de rutas no publicadas en salidas organizadas
+- reutilización de una misma ruta en distintas salidas
+- publicación y retirada de rutas del catálogo general exclusivamente por parte del administrador general
+- transferencia de la gestión de una ruta a la administración central tras su primera publicación
+- conservación de la gestión central cuando una ruta sea retirada del catálogo
+- descarga de GPX desde salidas organizadas que utilicen rutas no publicadas, exclusivamente para miembros activos
 
 Las solicitudes de modificación o retirada de rutas oficiales se resolverán fuera de la aplicación. No se desarrollará un sistema interno de solicitudes para este propósito.
 
@@ -1707,22 +1707,22 @@ Cada ruta deberá contar con un punto de salida y un punto de llegada.
 
 La información contemplada incluirá, según corresponda:
 
-- nombre;
-- descripción breve;
-- descripción completa;
-- imagen principal;
-- imágenes adicionales;
-- zona geográfica;
-- punto de salida;
-- punto de llegada;
-- puntos de interés intermedios;
-- distancia aproximada;
-- duración estimada;
-- dificultad;
-- tipo de recorrido;
-- porcentaje aproximado de recorrido offroad;
-- archivo GPX opcional;
-- estado de publicación.
+- nombre
+- descripción breve
+- descripción completa
+- imagen principal
+- imágenes adicionales
+- zona geográfica
+- punto de salida
+- punto de llegada
+- puntos de interés intermedios
+- distancia aproximada
+- duración estimada
+- dificultad
+- tipo de recorrido
+- porcentaje aproximado de recorrido offroad
+- archivo GPX opcional
+- estado de publicación
 
 La dificultad utilizará inicialmente los valores fácil, media y difícil.
 
@@ -1736,19 +1736,19 @@ Implementar la persistencia necesaria para almacenar la información general y l
 
 El modelo deberá permitir conocer también:
 
-- el establecimiento que creó o gestiona inicialmente una ruta, cuando corresponda;
-- si la ruta está publicada;
-- si ha pasado a estar bajo gestión exclusiva de la administración central.
+- el establecimiento que creó o gestiona inicialmente una ruta, cuando corresponda
+- si la ruta está publicada
+- si ha pasado a estar bajo gestión exclusiva de la administración central
 
 El estado de publicación deberá distinguirse de la responsabilidad sobre la gestión de la ruta.
 
 La representación concreta de estos datos se definirá al diseñar el modelo de datos.
 
-- **R06F01T01P01:** registrar una ruta y comprobar que se conservan sus datos principales.
-- **R06F01T01P02:** comprobar que pueden almacenarse rutas con dificultades diferentes.
-- **R06F01T01P03:** comprobar que pueden distinguirse rutas circulares y lineales.
-- **R06F01T01P04:** comprobar que se conservan correctamente los valores informativos de distancia, duración y porcentaje offroad.
-- **R06F01T01P05:** comprobar que puede distinguirse entre una ruta no publicada gestionada por un establecimiento y una ruta gestionada por la administración central.
+- **R06F01T01P01:** registrar una ruta y comprobar que se conservan sus datos principales
+- **R06F01T01P02:** comprobar que pueden almacenarse rutas con dificultades diferentes
+- **R06F01T01P03:** comprobar que pueden distinguirse rutas circulares y lineales
+- **R06F01T01P04:** comprobar que se conservan correctamente los valores informativos de distancia, duración y porcentaje offroad
+- **R06F01T01P05:** comprobar que puede distinguirse entre una ruta no publicada gestionada por un establecimiento y una ruta gestionada por la administración central
 
 ##### R06F01T02 · Representar los puntos del recorrido
 
@@ -1758,10 +1758,10 @@ Los puntos intermedios deberán conservar su orden dentro del recorrido.
 
 No será obligatorio que los puntos correspondan a establecimientos CafeRacer.
 
-- **R06F01T02P01:** registrar una ruta con punto de salida y llegada y comprobar que ambos se conservan.
-- **R06F01T02P02:** registrar varios puntos intermedios y comprobar que mantienen el orden establecido.
-- **R06F01T02P03:** comprobar que puede registrarse una ruta sin puntos intermedios.
-- **R06F01T02P04:** comprobar que puede identificarse un establecimiento CafeRacer como punto del recorrido cuando corresponda.
+- **R06F01T02P01:** registrar una ruta con punto de salida y llegada y comprobar que ambos se conservan
+- **R06F01T02P02:** registrar varios puntos intermedios y comprobar que mantienen el orden establecido
+- **R06F01T02P03:** comprobar que puede registrarse una ruta sin puntos intermedios
+- **R06F01T02P04:** comprobar que puede identificarse un establecimiento CafeRacer como punto del recorrido cuando corresponda
 
 ##### R06F01T03 · Validar la información de las rutas
 
@@ -1769,17 +1769,17 @@ Implementar en el backend las validaciones correspondientes a los campos obligat
 
 Como mínimo, deberán comprobarse:
 
-- existencia de un nombre;
-- existencia de punto de salida y llegada;
-- dificultad perteneciente a los valores admitidos;
-- tipo de recorrido válido;
-- porcentaje offroad comprendido entre 0 y 100 cuando se informe.
+- existencia de un nombre
+- existencia de punto de salida y llegada
+- dificultad perteneciente a los valores admitidos
+- tipo de recorrido válido
+- porcentaje offroad comprendido entre 0 y 100 cuando se informe
 
-- **R06F01T03P01:** crear una ruta con datos válidos y comprobar que la operación es aceptada.
-- **R06F01T03P02:** intentar crear una ruta sin nombre y comprobar que se rechaza.
-- **R06F01T03P03:** intentar crear una ruta sin punto de salida o llegada y comprobar que se rechaza.
-- **R06F01T03P04:** introducir una dificultad o tipo de recorrido no admitidos y comprobar que se rechazan.
-- **R06F01T03P05:** introducir un porcentaje offroad fuera del intervalo permitido y comprobar que se rechaza.
+- **R06F01T03P01:** crear una ruta con datos válidos y comprobar que la operación es aceptada
+- **R06F01T03P02:** intentar crear una ruta sin nombre y comprobar que se rechaza
+- **R06F01T03P03:** intentar crear una ruta sin punto de salida o llegada y comprobar que se rechaza
+- **R06F01T03P04:** introducir una dificultad o tipo de recorrido no admitidos y comprobar que se rechazan
+- **R06F01T03P05:** introducir un porcentaje offroad fuera del intervalo permitido y comprobar que se rechaza
 
 ---
 
@@ -1801,10 +1801,10 @@ Implementar en el backend las operaciones necesarias para obtener las rutas publ
 
 Las rutas no publicadas deberán quedar excluidas de estas consultas.
 
-- **R06F02T01P01:** consultar el catálogo sin autenticación y comprobar que devuelve las rutas publicadas.
-- **R06F02T01P02:** comprobar que una ruta no publicada no aparece en el catálogo.
-- **R06F02T01P03:** consultar la ficha de una ruta publicada y comprobar que se recuperan sus datos.
-- **R06F02T01P04:** intentar acceder directamente a la ficha pública de una ruta no publicada y comprobar que no se ofrece como contenido del catálogo.
+- **R06F02T01P01:** consultar el catálogo sin autenticación y comprobar que devuelve las rutas publicadas
+- **R06F02T01P02:** comprobar que una ruta no publicada no aparece en el catálogo
+- **R06F02T01P03:** consultar la ficha de una ruta publicada y comprobar que se recuperan sus datos
+- **R06F02T01P04:** intentar acceder directamente a la ficha pública de una ruta no publicada y comprobar que no se ofrece como contenido del catálogo
 
 ##### R06F02T02 · Implementar la interfaz del catálogo
 
@@ -1812,10 +1812,10 @@ Crear una interfaz pública que presente las rutas disponibles y permita acceder
 
 La presentación deberá permitir identificar las principales características de cada recorrido.
 
-- **R06F02T02P01:** acceder al catálogo público y comprobar que se muestran las rutas publicadas.
-- **R06F02T02P02:** seleccionar una ruta y comprobar que se accede a su ficha.
-- **R06F02T02P03:** comprobar que se muestran correctamente sus características principales.
-- **R06F02T02P04:** comprobar que no se necesita autenticación para consultar la información pública.
+- **R06F02T02P01:** acceder al catálogo público y comprobar que se muestran las rutas publicadas
+- **R06F02T02P02:** seleccionar una ruta y comprobar que se accede a su ficha
+- **R06F02T02P03:** comprobar que se muestran correctamente sus características principales
+- **R06F02T02P04:** comprobar que no se necesita autenticación para consultar la información pública
 
 ##### R06F02T03 · Implementar la presentación del recorrido
 
@@ -1825,9 +1825,9 @@ Los puntos deberán presentarse respetando el orden establecido en la ruta.
 
 No será necesario calcular indicaciones de navegación ni dibujar un trazado interactivo.
 
-- **R06F02T03P01:** consultar una ruta con puntos intermedios y comprobar que aparecen ordenados correctamente.
-- **R06F02T03P02:** consultar una ruta sin puntos intermedios y comprobar que se muestran su salida y llegada.
-- **R06F02T03P03:** comprobar que los datos descriptivos del recorrido pueden consultarse sin utilizar servicios externos de navegación.
+- **R06F02T03P01:** consultar una ruta con puntos intermedios y comprobar que aparecen ordenados correctamente
+- **R06F02T03P02:** consultar una ruta sin puntos intermedios y comprobar que se muestran su salida y llegada
+- **R06F02T03P03:** comprobar que los datos descriptivos del recorrido pueden consultarse sin utilizar servicios externos de navegación
 
 ---
 
@@ -1851,10 +1851,10 @@ Implementar en el backend la operación que permita a un gestor crear una ruta a
 
 Las nuevas rutas creadas por gestores deberán permanecer inicialmente fuera del catálogo público.
 
-- **R06F03T01P01:** crear una ruta como gestor y comprobar que queda asociada a su establecimiento.
-- **R06F03T01P02:** comprobar que la ruta creada no aparece automáticamente en el catálogo público.
-- **R06F03T01P03:** comprobar que la ruta creada puede ser consultada desde el área de gestión correspondiente.
-- **R06F03T01P04:** intentar crear una ruta como usuario registrado sin rol administrativo y comprobar que la operación es rechazada.
+- **R06F03T01P01:** crear una ruta como gestor y comprobar que queda asociada a su establecimiento
+- **R06F03T01P02:** comprobar que la ruta creada no aparece automáticamente en el catálogo público
+- **R06F03T01P03:** comprobar que la ruta creada puede ser consultada desde el área de gestión correspondiente
+- **R06F03T01P04:** intentar crear una ruta como usuario registrado sin rol administrativo y comprobar que la operación es rechazada
 
 ##### R06F03T02 · Implementar la modificación de rutas gestionadas por un establecimiento
 
@@ -1866,12 +1866,12 @@ Las imágenes y el archivo GPX se gestionarán mediante sus operaciones correspo
 
 Las modificaciones deberán respetar la protección de los datos esenciales del recorrido cuando existan salidas asociadas no finalizadas con reservas confirmadas.
 
-- **R06F03T02P01:** modificar una ruta propia todavía no publicada y comprobar que los cambios se conservan.
-- **R06F03T02P02:** modificar los puntos del recorrido y comprobar que se actualizan correctamente.
-- **R06F03T02P03:** intentar modificar una ruta gestionada por otro establecimiento y comprobar que la operación es rechazada.
-- **R06F03T02P04:** intentar modificar una ruta que ya haya pasado a gestión central y comprobar que la operación es rechazada.
-- **R06F03T02P05:** intentar modificar los puntos de una ruta asociada a una salida no finalizada con reservas confirmadas y comprobar que se rechaza.
-- **R06F03T02P06:** modificar la descripción o las imágenes de esa ruta sin alterar el recorrido y comprobar que se permite.
+- **R06F03T02P01:** modificar una ruta propia todavía no publicada y comprobar que los cambios se conservan
+- **R06F03T02P02:** modificar los puntos del recorrido y comprobar que se actualizan correctamente
+- **R06F03T02P03:** intentar modificar una ruta gestionada por otro establecimiento y comprobar que la operación es rechazada
+- **R06F03T02P04:** intentar modificar una ruta que ya haya pasado a gestión central y comprobar que la operación es rechazada
+- **R06F03T02P05:** intentar modificar los puntos de una ruta asociada a una salida no finalizada con reservas confirmadas y comprobar que se rechaza
+- **R06F03T02P06:** modificar la descripción o las imágenes de esa ruta sin alterar el recorrido y comprobar que se permite
 
 ##### R06F03T03 · Aplicar las restricciones de gestión de rutas
 
@@ -1881,10 +1881,10 @@ El backend deberá comprobar tanto la relación con el establecimiento como la r
 
 El identificador del creador original no concederá permisos permanentes de edición.
 
-- **R06F03T03P01:** modificar una ruta propia todavía gestionada por el establecimiento y comprobar que la operación es autorizada.
-- **R06F03T03P02:** intentar modificar una ruta de otro establecimiento cambiando su identificador y comprobar que se rechaza.
-- **R06F03T03P03:** comprobar que el creador original pierde el permiso de modificación cuando la ruta pasa a gestión central.
-- **R06F03T03P04:** retirar una ruta publicada del catálogo y comprobar que dicha retirada no devuelve al gestor original los permisos de edición.
+- **R06F03T03P01:** modificar una ruta propia todavía gestionada por el establecimiento y comprobar que la operación es autorizada
+- **R06F03T03P02:** intentar modificar una ruta de otro establecimiento cambiando su identificador y comprobar que se rechaza
+- **R06F03T03P03:** comprobar que el creador original pierde el permiso de modificación cuando la ruta pasa a gestión central
+- **R06F03T03P04:** retirar una ruta publicada del catálogo y comprobar que dicha retirada no devuelve al gestor original los permisos de edición
 
 ##### R06F03T04 · Implementar la interfaz de gestión de rutas del establecimiento
 
@@ -1892,10 +1892,10 @@ Crear una interfaz privada desde la que el gestor pueda consultar sus rutas y cr
 
 Las rutas transferidas a gestión central deberán diferenciarse de las que todavía pueda editar.
 
-- **R06F03T04P01:** acceder como gestor y comprobar que puede consultar las rutas de su establecimiento.
-- **R06F03T04P02:** crear una ruta desde la interfaz y comprobar que queda registrada.
-- **R06F03T04P03:** editar una ruta todavía gestionada por el establecimiento y comprobar que se guardan los cambios.
-- **R06F03T04P04:** comprobar que una ruta transferida a gestión central no presenta acciones de modificación para el gestor.
+- **R06F03T04P01:** acceder como gestor y comprobar que puede consultar las rutas de su establecimiento
+- **R06F03T04P02:** crear una ruta desde la interfaz y comprobar que queda registrada
+- **R06F03T04P03:** editar una ruta todavía gestionada por el establecimiento y comprobar que se guardan los cambios
+- **R06F03T04P04:** comprobar que una ruta transferida a gestión central no presenta acciones de modificación para el gestor
 
 ---
 
@@ -1917,10 +1917,10 @@ La revisión y publicación se resolverán mediante las herramientas administrat
 
 Implementar las operaciones necesarias para que el administrador general consulte todas las rutas, incluidas las no publicadas y las creadas por gestores.
 
-- **R06F04T01P01:** consultar como administrador las rutas publicadas.
-- **R06F04T01P02:** consultar como administrador las rutas no publicadas creadas por gestores.
-- **R06F04T01P03:** comprobar que puede conocerse el establecimiento de origen de una ruta cuando corresponda.
-- **R06F04T01P04:** intentar utilizar estas operaciones administrativas sin permisos suficientes y comprobar que el acceso es rechazado.
+- **R06F04T01P01:** consultar como administrador las rutas publicadas
+- **R06F04T01P02:** consultar como administrador las rutas no publicadas creadas por gestores
+- **R06F04T01P03:** comprobar que puede conocerse el establecimiento de origen de una ruta cuando corresponda
+- **R06F04T01P04:** intentar utilizar estas operaciones administrativas sin permisos suficientes y comprobar que el acceso es rechazado
 
 ##### R06F04T02 · Implementar la creación y edición global de rutas
 
@@ -1928,11 +1928,11 @@ Implementar las operaciones que permitan al administrador general crear rutas y 
 
 La administración general deberá respetar las mismas restricciones de protección del recorrido aplicables a las rutas utilizadas en salidas no finalizadas con reservas confirmadas.
 
-- **R06F04T02P01:** crear una ruta como administrador general y comprobar que queda registrada.
-- **R06F04T02P02:** modificar una ruta creada por un gestor y comprobar que los cambios se conservan.
-- **R06F04T02P03:** modificar una ruta publicada y comprobar que se actualiza correctamente.
-- **R06F04T02P04:** modificar una ruta retirada del catálogo y comprobar que conserva su gestión central.
-- **R06F04T02P05:** intentar modificar como administrador general las características esenciales de una ruta protegida por reservas confirmadas y comprobar que se rechaza.
+- **R06F04T02P01:** crear una ruta como administrador general y comprobar que queda registrada
+- **R06F04T02P02:** modificar una ruta creada por un gestor y comprobar que los cambios se conservan
+- **R06F04T02P03:** modificar una ruta publicada y comprobar que se actualiza correctamente
+- **R06F04T02P04:** modificar una ruta retirada del catálogo y comprobar que conserva su gestión central
+- **R06F04T02P05:** intentar modificar como administrador general las características esenciales de una ruta protegida por reservas confirmadas y comprobar que se rechaza
 
 ##### R06F04T03 · Implementar la publicación de rutas
 
@@ -1942,11 +1942,11 @@ Antes de publicarla deberán comprobarse los datos obligatorios necesarios para 
 
 En la primera publicación, la ruta pasará a estar bajo gestión central.
 
-- **R06F04T03P01:** publicar una ruta válida como administrador general y comprobar que aparece en el catálogo público.
-- **R06F04T03P02:** intentar publicar una ruta con información obligatoria incompleta y comprobar que se rechaza.
-- **R06F04T03P03:** intentar publicar una ruta como gestor y comprobar que la operación es rechazada.
-- **R06F04T03P04:** publicar una ruta creada por un gestor y comprobar que pasa a gestión central.
-- **R06F04T03P05:** comprobar que el gestor original deja de poder editarla después de la publicación.
+- **R06F04T03P01:** publicar una ruta válida como administrador general y comprobar que aparece en el catálogo público
+- **R06F04T03P02:** intentar publicar una ruta con información obligatoria incompleta y comprobar que se rechaza
+- **R06F04T03P03:** intentar publicar una ruta como gestor y comprobar que la operación es rechazada
+- **R06F04T03P04:** publicar una ruta creada por un gestor y comprobar que pasa a gestión central
+- **R06F04T03P05:** comprobar que el gestor original deja de poder editarla después de la publicación
 
 ##### R06F04T04 · Implementar la retirada de rutas del catálogo
 
@@ -1954,11 +1954,11 @@ Implementar una operación que permita al administrador general retirar una ruta
 
 La retirada deberá conservar la gestión central y las relaciones existentes con salidas organizadas.
 
-- **R06F04T04P01:** retirar una ruta publicada y comprobar que deja de aparecer en el catálogo público.
-- **R06F04T04P02:** comprobar que la ruta retirada continúa disponible para su gestión administrativa.
-- **R06F04T04P03:** comprobar que la retirada no devuelve permisos de modificación al gestor original.
-- **R06F04T04P04:** comprobar que la retirada no elimina las relaciones históricas con salidas organizadas.
-- **R06F04T04P05:** volver a publicar una ruta retirada y comprobar que recupera su visibilidad pública.
+- **R06F04T04P01:** retirar una ruta publicada y comprobar que deja de aparecer en el catálogo público
+- **R06F04T04P02:** comprobar que la ruta retirada continúa disponible para su gestión administrativa
+- **R06F04T04P03:** comprobar que la retirada no devuelve permisos de modificación al gestor original
+- **R06F04T04P04:** comprobar que la retirada no elimina las relaciones históricas con salidas organizadas
+- **R06F04T04P05:** volver a publicar una ruta retirada y comprobar que recupera su visibilidad pública
 
 ##### R06F04T05 · Implementar la interfaz de administración central
 
@@ -1966,11 +1966,11 @@ Crear la interfaz administrativa para consultar, crear, revisar, modificar, publ
 
 La interfaz deberá diferenciar las rutas publicadas de las no publicadas y permitir identificar su origen cuando corresponda.
 
-- **R06F04T05P01:** consultar desde la interfaz administrativa rutas creadas por distintos establecimientos.
-- **R06F04T05P02:** modificar una ruta desde el área administrativa y comprobar que se conservan los cambios.
-- **R06F04T05P03:** publicar una ruta desde la interfaz y comprobar que aparece en el catálogo.
-- **R06F04T05P04:** retirar una ruta y comprobar que deja de mostrarse públicamente.
-- **R06F04T05P05:** comprobar que las acciones de publicación y retirada no están disponibles para gestores.
+- **R06F04T05P01:** consultar desde la interfaz administrativa rutas creadas por distintos establecimientos
+- **R06F04T05P02:** modificar una ruta desde el área administrativa y comprobar que se conservan los cambios
+- **R06F04T05P03:** publicar una ruta desde la interfaz y comprobar que aparece en el catálogo
+- **R06F04T05P04:** retirar una ruta y comprobar que deja de mostrarse públicamente
+- **R06F04T05P05:** comprobar que las acciones de publicación y retirada no están disponibles para gestores
 
 ---
 
@@ -1988,8 +1988,8 @@ La descarga para uso del usuario estará reservada a cuentas con una membresía 
 
 Un miembro activo podrá descargar el GPX:
 
-- desde la ficha de una ruta publicada;
-- desde la información de una salida organizada cuando esta utilice una ruta no publicada que disponga de GPX.
+- desde la ficha de una ruta publicada
+- desde la información de una salida organizada cuando esta utilice una ruta no publicada que disponga de GPX
 
 La autorización de descarga deberá comprobarse en el backend. La existencia de una dirección directa al archivo no deberá permitir eludir las condiciones de acceso.
 
@@ -2001,12 +2001,12 @@ Implementar las operaciones necesarias para asociar un archivo GPX existente a u
 
 La operación deberá validar que el archivo proporcionado corresponde al formato admitido y aplicar las restricciones de gestión de la ruta.
 
-- **R06F05T01P01:** adjuntar un archivo GPX válido a una ruta y comprobar que queda asociado.
-- **R06F05T01P02:** intentar adjuntar un archivo de formato no admitido y comprobar que se rechaza.
-- **R06F05T01P03:** adjuntar un GPX como gestor a una ruta que administra y comprobar que se permite.
-- **R06F05T01P04:** intentar adjuntar un GPX como gestor a una ruta transferida a gestión central y comprobar que se rechaza.
-- **R06F05T01P05:** adjuntar un GPX como administrador general a una ruta y comprobar que se permite.
-- **R06F05T01P06:** intentar incorporar un GPX a una ruta protegida por una salida no finalizada con reservas confirmadas y comprobar que se rechaza.
+- **R06F05T01P01:** adjuntar un archivo GPX válido a una ruta y comprobar que queda asociado
+- **R06F05T01P02:** intentar adjuntar un archivo de formato no admitido y comprobar que se rechaza
+- **R06F05T01P03:** adjuntar un GPX como gestor a una ruta que administra y comprobar que se permite
+- **R06F05T01P04:** intentar adjuntar un GPX como gestor a una ruta transferida a gestión central y comprobar que se rechaza
+- **R06F05T01P05:** adjuntar un GPX como administrador general a una ruta y comprobar que se permite
+- **R06F05T01P06:** intentar incorporar un GPX a una ruta protegida por una salida no finalizada con reservas confirmadas y comprobar que se rechaza
 
 ##### R06F05T02 · Implementar la sustitución de archivos GPX
 
@@ -2014,10 +2014,10 @@ Permitir que los perfiles autorizados sustituyan el archivo GPX asociado a una r
 
 La sustitución deberá respetar la responsabilidad actual sobre su gestión.
 
-- **R06F05T02P01:** sustituir el GPX de una ruta administrada por un establecimiento y comprobar que queda asociado el nuevo archivo.
-- **R06F05T02P02:** sustituir el GPX de una ruta publicada como administrador general y comprobar que se actualiza.
-- **R06F05T02P03:** intentar sustituir el GPX de una ruta publicada como gestor y comprobar que se rechaza.
-- **R06F05T02P04:** intentar sustituir el GPX de una ruta protegida por una salida no finalizada con reservas confirmadas y comprobar que se rechaza.
+- **R06F05T02P01:** sustituir el GPX de una ruta administrada por un establecimiento y comprobar que queda asociado el nuevo archivo
+- **R06F05T02P02:** sustituir el GPX de una ruta publicada como administrador general y comprobar que se actualiza
+- **R06F05T02P03:** intentar sustituir el GPX de una ruta publicada como gestor y comprobar que se rechaza
+- **R06F05T02P04:** intentar sustituir el GPX de una ruta protegida por una salida no finalizada con reservas confirmadas y comprobar que se rechaza
 
 ##### R06F05T03 · Implementar la descarga protegida para miembros
 
@@ -2025,11 +2025,11 @@ Implementar en el backend una operación que permita descargar el archivo GPX cu
 
 La consulta pública de la información de una ruta no concederá permiso para descargar su GPX.
 
-- **R06F05T03P01:** descargar el GPX de una ruta publicada con una membresía activa y comprobar que se obtiene correctamente.
-- **R06F05T03P02:** intentar descargarlo sin autenticación y comprobar que se rechaza.
-- **R06F05T03P03:** intentar descargarlo con una cuenta registrada sin membresía activa y comprobar que se rechaza.
-- **R06F05T03P04:** intentar descargarlo con una membresía expirada y comprobar que se rechaza.
-- **R06F05T03P05:** intentar acceder directamente al recurso protegido mediante una petición manipulada y comprobar que no se eluden los permisos.
+- **R06F05T03P01:** descargar el GPX de una ruta publicada con una membresía activa y comprobar que se obtiene correctamente
+- **R06F05T03P02:** intentar descargarlo sin autenticación y comprobar que se rechaza
+- **R06F05T03P03:** intentar descargarlo con una cuenta registrada sin membresía activa y comprobar que se rechaza
+- **R06F05T03P04:** intentar descargarlo con una membresía expirada y comprobar que se rechaza
+- **R06F05T03P05:** intentar acceder directamente al recurso protegido mediante una petición manipulada y comprobar que no se eluden los permisos
 
 ##### R06F05T04 · Permitir el acceso al GPX desde salidas organizadas
 
@@ -2037,10 +2037,10 @@ Implementar la posibilidad de descargar el GPX de una ruta no publicada cuando e
 
 Esta funcionalidad no supondrá que la ruta pase a estar publicada dentro del catálogo general.
 
-- **R06F05T04P01:** acceder como miembro activo a una salida con ruta no publicada y comprobar que puede descargarse su GPX cuando exista.
-- **R06F05T04P02:** comprobar que la ruta utilizada en la salida continúa excluida del catálogo público.
-- **R06F05T04P03:** intentar descargar el GPX desde la salida sin membresía activa y comprobar que se rechaza.
-- **R06F05T04P04:** intentar obtener el GPX de una ruta no publicada que no corresponda al contexto autorizado y comprobar que se rechaza.
+- **R06F05T04P01:** acceder como miembro activo a una salida con ruta no publicada y comprobar que puede descargarse su GPX cuando exista
+- **R06F05T04P02:** comprobar que la ruta utilizada en la salida continúa excluida del catálogo público
+- **R06F05T04P03:** intentar descargar el GPX desde la salida sin membresía activa y comprobar que se rechaza
+- **R06F05T04P04:** intentar obtener el GPX de una ruta no publicada que no corresponda al contexto autorizado y comprobar que se rechaza
 
 ##### R06F05T05 · Implementar las interfaces de gestión y descarga de GPX
 
@@ -2050,11 +2050,11 @@ En las fichas públicas y salidas organizadas, mostrar la descarga únicamente c
 
 La ausencia de un archivo GPX no deberá impedir consultar la información de la ruta.
 
-- **R06F05T05P01:** adjuntar un GPX desde una interfaz de gestión autorizada y comprobar que queda asociado.
-- **R06F05T05P02:** acceder como miembro activo a una ruta publicada con GPX y comprobar que puede descargarlo.
-- **R06F05T05P03:** comprobar que un usuario sin membresía activa no dispone de la acción de descarga exclusiva.
-- **R06F05T05P04:** consultar una ruta sin GPX y comprobar que su información permanece disponible.
-- **R06F05T05P05:** comprobar que los controles visuales no sustituyen las restricciones aplicadas por el backend.
+- **R06F05T05P01:** adjuntar un GPX desde una interfaz de gestión autorizada y comprobar que queda asociado
+- **R06F05T05P02:** acceder como miembro activo a una ruta publicada con GPX y comprobar que puede descargarlo
+- **R06F05T05P03:** comprobar que un usuario sin membresía activa no dispone de la acción de descarga exclusiva
+- **R06F05T05P04:** consultar una ruta sin GPX y comprobar que su información permanece disponible
+- **R06F05T05P05:** comprobar que los controles visuales no sustituyen las restricciones aplicadas por el backend
 
 ---
 
@@ -2066,8 +2066,8 @@ Una misma ruta podrá utilizarse en distintas salidas, con fechas y condiciones 
 
 Los gestores podrán utilizar:
 
-- rutas publicadas del catálogo general;
-- rutas no publicadas que pertenezcan al ámbito de gestión de su establecimiento.
+- rutas publicadas del catálogo general
+- rutas no publicadas que pertenezcan al ámbito de gestión de su establecimiento
 
 El administrador general podrá gestionar las asociaciones dentro de su ámbito global de administración.
 
@@ -2081,10 +2081,10 @@ Implementar la relación necesaria para que una salida organizada disponga de un
 
 La creación y gestión de la salida se desarrollará dentro de `R08 · Salidas organizadas`.
 
-- **R06F06T01P01:** asociar una ruta publicada a una salida y comprobar que la relación queda registrada.
-- **R06F06T01P02:** asociar una ruta no publicada del establecimiento a una salida propia y comprobar que se permite.
-- **R06F06T01P03:** asociar la misma ruta a varias salidas y comprobar que se conservan todas las relaciones.
-- **R06F06T01P04:** intentar asociar como gestor una ruta no publicada de otro establecimiento y comprobar que se rechaza.
+- **R06F06T01P01:** asociar una ruta publicada a una salida y comprobar que la relación queda registrada
+- **R06F06T01P02:** asociar una ruta no publicada del establecimiento a una salida propia y comprobar que se permite
+- **R06F06T01P03:** asociar la misma ruta a varias salidas y comprobar que se conservan todas las relaciones
+- **R06F06T01P04:** intentar asociar como gestor una ruta no publicada de otro establecimiento y comprobar que se rechaza
 
 ##### R06F06T02 · Presentar la información del recorrido desde una salida
 
@@ -2094,10 +2094,10 @@ Aunque la ruta no esté publicada en el catálogo general, la información públ
 
 Esta consulta no concederá acceso general a la administración de la ruta ni a la descarga de su archivo GPX.
 
-- **R06F06T02P01:** consultar una salida con una ruta publicada y comprobar que puede mostrarse su información.
-- **R06F06T02P02:** consultar una salida con una ruta no publicada y comprobar que se muestran los datos necesarios del recorrido.
-- **R06F06T02P03:** comprobar que mostrar una ruta no publicada dentro de una salida no la incorpora al catálogo público.
-- **R06F06T02P04:** comprobar que la consulta pública de la salida no permite descargar directamente un GPX exclusivo.
+- **R06F06T02P01:** consultar una salida con una ruta publicada y comprobar que puede mostrarse su información
+- **R06F06T02P02:** consultar una salida con una ruta no publicada y comprobar que se muestran los datos necesarios del recorrido
+- **R06F06T02P03:** comprobar que mostrar una ruta no publicada dentro de una salida no la incorpora al catálogo público
+- **R06F06T02P04:** comprobar que la consulta pública de la salida no permite descargar directamente un GPX exclusivo
 
 ##### R06F06T03 · Conservar las relaciones históricas entre rutas y salidas
 
@@ -2105,9 +2105,9 @@ Implementar las asociaciones de forma que la retirada de una ruta del catálogo 
 
 No se permitirá una eliminación física que destruya información requerida por salidas históricas.
 
-- **R06F06T03P01:** vincular una ruta a una salida y retirar posteriormente la ruta del catálogo, comprobando que la relación se conserva.
-- **R06F06T03P02:** comprobar que una salida histórica continúa identificando la ruta utilizada.
-- **R06F06T03P03:** comprobar que las operaciones de gestión no eliminan físicamente rutas cuando ello supondría perder asociaciones históricas.
+- **R06F06T03P01:** vincular una ruta a una salida y retirar posteriormente la ruta del catálogo, comprobando que la relación se conserva
+- **R06F06T03P02:** comprobar que una salida histórica continúa identificando la ruta utilizada
+- **R06F06T03P03:** comprobar que las operaciones de gestión no eliminan físicamente rutas cuando ello supondría perder asociaciones históricas
 
 ---
 
@@ -2165,9 +2165,9 @@ Cada evento dispondrá de información que permita identificarlo, describirlo y 
 
 Los eventos deberán diferenciar tres modalidades:
 
-- evento informativo, sin reservas;
-- evento reservable por cualquier usuario registrado;
-- evento reservable exclusivamente por miembros activos.
+- evento informativo, sin reservas
+- evento reservable por cualquier usuario registrado
+- evento reservable exclusivamente por miembros activos
 
 La modalidad determinará si deben configurarse capacidad, periodo de reserva y coste en créditos.
 
@@ -2193,11 +2193,11 @@ La información contemplada incluirá:
 
 La representación concreta de estos datos y de los estados se definirá al diseñar el modelo de datos.
 
-- **R07F01T01P01:** registrar un evento y comprobar que se conservan sus datos principales.
-- **R07F01T01P02:** comprobar que el evento queda asociado al establecimiento correspondiente.
-- **R07F01T01P03:** registrar eventos de las tres modalidades y comprobar que pueden distinguirse.
-- **R07F01T01P04:** comprobar que pueden identificarse los estados de publicación y cancelación del evento.
-- **R07F01T01P05:** registrar un evento y comprobar que conserva correctamente sus fechas y horas de inicio y finalización prevista.
+- **R07F01T01P01:** registrar un evento y comprobar que se conservan sus datos principales
+- **R07F01T01P02:** comprobar que el evento queda asociado al establecimiento correspondiente
+- **R07F01T01P03:** registrar eventos de las tres modalidades y comprobar que pueden distinguirse
+- **R07F01T01P04:** comprobar que pueden identificarse los estados de publicación y cancelación del evento
+- **R07F01T01P05:** registrar un evento y comprobar que conserva correctamente sus fechas y horas de inicio y finalización prevista
 
 ##### R07F01T02 · Validar la información según la modalidad
 
@@ -2215,15 +2215,15 @@ La finalización prevista deberá ser posterior al inicio. Se permitirán evento
 
 Estas comprobaciones se realizarán en el backend y serán aplicables tanto a eventos informativos como reservables.
 
-- **R07F01T02P01:** registrar un evento informativo sin datos de reserva y comprobar que se acepta.
-- **R07F01T02P02:** registrar un evento reservable con capacidad, periodo y coste válidos.
-- **R07F01T02P03:** registrar un evento reservable con coste de cero créditos y comprobar que se acepta.
-- **R07F01T02P04:** intentar registrar un evento reservable sin capacidad válida y comprobar que se rechaza.
-- **R07F01T02P05:** introducir un periodo de reserva incoherente y comprobar que se rechaza.
-- **R07F01T02P06:** introducir un coste negativo o una modalidad no admitida y comprobar que se rechaza.
-- **R07F01T02P07:** intentar registrar un evento cuya finalización prevista sea anterior o igual al inicio y comprobar que se rechaza.
-- **R07F01T02P08:** registrar un evento que comience un día y termine al siguiente y comprobar que se acepta.
-- **R07F01T02P09:** intentar registrar un evento sin fecha y hora de finalización prevista y comprobar que se rechaza.
+- **R07F01T02P01:** registrar un evento informativo sin datos de reserva y comprobar que se acepta
+- **R07F01T02P02:** registrar un evento reservable con capacidad, periodo y coste válidos
+- **R07F01T02P03:** registrar un evento reservable con coste de cero créditos y comprobar que se acepta
+- **R07F01T02P04:** intentar registrar un evento reservable sin capacidad válida y comprobar que se rechaza
+- **R07F01T02P05:** introducir un periodo de reserva incoherente y comprobar que se rechaza
+- **R07F01T02P06:** introducir un coste negativo o una modalidad no admitida y comprobar que se rechaza
+- **R07F01T02P07:** intentar registrar un evento cuya finalización prevista sea anterior o igual al inicio y comprobar que se rechaza
+- **R07F01T02P08:** registrar un evento que comience un día y termine al siguiente y comprobar que se acepta
+- **R07F01T02P09:** intentar registrar un evento sin fecha y hora de finalización prevista y comprobar que se rechaza
 
 ---
 
@@ -2245,10 +2245,10 @@ Implementar en el backend las operaciones necesarias para recuperar los eventos 
 
 Los eventos no publicados no deberán ofrecerse como contenido independiente en la agenda pública.
 
-- **R07F02T01P01:** consultar los eventos publicados sin autenticación y comprobar que se obtienen correctamente.
-- **R07F02T01P02:** comprobar que los eventos no publicados quedan excluidos de la agenda pública.
-- **R07F02T01P03:** consultar la información de un evento publicado y comprobar que se recuperan sus datos.
-- **R07F02T01P04:** comprobar que puede identificarse la modalidad de cada evento publicado.
+- **R07F02T01P01:** consultar los eventos publicados sin autenticación y comprobar que se obtienen correctamente
+- **R07F02T01P02:** comprobar que los eventos no publicados quedan excluidos de la agenda pública
+- **R07F02T01P03:** consultar la información de un evento publicado y comprobar que se recuperan sus datos
+- **R07F02T01P04:** comprobar que puede identificarse la modalidad de cada evento publicado
 
 ##### R07F02T02 · Implementar la agenda y las fichas de eventos
 
@@ -2256,12 +2256,12 @@ Crear las interfaces públicas necesarias para consultar los eventos y acceder a
 
 La interfaz deberá diferenciar los eventos informativos de los reservables y comunicar las condiciones de acceso correspondientes.
 
-- **R07F02T02P01:** acceder a la agenda pública sin iniciar sesión.
-- **R07F02T02P02:** seleccionar un evento y comprobar que se muestra su información detallada.
-- **R07F02T02P03:** consultar un evento informativo y comprobar que no presenta acciones de reserva.
-- **R07F02T02P04:** consultar un evento reservable y comprobar que muestra su modalidad de acceso y coste.
-- **R07F02T02P05:** comprobar que los datos públicos se corresponden con los registrados para el evento.
-- **R07F02T02P06:** consultar la ficha de un evento y comprobar que muestra correctamente las fechas y horas de inicio y finalización prevista.
+- **R07F02T02P01:** acceder a la agenda pública sin iniciar sesión
+- **R07F02T02P02:** seleccionar un evento y comprobar que se muestra su información detallada
+- **R07F02T02P03:** consultar un evento informativo y comprobar que no presenta acciones de reserva
+- **R07F02T02P04:** consultar un evento reservable y comprobar que muestra su modalidad de acceso y coste
+- **R07F02T02P05:** comprobar que los datos públicos se corresponden con los registrados para el evento
+- **R07F02T02P06:** consultar la ficha de un evento y comprobar que muestra correctamente las fechas y horas de inicio y finalización prevista
 
 ---
 
@@ -2283,10 +2283,10 @@ Cuando la operación sea realizada por un gestor, el evento deberá quedar asoci
 
 El administrador general podrá crear eventos para cualquier establecimiento.
 
-- **R07F03T01P01:** crear un evento como gestor y comprobar que queda asociado a su establecimiento.
-- **R07F03T01P02:** crear un evento como administrador general para un establecimiento determinado.
-- **R07F03T01P03:** comprobar que un gestor puede crear eventos de cualquiera de las tres modalidades.
-- **R07F03T01P04:** intentar crear un evento sin permisos de gestión y comprobar que se rechaza.
+- **R07F03T01P01:** crear un evento como gestor y comprobar que queda asociado a su establecimiento
+- **R07F03T01P02:** crear un evento como administrador general para un establecimiento determinado
+- **R07F03T01P03:** comprobar que un gestor puede crear eventos de cualquiera de las tres modalidades
+- **R07F03T01P04:** intentar crear un evento sin permisos de gestión y comprobar que se rechaza
 
 ##### R07F03T02 · Implementar la edición de eventos
 
@@ -2294,10 +2294,10 @@ Implementar las operaciones necesarias para modificar la información de los eve
 
 La edición deberá respetar las restricciones que correspondan cuando existan reservas confirmadas.
 
-- **R07F03T02P01:** modificar un evento propio como gestor y comprobar que se conservan los cambios permitidos.
-- **R07F03T02P02:** modificar como administrador general un evento perteneciente a otro establecimiento.
-- **R07F03T02P03:** modificar información descriptiva e imágenes y comprobar que se actualizan correctamente.
-- **R07F03T02P04:** comprobar que las operaciones de edición aplican las validaciones correspondientes.
+- **R07F03T02P01:** modificar un evento propio como gestor y comprobar que se conservan los cambios permitidos
+- **R07F03T02P02:** modificar como administrador general un evento perteneciente a otro establecimiento
+- **R07F03T02P03:** modificar información descriptiva e imágenes y comprobar que se actualizan correctamente
+- **R07F03T02P04:** comprobar que las operaciones de edición aplican las validaciones correspondientes
 
 ##### R07F03T03 · Restringir la gestión al establecimiento autorizado
 
@@ -2307,11 +2307,11 @@ Un gestor únicamente podrá administrar eventos asociados a su establecimiento.
 
 La autorización deberá comprobarse en el backend, independientemente de las restricciones visibles en la interfaz.
 
-- **R07F03T03P01:** modificar como gestor un evento propio y comprobar que se permite.
-- **R07F03T03P02:** intentar modificar un evento de otro establecimiento y comprobar que se rechaza.
-- **R07F03T03P03:** manipular el identificador del evento en una petición y comprobar que no se elude la autorización.
-- **R07F03T03P04:** comprobar que el administrador general puede gestionar eventos de distintos establecimientos.
-- **R07F03T03P05:** comprobar que un usuario registrado sin rol administrativo no puede crear ni modificar eventos.
+- **R07F03T03P01:** modificar como gestor un evento propio y comprobar que se permite
+- **R07F03T03P02:** intentar modificar un evento de otro establecimiento y comprobar que se rechaza
+- **R07F03T03P03:** manipular el identificador del evento en una petición y comprobar que no se elude la autorización
+- **R07F03T03P04:** comprobar que el administrador general puede gestionar eventos de distintos establecimientos
+- **R07F03T03P05:** comprobar que un usuario registrado sin rol administrativo no puede crear ni modificar eventos
 
 ##### R07F03T04 · Implementar las interfaces de gestión de eventos
 
@@ -2323,12 +2323,12 @@ La interfaz deberá adaptar los campos disponibles a la modalidad seleccionada.
 
 Los formularios de creación y edición deberán permitir introducir las fechas y horas de inicio y finalización prevista, aplicando las validaciones temporales correspondientes.
 
-- **R07F03T04P01:** acceder como gestor y comprobar que se muestran sus eventos.
-- **R07F03T04P02:** crear un evento desde la interfaz y comprobar que queda registrado.
-- **R07F03T04P03:** seleccionar la modalidad informativa y comprobar que no se exigen campos de reserva.
-- **R07F03T04P04:** seleccionar una modalidad reservable y comprobar que se solicitan capacidad, periodo y coste.
-- **R07F03T04P05:** acceder como administrador general y comprobar que puede gestionar eventos de distintos establecimientos.
-- **R07F03T04P06:** crear un evento desde la interfaz y comprobar que se solicitan y validan las fechas y horas de inicio y finalización prevista.
+- **R07F03T04P01:** acceder como gestor y comprobar que se muestran sus eventos
+- **R07F03T04P02:** crear un evento desde la interfaz y comprobar que queda registrado
+- **R07F03T04P03:** seleccionar la modalidad informativa y comprobar que no se exigen campos de reserva
+- **R07F03T04P04:** seleccionar una modalidad reservable y comprobar que se solicitan capacidad, periodo y coste
+- **R07F03T04P05:** acceder como administrador general y comprobar que puede gestionar eventos de distintos establecimientos
+- **R07F03T04P06:** crear un evento desde la interfaz y comprobar que se solicitan y validan las fechas y horas de inicio y finalización prevista
 
 ---
 
@@ -2338,10 +2338,10 @@ El sistema debe impedir que las modificaciones de un evento invaliden las condic
 
 Cuando existan reservas confirmadas:
 
-- podrán modificarse las descripciones y las imágenes;
-- podrá aumentarse la capacidad;
-- podrá reducirse la capacidad sin bajar del número de reservas confirmadas;
-- no podrán modificarse las fechas y horas de inicio y finalización prevista, el establecimiento ni la condición de acceso.
+- podrán modificarse las descripciones y las imágenes
+- podrá aumentarse la capacidad
+- podrá reducirse la capacidad sin bajar del número de reservas confirmadas
+- no podrán modificarse las fechas y horas de inicio y finalización prevista, el establecimiento ni la condición de acceso
 
 Estas comprobaciones deberán integrarse con la información de reservas gestionada por R10.
 
@@ -2355,10 +2355,10 @@ La comprobación utilizará los datos del sistema general de reservas.
 
 Las reservas canceladas no deberán contarse como plazas confirmadas.
 
-- **R07F04T01P01:** consultar un evento sin reservas y comprobar que el número de reservas confirmadas es cero.
-- **R07F04T01P02:** consultar un evento con varias reservas confirmadas y comprobar que se obtiene el número correcto.
-- **R07F04T01P03:** cancelar una reserva y comprobar que deja de contar como confirmada.
-- **R07F04T01P04:** comprobar que la consulta se utiliza al validar modificaciones que dependan de las reservas existentes.
+- **R07F04T01P01:** consultar un evento sin reservas y comprobar que el número de reservas confirmadas es cero
+- **R07F04T01P02:** consultar un evento con varias reservas confirmadas y comprobar que se obtiene el número correcto
+- **R07F04T01P03:** cancelar una reserva y comprobar que deja de contar como confirmada
+- **R07F04T01P04:** comprobar que la consulta se utiliza al validar modificaciones que dependan de las reservas existentes
 
 ##### R07F04T02 · Bloquear modificaciones de condiciones esenciales
 
@@ -2366,12 +2366,12 @@ Impedir la modificación de las fechas y horas de inicio y finalización previst
 
 El bloqueo deberá aplicarse desde el backend.
 
-- **R07F04T02P01:** intentar modificar la fecha de un evento con reservas confirmadas y comprobar que se rechaza.
-- **R07F04T02P02:** intentar modificar las horas de inicio o finalización prevista de un evento con reservas confirmadas y comprobar que ambas operaciones se rechazan.
-- **R07F04T02P03:** intentar cambiar su establecimiento y comprobar que se rechaza.
-- **R07F04T02P04:** intentar modificar su modalidad de acceso y comprobar que se rechaza.
-- **R07F04T02P05:** comprobar que las operaciones rechazadas conservan los valores originales.
-- **R07F04T02P06:** intentar modificar la fecha de finalización prevista de un evento con reservas confirmadas y comprobar que se rechaza.
+- **R07F04T02P01:** intentar modificar la fecha de un evento con reservas confirmadas y comprobar que se rechaza
+- **R07F04T02P02:** intentar modificar las horas de inicio o finalización prevista de un evento con reservas confirmadas y comprobar que ambas operaciones se rechazan
+- **R07F04T02P03:** intentar cambiar su establecimiento y comprobar que se rechaza
+- **R07F04T02P04:** intentar modificar su modalidad de acceso y comprobar que se rechaza
+- **R07F04T02P05:** comprobar que las operaciones rechazadas conservan los valores originales
+- **R07F04T02P06:** intentar modificar la fecha de finalización prevista de un evento con reservas confirmadas y comprobar que se rechaza
 
 ##### R07F04T03 · Controlar las modificaciones de capacidad
 
@@ -2379,11 +2379,11 @@ Permitir que la capacidad de un evento reservable aumente o disminuya, siempre q
 
 La comprobación deberá realizarse de forma consistente con el estado de las reservas para evitar que una operación concurrente invalide el límite.
 
-- **R07F04T03P01:** aumentar la capacidad de un evento y comprobar que se actualiza.
-- **R07F04T03P02:** reducir la capacidad manteniéndola por encima del número de reservas confirmadas y comprobar que se permite.
-- **R07F04T03P03:** establecer una capacidad igual al número de reservas confirmadas y comprobar que se permite.
-- **R07F04T03P04:** intentar reducirla por debajo del número de reservas confirmadas y comprobar que se rechaza.
-- **R07F04T03P05:** comprobar que la capacidad no queda por debajo de las reservas confirmadas ante operaciones simultáneas.
+- **R07F04T03P01:** aumentar la capacidad de un evento y comprobar que se actualiza
+- **R07F04T03P02:** reducir la capacidad manteniéndola por encima del número de reservas confirmadas y comprobar que se permite
+- **R07F04T03P03:** establecer una capacidad igual al número de reservas confirmadas y comprobar que se permite
+- **R07F04T03P04:** intentar reducirla por debajo del número de reservas confirmadas y comprobar que se rechaza
+- **R07F04T03P05:** comprobar que la capacidad no queda por debajo de las reservas confirmadas ante operaciones simultáneas
 
 ##### R07F04T04 · Permitir modificaciones descriptivas
 
@@ -2391,9 +2391,9 @@ Permitir la actualización de descripciones e imágenes de un evento aunque ya t
 
 Estas modificaciones no deberán alterar las condiciones esenciales protegidas.
 
-- **R07F04T04P01:** modificar la descripción de un evento con reservas confirmadas y comprobar que se permite.
-- **R07F04T04P02:** modificar sus imágenes y comprobar que los cambios se conservan.
-- **R07F04T04P03:** comprobar que la edición descriptiva no modifica las fechas y horas de inicio y finalización prevista, el establecimiento ni la condición de acceso.
+- **R07F04T04P01:** modificar la descripción de un evento con reservas confirmadas y comprobar que se permite
+- **R07F04T04P02:** modificar sus imágenes y comprobar que los cambios se conservan
+- **R07F04T04P03:** comprobar que la edición descriptiva no modifica las fechas y horas de inicio y finalización prevista, el establecimiento ni la condición de acceso
 
 ---
 
@@ -2425,10 +2425,10 @@ La publicación deberá hacer que el evento sea accesible desde la agenda públi
 
 El gestor podrá publicar directamente los eventos de su establecimiento, sin aprobación del administrador general.
 
-- **R07F05T01P01:** publicar un evento como gestor y comprobar que aparece en la agenda pública.
-- **R07F05T01P02:** publicar un evento como administrador general y comprobar que se permite.
-- **R07F05T01P03:** intentar publicar un evento con información obligatoria incompleta y comprobar que se rechaza.
-- **R07F05T01P04:** intentar publicar un evento de otro establecimiento como gestor y comprobar que se rechaza.
+- **R07F05T01P01:** publicar un evento como gestor y comprobar que aparece en la agenda pública
+- **R07F05T01P02:** publicar un evento como administrador general y comprobar que se permite
+- **R07F05T01P03:** intentar publicar un evento con información obligatoria incompleta y comprobar que se rechaza
+- **R07F05T01P04:** intentar publicar un evento de otro establecimiento como gestor y comprobar que se rechaza
 
 ##### R07F05T02 · Implementar la retirada de eventos
 
@@ -2436,11 +2436,11 @@ Implementar una operación que permita retirar un evento del catálogo público 
 
 La retirada no eliminará físicamente el evento ni su información histórica.
 
-- **R07F05T02P01:** retirar un evento sin reservas futuras confirmadas y comprobar que deja de aparecer en la agenda pública.
-- **R07F05T02P02:** intentar retirar un evento con reservas futuras confirmadas y comprobar que se rechaza.
-- **R07F05T02P03:** comprobar que las reservas canceladas no impiden por sí solas la retirada.
-- **R07F05T02P04:** retirar un evento sin reservas futuras confirmadas, pero con reservas históricas, y comprobar que estas se conservan.
-- **R07F05T02P05:** comprobar que una retirada rechazada mantiene el estado anterior del evento.
+- **R07F05T02P01:** retirar un evento sin reservas futuras confirmadas y comprobar que deja de aparecer en la agenda pública
+- **R07F05T02P02:** intentar retirar un evento con reservas futuras confirmadas y comprobar que se rechaza
+- **R07F05T02P03:** comprobar que las reservas canceladas no impiden por sí solas la retirada
+- **R07F05T02P04:** retirar un evento sin reservas futuras confirmadas, pero con reservas históricas, y comprobar que estas se conservan
+- **R07F05T02P05:** comprobar que una retirada rechazada mantiene el estado anterior del evento
 
 ##### R07F05T03 · Implementar la cancelación de eventos
 
@@ -2456,16 +2456,16 @@ Cuando el evento tenga reservas confirmadas, la operación se integrará con R10
 
 La cancelación del evento y las operaciones asociadas deberán mantener un estado consistente.
 
-- **R07F05T03P01:** cancelar un evento sin reservas y comprobar que queda registrado como cancelado.
-- **R07F05T03P02:** cancelar un evento con reservas confirmadas y comprobar que estas dejan de estar activas.
-- **R07F05T03P03:** comprobar que los créditos consumidos por las reservas canceladas son devueltos.
-- **R07F05T03P04:** comprobar que no se producen devoluciones duplicadas.
-- **R07F05T03P05:** intentar realizar una nueva reserva sobre un evento cancelado y comprobar que se rechaza.
-- **R07F05T03P06:** comprobar que una operación de cancelación fallida no deja incoherentes el evento, sus reservas y los movimientos de créditos.
-- **R07F05T03P07:** cancelar un evento después de su inicio, pero antes de su finalización prevista, y comprobar que se permite.
-- **R07F05T03P08:** intentar cancelar un evento exactamente en su fecha y hora de finalización prevista y comprobar que se rechaza.
-- **R07F05T03P09:** intentar cancelar un evento finalizado sin reservas confirmadas y comprobar que se rechaza.
-- **R07F05T03P10:** comprobar que una cancelación rechazada por finalización conserva el estado del evento, sus reservas y los movimientos de créditos.
+- **R07F05T03P01:** cancelar un evento sin reservas y comprobar que queda registrado como cancelado
+- **R07F05T03P02:** cancelar un evento con reservas confirmadas y comprobar que estas dejan de estar activas
+- **R07F05T03P03:** comprobar que los créditos consumidos por las reservas canceladas son devueltos
+- **R07F05T03P04:** comprobar que no se producen devoluciones duplicadas
+- **R07F05T03P05:** intentar realizar una nueva reserva sobre un evento cancelado y comprobar que se rechaza
+- **R07F05T03P06:** comprobar que una operación de cancelación fallida no deja incoherentes el evento, sus reservas y los movimientos de créditos
+- **R07F05T03P07:** cancelar un evento después de su inicio, pero antes de su finalización prevista, y comprobar que se permite
+- **R07F05T03P08:** intentar cancelar un evento exactamente en su fecha y hora de finalización prevista y comprobar que se rechaza
+- **R07F05T03P09:** intentar cancelar un evento finalizado sin reservas confirmadas y comprobar que se rechaza
+- **R07F05T03P10:** comprobar que una cancelación rechazada por finalización conserva el estado del evento, sus reservas y los movimientos de créditos
 
 ##### R07F05T04 · Conservar el historial de los eventos
 
@@ -2473,10 +2473,10 @@ Implementar la conservación de los datos y estados necesarios para identificar 
 
 La cancelación no deberá eliminar los registros históricos de las reservas ni los movimientos de créditos asociados.
 
-- **R07F05T04P01:** retirar un evento y comprobar que continúa disponible para consulta administrativa.
-- **R07F05T04P02:** cancelar un evento y comprobar que se conserva su información.
-- **R07F05T04P03:** comprobar que se mantiene la relación histórica entre el evento y sus reservas canceladas.
-- **R07F05T04P04:** comprobar que los movimientos de créditos asociados a las cancelaciones pueden consultarse en su historial.
+- **R07F05T04P01:** retirar un evento y comprobar que continúa disponible para consulta administrativa
+- **R07F05T04P02:** cancelar un evento y comprobar que se conserva su información
+- **R07F05T04P03:** comprobar que se mantiene la relación histórica entre el evento y sus reservas canceladas
+- **R07F05T04P04:** comprobar que los movimientos de créditos asociados a las cancelaciones pueden consultarse en su historial
 
 ##### R07F05T05 · Implementar las acciones de publicación y cancelación en la interfaz
 
@@ -2490,12 +2490,12 @@ La interfaz no deberá permitir completar la cancelación de eventos cuya fecha 
 
 La comprobación definitiva corresponderá al backend.
 
-- **R07F05T05P01:** publicar un evento desde la interfaz y comprobar que aparece públicamente.
-- **R07F05T05P02:** retirar un evento sin reservas futuras confirmadas y comprobar que desaparece de la agenda.
-- **R07F05T05P03:** intentar retirar un evento con reservas futuras confirmadas y comprobar que se informa del impedimento.
-- **R07F05T05P04:** cancelar un evento desde la interfaz y comprobar que se refleja su nuevo estado.
-- **R07F05T05P05:** comprobar que un gestor no dispone de acciones de gestión sobre eventos de otros establecimientos.
-- **R07F05T05P06:** consultar desde la interfaz administrativa un evento finalizado y comprobar que no puede completarse su cancelación.
+- **R07F05T05P01:** publicar un evento desde la interfaz y comprobar que aparece públicamente
+- **R07F05T05P02:** retirar un evento sin reservas futuras confirmadas y comprobar que desaparece de la agenda
+- **R07F05T05P03:** intentar retirar un evento con reservas futuras confirmadas y comprobar que se informa del impedimento
+- **R07F05T05P04:** cancelar un evento desde la interfaz y comprobar que se refleja su nuevo estado
+- **R07F05T05P05:** comprobar que un gestor no dispone de acciones de gestión sobre eventos de otros establecimientos
+- **R07F05T05P06:** consultar desde la interfaz administrativa un evento finalizado y comprobar que no puede completarse su cancelación
 
 ---
 
@@ -2590,12 +2590,12 @@ También deberá permitir distinguir su estado de publicación y cancelación.
 
 La representación concreta de estos datos se definirá al diseñar el modelo de datos.
 
-- **R08F01T01P01:** registrar una salida y comprobar que se conservan sus datos principales.
-- **R08F01T01P02:** comprobar que la salida queda asociada al establecimiento correspondiente.
-- **R08F01T01P03:** comprobar que la salida conserva su relación con la ruta seleccionada.
-- **R08F01T01P04:** registrar distintas salidas asociadas a una misma ruta y comprobar que todas las relaciones se conservan.
-- **R08F01T01P05:** comprobar que pueden distinguirse los estados de publicación y cancelación.
-- **R08F01T01P06:** registrar una salida y comprobar que conserva correctamente sus fechas y horas de inicio y finalización prevista.
+- **R08F01T01P01:** registrar una salida y comprobar que se conservan sus datos principales
+- **R08F01T01P02:** comprobar que la salida queda asociada al establecimiento correspondiente
+- **R08F01T01P03:** comprobar que la salida conserva su relación con la ruta seleccionada
+- **R08F01T01P04:** registrar distintas salidas asociadas a una misma ruta y comprobar que todas las relaciones se conservan
+- **R08F01T01P05:** comprobar que pueden distinguirse los estados de publicación y cancelación
+- **R08F01T01P06:** registrar una salida y comprobar que conserva correctamente sus fechas y horas de inicio y finalización prevista
 
 ##### R08F01T02 · Validar la información de las salidas
 
@@ -2619,16 +2619,16 @@ Se permitirán salidas que comiencen un día y finalicen en una fecha posterior.
 
 Estas comprobaciones deberán realizarse en el backend.
 
-- **R08F01T02P01:** registrar una salida con información válida y comprobar que se acepta.
-- **R08F01T02P02:** intentar registrar una salida sin ruta asociada y comprobar que se rechaza.
-- **R08F01T02P03:** intentar registrar una salida sin punto de encuentro y comprobar que se rechaza.
-- **R08F01T02P04:** introducir una capacidad nula o negativa y comprobar que se rechaza.
-- **R08F01T02P05:** introducir un periodo de inscripción incoherente y comprobar que se rechaza.
-- **R08F01T02P06:** registrar una salida con coste de cero créditos y comprobar que se acepta.
-- **R08F01T02P07:** introducir un coste negativo y comprobar que se rechaza.
-- **R08F01T02P08:** intentar registrar una salida cuya finalización prevista sea anterior o igual al inicio y comprobar que se rechaza.
-- **R08F01T02P09:** registrar una salida que comience un día y finalice al siguiente y comprobar que se acepta.
-- **R08F01T02P10:** intentar registrar una salida sin fecha y hora de finalización prevista y comprobar que se rechaza.
+- **R08F01T02P01:** registrar una salida con información válida y comprobar que se acepta
+- **R08F01T02P02:** intentar registrar una salida sin ruta asociada y comprobar que se rechaza
+- **R08F01T02P03:** intentar registrar una salida sin punto de encuentro y comprobar que se rechaza
+- **R08F01T02P04:** introducir una capacidad nula o negativa y comprobar que se rechaza
+- **R08F01T02P05:** introducir un periodo de inscripción incoherente y comprobar que se rechaza
+- **R08F01T02P06:** registrar una salida con coste de cero créditos y comprobar que se acepta
+- **R08F01T02P07:** introducir un coste negativo y comprobar que se rechaza
+- **R08F01T02P08:** intentar registrar una salida cuya finalización prevista sea anterior o igual al inicio y comprobar que se rechaza
+- **R08F01T02P09:** registrar una salida que comience un día y finalice al siguiente y comprobar que se acepta
+- **R08F01T02P10:** intentar registrar una salida sin fecha y hora de finalización prevista y comprobar que se rechaza
 
 ##### R08F01T03 · Validar la ruta asociada
 
@@ -2636,18 +2636,18 @@ Integrar la selección de rutas con las reglas de gestión y autorización estab
 
 Un gestor podrá asociar a las salidas de su establecimiento:
 
-- rutas publicadas del catálogo general;
-- rutas no publicadas que continúen bajo gestión de su establecimiento.
+- rutas publicadas del catálogo general
+- rutas no publicadas que continúen bajo gestión de su establecimiento
 
 El administrador general podrá utilizar las rutas disponibles dentro de su ámbito global de gestión.
 
 La existencia de una ruta no publicada no impedirá utilizarla en una salida autorizada.
 
-- **R08F01T03P01:** asociar una ruta publicada a una salida y comprobar que se permite.
-- **R08F01T03P02:** asociar una ruta no publicada gestionada por el mismo establecimiento y comprobar que se permite.
-- **R08F01T03P03:** intentar asociar como gestor una ruta no publicada de otro establecimiento y comprobar que se rechaza.
-- **R08F01T03P04:** comprobar que una ruta asociada a una salida no se publica automáticamente en el catálogo general.
-- **R08F01T03P05:** comprobar que las relaciones con las rutas se mantienen cuando estas son retiradas posteriormente del catálogo público.
+- **R08F01T03P01:** asociar una ruta publicada a una salida y comprobar que se permite
+- **R08F01T03P02:** asociar una ruta no publicada gestionada por el mismo establecimiento y comprobar que se permite
+- **R08F01T03P03:** intentar asociar como gestor una ruta no publicada de otro establecimiento y comprobar que se rechaza
+- **R08F01T03P04:** comprobar que una ruta asociada a una salida no se publica automáticamente en el catálogo general
+- **R08F01T03P05:** comprobar que las relaciones con las rutas se mantienen cuando estas son retiradas posteriormente del catálogo público
 
 ---
 
@@ -2669,10 +2669,10 @@ Implementar en el backend las operaciones necesarias para obtener las salidas pu
 
 Las salidas no publicadas deberán quedar excluidas de estas consultas públicas.
 
-- **R08F02T01P01:** consultar las salidas publicadas sin autenticación y comprobar que se obtienen correctamente.
-- **R08F02T01P02:** comprobar que las salidas no publicadas quedan excluidas del listado.
-- **R08F02T01P03:** consultar una salida publicada y comprobar que se recupera su información.
-- **R08F02T01P04:** comprobar que la respuesta permite identificar su establecimiento y su ruta asociada.
+- **R08F02T01P01:** consultar las salidas publicadas sin autenticación y comprobar que se obtienen correctamente
+- **R08F02T01P02:** comprobar que las salidas no publicadas quedan excluidas del listado
+- **R08F02T01P03:** consultar una salida publicada y comprobar que se recupera su información
+- **R08F02T01P04:** comprobar que la respuesta permite identificar su establecimiento y su ruta asociada
 
 ##### R08F02T02 · Implementar el listado y las fichas públicas
 
@@ -2691,12 +2691,12 @@ Las fichas deberán presentar:
 
 La disponibilidad de plazas se obtendrá del sistema general de reservas.
 
-- **R08F02T02P01:** acceder al listado de salidas sin iniciar sesión.
-- **R08F02T02P02:** seleccionar una salida y comprobar que se presenta su información.
-- **R08F02T02P03:** comprobar que se muestran correctamente las condiciones de participación.
-- **R08F02T02P04:** comprobar que se informa de la necesidad de disponer de una membresía activa para reservar.
-- **R08F02T02P05:** comprobar que la consulta pública no requiere disponer de una cuenta registrada.
-- **R08F02T02P06:** consultar la ficha pública de una salida y comprobar que muestra correctamente las fechas y horas de inicio y finalización prevista.
+- **R08F02T02P01:** acceder al listado de salidas sin iniciar sesión
+- **R08F02T02P02:** seleccionar una salida y comprobar que se presenta su información
+- **R08F02T02P03:** comprobar que se muestran correctamente las condiciones de participación
+- **R08F02T02P04:** comprobar que se informa de la necesidad de disponer de una membresía activa para reservar
+- **R08F02T02P05:** comprobar que la consulta pública no requiere disponer de una cuenta registrada
+- **R08F02T02P06:** consultar la ficha pública de una salida y comprobar que muestra correctamente las fechas y horas de inicio y finalización prevista
 
 ##### R08F02T03 · Mostrar el recorrido de la salida
 
@@ -2708,11 +2708,11 @@ No será necesario desarrollar un visor de navegación adicional.
 
 El acceso a archivos GPX continuará sometido a las condiciones de autorización definidas en R06.
 
-- **R08F02T03P01:** consultar una salida vinculada a una ruta publicada y comprobar que se muestra la información del recorrido.
-- **R08F02T03P02:** consultar una salida vinculada a una ruta no publicada y comprobar que se muestran sus características.
-- **R08F02T03P03:** comprobar que los puntos del recorrido se presentan en el orden establecido.
-- **R08F02T03P04:** comprobar que mostrar una ruta no publicada desde una salida no la incorpora al catálogo general.
-- **R08F02T03P05:** comprobar que la consulta pública de la salida no permite obtener un archivo GPX exclusivo sin autorización.
+- **R08F02T03P01:** consultar una salida vinculada a una ruta publicada y comprobar que se muestra la información del recorrido
+- **R08F02T03P02:** consultar una salida vinculada a una ruta no publicada y comprobar que se muestran sus características
+- **R08F02T03P03:** comprobar que los puntos del recorrido se presentan en el orden establecido
+- **R08F02T03P04:** comprobar que mostrar una ruta no publicada desde una salida no la incorpora al catálogo general
+- **R08F02T03P05:** comprobar que la consulta pública de la salida no permite obtener un archivo GPX exclusivo sin autorización
 
 ---
 
@@ -2734,10 +2734,10 @@ Cuando la operación sea realizada por un gestor, la salida deberá quedar vincu
 
 El administrador general podrá crear salidas para cualquiera de los establecimientos.
 
-- **R08F03T01P01:** crear una salida como gestor y comprobar que queda asociada a su establecimiento.
-- **R08F03T01P02:** crear una salida como administrador general para otro establecimiento y comprobar que se permite.
-- **R08F03T01P03:** comprobar que la salida creada conserva su ruta y condiciones de participación.
-- **R08F03T01P04:** intentar crear una salida como usuario registrado sin rol administrativo y comprobar que se rechaza.
+- **R08F03T01P01:** crear una salida como gestor y comprobar que queda asociada a su establecimiento
+- **R08F03T01P02:** crear una salida como administrador general para otro establecimiento y comprobar que se permite
+- **R08F03T01P03:** comprobar que la salida creada conserva su ruta y condiciones de participación
+- **R08F03T01P04:** intentar crear una salida como usuario registrado sin rol administrativo y comprobar que se rechaza
 
 ##### R08F03T02 · Implementar la modificación de salidas
 
@@ -2745,10 +2745,10 @@ Implementar las operaciones necesarias para que los perfiles autorizados modifiq
 
 Las modificaciones deberán respetar las restricciones aplicables cuando existan reservas confirmadas.
 
-- **R08F03T02P01:** modificar una salida propia como gestor y comprobar que se conservan los cambios permitidos.
-- **R08F03T02P02:** modificar una salida como administrador general y comprobar que se permite.
-- **R08F03T02P03:** comprobar que pueden modificarse las condiciones de una salida sin reservas confirmadas.
-- **R08F03T02P04:** comprobar que la edición aplica las validaciones correspondientes.
+- **R08F03T02P01:** modificar una salida propia como gestor y comprobar que se conservan los cambios permitidos
+- **R08F03T02P02:** modificar una salida como administrador general y comprobar que se permite
+- **R08F03T02P03:** comprobar que pueden modificarse las condiciones de una salida sin reservas confirmadas
+- **R08F03T02P04:** comprobar que la edición aplica las validaciones correspondientes
 
 ##### R08F03T03 · Restringir la gestión al establecimiento autorizado
 
@@ -2758,11 +2758,11 @@ Un gestor únicamente podrá administrar las salidas pertenecientes a su estable
 
 Las comprobaciones deberán realizarse en el backend y no depender exclusivamente de la interfaz.
 
-- **R08F03T03P01:** modificar como gestor una salida de su establecimiento y comprobar que se permite.
-- **R08F03T03P02:** intentar modificar una salida de otro establecimiento y comprobar que se rechaza.
-- **R08F03T03P03:** manipular el identificador de la salida en una petición y comprobar que no se elude la autorización.
-- **R08F03T03P04:** comprobar que el administrador general puede gestionar salidas de distintos establecimientos.
-- **R08F03T03P05:** comprobar que un usuario sin permisos administrativos no puede utilizar las operaciones de gestión.
+- **R08F03T03P01:** modificar como gestor una salida de su establecimiento y comprobar que se permite
+- **R08F03T03P02:** intentar modificar una salida de otro establecimiento y comprobar que se rechaza
+- **R08F03T03P03:** manipular el identificador de la salida en una petición y comprobar que no se elude la autorización
+- **R08F03T03P04:** comprobar que el administrador general puede gestionar salidas de distintos establecimientos
+- **R08F03T03P05:** comprobar que un usuario sin permisos administrativos no puede utilizar las operaciones de gestión
 
 ##### R08F03T04 · Implementar las interfaces de gestión de salidas
 
@@ -2774,13 +2774,13 @@ El gestor deberá trabajar únicamente con las salidas correspondientes a su est
 
 Los formularios de creación y edición deberán permitir introducir las fechas y horas de inicio y finalización prevista, aplicando las validaciones temporales correspondientes.
 
-- **R08F03T04P01:** acceder como gestor y comprobar que puede consultar las salidas de su establecimiento.
-- **R08F03T04P02:** crear una salida desde la interfaz y comprobar que queda registrada.
-- **R08F03T04P03:** seleccionar una ruta publicada y comprobar que puede asociarse a una nueva salida.
-- **R08F03T04P04:** seleccionar una ruta no publicada propia y comprobar que puede utilizarse.
-- **R08F03T04P05:** comprobar que no se ofrecen al gestor rutas no publicadas de otros establecimientos.
-- **R08F03T04P06:** acceder como administrador general y comprobar que puede gestionar salidas de distintos establecimientos.
-- **R08F03T04P07:** crear una salida desde la interfaz y comprobar que se solicitan y validan las fechas y horas de inicio y finalización prevista.
+- **R08F03T04P01:** acceder como gestor y comprobar que puede consultar las salidas de su establecimiento
+- **R08F03T04P02:** crear una salida desde la interfaz y comprobar que queda registrada
+- **R08F03T04P03:** seleccionar una ruta publicada y comprobar que puede asociarse a una nueva salida
+- **R08F03T04P04:** seleccionar una ruta no publicada propia y comprobar que puede utilizarse
+- **R08F03T04P05:** comprobar que no se ofrecen al gestor rutas no publicadas de otros establecimientos
+- **R08F03T04P06:** acceder como administrador general y comprobar que puede gestionar salidas de distintos establecimientos
+- **R08F03T04P07:** crear una salida desde la interfaz y comprobar que se solicitan y validan las fechas y horas de inicio y finalización prevista
 
 ---
 
@@ -2807,10 +2807,10 @@ Implementar la consulta necesaria para determinar si una salida tiene reservas c
 
 Las reservas canceladas no deberán contar como plazas confirmadas.
 
-- **R08F04T01P01:** consultar una salida sin reservas y comprobar que su número de reservas confirmadas es cero.
-- **R08F04T01P02:** consultar una salida con varias reservas confirmadas y comprobar que se obtiene el número correcto.
-- **R08F04T01P03:** cancelar una reserva y comprobar que deja de contar como confirmada.
-- **R08F04T01P04:** comprobar que esta información se utiliza al validar las modificaciones de la salida.
+- **R08F04T01P01:** consultar una salida sin reservas y comprobar que su número de reservas confirmadas es cero
+- **R08F04T01P02:** consultar una salida con varias reservas confirmadas y comprobar que se obtiene el número correcto
+- **R08F04T01P03:** cancelar una reserva y comprobar que deja de contar como confirmada
+- **R08F04T01P04:** comprobar que esta información se utiliza al validar las modificaciones de la salida
 
 ##### R08F04T02 · Bloquear modificaciones de condiciones esenciales
 
@@ -2818,14 +2818,14 @@ Impedir la modificación de las fechas y horas de inicio y finalización previst
 
 La restricción deberá aplicarse en el backend.
 
-- **R08F04T02P01:** intentar modificar la fecha de una salida con reservas confirmadas y comprobar que se rechaza.
-- **R08F04T02P02:** intentar modificar las horas de inicio o finalización prevista de una salida con reservas confirmadas y comprobar que ambas operaciones se rechazan.
-- **R08F04T02P03:** intentar modificar el punto de encuentro y comprobar que se rechaza.
-- **R08F04T02P04:** intentar cambiar el establecimiento organizador y comprobar que se rechaza.
-- **R08F04T02P05:** intentar sustituir la ruta asociada y comprobar que se rechaza.
-- **R08F04T02P06:** comprobar que las operaciones rechazadas conservan los valores originales.
-- **R08F04T02P07:** intentar modificar la fecha de finalización prevista de una salida con reservas confirmadas y comprobar que se rechaza.
-- **R08F04T02P08:** intentar alterar indirectamente el recorrido de una salida no finalizada con reservas confirmadas mediante la modificación de su ruta asociada y comprobar que se rechaza.
+- **R08F04T02P01:** intentar modificar la fecha de una salida con reservas confirmadas y comprobar que se rechaza
+- **R08F04T02P02:** intentar modificar las horas de inicio o finalización prevista de una salida con reservas confirmadas y comprobar que ambas operaciones se rechazan
+- **R08F04T02P03:** intentar modificar el punto de encuentro y comprobar que se rechaza
+- **R08F04T02P04:** intentar cambiar el establecimiento organizador y comprobar que se rechaza
+- **R08F04T02P05:** intentar sustituir la ruta asociada y comprobar que se rechaza
+- **R08F04T02P06:** comprobar que las operaciones rechazadas conservan los valores originales
+- **R08F04T02P07:** intentar modificar la fecha de finalización prevista de una salida con reservas confirmadas y comprobar que se rechaza
+- **R08F04T02P08:** intentar alterar indirectamente el recorrido de una salida no finalizada con reservas confirmadas mediante la modificación de su ruta asociada y comprobar que se rechaza
 
 ##### R08F04T03 · Controlar las modificaciones de capacidad
 
@@ -2833,11 +2833,11 @@ Permitir que la capacidad de una salida aumente o disminuya siempre que el resul
 
 La comprobación deberá mantener la consistencia de la capacidad frente a operaciones de reserva simultáneas.
 
-- **R08F04T03P01:** aumentar la capacidad de una salida y comprobar que se actualiza.
-- **R08F04T03P02:** reducir la capacidad manteniéndola por encima del número de reservas confirmadas y comprobar que se permite.
-- **R08F04T03P03:** establecer una capacidad igual al número de reservas confirmadas y comprobar que se permite.
-- **R08F04T03P04:** intentar reducirla por debajo del número de reservas confirmadas y comprobar que se rechaza.
-- **R08F04T03P05:** comprobar que las operaciones simultáneas no producen una capacidad inferior al número de reservas confirmadas.
+- **R08F04T03P01:** aumentar la capacidad de una salida y comprobar que se actualiza
+- **R08F04T03P02:** reducir la capacidad manteniéndola por encima del número de reservas confirmadas y comprobar que se permite
+- **R08F04T03P03:** establecer una capacidad igual al número de reservas confirmadas y comprobar que se permite
+- **R08F04T03P04:** intentar reducirla por debajo del número de reservas confirmadas y comprobar que se rechaza
+- **R08F04T03P05:** comprobar que las operaciones simultáneas no producen una capacidad inferior al número de reservas confirmadas
 
 ##### R08F04T04 · Permitir modificaciones descriptivas
 
@@ -2845,9 +2845,9 @@ Permitir la actualización de descripciones e imágenes aunque una salida tenga 
 
 Estas modificaciones no deberán alterar las condiciones esenciales protegidas.
 
-- **R08F04T04P01:** modificar la descripción de una salida con reservas confirmadas y comprobar que se permite.
-- **R08F04T04P02:** modificar sus imágenes y comprobar que los cambios se conservan.
-- **R08F04T04P03:** comprobar que una modificación descriptiva no altera las fechas y horas de inicio y finalización prevista, la ruta, el punto de encuentro ni el establecimiento organizador.
+- **R08F04T04P01:** modificar la descripción de una salida con reservas confirmadas y comprobar que se permite
+- **R08F04T04P02:** modificar sus imágenes y comprobar que los cambios se conservan
+- **R08F04T04P03:** comprobar que una modificación descriptiva no altera las fechas y horas de inicio y finalización prevista, la ruta, el punto de encuentro ni el establecimiento organizador
 
 ---
 
@@ -2879,11 +2879,11 @@ La publicación hará que la salida resulte accesible desde la consulta pública
 
 El gestor podrá publicar directamente las salidas de su establecimiento.
 
-- **R08F05T01P01:** publicar una salida como gestor y comprobar que aparece en el listado público.
-- **R08F05T01P02:** publicar una salida como administrador general y comprobar que se permite.
-- **R08F05T01P03:** intentar publicar una salida sin ruta asociada y comprobar que se rechaza.
-- **R08F05T01P04:** intentar publicar una salida con información obligatoria incompleta y comprobar que se rechaza.
-- **R08F05T01P05:** intentar publicar como gestor una salida de otro establecimiento y comprobar que se rechaza.
+- **R08F05T01P01:** publicar una salida como gestor y comprobar que aparece en el listado público
+- **R08F05T01P02:** publicar una salida como administrador general y comprobar que se permite
+- **R08F05T01P03:** intentar publicar una salida sin ruta asociada y comprobar que se rechaza
+- **R08F05T01P04:** intentar publicar una salida con información obligatoria incompleta y comprobar que se rechaza
+- **R08F05T01P05:** intentar publicar como gestor una salida de otro establecimiento y comprobar que se rechaza
 
 ##### R08F05T02 · Implementar la retirada de salidas
 
@@ -2891,11 +2891,11 @@ Implementar una operación que permita retirar una salida del catálogo público
 
 La retirada no eliminará físicamente la salida ni su información histórica.
 
-- **R08F05T02P01:** retirar una salida sin reservas futuras confirmadas y comprobar que deja de aparecer públicamente.
-- **R08F05T02P02:** intentar retirar una salida con reservas futuras confirmadas y comprobar que se rechaza.
-- **R08F05T02P03:** comprobar que las reservas canceladas no impiden por sí solas la retirada.
-- **R08F05T02P04:** retirar una salida con reservas históricas y comprobar que estas se conservan.
-- **R08F05T02P05:** comprobar que una retirada rechazada mantiene el estado anterior de la salida.
+- **R08F05T02P01:** retirar una salida sin reservas futuras confirmadas y comprobar que deja de aparecer públicamente
+- **R08F05T02P02:** intentar retirar una salida con reservas futuras confirmadas y comprobar que se rechaza
+- **R08F05T02P03:** comprobar que las reservas canceladas no impiden por sí solas la retirada
+- **R08F05T02P04:** retirar una salida con reservas históricas y comprobar que estas se conservan
+- **R08F05T02P05:** comprobar que una retirada rechazada mantiene el estado anterior de la salida
 
 ##### R08F05T03 · Implementar la cancelación de salidas
 
@@ -2911,16 +2911,16 @@ Cuando existan reservas confirmadas, la operación se integrará con R10 para ca
 
 La cancelación de la salida y sus operaciones asociadas deberán mantener un estado consistente.
 
-- **R08F05T03P01:** cancelar una salida sin reservas y comprobar que queda registrada como cancelada.
-- **R08F05T03P02:** cancelar una salida con reservas confirmadas y comprobar que estas dejan de estar activas.
-- **R08F05T03P03:** comprobar que se devuelven los créditos consumidos por las reservas canceladas.
-- **R08F05T03P04:** comprobar que no se producen devoluciones duplicadas.
-- **R08F05T03P05:** intentar reservar una plaza en una salida cancelada y comprobar que se rechaza.
-- **R08F05T03P06:** comprobar que una cancelación fallida no deja incoherentes la salida, sus reservas y los movimientos de créditos.
-- **R08F05T03P07:** cancelar una salida después de su inicio, pero antes de su finalización prevista, y comprobar que se permite.
-- **R08F05T03P08:** intentar cancelar una salida exactamente en su fecha y hora de finalización prevista y comprobar que se rechaza.
-- **R08F05T03P09:** intentar cancelar una salida finalizada sin reservas confirmadas y comprobar que se rechaza.
-- **R08F05T03P10:** comprobar que una cancelación rechazada por finalización conserva el estado de la salida, sus reservas y los movimientos de créditos.
+- **R08F05T03P01:** cancelar una salida sin reservas y comprobar que queda registrada como cancelada
+- **R08F05T03P02:** cancelar una salida con reservas confirmadas y comprobar que estas dejan de estar activas
+- **R08F05T03P03:** comprobar que se devuelven los créditos consumidos por las reservas canceladas
+- **R08F05T03P04:** comprobar que no se producen devoluciones duplicadas
+- **R08F05T03P05:** intentar reservar una plaza en una salida cancelada y comprobar que se rechaza
+- **R08F05T03P06:** comprobar que una cancelación fallida no deja incoherentes la salida, sus reservas y los movimientos de créditos
+- **R08F05T03P07:** cancelar una salida después de su inicio, pero antes de su finalización prevista, y comprobar que se permite
+- **R08F05T03P08:** intentar cancelar una salida exactamente en su fecha y hora de finalización prevista y comprobar que se rechaza
+- **R08F05T03P09:** intentar cancelar una salida finalizada sin reservas confirmadas y comprobar que se rechaza
+- **R08F05T03P10:** comprobar que una cancelación rechazada por finalización conserva el estado de la salida, sus reservas y los movimientos de créditos
 
 ##### R08F05T04 · Conservar el historial de salidas
 
@@ -2930,11 +2930,11 @@ La cancelación no deberá eliminar los registros históricos de las reservas ni
 
 La relación entre la salida y su ruta deberá conservarse para permitir consultar posteriormente el recorrido previsto.
 
-- **R08F05T04P01:** retirar una salida y comprobar que sigue disponible para consulta administrativa.
-- **R08F05T04P02:** cancelar una salida y comprobar que se conserva su información.
-- **R08F05T04P03:** comprobar que se mantiene la relación histórica entre una salida y su ruta.
-- **R08F05T04P04:** comprobar que se conservan sus reservas canceladas.
-- **R08F05T04P05:** comprobar que los movimientos de créditos asociados pueden consultarse en el historial correspondiente.
+- **R08F05T04P01:** retirar una salida y comprobar que sigue disponible para consulta administrativa
+- **R08F05T04P02:** cancelar una salida y comprobar que se conserva su información
+- **R08F05T04P03:** comprobar que se mantiene la relación histórica entre una salida y su ruta
+- **R08F05T04P04:** comprobar que se conservan sus reservas canceladas
+- **R08F05T04P05:** comprobar que los movimientos de créditos asociados pueden consultarse en el historial correspondiente
 
 ##### R08F05T05 · Implementar las acciones de publicación y cancelación en la interfaz
 
@@ -2948,12 +2948,12 @@ La interfaz no deberá permitir completar la cancelación de salidas cuya fecha 
 
 La comprobación definitiva corresponderá al backend.
 
-- **R08F05T05P01:** publicar una salida desde la interfaz y comprobar que aparece públicamente.
-- **R08F05T05P02:** retirar una salida sin reservas futuras confirmadas y comprobar que desaparece del listado público.
-- **R08F05T05P03:** intentar retirar una salida con reservas futuras confirmadas y comprobar que se informa del impedimento.
-- **R08F05T05P04:** cancelar una salida desde la interfaz y comprobar que se refleja su nuevo estado.
-- **R08F05T05P05:** comprobar que un gestor no dispone de acciones de gestión sobre salidas de otros establecimientos.
-- **R08F05T05P06:** consultar desde la interfaz administrativa una salida finalizada y comprobar que no puede completarse su cancelación.
+- **R08F05T05P01:** publicar una salida desde la interfaz y comprobar que aparece públicamente
+- **R08F05T05P02:** retirar una salida sin reservas futuras confirmadas y comprobar que desaparece del listado público
+- **R08F05T05P03:** intentar retirar una salida con reservas futuras confirmadas y comprobar que se informa del impedimento
+- **R08F05T05P04:** cancelar una salida desde la interfaz y comprobar que se refleja su nuevo estado
+- **R08F05T05P05:** comprobar que un gestor no dispone de acciones de gestión sobre salidas de otros establecimientos
+- **R08F05T05P06:** consultar desde la interfaz administrativa una salida finalizada y comprobar que no puede completarse su cancelación
 
 ---
 
@@ -2963,22 +2963,22 @@ La comprobación definitiva corresponderá al backend.
 
 **Ámbito confirmado:** Este requisito comprende:
 
-- bloques de disponibilidad por establecimiento;
-- fecha;
-- franja horaria;
-- capacidad;
-- coste en créditos configurable;
-- creación y modificación de bloques;
-- cancelación de bloques;
-- consulta de las reservas asociadas por perfiles autorizados;
-- gestión de los bloques del propio establecimiento por parte de su gestor;
-- gestión global por parte del administrador general;
-- reserva de bloques desde su creación hasta el comienzo de la franja horaria;
-- ausencia de solapamientos entre bloques activos de un mismo establecimiento;
-- protección de fecha, horario y establecimiento cuando existan reservas confirmadas;
-- modificación de capacidad sin reducirla por debajo de las reservas confirmadas;
-- cancelación de bloques con anulación de reservas y devolución de créditos;
-- conservación del historial de los bloques cancelados;
+- bloques de disponibilidad por establecimiento
+- fecha
+- franja horaria
+- capacidad
+- coste en créditos configurable
+- creación y modificación de bloques
+- cancelación de bloques
+- consulta de las reservas asociadas por perfiles autorizados
+- gestión de los bloques del propio establecimiento por parte de su gestor
+- gestión global por parte del administrador general
+- reserva de bloques desde su creación hasta el comienzo de la franja horaria
+- ausencia de solapamientos entre bloques activos de un mismo establecimiento
+- protección de fecha, horario y establecimiento cuando existan reservas confirmadas
+- modificación de capacidad sin reducirla por debajo de las reservas confirmadas
+- cancelación de bloques con anulación de reservas y devolución de créditos
+- conservación del historial de los bloques cancelados
 
 CafeRacer gestionará la disponibilidad y capacidad de los bloques, pero no asignará al usuario un hueco físico concreto dentro del aparcamiento.
 
@@ -3012,14 +3012,14 @@ Cada bloque representará un conjunto de plazas disponibles durante una franja h
 
 La información incluirá:
 
-- identificador;
-- establecimiento;
-- fecha;
-- hora de inicio;
-- hora de fin;
-- capacidad;
-- coste en créditos;
-- estado de cancelación.
+- identificador
+- establecimiento
+- fecha
+- hora de inicio
+- hora de fin
+- capacidad
+- coste en créditos
+- estado de cancelación
 
 Los bloques no representarán plazas físicas individuales.
 
@@ -3031,11 +3031,11 @@ El modelo deberá permitir conocer la capacidad de cada bloque y distinguir los 
 
 La representación concreta de los datos se definirá al diseñar el modelo de datos.
 
-- **R09F01T01P01:** registrar un bloque y comprobar que se conservan sus datos principales.
-- **R09F01T01P02:** comprobar que queda asociado al establecimiento correspondiente.
-- **R09F01T01P03:** registrar varios bloques en diferentes fechas y comprobar que pueden distinguirse.
-- **R09F01T01P04:** comprobar que se conserva su capacidad y coste en créditos.
-- **R09F01T01P05:** comprobar que puede identificarse si un bloque está cancelado.
+- **R09F01T01P01:** registrar un bloque y comprobar que se conservan sus datos principales
+- **R09F01T01P02:** comprobar que queda asociado al establecimiento correspondiente
+- **R09F01T01P03:** registrar varios bloques en diferentes fechas y comprobar que pueden distinguirse
+- **R09F01T01P04:** comprobar que se conserva su capacidad y coste en créditos
+- **R09F01T01P05:** comprobar que puede identificarse si un bloque está cancelado
 
 ##### R09F01T02 · Validar la información de los bloques
 
@@ -3043,18 +3043,18 @@ Implementar las validaciones necesarias para asegurar que los bloques presentan 
 
 Como mínimo, deberán comprobarse:
 
-- existencia de un establecimiento válido;
-- fecha y horario válidos;
-- coherencia entre el inicio y el fin de la franja;
-- capacidad positiva;
-- coste en créditos no negativo.
+- existencia de un establecimiento válido
+- fecha y horario válidos
+- coherencia entre el inicio y el fin de la franja
+- capacidad positiva
+- coste en créditos no negativo
 
-- **R09F01T02P01:** crear un bloque con datos válidos y comprobar que se acepta.
-- **R09F01T02P02:** intentar crear un bloque sin establecimiento válido y comprobar que se rechaza.
-- **R09F01T02P03:** intentar crear un bloque con una franja horaria incoherente y comprobar que se rechaza.
-- **R09F01T02P04:** introducir una capacidad nula o negativa y comprobar que se rechaza.
-- **R09F01T02P05:** crear un bloque con coste de cero créditos y comprobar que se acepta.
-- **R09F01T02P06:** introducir un coste negativo y comprobar que se rechaza.
+- **R09F01T02P01:** crear un bloque con datos válidos y comprobar que se acepta
+- **R09F01T02P02:** intentar crear un bloque sin establecimiento válido y comprobar que se rechaza
+- **R09F01T02P03:** intentar crear un bloque con una franja horaria incoherente y comprobar que se rechaza
+- **R09F01T02P04:** introducir una capacidad nula o negativa y comprobar que se rechaza
+- **R09F01T02P05:** crear un bloque con coste de cero créditos y comprobar que se acepta
+- **R09F01T02P06:** introducir un coste negativo y comprobar que se rechaza
 
 ##### R09F01T03 · Impedir solapamientos entre bloques
 
@@ -3066,13 +3066,13 @@ Los bloques cancelados no deberán impedir por sí solos la creación de nuevos 
 
 Se permitirán bloques consecutivos siempre que sus intervalos horarios no se superpongan.
 
-- **R09F01T03P01:** crear dos bloques con franjas diferentes en un mismo establecimiento y comprobar que se permite.
-- **R09F01T03P02:** intentar crear dos bloques activos con horarios parcialmente solapados y comprobar que se rechaza.
-- **R09F01T03P03:** intentar crear un bloque con el mismo horario que otro activo del establecimiento y comprobar que se rechaza.
-- **R09F01T03P04:** crear bloques coincidentes en establecimientos diferentes y comprobar que se permite.
-- **R09F01T03P05:** crear dos bloques consecutivos sin solapamiento y comprobar que se permite.
-- **R09F01T03P06:** cancelar un bloque y comprobar que puede registrarse uno nuevo para la misma franja.
-- **R09F01T03P07:** intentar modificar un bloque provocando un solapamiento y comprobar que se rechaza.
+- **R09F01T03P01:** crear dos bloques con franjas diferentes en un mismo establecimiento y comprobar que se permite
+- **R09F01T03P02:** intentar crear dos bloques activos con horarios parcialmente solapados y comprobar que se rechaza
+- **R09F01T03P03:** intentar crear un bloque con el mismo horario que otro activo del establecimiento y comprobar que se rechaza
+- **R09F01T03P04:** crear bloques coincidentes en establecimientos diferentes y comprobar que se permite
+- **R09F01T03P05:** crear dos bloques consecutivos sin solapamiento y comprobar que se permite
+- **R09F01T03P06:** cancelar un bloque y comprobar que puede registrarse uno nuevo para la misma franja
+- **R09F01T03P07:** intentar modificar un bloque provocando un solapamiento y comprobar que se rechaza
 
 ---
 
@@ -3098,11 +3098,11 @@ Implementar en el backend las operaciones necesarias para consultar los bloques 
 
 La información deberá permitir distinguir los bloques disponibles de aquellos que ya no admitan nuevas reservas.
 
-- **R09F02T01P01:** consultar los bloques de un establecimiento y comprobar que se obtienen correctamente.
-- **R09F02T01P02:** crear un bloque futuro y comprobar que queda disponible sin necesidad de publicarlo.
-- **R09F02T01P03:** comprobar que un bloque cancelado no se ofrece para nuevas reservas.
-- **R09F02T01P04:** comprobar que un bloque cuya franja ya ha comenzado no admite nuevas reservas.
-- **R09F02T01P05:** comprobar que se identifica correctamente el establecimiento al que pertenece cada bloque.
+- **R09F02T01P01:** consultar los bloques de un establecimiento y comprobar que se obtienen correctamente
+- **R09F02T01P02:** crear un bloque futuro y comprobar que queda disponible sin necesidad de publicarlo
+- **R09F02T01P03:** comprobar que un bloque cancelado no se ofrece para nuevas reservas
+- **R09F02T01P04:** comprobar que un bloque cuya franja ya ha comenzado no admite nuevas reservas
+- **R09F02T01P05:** comprobar que se identifica correctamente el establecimiento al que pertenece cada bloque
 
 ##### R09F02T02 · Calcular las plazas disponibles
 
@@ -3112,11 +3112,11 @@ La disponibilidad se determinará a partir de la capacidad del bloque y del núm
 
 Las reservas canceladas no deberán ocupar plazas.
 
-- **R09F02T02P01:** consultar un bloque sin reservas y comprobar que todas sus plazas están disponibles.
-- **R09F02T02P02:** consultar un bloque con reservas confirmadas y comprobar que se descuentan de la disponibilidad.
-- **R09F02T02P03:** cancelar una reserva y comprobar que deja de ocupar una plaza.
-- **R09F02T02P04:** consultar un bloque cuya capacidad esté completa y comprobar que no ofrece nuevas plazas.
-- **R09F02T02P05:** comprobar que la disponibilidad nunca presenta un número negativo de plazas.
+- **R09F02T02P01:** consultar un bloque sin reservas y comprobar que todas sus plazas están disponibles
+- **R09F02T02P02:** consultar un bloque con reservas confirmadas y comprobar que se descuentan de la disponibilidad
+- **R09F02T02P03:** cancelar una reserva y comprobar que deja de ocupar una plaza
+- **R09F02T02P04:** consultar un bloque cuya capacidad esté completa y comprobar que no ofrece nuevas plazas
+- **R09F02T02P05:** comprobar que la disponibilidad nunca presenta un número negativo de plazas
 
 ##### R09F02T03 · Implementar la interfaz de consulta de aparcamiento
 
@@ -3124,11 +3124,11 @@ Crear las interfaces necesarias para que el usuario registrado consulte la dispo
 
 La presentación deberá permitir conocer las condiciones de cada bloque antes de realizar una reserva.
 
-- **R09F02T03P01:** consultar los bloques disponibles de un establecimiento desde la interfaz.
-- **R09F02T03P02:** comprobar que se muestran la fecha y las horas correspondientes.
-- **R09F02T03P03:** comprobar que se presentan la capacidad disponible y el coste en créditos.
-- **R09F02T03P04:** comprobar que un bloque sin plazas disponibles no permite iniciar una nueva reserva válida.
-- **R09F02T03P05:** comprobar que los bloques cancelados no aparecen como opciones reservables.
+- **R09F02T03P01:** consultar los bloques disponibles de un establecimiento desde la interfaz
+- **R09F02T03P02:** comprobar que se muestran la fecha y las horas correspondientes
+- **R09F02T03P03:** comprobar que se presentan la capacidad disponible y el coste en créditos
+- **R09F02T03P04:** comprobar que un bloque sin plazas disponibles no permite iniciar una nueva reserva válida
+- **R09F02T03P05:** comprobar que los bloques cancelados no aparecen como opciones reservables
 
 ---
 
@@ -3148,10 +3148,10 @@ Cuando la operación sea realizada por un gestor, el bloque deberá quedar asoci
 
 El administrador general podrá crear bloques para cualquier establecimiento.
 
-- **R09F03T01P01:** crear un bloque como gestor y comprobar que queda asociado a su establecimiento.
-- **R09F03T01P02:** crear un bloque como administrador general para otro establecimiento.
-- **R09F03T01P03:** comprobar que el bloque queda disponible para reservas desde su creación, cuando corresponda.
-- **R09F03T01P04:** intentar crear un bloque como usuario registrado sin rol administrativo y comprobar que se rechaza.
+- **R09F03T01P01:** crear un bloque como gestor y comprobar que queda asociado a su establecimiento
+- **R09F03T01P02:** crear un bloque como administrador general para otro establecimiento
+- **R09F03T01P03:** comprobar que el bloque queda disponible para reservas desde su creación, cuando corresponda
+- **R09F03T01P04:** intentar crear un bloque como usuario registrado sin rol administrativo y comprobar que se rechaza
 
 ##### R09F03T02 · Restringir la gestión al establecimiento autorizado
 
@@ -3161,11 +3161,11 @@ Un gestor únicamente podrá administrar bloques pertenecientes a su establecimi
 
 Las restricciones deberán aplicarse en el backend, independientemente de la interfaz.
 
-- **R09F03T02P01:** gestionar como gestor un bloque de su establecimiento y comprobar que se permite.
-- **R09F03T02P02:** intentar modificar un bloque de otro establecimiento y comprobar que se rechaza.
-- **R09F03T02P03:** manipular el identificador de un bloque en una petición y comprobar que no se elude la autorización.
-- **R09F03T02P04:** comprobar que el administrador general puede gestionar bloques de distintos establecimientos.
-- **R09F03T02P05:** comprobar que un usuario sin permisos administrativos no puede utilizar las operaciones de gestión.
+- **R09F03T02P01:** gestionar como gestor un bloque de su establecimiento y comprobar que se permite
+- **R09F03T02P02:** intentar modificar un bloque de otro establecimiento y comprobar que se rechaza
+- **R09F03T02P03:** manipular el identificador de un bloque en una petición y comprobar que no se elude la autorización
+- **R09F03T02P04:** comprobar que el administrador general puede gestionar bloques de distintos establecimientos
+- **R09F03T02P05:** comprobar que un usuario sin permisos administrativos no puede utilizar las operaciones de gestión
 
 ##### R09F03T03 · Implementar la interfaz de gestión de aparcamiento
 
@@ -3173,11 +3173,11 @@ Crear una interfaz privada para que los gestores consulten y administren los blo
 
 El administrador general podrá utilizar las herramientas de gestión correspondientes sobre cualquier establecimiento.
 
-- **R09F03T03P01:** acceder como gestor y comprobar que puede consultar los bloques de su establecimiento.
-- **R09F03T03P02:** crear un bloque desde la interfaz y comprobar que queda registrado.
-- **R09F03T03P03:** introducir información inválida y comprobar que se informa del error.
-- **R09F03T03P04:** intentar crear un bloque solapado y comprobar que la interfaz informa del rechazo.
-- **R09F03T03P05:** acceder como administrador general y comprobar que puede gestionar bloques de distintos establecimientos.
+- **R09F03T03P01:** acceder como gestor y comprobar que puede consultar los bloques de su establecimiento
+- **R09F03T03P02:** crear un bloque desde la interfaz y comprobar que queda registrado
+- **R09F03T03P03:** introducir información inválida y comprobar que se informa del error
+- **R09F03T03P04:** intentar crear un bloque solapado y comprobar que la interfaz informa del rechazo
+- **R09F03T03P05:** acceder como administrador general y comprobar que puede gestionar bloques de distintos establecimientos
 
 ---
 
@@ -3187,9 +3187,9 @@ El sistema debe permitir modificar los bloques de aparcamiento respetando las re
 
 Cuando un bloque tenga reservas confirmadas:
 
-- podrá aumentarse su capacidad;
-- podrá reducirse su capacidad sin quedar por debajo del número de reservas confirmadas;
-- no podrán modificarse su fecha, horario ni establecimiento.
+- podrá aumentarse su capacidad
+- podrá reducirse su capacidad sin quedar por debajo del número de reservas confirmadas
+- no podrán modificarse su fecha, horario ni establecimiento
 
 Cuando no existan reservas confirmadas, podrán modificarse estos datos respetando las validaciones generales y la ausencia de solapamientos.
 
@@ -3201,10 +3201,10 @@ Implementar la consulta necesaria para determinar cuántas reservas confirmadas 
 
 Las reservas canceladas no deberán considerarse plazas ocupadas.
 
-- **R09F04T01P01:** consultar un bloque sin reservas y comprobar que su número de reservas confirmadas es cero.
-- **R09F04T01P02:** consultar un bloque con reservas confirmadas y comprobar que se obtiene el número correcto.
-- **R09F04T01P03:** cancelar una reserva y comprobar que deja de contar como confirmada.
-- **R09F04T01P04:** comprobar que esta información se utiliza al validar las modificaciones del bloque.
+- **R09F04T01P01:** consultar un bloque sin reservas y comprobar que su número de reservas confirmadas es cero
+- **R09F04T01P02:** consultar un bloque con reservas confirmadas y comprobar que se obtiene el número correcto
+- **R09F04T01P03:** cancelar una reserva y comprobar que deja de contar como confirmada
+- **R09F04T01P04:** comprobar que esta información se utiliza al validar las modificaciones del bloque
 
 ##### R09F04T02 · Proteger la fecha, el horario y el establecimiento
 
@@ -3212,11 +3212,11 @@ Impedir que se modifiquen la fecha, las horas o el establecimiento de un bloque 
 
 La restricción deberá aplicarse en el backend.
 
-- **R09F04T02P01:** intentar modificar la fecha de un bloque con reservas confirmadas y comprobar que se rechaza.
-- **R09F04T02P02:** intentar modificar su hora de inicio y comprobar que se rechaza.
-- **R09F04T02P03:** intentar modificar su hora de fin y comprobar que se rechaza.
-- **R09F04T02P04:** intentar modificar su establecimiento y comprobar que se rechaza.
-- **R09F04T02P05:** comprobar que las operaciones rechazadas conservan los valores originales.
+- **R09F04T02P01:** intentar modificar la fecha de un bloque con reservas confirmadas y comprobar que se rechaza
+- **R09F04T02P02:** intentar modificar su hora de inicio y comprobar que se rechaza
+- **R09F04T02P03:** intentar modificar su hora de fin y comprobar que se rechaza
+- **R09F04T02P04:** intentar modificar su establecimiento y comprobar que se rechaza
+- **R09F04T02P05:** comprobar que las operaciones rechazadas conservan los valores originales
 
 ##### R09F04T03 · Controlar las modificaciones de capacidad
 
@@ -3224,11 +3224,11 @@ Permitir que la capacidad de un bloque aumente o disminuya siempre que el result
 
 La comprobación deberá mantener la consistencia frente a nuevas reservas realizadas simultáneamente.
 
-- **R09F04T03P01:** aumentar la capacidad de un bloque y comprobar que se actualiza.
-- **R09F04T03P02:** reducir su capacidad manteniéndola por encima del número de reservas confirmadas y comprobar que se permite.
-- **R09F04T03P03:** establecer una capacidad igual al número de reservas confirmadas y comprobar que se permite.
-- **R09F04T03P04:** intentar reducirla por debajo del número de reservas confirmadas y comprobar que se rechaza.
-- **R09F04T03P05:** comprobar que las operaciones simultáneas no producen una capacidad inferior a las reservas confirmadas.
+- **R09F04T03P01:** aumentar la capacidad de un bloque y comprobar que se actualiza
+- **R09F04T03P02:** reducir su capacidad manteniéndola por encima del número de reservas confirmadas y comprobar que se permite
+- **R09F04T03P03:** establecer una capacidad igual al número de reservas confirmadas y comprobar que se permite
+- **R09F04T03P04:** intentar reducirla por debajo del número de reservas confirmadas y comprobar que se rechaza
+- **R09F04T03P05:** comprobar que las operaciones simultáneas no producen una capacidad inferior a las reservas confirmadas
 
 ##### R09F04T04 · Implementar la edición de bloques
 
@@ -3236,11 +3236,11 @@ Implementar las operaciones y controles de interfaz necesarios para modificar bl
 
 La interfaz deberá informar cuando una modificación no sea válida debido a reservas confirmadas o solapamientos.
 
-- **R09F04T04P01:** modificar un bloque sin reservas y comprobar que se conservan los cambios.
-- **R09F04T04P02:** modificar la capacidad de un bloque con reservas confirmadas dentro de los límites permitidos.
-- **R09F04T04P03:** intentar modificar su horario con reservas confirmadas y comprobar que se informa del rechazo.
-- **R09F04T04P04:** intentar modificar un horario provocando un solapamiento y comprobar que se rechaza.
-- **R09F04T04P05:** comprobar que la interfaz no permite eludir las validaciones del backend.
+- **R09F04T04P01:** modificar un bloque sin reservas y comprobar que se conservan los cambios
+- **R09F04T04P02:** modificar la capacidad de un bloque con reservas confirmadas dentro de los límites permitidos
+- **R09F04T04P03:** intentar modificar su horario con reservas confirmadas y comprobar que se informa del rechazo
+- **R09F04T04P04:** intentar modificar un horario provocando un solapamiento y comprobar que se rechaza
+- **R09F04T04P05:** comprobar que la interfaz no permite eludir las validaciones del backend
 
 ---
 
@@ -3280,16 +3280,16 @@ Cuando existan reservas confirmadas, deberán cancelarse mediante el sistema gen
 
 El cambio de estado del bloque y las operaciones asociadas deberán mantener un resultado consistente.
 
-- **R09F05T01P01:** cancelar un bloque sin reservas y comprobar que queda registrado como cancelado.
-- **R09F05T01P02:** cancelar un bloque con reservas confirmadas y comprobar que estas dejan de estar activas.
-- **R09F05T01P03:** comprobar que se devuelven los créditos consumidos por las reservas canceladas.
-- **R09F05T01P04:** comprobar que no se producen devoluciones duplicadas.
-- **R09F05T01P05:** intentar realizar una nueva reserva sobre un bloque cancelado y comprobar que se rechaza.
-- **R09F05T01P06:** comprobar que una cancelación fallida no deja incoherentes el bloque, sus reservas y los movimientos de créditos.
-- **R09F05T01P07:** cancelar un bloque después del comienzo de su franja, pero antes de su finalización, y comprobar que se permite.
-- **R09F05T01P08:** intentar cancelar un bloque exactamente en su fecha y hora de finalización y comprobar que se rechaza.
-- **R09F05T01P09:** intentar cancelar un bloque finalizado sin reservas confirmadas y comprobar que se rechaza.
-- **R09F05T01P10:** comprobar que una cancelación rechazada por finalización conserva el estado del bloque, sus reservas y los movimientos de créditos.
+- **R09F05T01P01:** cancelar un bloque sin reservas y comprobar que queda registrado como cancelado
+- **R09F05T01P02:** cancelar un bloque con reservas confirmadas y comprobar que estas dejan de estar activas
+- **R09F05T01P03:** comprobar que se devuelven los créditos consumidos por las reservas canceladas
+- **R09F05T01P04:** comprobar que no se producen devoluciones duplicadas
+- **R09F05T01P05:** intentar realizar una nueva reserva sobre un bloque cancelado y comprobar que se rechaza
+- **R09F05T01P06:** comprobar que una cancelación fallida no deja incoherentes el bloque, sus reservas y los movimientos de créditos
+- **R09F05T01P07:** cancelar un bloque después del comienzo de su franja, pero antes de su finalización, y comprobar que se permite
+- **R09F05T01P08:** intentar cancelar un bloque exactamente en su fecha y hora de finalización y comprobar que se rechaza
+- **R09F05T01P09:** intentar cancelar un bloque finalizado sin reservas confirmadas y comprobar que se rechaza
+- **R09F05T01P10:** comprobar que una cancelación rechazada por finalización conserva el estado del bloque, sus reservas y los movimientos de créditos
 
 ##### R09F05T02 · Conservar el historial de los bloques
 
@@ -3297,10 +3297,10 @@ Implementar la conservación de los datos necesarios para identificar los bloque
 
 La cancelación no deberá eliminar físicamente el bloque ni los registros históricos de sus reservas y movimientos de créditos.
 
-- **R09F05T02P01:** cancelar un bloque y comprobar que continúa disponible para consulta administrativa.
-- **R09F05T02P02:** comprobar que se conserva la relación entre el bloque y sus reservas canceladas.
-- **R09F05T02P03:** comprobar que los movimientos de créditos asociados permanecen consultables.
-- **R09F05T02P04:** comprobar que los bloques cancelados no impiden por sí solos crear nuevos bloques para la misma franja horaria.
+- **R09F05T02P01:** cancelar un bloque y comprobar que continúa disponible para consulta administrativa
+- **R09F05T02P02:** comprobar que se conserva la relación entre el bloque y sus reservas canceladas
+- **R09F05T02P03:** comprobar que los movimientos de créditos asociados permanecen consultables
+- **R09F05T02P04:** comprobar que los bloques cancelados no impiden por sí solos crear nuevos bloques para la misma franja horaria
 
 ##### R09F05T03 · Implementar la cancelación desde la interfaz
 
@@ -3312,12 +3312,12 @@ La interfaz no deberá permitir completar la cancelación de bloques cuya fecha 
 
 La comprobación definitiva corresponderá al backend.
 
-- **R09F05T03P01:** cancelar un bloque desde la interfaz de gestión y comprobar que se actualiza su estado.
-- **R09F05T03P02:** cancelar un bloque con reservas y comprobar que se refleja su cancelación.
-- **R09F05T03P03:** comprobar que un gestor no puede cancelar bloques pertenecientes a otros establecimientos.
-- **R09F05T03P04:** comprobar que el administrador general puede cancelar bloques de cualquier establecimiento.
-- **R09F05T03P05:** comprobar que los bloques cancelados continúan siendo identificables en las consultas administrativas.
-- **R09F05T03P06:** consultar desde la interfaz administrativa un bloque finalizado y comprobar que no puede completarse su cancelación.
+- **R09F05T03P01:** cancelar un bloque desde la interfaz de gestión y comprobar que se actualiza su estado
+- **R09F05T03P02:** cancelar un bloque con reservas y comprobar que se refleja su cancelación
+- **R09F05T03P03:** comprobar que un gestor no puede cancelar bloques pertenecientes a otros establecimientos
+- **R09F05T03P04:** comprobar que el administrador general puede cancelar bloques de cualquier establecimiento
+- **R09F05T03P05:** comprobar que los bloques cancelados continúan siendo identificables en las consultas administrativas
+- **R09F05T03P06:** consultar desde la interfaz administrativa un bloque finalizado y comprobar que no puede completarse su cancelación
 
 ---
 
@@ -3327,34 +3327,34 @@ La comprobación definitiva corresponderá al backend.
 
 **Ámbito confirmado:** Este requisito comprende las reservas de:
 
-- plazas de aparcamiento;
-- eventos;
-- salidas organizadas.
+- plazas de aparcamiento
+- eventos
+- salidas organizadas
 
 Antes de confirmar una reserva, el sistema deberá comprobar:
 
-- que el usuario está registrado y autenticado;
-- que cumple las condiciones de acceso al recurso;
-- que la membresía está activa cuando sea necesaria;
-- que el recurso existe y se encuentra disponible;
-- que el periodo de reserva continúa abierto;
-- que existen plazas disponibles;
-- que el usuario no dispone ya de una reserva activa equivalente;
-- que dispone de saldo suficiente cuando exista un coste en créditos.
+- que el usuario está registrado y autenticado
+- que cumple las condiciones de acceso al recurso
+- que la membresía está activa cuando sea necesaria
+- que el recurso existe y se encuentra disponible
+- que el periodo de reserva continúa abierto
+- que existen plazas disponibles
+- que el usuario no dispone ya de una reserva activa equivalente
+- que dispone de saldo suficiente cuando exista un coste en créditos
 
 Cada reserva corresponderá a una única plaza para el propio usuario.
 
 El requisito comprende además:
 
-- consulta de las reservas propias;
-- cancelación por el propio usuario dentro de las condiciones permitidas;
-- conservación del estado de las reservas;
-- consulta administrativa de reservas;
-- cancelación administrativa por parte de gestores dentro de su ámbito;
-- cancelación administrativa global por parte del administrador;
-- devolución automática de créditos cuando corresponda;
-- conservación del historial de reservas canceladas;
-- cancelación de reservas asociadas cuando se cancele el recurso correspondiente.
+- consulta de las reservas propias
+- cancelación por el propio usuario dentro de las condiciones permitidas
+- conservación del estado de las reservas
+- consulta administrativa de reservas
+- cancelación administrativa por parte de gestores dentro de su ámbito
+- cancelación administrativa global por parte del administrador
+- devolución automática de créditos cuando corresponda
+- conservación del historial de reservas canceladas
+- cancelación de reservas asociadas cuando se cancele el recurso correspondiente
 
 Las reglas específicas todavía pendientes de concretar se documentan en el apartado correspondiente de este documento.
 
@@ -3422,11 +3422,11 @@ La información deberá permitir identificar:
 
 La representación concreta de estas relaciones se definirá durante el diseño del modelo de datos.
 
-- **R10F01T01P01:** registrar una reserva de evento y comprobar que queda vinculada al usuario y al evento.
-- **R10F01T01P02:** registrar una reserva de salida y comprobar que se conserva su relación con la actividad.
-- **R10F01T01P03:** registrar una reserva de aparcamiento y comprobar que queda asociada al bloque correspondiente.
-- **R10F01T01P04:** comprobar que puede identificarse el establecimiento asociado a cada reserva.
-- **R10F01T01P05:** registrar una reserva con consumo de créditos y comprobar que conserva la referencia al movimiento correspondiente.
+- **R10F01T01P01:** registrar una reserva de evento y comprobar que queda vinculada al usuario y al evento
+- **R10F01T01P02:** registrar una reserva de salida y comprobar que se conserva su relación con la actividad
+- **R10F01T01P03:** registrar una reserva de aparcamiento y comprobar que queda asociada al bloque correspondiente
+- **R10F01T01P04:** comprobar que puede identificarse el establecimiento asociado a cada reserva
+- **R10F01T01P05:** registrar una reserva con consumo de créditos y comprobar que conserva la referencia al movimiento correspondiente
 
 ##### R10F01T02 · Gestionar los estados de las reservas
 
@@ -3438,11 +3438,11 @@ Una reserva cancelada no ocupará una plaza y deberá conservarse en el historia
 
 El cambio de estado deberá producirse mediante las operaciones autorizadas.
 
-- **R10F01T02P01:** confirmar una reserva y comprobar que queda registrada con el estado correspondiente.
-- **R10F01T02P02:** cancelar una reserva y comprobar que cambia de estado.
-- **R10F01T02P03:** comprobar que una reserva cancelada permanece almacenada.
-- **R10F01T02P04:** comprobar que una reserva cancelada deja de ocupar una plaza.
-- **R10F01T02P05:** intentar modificar directamente el estado sin utilizar una operación autorizada y comprobar que se rechaza.
+- **R10F01T02P01:** confirmar una reserva y comprobar que queda registrada con el estado correspondiente
+- **R10F01T02P02:** cancelar una reserva y comprobar que cambia de estado
+- **R10F01T02P03:** comprobar que una reserva cancelada permanece almacenada
+- **R10F01T02P04:** comprobar que una reserva cancelada deja de ocupar una plaza
+- **R10F01T02P05:** intentar modificar directamente el estado sin utilizar una operación autorizada y comprobar que se rechaza
 
 ---
 
@@ -3471,13 +3471,13 @@ La comprobación de la membresía dependerá del recurso:
 
 Disponer de créditos suficientes no sustituirá los requisitos de acceso.
 
-- **R10F02T01P01:** intentar reservar sin iniciar sesión y comprobar que se rechaza.
-- **R10F02T01P02:** reservar un evento general desde una cuenta registrada activa sin membresía y comprobar que se permite.
-- **R10F02T01P03:** intentar reservar un evento exclusivo sin membresía activa y comprobar que se rechaza.
-- **R10F02T01P04:** intentar reservar una salida organizada sin membresía activa y comprobar que se rechaza.
-- **R10F02T01P05:** reservar aparcamiento sin membresía activa y comprobar que se permite.
-- **R10F02T01P06:** intentar reservar desde una cuenta desactivada y comprobar que se rechaza.
-- **R10F02T01P07:** comprobar que disponer de créditos suficientes no permite eludir las restricciones de membresía.
+- **R10F02T01P01:** intentar reservar sin iniciar sesión y comprobar que se rechaza
+- **R10F02T01P02:** reservar un evento general desde una cuenta registrada activa sin membresía y comprobar que se permite
+- **R10F02T01P03:** intentar reservar un evento exclusivo sin membresía activa y comprobar que se rechaza
+- **R10F02T01P04:** intentar reservar una salida organizada sin membresía activa y comprobar que se rechaza
+- **R10F02T01P05:** reservar aparcamiento sin membresía activa y comprobar que se permite
+- **R10F02T01P06:** intentar reservar desde una cuenta desactivada y comprobar que se rechaza
+- **R10F02T01P07:** comprobar que disponer de créditos suficientes no permite eludir las restricciones de membresía
 
 ##### R10F02T02 · Validar la disponibilidad y el periodo de reserva
 
@@ -3491,15 +3491,15 @@ Los bloques de aparcamiento admitirán reservas desde su creación hasta el comi
 
 Los recursos cancelados no admitirán nuevas reservas.
 
-- **R10F02T02P01:** reservar un evento publicado dentro de su periodo de inscripción y comprobar que se permite.
-- **R10F02T02P02:** intentar reservar un evento informativo y comprobar que se rechaza.
-- **R10F02T02P03:** intentar reservar un evento o salida no publicados y comprobar que se rechaza.
-- **R10F02T02P04:** intentar reservar antes de abrirse el periodo de inscripción y comprobar que se rechaza.
-- **R10F02T02P05:** intentar reservar después de finalizar el periodo de inscripción y comprobar que se rechaza.
-- **R10F02T02P06:** reservar un bloque de aparcamiento futuro disponible y comprobar que se permite.
-- **R10F02T02P07:** intentar reservar un bloque cuando su franja ya ha comenzado y comprobar que se rechaza.
-- **R10F02T02P08:** intentar reservar un recurso cancelado y comprobar que se rechaza.
-- **R10F02T02P09:** intentar reservar un recurso de un establecimiento inactivo y comprobar que se rechaza.
+- **R10F02T02P01:** reservar un evento publicado dentro de su periodo de inscripción y comprobar que se permite
+- **R10F02T02P02:** intentar reservar un evento informativo y comprobar que se rechaza
+- **R10F02T02P03:** intentar reservar un evento o salida no publicados y comprobar que se rechaza
+- **R10F02T02P04:** intentar reservar antes de abrirse el periodo de inscripción y comprobar que se rechaza
+- **R10F02T02P05:** intentar reservar después de finalizar el periodo de inscripción y comprobar que se rechaza
+- **R10F02T02P06:** reservar un bloque de aparcamiento futuro disponible y comprobar que se permite
+- **R10F02T02P07:** intentar reservar un bloque cuando su franja ya ha comenzado y comprobar que se rechaza
+- **R10F02T02P08:** intentar reservar un recurso cancelado y comprobar que se rechaza
+- **R10F02T02P09:** intentar reservar un recurso de un establecimiento inactivo y comprobar que se rechaza
 
 ##### R10F02T03 · Controlar la capacidad y las reservas duplicadas
 
@@ -3511,14 +3511,14 @@ Las reservas canceladas no deberán consumir capacidad.
 
 Las comprobaciones deberán seguir siendo válidas cuando diferentes usuarios intenten reservar simultáneamente.
 
-- **R10F02T03P01:** confirmar una reserva y comprobar que disminuye la disponibilidad del recurso.
-- **R10F02T03P02:** intentar reservar un recurso completo y comprobar que se rechaza.
-- **R10F02T03P03:** intentar confirmar una segunda reserva para el mismo usuario y evento y comprobar que se rechaza.
-- **R10F02T03P04:** intentar confirmar una segunda reserva para el mismo usuario y salida y comprobar que se rechaza.
-- **R10F02T03P05:** intentar confirmar una segunda reserva para el mismo usuario y bloque de aparcamiento y comprobar que se rechaza.
-- **R10F02T03P06:** cancelar una reserva y comprobar que la plaza vuelve a estar disponible.
-- **R10F02T03P07:** comprobar que una reserva cancelada no impide por sí sola realizar una nueva reserva válida del mismo recurso.
-- **R10F02T03P08:** realizar intentos simultáneos sobre la última plaza disponible y comprobar que no se supera la capacidad.
+- **R10F02T03P01:** confirmar una reserva y comprobar que disminuye la disponibilidad del recurso
+- **R10F02T03P02:** intentar reservar un recurso completo y comprobar que se rechaza
+- **R10F02T03P03:** intentar confirmar una segunda reserva para el mismo usuario y evento y comprobar que se rechaza
+- **R10F02T03P04:** intentar confirmar una segunda reserva para el mismo usuario y salida y comprobar que se rechaza
+- **R10F02T03P05:** intentar confirmar una segunda reserva para el mismo usuario y bloque de aparcamiento y comprobar que se rechaza
+- **R10F02T03P06:** cancelar una reserva y comprobar que la plaza vuelve a estar disponible
+- **R10F02T03P07:** comprobar que una reserva cancelada no impide por sí sola realizar una nueva reserva válida del mismo recurso
+- **R10F02T03P08:** realizar intentos simultáneos sobre la última plaza disponible y comprobar que no se supera la capacidad
 
 ##### R10F02T04 · Integrar la confirmación con el consumo de créditos
 
@@ -3532,13 +3532,13 @@ Los recursos con coste de cero créditos no requerirán un débito.
 
 Las operaciones deberán impedir consumos duplicados como consecuencia de peticiones repetidas o simultáneas.
 
-- **R10F02T04P01:** confirmar una reserva con saldo suficiente y comprobar que se descuentan los créditos correspondientes.
-- **R10F02T04P02:** intentar reservar con saldo insuficiente y comprobar que se rechaza sin crear una reserva confirmada.
-- **R10F02T04P03:** confirmar una reserva gratuita y comprobar que no se descuentan créditos.
-- **R10F02T04P04:** provocar un fallo durante el consumo y comprobar que la reserva no queda confirmada.
-- **R10F02T04P05:** provocar un fallo durante la confirmación y comprobar que no se conserva un consumo de créditos sin reserva.
-- **R10F02T04P06:** repetir una petición de confirmación y comprobar que no se generan reservas ni débitos duplicados.
-- **R10F02T04P07:** comprobar que el consumo queda asociado a la reserva que lo originó.
+- **R10F02T04P01:** confirmar una reserva con saldo suficiente y comprobar que se descuentan los créditos correspondientes
+- **R10F02T04P02:** intentar reservar con saldo insuficiente y comprobar que se rechaza sin crear una reserva confirmada
+- **R10F02T04P03:** confirmar una reserva gratuita y comprobar que no se descuentan créditos
+- **R10F02T04P04:** provocar un fallo durante el consumo y comprobar que la reserva no queda confirmada
+- **R10F02T04P05:** provocar un fallo durante la confirmación y comprobar que no se conserva un consumo de créditos sin reserva
+- **R10F02T04P06:** repetir una petición de confirmación y comprobar que no se generan reservas ni débitos duplicados
+- **R10F02T04P07:** comprobar que el consumo queda asociado a la reserva que lo originó
 
 ##### R10F02T05 · Implementar la confirmación desde la interfaz
 
@@ -3548,12 +3548,12 @@ Antes de confirmar, la interfaz deberá informar de las condiciones de acceso y 
 
 Las restricciones de la interfaz no sustituirán las validaciones del backend.
 
-- **R10F02T05P01:** iniciar una reserva desde la ficha de un evento reservable y comprobar que puede confirmarse.
-- **R10F02T05P02:** iniciar una reserva desde una salida organizada y comprobar que se exige una membresía activa.
-- **R10F02T05P03:** iniciar una reserva de aparcamiento y comprobar que se identifica el bloque seleccionado.
-- **R10F02T05P04:** comprobar que el usuario puede conocer el coste antes de confirmar.
-- **R10F02T05P05:** intentar reservar sin cumplir las condiciones y comprobar que se informa del rechazo.
-- **R10F02T05P06:** confirmar correctamente una reserva y comprobar que se presenta su resultado.
+- **R10F02T05P01:** iniciar una reserva desde la ficha de un evento reservable y comprobar que puede confirmarse
+- **R10F02T05P02:** iniciar una reserva desde una salida organizada y comprobar que se exige una membresía activa
+- **R10F02T05P03:** iniciar una reserva de aparcamiento y comprobar que se identifica el bloque seleccionado
+- **R10F02T05P04:** comprobar que el usuario puede conocer el coste antes de confirmar
+- **R10F02T05P05:** intentar reservar sin cumplir las condiciones y comprobar que se informa del rechazo
+- **R10F02T05P06:** confirmar correctamente una reserva y comprobar que se presenta su resultado
 
 ---
 
@@ -3573,10 +3573,10 @@ Implementar las operaciones necesarias para recuperar las reservas correspondien
 
 La consulta deberá incluir las reservas confirmadas y canceladas, conservando la información necesaria para identificar el recurso y las condiciones de la reserva.
 
-- **R10F03T01P01:** consultar las reservas de un usuario y comprobar que se recuperan correctamente.
-- **R10F03T01P02:** comprobar que se distinguen las reservas confirmadas de las canceladas.
-- **R10F03T01P03:** comprobar que se identifica el recurso correspondiente a cada reserva.
-- **R10F03T01P04:** intentar consultar las reservas privadas de otro usuario y comprobar que se rechaza.
+- **R10F03T01P01:** consultar las reservas de un usuario y comprobar que se recuperan correctamente
+- **R10F03T01P02:** comprobar que se distinguen las reservas confirmadas de las canceladas
+- **R10F03T01P03:** comprobar que se identifica el recurso correspondiente a cada reserva
+- **R10F03T01P04:** intentar consultar las reservas privadas de otro usuario y comprobar que se rechaza
 
 ##### R10F03T02 · Implementar la consulta administrativa de reservas
 
@@ -3586,11 +3586,11 @@ El administrador general podrá consultar las reservas de todos los establecimie
 
 La información de los participantes deberá limitarse a los datos necesarios para la gestión de las reservas.
 
-- **R10F03T02P01:** consultar como gestor las reservas de un evento propio y comprobar que se obtienen.
-- **R10F03T02P02:** consultar como gestor las reservas de una salida de su establecimiento.
-- **R10F03T02P03:** consultar como gestor las reservas de un bloque de aparcamiento propio.
-- **R10F03T02P04:** intentar consultar reservas de otro establecimiento como gestor y comprobar que se rechaza.
-- **R10F03T02P05:** consultar como administrador general reservas de distintos establecimientos y comprobar que se permite.
+- **R10F03T02P01:** consultar como gestor las reservas de un evento propio y comprobar que se obtienen
+- **R10F03T02P02:** consultar como gestor las reservas de una salida de su establecimiento
+- **R10F03T02P03:** consultar como gestor las reservas de un bloque de aparcamiento propio
+- **R10F03T02P04:** intentar consultar reservas de otro establecimiento como gestor y comprobar que se rechaza
+- **R10F03T02P05:** consultar como administrador general reservas de distintos establecimientos y comprobar que se permite
 
 ##### R10F03T03 · Implementar las interfaces de consulta
 
@@ -3598,11 +3598,11 @@ Crear una interfaz privada que permita al usuario consultar sus reservas y su es
 
 Incorporar a las herramientas de gestión las consultas de reservas correspondientes al ámbito de cada perfil autorizado.
 
-- **R10F03T03P01:** consultar desde la cuenta de usuario sus reservas confirmadas.
-- **R10F03T03P02:** consultar una reserva cancelada y comprobar que continúa apareciendo en el historial.
-- **R10F03T03P03:** acceder como gestor a las reservas de su establecimiento.
-- **R10F03T03P04:** acceder como administrador general a las reservas de diferentes establecimientos.
-- **R10F03T03P05:** comprobar que la interfaz no permite acceder a reservas ajenas sin autorización.
+- **R10F03T03P01:** consultar desde la cuenta de usuario sus reservas confirmadas
+- **R10F03T03P02:** consultar una reserva cancelada y comprobar que continúa apareciendo en el historial
+- **R10F03T03P03:** acceder como gestor a las reservas de su establecimiento
+- **R10F03T03P04:** acceder como administrador general a las reservas de diferentes establecimientos
+- **R10F03T03P05:** comprobar que la interfaz no permite acceder a reservas ajenas sin autorización
 
 ---
 
@@ -3632,14 +3632,14 @@ Una vez superado el plazo, la cancelación voluntaria deberá rechazarse.
 
 La comprobación se realizará en el backend utilizando las fechas y horas del recurso.
 
-- **R10F04T01P01:** cancelar un evento con más de 24 horas de antelación y comprobar que se permite.
-- **R10F04T01P02:** cancelar un evento exactamente 24 horas antes y comprobar que se permite.
-- **R10F04T01P03:** intentar cancelar un evento con menos de 24 horas de antelación y comprobar que se rechaza.
-- **R10F04T01P04:** cancelar una salida organizada dentro del plazo permitido.
-- **R10F04T01P05:** intentar cancelar una salida fuera del plazo y comprobar que se rechaza.
-- **R10F04T01P06:** cancelar una reserva de aparcamiento antes del comienzo de su franja.
-- **R10F04T01P07:** intentar cancelar una reserva de aparcamiento cuando la franja ya ha comenzado y comprobar que se rechaza.
-- **R10F04T01P08:** intentar cancelar una reserva perteneciente a otro usuario y comprobar que se rechaza.
+- **R10F04T01P01:** cancelar un evento con más de 24 horas de antelación y comprobar que se permite
+- **R10F04T01P02:** cancelar un evento exactamente 24 horas antes y comprobar que se permite
+- **R10F04T01P03:** intentar cancelar un evento con menos de 24 horas de antelación y comprobar que se rechaza
+- **R10F04T01P04:** cancelar una salida organizada dentro del plazo permitido
+- **R10F04T01P05:** intentar cancelar una salida fuera del plazo y comprobar que se rechaza
+- **R10F04T01P06:** cancelar una reserva de aparcamiento antes del comienzo de su franja
+- **R10F04T01P07:** intentar cancelar una reserva de aparcamiento cuando la franja ya ha comenzado y comprobar que se rechaza
+- **R10F04T01P08:** intentar cancelar una reserva perteneciente a otro usuario y comprobar que se rechaza
 
 ##### R10F04T02 · Implementar la cancelación administrativa individual
 
@@ -3655,16 +3655,16 @@ Una vez alcanzada la finalización del servicio, la cancelación administrativa 
 
 Las cancelaciones válidas deberán conservar la identificación de su origen administrativo.
 
-- **R10F04T02P01:** cancelar como gestor una reserva perteneciente a su establecimiento.
-- **R10F04T02P02:** cancelar administrativamente una reserva fuera del plazo voluntario, pero antes de la finalización del servicio, y comprobar que se permite.
-- **R10F04T02P03:** intentar cancelar como gestor una reserva de otro establecimiento y comprobar que se rechaza.
-- **R10F04T02P04:** cancelar como administrador general una reserva de cualquier establecimiento.
-- **R10F04T02P05:** comprobar que se conserva la información necesaria para identificar el origen administrativo de la cancelación.
-- **R10F04T02P06:** cancelar administrativamente una reserva de evento después de su inicio y antes de su finalización prevista y comprobar que se permite.
-- **R10F04T02P07:** intentar cancelar administrativamente una reserva de evento una vez alcanzada su finalización prevista y comprobar que se rechaza.
-- **R10F04T02P08:** intentar cancelar administrativamente una reserva de salida organizada finalizada y comprobar que se rechaza.
-- **R10F04T02P09:** intentar cancelar administrativamente una reserva de aparcamiento cuya franja ya ha finalizado y comprobar que se rechaza.
-- **R10F04T02P10:** comprobar que el rechazo de una cancelación administrativa de un servicio finalizado conserva el estado de la reserva y no genera devoluciones de créditos.
+- **R10F04T02P01:** cancelar como gestor una reserva perteneciente a su establecimiento
+- **R10F04T02P02:** cancelar administrativamente una reserva fuera del plazo voluntario, pero antes de la finalización del servicio, y comprobar que se permite
+- **R10F04T02P03:** intentar cancelar como gestor una reserva de otro establecimiento y comprobar que se rechaza
+- **R10F04T02P04:** cancelar como administrador general una reserva de cualquier establecimiento
+- **R10F04T02P05:** comprobar que se conserva la información necesaria para identificar el origen administrativo de la cancelación
+- **R10F04T02P06:** cancelar administrativamente una reserva de evento después de su inicio y antes de su finalización prevista y comprobar que se permite
+- **R10F04T02P07:** intentar cancelar administrativamente una reserva de evento una vez alcanzada su finalización prevista y comprobar que se rechaza
+- **R10F04T02P08:** intentar cancelar administrativamente una reserva de salida organizada finalizada y comprobar que se rechaza
+- **R10F04T02P09:** intentar cancelar administrativamente una reserva de aparcamiento cuya franja ya ha finalizado y comprobar que se rechaza
+- **R10F04T02P10:** comprobar que el rechazo de una cancelación administrativa de un servicio finalizado conserva el estado de la reserva y no genera devoluciones de créditos
 
 ##### R10F04T03 · Integrar las devoluciones de créditos
 
@@ -3676,12 +3676,12 @@ La devolución deberá vincularse al movimiento original y no depender del coste
 
 Las operaciones deberán impedir devoluciones duplicadas y mantener la consistencia entre el estado de la reserva y el saldo del usuario.
 
-- **R10F04T03P01:** cancelar una reserva válida con coste en créditos y comprobar que se reintegra la cantidad consumida.
-- **R10F04T03P02:** cancelar una reserva gratuita y comprobar que no se genera un reintegro.
-- **R10F04T03P03:** realizar una cancelación administrativa y comprobar que se devuelven los créditos consumidos.
-- **R10F04T03P04:** intentar cancelar nuevamente una reserva cancelada y comprobar que no se produce otra devolución.
-- **R10F04T03P05:** comprobar que se conservan los movimientos originales de consumo y devolución.
-- **R10F04T03P06:** provocar un fallo durante la devolución y comprobar que la cancelación y los movimientos de créditos no quedan en estados incompatibles.
+- **R10F04T03P01:** cancelar una reserva válida con coste en créditos y comprobar que se reintegra la cantidad consumida
+- **R10F04T03P02:** cancelar una reserva gratuita y comprobar que no se genera un reintegro
+- **R10F04T03P03:** realizar una cancelación administrativa y comprobar que se devuelven los créditos consumidos
+- **R10F04T03P04:** intentar cancelar nuevamente una reserva cancelada y comprobar que no se produce otra devolución
+- **R10F04T03P05:** comprobar que se conservan los movimientos originales de consumo y devolución
+- **R10F04T03P06:** provocar un fallo durante la devolución y comprobar que la cancelación y los movimientos de créditos no quedan en estados incompatibles
 
 ##### R10F04T04 · Implementar la cancelación individual desde la interfaz
 
@@ -3691,11 +3691,11 @@ Las herramientas administrativas deberán permitir cancelar reservas dentro del 
 
 La interfaz deberá reflejar el estado final de la reserva y el resultado de la devolución cuando exista.
 
-- **R10F04T04P01:** cancelar una reserva propia desde la interfaz y comprobar que cambia su estado.
-- **R10F04T04P02:** consultar una reserva fuera de plazo y comprobar que no puede completarse su cancelación voluntaria.
-- **R10F04T04P03:** cancelar administrativamente una reserva desde el panel de un gestor autorizado.
-- **R10F04T04P04:** comprobar que el usuario puede consultar una reserva cancelada en su historial.
-- **R10F04T04P05:** comprobar que se informa correctamente de los errores de autorización o plazo.
+- **R10F04T04P01:** cancelar una reserva propia desde la interfaz y comprobar que cambia su estado
+- **R10F04T04P02:** consultar una reserva fuera de plazo y comprobar que no puede completarse su cancelación voluntaria
+- **R10F04T04P03:** cancelar administrativamente una reserva desde el panel de un gestor autorizado
+- **R10F04T04P04:** comprobar que el usuario puede consultar una reserva cancelada en su historial
+- **R10F04T04P05:** comprobar que se informa correctamente de los errores de autorización o plazo
 
 ---
 
@@ -3727,18 +3727,18 @@ Una vez alcanzada la finalización del servicio, no podrá utilizarse la cancela
 
 Las posibles compensaciones posteriores se gestionarán mediante los ajustes administrativos de créditos de R04, sin modificar los registros históricos de las reservas.
 
-- **R10F05T01P01:** cancelar un evento con reservas confirmadas y comprobar que todas las reservas afectadas se cancelan.
-- **R10F05T01P02:** cancelar una salida con reservas confirmadas y comprobar que se anulan sus reservas.
-- **R10F05T01P03:** cancelar un bloque de aparcamiento con reservas confirmadas y comprobar que se anulan sus reservas.
-- **R10F05T01P04:** comprobar que los usuarios reciben los créditos efectivamente consumidos por las reservas canceladas.
-- **R10F05T01P05:** comprobar que no se producen devoluciones duplicadas ante operaciones repetidas.
-- **R10F05T01P06:** provocar un fallo durante una cancelación múltiple y comprobar que no quedan estados inconsistentes entre el recurso, sus reservas y los créditos.
-- **R10F05T01P07:** cancelar un evento antes de su finalización prevista y comprobar que se permite.
-- **R10F05T01P08:** intentar cancelar un evento cuya finalización prevista ya se ha alcanzado y comprobar que se rechaza.
-- **R10F05T01P09:** intentar cancelar una salida organizada finalizada y comprobar que se rechaza.
-- **R10F05T01P10:** intentar cancelar un bloque de aparcamiento cuya franja ya ha terminado y comprobar que se rechaza.
-- **R10F05T01P11:** intentar cancelar un recurso finalizado sin reservas confirmadas y comprobar que también se rechaza.
-- **R10F05T01P12:** comprobar que una cancelación rechazada conserva el estado del recurso, las reservas históricas y los movimientos de créditos.
+- **R10F05T01P01:** cancelar un evento con reservas confirmadas y comprobar que todas las reservas afectadas se cancelan
+- **R10F05T01P02:** cancelar una salida con reservas confirmadas y comprobar que se anulan sus reservas
+- **R10F05T01P03:** cancelar un bloque de aparcamiento con reservas confirmadas y comprobar que se anulan sus reservas
+- **R10F05T01P04:** comprobar que los usuarios reciben los créditos efectivamente consumidos por las reservas canceladas
+- **R10F05T01P05:** comprobar que no se producen devoluciones duplicadas ante operaciones repetidas
+- **R10F05T01P06:** provocar un fallo durante una cancelación múltiple y comprobar que no quedan estados inconsistentes entre el recurso, sus reservas y los créditos
+- **R10F05T01P07:** cancelar un evento antes de su finalización prevista y comprobar que se permite
+- **R10F05T01P08:** intentar cancelar un evento cuya finalización prevista ya se ha alcanzado y comprobar que se rechaza
+- **R10F05T01P09:** intentar cancelar una salida organizada finalizada y comprobar que se rechaza
+- **R10F05T01P10:** intentar cancelar un bloque de aparcamiento cuya franja ya ha terminado y comprobar que se rechaza
+- **R10F05T01P11:** intentar cancelar un recurso finalizado sin reservas confirmadas y comprobar que también se rechaza
+- **R10F05T01P12:** comprobar que una cancelación rechazada conserva el estado del recurso, las reservas históricas y los movimientos de créditos
 
 ##### R10F05T02 · Gestionar las reservas al desactivar una cuenta
 
@@ -3750,12 +3750,12 @@ Los créditos consumidos por esas reservas deberán devolverse al saldo del usua
 
 Las reservas históricas y los movimientos de créditos deberán conservarse.
 
-- **R10F05T02P01:** desactivar una cuenta con reservas futuras confirmadas y comprobar que se cancelan.
-- **R10F05T02P02:** comprobar que se devuelven los créditos consumidos por esas reservas.
-- **R10F05T02P03:** desactivar una cuenta sin reservas futuras y comprobar que no se generan cancelaciones innecesarias.
-- **R10F05T02P04:** comprobar que las reservas históricas del usuario se conservan.
-- **R10F05T02P05:** comprobar que la devolución de créditos se conserva en el saldo y el historial de la cuenta desactivada.
-- **R10F05T02P06:** comprobar que una desactivación fallida no deja reservas canceladas sin sus devoluciones correspondientes.
+- **R10F05T02P01:** desactivar una cuenta con reservas futuras confirmadas y comprobar que se cancelan
+- **R10F05T02P02:** comprobar que se devuelven los créditos consumidos por esas reservas
+- **R10F05T02P03:** desactivar una cuenta sin reservas futuras y comprobar que no se generan cancelaciones innecesarias
+- **R10F05T02P04:** comprobar que las reservas históricas del usuario se conservan
+- **R10F05T02P05:** comprobar que la devolución de créditos se conserva en el saldo y el historial de la cuenta desactivada
+- **R10F05T02P06:** comprobar que una desactivación fallida no deja reservas canceladas sin sus devoluciones correspondientes
 
 ##### R10F05T03 · Conservar las reservas ante la expiración de una membresía
 
@@ -3767,11 +3767,11 @@ El usuario podrá consultar la reserva y cancelarla voluntariamente dentro del p
 
 La membresía deberá estar activa para confirmar nuevas reservas exclusivas.
 
-- **R10F05T03P01:** confirmar una reserva exclusiva con membresía activa y comprobar que se permite.
-- **R10F05T03P02:** provocar la expiración posterior de la membresía y comprobar que la reserva continúa confirmada.
-- **R10F05T03P03:** comprobar que la expiración no provoca una devolución automática de créditos.
-- **R10F05T03P04:** intentar realizar una nueva reserva exclusiva con la membresía expirada y comprobar que se rechaza.
-- **R10F05T03P05:** cancelar dentro de plazo una reserva exclusiva previamente confirmada y comprobar que se permite aunque la membresía haya expirado.
+- **R10F05T03P01:** confirmar una reserva exclusiva con membresía activa y comprobar que se permite
+- **R10F05T03P02:** provocar la expiración posterior de la membresía y comprobar que la reserva continúa confirmada
+- **R10F05T03P03:** comprobar que la expiración no provoca una devolución automática de créditos
+- **R10F05T03P04:** intentar realizar una nueva reserva exclusiva con la membresía expirada y comprobar que se rechaza
+- **R10F05T03P05:** cancelar dentro de plazo una reserva exclusiva previamente confirmada y comprobar que se permite aunque la membresía haya expirado
 
 ##### R10F05T04 · Proteger el coste de los recursos con reservas confirmadas
 
@@ -3783,13 +3783,13 @@ Cuando no existan reservas confirmadas, el coste podrá modificarse respetando l
 
 Las reservas históricas deberán conservar la cantidad efectivamente consumida.
 
-- **R10F05T04P01:** intentar modificar el coste de un evento con reservas confirmadas y comprobar que se rechaza.
-- **R10F05T04P02:** intentar modificar el coste de una salida con reservas confirmadas y comprobar que se rechaza.
-- **R10F05T04P03:** intentar modificar el coste de un bloque de aparcamiento con reservas confirmadas y comprobar que se rechaza.
-- **R10F05T04P04:** modificar el coste de un recurso sin reservas confirmadas y comprobar que se permite.
-- **R10F05T04P05:** comprobar que las reservas canceladas no bloquean por sí solas la modificación del coste.
-- **R10F05T04P06:** comprobar que un cambio de coste posterior no altera la cantidad consumida por reservas históricas.
-- **R10F05T04P07:** comprobar que una modificación simultánea del coste y una confirmación de reserva no produce una reserva con un importe incoherente.
+- **R10F05T04P01:** intentar modificar el coste de un evento con reservas confirmadas y comprobar que se rechaza
+- **R10F05T04P02:** intentar modificar el coste de una salida con reservas confirmadas y comprobar que se rechaza
+- **R10F05T04P03:** intentar modificar el coste de un bloque de aparcamiento con reservas confirmadas y comprobar que se rechaza
+- **R10F05T04P04:** modificar el coste de un recurso sin reservas confirmadas y comprobar que se permite
+- **R10F05T04P05:** comprobar que las reservas canceladas no bloquean por sí solas la modificación del coste
+- **R10F05T04P06:** comprobar que un cambio de coste posterior no altera la cantidad consumida por reservas históricas
+- **R10F05T04P07:** comprobar que una modificación simultánea del coste y una confirmación de reserva no produce una reserva con un importe incoherente
 
 ---
 
@@ -3900,12 +3900,12 @@ Las características descriptivas no representarán variantes con precios, ident
 
 La representación concreta de los datos y sus relaciones se definirá durante el diseño del modelo de datos.
 
-- **R11F01T01P01:** registrar un producto y comprobar que se conservan sus datos principales.
-- **R11F01T01P02:** comprobar que cada producto dispone de un identificador que permite distinguirlo de los demás.
-- **R11F01T01P03:** registrar productos de diferentes categorías y comprobar que se conserva su clasificación.
-- **R11F01T01P04:** almacenar tallas, colores y características descriptivas y comprobar que no generan variantes independientes.
-- **R11F01T01P05:** registrar un borrador incompleto y comprobar que puede conservarse.
-- **R11F01T01P06:** comprobar que pueden distinguirse los estados de borrador, publicado y retirado.
+- **R11F01T01P01:** registrar un producto y comprobar que se conservan sus datos principales
+- **R11F01T01P02:** comprobar que cada producto dispone de un identificador que permite distinguirlo de los demás
+- **R11F01T01P03:** registrar productos de diferentes categorías y comprobar que se conserva su clasificación
+- **R11F01T01P04:** almacenar tallas, colores y características descriptivas y comprobar que no generan variantes independientes
+- **R11F01T01P05:** registrar un borrador incompleto y comprobar que puede conservarse
+- **R11F01T01P06:** comprobar que pueden distinguirse los estados de borrador, publicado y retirado
 
 ##### R11F01T02 · Validar la información y las imágenes de los productos
 
@@ -3929,16 +3929,16 @@ La validación incluirá el tipo de archivo y los límites de tamaño configurad
 
 Los borradores podrán conservar campos obligatorios sin completar, pero los valores proporcionados deberán respetar las validaciones aplicables.
 
-- **R11F01T02P01:** validar un producto con todos los datos obligatorios y comprobar que se acepta.
-- **R11F01T02P02:** intentar publicar un producto sin nombre o descripción y comprobar que se rechaza.
-- **R11F01T02P03:** intentar publicar un producto sin categoría o con una categoría no admitida y comprobar que se rechaza.
-- **R11F01T02P04:** intentar publicar un producto con precio ausente, igual a cero o negativo y comprobar que se rechaza.
-- **R11F01T02P05:** introducir un precio con más de dos decimales y comprobar que se rechaza.
-- **R11F01T02P06:** comprobar que el precio válido se conserva sin errores de precisión decimal.
-- **R11F01T02P07:** intentar publicar un producto sin imagen principal y comprobar que se rechaza.
-- **R11F01T02P08:** intentar incorporar una imagen de tipo no admitido o que supere el límite configurado y comprobar que se rechaza.
-- **R11F01T02P09:** publicar un producto sin imágenes adicionales, tallas ni colores y comprobar que se permite.
-- **R11F01T02P10:** comprobar que un borrador puede conservar campos obligatorios incompletos sin hacerse público.
+- **R11F01T02P01:** validar un producto con todos los datos obligatorios y comprobar que se acepta
+- **R11F01T02P02:** intentar publicar un producto sin nombre o descripción y comprobar que se rechaza
+- **R11F01T02P03:** intentar publicar un producto sin categoría o con una categoría no admitida y comprobar que se rechaza
+- **R11F01T02P04:** intentar publicar un producto con precio ausente, igual a cero o negativo y comprobar que se rechaza
+- **R11F01T02P05:** introducir un precio con más de dos decimales y comprobar que se rechaza
+- **R11F01T02P06:** comprobar que el precio válido se conserva sin errores de precisión decimal
+- **R11F01T02P07:** intentar publicar un producto sin imagen principal y comprobar que se rechaza
+- **R11F01T02P08:** intentar incorporar una imagen de tipo no admitido o que supere el límite configurado y comprobar que se rechaza
+- **R11F01T02P09:** publicar un producto sin imágenes adicionales, tallas ni colores y comprobar que se permite
+- **R11F01T02P10:** comprobar que un borrador puede conservar campos obligatorios incompletos sin hacerse público
 
 #### R11F02 · Gestión administrativa del catálogo
 
@@ -3956,11 +3956,11 @@ La creación no exigirá completar todos los datos necesarios para la publicaci�
 
 El producto creado deberá permanecer fuera del catálogo público hasta que se publique expresamente.
 
-- **R11F02T01P01:** crear un producto como administrador general y comprobar que se registra como borrador.
-- **R11F02T01P02:** crear un borrador incompleto y comprobar que se permite.
-- **R11F02T01P03:** comprobar que un borrador recién creado no aparece en el catálogo público.
-- **R11F02T01P04:** consultar administrativamente el borrador y comprobar que sus datos se conservan.
-- **R11F02T01P05:** completar posteriormente los datos de un borrador y comprobar que pueden guardarse.
+- **R11F02T01P01:** crear un producto como administrador general y comprobar que se registra como borrador
+- **R11F02T01P02:** crear un borrador incompleto y comprobar que se permite
+- **R11F02T01P03:** comprobar que un borrador recién creado no aparece en el catálogo público
+- **R11F02T01P04:** consultar administrativamente el borrador y comprobar que sus datos se conservan
+- **R11F02T01P05:** completar posteriormente los datos de un borrador y comprobar que pueden guardarse
 
 ##### R11F02T02 · Implementar la modificación de productos
 
@@ -3981,14 +3981,14 @@ Las modificaciones de productos publicados deberán respetar los requisitos obli
 
 Los cambios realizados sobre un producto deberán persistirse sin alterar accidentalmente otros productos del catálogo.
 
-- **R11F02T02P01:** modificar el nombre y la descripción de un producto y comprobar que se guardan los cambios.
-- **R11F02T02P02:** cambiar la categoría de un producto y comprobar que se actualiza.
-- **R11F02T02P03:** modificar el precio de un producto y comprobar que se conserva el nuevo importe.
-- **R11F02T02P04:** incorporar imágenes adicionales y comprobar que quedan asociadas al producto correcto.
-- **R11F02T02P05:** sustituir la imagen principal de un producto y comprobar que se actualiza su referencia.
-- **R11F02T02P06:** modificar las tallas, colores o características descriptivas y comprobar que se conservan.
-- **R11F02T02P07:** intentar guardar una modificación que deje inválido un producto publicado y comprobar que se rechaza.
-- **R11F02T02P08:** modificar un producto y comprobar que no se alteran los datos de otros productos.
+- **R11F02T02P01:** modificar el nombre y la descripción de un producto y comprobar que se guardan los cambios
+- **R11F02T02P02:** cambiar la categoría de un producto y comprobar que se actualiza
+- **R11F02T02P03:** modificar el precio de un producto y comprobar que se conserva el nuevo importe
+- **R11F02T02P04:** incorporar imágenes adicionales y comprobar que quedan asociadas al producto correcto
+- **R11F02T02P05:** sustituir la imagen principal de un producto y comprobar que se actualiza su referencia
+- **R11F02T02P06:** modificar las tallas, colores o características descriptivas y comprobar que se conservan
+- **R11F02T02P07:** intentar guardar una modificación que deje inválido un producto publicado y comprobar que se rechaza
+- **R11F02T02P08:** modificar un producto y comprobar que no se alteran los datos de otros productos
 
 ##### R11F02T03 · Implementar las interfaces de administración de productos
 
@@ -4006,12 +4006,12 @@ La interfaz deberá permitir:
 
 Los formularios deberán mostrar los errores de validación y diferenciar el guardado de un borrador de su publicación.
 
-- **R11F02T03P01:** acceder como administrador general al listado de gestión y comprobar que muestra productos en diferentes estados.
-- **R11F02T03P02:** crear un borrador desde la interfaz y comprobar que queda registrado.
-- **R11F02T03P03:** editar un producto desde la interfaz y comprobar que se muestran los cambios.
-- **R11F02T03P04:** incorporar y sustituir imágenes desde la interfaz y comprobar que se actualiza su visualización.
-- **R11F02T03P05:** introducir datos inválidos y comprobar que la interfaz informa del motivo del rechazo.
-- **R11F02T03P06:** comprobar que el guardado de un borrador no provoca su publicación automática.
+- **R11F02T03P01:** acceder como administrador general al listado de gestión y comprobar que muestra productos en diferentes estados
+- **R11F02T03P02:** crear un borrador desde la interfaz y comprobar que queda registrado
+- **R11F02T03P03:** editar un producto desde la interfaz y comprobar que se muestran los cambios
+- **R11F02T03P04:** incorporar y sustituir imágenes desde la interfaz y comprobar que se actualiza su visualización
+- **R11F02T03P05:** introducir datos inválidos y comprobar que la interfaz informa del motivo del rechazo
+- **R11F02T03P06:** comprobar que el guardado de un borrador no provoca su publicación automática
 
 #### R11F03 · Publicación, retirada y conservación de productos
 
@@ -4031,12 +4031,12 @@ La publicación hará que el producto pueda consultarse desde el catálogo públ
 
 No se permitirá publicar productos incompletos o con datos inválidos.
 
-- **R11F03T01P01:** publicar un borrador válido y comprobar que cambia al estado publicado.
-- **R11F03T01P02:** comprobar que un producto recién publicado aparece en el catálogo público.
-- **R11F03T01P03:** intentar publicar un borrador sin los datos obligatorios y comprobar que se rechaza.
-- **R11F03T01P04:** intentar publicar un producto con precio inválido y comprobar que se rechaza.
-- **R11F03T01P05:** intentar publicar un producto sin imagen principal válida y comprobar que se rechaza.
-- **R11F03T01P06:** comprobar que una publicación rechazada conserva el estado anterior del producto.
+- **R11F03T01P01:** publicar un borrador válido y comprobar que cambia al estado publicado
+- **R11F03T01P02:** comprobar que un producto recién publicado aparece en el catálogo público
+- **R11F03T01P03:** intentar publicar un borrador sin los datos obligatorios y comprobar que se rechaza
+- **R11F03T01P04:** intentar publicar un producto con precio inválido y comprobar que se rechaza
+- **R11F03T01P05:** intentar publicar un producto sin imagen principal válida y comprobar que se rechaza
+- **R11F03T01P06:** comprobar que una publicación rechazada conserva el estado anterior del producto
 
 ##### R11F03T02 · Implementar la retirada y nueva publicación
 
@@ -4046,12 +4046,12 @@ La retirada impedirá su consulta pública, pero mantendrá el producto accesibl
 
 Un producto retirado podrá volver a publicarse cuando cumpla los requisitos correspondientes.
 
-- **R11F03T02P01:** retirar un producto publicado y comprobar que cambia al estado retirado.
-- **R11F03T02P02:** comprobar que un producto retirado deja de aparecer en el catálogo público.
-- **R11F03T02P03:** comprobar que el administrador general puede seguir consultando un producto retirado.
-- **R11F03T02P04:** volver a publicar un producto retirado válido y comprobar que reaparece públicamente.
-- **R11F03T02P05:** intentar volver a publicar un producto retirado con datos inválidos y comprobar que se rechaza.
-- **R11F03T02P06:** comprobar que una retirada no elimina la información ni las imágenes asociadas al producto.
+- **R11F03T02P01:** retirar un producto publicado y comprobar que cambia al estado retirado
+- **R11F03T02P02:** comprobar que un producto retirado deja de aparecer en el catálogo público
+- **R11F03T02P03:** comprobar que el administrador general puede seguir consultando un producto retirado
+- **R11F03T02P04:** volver a publicar un producto retirado válido y comprobar que reaparece públicamente
+- **R11F03T02P05:** intentar volver a publicar un producto retirado con datos inválidos y comprobar que se rechaza
+- **R11F03T02P06:** comprobar que una retirada no elimina la información ni las imágenes asociadas al producto
 
 ##### R11F03T03 · Conservar los productos sin eliminación física
 
@@ -4063,11 +4063,11 @@ La retirada será el procedimiento utilizado cuando un producto deba dejar de of
 
 Las operaciones relevantes de gestión deberán respetar las reglas de trazabilidad que se concreten en R12.
 
-- **R11F03T03P01:** retirar un producto y comprobar que su registro permanece almacenado.
-- **R11F03T03P02:** comprobar que un producto retirado conserva su identificador y sus datos.
-- **R11F03T03P03:** comprobar que no existe una acción de eliminación física de productos en la interfaz administrativa.
-- **R11F03T03P04:** comprobar que la retirada y recuperación de un producto conservan su continuidad como registro.
-- **R11F03T03P05:** comprobar que no existe una operación administrativa que permita eliminar físicamente un producto mediante una petición directa al backend.
+- **R11F03T03P01:** retirar un producto y comprobar que su registro permanece almacenado
+- **R11F03T03P02:** comprobar que un producto retirado conserva su identificador y sus datos
+- **R11F03T03P03:** comprobar que no existe una acción de eliminación física de productos en la interfaz administrativa
+- **R11F03T03P04:** comprobar que la retirada y recuperación de un producto conservan su continuidad como registro
+- **R11F03T03P05:** comprobar que no existe una operación administrativa que permita eliminar físicamente un producto mediante una petición directa al backend
 
 #### R11F04 · Consulta pública del catálogo
 
@@ -4092,11 +4092,11 @@ La información principal comprenderá:
 
 Los productos que no estén publicados deberán excluirse de la consulta pública.
 
-- **R11F04T01P01:** acceder al catálogo sin autenticación y comprobar que se muestra correctamente.
-- **R11F04T01P02:** consultar varios productos publicados y comprobar que aparecen sus tarjetas.
-- **R11F04T01P03:** comprobar que cada tarjeta muestra nombre, imagen principal, categoría y precio.
-- **R11F04T01P04:** comprobar que los borradores y productos retirados no aparecen en el listado.
-- **R11F04T01P05:** consultar el catálogo sin productos publicados y comprobar que se muestra un estado vacío adecuado.
+- **R11F04T01P01:** acceder al catálogo sin autenticación y comprobar que se muestra correctamente
+- **R11F04T01P02:** consultar varios productos publicados y comprobar que aparecen sus tarjetas
+- **R11F04T01P03:** comprobar que cada tarjeta muestra nombre, imagen principal, categoría y precio
+- **R11F04T01P04:** comprobar que los borradores y productos retirados no aparecen en el listado
+- **R11F04T01P05:** consultar el catálogo sin productos publicados y comprobar que se muestra un estado vacío adecuado
 
 ##### R11F04T02 · Implementar la búsqueda y el filtro por categoría
 
@@ -4110,13 +4110,13 @@ Ambos mecanismos podrán utilizarse conjuntamente.
 
 No se implementarán filtros avanzados por atributos, disponibilidad o establecimiento.
 
-- **R11F04T02P01:** buscar un producto por su nombre y comprobar que aparece en los resultados.
-- **R11F04T02P02:** realizar una búsqueda parcial y comprobar que encuentra los productos correspondientes.
-- **R11F04T02P03:** buscar utilizando diferentes combinaciones de mayúsculas y minúsculas y comprobar que el resultado es equivalente.
-- **R11F04T02P04:** seleccionar una categoría y comprobar que solamente aparecen productos publicados de esa categoría.
-- **R11F04T02P05:** combinar búsqueda por nombre y filtro por categoría y comprobar que se aplican ambas condiciones.
-- **R11F04T02P06:** realizar una búsqueda sin coincidencias y comprobar que se muestra un resultado vacío adecuado.
-- **R11F04T02P07:** comprobar que las búsquedas y los filtros no muestran borradores ni productos retirados.
+- **R11F04T02P01:** buscar un producto por su nombre y comprobar que aparece en los resultados
+- **R11F04T02P02:** realizar una búsqueda parcial y comprobar que encuentra los productos correspondientes
+- **R11F04T02P03:** buscar utilizando diferentes combinaciones de mayúsculas y minúsculas y comprobar que el resultado es equivalente
+- **R11F04T02P04:** seleccionar una categoría y comprobar que solamente aparecen productos publicados de esa categoría
+- **R11F04T02P05:** combinar búsqueda por nombre y filtro por categoría y comprobar que se aplican ambas condiciones
+- **R11F04T02P06:** realizar una búsqueda sin coincidencias y comprobar que se muestra un resultado vacío adecuado
+- **R11F04T02P07:** comprobar que las búsquedas y los filtros no muestran borradores ni productos retirados
 
 ##### R11F04T03 · Implementar las fichas públicas de productos
 
@@ -4138,12 +4138,12 @@ Las características opcionales no deberán presentarse como opciones de selecci
 
 La ficha deberá mantener una presentación adaptable a diferentes tamaños de pantalla.
 
-- **R11F04T03P01:** abrir la ficha de un producto publicado y comprobar que muestra su información principal.
-- **R11F04T03P02:** consultar un producto con imágenes adicionales y comprobar que pueden visualizarse.
-- **R11F04T03P03:** consultar un producto sin imágenes adicionales y comprobar que su ficha funciona correctamente.
-- **R11F04T03P04:** comprobar que las tallas y colores aparecen como información descriptiva y no como variantes seleccionables.
-- **R11F04T03P05:** consultar un producto sin características opcionales y comprobar que no aparecen campos vacíos innecesarios.
-- **R11F04T03P06:** comprobar que la ficha resulta utilizable en una pantalla de escritorio y en un dispositivo móvil.
+- **R11F04T03P01:** abrir la ficha de un producto publicado y comprobar que muestra su información principal
+- **R11F04T03P02:** consultar un producto con imágenes adicionales y comprobar que pueden visualizarse
+- **R11F04T03P03:** consultar un producto sin imágenes adicionales y comprobar que su ficha funciona correctamente
+- **R11F04T03P04:** comprobar que las tallas y colores aparecen como información descriptiva y no como variantes seleccionables
+- **R11F04T03P05:** consultar un producto sin características opcionales y comprobar que no aparecen campos vacíos innecesarios
+- **R11F04T03P06:** comprobar que la ficha resulta utilizable en una pantalla de escritorio y en un dispositivo móvil
 
 ##### R11F04T04 · Mostrar la información sobre disponibilidad y compra presencial
 
@@ -4155,10 +4155,10 @@ No se mostrarán existencias, cantidades disponibles ni información de disponib
 
 Tampoco se incluirán acciones de compra, reserva de artículos o realización de pedidos.
 
-- **R11F04T04P01:** consultar la ficha de un producto y comprobar que informa sobre la consulta presencial de disponibilidad.
-- **R11F04T04P02:** comprobar que, cuando se incluya un enlace al listado de establecimientos, este dirige correctamente a dicho listado.
-- **R11F04T04P03:** comprobar que la ficha no muestra existencias ni disponibilidad por establecimiento.
-- **R11F04T04P04:** comprobar que el catálogo y las fichas no ofrecen operaciones de compra, reserva de artículos o pedidos.
+- **R11F04T04P01:** consultar la ficha de un producto y comprobar que informa sobre la consulta presencial de disponibilidad
+- **R11F04T04P02:** comprobar que, cuando se incluya un enlace al listado de establecimientos, este dirige correctamente a dicho listado
+- **R11F04T04P03:** comprobar que la ficha no muestra existencias ni disponibilidad por establecimiento
+- **R11F04T04P04:** comprobar que el catálogo y las fichas no ofrecen operaciones de compra, reserva de artículos o pedidos
 
 #### R11F05 · Autorización y protección del catálogo
 
@@ -4176,12 +4176,12 @@ Solamente el administrador general podrá crear, modificar, publicar y retirar p
 
 Los gestores de establecimientos, usuarios registrados y visitantes no podrán utilizar las operaciones administrativas, aunque intenten invocarlas directamente.
 
-- **R11F05T01P01:** crear un producto como administrador general y comprobar que se permite.
-- **R11F05T01P02:** intentar crear un producto como gestor de establecimiento y comprobar que se rechaza.
-- **R11F05T01P03:** intentar modificar el precio de un producto como gestor y comprobar que se rechaza.
-- **R11F05T01P04:** intentar publicar o retirar un producto como usuario registrado sin permisos administrativos y comprobar que se rechaza.
-- **R11F05T01P05:** intentar realizar una operación administrativa sin autenticación y comprobar que se rechaza.
-- **R11F05T01P06:** comprobar que las restricciones se aplican también al invocar directamente las operaciones del backend.
+- **R11F05T01P01:** crear un producto como administrador general y comprobar que se permite
+- **R11F05T01P02:** intentar crear un producto como gestor de establecimiento y comprobar que se rechaza
+- **R11F05T01P03:** intentar modificar el precio de un producto como gestor y comprobar que se rechaza
+- **R11F05T01P04:** intentar publicar o retirar un producto como usuario registrado sin permisos administrativos y comprobar que se rechaza
+- **R11F05T01P05:** intentar realizar una operación administrativa sin autenticación y comprobar que se rechaza
+- **R11F05T01P06:** comprobar que las restricciones se aplican también al invocar directamente las operaciones del backend
 
 ##### R11F05T02 · Proteger la visibilidad y la integridad de los productos
 
@@ -4193,11 +4193,11 @@ Las consultas administrativas autorizadas podrán acceder a borradores y product
 
 No deberá ser posible modificar estados o datos protegidos evitando las validaciones del sistema mediante peticiones directas.
 
-- **R11F05T02P01:** solicitar públicamente la ficha de un borrador y comprobar que no se permite acceder a su información privada.
-- **R11F05T02P02:** solicitar públicamente la ficha de un producto retirado y comprobar que no se permite acceder a ella.
-- **R11F05T02P03:** consultar como administrador general un producto no publicado y comprobar que puede accederse a sus datos.
-- **R11F05T02P04:** intentar publicar directamente un producto incompleto mediante el backend y comprobar que se rechaza.
-- **R11F05T02P05:** comprobar que una operación administrativa rechazada no modifica el estado ni los datos del producto.
+- **R11F05T02P01:** solicitar públicamente la ficha de un borrador y comprobar que no se permite acceder a su información privada
+- **R11F05T02P02:** solicitar públicamente la ficha de un producto retirado y comprobar que no se permite acceder a ella
+- **R11F05T02P03:** consultar como administrador general un producto no publicado y comprobar que puede accederse a sus datos
+- **R11F05T02P04:** intentar publicar directamente un producto incompleto mediante el backend y comprobar que se rechaza
+- **R11F05T02P05:** comprobar que una operación administrativa rechazada no modifica el estado ni los datos del producto
 
 ---
 
@@ -4282,12 +4282,12 @@ No será obligatorio almacenar todos los valores anteriores y nuevos de un recur
 
 La representación concreta de estos datos se determinará durante el diseño del modelo de datos.
 
-- **R12F01T01P01:** registrar una operación administrativa y comprobar que se conserva su fecha y hora.
-- **R12F01T01P02:** comprobar que puede identificarse al usuario responsable de la operación.
-- **R12F01T01P03:** comprobar que se conserva el tipo de operación realizada.
-- **R12F01T01P04:** registrar operaciones sobre recursos diferentes y comprobar que puede identificarse el tipo e identificador del recurso afectado.
-- **R12F01T01P05:** registrar una modificación que requiera conservar valores anteriores y nuevos y comprobar que pueden consultarse.
-- **R12F01T01P06:** comprobar que un registro puede conservar referencias a movimientos o recursos relacionados sin duplicar sus datos completos.
+- **R12F01T01P01:** registrar una operación administrativa y comprobar que se conserva su fecha y hora
+- **R12F01T01P02:** comprobar que puede identificarse al usuario responsable de la operación
+- **R12F01T01P03:** comprobar que se conserva el tipo de operación realizada
+- **R12F01T01P04:** registrar operaciones sobre recursos diferentes y comprobar que puede identificarse el tipo e identificador del recurso afectado
+- **R12F01T01P05:** registrar una modificación que requiera conservar valores anteriores y nuevos y comprobar que pueden consultarse
+- **R12F01T01P06:** comprobar que un registro puede conservar referencias a movimientos o recursos relacionados sin duplicar sus datos completos
 
 ##### R12F01T02 · Limitar la información registrada a los datos necesarios
 
@@ -4307,11 +4307,11 @@ Los datos anteriores y nuevos solamente se conservarán cuando resulten necesari
 
 Las operaciones de consulta y navegación ordinaria no generarán registros funcionales específicos.
 
-- **R12F01T02P01:** registrar una modificación administrativa y comprobar que solamente se conservan los datos necesarios para su trazabilidad.
-- **R12F01T02P02:** realizar una operación relacionada con una cuenta y comprobar que no se almacenan contraseñas ni credenciales.
-- **R12F01T02P03:** comprobar que los registros no incluyen tokens de autenticación o sesión.
-- **R12F01T02P04:** consultar contenidos públicos y comprobar que no se generan registros funcionales de trazabilidad por la simple navegación.
-- **R12F01T02P05:** registrar una operación que no requiera valores anteriores y nuevos y comprobar que no se almacenan datos adicionales innecesarios.
+- **R12F01T02P01:** registrar una modificación administrativa y comprobar que solamente se conservan los datos necesarios para su trazabilidad
+- **R12F01T02P02:** realizar una operación relacionada con una cuenta y comprobar que no se almacenan contraseñas ni credenciales
+- **R12F01T02P03:** comprobar que los registros no incluyen tokens de autenticación o sesión
+- **R12F01T02P04:** consultar contenidos públicos y comprobar que no se generan registros funcionales de trazabilidad por la simple navegación
+- **R12F01T02P05:** registrar una operación que no requiera valores anteriores y nuevos y comprobar que no se almacenan datos adicionales innecesarios
 
 #### R12F02 · Registro de operaciones relevantes
 
@@ -4340,13 +4340,13 @@ Las operaciones deberán respetar los permisos establecidos en R02 y en los requ
 
 No se exigirá un comentario obligatorio para todas las operaciones administrativas. Se conservarán los motivos y comentarios cuando formen parte de las reglas particulares de la funcionalidad correspondiente.
 
-- **R12F02T01P01:** desactivar una cuenta y comprobar que se registra la operación y su responsable.
-- **R12F02T01P02:** asignar o retirar un rol administrativo y comprobar que queda identificado el cambio.
-- **R12F02T01P03:** activar o renovar administrativamente una membresía y comprobar que se conserva la información relevante de la operación.
-- **R12F02T01P04:** modificar un establecimiento y comprobar que se genera el registro administrativo correspondiente.
-- **R12F02T01P05:** modificar una ruta, evento o salida organizada y comprobar que puede identificarse el recurso afectado y el responsable.
-- **R12F02T01P06:** cancelar un bloque de aparcamiento mediante una operación válida y comprobar que queda registrada.
-- **R12F02T01P07:** publicar o retirar un producto de merchandising y comprobar que se conserva la trazabilidad administrativa.
+- **R12F02T01P01:** desactivar una cuenta y comprobar que se registra la operación y su responsable
+- **R12F02T01P02:** asignar o retirar un rol administrativo y comprobar que queda identificado el cambio
+- **R12F02T01P03:** activar o renovar administrativamente una membresía y comprobar que se conserva la información relevante de la operación
+- **R12F02T01P04:** modificar un establecimiento y comprobar que se genera el registro administrativo correspondiente
+- **R12F02T01P05:** modificar una ruta, evento o salida organizada y comprobar que puede identificarse el recurso afectado y el responsable
+- **R12F02T01P06:** cancelar un bloque de aparcamiento mediante una operación válida y comprobar que queda registrada
+- **R12F02T01P07:** publicar o retirar un producto de merchandising y comprobar que se conserva la trazabilidad administrativa
 
 ##### R12F02T02 · Integrar la trazabilidad con los historiales funcionales
 
@@ -4360,12 +4360,12 @@ El registro común identificará las intervenciones administrativas relevantes c
 
 La integración no deberá generar movimientos de créditos o reservas adicionales únicamente para representar un registro de trazabilidad.
 
-- **R12F02T02P01:** realizar un ajuste administrativo de créditos y comprobar que el historial de R04 conserva el movimiento correspondiente.
-- **R12F02T02P02:** comprobar que puede identificarse al administrador responsable de un ajuste de créditos.
-- **R12F02T02P03:** confirmar una reserva y comprobar que R10 conserva la información necesaria para identificarla.
-- **R12F02T02P04:** cancelar administrativamente una reserva y comprobar que pueden identificarse la cancelación, su origen y la devolución correspondiente.
-- **R12F02T02P05:** comprobar que el registro común puede referenciar una operación administrativa sin duplicar movimientos económicos internos.
-- **R12F02T02P06:** comprobar que una corrección mediante movimientos compensatorios conserva los registros originales y los nuevos movimientos de R04.
+- **R12F02T02P01:** realizar un ajuste administrativo de créditos y comprobar que el historial de R04 conserva el movimiento correspondiente
+- **R12F02T02P02:** comprobar que puede identificarse al administrador responsable de un ajuste de créditos
+- **R12F02T02P03:** confirmar una reserva y comprobar que R10 conserva la información necesaria para identificarla
+- **R12F02T02P04:** cancelar administrativamente una reserva y comprobar que pueden identificarse la cancelación, su origen y la devolución correspondiente
+- **R12F02T02P05:** comprobar que el registro común puede referenciar una operación administrativa sin duplicar movimientos económicos internos
+- **R12F02T02P06:** comprobar que una corrección mediante movimientos compensatorios conserva los registros originales y los nuevos movimientos de R04
 
 ##### R12F02T03 · Identificar las operaciones automáticas y separar los errores técnicos
 
@@ -4379,11 +4379,11 @@ Se utilizarán mecanismos de registro técnico proporcionados por la aplicación
 
 Los registros técnicos deberán respetar las restricciones de información sensible definidas en R12F01.
 
-- **R12F02T03P01:** ejecutar una asignación automática de créditos y comprobar que su historial permite identificar el origen automático.
-- **R12F02T03P02:** ejecutar una operación administrativa y comprobar que puede distinguirse de una operación automática.
-- **R12F02T03P03:** provocar el rechazo de una operación inválida y comprobar que no aparece como operación de negocio completada.
-- **R12F02T03P04:** provocar un error técnico controlado y comprobar que puede registrarse mediante los mecanismos técnicos correspondientes.
-- **R12F02T03P05:** comprobar que un registro técnico de error no incluye contraseñas, tokens ni credenciales.
+- **R12F02T03P01:** ejecutar una asignación automática de créditos y comprobar que su historial permite identificar el origen automático
+- **R12F02T03P02:** ejecutar una operación administrativa y comprobar que puede distinguirse de una operación automática
+- **R12F02T03P03:** provocar el rechazo de una operación inválida y comprobar que no aparece como operación de negocio completada
+- **R12F02T03P04:** provocar un error técnico controlado y comprobar que puede registrarse mediante los mecanismos técnicos correspondientes
+- **R12F02T03P05:** comprobar que un registro técnico de error no incluye contraseñas, tokens ni credenciales
 
 #### R12F03 · Consulta administrativa de la trazabilidad
 
@@ -4413,12 +4413,12 @@ Los gestores, usuarios registrados y visitantes no podrán acceder al registro c
 
 Esta restricción no afectará al acceso a los historiales funcionales que los distintos perfiles tengan autorizados.
 
-- **R12F03T01P01:** consultar el registro común como administrador general y comprobar que se permite.
-- **R12F03T01P02:** comprobar que la consulta devuelve los datos necesarios para identificar las operaciones registradas.
-- **R12F03T01P03:** recuperar varios registros y comprobar que pueden ordenarse cronológicamente.
-- **R12F03T01P04:** intentar consultar el registro común como gestor y comprobar que se rechaza.
-- **R12F03T01P05:** intentar consultar el registro común como usuario registrado o visitante y comprobar que se rechaza.
-- **R12F03T01P06:** comprobar que la restricción de acceso se aplica también a las peticiones directas al backend.
+- **R12F03T01P01:** consultar el registro común como administrador general y comprobar que se permite
+- **R12F03T01P02:** comprobar que la consulta devuelve los datos necesarios para identificar las operaciones registradas
+- **R12F03T01P03:** recuperar varios registros y comprobar que pueden ordenarse cronológicamente
+- **R12F03T01P04:** intentar consultar el registro común como gestor y comprobar que se rechaza
+- **R12F03T01P05:** intentar consultar el registro común como usuario registrado o visitante y comprobar que se rechaza
+- **R12F03T01P06:** comprobar que la restricción de acceso se aplica también a las peticiones directas al backend
 
 ##### R12F03T02 · Implementar la interfaz de consulta administrativa
 
@@ -4437,11 +4437,11 @@ La interfaz será exclusivamente de lectura.
 
 No se desarrollarán herramientas de edición, eliminación, exportación, estadísticas ni cuadros de mando avanzados de auditoría.
 
-- **R12F03T02P01:** acceder como administrador general a la interfaz y comprobar que muestra los registros.
-- **R12F03T02P02:** consultar diferentes operaciones y comprobar que se identifican sus responsables y recursos.
-- **R12F03T02P03:** consultar un registro con información adicional y comprobar que puede visualizarse.
-- **R12F03T02P04:** comprobar que la interfaz no ofrece acciones para modificar o eliminar registros.
-- **R12F03T02P05:** comprobar que un gestor no puede acceder a la interfaz administrativa de trazabilidad.
+- **R12F03T02P01:** acceder como administrador general a la interfaz y comprobar que muestra los registros
+- **R12F03T02P02:** consultar diferentes operaciones y comprobar que se identifican sus responsables y recursos
+- **R12F03T02P03:** consultar un registro con información adicional y comprobar que puede visualizarse
+- **R12F03T02P04:** comprobar que la interfaz no ofrece acciones para modificar o eliminar registros
+- **R12F03T02P05:** comprobar que un gestor no puede acceder a la interfaz administrativa de trazabilidad
 
 #### R12F04 · Integridad y protección de la trazabilidad
 
@@ -4463,12 +4463,12 @@ Tampoco deberá confirmarse una modificación que requiera trazabilidad si falla
 
 Las operaciones que afecten además a créditos o reservas deberán mantener las garantías específicas definidas en R04 y R10.
 
-- **R12F04T01P01:** completar una operación administrativa y comprobar que se conserva tanto el cambio como su registro.
-- **R12F04T01P02:** provocar un fallo al registrar la trazabilidad y comprobar que no se confirma una modificación que requiera ese registro.
-- **R12F04T01P03:** provocar un fallo en la operación principal y comprobar que no aparece como operación completada en el registro común.
-- **R12F04T01P04:** comprobar que una operación rechazada por falta de permisos no produce un registro funcional de operación completada.
-- **R12F04T01P05:** realizar una cancelación administrativa con devolución de créditos y comprobar la consistencia de sus registros e historiales.
-- **R12F04T01P06:** comprobar que una operación administrativa repetida no genera registros que representen falsamente modificaciones adicionales.
+- **R12F04T01P01:** completar una operación administrativa y comprobar que se conserva tanto el cambio como su registro
+- **R12F04T01P02:** provocar un fallo al registrar la trazabilidad y comprobar que no se confirma una modificación que requiera ese registro
+- **R12F04T01P03:** provocar un fallo en la operación principal y comprobar que no aparece como operación completada en el registro común
+- **R12F04T01P04:** comprobar que una operación rechazada por falta de permisos no produce un registro funcional de operación completada
+- **R12F04T01P05:** realizar una cancelación administrativa con devolución de créditos y comprobar la consistencia de sus registros e historiales
+- **R12F04T01P06:** comprobar que una operación administrativa repetida no genera registros que representen falsamente modificaciones adicionales
 
 ##### R12F04T02 · Impedir modificaciones y eliminaciones de los registros
 
@@ -4482,12 +4482,12 @@ Las restricciones deberán aplicarse en el backend y no depender únicamente de 
 
 La protección del registro común se complementará con las reglas de conservación específicas de los movimientos de créditos, reservas y demás recursos.
 
-- **R12F04T02P01:** registrar una operación y comprobar que no existe una función ordinaria para modificar su contenido.
-- **R12F04T02P02:** comprobar que no existe una función ordinaria para eliminar registros del historial común.
-- **R12F04T02P03:** intentar modificar un registro mediante una petición directa al backend y comprobar que no se permite.
-- **R12F04T02P04:** intentar eliminar un registro mediante una petición directa al backend y comprobar que no se permite.
-- **R12F04T02P05:** consultar repetidamente un registro y comprobar que permanece inalterado.
-- **R12F04T02P06:** comprobar que una operación posterior no sobrescribe ni destruye la información de trazabilidad de una operación anterior.
+- **R12F04T02P01:** registrar una operación y comprobar que no existe una función ordinaria para modificar su contenido
+- **R12F04T02P02:** comprobar que no existe una función ordinaria para eliminar registros del historial común
+- **R12F04T02P03:** intentar modificar un registro mediante una petición directa al backend y comprobar que no se permite
+- **R12F04T02P04:** intentar eliminar un registro mediante una petición directa al backend y comprobar que no se permite
+- **R12F04T02P05:** consultar repetidamente un registro y comprobar que permanece inalterado
+- **R12F04T02P06:** comprobar que una operación posterior no sobrescribe ni destruye la información de trazabilidad de una operación anterior
 
 ---
 
@@ -4499,20 +4499,20 @@ No modifican los requisitos principales ya definidos, pero deberán resolverse a
 
 ### 4.1 Cuenta y autenticación
 
-- decisión sobre la incorporación y funcionamiento de la recuperación de contraseña;
-- representación concreta de los estados de cuenta y roles en la base de datos.
+- decisión sobre la incorporación y funcionamiento de la recuperación de contraseña
+- representación concreta de los estados de cuenta y roles en la base de datos
 
 ### 4.2 Membresía
 
-- importe de las modalidades mensual, trimestral y anual;
-- representación concreta de los estados de membresía en la base de datos.
+- importe de las modalidades mensual, trimestral y anual
+- representación concreta de los estados de membresía en la base de datos
 
 ### 4.3 Créditos
 
-- cantidad base de créditos asignada por mes natural a una membresía activa;
-- precisión y regla de redondeo de las asignaciones proporcionales;
-- tipos de motivo disponibles para los ajustes administrativos;
-- cantidades utilizadas en los datos de demostración.
+- cantidad base de créditos asignada por mes natural a una membresía activa
+- precisión y regla de redondeo de las asignaciones proporcionales
+- tipos de motivo disponibles para los ajustes administrativos
+- cantidades utilizadas en los datos de demostración
 
 ### 4.4 Reservas
 
@@ -4521,13 +4521,13 @@ No modifican los requisitos principales ya definidos, pero deberán resolverse a
 
 ### 4.5 Establecimientos y datos de demostración
 
-- direcciones;
-- coordenadas;
-- horarios;
-- servicios concretos;
-- imágenes;
-- resto de datos definitivos de los establecimientos ficticios de Sevilla, Málaga y Granada;
-- campos obligatorios y validaciones concretas para crear establecimientos;
+- direcciones
+- coordenadas
+- horarios
+- servicios concretos
+- imágenes
+- resto de datos definitivos de los establecimientos ficticios de Sevilla, Málaga y Granada
+- campos obligatorios y validaciones concretas para crear establecimientos
 
 ### 4.6 Trazabilidad
 
