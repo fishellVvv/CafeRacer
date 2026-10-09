@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e">
     <diagram id="owxRamPMRNV85jGussol" name="01 - Área pública">
-        <mxGraphModel dx="628" dy="473" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+        <mxGraphModel dx="1485" dy="568" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -50,7 +50,7 @@
         </mxGraphModel>
     </diagram>
     <diagram id="gmcX39YZ5M0D13KF_-UJ" name="02 - Cuenta y servicios">
-        <mxGraphModel dx="907" dy="684" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1510" pageHeight="1030" math="0" shadow="0">
+        <mxGraphModel dx="1688" dy="645" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1510" pageHeight="1030" math="0" shadow="0">
             <root>
                 <mxCell id="MBFkyh1JrUqunw8UvYMS-0"/>
                 <mxCell id="MBFkyh1JrUqunw8UvYMS-1" parent="MBFkyh1JrUqunw8UvYMS-0"/>
@@ -130,7 +130,7 @@
         </mxGraphModel>
     </diagram>
     <diagram id="7jYWbx3tB6uvQkiCAsmN" name="03 - Gestión de establecimientos">
-        <mxGraphModel dx="907" dy="684" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1140" pageHeight="1050" math="0" shadow="0">
+        <mxGraphModel dx="1789" dy="684" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1140" pageHeight="1050" math="0" shadow="0">
             <root>
                 <mxCell id="JMQenRwJRoGd3uc77ULK-0"/>
                 <mxCell id="JMQenRwJRoGd3uc77ULK-1" parent="JMQenRwJRoGd3uc77ULK-0"/>
@@ -213,7 +213,7 @@
         </mxGraphModel>
     </diagram>
     <diagram id="efQIFiqaQr0-1dcCZV_u" name="04 - Administración general">
-        <mxGraphModel dx="753" dy="568" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="790" pageHeight="870" math="0" shadow="0">
+        <mxGraphModel dx="1531" dy="586" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="790" pageHeight="870" math="0" shadow="0">
             <root>
                 <mxCell id="IQdkECBzcxBxKmrTFs4u-0"/>
                 <mxCell id="IQdkECBzcxBxKmrTFs4u-1" parent="IQdkECBzcxBxKmrTFs4u-0"/>
