@@ -1630,11 +1630,14 @@ No se crearán entidades o relaciones adicionales sin una justificación funcion
 
 ### 3.13. Diagrama entidad-relación
 
-**Estado:** PENDIENTE
+El siguiente diagrama representa el modelo conceptual
+unificado de CafeRacer, con sus entidades, relaciones
+y cardinalidades.
 
-El diagrama E/R se elaborará una vez que el modelo conceptual esté suficientemente definido.
+![Modelo conceptual de datos de CafeRacer](diagrams/data-model/data-model.svg)
 
-Se utilizará preferentemente Draw.io, conservando la fuente editable y una exportación SVG legible.
+Las cardinalidades indicadas como `n/d` permanecen
+pendientes de concreción durante el diseño lógico.
 
 ---
 
