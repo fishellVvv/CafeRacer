@@ -56,9 +56,7 @@ Do not expand the project scope just because an implementation idea seems attrac
 
 ## Traceability
 
-Maintain traceability whenever possible:
-
-**Requirement → Function → Task → Test → Code → Commit**
+Maintain traceability whenever possible: **Requirement → Function → Task → Test → Code → Commit**
 
 When working on a change, identify the related requirement or use case if it is known.
 
@@ -66,9 +64,7 @@ Use `docs/03_requisitos_rftp.md` and `docs/04_casos_de_uso.md` as the main refer
 
 ## Working method
 
-Use an iterative workflow:
-
-**definition → documentation → design → implementation → tests → review → commit → documentation update**
+Use an iterative workflow: **definition → documentation → design → implementation → tests → review → commit → documentation update**
 
 When performing a task:
 

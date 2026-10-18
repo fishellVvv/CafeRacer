@@ -47,6 +47,8 @@ Las restricciones de acceso no se convertirán de forma automática en requisito
 
 Las cuestiones marcadas como pendientes solo se incorporarán al RFTP cuando exista una decisión confirmada o cuando su resolución sea necesaria para cerrar una función, tarea o prueba concreta.
 
+La gestión de imágenes de R05, R06, R07, R08 y R11 aplica las asociaciones específicas de D05: archivos reutilizables, principal y orden por asociación, sin repetir archivo ni posición por contenido y con un máximo de una principal. Los archivos referenciados, incluidos los GPX, no se eliminan físicamente. La principal es obligatoria para publicar merchandising; no se amplía esa obligación a otros contenidos.
+
 ---
 
 ## 2. Resumen de requisitos
@@ -528,12 +530,12 @@ Las peticiones directas a la API deberán estar sometidas a las mismas reglas qu
 
 ### R03 · Membresía CafeRacer
 
-**Requisito:** CafeRacer debe permitir que un usuario registrado solicite una membresía mensual, trimestral o anual y que la administración gestione su activación y renovación, concediendo sus ventajas únicamente mientras permanezca activa.
+**Requisito:** CafeRacer debe permitir que un usuario registrado solicite una membresía mensual, trimestral, semestral o anual y que la administración gestione su activación y renovación, concediendo sus ventajas únicamente mientras permanezca activa.
 
 **Ámbito confirmado:** Este requisito comprende:
 
 - membresía opcional asociada a una cuenta
-- modalidades mensual, trimestral y anual
+- modalidades mensual, trimestral, semestral y anual
 - selección de modalidad por parte del usuario
 - confirmación administrativa de la activación
 - renovación de la membresía
@@ -552,9 +554,12 @@ El sistema debe permitir que un usuario registrado solicite una membresía CafeR
 
 - mensual
 - trimestral
+- semestral
 - anual
 
-La solicitud no activará inmediatamente la membresía. Deberá permanecer pendiente hasta que sea confirmada por el administrador general.
+La solicitud no activará inmediatamente la membresía. Deberá permanecer pendiente hasta que sea confirmada por el administrador general. Las cuatro modalidades, sus tarifas y los ejemplos de cálculo se definen en el apartado 1.3 de [contexto y alcance](01_contexto_y_alcance.md#13-registro-y-membresía-caferacer).
+
+El usuario acepta las condiciones de contratación. La fecha de solicitud determina inicialmente el tramo hasta el día 15 inclusive o desde el 16 y su vencimiento. Si cambia el mes antes de confirmar, se conserva la solicitud, se recalculan las condiciones y se exige nueva aceptación; su fecha pasa a ser la referencia de calendario. Cada nuevo cambio de mes exige repetir esta actualización y aceptación.
 
 Cada usuario podrá disponer como máximo de una solicitud de membresía pendiente.
 
@@ -573,7 +578,7 @@ El sistema deberá poder conocer, cuando corresponda:
 - la fecha de finalización
 - si la membresía se encuentra vigente
 
-La representación concreta de estos datos y estados en la base de datos se definirá posteriormente al diseñar el modelo de datos.
+La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); su implementación permanece pendiente.
 
 - **R03F01T01P01:** comprobar que puede conservarse una solicitud de membresía con su modalidad asociada
 - **R03F01T01P02:** comprobar que puede almacenarse la información necesaria para conocer el periodo de vigencia de una membresía
@@ -592,6 +597,8 @@ La solicitud no deberá modificar las ventajas actuales del usuario hasta que se
 - **R03F01T02P03:** solicitar una membresía anual y comprobar que queda registrada con la modalidad correcta
 - **R03F01T02P04:** intentar crear una segunda solicitud mientras existe otra pendiente y comprobar que no se genera una nueva solicitud
 - **R03F01T02P05:** comprobar que una solicitud pendiente no concede todavía las ventajas de una membresía activa
+- **R03F01T02P06:** solicitar una modalidad semestral y comprobar duración de seis meses, tarifa total de 48,00 € y equivalente mensual de 8,00 €
+- **R03F01T02P07:** mantener una solicitud pendiente al cambiar de mes y comprobar que conserva su identidad, exige condiciones recalculadas y nueva aceptación, cuya fecha determina el calendario
 
 ##### R03F01T03 · Implementar la modificación de una solicitud pendiente
 
@@ -602,6 +609,7 @@ La modificación deberá actuar sobre la solicitud existente y no crear una soli
 - **R03F01T03P01:** cambiar una solicitud pendiente de modalidad mensual a trimestral y comprobar que se actualiza correctamente
 - **R03F01T03P02:** cambiar una solicitud pendiente a modalidad anual y comprobar que continúa existiendo una única solicitud
 - **R03F01T03P03:** intentar modificar una solicitud que ya haya sido confirmada y comprobar que la operación es rechazada
+- **R03F01T03P04:** cambiar de modalidad pendiente y comprobar que se muestran y aceptan las condiciones actualizadas de esa modalidad
 
 ##### R03F01T04 · Implementar la interfaz de solicitud de membresía
 
@@ -612,6 +620,8 @@ Cuando exista una solicitud pendiente, la interfaz deberá mostrar su estado y p
 - **R03F01T04P01:** seleccionar una modalidad desde la interfaz y comprobar que la solicitud queda registrada
 - **R03F01T04P02:** acceder con una solicitud pendiente y comprobar que su estado y modalidad se muestran correctamente
 - **R03F01T04P03:** modificar desde la interfaz la modalidad de una solicitud pendiente y comprobar que el cambio queda reflejado
+- **R03F01T04P04:** consultar las cuatro modalidades y comprobar tarifas de 10,00 €, 27,00 €, 48,00 € y 84,00 €, así como sus condiciones e importes informativos
+- **R03F01T04P05:** aceptar de nuevo una solicitud pendiente tras cambiar de mes y comprobar que la interfaz conserva la solicitud original y muestra el vencimiento actualizado
 
 ---
 
@@ -619,13 +629,18 @@ Cuando exista una solicitud pendiente, la interfaz deberá mostrar su estado y p
 
 El sistema debe permitir que el administrador general confirme una solicitud pendiente de membresía.
 
-En una primera activación, la vigencia comenzará en la fecha en que el administrador confirme la solicitud.
+En una primera activación, la vigencia comenzará al confirmar el administrador la solicitud. Para importes informativos y créditos, el día de confirmación cuenta completo y no se incluyen días anteriores. El instante exacto se conserva para trazabilidad.
+
+La fecha de fin es exclusiva y siempre el día 1. Si la referencia de contratación cae entre los días 1 y 15, el mes en curso cuenta como el primero; desde el 16 se añade su tramo proporcional más todos los meses completos de la modalidad. Se aplica el calendario `Europe/Madrid`, sin aniversarios de días 29, 30 o 31. La confirmación solo admite condiciones aceptadas correspondientes al mes actual.
+
+El importe informativo usa los días facturables del primer mes sobre sus días naturales, multiplicados por el equivalente mensual, más los meses completos incluidos; solo se redondea el resultado final a dos decimales. No se calculan importes por fracciones horarias.
 
 La duración se determinará según la modalidad seleccionada:
 
 - mensual: un mes
 - trimestral: tres meses
-- anual: un año
+- semestral: seis meses
+- anual: doce meses
 
 La confirmación administrativa representa dentro del alcance del TFG el hito que permitiría activar la membresía tras un proceso de contratación. No se realizará ningún pago económico real.
 
@@ -637,15 +652,23 @@ La confirmación deberá:
 
 - utilizar la modalidad seleccionada en la solicitud
 - establecer como inicio la fecha de confirmación
-- calcular la fecha de finalización según la modalidad
+- calcular la fecha de finalización según modalidad y referencia de contratación, sin desplazarla por una confirmación posterior dentro del mismo mes
+- comprobar la aceptación vigente y registrar las condiciones e importe informativo confirmados
 - dejar de considerar pendiente la solicitud
 - permitir que la membresía pase a considerarse activa
 
-- **R03F02T01P01:** confirmar una solicitud mensual y comprobar que la membresía comienza en la fecha de confirmación y tiene una duración de un mes
-- **R03F02T01P02:** confirmar una solicitud trimestral y comprobar que su periodo de vigencia corresponde a tres meses
-- **R03F02T01P03:** confirmar una solicitud anual y comprobar que su periodo de vigencia corresponde a un año
+- **R03F02T01P01:** confirmar una solicitud mensual del 10/10/2026 el 20/10/2026 y comprobar inicio efectivo el día 20 y fin exclusivo el 01/11/2026
+- **R03F02T01P02:** confirmar una solicitud trimestral con referencia 15/10/2026 y comprobar fin exclusivo el 01/01/2027
+- **R03F02T01P03:** confirmar una solicitud anual con referencia 16/10/2026 y comprobar fin exclusivo el 01/11/2027
 - **R03F02T01P04:** comprobar que después de la confirmación deja de existir una solicitud pendiente
 - **R03F02T01P05:** intentar confirmar una membresía con un usuario sin permisos de administrador general y comprobar que la operación es rechazada
+- **R03F02T01P06:** confirmar una modalidad semestral con solicitud y confirmación el 15/10/2026 y comprobar 44,39 € y fin exclusivo 01/04/2027
+- **R03F02T01P07:** confirmar una modalidad semestral con solicitud y confirmación el 16/10/2026 y comprobar 52,13 € y fin exclusivo 01/05/2027
+- **R03F02T01P08:** solicitar una semestral el 15/10/2026 y confirmarla el 16/10/2026, comprobando 44,13 €, fin exclusivo 01/04/2027 y ningún día anterior al 16 facturado ni acreditado
+- **R03F02T01P09:** conservar una solicitud mensual del 10/05/2027, aceptarla de nuevo el 17/06/2027 y confirmarla el 18/06/2027, comprobando fin exclusivo 01/08/2027 y cómputo desde el día 18
+- **R03F02T01P10:** intentar confirmar después de cambiar de mes sin nueva aceptación y comprobar que se rechaza, incluso si ya hubo una aceptación en otro mes anterior
+- **R03F02T01P11:** confirmar en distintos horarios del mismo día local y comprobar iguales días facturables y de créditos, conservando los instantes exactos
+- **R03F02T01P12:** calcular vencimientos con referencias los días 29, 30 y 31 y en febrero bisiesto y no bisiesto, comprobando meses naturales y ausencia de redondeos monetarios intermedios
 
 ##### R03F02T02 · Implementar la consulta administrativa de solicitudes pendientes
 
@@ -674,8 +697,8 @@ La renovación permanecerá pendiente hasta su confirmación por parte del admin
 
 Cuando la renovación se confirme:
 
-- si la membresía continúa activa, el nuevo periodo se añadirá a partir de su fecha de finalización actual
-- si la membresía ya ha expirado, el nuevo periodo comenzará en la fecha de confirmación administrativa
+- si la membresía continúa activa, se añaden los meses completos de la modalidad a partir de su fecha de finalización actual
+- si la membresía ya ha expirado, se aplican las reglas de activación inicial, con inicio efectivo en la confirmación administrativa
 
 ##### R03F03T01 · Implementar la solicitud de renovación
 
@@ -700,15 +723,16 @@ El nuevo periodo deberá comenzar a partir de la fecha de finalización vigente,
 - **R03F03T02P02:** renovar con modalidad trimestral y comprobar que se añaden tres meses a la fecha de finalización actual
 - **R03F03T02P03:** renovar con modalidad anual y comprobar que se añade un año a la fecha de finalización actual
 - **R03F03T02P04:** cambiar de modalidad durante la renovación y comprobar que la ampliación utiliza la nueva modalidad seleccionada
+- **R03F03T02P05:** renovar anticipadamente con modalidad semestral y comprobar que se añaden seis meses completos desde el vencimiento vigente, con importe informativo de 48,00 € y sin tramo proporcional adicional
 
 ##### R03F03T03 · Implementar la renovación de una membresía expirada
 
 Implementar la confirmación administrativa de una renovación cuando la membresía haya expirado antes de ser confirmada.
 
-En este caso, el nuevo periodo deberá comenzar en la fecha de confirmación y no en la antigua fecha de finalización.
+En este caso, el nuevo periodo deberá comenzar en la fecha de confirmación y no en la antigua fecha de finalización. El vencimiento, las condiciones aceptadas y el importe siguen las reglas de activación inicial, conservando la misma membresía y su historial.
 
 - **R03F03T03P01:** renovar una membresía expirada y comprobar que el nuevo inicio coincide con la fecha de confirmación
-- **R03F03T03P02:** comprobar que la nueva fecha de finalización se calcula desde el nuevo inicio conforme a la modalidad seleccionada
+- **R03F03T03P02:** comprobar que el fin exclusivo se calcula conforme a la modalidad y referencia de contratación, aplicando las reglas de activación inicial
 - **R03F03T03P03:** solicitar una renovación mientras la membresía está activa, dejar que expire antes de confirmarla y comprobar que al confirmarse comienza un nuevo periodo desde dicha confirmación
 
 ##### R03F03T04 · Implementar la interfaz de renovación
@@ -733,7 +757,7 @@ Cuando dicho periodo finalice, el usuario deberá dejar de disponer de las funci
 
 Implementar la lógica que permita determinar si la membresía de un usuario se encuentra activa en el momento de realizar una operación.
 
-La comprobación deberá considerar las fechas de inicio y finalización correspondientes al periodo vigente.
+La comprobación deberá considerar el inicio inclusivo y el fin exclusivo del periodo confirmado en el calendario de `Europe/Madrid`, sin conceder acceso antes de la confirmación efectiva.
 
 No será necesario depender de una modificación manual realizada por el administrador cuando llegue la fecha de expiración.
 
@@ -741,6 +765,7 @@ No será necesario depender de una modificación manual realizada por el adminis
 - **R03F04T01P02:** comprobar que una membresía cuyo periodo haya finalizado deja de considerarse activa
 - **R03F04T01P03:** comprobar que una solicitud pendiente no se considera una membresía activa
 - **R03F04T01P04:** comprobar que una renovación confirmada vuelve a proporcionar una membresía activa durante su nuevo periodo
+- **R03F04T01P05:** consultar justo antes y desde el día de fin exclusivo en Europe/Madrid, incluyendo cambios de horario, y comprobar el límite de vigencia sin anticipar la activación a la confirmación
 
 ##### R03F04T02 · Implementar la consulta de la membresía propia
 
@@ -838,7 +863,7 @@ Quedan fuera del alcance inicial la compra directa de créditos, las transferenc
 
 #### R04F01 · Saldos e historial de créditos
 
-El sistema debe mantener un saldo de créditos para cada usuario registrado y un saldo promocional para cada establecimiento CafeRacer.
+El sistema debe mantener un saldo de créditos para cada usuario registrado y un saldo promocional para cada establecimiento CafeRacer. Saldos, movimientos y costes en créditos son enteros; las cantidades fraccionarias introducidas en operaciones se rechazan, sin confundirlas con el redondeo del cálculo proporcional automático.
 
 Todo cambio en un saldo deberá producirse mediante una operación de créditos registrada. Los saldos no podrán modificarse mediante la edición o eliminación de movimientos históricos.
 
@@ -848,7 +873,7 @@ Los créditos no utilizados no caducarán y la expiración de una membresía no 
 
 Implementar la persistencia necesaria para mantener los saldos de usuarios y establecimientos y registrar los movimientos que los modifican.
 
-Cada movimiento deberá permitir conservar, cuando corresponda:
+Cada movimiento conservará siempre la fecha y hora, cantidad y saldo resultante; el resto de la información se conserva cuando corresponda:
 
 - fecha y hora
 - tipo de operación
@@ -860,12 +885,13 @@ Cada movimiento deberá permitir conservar, cuando corresponda:
 - saldo resultante
 - relación con el recurso u operación que haya originado el movimiento cuando exista
 
-La representación concreta de cuentas, saldos y movimientos en la base de datos se definirá posteriormente al diseñar el modelo de datos.
+La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); su implementación permanece pendiente.
 
 - **R04F01T01P01:** comprobar que un usuario registrado puede disponer de un saldo de créditos
 - **R04F01T01P02:** comprobar que un establecimiento puede disponer de un saldo promocional independiente
 - **R04F01T01P03:** registrar un movimiento y comprobar que conserva la información necesaria para reconstruir la operación
 - **R04F01T01P04:** comprobar que los movimientos de usuarios y establecimientos pueden distinguirse correctamente
+- **R04F01T01P05:** comprobar que todo movimiento conserva obligatoriamente el saldo resultante de su cuenta, también en transferencias, ajustes, consumos y devoluciones
 
 ##### R04F01T02 · Implementar la consulta del saldo y movimientos propios
 
@@ -893,7 +919,7 @@ Cada movimiento deberá mostrar la información necesaria para que el usuario pu
 
 Los usuarios con una membresía activa recibirán una cantidad de créditos definida para cada mes natural.
 
-La cantidad base mensual se determinará posteriormente como parámetro del sistema.
+La cantidad base es de 1.200 créditos enteros por mes natural completamente cubierto.
 
 La asignación deberá ser proporcional al número de días del mes natural durante los que la membresía se encuentre activa.
 
@@ -907,7 +933,7 @@ Si la membresía cubre el mes natural completo, corresponderá la asignación me
 
 Si solo cubre una parte del mes, corresponderá la parte proporcional.
 
-La precisión o regla de redondeo necesaria para representar cantidades no enteras se concretará junto con la cantidad mensual y el modelo definitivo de créditos.
+Las asignaciones proporcionales se redondean al entero más cercano, con los medios hacia arriba. Para cada usuario y mes se calcula el total correspondiente a los días cubiertos y se resta lo ya asignado, generando únicamente una diferencia positiva. No se suman prorrateos redondeados de forma independiente que alteren el total mensual.
 
 ##### R04F02T01 · Calcular la asignación correspondiente a un mes natural
 
@@ -917,8 +943,9 @@ El cálculo deberá tener en cuenta las fechas de inicio y finalización de la m
 
 - **R04F02T01P01:** utilizar una membresía activa durante todo un mes y comprobar que corresponde la asignación mensual completa
 - **R04F02T01P02:** utilizar una membresía que comience durante el mes y comprobar que la asignación se calcula únicamente sobre los días cubiertos
-- **R04F02T01P03:** utilizar una membresía que expire durante el mes y comprobar que la asignación se calcula únicamente sobre los días cubiertos
+- **R04F02T01P03:** utilizar una membresía con fin exclusivo el primer día del mes siguiente y comprobar que ese día no se incluye en la cobertura del mes anterior
 - **R04F02T01P04:** comprobar el cálculo en meses con diferente número de días
+- **R04F02T01P05:** cubrir un mes completo y comprobar exactamente 1.200 créditos enteros; cubrir los 16 días desde el 16/10/2026 y comprobar 619 créditos
 
 ##### R04F02T02 · Realizar la primera asignación al activar una membresía
 
@@ -937,10 +964,10 @@ Implementar el proceso que, al comenzar un mes natural, determine los días de d
 
 Si en ese momento la membresía cubre el mes completo, se asignará la cantidad mensual completa.
 
-Si la fecha de finalización se encuentra dentro del mes, se asignará únicamente la parte proporcional conocida en ese momento.
+El día de fin exclusivo no aporta cobertura. Si el periodo termina el primer día del mes que comienza, no corresponde una asignación para ese nuevo mes.
 
 - **R04F02T03P01:** comenzar un mes con una membresía que cubra todo el periodo y comprobar que se genera la asignación completa
-- **R04F02T03P02:** comenzar un mes con una membresía que expire antes de finalizarlo y comprobar que se genera una asignación proporcional
+- **R04F02T03P02:** comenzar un mes en la fecha de fin exclusivo de una membresía y comprobar que no se asignan créditos por el periodo terminado
 - **R04F02T03P03:** comenzar un mes sin una membresía activa y comprobar que no se genera una asignación
 - **R04F02T03P04:** comprobar que ejecutar nuevamente el proceso para el mismo usuario y periodo no duplica una asignación ya realizada
 
@@ -958,14 +985,16 @@ Esta operación deberá quedar registrada como parte de la asignación de crédi
 - **R04F02T04P02:** renovar una membresía sin ampliar los días cubiertos del mes actual y comprobar que no se generan créditos adicionales para dicho mes
 - **R04F02T04P03:** comprobar que la suma de las asignaciones realizadas para un mismo mes coincide con la cantidad que corresponde a los días finalmente cubiertos
 - **R04F02T04P04:** comprobar que una renovación no provoca una asignación duplicada del mismo periodo
+- **R04F02T04P05:** comprobar que el nuevo abono es la diferencia entre el total proporcional redondeado y lo ya abonado, y que el acumulado coincide con la cobertura sin sumar redondeos independientes
+- **R04F02T04P06:** ejecutar concurrentemente dos procesamientos de ampliación para el mismo usuario y mes y comprobar que la diferencia se concede una sola vez
 
 ##### R04F02T05 · Gestionar una reactivación dentro de un mes ya iniciado
 
 Cuando una membresía expirada vuelva a activarse mediante una renovación confirmada, implementar la asignación correspondiente a los nuevos días cubiertos del mes natural.
 
-Si el usuario ya hubiera recibido créditos por un periodo anterior del mismo mes, el sistema deberá conservar dicha asignación y añadir únicamente los créditos correspondientes al nuevo periodo de vigencia.
+Se conservan el saldo y los movimientos anteriores. La asignación del mes reactivado considera exclusivamente los días cubiertos desde la confirmación y descuenta cualquier asignación ya registrada para ese usuario y mes.
 
-- **R04F02T05P01:** expirar una membresía y renovarla posteriormente durante el mismo mes, comprobando que se asignan créditos por los nuevos días cubiertos
+- **R04F02T05P01:** dejar caducar una membresía el día 1 y reactivarla durante ese mes, comprobando que se asignan créditos únicamente desde el día de confirmación
 - **R04F02T05P02:** comprobar que los créditos recibidos anteriormente durante ese mes no se eliminan ni se vuelven a generar
 - **R04F02T05P03:** comprobar que la asignación total del mes corresponde al conjunto de días en los que existió una membresía activa
 
@@ -994,7 +1023,7 @@ Si se detecta un error después de confirmar la operación, deberá realizarse u
 
 Implementar en el backend una operación que permita al administrador general añadir una cantidad de créditos al saldo de un usuario.
 
-La cantidad introducida deberá ser superior a cero.
+La cantidad introducida deberá ser entera y superior a cero.
 
 La operación deberá registrar el tipo de motivo y el comentario obligatorio proporcionados por el administrador.
 
@@ -1002,14 +1031,14 @@ La operación deberá registrar el tipo de motivo y el comentario obligatorio pr
 - **R04F03T01P02:** comprobar que el movimiento registra el administrador que realiza la operación, la cantidad, el tipo de motivo y el comentario
 - **R04F03T01P03:** intentar realizar el incremento sin seleccionar un tipo de motivo y comprobar que la operación es rechazada
 - **R04F03T01P04:** intentar realizar el incremento sin comentario y comprobar que la operación es rechazada
-- **R04F03T01P05:** intentar utilizar una cantidad igual o inferior a cero y comprobar que la operación es rechazada
+- **R04F03T01P05:** intentar utilizar una cantidad fraccionaria, igual o inferior a cero y comprobar que la operación es rechazada
 - **R04F03T01P06:** intentar realizar la operación con un usuario sin permisos de administrador general y comprobar que es rechazada
 
 ##### R04F03T02 · Implementar la reducción administrativa de créditos de un usuario
 
 Implementar en el backend una operación independiente que permita al administrador general restar créditos del saldo de un usuario.
 
-La cantidad indicada deberá ser positiva y representar los créditos que se desean retirar.
+La cantidad indicada deberá ser entera y positiva y representar los créditos que se desean retirar.
 
 La operación deberá rechazarse cuando su aplicación provocase un saldo negativo.
 
@@ -1077,7 +1106,7 @@ Implementar en el backend una operación que permita al administrador general a�
 
 Implementar una operación independiente que permita al administrador general retirar créditos promocionales de un establecimiento.
 
-La cantidad indicada deberá ser positiva y la reducción se rechazará si supera el saldo disponible.
+La cantidad indicada deberá ser entera y positiva y la reducción se rechazará si supera el saldo disponible.
 
 - **R04F04T02P01:** reducir el saldo promocional y comprobar que se descuenta la cantidad indicada
 - **R04F04T02P02:** intentar retirar más créditos de los disponibles y comprobar que la operación es rechazada
@@ -1123,13 +1152,14 @@ El gestor no podrá crear créditos durante esta operación ni utilizar crédito
 
 Implementar en el backend una operación que retire créditos del saldo promocional del establecimiento y añada la misma cantidad al saldo del usuario beneficiario.
 
-Ambas modificaciones deberán formar parte de una única operación consistente, de forma que no pueda completarse únicamente uno de los dos cambios.
+Ambas modificaciones y sus movimientos contrapuestos deberán formar parte de una única transacción, asociados mediante un identificador común de operación. Cada movimiento conservará su saldo resultante y no podrá completarse únicamente uno de los dos cambios.
 
 - **R04F05T01P01:** transferir créditos a un usuario registrado y comprobar que disminuye el saldo del establecimiento y aumenta en la misma cantidad el saldo del usuario
 - **R04F05T01P02:** realizar una transferencia a un usuario sin membresía activa y comprobar que la operación es válida
 - **R04F05T01P03:** intentar transferir una cantidad superior al saldo del establecimiento y comprobar que la operación es rechazada
-- **R04F05T01P04:** intentar transferir una cantidad igual o inferior a cero y comprobar que la operación es rechazada
+- **R04F05T01P04:** intentar transferir una cantidad fraccionaria, igual o inferior a cero y comprobar que la operación es rechazada
 - **R04F05T01P05:** intentar realizar la transferencia sin indicar un motivo o concepto y comprobar que es rechazada
+- **R04F05T01P06:** comprobar que cargo y abono comparten identificador de operación y conservan sus respectivos saldos resultantes; provocar un fallo intermedio y comprobar reversión completa
 
 ##### R04F05T02 · Aplicar la restricción del gestor por establecimiento
 
@@ -1748,7 +1778,7 @@ El modelo deberá permitir conocer también:
 
 El estado de publicación deberá distinguirse de la responsabilidad sobre la gestión de la ruta.
 
-La representación concreta de estos datos se definirá al diseñar el modelo de datos.
+La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); su implementación permanece pendiente.
 
 - **R06F01T01P01:** registrar una ruta y comprobar que se conservan sus datos principales
 - **R06F01T01P02:** comprobar que pueden almacenarse rutas con dificultades diferentes
@@ -1760,7 +1790,7 @@ La representación concreta de estos datos se definirá al diseñar el modelo de
 
 Implementar la estructura necesaria para almacenar el punto de salida, el punto de llegada y los posibles puntos de interés intermedios.
 
-Los puntos intermedios deberán conservar su orden dentro del recorrido.
+Los puntos deberán tener posición única en su ruta y coordenadas propias obligatorias, incluso si referencian un establecimiento. Latitud y longitud se representan mediante NUMERIC(9,6), con rangos de −90 a 90 y de −180 a 180 respectivamente. Se permiten coordenadas y establecimientos repetidos en distintos puntos; no se incorpora PostGIS ni un catálogo independiente de lugares.
 
 No será obligatorio que los puntos correspondan a establecimientos CafeRacer.
 
@@ -1768,6 +1798,8 @@ No será obligatorio que los puntos correspondan a establecimientos CafeRacer.
 - **R06F01T02P02:** registrar varios puntos intermedios y comprobar que mantienen el orden establecido
 - **R06F01T02P03:** comprobar que puede registrarse una ruta sin puntos intermedios
 - **R06F01T02P04:** comprobar que puede identificarse un establecimiento CafeRacer como punto del recorrido cuando corresponda
+- **R06F01T02P05:** registrar puntos con coordenadas o establecimientos repetidos y comprobar que mantienen identidades y posiciones distintas
+- **R06F01T02P06:** rechazar coordenadas ausentes o fuera de rango y posiciones duplicadas; cambiar las coordenadas del establecimiento y comprobar que no se derivan ni alteran las del punto
 
 ##### R06F01T03 · Validar la información de las rutas
 
@@ -1776,14 +1808,14 @@ Implementar en el backend las validaciones correspondientes a los campos obligat
 Como mínimo, deberán comprobarse:
 
 - existencia de un nombre
-- existencia de punto de salida y llegada
+- exactamente un punto de salida y uno de llegada correctamente ordenados al publicar o asociar a una salida; los borradores pueden estar incompletos
 - dificultad perteneciente a los valores admitidos
 - tipo de recorrido válido
 - porcentaje offroad comprendido entre 0 y 100 cuando se informe
 
 - **R06F01T03P01:** crear una ruta con datos válidos y comprobar que la operación es aceptada
 - **R06F01T03P02:** intentar crear una ruta sin nombre y comprobar que se rechaza
-- **R06F01T03P03:** intentar crear una ruta sin punto de salida o llegada y comprobar que se rechaza
+- **R06F01T03P03:** guardar un borrador sin punto de salida o llegada y comprobar que se permite, rechazando su publicación o asociación a una salida mientras esté incompleto
 - **R06F01T03P04:** introducir una dificultad o tipo de recorrido no admitidos y comprobar que se rechazan
 - **R06F01T03P05:** introducir un porcentaje offroad fuera del intervalo permitido y comprobar que se rechaza
 
@@ -1953,6 +1985,7 @@ En la primera publicación, la ruta pasará a estar bajo gestión central.
 - **R06F04T03P03:** intentar publicar una ruta como gestor y comprobar que la operación es rechazada
 - **R06F04T03P04:** publicar una ruta creada por un gestor y comprobar que pasa a gestión central
 - **R06F04T03P05:** comprobar que el gestor original deja de poder editarla después de la publicación
+- **R06F04T03P06:** rechazar la publicación con extremos ausentes, duplicados o incorrectamente ordenados y permitirla cuando el recorrido esté completo
 
 ##### R06F04T04 · Implementar la retirada de rutas del catálogo
 
@@ -2077,7 +2110,7 @@ Los gestores podrán utilizar:
 
 El administrador general podrá gestionar las asociaciones dentro de su ámbito global de administración.
 
-Una ruta no publicada podrá utilizarse en una salida sin que ello implique incorporarla al catálogo oficial.
+Una ruta no publicada podrá utilizarse en una salida sin que ello implique incorporarla al catálogo oficial, siempre que el recorrido esté completo, con salida y llegada únicas y correctamente ordenadas.
 
 La retirada de una ruta del catálogo público no deberá eliminar las asociaciones ni la información necesaria para conservar el historial de las salidas.
 
@@ -2091,6 +2124,7 @@ La creación y gestión de la salida se desarrollará dentro de `R08 · Salidas 
 - **R06F06T01P02:** asociar una ruta no publicada del establecimiento a una salida propia y comprobar que se permite
 - **R06F06T01P03:** asociar la misma ruta a varias salidas y comprobar que se conservan todas las relaciones
 - **R06F06T01P04:** intentar asociar como gestor una ruta no publicada de otro establecimiento y comprobar que se rechaza
+- **R06F06T01P05:** intentar asociar un borrador de ruta incompleto a una salida y comprobar que se rechaza hasta completar y ordenar su recorrido
 
 ##### R06F06T02 · Presentar la información del recorrido desde una salida
 
@@ -2197,7 +2231,7 @@ La información contemplada incluirá:
 - estado de publicación
 - estado de cancelación
 
-La representación concreta de estos datos y de los estados se definirá al diseñar el modelo de datos.
+La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); su implementación permanece pendiente.
 
 - **R07F01T01P01:** registrar un evento y comprobar que se conservan sus datos principales
 - **R07F01T01P02:** comprobar que el evento queda asociado al establecimiento correspondiente
@@ -2211,7 +2245,7 @@ Implementar las validaciones necesarias para asegurar que los datos de cada even
 
 Los eventos informativos deberán poder registrarse sin capacidad reservable, periodo de inscripción ni coste en créditos.
 
-Los eventos reservables requerirán una capacidad válida, un periodo de reserva coherente y un coste en créditos no negativo.
+Los eventos reservables requerirán una capacidad válida, un periodo de reserva coherente y un coste en créditos entero y no negativo.
 
 La modalidad deberá pertenecer a los valores admitidos.
 
@@ -2594,7 +2628,7 @@ El modelo deberá conservar las relaciones de cada salida con su establecimiento
 
 También deberá permitir distinguir su estado de publicación y cancelación.
 
-La representación concreta de estos datos se definirá al diseñar el modelo de datos.
+La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); su implementación permanece pendiente.
 
 - **R08F01T01P01:** registrar una salida y comprobar que se conservan sus datos principales
 - **R08F01T01P02:** comprobar que la salida queda asociada al establecimiento correspondiente
@@ -2617,7 +2651,7 @@ Como mínimo, deberán comprobarse:
 - punto de encuentro
 - capacidad positiva
 - periodo de inscripción coherente con la fecha de la actividad
-- coste en créditos no negativo
+- coste en créditos entero y no negativo
 
 La fecha y hora de finalización prevista deberán ser posteriores a las de inicio.
 
@@ -2647,13 +2681,14 @@ Un gestor podrá asociar a las salidas de su establecimiento:
 
 El administrador general podrá utilizar las rutas disponibles dentro de su ámbito global de gestión.
 
-La existencia de una ruta no publicada no impedirá utilizarla en una salida autorizada.
+La existencia de una ruta no publicada no impedirá utilizarla en una salida autorizada, pero deberá tener el recorrido completo y correctamente ordenado antes de asociarla.
 
 - **R08F01T03P01:** asociar una ruta publicada a una salida y comprobar que se permite
 - **R08F01T03P02:** asociar una ruta no publicada gestionada por el mismo establecimiento y comprobar que se permite
 - **R08F01T03P03:** intentar asociar como gestor una ruta no publicada de otro establecimiento y comprobar que se rechaza
 - **R08F01T03P04:** comprobar que una ruta asociada a una salida no se publica automáticamente en el catálogo general
 - **R08F01T03P05:** comprobar que las relaciones con las rutas se mantienen cuando estas son retiradas posteriormente del catálogo público
+- **R08F01T03P06:** intentar asociar una ruta no publicada incompleta y comprobar que se rechaza; completar y ordenar el recorrido y comprobar que se admite dentro del ámbito autorizado
 
 ---
 
@@ -3035,7 +3070,7 @@ Implementar la persistencia necesaria para almacenar los bloques y su relación 
 
 El modelo deberá permitir conocer la capacidad de cada bloque y distinguir los bloques disponibles de aquellos que hayan sido cancelados.
 
-La representación concreta de los datos se definirá al diseñar el modelo de datos.
+La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); su implementación permanece pendiente.
 
 - **R09F01T01P01:** registrar un bloque y comprobar que se conservan sus datos principales
 - **R09F01T01P02:** comprobar que queda asociado al establecimiento correspondiente
@@ -3053,7 +3088,7 @@ Como mínimo, deberán comprobarse:
 - fecha y horario válidos
 - coherencia entre el inicio y el fin de la franja
 - capacidad positiva
-- coste en créditos no negativo
+- coste en créditos entero y no negativo
 
 - **R09F01T02P01:** crear un bloque con datos válidos y comprobar que se acepta
 - **R09F01T02P02:** intentar crear un bloque sin establecimiento válido y comprobar que se rechaza
@@ -3426,7 +3461,7 @@ La información deberá permitir identificar:
 - fecha y origen de la cancelación, cuando corresponda
 - movimiento de devolución asociado, cuando exista
 
-La representación concreta de estas relaciones se definirá durante el diseño del modelo de datos.
+La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); su implementación permanece pendiente.
 
 - **R10F01T01P01:** registrar una reserva de evento y comprobar que queda vinculada al usuario y al evento
 - **R10F01T01P02:** registrar una reserva de salida y comprobar que se conserva su relación con la actividad
@@ -3904,7 +3939,7 @@ Las categorías utilizarán los valores predefinidos, sin requerir una entidad a
 
 Las características descriptivas no representarán variantes con precios, identificadores o existencias independientes.
 
-La representación concreta de los datos y sus relaciones se definirá durante el diseño del modelo de datos.
+La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); su implementación permanece pendiente.
 
 - **R11F01T01P01:** registrar un producto y comprobar que se conservan sus datos principales
 - **R11F01T01P02:** comprobar que cada producto dispone de un identificador que permite distinguirlo de los demás
@@ -3995,6 +4030,8 @@ Los cambios realizados sobre un producto deberán persistirse sin alterar accide
 - **R11F02T02P06:** modificar las tallas, colores o características descriptivas y comprobar que se conservan
 - **R11F02T02P07:** intentar guardar una modificación que deje inválido un producto publicado y comprobar que se rechaza
 - **R11F02T02P08:** modificar un producto y comprobar que no se alteran los datos de otros productos
+- **R11F02T02P09:** reutilizar una imagen en contenidos distintos y comprobar que principal y orden son independientes en cada asociación
+- **R11F02T02P10:** rechazar archivo repetido, posición repetida o más de una principal en un mismo contenido; impedir eliminar físicamente un archivo aún referenciado y dejar intactas las demás asociaciones al retirar una imagen
 
 ##### R11F02T03 · Implementar las interfaces de administración de productos
 
@@ -4286,7 +4323,7 @@ La información contemplada incluirá:
 
 No será obligatorio almacenar todos los valores anteriores y nuevos de un recurso cuando su modificación pueda reconstruirse mediante la información ya conservada.
 
-La representación concreta de estos datos se determinará durante el diseño del modelo de datos.
+La representación utiliza claves foráneas específicas a los tipos de recursos administrativos auditables, con exactamente un recurso principal informado. Las referencias funcionales complementarias no representan nuevos registros de auditoría para una misma operación.
 
 - **R12F01T01P01:** registrar una operación administrativa y comprobar que se conserva su fecha y hora
 - **R12F01T01P02:** comprobar que puede identificarse al usuario responsable de la operación
@@ -4294,6 +4331,7 @@ La representación concreta de estos datos se determinará durante el diseño de
 - **R12F01T01P04:** registrar operaciones sobre recursos diferentes y comprobar que puede identificarse el tipo e identificador del recurso afectado
 - **R12F01T01P05:** registrar una modificación que requiera conservar valores anteriores y nuevos y comprobar que pueden consultarse
 - **R12F01T01P06:** comprobar que un registro puede conservar referencias a movimientos o recursos relacionados sin duplicar sus datos completos
+- **R12F01T01P07:** rechazar un registro sin recurso principal, con más de uno o con una referencia inexistente, conservando la distinción entre responsable humano y origen automático
 
 ##### R12F01T02 · Limitar la información registrada a los datos necesarios
 
@@ -4362,7 +4400,7 @@ Los movimientos de créditos mantendrán su historial específico conforme a R04
 
 Las reservas y cancelaciones conservarán sus estados, relaciones y movimientos asociados conforme a R10.
 
-El registro común identificará las intervenciones administrativas relevantes cuando resulte necesario complementar esos historiales.
+El registro común identificará las intervenciones administrativas relevantes cuando resulte necesario complementar esos historiales. Cada operación administrativa completa sujeta a auditoría genera un único registro común, aunque afecte a varias entidades; los demás cambios permanecen en sus históricos funcionales.
 
 La integración no deberá generar movimientos de créditos o reservas adicionales únicamente para representar un registro de trazabilidad.
 
@@ -4475,6 +4513,7 @@ Las operaciones que afecten además a créditos o reservas deberán mantener las
 - **R12F04T01P04:** comprobar que una operación rechazada por falta de permisos no produce un registro funcional de operación completada
 - **R12F04T01P05:** realizar una cancelación administrativa con devolución de créditos y comprobar la consistencia de sus registros e historiales
 - **R12F04T01P06:** comprobar que una operación administrativa repetida no genera registros que representen falsamente modificaciones adicionales
+- **R12F04T01P07:** completar una operación administrativa que modifique varias entidades y comprobar que genera un único registro común y conserva los demás cambios en sus históricos funcionales
 
 ##### R12F04T02 · Impedir modificaciones y eliminaciones de los registros
 
@@ -4510,13 +4549,10 @@ No modifican los requisitos principales ya definidos, pero deberán resolverse a
 
 ### 4.2 Membresía
 
-- importe de las modalidades mensual, trimestral y anual
-- representación concreta de los estados de membresía en la base de datos
+- implementación de solicitudes, condiciones y periodos de membresía conforme al modelo lógico
 
 ### 4.3 Créditos
 
-- cantidad base de créditos asignada por mes natural a una membresía activa
-- precisión y regla de redondeo de las asignaciones proporcionales
 - tipos de motivo disponibles para los ajustes administrativos
 - cantidades utilizadas en los datos de demostración
 
@@ -4537,7 +4573,7 @@ No modifican los requisitos principales ya definidos, pero deberán resolverse a
 
 ### 4.6 Trazabilidad
 
-- representación concreta del registro común en el modelo de datos y definición técnica de los tipos de operación y cambios almacenados
+- codificación de tipos de operación, selección de principal en operaciones compuestas de créditos y formato de cambios almacenados; las FK específicas y la unicidad de auditoría ya están definidas
 
 ---
 

@@ -53,7 +53,7 @@ Las funcionalidades previstas incluyen:
 - Consulta de establecimientos y sus servicios
 - Localización del establecimiento CafeRacer más cercano mediante geolocalización autorizada
 - Registro, autenticación y gestión del perfil de usuario
-- Membresías mensuales, trimestrales y anuales
+- Membresías mensuales, trimestrales, semestrales y anuales
 - Sistema interno de créditos, asignaciones y recompensas
 - Catálogo público de rutas para motos
 - Descarga de archivos GPX para socios con membresía activa

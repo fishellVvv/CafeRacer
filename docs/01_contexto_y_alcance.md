@@ -102,18 +102,46 @@ La membresía podrá contratarse con periodicidad:
 
 - mensual
 - trimestral
+- semestral
 - anual
 
-La contratación y renovación se representarán dentro del TFG mediante un flujo controlado sin pago económico real.
+Las modalidades y tarifas definitivas son:
+
+| Modalidad | Meses | Precio total | Equivalente mensual |
+| --- | ---: | ---: | ---: |
+| Mensual | 1 | 10,00 € | 10,00 € |
+| Trimestral | 3 | 27,00 € | 9,00 € |
+| Semestral | 6 | 48,00 € | 8,00 € |
+| Anual | 12 | 84,00 € | 7,00 € |
+
+La contratación y renovación se representarán dentro del TFG mediante un flujo controlado sin pago económico real. Los importes calculados son informativos; no hay renovación automática ni domiciliación de pagos.
 
 El usuario podrá solicitar una membresía seleccionando una modalidad. La solicitud permanecerá pendiente hasta que el administrador general la confirme.
 
-En una primera activación, la vigencia comenzará en la fecha de confirmación administrativa.
+En una primera activación, la vigencia comenzará en la fecha de confirmación administrativa. Se conserva el instante exacto para trazabilidad, pero el día de confirmación cuenta completo para importes y créditos, sin incluir días anteriores.
+
+Los periodos utilizan inicio inclusivo y fin exclusivo, siempre el día 1 de un mes. Para una activación inicial o tras caducar, se aplican estas reglas de calendario en `Europe/Madrid`:
+
+- la fecha de solicitud determina inicialmente el calendario contratado; si está entre los días 1 y 15, el mes en curso cuenta como el primero de la modalidad
+- desde el día 16 se incluye el tramo proporcional del mes en curso más todos los meses completos de la modalidad
+- si una solicitud sigue pendiente al cambiar de mes, se conserva, se recalculan las condiciones y el usuario debe aceptarlas de nuevo antes de confirmar; la fecha de esa nueva aceptación determina el tramo y vencimiento, repitiendo el proceso si vuelve a cambiar el mes
+
+El importe informativo se obtiene multiplicando los días facturables del primer mes divididos entre sus días naturales por el equivalente mensual de la modalidad, y sumando el precio de los meses completos incluidos. Solo el resultado final se redondea a dos decimales.
+
+Ejemplos semestrales de octubre de 2026:
+
+| Solicitud | Confirmación | Cálculo del importe | Fin exclusivo |
+| --- | --- | --- | --- |
+| 15/10/2026 | 15/10/2026 | 17/31 × 8 + 5 × 8 = 44,39 € | 01/04/2027 |
+| 16/10/2026 | 16/10/2026 | 16/31 × 8 + 6 × 8 = 52,13 € | 01/05/2027 |
+| 15/10/2026 | 16/10/2026 | 16/31 × 8 + 5 × 8 = 44,13 € | 01/04/2027 |
+
+Una solicitud mensual original del 10/05/2027, aceptada de nuevo el 17/06/2027 y confirmada el 18/06/2027, termina el 01/08/2027. El importe proporcional y los créditos de junio se cuentan desde el día 18.
 
 Cuando se solicite una renovación:
 
-- si la membresía continúa activa en el momento de la confirmación, el nuevo periodo se añadirá a partir de la fecha de finalización vigente
-- si la membresía ya ha expirado, el nuevo periodo comenzará en la fecha de confirmación
+- si la membresía continúa activa en el momento de la confirmación, se añaden los meses completos de la modalidad a partir de la fecha de finalización vigente, por su precio total y sin un tramo proporcional adicional
+- si la membresía ya ha expirado, se aplican las reglas de activación inicial, con inicio efectivo en la confirmación
 
 El usuario podrá seleccionar una modalidad diferente al renovar.
 
@@ -153,7 +181,7 @@ La expiración de una membresía no eliminará ni congelará los créditos acumu
 
 Los usuarios con una membresía activa recibirán créditos como parte de sus beneficios.
 
-La asignación se calculará por mes natural, independientemente de que la modalidad de membresía sea mensual, trimestral o anual.
+La asignación se calculará por mes natural, independientemente de que la modalidad de membresía sea mensual, trimestral, semestral o anual.
 
 La cantidad correspondiente a cada mes será proporcional al número de días de ese mes cubiertos por una membresía activa.
 
@@ -167,7 +195,7 @@ El sistema deberá impedir que una misma asignación se genere más de una vez.
 
 Cuando la membresía deje de estar activa, se interrumpirán las nuevas asignaciones, pero el saldo acumulado permanecerá disponible.
 
-La cantidad mensual y la regla de redondeo para asignaciones proporcionales se definirán posteriormente.
+La base es de 1.200 créditos enteros por mes natural completamente cubierto. El importe proporcional en créditos se redondea al entero más cercano, con los medios hacia arriba. El control acumulado por usuario y mes concede únicamente la diferencia positiva entre el total correspondiente a los días cubiertos y lo ya asignado, incluso con renovaciones y reintentos.
 
 #### Utilización de los créditos
 
@@ -226,7 +254,7 @@ El sistema deberá permitir conocer, como mínimo:
 - la cantidad de créditos
 - el tipo de operación
 - el motivo o concepto asociado
-- el saldo resultante cuando corresponda
+- el saldo resultante de cada movimiento
 
 Entre los tipos de movimiento podrán existir operaciones como:
 
@@ -402,7 +430,7 @@ La interfaz podrá acompañar este porcentaje mediante indicadores descriptivos 
 
 #### Puntos del recorrido
 
-Toda ruta deberá disponer de un punto de salida y un punto de llegada.
+Las rutas en borrador pueden estar incompletas. Para publicar una ruta o asociarla a una salida organizada se exige exactamente un punto de salida y uno de llegada, correctamente ordenados.
 
 Además, podrá incluir uno o varios puntos de interés intermedios relacionados con el recorrido, como lugares de descanso, miradores, poblaciones, establecimientos u otros puntos relevantes.
 
@@ -414,7 +442,7 @@ Un establecimiento CafeRacer podrá actuar, según la ruta, como:
 - punto de llegada
 - punto de interés o parada intermedia
 
-La presencia de un establecimiento CafeRacer no será obligatoria cuando su inclusión obligase a modificar artificialmente el recorrido o resultase poco lógica desde el punto de vista geográfico.
+La presencia de un establecimiento CafeRacer no será obligatoria cuando su inclusión obligase a modificar artificialmente el recorrido o resultase poco lógica desde el punto de vista geográfico. Cada punto conserva coordenadas propias y una posición única en su ruta; se permiten coordenadas y establecimientos repetidos en distintos puntos.
 
 #### Acceso a las rutas
 
@@ -1170,7 +1198,9 @@ No se implementarán:
 - auditorías de seguridad complejas
 - registro exhaustivo de navegación o consultas públicas
 
-La representación técnica concreta del registro se determinará durante el diseño del modelo de datos, priorizando una solución sencilla y mantenible.
+Cada operación administrativa completa que requiera auditoría genera un único registro común, con exactamente un recurso principal y su responsable u origen automático. Los demás cambios se conservan en los históricos funcionales. La operación y su registro obligatorio se confirman transaccionalmente.
+
+La representación lógica del registro se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); su implementación permanece pendiente.
 
 ---
 
@@ -1232,6 +1262,7 @@ Una funcionalidad propuesta durante el desarrollo no se considerará parte del a
 El anteproyecto y las decisiones posteriores contemplan como posibles evoluciones:
 
 - comercio electrónico completo e integración con pasarelas de pago
+- renovación automática de membresías con pagos recurrentes
 - reservas de mesas
 - gestión avanzada de stock y variantes de producto
 - promociones vinculadas a consumiciones, compras, hitos o justificantes de viaje
@@ -1252,8 +1283,6 @@ Las ampliaciones futuras deberán mantenerse separadas de los requisitos comprom
 
 La primera versión del contexto y alcance queda definida. Los siguientes puntos permanecen pendientes de parametrización o detalle y no modifican el alcance funcional confirmado:
 
-- importe de las cuotas de membresía mensual, trimestral y anual
-- cantidad de créditos asignada mensualmente a una membresía activa
 - costes en créditos de eventos, salidas y bloques de aparcamiento utilizados como datos de demostración
 - identificación concreta de los eventos de demostración que serán generales o exclusivos para miembros
 - direcciones, coordenadas, horarios, servicios, imágenes y demás datos definitivos de los establecimientos ficticios de Sevilla, Málaga y Granada

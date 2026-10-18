@@ -359,7 +359,7 @@ Se identifican conceptualmente las siguientes entidades y recursos:
 
 La información corporativa general será contenido estático de la aplicación y no requerirá una entidad persistente específica.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir en el modelo de datos.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-01 · Interfaces implicadas
 
@@ -490,7 +490,7 @@ Se identifica conceptualmente la siguiente entidad:
 
 La posición obtenida del dispositivo es un dato temporal utilizado para realizar la consulta. No requiere almacenar un historial de ubicaciones.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir en el modelo de datos.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-02 · Interfaces implicadas
 
@@ -593,7 +593,7 @@ Se identifican conceptualmente:
 - Puntos del recorrido y su orden.
 - Imágenes asociadas a la ruta.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir en el modelo de datos.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-03 · Interfaces implicadas
 
@@ -678,7 +678,7 @@ Permite consultar la programación pública de eventos y salidas organizadas de 
 
 Entidades conceptuales: evento, salida organizada, establecimiento, ruta y reserva, esta última para determinar disponibilidad.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-04 · Interfaces implicadas
 
@@ -766,7 +766,7 @@ El catálogo no incorpora comercio electrónico.
 
 Entidades conceptuales: producto de merchandising, categoría y recursos de imágenes.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-05 · Interfaces implicadas
 
@@ -851,7 +851,7 @@ Confirmación del registro o información sobre los errores encontrados.
 
 Entidad conceptual: cuenta de usuario, incluidos sus datos personales, credenciales y estado administrativo.
 
-**Tablas y campos concretos:** PENDIENTES de definir.
+**Tablas y campos concretos:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-06 · Interfaces implicadas
 
@@ -1017,7 +1017,7 @@ Permite consultar los datos personales de la cuenta autenticada y modificar los 
 
 Entidad conceptual: cuenta de usuario y sus credenciales.
 
-**Tablas y campos concretos:** PENDIENTES de definir.
+**Tablas y campos concretos:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-08 · Interfaces implicadas
 
@@ -1056,7 +1056,7 @@ Se requerirán operaciones autenticadas de consulta y actualización, validació
 
 #### CU-09 · Descripción
 
-Permite consultar el estado de la membresía propia y solicitar su activación o renovación mediante una modalidad mensual, trimestral o anual.
+Permite consultar el estado de la membresía propia y solicitar su activación o renovación mediante una modalidad mensual, trimestral, semestral o anual.
 
 Las solicitudes requieren confirmación administrativa y no conceden inmediatamente las ventajas de la membresía.
 
@@ -1069,18 +1069,19 @@ Las solicitudes requieren confirmación administrativa y no conceden inmediatame
 
 1. El usuario accede a la sección de membresía.
 2. El sistema muestra su estado actual y las modalidades disponibles.
-3. El usuario selecciona una modalidad y solicita la membresía.
+3. El usuario selecciona una modalidad, consulta sus condiciones e importe informativo y los acepta para solicitar la membresía.
 4. El sistema comprueba que no exista otra solicitud pendiente.
 5. El sistema registra la solicitud con estado pendiente.
-6. La aplicación muestra la modalidad solicitada y su estado.
+6. La aplicación muestra la modalidad, condiciones aceptadas, vencimiento e importe informativo y estado de la solicitud.
 
 #### CU-09 · Flujos alternativos y excepciones
 
 - **FA-01 · Renovación:** el usuario solicita ampliar una membresía activa o renovar una expirada, pudiendo elegir una modalidad diferente.
-- **FA-02 · Modificación de solicitud pendiente:** el usuario cambia la modalidad de la solicitud existente, sin generar otra adicional.
+- **FA-02 · Modificación de solicitud pendiente:** el usuario cambia la modalidad y acepta sus condiciones actualizadas en la solicitud existente, sin generar otra adicional.
 - **FA-03 · Solicitud pendiente existente:** el sistema impide crear una segunda solicitud.
 - **FA-04 · Consulta de vigencia:** el usuario consulta la modalidad activa, fechas de inicio y finalización y estado de su membresía.
 - **FA-05 · Membresía expirada:** el sistema muestra que no está vigente, conservando la cuenta y su información histórica.
+- **FA-06 · Cambio de mes pendiente:** se conserva la solicitud original, se recalculan las condiciones y el usuario las acepta nuevamente. La fecha de nueva aceptación determina el tramo del día 15 y el vencimiento; otro cambio de mes exige repetir el proceso.
 
 #### CU-09 · Postcondiciones
 
@@ -1090,8 +1091,9 @@ Las solicitudes requieren confirmación administrativa y no conceden inmediatame
 
 #### CU-09 · Datos de entrada
 
-- Modalidad seleccionada: mensual, trimestral o anual.
+- Modalidad seleccionada: mensual, trimestral, semestral o anual.
 - Solicitud de activación, renovación o modificación de la modalidad pendiente.
+- Aceptación de las condiciones vigentes y nueva aceptación tras un cambio de mes.
 
 #### CU-09 · Datos de salida
 
@@ -1103,7 +1105,7 @@ Las solicitudes requieren confirmación administrativa y no conceden inmediatame
 
 Entidades conceptuales: usuario, membresía y solicitud de membresía.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-09 · Interfaces implicadas
 
@@ -1121,10 +1123,12 @@ Se requerirán operaciones de consulta, creación y modificación de solicitudes
 
 #### CU-09 · Observaciones y límites
 
+Las cuatro tarifas, equivalentes mensuales, cálculo proporcional y vencimientos se rigen por el apartado 1.3 de [contexto y alcance](01_contexto_y_alcance.md#13-registro-y-membresía-caferacer). No hay renovación automática.
+
 - Solo podrá existir una solicitud pendiente por usuario.
 - La confirmación de activaciones y renovaciones corresponde al administrador general y se documenta en CU-25.
 - Si se confirma una renovación mientras la membresía continúa activa, el nuevo periodo se añadirá desde la fecha de finalización vigente.
-- Si la membresía ha expirado en el momento de la confirmación, el nuevo periodo comenzará en la fecha de confirmación.
+- Si la membresía ha expirado en el momento de la confirmación, se aplican las reglas de activación inicial con inicio efectivo en la confirmación.
 - No se procesarán pagos económicos reales.
 - La expiración de la membresía no eliminará la cuenta, las reservas anteriores, el historial ni los créditos acumulados.
 
@@ -1178,13 +1182,13 @@ Solicitud de consulta realizada desde la cuenta autenticada.
 
 - Saldo actual de créditos.
 - Historial de movimientos.
-- Información de cada movimiento, según corresponda: fecha, tipo, cantidad, origen, destino, concepto, comentario y saldo resultante.
+- Fecha, tipo, cantidad entera y saldo resultante de cada movimiento; origen, destino, concepto y comentario cuando correspondan.
 
 #### CU-10 · Entidades y tablas implicadas
 
 Entidades conceptuales: cuenta de usuario, saldo y movimientos de créditos.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-10 · Interfaces implicadas
 
@@ -1279,7 +1283,7 @@ Los eventos generales podrán reservarse con una cuenta registrada activa. Los e
 
 Entidades conceptuales: usuario, membresía, establecimiento, evento, reserva, saldo y movimiento de créditos.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-11 · Interfaces implicadas
 
@@ -1376,7 +1380,7 @@ La participación está reservada a usuarios con una membresía activa, independ
 
 Entidades conceptuales: usuario, membresía, establecimiento, salida organizada, ruta, reserva, saldo y movimiento de créditos.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-12 · Interfaces implicadas
 
@@ -1475,7 +1479,7 @@ Cada bloque dispone de una fecha, franja horaria, capacidad y posible coste en c
 
 Entidades conceptuales: usuario, establecimiento, bloque de aparcamiento, reserva, saldo y movimiento de créditos.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-13 · Interfaces implicadas
 
@@ -1572,7 +1576,7 @@ Las cancelaciones válidas devolverán los créditos efectivamente consumidos po
 
 Entidades conceptuales: usuario, reserva, evento, salida organizada, bloque de aparcamiento, saldo y movimiento de créditos.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-14 · Interfaces implicadas
 
@@ -1662,7 +1666,7 @@ La descarga puede realizarse desde una ruta publicada o desde una salida organiz
 
 Entidades conceptuales: usuario, membresía, ruta, archivo GPX y salida organizada cuando corresponda.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-15 · Interfaces implicadas
 
@@ -1750,7 +1754,7 @@ El gestor podrá actualizar únicamente los datos operativos del establecimiento
 
 Entidades conceptuales: establecimiento, información operativa, servicios concretos del establecimiento y recursos de imágenes.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-16 · Interfaces implicadas
 
@@ -1845,7 +1849,7 @@ El gestor administrará los eventos de su establecimiento y podrá determinar su
 
 Entidades conceptuales: establecimiento, evento, reserva, usuario, saldo y movimientos de créditos, y recursos de imágenes.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-17 · Interfaces implicadas
 
@@ -1899,7 +1903,7 @@ Cada salida debe estar vinculada obligatoriamente a una ruta existente y su rese
 
 - El actor debe estar autenticado y disponer de permisos de gestión.
 - El establecimiento organizador debe pertenecer a su ámbito autorizado.
-- Debe existir una ruta que pueda asociarse válidamente a la salida.
+- Debe existir una ruta autorizada con recorrido completo, salida y llegada únicas y correctamente ordenadas.
 
 #### CU-18 · Flujo principal
 
@@ -1915,7 +1919,7 @@ Cada salida debe estar vinculada obligatoriamente a una ruta existente y su rese
 
 #### CU-18 · Flujos alternativos y excepciones
 
-- **FA-01 · Ruta no válida o no autorizada:** se rechaza la creación si falta la ruta o el gestor intenta utilizar una ruta no publicada de otro establecimiento.
+- **FA-01 · Ruta no válida o no autorizada:** se rechaza la creación si falta la ruta, está incompleta o desordenada, o el gestor intenta utilizar una ruta no publicada de otro establecimiento.
 - **FA-02 · Modificación de salida:** el gestor actualiza su información respetando las restricciones aplicables.
 - **FA-03 · Salida con reservas confirmadas:** se permite modificar descripciones e imágenes y ajustar la capacidad sin reducirla por debajo de las plazas confirmadas. Se bloquean los cambios de fechas, horas de inicio y finalización prevista, punto de encuentro, establecimiento, ruta asociada y coste en créditos.
 - **FA-04 · Retirada de publicación:** se retira la salida cuando no existen reservas futuras confirmadas, conservando sus datos e historial.
@@ -1949,7 +1953,7 @@ Cada salida debe estar vinculada obligatoriamente a una ruta existente y su rese
 
 Entidades conceptuales: establecimiento, salida organizada, ruta, reserva, usuario, saldo, movimientos de créditos e imágenes.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-18 · Interfaces implicadas
 
@@ -2013,7 +2017,7 @@ Las rutas creadas por un gestor permanecen inicialmente fuera del catálogo púb
 6. Puede incorporar imágenes y un archivo GPX válido.
 7. El sistema comprueba los datos obligatorios y los permisos.
 8. El sistema registra la ruta como no publicada y bajo gestión del establecimiento.
-9. La ruta queda disponible para su utilización en salidas organizadas autorizadas.
+9. La ruta queda disponible para salidas autorizadas cuando su recorrido esté completo y correctamente ordenado; en otro caso se conserva como borrador incompleto.
 
 #### CU-19 · Flujos alternativos y excepciones
 
@@ -2021,7 +2025,8 @@ Las rutas creadas por un gestor permanecen inicialmente fuera del catálogo púb
 - **FA-02 · Ruta protegida por reservas:** si una ruta está asociada a una salida no finalizada con reservas confirmadas, no podrán modificarse los datos esenciales del recorrido ni incorporar o sustituir su GPX. Sí podrán actualizarse descripciones e imágenes sin alterar el recorrido.
 - **FA-03 · Ruta transferida a gestión central:** se rechaza su modificación por el gestor original, aunque este haya creado la ruta.
 - **FA-04 · Ruta de otro establecimiento:** se rechaza la modificación de rutas privadas gestionadas por otros establecimientos.
-- **FA-05 · Datos no válidos:** se rechaza la operación cuando falten puntos obligatorios, los valores restringidos sean incorrectos o el archivo GPX no tenga el formato admitido.
+- **FA-05 · Datos no válidos:** se rechazan valores restringidos incorrectos, coordenadas ausentes o fuera de rango en los puntos incorporados, posiciones repetidas o GPX de formato no admitido.
+- **FA-07 · Borrador incompleto:** se permite guardar sin completar los extremos; no se permite publicar ni asociar a una salida hasta tener salida y llegada únicas y correctamente ordenadas.
 - **FA-06 · Ruta sin GPX:** se permite registrar y consultar una ruta sin archivo GPX.
 
 #### CU-19 · Postcondiciones
@@ -2050,7 +2055,7 @@ Las rutas creadas por un gestor permanecen inicialmente fuera del catálogo púb
 
 Entidades conceptuales: ruta, establecimiento, puntos del recorrido, imágenes, archivo GPX, salida organizada y reservas relacionadas.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-19 · Interfaces implicadas
 
@@ -2068,6 +2073,8 @@ Entidades conceptuales: ruta, establecimiento, puntos del recorrido, imágenes, 
 Se requerirán operaciones de gestión de rutas, validación de datos y archivos, comprobación de la responsabilidad actual sobre la ruta y protección de recorridos vinculados a salidas con reservas confirmadas.
 
 #### CU-19 · Observaciones y límites
+
+Cada punto conserva coordenadas propias obligatorias y orden único dentro de la ruta, incluso si referencia un establecimiento. Se permiten coordenadas y establecimientos repetidos; los cambios posteriores del local no alteran automáticamente las coordenadas del punto.
 
 - Las rutas creadas por gestores no se incorporarán automáticamente al catálogo general.
 - La primera publicación oficial de una ruta transferirá permanentemente su gestión a la administración central.
@@ -2149,7 +2156,7 @@ Cada bloque representa una fecha, una franja horaria, una capacidad de plazas ge
 
 Entidades conceptuales: establecimiento, bloque de aparcamiento, reserva, usuario, saldo y movimientos de créditos.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-20 · Interfaces implicadas
 
@@ -2246,7 +2253,7 @@ También permite cancelar administrativamente una reserva individual cuando exis
 
 Entidades conceptuales: establecimiento, usuario, evento, salida organizada, bloque de aparcamiento, reserva, saldo y movimientos de créditos.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-21 · Interfaces implicadas
 
@@ -2307,7 +2314,7 @@ Los créditos promocionales pertenecen al establecimiento y son independientes d
 4. Identifica al usuario beneficiario e indica la cantidad y el motivo de la recompensa.
 5. El sistema comprueba los permisos, la validez del beneficiario y la disponibilidad de saldo.
 6. El sistema descuenta la cantidad del saldo promocional del establecimiento y añade exactamente la misma cantidad al saldo del usuario mediante una operación consistente.
-7. El sistema registra los movimientos correspondientes y su relación con la transferencia.
+7. El sistema registra cargo y abono contrapuestos, sus saldos resultantes y el identificador común de operación dentro de la misma transacción.
 8. La aplicación muestra el resultado y los saldos actualizados.
 
 #### CU-22 · Flujos alternativos y excepciones
@@ -2345,7 +2352,7 @@ Los créditos promocionales pertenecen al establecimiento y son independientes d
 
 Entidades conceptuales: establecimiento, cuenta de usuario, saldo promocional, saldo personal y movimientos de créditos.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-22 · Interfaces implicadas
 
@@ -2440,7 +2447,7 @@ El administrador general podrá gestionar tanto la información estructural como
 
 Entidades conceptuales: establecimiento, tipos de servicio del catálogo común, servicios concretos del establecimiento, recursos asociados y reservas, estas últimas para validar la desactivación.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-23 · Interfaces implicadas
 
@@ -2538,7 +2545,7 @@ Incluye la asignación, modificación y retirada del rol administrativo de cada 
 
 Entidades conceptuales: cuenta de usuario, rol administrativo, establecimiento, asignación de gestor, reserva y movimientos de créditos.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-24 · Interfaces implicadas
 
@@ -2592,7 +2599,7 @@ La confirmación establece o amplía el periodo de vigencia de la membresía y d
 
 - El administrador debe estar autenticado y disponer de permisos de administración general.
 - Debe existir una solicitud de membresía pendiente.
-- La solicitud debe identificar una cuenta y una modalidad válida.
+- La solicitud debe identificar una cuenta, una modalidad válida y condiciones aceptadas vigentes para el mes de confirmación.
 
 #### CU-25 · Flujo principal
 
@@ -2600,21 +2607,22 @@ La confirmación establece o amplía el periodo de vigencia de la membresía y d
 2. El sistema muestra las solicitudes pendientes y sus modalidades.
 3. El administrador selecciona una solicitud.
 4. El sistema presenta la información necesaria para determinar si corresponde a una primera activación o a una renovación.
-5. El administrador confirma la solicitud.
-6. El sistema establece el periodo de vigencia conforme a la modalidad y al estado anterior de la membresía.
+5. El sistema comprueba la aceptación vigente y el administrador confirma la solicitud.
+6. El sistema establece el periodo según modalidad, referencia de contratación y cobertura anterior; calcula el importe informativo según corresponda a activación, reactivación o renovación anticipada, y conserva sus condiciones e instante exacto.
 7. El sistema actualiza el estado de la solicitud y registra la operación.
 8. El sistema aplica las asignaciones de créditos por membresía que correspondan, manteniendo la consistencia de los movimientos.
 9. La aplicación muestra la membresía y sus fechas de vigencia actualizadas.
 
 #### CU-25 · Flujos alternativos y excepciones
 
-- **FA-01 · Primera activación:** la vigencia comienza en la fecha de confirmación administrativa y dura uno, tres o doce meses según la modalidad seleccionada.
-- **FA-02 · Renovación de membresía activa:** el nuevo periodo se añade a partir de la fecha de finalización vigente, sin perder los días restantes.
-- **FA-03 · Renovación de membresía expirada:** el nuevo periodo comienza en la fecha de confirmación.
+- **FA-01 · Primera activación:** la vigencia comienza al confirmar; el fin exclusivo será el día 1 determinado por la solicitud o nueva aceptación, según el tramo 1–15 o desde el 16 y la modalidad de uno, tres, seis o doce meses.
+- **FA-02 · Renovación de membresía activa:** se añaden los meses completos contratados a partir de la fecha de finalización vigente, sin perder los días restantes.
+- **FA-03 · Renovación de membresía expirada:** se aplican las reglas de activación inicial, con inicio efectivo en la confirmación y conservación de la misma membresía.
 - **FA-04 · Cambio de modalidad:** se utiliza la modalidad incluida en la solicitud pendiente, aunque sea diferente de la anterior.
 - **FA-05 · Solicitud inexistente o ya confirmada:** se rechaza la operación sin generar un nuevo periodo ni asignaciones duplicadas.
 - **FA-06 · Error de confirmación:** la operación no debe dejar una membresía activada con asignaciones de créditos inconsistentes.
 - **FA-07 · Acceso no autorizado:** se impide confirmar solicitudes desde perfiles distintos del administrador general.
+- **FA-08 · Condiciones desactualizadas:** se impide confirmar si cambió el mes desde la solicitud o última aceptación; se requiere recálculo y nueva aceptación del usuario.
 
 #### CU-25 · Postcondiciones
 
@@ -2641,7 +2649,7 @@ La confirmación establece o amplía el periodo de vigencia de la membresía y d
 
 Entidades conceptuales: usuario, solicitud de membresía, membresía, saldo y movimientos de créditos.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-25 · Interfaces implicadas
 
@@ -2659,12 +2667,14 @@ Se requerirán operaciones protegidas para consultar y confirmar solicitudes, ca
 
 #### CU-25 · Observaciones y límites
 
-- Las modalidades admitidas serán mensual, trimestral y anual.
+En activación inicial o tras caducar, los días de confirmación cuentan completos para importes y créditos en Europe/Madrid, sin días anteriores ni fracciones horarias. La renovación anticipada añade meses completos desde el vencimiento vigente por el precio total de la modalidad, sin tramo proporcional adicional. Se conservan fechas de cobertura con inicio inclusivo y fin exclusivo e instante exacto de confirmación. Las tarifas y ejemplos se definen en el apartado 1.3 de [contexto y alcance](01_contexto_y_alcance.md#13-registro-y-membresía-caferacer).
+
+- Las modalidades admitidas serán mensual, trimestral, semestral y anual.
 - No se procesarán pagos económicos reales dentro de CafeRacer.
 - La asignación de créditos se calculará proporcionalmente a los días de cada mes natural cubiertos por una membresía activa.
 - La primera activación podrá generar la asignación proporcional correspondiente al mes en curso.
 - Una renovación podrá generar créditos adicionales por nuevos días de cobertura del mes, sin duplicar cantidades ya asignadas.
-- La cantidad mensual base y la regla de redondeo permanecen pendientes de definición en R04.
+- La base es de 1.200 créditos enteros por mes completo; el proporcional se redondea al entero más cercano con los medios hacia arriba y se concede solo la diferencia del acumulado por usuario y mes.
 - La expiración de una membresía no eliminará los créditos acumulados ni las reservas anteriores.
 - La solicitud o renovación por parte del usuario se documenta en CU-09.
 
@@ -2742,7 +2752,7 @@ Cada ajuste constituye una operación independiente que debe justificarse, confi
 
 Entidades conceptuales: cuenta de usuario, establecimiento, saldo personal, saldo promocional y movimientos de créditos.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-26 · Interfaces implicadas
 
@@ -2760,6 +2770,8 @@ Entidades conceptuales: cuenta de usuario, establecimiento, saldo personal, sald
 Se requerirán operaciones administrativas protegidas, validación de saldos y justificaciones, confirmación expresa y registro consistente de movimientos.
 
 #### CU-26 · Observaciones y límites
+
+Cada movimiento conserva su saldo resultante; el movimiento, la actualización del saldo y la auditoría obligatoria se confirman transaccionalmente, sin modificar históricos anteriores.
 
 - Los incrementos y reducciones serán operaciones diferenciadas.
 - El administrador podrá ajustar tanto créditos personales como créditos promocionales de establecimientos.
@@ -2794,7 +2806,7 @@ La primera publicación de una ruta creada por un establecimiento transferirá p
 
 - El administrador debe estar autenticado y disponer de permisos de administración general.
 - Para modificar, publicar o retirar una ruta existente, esta debe encontrarse registrada.
-- La publicación requerirá que la ruta cumpla los requisitos obligatorios.
+- La publicación requerirá los datos obligatorios y exactamente una salida y una llegada correctamente ordenadas; pueden guardarse borradores incompletos.
 - Las modificaciones deberán respetar la protección de recorridos vinculados a salidas no finalizadas con reservas confirmadas.
 
 #### CU-27 · Flujo principal
@@ -2846,7 +2858,7 @@ La primera publicación de una ruta creada por un establecimiento transferirá p
 
 Entidades conceptuales: ruta, establecimiento de origen, puntos del recorrido, imágenes, archivo GPX, salida organizada y reservas relacionadas.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-27 · Interfaces implicadas
 
@@ -2865,6 +2877,8 @@ Entidades conceptuales: ruta, establecimiento de origen, puntos del recorrido, i
 Se requerirán operaciones globales de gestión, validación de rutas y archivos, control de publicación y protección de los recorridos afectados por reservas confirmadas.
 
 #### CU-27 · Observaciones y límites
+
+Asociar una ruta no publicada a una salida también exige recorrido completo y correctamente ordenado, manteniendo las reglas existentes de responsabilidad y protección por reservas.
 
 - El administrador general será el único autorizado para publicar y retirar rutas del catálogo oficial.
 - La primera publicación implicará la transferencia permanente de responsabilidad a la administración central.
@@ -2953,7 +2967,7 @@ Entidades conceptuales: producto de merchandising y recursos de imágenes asocia
 
 Las categorías serán valores predefinidos, sin requerir una entidad administrativa independiente.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-28 · Interfaces implicadas
 
@@ -2972,6 +2986,8 @@ Las categorías serán valores predefinidos, sin requerir una entidad administra
 Se requerirán operaciones administrativas protegidas, validación de productos e imágenes, tratamiento adecuado de importes decimales y control del estado de publicación.
 
 #### CU-28 · Observaciones y límites
+
+Las imágenes pueden reutilizarse entre contenidos. Cada asociación conserva principal y orden: no se repiten archivo ni posición por producto, ni se admite más de una principal. Un producto publicado conserva una principal válida y no se eliminan físicamente archivos aún referenciados.
 
 - El catálogo será único para toda la franquicia.
 - Los gestores de establecimientos no podrán administrar productos, precios o imágenes.
@@ -3048,7 +3064,7 @@ Solicitud de consulta administrativa desde una sesión autenticada y autorizada.
 
 Entidades conceptuales: registro de trazabilidad, usuario responsable y referencias a recursos u operaciones administrativas.
 
-**Tablas y relaciones concretas:** PENDIENTES de definir.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
 
 #### CU-29 · Interfaces implicadas
 
@@ -3065,6 +3081,8 @@ Entidades conceptuales: registro de trazabilidad, usuario responsable y referenc
 Se requerirán operaciones protegidas de consulta del registro común, comprobación del rol administrativo y recuperación de la información registrada.
 
 #### CU-29 · Observaciones y límites
+
+Cada operación administrativa completa sujeta a auditoría genera un único registro común, con exactamente un recurso principal enlazado mediante FK específica. Los demás cambios se conservan en sus históricos funcionales; operación y auditoría obligatoria se confirman transaccionalmente.
 
 - El registro común únicamente podrá consultarse desde la administración general.
 - Los gestores no tendrán acceso a este registro, aunque podrán consultar los historiales funcionales autorizados de sus propios recursos.

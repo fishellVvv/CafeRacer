@@ -80,6 +80,7 @@ El usuario podrá seleccionar una modalidad:
 
 - mensual
 - trimestral
+- semestral
 - anual
 
 Dentro del alcance del TFG no se realizará un proceso de pago real.
@@ -90,12 +91,12 @@ El usuario podrá solicitar una membresía seleccionando una modalidad. La solic
 
 Cada usuario podrá disponer como máximo de una solicitud pendiente y podrá modificar la modalidad seleccionada mientras no haya sido confirmada.
 
-En una primera activación, la vigencia comenzará en la fecha de confirmación administrativa.
+En una primera activación, la vigencia comenzará en la fecha de confirmación administrativa. El calendario contratado se determina por la solicitud o por la nueva aceptación si cambió el mes; el vencimiento exclusivo será el día 1 conforme a las reglas y tarifas del apartado 1.3 de [contexto y alcance](01_contexto_y_alcance.md#13-registro-y-membresía-caferacer). El usuario acepta las condiciones recalculadas antes de que el administrador pueda confirmar, sin crear otra solicitud.
 
 Cuando se confirme una renovación:
 
-- si la membresía continúa activa, el nuevo periodo se añadirá a partir de la fecha de finalización vigente
-- si la membresía ya ha expirado, el nuevo periodo comenzará en la fecha de confirmación
+- si la membresía continúa activa, se añaden los meses completos contratados a partir de la fecha de finalización vigente
+- si la membresía ya ha expirado, se aplican las reglas de activación inicial desde la confirmación
 
 El usuario podrá seleccionar una modalidad diferente al renovar.
 
@@ -303,7 +304,7 @@ Dispone de todos los permisos correspondientes a un usuario registrado y, adicio
 
 Mientras la membresía permanezca activa, el socio tendrá derecho a recibir créditos calculados por mes natural.
 
-La primera asignación se realizará al confirmar la activación y será proporcional a los días de vigencia restantes del mes.
+La primera asignación se realizará al confirmar la activación y será proporcional a los días de vigencia restantes del mes, contando completo ese día. La base es de 1.200 créditos enteros por mes completo; se redondea al entero más cercano con los medios hacia arriba y se controla el acumulado por usuario y mes.
 
 Al comenzar cada mes posterior, el sistema asignará los créditos correspondientes al periodo de vigencia cubierto durante ese mes.
 
@@ -526,7 +527,7 @@ Mientras una ruta permanezca bajo gestión de su establecimiento, podrá:
 - modificar los puntos del recorrido
 - gestionar sus imágenes
 - incorporar o sustituir su archivo GPX
-- utilizarla en salidas organizadas aunque no esté publicada
+- utilizarla en salidas organizadas aunque no esté publicada, siempre que su recorrido esté completo y correctamente ordenado
 
 Estas operaciones estarán sujetas a la protección del recorrido cuando la ruta esté asociada a una salida no finalizada con reservas confirmadas.
 
@@ -759,7 +760,7 @@ La activación o desactivación de una cuenta será una operación administrativ
 
 ### 6.3 Membresías
 
-El administrador podrá gestionar el estado de las membresías.
+El administrador podrá gestionar el estado de las membresías. Solo podrá confirmar condiciones aceptadas y vigentes en el mes de confirmación; un cambio de mes obliga a recalcular y obtener nueva aceptación del usuario.
 
 Dentro del flujo previsto para el TFG podrá:
 
@@ -809,7 +810,7 @@ Las modificaciones del recorrido y de sus archivos GPX estarán sometidas a las 
 
 El administrador general será el único perfil autorizado para publicar rutas en el catálogo oficial.
 
-Antes de su publicación podrá revisar y modificar las rutas creadas por los gestores.
+Antes de su publicación podrá revisar y modificar las rutas creadas por los gestores. Puede guardar borradores incompletos; publicar o asociar una ruta a una salida exige salida y llegada únicas y correctamente ordenadas.
 
 La primera publicación transferirá la gestión de la ruta a la administración central. Esta condición se mantendrá aunque la ruta sea retirada posteriormente del catálogo público.
 
@@ -994,6 +995,8 @@ Un gestor no tendrá acceso general a la cuenta completa de los participantes de
 
 ### 7.6 Trazabilidad
 
+Cada operación administrativa completa sujeta a auditoría genera un único registro con un recurso principal, conservando los demás cambios en los históricos funcionales. La operación y la auditoría obligatoria se confirman conjuntamente.
+
 Las operaciones que modifiquen información relevante de cuentas, roles, membresías, créditos, reservas y recursos gestionados deberán conservar la información necesaria para reconstruir su origen y evolución.
 
 Cada operación registrada deberá permitir identificar:
@@ -1072,6 +1075,6 @@ El modelo general de actores y permisos queda definido.
 Los siguientes aspectos deberán concretarse durante la definición detallada de requisitos, reglas de negocio y autenticación:
 
 - procedimiento de recuperación de contraseña
-- representación concreta en la base de datos de los estados de cuenta, membresía y roles
+- implementación y codificación física de los estados de cuenta, membresía y roles definidos en el modelo lógico
 
 Estas cuestiones no modifican la separación general de responsabilidades y permisos establecida en este documento.
