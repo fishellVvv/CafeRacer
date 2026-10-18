@@ -4573,7 +4573,7 @@ No modifican los requisitos principales ya definidos, pero deberán resolverse a
 
 ### 4.6 Trazabilidad
 
-- codificación de tipos de operación, selección de principal en operaciones compuestas de créditos y formato de cambios almacenados; las FK específicas y la unicidad de auditoría ya están definidas
+- codificación física de tipos de operación y formato de cambios almacenados; las FK específicas, la unicidad de auditoría y el cargo al establecimiento como principal de la transferencia promocional ya están definidos
 
 ---
 

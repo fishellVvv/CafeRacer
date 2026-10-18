@@ -308,7 +308,7 @@
                         <mxPoint x="-24" y="-59" as="offset"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="08_rel_membership_credit" edge="1" parent="1" source="08_entity_p" style="html=0;convertToSvg=1;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;edgeStyle=segmentEdgeStyle;orthogonal=1;rounded=0;startArrow=none;endArrow=none;exitX=0.5;exitY=1;entryX=-0.002;entryY=0.187;entryPerimeter=0;fontSize=14;labelBackgroundColor=#FFFFFF;strokeWidth=1.4;jumpStyle=arc;jumpSize=8;dashed=1;entryDx=0;entryDy=0;exitDx=0;exitDy=0;" target="08_entity_x" value="asignación por membresía">
+                <mxCell id="08_rel_membership_credit" edge="1" parent="1" source="08_entity_p" style="html=0;convertToSvg=1;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;edgeStyle=segmentEdgeStyle;orthogonal=1;rounded=0;startArrow=none;endArrow=none;exitX=0.5;exitY=1;entryX=-0.002;entryY=0.187;entryPerimeter=0;fontSize=14;labelBackgroundColor=#FFFFFF;strokeWidth=1.4;jumpStyle=arc;jumpSize=8;dashed=1;entryDx=0;entryDy=0;exitDx=0;exitDy=0;" target="08_entity_x" value="asignación (periodo obligatorio)">
                     <mxGeometry relative="1" x="0.693" y="1" as="geometry">
                         <mxPoint as="offset"/>
                         <Array as="points">
@@ -318,12 +318,12 @@
                         </Array>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="08_rel_membership_credit_a" connectable="0" parent="08_rel_membership_credit" style="html=0;convertToSvg=1;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;text;fillColor=none;strokeColor=none;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;" value="n/d" vertex="1">
+                <mxCell id="08_rel_membership_credit_a" connectable="0" parent="08_rel_membership_credit" style="html=0;convertToSvg=1;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;text;fillColor=none;strokeColor=none;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;" value="0..1" vertex="1">
                     <mxGeometry height="24" relative="1" width="44" x="-0.7831" y="-18" as="geometry">
                         <mxPoint x="-22" y="-30" as="offset"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="08_rel_membership_credit_b" connectable="0" parent="08_rel_membership_credit" style="html=0;convertToSvg=1;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;text;fillColor=none;strokeColor=none;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;" value="n/d" vertex="1">
+                <mxCell id="08_rel_membership_credit_b" connectable="0" parent="08_rel_membership_credit" style="html=0;convertToSvg=1;fontFamily=Arial;fontColor=#000000;strokeColor=#000000;text;fillColor=none;strokeColor=none;fontSize=14;fontStyle=1;align=center;verticalAlign=middle;labelBackgroundColor=#FFFFFF;" value="0..N" vertex="1">
                     <mxGeometry height="24" relative="1" width="44" x="0.5166" y="-18" as="geometry">
                         <mxPoint x="242" y="-20" as="offset"/>
                     </mxGeometry>

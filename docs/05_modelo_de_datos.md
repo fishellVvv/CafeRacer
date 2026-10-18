@@ -471,7 +471,7 @@ No se contemplarán transferencias entre usuarios ni transferencias libres entre
 
 #### 3.5.5. Relación con membresías y reservas
 
-Las asignaciones por membresía deberán conservar información suficiente para identificar el periodo y el mes natural al que correspondan. La base es de 1.200 créditos enteros por mes completo; se aplica proporcionalidad por días y redondeo al entero más cercano con los medios hacia arriba. Por usuario y mes se concede solo la diferencia positiva entre el total proporcional redondeado de la cobertura y lo ya asignado.
+Las asignaciones por membresía deberán conservar información suficiente para identificar el periodo asociado al abono y el mes natural al que correspondan. La base es de 1.200 créditos enteros por mes completo; se aplica proporcionalidad por días y redondeo al entero más cercano con los medios hacia arriba. Por usuario y mes se concede solo la diferencia positiva entre el total proporcional redondeado de la cobertura y lo ya asignado.
 
 Esto permitirá aplicar las reglas proporcionales de R04 sin duplicar asignaciones.
 
@@ -511,9 +511,9 @@ Los movimientos funcionales complementarán el registro administrativo común de
 - Implementación de la actualización transaccional del saldo actual y del saldo resultante de cada movimiento.
 - Formato del identificador común y garantía física de la pareja de transferencia.
 - Mecanismos transaccionales y control de concurrencia.
-- Identificación técnica de operaciones ya procesadas.
+- Implementación del control de reintentos por acumulado mensual en asignaciones y mediante las referencias de reserva en consumos y devoluciones.
 - Mecanismos que apliquen los créditos enteros y el redondeo confirmado sobre el acumulado por usuario y mes.
-- Implementación de las referencias a reservas y concreción de la granularidad respecto a periodos de membresía.
+- Implementación de las referencias a reservas y periodos de membresía, con asignación acumulada y bloqueo de cuenta definidos en 4.3.3.
 
 **Trazabilidad:** R02, R03, R04, R10, R12, CU-10, CU-14, CU-22, CU-25 y CU-26.
 
@@ -1348,7 +1348,7 @@ El registro común no sustituirá los mecanismos habituales de registro técnico
 - Implementación de operation_records conforme al apartado 4.
 - Implementación de las claves y restricciones documentadas en el apartado 4.
 - Implementación de las referencias al responsable y la distinción de sistema definidas en el apartado 4.
-- Selección del recurso principal en operaciones compuestas de créditos e implementación de las FK específicas y su XOR.
+- Implementación de las FK específicas y su XOR, con el cargo al establecimiento como principal de la transferencia promocional.
 - Estructura de los datos de cambios relevantes.
 - Implementación de la reconstrucción de cambios desde los históricos funcionales sin duplicar auditoría.
 - Integración transaccional con las operaciones.
@@ -1524,7 +1524,7 @@ Las transferencias promocionales generarán dos movimientos relacionados: un car
 
 Los movimientos derivados de reservas deberán conservar las referencias necesarias para identificar sus consumos y devoluciones.
 
-Las asignaciones por membresía deberán permitir identificar su periodo de cobertura.
+Las asignaciones por membresía identifican un periodo asociado y su mes natural. La cobertura acreditable se deduce de la unión de todos los periodos confirmados del usuario en ese mes, sin duplicar días; no queda limitada al periodo asociado a cada abono.
 
 La representación relacional deberá garantizar la titularidad exclusiva, la integridad de los saldos y la consistencia de las operaciones relacionadas.
 
@@ -1616,7 +1616,7 @@ Las referencias principales se representan mediante FK específicas y exclusión
 
 Las relaciones conceptuales entre usuarios, membresías, solicitudes y periodos, entre cuentas y movimientos de créditos, entre el origen, la responsabilidad administrativa y la publicación de rutas, entre reservas y movimientos de créditos, y entre archivos y contenidos están confirmadas en los apartados anteriores.
 
-El apartado 4 define su transformación en las 23 tablas, las claves, atributos, tipos y restricciones. Permanecen pendientes los detalles técnicos expresamente señalados, especialmente granularidad de asignaciones, estructura de algunos atributos y mecanismos físicos de concurrencia e integridad. Los tipos temporales, extremos de membresía, coordenadas y reglas de imágenes ya están definidos.
+El apartado 4 define su transformación en las 23 tablas, las claves, atributos, tipos y restricciones. Permanecen pendientes los detalles técnicos expresamente señalados, especialmente formatos físicos de algunos atributos, seguridad e implementación de los mecanismos de concurrencia e integridad ya definidos. Los tipos temporales, extremos de membresía, coordenadas y reglas de imágenes ya están definidos.
 
 Las restricciones de capacidad, plazos, solapamientos y permisos se mantienen y deberán garantizarse también en el backend.
 
@@ -1630,7 +1630,7 @@ El siguiente diagrama representa el modelo conceptual unificado de CafeRacer, co
 
 ![Modelo conceptual de datos de CafeRacer](diagrams/data-model/data-model.svg)
 
-Las cardinalidades indicadas como `n/d` corresponden a la granularidad de asignaciones aún pendiente. La reutilización de archivos y la unicidad del recurso principal de auditoría ya se reflejan en el diagrama.
+La relación entre periodo y movimiento admite cero o un periodo por movimiento y exige uno en cada asignación por membresía; cada periodo puede asociarse a cero o varios abonos. La cobertura mensual se obtiene de todos los periodos confirmados del usuario, según 4.3.3, y no exclusivamente de la FK de cada abono. La reutilización de archivos y la unicidad del recurso principal de auditoría se mantienen.
 
 ---
 
@@ -1811,9 +1811,8 @@ Conserva cada cambio confirmado de una cuenta y las referencias funcionales de c
 | `cmv_rsv_id` | BIGINT | C | FK → `reservations.rsv_id`; obligatoria para consumos y devoluciones de reservas |
 | `cmv_cmv_original_consumption_id` | BIGINT | C | FK autorreferente → `credit_movements.cmv_id`; obligatoria para una devolución de reserva |
 | `cmv_transfer_operation_id` | TEXT | C | Identificador común obligatorio de los dos movimientos de transferencia; no es FK. TEXT es propuesta de representación |
-| `cmv_mpe_id` | BIGINT | PENDIENTE | Campos candidatos de cobertura y mes; `cmv_mpe_id` sería FK → `membership_periods.mpe_id` si se aprueba la referencia a un solo periodo |
+| `cmv_mpe_id` | BIGINT | C | FK → `membership_periods.mpe_id`; obligatoria para cada abono por membresía, con selección determinista según 4.3.3; no limita la cobertura mensual a ese periodo |
 | `cmv_allocation_month` | DATE | C | Mes natural de asignación, representado por su primer día; obligatorio en asignaciones por membresía |
-| `cmv_coverage_start_date`, `cmv_coverage_end_date` | DATE | PENDIENTE | Representación candidata de días acreditados; granularidad por periodo y reintento pendiente |
 | `cmv_balance_after` | INTEGER | O | Saldo no negativo de la cuenta tras el movimiento; instantánea histórica inmutable |
 
 Las operaciones siguen siendo asignación por membresía, incremento o reducción administrativa, transferencia promocional, consumo y devolución. Se propone separar tipo y sentido y validar su coherencia. Los campos de enlace solamente se informarán en los tipos que correspondan; los comentarios podrán informarse en otras operaciones sin convertirse en un requisito nuevo.
@@ -1833,7 +1832,6 @@ Representa el recorrido reutilizable y distingue origen y responsabilidad actual
 | `rte_est_origin_id` | BIGINT | Opcional | FK → `establishments.est_id`; procedencia conservada |
 | `rte_est_responsible_id` | BIGINT | Opcional | FK → `establishments.est_id`; ausencia para gestión central |
 | `rte_fil_gpx_id` | BIGINT | Opcional | FK → `files.fil_id`; un GPX como máximo por ruta |
-| `rte_first_published_at` | TIMESTAMPTZ | PENDIENTE | Marcador propuesto de primera publicación; debe decidirse entre esta persistencia o una referencia suficiente a trazabilidad inmutable |
 
 Un responsable local informado exige un origen no nulo y coincidente. La gestión central no requiere un local ficticio. No se impone unicidad sobre `rte_fil_gpx_id`: un mismo archivo GPX puede reutilizarse en varias rutas, manteniendo la autorización de cada descarga y la compatibilidad de tipo.
 
@@ -1845,7 +1843,7 @@ Representa cada posición ordenada de una ruta y su función.
 | --- | --- | --- | --- |
 | `rpt_id` | BIGINT GENERATED ALWAYS AS IDENTITY | O · PK | Identificación del punto como registro independiente |
 | `rpt_rte_id` | BIGINT | O | FK → `routes.rte_id` |
-| `rpt_position` | INTEGER | O | Posición única en la ruta y función: salida, intermedio o llegada |
+| `rpt_sort_order` | INTEGER | O | Posición única en la ruta y función: salida, intermedio o llegada |
 | `rpt_point_role` | TEXT | O | Posición única en la ruta y función: salida, intermedio o llegada |
 | `rpt_est_id` | BIGINT | Opcional | FK → `establishments.est_id`; referencia geográfica a un local |
 | `rpt_name` | TEXT | Opcional · propuesta | Denominación descriptiva del punto; no sustituye sus coordenadas |
@@ -1974,7 +1972,7 @@ Conserva la trazabilidad administrativa común prevista en R12 y D08.
 | `orc_rsv_id` | BIGINT | C | FK → `reservations.rsv_id`; reserva como recurso principal |
 | `orc_cmv_id` | BIGINT | C | FK → `credit_movements.cmv_id`; movimiento como recurso principal |
 
-Exactamente una de las diez FK de recurso principal estará informada, excluyendo de ese conjunto `orc_usr_responsible_id`. Cada recurso puede ser principal de cero o varios registros; cada registro apunta a un solo recurso. El tipo se deduce de la FK informada, sin identificador polimórfico ni tabla por tipo de operación. La confirmación o renovación se vincula a su membresía; la cuenta o rol a su usuario; la gestión de recursos a su entidad correspondiente. Cada operación administrativa completa que requiera auditoría genera un único registro transaccional, aunque afecte a varias entidades. Los demás cambios se reconstruyen desde sus relaciones e históricos. **PENDIENTE:** concretar la selección del recurso principal en operaciones compuestas de créditos cuando haya más de un movimiento candidato y la estructura mínima de valores anteriores y nuevos; no se presupone un segundo registro para resolverlo.
+Exactamente una de las diez FK de recurso principal estará informada, excluyendo de ese conjunto `orc_usr_responsible_id`. Cada recurso puede ser principal de cero o varios registros; cada registro apunta a un solo recurso. El tipo se deduce de la FK informada, sin identificador polimórfico ni tabla por tipo de operación. La confirmación o renovación se vincula a su membresía; la cuenta o rol a su usuario; la gestión de recursos a su entidad correspondiente. Cada operación administrativa completa que requiera auditoría genera un único registro transaccional, aunque afecte a varias entidades. Los demás cambios se reconstruyen desde sus relaciones e históricos. En una transferencia promocional, `orc_cmv_id` referencia el cargo al establecimiento; el abono al usuario se recupera por el identificador común `cmv_transfer_operation_id`. Los dos movimientos, ambos saldos y este único registro se confirman transaccionalmente, conservando exactamente una FK principal informada. Las reglas de principal de las demás operaciones se mantienen. Permanece pendiente el formato de representación de los cambios mínimos necesarios, sin duplicar históricos.
 
 #### 4.1.19. `establishment_images`
 
@@ -1985,7 +1983,7 @@ Asocia imágenes con un establecimiento y sus datos de presentación.
 | `esi_id` | BIGINT GENERATED ALWAYS AS IDENTITY | O · PK | Identificación de la asociación |
 | `esi_est_id`, `esi_fil_id` | BIGINT | O · FK · pareja única | FK → `establishments.est_id` y FK → `files.fil_id`; una fila por asociación |
 | `esi_is_primary` | BOOLEAN | O | Distingue imagen principal de adicionales |
-| `esi_position` | INTEGER | O | Posición única dentro del contenido, incluida la principal |
+| `esi_sort_order` | INTEGER | O | Posición única dentro del contenido, incluida la principal |
 
 #### 4.1.20. `route_images`
 
@@ -1996,7 +1994,7 @@ Asocia imágenes con una ruta, independientemente del GPX.
 | `rti_id` | BIGINT GENERATED ALWAYS AS IDENTITY | O · PK | Identificación de la asociación |
 | `rti_rte_id`, `rti_fil_id` | BIGINT | O · FK · pareja única | FK → `routes.rte_id` y FK → `files.fil_id`; una fila por asociación |
 | `rti_is_primary` | BOOLEAN | O | Distingue imagen principal de adicionales |
-| `rti_position` | INTEGER | O | Posición única dentro del contenido, incluida la principal |
+| `rti_sort_order` | INTEGER | O | Posición única dentro del contenido, incluida la principal |
 
 #### 4.1.21. `event_images`
 
@@ -2007,7 +2005,7 @@ Asocia imágenes con un evento.
 | `evi_id` | BIGINT GENERATED ALWAYS AS IDENTITY | O · PK | Identificación de la asociación |
 | `evi_evt_id`, `evi_fil_id` | BIGINT | O · FK · pareja única | FK → `events.evt_id` y FK → `files.fil_id`; una fila por asociación |
 | `evi_is_primary` | BOOLEAN | O | Distingue imagen principal de adicionales |
-| `evi_position` | INTEGER | O | Posición única dentro del contenido, incluida la principal |
+| `evi_sort_order` | INTEGER | O | Posición única dentro del contenido, incluida la principal |
 
 #### 4.1.22. `organized_ride_images`
 
@@ -2018,7 +2016,7 @@ Asocia imágenes con una salida organizada.
 | `ori_id` | BIGINT GENERATED ALWAYS AS IDENTITY | O · PK | Identificación de la asociación |
 | `ori_ord_id`, `ori_fil_id` | BIGINT | O · FK · pareja única | FK → `organized_rides.ord_id` y FK → `files.fil_id`; una fila por asociación |
 | `ori_is_primary` | BOOLEAN | O | Distingue imagen principal de adicionales |
-| `ori_position` | INTEGER | O | Posición única dentro del contenido, incluida la principal |
+| `ori_sort_order` | INTEGER | O | Posición única dentro del contenido, incluida la principal |
 
 #### 4.1.23. `merchandise_product_images`
 
@@ -2029,7 +2027,7 @@ Asocia la principal y las imágenes adicionales de un producto.
 | `mpi_id` | BIGINT GENERATED ALWAYS AS IDENTITY | O · PK | Identificación de la asociación |
 | `mpi_mpr_id`, `mpi_fil_id` | BIGINT | O · FK · pareja única | FK → `merchandise_products.mpr_id` y FK → `files.fil_id`; una fila por asociación |
 | `mpi_is_primary` | BOOLEAN | O | Principal obligatoria para publicar |
-| `mpi_position` | INTEGER | O | Posición única dentro del contenido, incluida la principal |
+| `mpi_sort_order` | INTEGER | O | Posición única dentro del contenido, incluida la principal |
 
 Las cinco asociaciones tienen PK propia y claves alternativas únicas contenido–archivo y contenido–posición, más unicidad condicionada de principal por contenido. Un archivo puede reutilizarse entre contenidos de igual o distinto tipo. La obligatoriedad de principal en los demás tipos no se amplía respecto a sus requisitos; merchandising la exige al publicar. Ningún archivo aún referenciado puede eliminarse físicamente.
 
@@ -2055,7 +2053,7 @@ Las FK apuntan a la PK prefijada del destino; su presencia depende de la partici
 | `credit_accounts` | `cac_usr_id`, `cac_est_id` | `users.usr_id` o `establishments.est_id`; exactamente una informada |
 | `credit_movements` | `cmv_cac_id`, `cmv_usr_responsible_id` | `credit_accounts.cac_id` obligatoria y `users.usr_id` cuando procede |
 | `credit_movements` | `cmv_rsv_id`, `cmv_cmv_original_consumption_id` | `reservations.rsv_id` y `credit_movements.cmv_id`; condicionadas al tipo |
-| `credit_movements` | `cmv_mpe_id` | `membership_periods.mpe_id`; candidata con granularidad **PENDIENTE** |
+| `credit_movements` | `cmv_mpe_id` | `membership_periods.mpe_id`; un periodo asociado obligatorio por asignación, del mismo usuario de la cuenta personal; cada periodo admite cero o varios abonos |
 | `routes` | `rte_est_origin_id`, `rte_est_responsible_id` | `establishments.est_id`; opcionales y con distinto significado |
 | `routes` | `rte_fil_gpx_id` | `files.fil_id`; opcional, sin unicidad inversa |
 | `route_points` | `rpt_rte_id`, `rpt_est_id` | `routes.rte_id` obligatoria y `establishments.est_id` opcional |
@@ -2072,7 +2070,7 @@ Las FK apuntan a la PK prefijada del destino; su presencia depende de la partici
 | `organized_ride_images` | `ori_ord_id`, `ori_fil_id` | `organized_rides.ord_id` y `files.fil_id`; obligatorias |
 | `merchandise_product_images` | `mpi_mpr_id`, `mpi_fil_id` | `merchandise_products.mpr_id` y `files.fil_id`; obligatorias |
 
-`cmv_transfer_operation_id` es un identificador común, sin FK a una tabla adicional. Las referencias candidatas se distinguen de las aprobadas antes de implementar.
+`cmv_transfer_operation_id` es un identificador común, sin FK a una tabla adicional. Las referencias definidas deberán garantizarse mediante sus FK y obligatoriedad condicionada al implementar.
 
 #### 4.2.3. Conservación y acciones referenciales
 
@@ -2092,17 +2090,23 @@ La confirmación comprobará el mismo titular en solicitud y membresía y conser
 
 Las dos referencias opcionales de `credit_accounts` se someten a XOR obligatorio. Cada usuario y cada establecimiento tendrá exactamente una cuenta, pero cada cuenta pertenecerá a uno de esos titulares, nunca a ambos.
 
-Una transferencia producirá exactamente dos movimientos: cargo al establecimiento y abono de igual cantidad al usuario. `cmv_transfer_operation_id` será común y podrá combinarse con el sentido para impedir dos cargos o dos abonos de la misma operación. La pareja completa, los tipos de titulares, la igualdad de cantidades y las dos actualizaciones de saldo se validarán en la misma transacción. No se incorpora una tabla de transferencias.
+Una transferencia producirá exactamente dos movimientos: cargo al establecimiento y abono de igual cantidad al usuario. `cmv_transfer_operation_id` será común y podrá combinarse con el sentido para impedir dos cargos o dos abonos de la misma operación. La pareja completa, los tipos de titulares, la igualdad de cantidades, las dos actualizaciones de saldo y el registro obligatorio de auditoría se confirman en una misma transacción. Se genera exactamente un registro en `operation_records`, cuyo recurso principal es el movimiento de cargo al establecimiento mediante `orc_cmv_id`. El abono al usuario se identifica por el mismo `cmv_transfer_operation_id`. No se incorpora una tabla de transferencias ni se duplica la auditoría.
 
 Las devoluciones de reservas referenciarán un consumo original y la misma reserva. La cantidad devuelta coincidirá con el consumo histórico y se abonará en la cuenta que soportó el cargo. Se impedirá más de una devolución por consumo y más de un consumo o devolución ordinarios por reserva. Se conservará al responsable cuando proceda, sin exigir que mantenga actualmente el rol con el que actuó.
 
 #### 4.3.3. Asignaciones por membresía
 
-Está confirmada la conservación de referencias desde `credit_movements`. No está confirmada todavía la granularidad del movimiento respecto a periodos de vigencia y nuevos días cubiertos de cada mes.
+Cada abono por membresía es un movimiento independiente en `credit_movements`, con `cmv_allocation_month` y `cmv_mpe_id` obligatorios. El mes se identifica mediante su primer día y la FK apunta a `membership_periods.mpe_id`, de la membresía del usuario titular de la cuenta personal. Cada asignación tiene exactamente un periodo asociado; un periodo puede asociarse a cero o varios abonos. En los movimientos de otros tipos esta referencia no se informa.
 
-**PROPUESTA PENDIENTE:** identificar cada asignación mediante un periodo y mes natural, conservando cobertura acreditada e identidad de operación para reconocer reintentos. Las columnas candidatas de cobertura y periodo, la clave de idempotencia y la posible descomposición de una asignación que abarque varios periodos deben aprobarse antes de convertir `cmv_mpe_id` en referencia definitiva.
+El periodo asociado se selecciona entre los periodos confirmados del usuario que aportan días de cobertura al mes: se toma el de mayor `mpe_start_date` y, a igualdad de inicio, el de menor `mpe_id`. Este criterio determinista identifica el periodo asociado al abono, pero no implica que toda la cobertura mensual proceda de él ni modifica el cálculo global.
 
-No se impone una única asignación por usuario y mes: renovaciones y reactivaciones pueden generar abonos adicionales válidos. Tampoco se fija unicidad por periodo y mes sin decidir si ese par origina varios tramos. El cálculo considerará lo ya abonado y concederá solo la diferencia positiva por nueva cobertura, con control concurrente e idempotente.
+La cobertura acreditable se obtiene de la unión de las intersecciones de todos los periodos confirmados del usuario con el mes natural, respetando inicio inclusivo y fin exclusivo. Cada día cubierto se cuenta una sola vez. No se almacenan columnas independientes de cobertura por movimiento: esta se deduce de esos periodos.
+
+El total del mes se calcula como 1.200 créditos multiplicados por los días de esa unión y divididos entre los días naturales del mes. Se redondea una sola vez al entero más cercano, con los medios hacia arriba. Se resta la suma de los abonos por membresía ya registrados para ese usuario y mes, con independencia del periodo asociado a cada movimiento y del saldo que quede disponible. Solo se registra un nuevo abono si la diferencia es positiva; consumos, transferencias y ajustes de otros tipos no forman parte de esa suma.
+
+El diseño exige una transacción que adquiera el bloqueo de la cuenta personal antes de consultar la cobertura y el acumulado, calcule la diferencia y, cuando proceda, registre el movimiento con su saldo resultante y actualice el saldo. Los procesos concurrentes y los reintentos deben volver a consultar el acumulado confirmado tras adquirir el bloqueo: el primer abono incrementa el acumulado y un reintento sin nueva cobertura obtiene diferencia cero. Las confirmaciones de periodos que puedan generar asignaciones participan en esta coordinación sobre la misma cuenta. La implementación deberá garantizar lecturas coherentes con ese orden y mantener el bloqueo hasta confirmar o revertir la transacción.
+
+No se introduce una tabla de asignaciones ni unicidad por usuario–mes o periodo–mes: un usuario puede recibir varios abonos legítimos del mismo mes al ampliarse su cobertura. El mecanismo anterior define la prevención de duplicados sin impedir esas diferencias válidas; su implementación permanece pendiente.
 
 #### 4.3.4. Reservas, recursos y establecimiento histórico
 
@@ -2122,18 +2126,18 @@ La FK opcional `routes.rte_fil_gpx_id` fija cero o un GPX por ruta, sin tabla ad
 
 #### 4.3.6. Rutas, puntos y responsabilidad
 
-Origen y responsable local actual son referencias distintas. Un responsable local informado coincidirá con el origen; su ausencia representa gestión central. La primera publicación de una ruta local eliminará el responsable local y la transferencia será permanente, aunque se retire del catálogo.
+Origen y responsable local actual son referencias distintas: `rte_est_origin_id` conserva la procedencia histórica y `rte_est_responsible_id` identifica al responsable actual; NULL en esta última representa gestión central. Un responsable local informado coincidirá con el origen. La primera publicación oficial de una ruta local deja el responsable actual en NULL y transfiere permanentemente la gestión a central; retirar la ruta no restablece la gestión local. No se almacena un marcador adicional de primera publicación. Las transiciones autorizadas se verifican en el backend y la publicación queda registrada en la trazabilidad administrativa existente, sin alterar los permisos ni la protección del recorrido.
 
 El orden será único en cada ruta. Salida y llegada ocuparán respectivamente los extremos inicial y final, con intermedios entre ambos. Se limita mediante unicidad condicionada a un punto de cada función extrema; la existencia y el orden completo se comprueban al publicar o asociar una ruta a una salida. Un borrador puede quedar incompleto y una ruta vinculada a una salida debe conservar el recorrido completo. En rutas circulares, ambos registros podrán compartir establecimiento sin perder identidad ni posición.
 
-#### 4.3.7. Concreción de cardinalidades `n/d`
+#### 4.3.7. Concreción de cardinalidades
 
 | Asociación | Concreción disponible | Estado |
 | --- | --- | --- |
 | Reserva–movimientos | FK desde cada consumo o devolución a una reserva; por reserva, cero o un consumo y cero o una devolución, obligatorios cuando proceda | Regla confirmada; columnas y mecanismos propuestos |
 | Devolución–consumo | Cada devolución se vincula a un consumo; un consumo admite como máximo una devolución ordinaria | Regla confirmada |
 | Transferencia | Pareja de cargo y abono por operación, sin otra tabla | Confirmado; formato de referencia pendiente |
-| Periodo–asignaciones | Deben identificarse periodo, mes y cobertura; falta fijar granularidad y reintentos | **PENDIENTE**, sin inventar multiplicidad por movimiento |
+| Periodo–asignaciones | Un periodo asociado por abono de membresía; cero o varios abonos por periodo. Cobertura acumulada por usuario y mes, con selección determinista del periodo | Confirmado; FK obligatoria en asignaciones, sin unicidad que impida varios abonos válidos |
 | Contenido–asociación de imagen | Cero o varias asociaciones por contenido; cada asociación tiene un contenido y un archivo | Confirmado |
 | Archivo–contenidos o rutas con GPX | Un archivo puede participar en cero o varios contenidos; cada ruta tiene cero o un GPX | Reutilización confirmada |
 | Usuario–movimientos o registros con responsable | Se identifica al responsable cuando procede y uno en cada registro humano; se propone FK sin unicidad sobre usuario | Participación humana definida; representación propuesta |
@@ -2151,7 +2155,7 @@ Se mantienen exactamente las 23 tablas. Las decisiones confirmadas no requieren 
 | Usuario | Correo único; rol opcional controlado; asignación informada exige gestor | Unicidad y `CHECK` de la fila; comparación del correo pendiente |
 | Membresía | Una por usuario, un periodo por solicitud confirmada, modalidades y tarifas coherentes; inicio inclusivo anterior al fin exclusivo, siempre el día 1 | Unicidad, FK, validaciones de fechas y valores controlados; aceptación vigente al confirmar |
 | Cuenta | Exactamente un titular, saldo no negativo y como máximo una cuenta por titular | `CHECK` de XOR y saldo; unicidad separada de ambas FK |
-| Movimiento | Cantidad entera positiva, saldo resultante entero no negativo, sentido coherente, referencias y comentario obligatorios cuando proceda | `CHECK` y nulabilidad condicionada; coherencia entre filas aparte |
+| Movimiento | Cantidad entera positiva, saldo resultante entero no negativo, sentido coherente, referencias y comentario obligatorios cuando proceda; periodo y mes obligatorios para asignación por membresía | `CHECK`, FK y nulabilidad condicionada; titularidad del periodo y cálculo acumulado entre filas aparte |
 | Recursos | Capacidades positivas, costes no negativos, fin posterior al inicio y datos de reserva según modalidad | `CHECK`, `NOT NULL` o condiciones explícitas según el caso |
 | Reserva | Exactamente una FK de recurso; consumo no negativo; estado y cancelación coherentes | `CHECK` y FK; verificar evento reservable exige otra tabla |
 | Ruta | Dificultad y tipo válidos; offroad entre 0 y 100 si se informa; responsable local exige origen no nulo e igual | Restricciones de la fila; transiciones y protección aparte |
@@ -2189,7 +2193,8 @@ Las [restricciones de exclusión sobre intervalos](https://www.postgresql.org/do
 | Membresía con periodos y solicitud confirmada con un periodo | Validar estado final, titularidad y modalidad; proteger modificaciones o eliminaciones posteriores |
 | Ruta publicada o asociada a una salida | Exigir extremos únicos y correctamente ordenados; permitir borradores incompletos y proteger el recorrido completo cuando sea obligatorio |
 | Reserva y movimientos coherentes | Cuenta del titular, recurso válido, local histórico, consumo correcto y devolución del mismo consumo y reserva |
-| Transferencia completa | Dos cuentas de tipos permitidos, un cargo y un abono de igual cantidad, con referencias comunes coherentes |
+| Transferencia completa | Dos cuentas de tipos permitidos, cargo y abono de igual cantidad con identificador común y un único registro de auditoría cuyo principal es el cargo al establecimiento |
+| Asignación por membresía | Periodo asociado del mismo usuario según criterio determinista, unión de días cubiertos por todos sus periodos y diferencia positiva respecto al acumulado de abonos del mes |
 | Principal obligatoria en producto publicado | Comprobar producto, asociación y archivo; mantener la condición al modificar o eliminar la imagen |
 | Archivo compatible | Asociaciones con imágenes; GPX de ruta con archivo GPX válido |
 | Gestión de ruta irreversible | Primera publicación transfiere a central; retirar no devuelve gestión ni borra origen o evidencia histórica |
@@ -2203,11 +2208,11 @@ Estas garantías cubrirán todas las operaciones que puedan romperlas, no solo l
 
 #### 4.4.4. Transacciones, concurrencia y autorización
 
-Toda modificación de créditos deberá registrar el movimiento con su saldo resultante y actualizar el saldo en una sola transacción. Cada transferencia incluirá las dos cuentas y sus movimientos. La confirmación de reservas con coste y las cancelaciones con devolución coordinarán la reserva, la capacidad disponible, la cuenta, los movimientos y la trazabilidad necesaria, evitando resultados confirmados a medias.
+Toda modificación de créditos deberá registrar el movimiento con su saldo resultante y actualizar el saldo en una sola transacción. Cada transferencia promocional incluirá las dos cuentas, sus dos movimientos y un único registro de auditoría con el cargo al establecimiento como principal. Las asignaciones por membresía bloquearán la cuenta antes de consultar cobertura y acumulado, calcularán y registrarán solo la diferencia positiva y actualizarán el saldo en esa misma transacción, conforme a 4.3.3. La confirmación de reservas con coste y las cancelaciones con devolución coordinarán la reserva, la capacidad disponible, la cuenta, los movimientos y la trazabilidad necesaria, evitando resultados confirmados a medias.
 
 La capacidad se calculará contando únicamente reservas confirmadas. La comprobación del aforo y la confirmación de la reserva deberán coordinarse sobre el recurso para impedir que dos solicitudes ocupen la última plaza. Las reducciones de capacidad, cancelaciones de recursos y modificaciones de disponibilidad participarán en la misma estrategia de concurrencia.
 
-**PROPUESTA PENDIENTE:** bloqueos de filas de cuentas y recursos, orden de adquisición coherente y tratamiento de reintentos, o aislamiento equivalente con corrección comprobada. Al crear intervalos sin fila previa que bloquear, como dos bloques nuevos, habrá que coordinarse sobre el establecimiento o usar una restricción que impida solapamiento. La [documentación de bloqueos de PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html) describe mecanismos disponibles; aquí no se fija el protocolo.
+El bloqueo de cuenta y la consulta del acumulado de asignaciones están confirmados en 4.3.3. **PENDIENTE DE IMPLEMENTACIÓN:** materialización de ese bloqueo y de la visibilidad de las lecturas; protocolo concreto para las demás operaciones de cuentas y recursos, orden de adquisición coherente y tratamiento de reintentos, con aislamiento y corrección comprobados. Al crear intervalos sin fila previa que bloquear, como dos bloques nuevos, habrá que coordinarse sobre el establecimiento o usar una restricción que impida solapamiento. La [documentación de bloqueos de PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html) describe mecanismos disponibles; aquí no se fija el protocolo.
 
 La autorización se comprobará en el backend: identidad, estado de cuenta, rol, local asignado, acceso al recurso y membresía cuando proceda. Una FK válida no acredita permisos. La vigencia se evaluará al confirmar y su expiración posterior no invalidará reservas exclusivas confirmadas. Las comprobaciones sensibles a concurrencia conservarán su validez hasta completar la operación.
 
@@ -2215,12 +2220,12 @@ La autorización se comprobará en el backend: identidad, estado de cuenta, rol,
 
 | Prioridad | Detalle técnico pendiente |
 | --- | --- |
-| 1 | Granularidad de referencias de asignación y cobertura; clave concreta de idempotencia y reintentos, conservando control acumulado por usuario y mes y varios abonos válidos |
-| 2 | Comparación del correo, longitudes, codificación de dominios y catálogos aún sin definir; representación de horarios y duración informativa |
+| 1 | Implementación y pruebas del bloqueo de cuenta y de las lecturas del acumulado; granularidad, selección del periodo y prevención de duplicados ya definidas en 4.3.3 |
+| 2 | Comparación del correo, longitudes y codificación física de dominios y datos de configuración de los catálogos previstos; formato de horarios y duración informativa |
 | 3 | Formato del identificador común de transferencia y garantía física de la pareja; saldo resultante y ejecución transaccional ya confirmados |
 | 4 | Metadatos y localización de archivos, sustituciones y limpieza física; reutilización, principal, posición y protección de referenciados ya confirmadas |
-| 5 | Selección de recurso principal en operaciones compuestas de créditos y formato mínimo de cambios; FK específicas, XOR y un registro por operación ya confirmados |
-| 6 | Persistencia del hito de primera publicación frente a evidencia suficiente en auditoría; coordenadas propias y reglas de recorrido ya confirmadas |
+| 5 | Formato físico y minimización de los datos de cambios; recurso principal de transferencias, FK específicas, XOR y auditoría única ya definidos |
+| 6 | Implementación y pruebas de las transiciones irreversibles de gestión de rutas y su auditoría, sin marcador adicional de primera publicación |
 | 7 | Protocolo de bloqueo, exclusión temporal, disparadores, comprobaciones diferidas y acciones referenciales concretas, respetando conservación histórica |
 
 Autenticación y sesiones continúan pendientes del diseño de seguridad. No se deduce una tabla de sesiones ni se modifica el catálogo de 23 tablas.
