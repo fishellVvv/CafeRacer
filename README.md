@@ -5,7 +5,7 @@
 **Alumno:** Víctor García Vigil  
 **Tutor:** José Manuel Prieto Gordo  
 **Curso:** 2026  
-**Estado:** Definición funcional completada · Modelo de datos en desarrollo
+**Estado:** Definición funcional y modelo de datos documentados · Arquitectura técnica pendiente
 
 ## Descripción
 
@@ -103,7 +103,7 @@ Actualmente la documentación principal incluye:
 - [`02_actores_y_permisos.md`](./docs/02_actores_y_permisos.md) — actores, roles, permisos y reglas de autorización
 - [`03_requisitos_rftp.md`](./docs/03_requisitos_rftp.md) — requisitos, funciones, tareas y pruebas previstas
 - [`04_casos_de_uso.md`](./docs/04_casos_de_uso.md) — 29 casos de uso documentados y sus diagramas UML
-- [`05_modelo_de_datos.md`](./docs/05_modelo_de_datos.md) — modelo de datos, actualmente en desarrollo
+- [`05_modelo_de_datos.md`](./docs/05_modelo_de_datos.md) — modelos conceptual y lógico-relacional, diseño físico previsto y diagramas
 
 Los diagramas y sus fuentes editables se almacenan en [`docs/diagrams/`](./docs/diagrams/).
 
@@ -136,14 +136,15 @@ Actualmente se han completado:
 - RFTP con los doce requisitos principales, sus funciones, tareas y pruebas previstas
 - inventario y especificación de 29 casos de uso
 - diagramas UML de casos de uso, con fuente editable Draw.io y exportaciones SVG
+- diseño documental del modelo de datos cerrado y revisado, con 23 tablas, 206 columnas y 51 relaciones confirmadas
+- diagramas conceptual E/R y lógico-relacional, con fuentes Draw.io y exportaciones SVG
 
-La fase actual corresponde al **diseño del modelo de datos**.
+La fase actual corresponde al **diseño de la arquitectura técnica**, que se documentará en `docs/06_arquitectura.md`.
 
 La implementación de la aplicación todavía no ha comenzado.
 
-Después del modelo de datos se abordarán progresivamente:
+Una vez definida la arquitectura técnica se abordarán progresivamente:
 
-- arquitectura técnica
 - navegación e interfaces
 - diseño de la API
 - implementación de las funcionalidades
