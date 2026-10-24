@@ -40,13 +40,14 @@ Cada decisión futura deberá indicar sus requisitos o casos de uso afectados y 
 
 ## 3. Arquitectura general y stack tecnológico
 
-El stack del frontend queda confirmado mediante AT-01. Los demás componentes y sus comunicaciones se concretarán conforme se analicen y aprueben las decisiones correspondientes.
+El stack del frontend queda confirmado mediante AT-01 y la arquitectura general mediante AT-02. La plataforma y el framework del backend y los detalles técnicos pendientes se concretarán conforme se analicen y aprueben las decisiones correspondientes.
 
 | Ámbito                                    | Estado     | Situación actual                                                         |
 | ----------------------------------------- | ---------- | ------------------------------------------------------------------------ |
 | Sistema gestor relacional                 | CONFIRMADO | PostgreSQL, conforme al apartado 5 del modelo de datos; versión pendiente |
 | Stack frontend                            | CONFIRMADO | AT-01, definida en 3.1                                                    |
-| Backend definitivo                        | PENDIENTE  | Sin selección definitiva de plataforma o framework                       |
+| Arquitectura general                      | CONFIRMADO | Cliente-servidor con backend monolítico modular; AT-02, definida en 3.2   |
+| Plataforma y framework del backend        | PENDIENTE  | Sin selección definitiva                                                 |
 | Resto de herramientas                     | PENDIENTE  | Por concretar con las decisiones de backend y despliegue                  |
 
 Las restantes tecnologías de la línea base del README mantienen su carácter inicial hasta que exista una decisión confirmada.
@@ -77,11 +78,36 @@ Tras analizar JavaScript nativo frente a React, se confirma el siguiente stack:
 
 ---
 
+### 3.2. AT-02 · Arquitectura cliente-servidor con backend monolítico modular
+
+**Estado: CONFIRMADO**
+
+CafeRacer seguirá una arquitectura cliente-servidor. El frontend estará diferenciado lógicamente del backend y mantendrá el stack de AT-01. El backend será una única aplicación de servidor, organizada internamente en módulos con responsabilidades diferenciadas.
+
+| Componente                         | Responsabilidad                                                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Frontend                           | Presentar la interfaz y gestionar sus estados e interacciones mediante el stack confirmado en AT-01                                  |
+| Backend monolítico modular         | Centralizar autenticación, autorización, validación obligatoria, reglas de negocio y coordinación de las operaciones transaccionales |
+| PostgreSQL                         | Proporcionar persistencia relacional y las restricciones de integridad correspondientes al modelo de datos                           |
+| Almacenamiento privado de archivos | Conservar los archivos fuera de PostgreSQL conforme al modelo de datos, con proveedor y mecanismos concretos pendientes              |
+
+Frontend y backend se comunicarán mediante una API HTTP, utilizando principalmente JSON para intercambiar datos. El frontend no accederá directamente a PostgreSQL. El acceso a recursos privados estará sujeto a autorización del backend.
+
+Las responsabilidades transversales, como autorización y auditoría, se aplicarán coherentemente en los módulos correspondientes, conforme a R02, R12 y las [operaciones transversales de los casos de uso](04_casos_de_uso.md#24-operaciones-transversales). Se mantienen las garantías del modelo de datos y el mecanismo común de auditoría, desarrollados en los apartados 5–8 de este documento.
+
+**Justificación:** se elige un backend monolítico modular frente a una arquitectura de microservicios para reducir la complejidad de comunicación, coordinación y despliegue. Permite mantener las operaciones de negocio y la coordinación de sus transacciones dentro de una misma aplicación backend y organizar y evolucionar el código mediante módulos, sin introducir servicios independientes innecesarios. Favorece el desarrollo incremental y la trazabilidad entre requisitos, código y pruebas. Esta organización resulta proporcionada al alcance académico y funcional del TFG y permite demostrar competencias de DAW sin añadir complejidad tecnológica sin valor para el proyecto.
+
+**Alcance de la decisión:** la separación lógica no obliga a desplegar frontend y backend en servidores distintos. AT-02 no fija una SPA, SSR, REST estricto ni una estrategia de alojamiento. La distribución concreta de módulos, capas y directorios y el diseño detallado de la API permanecen pendientes en el apartado 4; las herramientas de persistencia y migraciones, sesiones, almacenamiento privado, protocolos detallados de transacciones, concurrencia y reintentos y despliegue conservan los pendientes de los apartados 5–9 y 12. Se mantienen también los pendientes del frontend indicados en AT-01.
+
+---
+
 ## 4. Organización del backend y diseño general de la API
 
-**PENDIENTE:** organización interna, responsabilidades de los componentes y contratos generales de la API, incluida validación, tratamiento de errores y respuestas ante reintentos o resultados ambiguos tras confirmar una operación.
+**CONFIRMADO:** la organización general del backend y la comunicación mediante API HTTP con intercambio principalmente JSON se establecen en AT-02.
 
-La definición partirá de R01–R12 y CU-01 a CU-29. No se fijan todavía endpoints, nombres de módulos, clases ni estructura de directorios.
+**PENDIENTE:** plataforma y framework del backend; distribución concreta de módulos, capas y directorios; y diseño detallado de la API, incluidos endpoints, contratos de entrada y salida, versionado, tratamiento de errores y respuestas ante reintentos o resultados ambiguos tras confirmar una operación.
+
+La definición partirá de R01–R12 y CU-01 a CU-29. Los módulos ilustrativos empleados durante el análisis no constituyen un inventario técnico definitivo.
 
 ---
 
@@ -146,6 +172,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | Identificador | Ámbito   | Decisión                       | Justificación o referencia                                                     | Estado     |
 | ------------- | -------- | ------------------------------ | ------------------------------------------------------------------------------ | ---------- |
 | AT-01         | Frontend | Stack tecnológico del frontend | [Definición y justificación en 3.1](#31-at-01--stack-tecnológico-del-frontend) | CONFIRMADO |
+| AT-02         | Sistema  | Arquitectura general           | [Definición y justificación en 3.2](#32-at-02--arquitectura-cliente-servidor-con-backend-monolítico-modular) | CONFIRMADO |
 
 ---
 
@@ -155,7 +182,7 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 
 | Dependencia                  | Resolver durante arquitectura — PENDIENTE                                  | Desarrollo o verificación posterior                                                         |
 | ---------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Frontend, backend y API       | Aspectos pendientes de AT-01 según 3.1; backend y contratos generales de API | Implementación y pruebas de los flujos existentes                                           |
+| Frontend, backend y API       | Pendientes de AT-01; plataforma del backend, módulos y API detallada según 3.2 y 4 | Implementación y pruebas de los flujos existentes                                           |
 | Persistencia y migraciones   | Acceso a datos, herramienta de migraciones, versión y reparto de garantías | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos          | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
 | Autenticación y seguridad    | Sesiones, biblioteca y parámetros de Argon2id y privilegios técnicos       | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
