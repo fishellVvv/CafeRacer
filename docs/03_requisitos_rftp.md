@@ -2253,17 +2253,20 @@ Todos los eventos deberán disponer de una fecha y hora de inicio y otra de fina
 
 La finalización prevista deberá ser posterior al inicio. Se permitirán eventos que terminen en una fecha posterior a la de comienzo.
 
-Estas comprobaciones se realizarán en el backend y serán aplicables tanto a eventos informativos como reservables.
+En eventos reservables, el periodo de inscripción tendrá apertura inclusiva y cierre exclusivo, `[apertura, cierre)`, con apertura anterior al cierre. El cierre deberá ser anterior o igual al inicio de la actividad; el cierre exacto queda fuera de las inscripciones admitidas.
+
+Estas comprobaciones se realizarán en el backend. Los eventos informativos conservan ausentes sus campos de inscripción.
 
 - **R07F01T02P01:** registrar un evento informativo sin datos de reserva y comprobar que se acepta
 - **R07F01T02P02:** registrar un evento reservable con capacidad, periodo y coste válidos
 - **R07F01T02P03:** registrar un evento reservable con coste de cero créditos y comprobar que se acepta
 - **R07F01T02P04:** intentar registrar un evento reservable sin capacidad válida y comprobar que se rechaza
-- **R07F01T02P05:** introducir un periodo de reserva incoherente y comprobar que se rechaza
+- **R07F01T02P05:** introducir apertura igual o posterior al cierre, o cierre posterior al inicio del evento, y comprobar que se rechaza
 - **R07F01T02P06:** introducir un coste negativo o una modalidad no admitida y comprobar que se rechaza
 - **R07F01T02P07:** intentar registrar un evento cuya finalización prevista sea anterior o igual al inicio y comprobar que se rechaza
 - **R07F01T02P08:** registrar un evento que comience un día y termine al siguiente y comprobar que se acepta
 - **R07F01T02P09:** intentar registrar un evento sin fecha y hora de finalización prevista y comprobar que se rechaza
+- **R07F01T02P10:** registrar un evento reservable cuyo cierre de inscripción coincida con el inicio del evento, manteniendo apertura anterior, y comprobar que se acepta
 
 ---
 
@@ -2657,18 +2660,21 @@ La fecha y hora de finalización prevista deberán ser posteriores a las de inic
 
 Se permitirán salidas que comiencen un día y finalicen en una fecha posterior.
 
+El periodo de inscripción tendrá apertura inclusiva y cierre exclusivo, `[apertura, cierre)`, con apertura anterior al cierre. El cierre deberá ser anterior o igual al inicio de la actividad; el cierre exacto queda fuera de las inscripciones admitidas.
+
 Estas comprobaciones deberán realizarse en el backend.
 
 - **R08F01T02P01:** registrar una salida con información válida y comprobar que se acepta
 - **R08F01T02P02:** intentar registrar una salida sin ruta asociada y comprobar que se rechaza
 - **R08F01T02P03:** intentar registrar una salida sin punto de encuentro y comprobar que se rechaza
 - **R08F01T02P04:** introducir una capacidad nula o negativa y comprobar que se rechaza
-- **R08F01T02P05:** introducir un periodo de inscripción incoherente y comprobar que se rechaza
+- **R08F01T02P05:** introducir apertura igual o posterior al cierre, o cierre posterior al inicio de la salida, y comprobar que se rechaza
 - **R08F01T02P06:** registrar una salida con coste de cero créditos y comprobar que se acepta
 - **R08F01T02P07:** introducir un coste negativo y comprobar que se rechaza
 - **R08F01T02P08:** intentar registrar una salida cuya finalización prevista sea anterior o igual al inicio y comprobar que se rechaza
 - **R08F01T02P09:** registrar una salida que comience un día y finalice al siguiente y comprobar que se acepta
 - **R08F01T02P10:** intentar registrar una salida sin fecha y hora de finalización prevista y comprobar que se rechaza
+- **R08F01T02P11:** registrar una salida cuyo cierre de inscripción coincida con el inicio de la actividad, manteniendo apertura anterior, y comprobar que se acepta
 
 ##### R08F01T03 · Validar la ruta asociada
 
@@ -3524,7 +3530,7 @@ Disponer de créditos suficientes no sustituirá los requisitos de acceso.
 
 Comprobar que el recurso existe, pertenece a un establecimiento activo y admite nuevas reservas.
 
-Los eventos y salidas deberán encontrarse publicados y dentro de su periodo de inscripción.
+Los eventos reservables y salidas deberán encontrarse publicados y dentro de `[apertura, cierre)`: se incluye la apertura y se excluye el cierre, que no podrá ser posterior al inicio de la actividad. La confirmación comprobará el instante vigente; en el cierre exacto ya no se admite la reserva.
 
 Los eventos informativos no permitirán reservas.
 
@@ -3536,11 +3542,12 @@ Los recursos cancelados no admitirán nuevas reservas.
 - **R10F02T02P02:** intentar reservar un evento informativo y comprobar que se rechaza
 - **R10F02T02P03:** intentar reservar un evento o salida no publicados y comprobar que se rechaza
 - **R10F02T02P04:** intentar reservar antes de abrirse el periodo de inscripción y comprobar que se rechaza
-- **R10F02T02P05:** intentar reservar después de finalizar el periodo de inscripción y comprobar que se rechaza
+- **R10F02T02P05:** intentar reservar un evento o salida en el instante exacto de cierre de inscripción o después, incluido cuando el cierre coincida con el inicio de la actividad, y comprobar que se rechaza
 - **R10F02T02P06:** reservar un bloque de aparcamiento futuro disponible y comprobar que se permite
 - **R10F02T02P07:** intentar reservar un bloque cuando su franja ya ha comenzado y comprobar que se rechaza
 - **R10F02T02P08:** intentar reservar un recurso cancelado y comprobar que se rechaza
 - **R10F02T02P09:** intentar reservar un recurso de un establecimiento inactivo y comprobar que se rechaza
+- **R10F02T02P10:** reservar un evento o salida exactamente en la apertura de inscripción y comprobar que se admite si cumple las demás condiciones
 
 ##### R10F02T03 · Controlar la capacidad y las reservas duplicadas
 

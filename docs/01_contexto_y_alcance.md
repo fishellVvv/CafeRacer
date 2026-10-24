@@ -621,6 +621,8 @@ Antes de confirmar una reserva, el sistema deberá comprobar que:
 
 Cada reserva corresponderá a una única plaza para el propio usuario.
 
+En eventos reservables y salidas organizadas, el periodo de inscripción tendrá apertura inclusiva y cierre exclusivo, `[apertura, cierre)`, con apertura anterior al cierre. El cierre deberá ser anterior o igual al instante de inicio de la actividad; en el cierre exacto ya no se admitirán inscripciones, también cuando coincida con el inicio. Los bloques de aparcamiento mantienen sus condiciones propias de reserva.
+
 Las reservas deberán conservar su estado para permitir conocer si se encuentran confirmadas o han sido canceladas.
 
 Cada usuario podrá mantener una única reserva confirmada para un mismo evento, salida organizada o bloque de aparcamiento. Las reservas canceladas no ocuparán plazas y no impedirán realizar una nueva reserva válida del mismo recurso.

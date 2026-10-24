@@ -2,9 +2,9 @@
 
 ## Estado del documento
 
-**Estado:** MODELOS CONCEPTUAL Y LÓGICO DOCUMENTADOS Y REVISADOS — DISEÑO FÍSICO E IMPLEMENTACIÓN PENDIENTES
+**Estado:** MODELOS CONCEPTUAL Y LÓGICO DOCUMENTADOS Y REVISADOS — DISEÑO FÍSICO EN DESARROLLO; IMPLEMENTACIÓN PENDIENTE
 
-Este documento recoge los modelos conceptual y lógico de datos de CafeRacer, documentados y revisados, y mantiene diferenciados los aspectos pendientes del diseño físico y de su futura implementación en PostgreSQL.
+Este documento recoge los modelos conceptual y lógico de CafeRacer y la concreción documental del diseño físico para las 23 tablas y 206 columnas. Distingue las decisiones confirmadas, propuestas pendientes de aprobación, dependencias de arquitectura y despliegue y la validación e implementación todavía pendientes en PostgreSQL.
 
 El modelo deberá representar los requisitos funcionales y las reglas de negocio ya establecidos, manteniendo la integridad de la información, la conservación de los históricos y las restricciones de acceso correspondientes.
 
@@ -172,8 +172,8 @@ No se considera necesario incorporar un histórico independiente de asignaciones
 
 - Implementación de los roles administrativos definidos en users.
 - Implementación de las claves y restricciones de asignación del apartado 4.
-- Validación de la coherencia entre el rol de gestor y su establecimiento asignado.
-- Mecanismos concretos de autenticación y sesiones.
+- Implementación de la coherencia entre rol y establecimiento asignado, con el `CHECK` físico definido en 5.3.1.
+- Biblioteca, parámetros y pruebas de Argon2id, seleccionado en 5.5; mecanismos de autenticación y sesiones.
 - Implementación de la autorización en el backend.
 - Integración de los cambios administrativos con el registro común de trazabilidad.
 
@@ -230,7 +230,7 @@ La primera activación comienza al confirmar el administrador. La solicitud dete
 
 Las modalidades tienen uno, tres, seis y doce meses, tarifas totales de 10,00 €, 27,00 €, 48,00 € y 84,00 €, y equivalentes mensuales de 10,00 €, 9,00 €, 8,00 € y 7,00 €, respectivamente. Los importes son informativos, sin pagos reales. Las reglas completas y los ejemplos se recogen en el apartado 1.3 de [contexto y alcance](01_contexto_y_alcance.md#13-registro-y-membresía-caferacer).
 
-Los periodos se expresan con fechas de inicio inclusivo y fin exclusivo, siempre el día 1, usando el calendario Europe/Madrid. El instante exacto de confirmación se conserva por separado. Los días facturables y de créditos parten de la confirmación, contando completo ese día y sin días anteriores. El importe proporcional utiliza el equivalente mensual y solo se redondea a dos decimales al final.
+Los periodos se expresan con fechas de inicio inclusivo y fin exclusivo; este último siempre es el día 1 de un mes, usando el calendario Europe/Madrid. El instante exacto de confirmación se conserva por separado. Los días facturables y de créditos parten de la confirmación, contando completo ese día y sin días anteriores. El importe proporcional utiliza el equivalente mensual y solo se redondea a dos decimales al final.
 
 Cuando se confirme una renovación:
 
@@ -274,7 +274,7 @@ La confirmación de una solicitud y los movimientos de créditos que corresponda
 - Implementación de las claves y restricciones documentadas en el apartado 4.
 - Implementación de la relación definida entre solicitudes confirmadas y periodos generados.
 - Implementación de la comparación de fechas de cobertura y confirmación, con los tipos y extremos ya definidos.
-- Mecanismos para impedir periodos solapados.
+- Disponibilidad de `btree_gist`, materialización y pruebas de la exclusión de periodos propuesta en 5.3.3.
 - Integración transaccional con las asignaciones de créditos.
 
 **Trazabilidad:** R03, R04F02, CU-09 y CU-25.
@@ -361,10 +361,10 @@ Las comprobaciones de autorización se realizarán en el backend conforme a R02 
 #### 3.4.6. Aspectos pendientes
 
 - Implementación de establishments, service_types y establishment_services conforme al apartado 4.
-- Revisión física e implementación de los atributos definidos en el apartado 4.
+- Materialización y pruebas del diseño físico de establecimientos y servicios definido en 5.1.5–5.1.7 y 5.3.5; coordenadas obligatorias para locales activos confirmadas en 5.3.5.
 - Implementación de la disponibilidad operativa del servicio concreto.
-- Restricciones de integridad entre entidades.
-- Datos concretos de los establecimientos ficticios.
+- Implementación de restricciones y autorización entre establecimientos y servicios; unicidad funcional de denominación de tipos confirmada en 5.3.5.
+- Datos concretos de los establecimientos ficticios y composición inicial del catálogo de tipos; horarios descriptivos opcionales definidos en 5.1.5.
 - Implementación de las asociaciones de archivos definidas en D05 y en el apartado 4.
 
 **Trazabilidad:** R02, R05, R09, R10, CU-01, CU-16 y CU-23.
@@ -509,8 +509,8 @@ Los movimientos funcionales complementarán el registro administrativo común de
 - Implementación del XOR de titularidad definido en credit_accounts.
 - Implementación de las claves y restricciones de integridad definidas en el apartado 4.
 - Implementación de la actualización transaccional del saldo actual y del saldo resultante de cada movimiento.
-- Formato del identificador común y garantía física de la pareja de transferencia.
-- Mecanismos transaccionales y control de concurrencia.
+- Materialización y pruebas del UUID v4 nativo confirmado y del índice identificador–sentido de 5.3.8; generación única, pareja completa e importes iguales mediante 5.4.4.
+- Materialización del bloqueo de cuenta y del orden ascendente de las dos cuentas en transferencias de 5.4.3–5.4.4; estrategia conjunta con reservas y auditoría todavía abierta.
 - Implementación del control de reintentos por acumulado mensual en asignaciones y mediante las referencias de reserva en consumos y devoluciones.
 - Mecanismos que apliquen los créditos enteros y el redondeo confirmado sobre el acumulado por usuario y mes.
 - Implementación de las referencias a reservas y periodos de membresía, con asignación acumulada y bloqueo de cuenta definidos en 4.3.3.
@@ -711,7 +711,7 @@ Los mecanismos relacionales para garantizar estas restricciones se definirán du
 - Implementación de las claves y restricciones de integridad definidas en el apartado 4.
 - Implementación de route_points y sus restricciones de coordenadas, orden y recorrido completo.
 - Implementación de las referencias diferenciadas de origen y responsabilidad.
-- Restricciones para impedir la reversión de la gestión central después de la primera publicación.
+- Materialización de las transiciones irreversibles de gestión central y de la protección del recorrido de 5.4.6; distancia en kilómetros con `NUMERIC(10,2)` y duración positiva en minutos con `INTEGER` confirmadas en 5.1.10; materialización y pruebas pendientes.
 - Validaciones de publicación y retirada.
 - Comprobaciones de protección mediante las relaciones con salidas organizadas y reservas confirmadas.
 - Integración de los cambios administrativos con el registro común de trazabilidad.
@@ -832,7 +832,7 @@ Las modificaciones y cancelaciones deberán comprobarse en el backend y mantener
 - Implementación de los atributos definidos en el apartado 4.
 - Implementación de las cardinalidades y obligatoriedad confirmadas.
 - Implementación de los estados y modalidades documentados.
-- Mecanismos para garantizar las restricciones de capacidad y solapamiento temporal.
+- Implementación y pruebas de la coordinación de capacidad de 5.4.7 y de la exclusión condicionada de bloques de 5.3.11; comprobar `btree_gist`. Cierre exclusivo de inscripción confirmado en 5.3.10; materialización y pruebas pendientes.
 - Implementación de los vínculos definidos con el modelo común de reservas.
 - Control de concurrencia y operaciones transaccionales.
 
@@ -912,7 +912,7 @@ Las reservas canceladas permanecerán almacenadas y no impedirán realizar poste
 
 Cada reserva deberá conservar la identificación histórica del establecimiento al que estaba asociado el recurso en el momento de su confirmación, con independencia de las modificaciones posteriores del recurso.
 
-La identificación histórica se representa mediante la FK conservada rsv_est_historical_id definida en el apartado 4, validada al confirmar; su implementación permanece pendiente.
+La FK obligatoria `rsv_est_historical_id` queda confirmada en 4.1.15 y 5.1.15: se valida contra el recurso al confirmar y se conserva inmutable después. Su materialización y pruebas siguen pendientes.
 
 La representación relacional utilizará referencias que permitan garantizar la integridad de las asociaciones y su exclusividad.
 
@@ -989,7 +989,7 @@ Las cancelaciones voluntarias deberán respetar los siguientes plazos:
 
 - Eventos: hasta 24 horas antes de su inicio.
 - Salidas organizadas: hasta 24 horas antes de su inicio.
-- Aparcamiento: hasta el comienzo de la franja reservada.
+- Aparcamiento: antes del comienzo de la franja reservada, conforme a CU-14.
 
 Los gestores podrán cancelar reservas individuales de los recursos de su establecimiento.
 
@@ -1036,7 +1036,7 @@ Las operaciones relevantes quedarán sujetas a las reglas de trazabilidad de R12
 
 - Implementación de las tres FK excluyentes definidas en reservations.
 - Implementación de las claves y restricciones de integridad definidas en el apartado 4.
-- Implementación de la unicidad condicionada de reservas confirmadas.
+- Implementación de la unicidad condicionada y coherencia de cancelación de 5.3.12; la FK histórica obligatoria queda confirmada en 5.1.15, con implementación pendiente.
 - Control transaccional de capacidad y concurrencia.
 - Implementación de las referencias definidas desde credit_movements.
 - Implementación del origen de cancelación y responsable definidos en el apartado 4.
@@ -1092,7 +1092,7 @@ Las categorías tendrán valores controlados y no requerirán una entidad de adm
 
 Todo producto publicado deberá tener una categoría válida.
 
-Las categorías se representan mediante mpr_category en el apartado 4; su codificación física permanece pendiente.
+Las categorías se representan mediante `mpr_category` en 4.1.16 y los códigos `clothing`, `accessories`, `complements` y `other` se concretan en 5.3.14; su implementación permanece pendiente.
 
 Las tallas, colores y otras características opcionales tendrán carácter exclusivamente descriptivo.
 
@@ -1207,10 +1207,10 @@ Esta información no requerirá almacenar cantidades disponibles ni relaciones d
 
 #### 3.9.8. Aspectos pendientes
 
-- Revisión física e implementación de los atributos de merchandise_products.
-- Codificación física de los valores de categoría ya definidos.
-- Representación de características descriptivas.
-- Precisión física del tipo decimal de precios, con dos decimales.
+- Materialización y pruebas de `merchandise_products`, concretada en 5.1.16 y 5.3.14.
+- Implementación de los códigos de categoría y estados ya definidos en 5.3.14.
+- Implementación de las características descriptivas como `TEXT` opcional, sin variantes comerciales.
+- Materialización y pruebas de precios `NUMERIC(12,2)` positivos, con validación de entrada de dos decimales.
 - Restricciones de publicación y validación.
 - Implementación de las asociaciones de imágenes definidas en el apartado 4.
 - Restricciones de integridad y estados.
@@ -1349,7 +1349,7 @@ El registro común no sustituirá los mecanismos habituales de registro técnico
 - Implementación de las claves y restricciones documentadas en el apartado 4.
 - Implementación de las referencias al responsable y la distinción de sistema definidas en el apartado 4.
 - Implementación de las FK específicas y su XOR, con el cargo al establecimiento como principal de la transferencia promocional.
-- Estructura de los datos de cambios relevantes.
+- Implementación y pruebas de los 15 códigos confirmados y del mecanismo común de 5.3.16, con resumen `TEXT` y objetos `JSONB` de cambios mínimos.
 - Implementación de la reconstrucción de cambios desde los históricos funcionales sin duplicar auditoría.
 - Integración transaccional con las operaciones.
 - Implementación de la consulta administrativa.
@@ -1372,7 +1372,7 @@ Se identifica una entidad conceptual común:
 
 Esta entidad permitirá gestionar de forma coherente los metadatos de imágenes y archivos GPX, sin duplicar innecesariamente su representación.
 
-Los atributos concretos y los mecanismos de almacenamiento se definirán durante el diseño lógico y técnico.
+Los ocho atributos existentes se recogen en 4.1.17 y se concretan documentalmente en 5.1.17 y 5.3.15. Los siete metadatos y el almacenamiento privado fuera de PostgreSQL están confirmados; proveedor, configuración, formatos admitidos e implementación mantienen sus dependencias explícitas.
 
 #### 3.11.2. Relaciones de imágenes con contenidos
 
@@ -1438,12 +1438,12 @@ CafeRacer no generará automáticamente archivos GPX.
 
 La base de datos conservará las referencias y los metadatos necesarios para gestionar los archivos.
 
-Se propone mantener los archivos físicos en un sistema de almacenamiento independiente de PostgreSQL.
+Se confirma que los archivos físicos se conservarán fuera de PostgreSQL mediante almacenamiento privado; `fil_storage_locator` será interno, opaco y único.
 
 **PENDIENTE:**
 
-- Ubicación y mecanismo concreto de almacenamiento.
-- Definición de los metadatos técnicos necesarios.
+- Proveedor, ubicación y configuración del almacenamiento privado, dependientes del diseño de despliegue.
+- Materialización y pruebas de los siete metadatos y localizador único confirmados en 5.3.15, sin cambiar las ocho columnas existentes.
 - Implementación de las cinco asociaciones específicas definidas en el apartado 4.
 - Implementación de la unicidad de principal, archivo y posición por contenido.
 - Validación de formatos y tamaños de archivo.
@@ -1688,12 +1688,12 @@ Representa la identidad, las credenciales y la asignación administrativa actual
 | ----------------------------------------------------- | ----------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------- |
 | `usr_id`                                              | BIGINT GENERATED ALWAYS AS IDENTITY | O · PK   | Identificación estable de la cuenta                                                                         |
 | `usr_name`, `usr_last_name`, `usr_phone`, `usr_email` | TEXT                                | O        | Datos exigidos en el registro; el correo identifica una única cuenta                                        |
-| `usr_password_hash`                                   | TEXT                                | O        | Representación segura de la contraseña; algoritmo pendiente del diseño de seguridad                         |
+| `usr_password_hash`                                   | TEXT                                | O        | Representación segura de la contraseña; concreción física y seguridad en 5.1.1 y 5.5                         |
 | `usr_active`                                          | BOOLEAN                             | O        | Estado administrativo, independiente de membresía y rol                                                     |
 | `usr_administrative_role`                             | TEXT                                | Opcional | Un único valor controlado: gestor de establecimiento o administrador general; ausencia para cuentas sin rol |
 | `usr_est_managed_id`                                  | BIGINT                              | Opcional | FK → `establishments.est_id`; solamente puede informarse para un gestor                                     |
 
-No se introduce una tabla de roles ni de asignaciones. No habrá unicidad sobre `usr_est_managed_id`, puesto que un local admite varios gestores. La normalización del correo y su comparación para garantizar unicidad permanecen **PENDIENTES**; la unicidad no debe limitarse a una comprobación previa en la aplicación.
+No se introduce una tabla de roles ni de asignaciones. No habrá unicidad sobre `usr_est_managed_id`, puesto que un local admite varios gestores. La normalización y comparación del correo se concretan en 5.3.1 mediante un índice único funcional; su implementación y pruebas permanecen **PENDIENTES**. La unicidad no debe limitarse a una comprobación previa en la aplicación.
 
 #### 4.1.2. `memberships`
 
@@ -1729,7 +1729,7 @@ Conserva peticiones de activación o renovación, incluso antes de existir la pr
 | `mrq_estimated_amount_eur`                     | NUMERIC                             | Opcional | Importe informativo calculado con las condiciones mostradas; no es un pago                                                                               |
 | `mrq_confirmed_amount_eur`                     | NUMERIC                             | C        | Importe informativo definitivo al confirmar, redondeado a dos decimales sin redondeos intermedios                                                        |
 
-La modalidad solamente podrá modificarse mientras la solicitud esté pendiente. Se impedirá más de una solicitud pendiente por usuario mediante unicidad condicionada. Un cambio de modalidad actualiza las condiciones y su aceptación. Si cambia el mes local, se conserva la solicitud y se recalculan las condiciones; la nueva aceptación fija su propia fecha de referencia y calendario. La confirmación exige versión aceptada coincidente y aceptación del mes vigente, comprobadas en la misma transacción. Las condiciones confirmadas se conservan históricamente y no se añaden estados de rechazo o cancelación. Los campos de versión e importes son la representación lógica propuesta de estas reglas, sin una tabla adicional.
+La modalidad solamente podrá modificarse mientras la solicitud esté pendiente. Se impedirá más de una solicitud pendiente por usuario mediante unicidad condicionada. Un cambio de modalidad actualiza las condiciones y su aceptación. Si cambia el mes local, se conserva la solicitud y se recalculan las condiciones; la nueva aceptación fija su propia fecha de referencia y calendario. La confirmación exige versión aceptada coincidente y aceptación del mes vigente, comprobadas en la misma transacción. Las condiciones confirmadas se conservan históricamente y no se añaden estados de rechazo o cancelación. Los campos de versión e importes son la representación lógica documentada y concretada en 5 de estas reglas, sin una tabla adicional.
 
 #### 4.1.4. `membership_periods`
 
@@ -1755,8 +1755,8 @@ Conserva información estructural y operativa de cada local, conforme a R05 y D0
 | `est_trade_name`, `est_address`                                                          | TEXT                                | O        | Identificación, ubicación y estado administrativo                                 |
 | `est_active`                                                                             | BOOLEAN                             | O        | Identificación, ubicación y estado administrativo                                 |
 | `est_description`                                                                        | TEXT                                | Opcional | Información pública descriptiva                                                   |
-| `est_latitude`, `est_longitude`                                                          | NUMERIC(9,6)                        | C        | Necesarias para búsqueda por proximidad; obligatoriedad para todo local pendiente |
-| `est_opening_hours`, `est_contact_phone`, `est_contact_email`, `est_operational_notices` | TEXT                                | Opcional | Información operativa y de contacto; estructura de horarios pendiente             |
+| `est_latitude`, `est_longitude`                                                          | NUMERIC(9,6)                        | C        | Obligatorias en locales activos; presencia conjunta y rangos físicos en 5.3.5 |
+| `est_opening_hours`, `est_contact_phone`, `est_contact_email`, `est_operational_notices` | TEXT                                | Opcional | Información operativa y de contacto; horario descriptivo opcional concretado en 5.1.5             |
 
 Las coordenadas serán coherentes entre sí y válidas cuando se informen. No se almacena la ubicación temporal del visitante ni se duplica el saldo promocional en esta tabla.
 
@@ -1769,7 +1769,7 @@ Representa el catálogo común de tipos de servicio.
 | `stp_id`       | BIGINT GENERATED ALWAYS AS IDENTITY | O · PK   | Identificación del tipo                      |
 | `stp_name`     | TEXT                                | O        | Denominación controlada del tipo de servicio |
 
-La composición inicial del catálogo y la eventual unicidad de su denominación permanecen **PENDIENTES**. No se incorpora un módulo independiente de administración de tipos.
+La composición inicial del catálogo permanece **PENDIENTE** para la demostración. La unicidad de su denominación está confirmada y se concreta en 5.3.5 mediante índice funcional; su materialización y pruebas siguen pendientes. No se incorpora un módulo independiente de administración de tipos.
 
 #### 4.1.7. `establishment_services`
 
@@ -1809,19 +1809,19 @@ Conserva cada cambio confirmado de una cuenta y las referencias funcionales de c
 | `cmv_occurred_at`                                    | TIMESTAMPTZ                         | O        | Momento, operación, abono o cargo, magnitud positiva y motivo general                                                                                             |
 | `cmv_operation_type`, `cmv_direction`, `cmv_concept` | TEXT                                | O        | Momento, operación, abono o cargo, magnitud positiva y motivo general                                                                                             |
 | `cmv_amount`                                         | INTEGER                             | O        | Momento, operación, abono o cargo, magnitud positiva y motivo general                                                                                             |
-| `cmv_reason_type`, `cmv_comment`                     | TEXT                                | C        | Obligatorios en ajustes administrativos; valores controlados de motivo pendientes                                                                                 |
+| `cmv_reason_type`, `cmv_comment`                     | TEXT                                | C        | Obligatorios en ajustes administrativos; motivos confirmados y controlados en 5.3.7                                                                                 |
 | `cmv_origin`                                         | TEXT                                | O        | Identificación del origen, incluido el sistema en operaciones automáticas                                                                                         |
 | `cmv_usr_responsible_id`                             | BIGINT                              | C        | FK → `users.usr_id`; responsable administrativo cuando proceda                                                                                                    |
 | `cmv_rsv_id`                                         | BIGINT                              | C        | FK → `reservations.rsv_id`; obligatoria para consumos y devoluciones de reservas                                                                                  |
 | `cmv_cmv_original_consumption_id`                    | BIGINT                              | C        | FK autorreferente → `credit_movements.cmv_id`; obligatoria para una devolución de reserva                                                                         |
-| `cmv_transfer_operation_id`                          | TEXT                                | C        | Identificador común obligatorio de los dos movimientos de transferencia; no es FK. TEXT es propuesta de representación                                            |
+| `cmv_transfer_operation_id`                          | UUID                                | C        | Identificador común obligatorio de ambos movimientos; no es FK. UUID v4 nativo confirmado en 5.3.8                                            |
 | `cmv_mpe_id`                                         | BIGINT                              | C        | FK → `membership_periods.mpe_id`; obligatoria para cada abono por membresía, con selección determinista según 4.3.3; no limita la cobertura mensual a ese periodo |
 | `cmv_allocation_month`                               | DATE                                | C        | Mes natural de asignación, representado por su primer día; obligatorio en asignaciones por membresía                                                              |
 | `cmv_balance_after`                                  | INTEGER                             | O        | Saldo no negativo de la cuenta tras el movimiento; instantánea histórica inmutable                                                                                |
 
-Las operaciones siguen siendo asignación por membresía, incremento o reducción administrativa, transferencia promocional, consumo y devolución. Se propone separar tipo y sentido y validar su coherencia. Los campos de enlace solamente se informarán en los tipos que correspondan; los comentarios podrán informarse en otras operaciones sin convertirse en un requisito nuevo.
+Las operaciones siguen siendo asignación por membresía, incremento o reducción administrativa, transferencia promocional, consumo y devolución. La separación de tipo y sentido, los códigos y su coherencia se concretan en 5.3.7 como decisiones confirmadas. Los campos de enlace solamente se informarán en los tipos que correspondan; los comentarios podrán informarse en otras operaciones sin convertirse en un requisito nuevo.
 
-Las reservas no almacenarán referencias inversas duplicadas a sus movimientos: consumo y devolución se recuperarán desde `credit_movements.cmv_rsv_id` y su tipo. La devolución conservará además el consumo original. La referencia común de transferencia agrupa dos movimientos sin otra tabla; su formato y restricciones se revisan en 4.3.
+Las reservas no almacenarán referencias inversas duplicadas a sus movimientos: consumo y devolución se recuperarán desde `credit_movements.cmv_rsv_id` y su tipo. La devolución conservará además el consumo original. La referencia común de transferencia agrupa dos movimientos sin otra tabla; se adopta UUID v4 con tipo nativo `UUID` en 5.3.8 y la pareja se garantiza mediante la coordinación de 5.4.4, pendiente de implementación.
 
 #### 4.1.10. `routes`
 
@@ -1831,8 +1831,10 @@ Representa el recorrido reutilizable y distingue origen y responsabilidad actual
 | ------------------------------------------------------------------------------------------------ | ----------------------------------- | -------- | -------------------------------------------------------------------------------------------- |
 | `rte_id`                                                                                         | BIGINT GENERATED ALWAYS AS IDENTITY | O · PK   | Identificación estable de la ruta                                                            |
 | `rte_name`, `rte_difficulty`, `rte_route_type`, `rte_publication_status`                         | TEXT                                | O        | Identificación y valores controlados del recorrido y su publicación                          |
-| `rte_short_description`, `rte_full_description`, `rte_geographic_area`, `rte_estimated_duration` | TEXT                                | Opcional | Características informativas; obligatoriedad detallada pendiente de revisar con las columnas |
-| `rte_approximate_distance`, `rte_offroad_percentage`                                             | NUMERIC                             | Opcional | Características informativas; obligatoriedad detallada pendiente de revisar con las columnas |
+| `rte_short_description`, `rte_full_description`, `rte_geographic_area` | TEXT | Opcional | Información descriptiva opcional |
+| `rte_estimated_duration` | INTEGER | Opcional | Minutos enteros positivos cuando se informa; presentación en horas y minutos en la aplicación |
+| `rte_approximate_distance` | NUMERIC(10,2) | Opcional | Distancia aproximada en kilómetros, no negativa cuando se informa |
+| `rte_offroad_percentage` | NUMERIC | Opcional | Porcentaje informativo entre 0 y 100 cuando se informa |
 | `rte_est_origin_id`                                                                              | BIGINT                              | Opcional | FK → `establishments.est_id`; procedencia conservada                                         |
 | `rte_est_responsible_id`                                                                         | BIGINT                              | Opcional | FK → `establishments.est_id`; ausencia para gestión central                                  |
 | `rte_fil_gpx_id`                                                                                 | BIGINT                              | Opcional | FK → `files.fil_id`; un GPX como máximo por ruta                                             |
@@ -1850,7 +1852,7 @@ Representa cada posición ordenada de una ruta y su función.
 | `rpt_sort_order`                | INTEGER                             | O                    | Posición única en la ruta y función: salida, intermedio o llegada                                                  |
 | `rpt_point_role`                | TEXT                                | O                    | Posición única en la ruta y función: salida, intermedio o llegada                                                  |
 | `rpt_est_id`                    | BIGINT                              | Opcional             | FK → `establishments.est_id`; referencia geográfica a un local                                                     |
-| `rpt_name`                      | TEXT                                | Opcional · propuesta | Denominación descriptiva del punto; no sustituye sus coordenadas                                                   |
+| `rpt_name`                      | TEXT                                | Opcional | Denominación descriptiva del punto; no sustituye sus coordenadas                                                   |
 | `rpt_latitude`, `rpt_longitude` | NUMERIC(9,6)                        | O                    | Coordenadas propias: latitud entre −90 y 90, longitud entre −180 y 180, incluso si existe establecimiento asociado |
 
 Los borradores pueden estar incompletos. Publicar o asociar a una salida exige una salida y una llegada únicas, en los extremos del orden, con cero o varios intermedios. No hay unicidad por coordenadas ni establecimiento: se puede pasar varias veces por el mismo lugar, con identidad y posición distintas. Las coordenadas pertenecen al punto y no se derivan dinámicamente del establecimiento; sus modificaciones respetan la protección del recorrido.
@@ -1914,7 +1916,7 @@ Representa una plaza confirmada o cancelada de un usuario sobre exactamente un r
 | `rsv_id`                                 | BIGINT GENERATED ALWAYS AS IDENTITY | O · PK        | Identificación histórica de la reserva                                                          |
 | `rsv_usr_id`                             | BIGINT                              | O             | FK → `users.usr_id`; único titular de la plaza                                                  |
 | `rsv_evt_id`, `rsv_ord_id`, `rsv_pbl_id` | BIGINT                              | C             | FK a sus respectivas tablas; exactamente una informada mediante XOR obligatorio                 |
-| `rsv_est_historical_id`                  | BIGINT                              | O · propuesta | FK → `establishments.est_id`; local asociado al recurso al confirmar                            |
+| `rsv_est_historical_id`                  | BIGINT                              | O | FK → `establishments.est_id`; local asociado al recurso al confirmar                            |
 | `rsv_confirmed_at`                       | TIMESTAMPTZ                         | O             | Confirmación, estado confirmada o cancelada y consumo histórico no negativo                     |
 | `rsv_status`                             | TEXT                                | O             | Confirmación, estado confirmada o cancelada y consumo histórico no negativo                     |
 | `rsv_credits_spent`                      | INTEGER                             | O             | Confirmación, estado confirmada o cancelada y consumo histórico no negativo                     |
@@ -1923,7 +1925,7 @@ Representa una plaza confirmada o cancelada de un usuario sobre exactamente un r
 | `rsv_usr_cancelled_by_id`                | BIGINT                              | C             | FK → `users.usr_id` cuando la cancelación procede de un usuario; ausente para origen automático |
 | `rsv_cancellation_reason`                | TEXT                                | Opcional      | Información complementaria; no se impone un comentario obligatorio nuevo                        |
 
-El establecimiento histórico se propone como una FK conservada e inmutable, validada contra el recurso al confirmar. No se recalcula después desde el local actual del recurso ni se exige coincidencia permanente tras cambios posteriores válidos. No se añaden copias de nombre o dirección del local.
+El establecimiento histórico se confirma como una FK obligatoria, conservada e inmutable, validada contra el recurso al confirmar. No se recalcula después desde el local actual del recurso ni se exige coincidencia permanente tras cambios posteriores válidos. No se añaden copias de nombre o dirección del local.
 
 #### 4.1.16. `merchandise_products`
 
@@ -1946,12 +1948,12 @@ Conserva los metadatos comunes de imágenes y GPX, conforme a D05.
 | Campo o campos                         | Tipo lógico                         | Carácter             | Finalidad y relación                                             |
 | -------------------------------------- | ----------------------------------- | -------------------- | ---------------------------------------------------------------- |
 | `fil_id`                               | BIGINT GENERATED ALWAYS AS IDENTITY | O · PK               | Identificación estable del archivo                               |
-| `fil_file_kind`, `fil_storage_locator` | TEXT                                | O · propuesta        | Distinción entre imagen y GPX y referencia al recurso almacenado |
-| `fil_original_name`, `fil_mime_type`   | TEXT                                | O · propuesta        | Metadatos de identificación y validación                         |
-| `fil_size_bytes`                       | BIGINT                              | O · propuesta        | Metadatos de identificación y validación                         |
-| `fil_width`, `fil_height`              | INTEGER                             | Opcional · propuesta | Dimensiones de imágenes cuando sean necesarias                   |
+| `fil_file_kind`, `fil_storage_locator` | TEXT                                | O        | Distinción entre imagen y GPX y referencia al recurso almacenado |
+| `fil_original_name`, `fil_mime_type`   | TEXT                                | O        | Metadatos de identificación y validación                         |
+| `fil_size_bytes`                       | BIGINT                              | O        | Metadatos de identificación y validación                         |
+| `fil_width`, `fil_height`              | INTEGER                             | Opcional | Dimensiones de imágenes cuando sean necesarias                   |
 
-Los metadatos definitivos, el formato del localizador, el almacenamiento y las validaciones permanecen **PENDIENTES**. El localizador no se interpreta como dirección pública de descarga GPX. No se duplica el archivo en sus asociaciones ni se presupone exclusividad para un contenido.
+Los siete metadatos, sus tipos y validaciones quedan confirmados en 5.1.17 y 5.3.15: almacenamiento privado fuera de PostgreSQL y localizador interno, opaco y único. Proveedor, configuración de despliegue, formatos admitidos, materialización y pruebas siguen **PENDIENTES**. El localizador no se interpreta como dirección pública de descarga GPX. No se duplica el archivo en sus asociaciones ni se presupone exclusividad para un contenido.
 
 #### 4.1.18. `operation_records`
 
@@ -1972,11 +1974,12 @@ Conserva la trazabilidad administrativa común prevista en R12 y D08.
 | `orc_ord_id`                                                  | BIGINT                              | C        | FK → `organized_rides.ord_id`; salida como recurso principal          |
 | `orc_pbl_id`                                                  | BIGINT                              | C        | FK → `parking_blocks.pbl_id`; bloque como recurso principal           |
 | `orc_mpr_id`                                                  | BIGINT                              | C        | FK → `merchandise_products.mpr_id`; producto como recurso principal   |
-| `orc_change_summary`, `orc_previous_values`, `orc_new_values` | TEXT                                | C        | Información mínima necesaria del cambio; estructura técnica pendiente |
+| `orc_change_summary` | TEXT | C | Resumen mínimo cuando sea necesario para reconstruir el cambio |
+| `orc_previous_values`, `orc_new_values` | JSONB | C | Objetos con los campos modificados necesarios; admiten ausencia cuando no haga falta conservar valores anteriores o nuevos |
 | `orc_rsv_id`                                                  | BIGINT                              | C        | FK → `reservations.rsv_id`; reserva como recurso principal            |
 | `orc_cmv_id`                                                  | BIGINT                              | C        | FK → `credit_movements.cmv_id`; movimiento como recurso principal     |
 
-Exactamente una de las diez FK de recurso principal estará informada, excluyendo de ese conjunto `orc_usr_responsible_id`. Cada recurso puede ser principal de cero o varios registros; cada registro apunta a un solo recurso. El tipo se deduce de la FK informada, sin identificador polimórfico ni tabla por tipo de operación. La confirmación o renovación se vincula a su membresía; la cuenta o rol a su usuario; la gestión de recursos a su entidad correspondiente. Cada operación administrativa completa que requiera auditoría genera un único registro transaccional, aunque afecte a varias entidades. Los demás cambios se reconstruyen desde sus relaciones e históricos. En una transferencia promocional, `orc_cmv_id` referencia el cargo al establecimiento; el abono al usuario se recupera por el identificador común `cmv_transfer_operation_id`. Los dos movimientos, ambos saldos y este único registro se confirman transaccionalmente, conservando exactamente una FK principal informada. Las reglas de principal de las demás operaciones se mantienen. Permanece pendiente el formato de representación de los cambios mínimos necesarios, sin duplicar históricos.
+Exactamente una de las diez FK de recurso principal estará informada, excluyendo de ese conjunto `orc_usr_responsible_id`. Cada recurso puede ser principal de cero o varios registros; cada registro apunta a un solo recurso. El tipo se deduce de la FK informada, sin identificador polimórfico ni tabla por tipo de operación. La confirmación o renovación se vincula a su membresía; la cuenta o rol a su usuario; la gestión de recursos a su entidad correspondiente. Cada operación administrativa completa que requiera auditoría genera un único registro transaccional, aunque afecte a varias entidades. Los demás cambios se reconstruyen desde sus relaciones e históricos. En una transferencia promocional, `orc_cmv_id` referencia el cargo al establecimiento; el abono al usuario se recupera por el identificador común `cmv_transfer_operation_id`. Los dos movimientos, ambos saldos y este único registro se confirman transaccionalmente, conservando exactamente una FK principal informada. Las reglas de principal de las demás operaciones se mantienen. La representación mínima queda confirmada en 5.3.16: resumen `TEXT` y valores anteriores/nuevos `JSONB`, opcionales cuando no sean necesarios y limitados a campos modificados permitidos.
 
 #### 4.1.19. `establishment_images`
 
@@ -2041,7 +2044,7 @@ Las cinco asociaciones tienen PK propia y claves alternativas únicas contenido�
 
 Todas las PK son BIGINT GENERATED ALWAYS AS IDENTITY y llevan el prefijo de su propia tabla. Las FK son BIGINT compatibles con sus destinos. No se usan datos modificables como identidad ni PK compuestas en las asociaciones de imágenes.
 
-Se mantienen las claves alternativas únicas confirmadas: correo, usuario de una membresía, solicitud de origen de un periodo, titular de cuenta y pares contenido–archivo y contenido–posición. La unicidad condicionada se desarrolla en 4.4.
+Se mantienen las claves alternativas únicas confirmadas: correo, usuario de una membresía, solicitud de origen de un periodo, titular de cuenta, localizador interno de archivo y pares contenido–archivo y contenido–posición. La unicidad condicionada se desarrolla en 4.4.
 
 #### 4.2.2. Mapa de referencias
 
@@ -2078,9 +2081,9 @@ Las FK apuntan a la PK prefijada del destino; su presencia depende de la partici
 
 #### 4.2.3. Conservación y acciones referenciales
 
-Las referencias a usuarios, establecimientos, solicitudes, periodos, recursos y movimientos deberán conservar los históricos. Desactivar, retirar o cancelar no provocará borrados en cascada de esos datos. Se impide el borrado físico que destruya históricos referenciados. Las acciones referenciales concretas y su posible comprobación diferida se detallarán en el diseño físico, conservando este principio.
+Las referencias a usuarios, establecimientos, solicitudes, periodos, recursos y movimientos deberán conservar los históricos. Desactivar, retirar o cancelar no provocará borrados en cascada de esos datos. Se impide el borrado físico que destruya históricos referenciados. Las 23 tablas concretan sus 51 FK confirmadas, incluida la referencia histórica obligatoria, en 5.3.4 con `ON DELETE NO ACTION` y `ON UPDATE NO ACTION`, sin diferimiento. La materialización y pruebas de este criterio y de las garantías transaccionales complementarias siguen pendientes.
 
-La retirada o sustitución de imágenes y GPX mantendrá la integridad de asociaciones. Solo se permiten eliminaciones físicas auxiliares seguras y archivos sin ninguna referencia. Las cascadas se reservan a relaciones auxiliares justificadas; nunca eliminarán históricos funcionales. Quedan pendientes los detalles de limpieza de recursos físicos y acciones concretas por FK.
+La retirada o sustitución de imágenes y GPX mantendrá la integridad de asociaciones. Solo se permiten eliminaciones físicas auxiliares seguras y archivos sin ninguna referencia. El diseño físico elige `NO ACTION` también para las asociaciones auxiliares: su retirada se ejecuta expresamente y no elimina archivos compartidos. La estrategia de limpieza de 5.4.14 requiere cerrar el almacenamiento y probar los fallos externos.
 
 ### 4.3. Relaciones y tablas asociativas
 
@@ -2094,7 +2097,7 @@ La confirmación comprobará el mismo titular en solicitud y membresía y conser
 
 Las dos referencias opcionales de `credit_accounts` se someten a XOR obligatorio. Cada usuario y cada establecimiento tendrá exactamente una cuenta, pero cada cuenta pertenecerá a uno de esos titulares, nunca a ambos.
 
-Una transferencia producirá exactamente dos movimientos: cargo al establecimiento y abono de igual cantidad al usuario. `cmv_transfer_operation_id` será común y podrá combinarse con el sentido para impedir dos cargos o dos abonos de la misma operación. La pareja completa, los tipos de titulares, la igualdad de cantidades, las dos actualizaciones de saldo y el registro obligatorio de auditoría se confirman en una misma transacción. Se genera exactamente un registro en `operation_records`, cuyo recurso principal es el movimiento de cargo al establecimiento mediante `orc_cmv_id`. El abono al usuario se identifica por el mismo `cmv_transfer_operation_id`. No se incorpora una tabla de transferencias ni se duplica la auditoría.
+Una transferencia producirá exactamente dos movimientos: cargo al establecimiento y abono de igual cantidad al usuario. `cmv_transfer_operation_id` será común; en 5.3.8 se prevé un índice único parcial combinado con el sentido para impedir dos cargos o dos abonos de la misma operación. La pareja completa, los tipos de titulares, la igualdad de cantidades, las dos actualizaciones de saldo y el registro obligatorio de auditoría se confirman en una misma transacción. Se genera exactamente un registro en `operation_records`, cuyo recurso principal es el movimiento de cargo al establecimiento mediante `orc_cmv_id`. El abono al usuario se identifica por el mismo `cmv_transfer_operation_id`. No se incorpora una tabla de transferencias ni se duplica la auditoría.
 
 Las devoluciones de reservas referenciarán un consumo original y la misma reserva. La cantidad devuelta coincidirá con el consumo histórico y se abonará en la cuenta que soportó el cargo. Se impedirá más de una devolución por consumo y más de un consumo o devolución ordinarios por reserva. Se conservará al responsable cuando proceda, sin exigir que mantenga actualmente el rol con el que actuó.
 
@@ -2138,13 +2141,13 @@ El orden será único en cada ruta. Salida y llegada ocuparán respectivamente l
 
 | Asociación                                      | Concreción disponible                                                                                                                                       | Estado                                                                                    |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Reserva–movimientos                             | FK desde cada consumo o devolución a una reserva; por reserva, cero o un consumo y cero o una devolución, obligatorios cuando proceda                       | Regla confirmada; columnas y mecanismos propuestos                                        |
+| Reserva–movimientos                             | FK desde cada consumo o devolución a una reserva; por reserva, cero o un consumo y cero o una devolución, obligatorios cuando proceda                       | Relaciones confirmadas; diseño físico en 5; materialización y pruebas pendientes                                        |
 | Devolución–consumo                              | Cada devolución se vincula a un consumo; un consumo admite como máximo una devolución ordinaria                                                             | Regla confirmada                                                                          |
-| Transferencia                                   | Pareja de cargo y abono por operación, sin otra tabla                                                                                                       | Confirmado; formato de referencia pendiente                                               |
+| Transferencia                                   | Pareja de cargo y abono por operación, sin otra tabla                                                                                                       | Confirmado; UUID nativo v4 en 5.3.8, pendiente de implementación                                               |
 | Periodo–asignaciones                            | Un periodo asociado por abono de membresía; cero o varios abonos por periodo. Cobertura acumulada por usuario y mes, con selección determinista del periodo | Confirmado; FK obligatoria en asignaciones, sin unicidad que impida varios abonos válidos |
 | Contenido–asociación de imagen                  | Cero o varias asociaciones por contenido; cada asociación tiene un contenido y un archivo                                                                   | Confirmado                                                                                |
 | Archivo–contenidos o rutas con GPX              | Un archivo puede participar en cero o varios contenidos; cada ruta tiene cero o un GPX                                                                      | Reutilización confirmada                                                                  |
-| Usuario–movimientos o registros con responsable | Se identifica al responsable cuando procede y uno en cada registro humano; se propone FK sin unicidad sobre usuario                                         | Participación humana definida; representación propuesta                                   |
+| Usuario–movimientos o registros con responsable | Se identifica al responsable cuando procede y uno en cada registro humano; FK confirmada sin unicidad sobre usuario                                         | Relación confirmada; implementación pendiente                                   |
 | Registro–recurso principal                      | Exactamente un recurso por registro; cada recurso admite cero o varios registros                                                                            | Confirmado, mediante FK específicas y XOR                                                 |
 
 Se mantienen exactamente las 23 tablas. Las decisiones confirmadas no requieren nuevas entidades de pagos, transferencias, auditoría por tipo ni lugares. Cualquier necesidad adicional se informará como incidencia antes de cambiar el catálogo.
@@ -2156,8 +2159,8 @@ Se mantienen exactamente las 23 tablas. Las decisiones confirmadas no requieren 
 | Ámbito                  | Restricción prevista                                                                                                                                                                             | Mecanismo y límite                                                                                     |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | Identidad               | PK única y no nula; FK válida cuando se informa                                                                                                                                                  | PK, FK y `NOT NULL` según obligatoriedad aprobada                                                      |
-| Usuario                 | Correo único; rol opcional controlado; asignación informada exige gestor                                                                                                                         | Unicidad y `CHECK` de la fila; comparación del correo pendiente                                        |
-| Membresía               | Una por usuario, un periodo por solicitud confirmada, modalidades y tarifas coherentes; inicio inclusivo anterior al fin exclusivo, siempre el día 1                                             | Unicidad, FK, validaciones de fechas y valores controlados; aceptación vigente al confirmar            |
+| Usuario                 | Correo único; rol opcional controlado; asignación informada exige gestor                                                                                                                         | Unicidad y `CHECK` de la fila; comparación física del correo definida en 5.3.1; implementación pendiente                                        |
+| Membresía               | Una por usuario, un periodo por solicitud confirmada, modalidades y tarifas coherentes; inicio inclusivo anterior al fin exclusivo, situado este último siempre en el día 1                                             | Unicidad, FK, validaciones de fechas y valores controlados; aceptación vigente al confirmar            |
 | Cuenta                  | Exactamente un titular, saldo no negativo y como máximo una cuenta por titular                                                                                                                   | `CHECK` de XOR y saldo; unicidad separada de ambas FK                                                  |
 | Movimiento              | Cantidad entera positiva, saldo resultante entero no negativo, sentido coherente, referencias y comentario obligatorios cuando proceda; periodo y mes obligatorios para asignación por membresía | `CHECK`, FK y nulabilidad condicionada; titularidad del periodo y cálculo acumulado entre filas aparte |
 | Recursos                | Capacidades positivas, costes no negativos, fin posterior al inicio y datos de reserva según modalidad                                                                                           | `CHECK`, `NOT NULL` o condiciones explícitas según el caso                                             |
@@ -2165,8 +2168,8 @@ Se mantienen exactamente las 23 tablas. Las decisiones confirmadas no requieren 
 | Ruta                    | Dificultad y tipo válidos; offroad entre 0 y 100 si se informa; responsable local exige origen no nulo e igual                                                                                   | Restricciones de la fila; transiciones y protección aparte                                             |
 | Puntos                  | Función válida, coordenadas propias obligatorias con rango válido y orden único por ruta                                                                                                         | NOT NULL, validaciones de rango y unicidad ruta–orden; sin unicidad de coordenadas ni establecimiento  |
 | Producto                | Categoría válida, precio correcto si se informa y datos propios obligatorios al publicar                                                                                                         | Restricciones de la fila; imagen principal en otra tabla                                               |
-| Archivos y asociaciones | FK válidas, asociación no duplicada, tamaño no negativo y dimensiones positivas si se informan; orden válido                                                                                     | PK propia, unicidad de pares y de posición; compatibilidad de archivo aparte                           |
-| Trazabilidad            | Usuario para origen humano o sistema para automático; recurso principal identificado                                                                                                             | FK específicas, XOR del recurso principal y distinción explícita de responsable u origen automático    |
+| Archivos y asociaciones | FK válidas, localizador interno único, asociación no duplicada, tamaño no negativo y dimensiones positivas si se informan; orden válido                                                                                     | PK propia, unicidad de localizador, pares y posición; compatibilidad de archivo aparte                           |
+| Trazabilidad            | Usuario para origen humano o sistema para automático; recurso principal identificado; objetos JSONB cuando se informan                                                                                                             | FK específicas, XOR, responsable/origen y CHECK de forma objeto; minimización en backend    |
 
 Un `CHECK` con resultado nulo no sustituye a `NOT NULL`. Los XOR exigirán exactamente una referencia no nula y las condiciones comprobarán presencia explícita. No se usará un `CHECK` que consulte otras filas para simular garantías entre tablas, conforme a la [documentación de restricciones de PostgreSQL](https://www.postgresql.org/docs/current/ddl-constraints.html).
 
@@ -2182,12 +2185,12 @@ Un `CHECK` con resultado nulo no sustituye a `NOT NULL`. Los XOR exigirán exact
 | Como máximo una imagen principal por contenido     | Índice único parcial sobre FK del contenido cuando el indicador de principal sea verdadero |
 | Como máximo una salida y una llegada por ruta      | Unicidad parcial por ruta para cada función extrema                                        |
 | Orden de galería                                   | Unicidad por contenido y posición, incluida la principal                                   |
-| Periodos sin solapamiento por membresía            | Posible exclusión sobre membresía e intervalo de vigencia                                  |
-| Bloques no cancelados sin solapamiento por local   | Posible exclusión condicionada por establecimiento e intervalo                             |
+| Periodos sin solapamiento por membresía            | Propuesta GiST con `daterange` y `btree_gist` en 5.3.3; disponibilidad e implementación pendientes                                  |
+| Bloques no cancelados sin solapamiento por local   | Exclusión GiST condicionada con `tstzrange` en 5.3.11; materialización y pruebas pendientes                             |
 
 Los [índices únicos parciales](https://www.postgresql.org/docs/current/indexes-partial.html) impiden duplicidades en el subconjunto definido. No garantizan existencia obligatoria ni aforo.
 
-Las [restricciones de exclusión sobre intervalos](https://www.postgresql.org/docs/current/rangetypes.html#RANGETYPES-CONSTRAINT) permiten expresar ausencia de solapamiento. Su adopción, operadores y posibles extensiones siguen **PENDIENTES**. Los periodos de membresía ya usan DATE e intervalo de inicio inclusivo y fin exclusivo; los instantes de actividades y bloques usan TIMESTAMPTZ, sin extrapolarles reglas de cierre de membresía. Periodos y bloques consecutivos deberán coexistir conforme a sus reglas; una consulta previa aislada no garantiza esto frente a concurrencia.
+Las [restricciones de exclusión sobre intervalos](https://www.postgresql.org/docs/current/rangetypes.html#RANGETYPES-CONSTRAINT) permiten expresar ausencia de solapamiento. Para los periodos de membresía, la propuesta física se concreta en 5.3.3, pendiente de verificar `btree_gist` y materializarla. Para bloques de aparcamiento, la exclusión condicionada con `tstzrange` se desarrolla en 5.3.11; disponibilidad de `btree_gist`, materialización y pruebas permanecen **PENDIENTES**. Los periodos de membresía ya usan DATE e intervalo de inicio inclusivo y fin exclusivo; los instantes de actividades y bloques usan TIMESTAMPTZ, sin extrapolarles reglas de cierre de membresía. Periodos y bloques consecutivos deberán coexistir conforme a sus reglas; una consulta previa aislada no garantiza esto frente a concurrencia.
 
 #### 4.4.3. Comprobaciones entre tablas y transiciones
 
@@ -2216,7 +2219,7 @@ Toda modificación de créditos deberá registrar el movimiento con su saldo res
 
 La capacidad se calculará contando únicamente reservas confirmadas. La comprobación del aforo y la confirmación de la reserva deberán coordinarse sobre el recurso para impedir que dos solicitudes ocupen la última plaza. Las reducciones de capacidad, cancelaciones de recursos y modificaciones de disponibilidad participarán en la misma estrategia de concurrencia.
 
-El bloqueo de cuenta y la consulta del acumulado de asignaciones están confirmados en 4.3.3. **PENDIENTE DE IMPLEMENTACIÓN:** materialización de ese bloqueo y de la visibilidad de las lecturas; protocolo concreto para las demás operaciones de cuentas y recursos, orden de adquisición coherente y tratamiento de reintentos, con aislamiento y corrección comprobados. Al crear intervalos sin fila previa que bloquear, como dos bloques nuevos, habrá que coordinarse sobre el establecimiento o usar una restricción que impida solapamiento. La [documentación de bloqueos de PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html) describe mecanismos disponibles; aquí no se fija el protocolo.
+El bloqueo de cuenta y la consulta del acumulado de asignaciones están confirmados en 4.3.3. **PENDIENTE DE IMPLEMENTACIÓN:** materialización de ese bloqueo y de la visibilidad de las lecturas; materialización del bloqueo de las demás operaciones de cuentas y del orden ascendente en transferencias previstos en 5.4.3–5.4.4; estrategia conjunta con recursos y tratamiento de reintentos, con aislamiento y corrección comprobados. Al crear intervalos sin fila previa que bloquear, como dos bloques nuevos, habrá que coordinarse sobre el establecimiento o usar una restricción que impida solapamiento. La [documentación de bloqueos de PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html) describe mecanismos disponibles; el protocolo global entre recursos sigue abierto, sin alterar las reglas de cuentas documentadas en 5.4.
 
 La autorización se comprobará en el backend: identidad, estado de cuenta, rol, local asignado, acceso al recurso y membresía cuando proceda. Una FK válida no acredita permisos. La vigencia se evaluará al confirmar y su expiración posterior no invalidará reservas exclusivas confirmadas. Las comprobaciones sensibles a concurrencia conservarán su validez hasta completar la operación.
 
@@ -2225,18 +2228,18 @@ La autorización se comprobará en el backend: identidad, estado de cuenta, rol,
 | Prioridad | Detalle técnico pendiente                                                                                                                                            |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1         | Implementación y pruebas del bloqueo de cuenta y de las lecturas del acumulado; granularidad, selección del periodo y prevención de duplicados ya definidas en 4.3.3 |
-| 2         | Comparación del correo, longitudes y codificación física de dominios y datos de configuración de los catálogos previstos; formato de horarios y duración informativa |
-| 3         | Formato del identificador común de transferencia y garantía física de la pareja; saldo resultante y ejecución transaccional ya confirmados                           |
-| 4         | Metadatos y localización de archivos, sustituciones y limpieza física; reutilización, principal, posición y protección de referenciados ya confirmadas               |
-| 5         | Formato físico y minimización de los datos de cambios; recurso principal de transferencias, FK específicas, XOR y auditoría única ya definidos                       |
+| 2         | Materialización y pruebas de metadatos, localizador y auditoría confirmados en 5.6; configuración y datos de demostración. Las 23 tablas tienen concreción documental consolidada |
+| 3         | Implementación del UUID v4 nativo compartido, del índice identificador–sentido y de la pareja transaccional de 5.3.8 y 5.4.4; los motivos administrativos ya están aprobados                           |
+| 4         | Proveedor y configuración técnica del almacenamiento privado confirmado en 5.3.15 y pruebas de sustitución/limpieza de 5.4.14; metadatos, opacidad y unicidad ya confirmados               |
+| 5         | Implementar la codificación y representación mínima confirmadas en 5.3.16: resumen TEXT y objetos JSONB; mecanismo común, auditoría única, XOR y minimización de datos                       |
 | 6         | Implementación y pruebas de las transiciones irreversibles de gestión de rutas y su auditoría, sin marcador adicional de primera publicación                         |
-| 7         | Protocolo de bloqueo, exclusión temporal, disparadores, comprobaciones diferidas y acciones referenciales concretas, respetando conservación histórica               |
+| 7         | Protocolo de bloqueo, materialización de las exclusiones de 5.3.3 y 5.3.11, disparadores y posibles comprobaciones adicionales; materialización de las 51 FK bajo el criterio `NO ACTION` y validación del orden común propuesto en 5.4.11, respetando conservación histórica               |
 
-Autenticación y sesiones continúan pendientes del diseño de seguridad. No se deduce una tabla de sesiones ni se modifica el catálogo de 23 tablas.
+Argon2id se selecciona en 5.5; biblioteca, parámetros e integración continúan pendientes. Autenticación y sesiones requieren concretar el diseño de seguridad. No se deduce una tabla de sesiones ni se modifica el catálogo de 23 tablas.
 
 ### 4.5. Normalización y control de redundancias
 
-Se propone una estructura orientada a tercera forma normal, pendiente de validación formal tras aprobar columnas y dependencias definitivas. Cada fila representa una entidad o asociación identificable. Los datos de usuario, establecimiento, tipo, recurso y archivo se conservan en su tabla y se referencian mediante claves.
+Se propone una estructura orientada a tercera forma normal, pendiente de validación formal de claves y dependencias funcionales. Las decisiones documentales se han consolidado y permiten iniciar esa revisión; no se declara realizada. La cobertura documental de las 23 tablas y 206 columnas no constituye esa validación. Cada fila representa una entidad o asociación identificable. Los datos de usuario, establecimiento, tipo, recurso y archivo se conservan en su tabla y se referencian mediante claves.
 
 | Decisión                                    | Justificación y control                                                                                                                                   |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2270,9 +2273,9 @@ La distancia aproximada de una ruta y su duración estimada son datos introducid
 
 ### 4.6. Diagrama de la base de datos
 
-**Estado:** DIAGRAMA LÓGICO ELABORADO Y REVISADO — DISEÑO FÍSICO E IMPLEMENTACIÓN PENDIENTES
+**Estado:** DIAGRAMA LÓGICO ELABORADO Y REVISADO — DISEÑO FÍSICO EN DESARROLLO; IMPLEMENTACIÓN PENDIENTE
 
-El siguiente diagrama representa el modelo lógico-relacional actual de CafeRacer: 23 tablas, 206 atributos y 51 referencias mediante claves foráneas, de las cuales 50 corresponden a relaciones confirmadas y una a la referencia histórica provisional de reservas.
+El siguiente diagrama representa el modelo lógico-relacional actual de CafeRacer: 23 tablas, 206 atributos y 51 referencias mediante claves foráneas, todas correspondientes a relaciones confirmadas.
 
 ![Diagrama lógico-relacional de la base de datos de CafeRacer](diagrams/data-model/database-schema.svg)
 
@@ -2280,43 +2283,715 @@ Fuente editable: [database-schema.drawio](diagrams/data-model/database-schema.dr
 
 La representación conserva los nombres y tipos lógicos del apartado 4.1, con indicadores `PK` y `FK` y una fila por atributo. Las PK identity se muestran como `BIGINT` por concisión; su definición completa se mantiene en 4.1. La obligatoriedad y las restricciones detalladas se consultan en 4.1–4.4.
 
-La marca `†` identifica los atributos señalados expresamente como propuesta en 4.1. La FK `reservations.rsv_est_historical_id` hacia `establishments.est_id` conserva su carácter provisional y se distingue mediante una línea discontinua. Los restantes aspectos técnicos pendientes mantienen su identificación en el texto.
+Los siete metadatos de `files`, `rpt_name` y la FK `reservations.rsv_est_historical_id` están confirmados, sin marcas `†`; la relación histórica permanece continua. Los tipos de `orc_previous_values` y `orc_new_values` se representan como `JSONB`. Las dependencias de despliegue, implementación y validación se mantienen en el texto y no como propuestas de atributos del diagrama.
 
-Se ha revisado la correspondencia documental y gráfica del diagrama, incluidas sus cardinalidades y la coherencia cromática con el modelo conceptual. Esta revisión del diseño lógico no constituye una implementación ni una validación de una base de datos real. El diseño físico, la implementación de los mecanismos de integridad y concurrencia, el SQL y las pruebas de la aplicación continúan pendientes conforme a 4.4.5 y al apartado 5.
+Se ha revisado la correspondencia documental y gráfica del diagrama, incluidas sus cardinalidades y la coherencia cromática con el modelo conceptual. Esta revisión del diseño lógico no constituye una implementación ni una validación de una base de datos real. Los cuatro bloques del apartado 5 cubren documentalmente las 23 tablas y 206 columnas. La validación formal de normalización, dependencias funcionales e integridad referencial, SQL, implementación de integridad y concurrencia y pruebas de la aplicación continúan pendientes conforme a 4.4.5 y 5.6.
 
 ---
 
 ## 5. Diseño físico en PostgreSQL
 
-**Estado:** PENDIENTE
+**Estado:** EN DESARROLLO — COBERTURA DOCUMENTAL DE LAS 23 TABLAS; VALIDACIÓN E IMPLEMENTACIÓN PENDIENTES
+
+El primer bloque concreta `users`, `memberships`, `membership_requests` y `membership_periods` (35 columnas). El segundo añade `establishments`, `service_types`, `establishment_services`, `credit_accounts` y `credit_movements` (40 columnas). El tercero desarrolla `routes`, `route_points`, `events`, `organized_rides`, `parking_blocks` y `reservations` (70 columnas). El cuarto desarrolla `merchandise_products`, `files`, `operation_records` y las cinco asociaciones de imágenes (61 columnas). La cobertura documental abarca las 23 tablas, 206 columnas y 51 relaciones, ahora confirmadas. Las concreciones aprobadas de tipos de rutas, su nombre opcional de punto y la FK histórica de reservas se incorporan sin cambiar ese inventario. La cobertura no equivale a validación formal, SQL implementado ni pruebas ejecutadas.
+
+Las concreciones siguientes distinguen decisiones confirmadas y propuestas identificadas expresamente; no son elementos implementados o probados en PostgreSQL. No se generan DDL, migraciones ni scripts SQL. Las expresiones breves identifican criterios que deberán materializarse y verificarse durante la implementación.
+
+**Trazabilidad:** primer bloque, R01–R03, R04F02, R12 y CU-06 a CU-09, CU-24 y CU-25; segundo bloque, R02, R04, R05, R10, R12 y CU-01, CU-10, CU-14, CU-16, CU-22, CU-23 y CU-26; tercero, R02–R04, R06–R10, R12 y CU-03, CU-11 a CU-15, CU-17 a CU-21 y CU-27; cuarto, R02, R05–R08, R11, R12 y CU-05, CU-15 a CU-19, CU-23, CU-27, CU-28 y CU-29. Se mantienen D01–D08, en particular D02, D03, D04 y D06.
 
 ### 5.1. Definición de tablas y columnas
 
-PENDIENTE.
+Las columnas y sus finalidades se mantienen en 4.1; aquí se recoge únicamente su concreción física. Todas las PK de las 23 tablas serán `BIGINT GENERATED ALWAYS AS IDENTITY`, con restricción de clave primaria y sin valores manuales ordinarios. Las FK serán `BIGINT`, compatibles con la PK del destino.
 
-### 5.2. Tipos de datos
+`NOT NULL` expresa presencia incondicional. Una columna físicamente anulable puede ser obligatoria en un estado o una operación: esa condición se concreta en 5.3 y 5.4. Salvo `usr_active = TRUE`, `mrq_status = 'pending'`, `cac_balance = 0`, `mpr_publication_status = 'draft'` y la generación de PK, no se fijan valores por defecto. En particular, `est_active` y `esv_available` deben informarse expresamente al crear sus filas. En columnas anulables, la omisión representa `NULL`, nunca una cadena vacía, un identificador ficticio ni una fecha de sustitución.
 
-Los tipos lógicos se documentan en 4.1. Están confirmados BIGINT GENERATED ALWAYS AS IDENTITY para PK, DATE para calendario, TIMESTAMPTZ para instantes y NUMERIC(9,6) para coordenadas de puntos. Se conserva referencia UTC y calendario Europe/Madrid. Quedan pendientes las precisiones, longitudes y decisiones físicas no cerradas; no se genera DDL.
+#### 5.1.1. `users`
+
+| Columnas de 4.1.1 | Tipo físico y nulabilidad | Valor por defecto |
+| --- | --- | --- |
+| `usr_id` | PK `BIGINT GENERATED ALWAYS AS IDENTITY`, no nula | Generado por identidad |
+| `usr_name`, `usr_last_name`, `usr_phone`, `usr_email`, `usr_password_hash` | `TEXT NOT NULL` | Sin valor por defecto |
+| `usr_active` | `BOOLEAN NOT NULL` | `TRUE` |
+| `usr_administrative_role` | `TEXT`, admite `NULL`; dominio controlado en 5.3.1 | Sin valor por defecto; ausencia de rol |
+| `usr_est_managed_id` | `BIGINT`, FK anulable a `establishments.est_id` | Sin valor por defecto; sin asignación |
+
+No se incorporan columnas de contraseña original, roles múltiples, sesiones ni histórico independiente de asignaciones. La FK a `establishments`, concretada en 5.1.5, se conserva y deberá materializarse con el resto de dependencias.
+
+#### 5.1.2. `memberships`
+
+`mbr_id` será PK identity; `mbr_usr_id` será `BIGINT NOT NULL`, FK a `users.usr_id` y único. No se añaden valores por defecto ni columnas de estado o modalidad actual. La unicidad permite como máximo una membresía por usuario; su creación junto con el primer periodo corresponde a 5.4.
+
+#### 5.1.3. `membership_requests`
+
+| Columnas de 4.1.3 | Tipo físico y nulabilidad | Valor por defecto o condición |
+| --- | --- | --- |
+| `mrq_id` | PK identity, no nula | Generado por identidad |
+| `mrq_usr_id` | `BIGINT NOT NULL`, FK a `users.usr_id` | Sin valor por defecto |
+| `mrq_plan` | `TEXT NOT NULL` | Sin valor por defecto; modalidad seleccionada |
+| `mrq_status` | `TEXT NOT NULL` | `pending` |
+| `mrq_requested_at` | `TIMESTAMPTZ NOT NULL` | Sin valor por defecto; instante de solicitud asignado por el backend |
+| `mrq_confirmed_at` | `TIMESTAMPTZ`, admite `NULL` | Presente únicamente en estado `confirmed` |
+| `mrq_usr_confirmed_by_id` | `BIGINT`, FK anulable a `users.usr_id` | Presente únicamente en estado `confirmed` |
+| `mrq_conditions_version` | `INTEGER NOT NULL` | Sin valor por defecto; versión positiva de las condiciones vigentes |
+| `mrq_accepted_version` | `INTEGER`, admite `NULL` | Vinculada a `mrq_accepted_at`; obligatoria y vigente al confirmar |
+| `mrq_conditions_updated_at` | `TIMESTAMPTZ`, admite `NULL` | Obligatorio cuando se recalculan condiciones; control del cambio en 5.4 |
+| `mrq_accepted_at` | `TIMESTAMPTZ`, admite `NULL` | Vinculado a `mrq_accepted_version`; obligatorio al confirmar |
+| `mrq_reference_date`, `mrq_end_date` | `DATE`, admiten `NULL` | Obligatorios al confirmar; calendario conforme a 3.3.3 y 4.1.3 |
+| `mrq_plan_months` | `INTEGER NOT NULL` | Sin valor por defecto; coherente con la modalidad |
+| `mrq_plan_price_eur`, `mrq_monthly_price_eur` | `NUMERIC(12,2) NOT NULL`, decisión adoptada | Sin valor por defecto; tarifas históricas |
+| `mrq_estimated_amount_eur` | `NUMERIC(12,2)`, decisión adoptada; admite `NULL` | Importe informativo cuando esté calculado |
+| `mrq_confirmed_amount_eur` | `NUMERIC(12,2)`, decisión adoptada; admite `NULL` | Presente únicamente en estado `confirmed` |
+
+Los instantes de aceptación, recálculo y confirmación no reciben un valor automático al crear la solicitud: registran hechos distintos. La solicitud inicial incluye las condiciones aceptadas del flujo de CU-09; la anulabilidad permite representar una aceptación pendiente de renovación tras recalcular condiciones. No introduce una nueva modalidad de solicitud sin aceptación.
+
+#### 5.1.4. `membership_periods`
+
+`mpe_id` será PK identity. `mpe_mbr_id` y `mpe_mrq_id` serán `BIGINT NOT NULL`, FK a `memberships.mbr_id` y `membership_requests.mrq_id`, respectivamente. `mpe_mrq_id` será único. `mpe_plan` será `TEXT NOT NULL`, con las mismas modalidades físicas de la solicitud. `mpe_start_date` y `mpe_end_date` serán `DATE NOT NULL`. No se fijan otros valores por defecto.
+
+El inicio es inclusivo y el fin exclusivo. El fin debe ser posterior al inicio y estar situado en el día 1 de un mes. El inicio no tiene que ser el día 1: en una primera activación o tras expirar corresponde a la confirmación administrativa; una renovación anticipada comienza en el fin exclusivo ya confirmado. La correspondencia concreta se comprueba en la transacción, según 5.4.
+
+#### 5.1.5. `establishments`
+
+Las 11 columnas de 4.1.5 se concretan sin repetir su finalidad lógica:
+
+| Columnas | Tipo físico y nulabilidad | Valor por defecto |
+| --- | --- | --- |
+| `est_id` | PK identity, no nula | Generado por identidad |
+| `est_trade_name`, `est_address` | `TEXT NOT NULL` | Sin valor por defecto |
+| `est_active` | `BOOLEAN NOT NULL` | Sin valor por defecto; estado inicial explícito |
+| `est_description` | `TEXT`, admite `NULL` | Sin valor por defecto |
+| `est_latitude`, `est_longitude` | `NUMERIC(9,6)`, admiten `NULL` conjuntamente | Sin valor por defecto; rangos en 5.3.5 |
+| `est_opening_hours`, `est_contact_phone`, `est_contact_email`, `est_operational_notices` | `TEXT`, admiten `NULL` | Sin valor por defecto |
+
+`est_opening_hours` conserva información descriptiva opcional, sin estructura adicional de horarios ni búsquedas por apertura. No se duplica aquí el saldo promocional ni se almacena la ubicación temporal del visitante. Las dos coordenadas son obligatorias para todo local activo, conforme a la decisión confirmada de 5.3.5.
+
+#### 5.1.6. `service_types`
+
+`stp_id` será PK identity y `stp_name`, `TEXT NOT NULL`, sin valor por defecto y con presencia de texto no blanco. La unicidad funcional confirmada se documenta en 5.3.5. Los valores iniciales del catálogo se decidirán al preparar la demostración; no se añade un módulo de mantenimiento ni otra tabla.
+
+#### 5.1.7. `establishment_services`
+
+`esv_id` será PK identity. `esv_est_id` y `esv_stp_id` serán `BIGINT NOT NULL`, FK a `establishments.est_id` y `service_types.stp_id`. `esv_name` y `esv_description` serán `TEXT` anulables. `esv_available` será `BOOLEAN NOT NULL`, informado expresamente al crear el servicio, sin valor por defecto ni estado inicial supuesto. No se fijan otros valores por defecto. No habrá unicidad por pareja establecimiento–tipo ni por nombre propio.
+
+#### 5.1.8. `credit_accounts`
+
+`cac_id` será PK identity. `cac_usr_id` y `cac_est_id` serán `BIGINT` anulables, FK a `users.usr_id` y `establishments.est_id`. `cac_balance` será `INTEGER NOT NULL DEFAULT 0`. No habrá otros valores por defecto; el XOR y las unicidades de titular se concretan en 5.3.6. La creación coordinada con el titular se documenta en 5.4.2.
+
+#### 5.1.9. `credit_movements`
+
+Las 17 columnas conservan sus nombres y relaciones de 4.1.9:
+
+| Columnas | Tipo físico y nulabilidad | Condición |
+| --- | --- | --- |
+| `cmv_id` | PK identity, no nula | Generado por identidad |
+| `cmv_cac_id` | `BIGINT NOT NULL`, FK a `credit_accounts.cac_id` | Una cuenta afectada |
+| `cmv_occurred_at` | `TIMESTAMPTZ NOT NULL` | Instante finito asignado por el backend al registrar el hecho |
+| `cmv_operation_type`, `cmv_direction`, `cmv_concept`, `cmv_origin` | `TEXT NOT NULL` | Dominios y presencia en 5.3.7 |
+| `cmv_amount` | `INTEGER NOT NULL` | Estrictamente positivo |
+| `cmv_balance_after` | `INTEGER NOT NULL` | No negativo; instantánea histórica |
+| `cmv_reason_type`, `cmv_comment` | `TEXT`, admiten `NULL` | Ambos obligatorios en ajustes administrativos |
+| `cmv_usr_responsible_id` | `BIGINT`, FK anulable a `users.usr_id` | Responsable humano según origen |
+| `cmv_rsv_id` | `BIGINT`, FK anulable a `reservations.rsv_id` | Consumo o devolución de reserva |
+| `cmv_cmv_original_consumption_id` | `BIGINT`, FK anulable a `credit_movements.cmv_id` | Consumo original de una devolución |
+| `cmv_transfer_operation_id` | `UUID`, admite `NULL`; no es FK | Identificador común de transferencia |
+| `cmv_mpe_id` | `BIGINT`, FK anulable a `membership_periods.mpe_id` | Periodo asociado a una asignación |
+| `cmv_allocation_month` | `DATE`, admite `NULL` | Mes natural de la asignación |
+
+Salvo la identidad, no se fijan valores por defecto: ni el tipo, el sentido o el origen se deducen silenciosamente de una omisión. Las condiciones explícitas de 5.3.7 convierten las columnas anulables en obligatorias cuando procede. No se añade un estado del movimiento: cada fila representa un cambio confirmado, sin movimientos ficticios de apertura.
+
+#### 5.1.10. `routes`
+
+Las 14 columnas de 4.1.10 conservan su obligatoriedad lógica:
+
+| Columnas | Concreción física |
+| --- | --- |
+| `rte_id` | PK identity, no nula |
+| `rte_name`, `rte_difficulty`, `rte_route_type`, `rte_publication_status` | `TEXT NOT NULL`; nombre no blanco y dominios en 5.3.9 |
+| `rte_short_description`, `rte_full_description`, `rte_geographic_area` | `TEXT` anulable; si se informa, no vacío ni compuesto solo por blancos |
+| `rte_estimated_duration` | `INTEGER` anulable, expresado en minutos; positivo cuando se informa |
+| `rte_approximate_distance` | `NUMERIC(10,2)` anulable, kilómetros; finito y no negativo cuando se informa |
+| `rte_offroad_percentage` | `NUMERIC` anulable; finito y entre 0 y 100 cuando se informa |
+| `rte_est_origin_id`, `rte_est_responsible_id` | `BIGINT` anulable, FK a `establishments.est_id`, con distinta finalidad |
+| `rte_fil_gpx_id` | `BIGINT` anulable, FK a `files.fil_id`; sin unicidad inversa |
+
+**DECISIONES CONFIRMADAS:** distancia en kilómetros con `NUMERIC(10,2)` y duración en minutos con `INTEGER`, ambas opcionales. Se rechazan distancia negativa, valores especiales y duración no positiva; la validación previa de entradas evita convertir fracciones de minutos en enteros inadvertidamente. La presentación de minutos como horas y minutos corresponde a la aplicación. Se abandona la propuesta textual `H:MM`. Son datos informativos introducidos durante la gestión, sin cálculo desde GPX ni servicios externos. Materialización y pruebas de precisión, rango y presentación permanecen pendientes.
+
+#### 5.1.11. `route_points`
+
+`rpt_id` será PK identity; `rpt_rte_id`, `BIGINT NOT NULL`, FK a `routes.rte_id`; `rpt_sort_order`, `INTEGER NOT NULL`; y `rpt_point_role`, `TEXT NOT NULL`, con dominio de 5.3.9. `rpt_latitude` y `rpt_longitude` serán `NUMERIC(9,6) NOT NULL`, con los rangos geográficos de 5.3.5 y sin valores especiales. `rpt_est_id` será `BIGINT` anulable, FK a `establishments.est_id`. `rpt_name` queda confirmado como `TEXT` opcional, anulable y no blanco si se informa. Son las ocho columnas existentes.
+
+#### 5.1.12. `events`
+
+| Columnas de 4.1.12 | Concreción física |
+| --- | --- |
+| `evt_id` | PK identity, no nula |
+| `evt_est_id` | `BIGINT NOT NULL`, FK a `establishments.est_id` |
+| `evt_title`, `evt_description` | `TEXT NOT NULL`, no blancos |
+| `evt_starts_at`, `evt_expected_end_at` | `TIMESTAMPTZ NOT NULL`, finitos; fin posterior al inicio |
+| `evt_access_mode`, `evt_publication_status` | `TEXT NOT NULL`, dominios en 5.3.10 |
+| `evt_cancelled` | `BOOLEAN NOT NULL`, independiente de publicación |
+| `evt_capacity`, `evt_credit_cost` | `INTEGER` anulable; presencia y valores según modalidad |
+| `evt_registration_starts_at`, `evt_registration_ends_at` | `TIMESTAMPTZ` anulable; presencia y coherencia según modalidad |
+
+Las 13 columnas representan las tres modalidades en una misma tabla. No se añade un estado de reserva, una plaza restante ni una fecha de cancelación del recurso: la trazabilidad se integra con el registro común existente.
+
+#### 5.1.13. `organized_rides`
+
+`ord_id` será PK identity. `ord_est_id` y `ord_rte_id` serán `BIGINT NOT NULL`, FK a `establishments.est_id` y `routes.rte_id`. `ord_title` y `ord_meeting_point` serán `TEXT NOT NULL` no blancos; `ord_description` y `ord_participation_conditions`, `TEXT` anulable no blanco si se informa. `ord_starts_at`, `ord_expected_end_at`, `ord_registration_starts_at` y `ord_registration_ends_at` serán `TIMESTAMPTZ NOT NULL` finitos. `ord_capacity` y `ord_credit_cost` serán `INTEGER NOT NULL`, positivos y no negativos, respectivamente. `ord_publication_status` será `TEXT NOT NULL` y `ord_cancelled`, `BOOLEAN NOT NULL`. Son las 15 columnas existentes; publicación y cancelación siguen siendo independientes.
+
+#### 5.1.14. `parking_blocks`
+
+`pbl_id` será PK identity; `pbl_est_id`, `BIGINT NOT NULL`, FK a `establishments.est_id`; `pbl_starts_at` y `pbl_ends_at`, `TIMESTAMPTZ NOT NULL` finitos, con fin posterior al inicio; `pbl_capacity` y `pbl_credit_cost`, `INTEGER NOT NULL`, con capacidad positiva y coste no negativo; y `pbl_cancelled`, `BOOLEAN NOT NULL`. Se mantienen las siete columnas, sin publicación ni plazas físicas individuales. La exclusión condicionada se concreta en 5.3.11.
+
+#### 5.1.15. `reservations`
+
+| Columnas de 4.1.15 | Concreción física |
+| --- | --- |
+| `rsv_id` | PK identity, no nula |
+| `rsv_usr_id` | `BIGINT NOT NULL`, FK a `users.usr_id` |
+| `rsv_evt_id`, `rsv_ord_id`, `rsv_pbl_id` | `BIGINT` anulable, FK a `events.evt_id`, `organized_rides.ord_id` y `parking_blocks.pbl_id`; exactamente una informada |
+| `rsv_est_historical_id` | `BIGINT NOT NULL`, FK confirmada a `establishments.est_id` |
+| `rsv_confirmed_at` | `TIMESTAMPTZ NOT NULL`, finito; instante de confirmación conservado |
+| `rsv_status` | `TEXT NOT NULL`, solo `confirmed` o `cancelled` |
+| `rsv_credits_spent` | `INTEGER NOT NULL`, no negativo; consumo histórico |
+| `rsv_cancelled_at` | `TIMESTAMPTZ` anulable, finito cuando existe; obligatorio al cancelar |
+| `rsv_cancellation_origin` | `TEXT` anulable, obligatorio al cancelar; dominio en 5.3.12 |
+| `rsv_usr_cancelled_by_id` | `BIGINT` anulable, FK a `users.usr_id`; obligatorio para origen humano y ausente para automático |
+| `rsv_cancellation_reason` | `TEXT` anulable, no blanco si se informa; no se exige un nuevo comentario obligatorio |
+
+Se conservan las 13 columnas. `rsv_est_historical_id` queda confirmado: se fija con el establecimiento del recurso al confirmar y se mantiene inmutable. No se recalcula desde el local actual del recurso ni se exige coincidencia permanente después de cambios posteriores válidos.
+
+En las seis tablas del tercer bloque no se añaden valores por defecto, salvo la generación de PK. El backend informará publicación, cancelación, modalidad e instantes al crear o cambiar el recurso; una nueva reserva nace `confirmed`, nunca en un estado intermedio persistente. La creación de una ruta local nace `unpublished` y conserva origen y responsable local; no se deducen esos datos de valores omitidos.
+
+#### 5.1.16. `merchandise_products`
+
+Las nueve columnas de 4.1.16 se concretan así:
+
+| Columnas | Tipo físico, nulabilidad y valor por defecto |
+| --- | --- |
+| `mpr_id` | PK identity, no nula |
+| `mpr_publication_status` | `TEXT NOT NULL DEFAULT 'draft'`; dominio en 5.3.14 |
+| `mpr_name`, `mpr_description`, `mpr_category` | `TEXT` anulable; obligatorios al publicar |
+| `mpr_price_eur` | `NUMERIC(12,2)` anulable; positivo y finito si se informa; obligatorio al publicar |
+| `mpr_sizes_description`, `mpr_colours_description`, `mpr_features_description` | `TEXT` opcional, sin variantes comerciales |
+
+Todos los textos informados deberán contener caracteres no blancos. La omisión de datos en un borrador se representa con `NULL`; no se sustituyen por cadenas vacías ni precios cero. El backend validará que el precio sea representable con dos decimales antes de almacenarlo, sin aceptar un redondeo de entrada como sustituto de esa validación. Su presentación mantiene euros e IVA incluido conforme a R11, sin cálculo fiscal nuevo. Solo el estado tiene valor por defecto.
+
+#### 5.1.17. `files`
+
+| Columnas de 4.1.17 | Concreción física confirmada |
+| --- | --- |
+| `fil_id` | PK identity, no nula |
+| `fil_file_kind` | `TEXT NOT NULL`, dominio `image`/`gpx` |
+| `fil_storage_locator` | `TEXT NOT NULL UNIQUE`, identificador interno, opaco y no blanco; nunca URL pública de acceso directo |
+| `fil_original_name`, `fil_mime_type` | `TEXT NOT NULL`, no blancos; metadatos registrados por el backend |
+| `fil_size_bytes` | `BIGINT NOT NULL`, mayor o igual a cero |
+| `fil_width`, `fil_height` | `INTEGER` anulable, cada dimensión informada mayor que cero |
+
+No se fijan valores por defecto, salvo la identidad. Se confirman los siete metadatos existentes, además de la PK, y se retiran sus marcas de propuesta. No se añaden atributos. El proveedor, la configuración de almacenamiento, los formatos admitidos y los límites de carga se concretarán con arquitectura y despliegue. PostgreSQL valida presencia, tipos y rangos; no deduce del MIME declarado que los bytes sean una imagen o un GPX válido. Las dimensiones opcionales no se inventan para un GPX.
+
+#### 5.1.18. `operation_records`
+
+Las 19 columnas de 4.1.18 mantienen sus tipos lógicos:
+
+| Columnas | Tipo físico y condición |
+| --- | --- |
+| `orc_id` | PK identity, no nula |
+| `orc_occurred_at` | `TIMESTAMPTZ NOT NULL`, finito; instante fiable asignado al hecho |
+| `orc_operation_type`, `orc_origin` | `TEXT NOT NULL`; origen `human`/`system` y los 15 códigos confirmados de 5.3.16 |
+| `orc_usr_responsible_id` | `BIGINT` anulable, FK a `users.usr_id`; obligatorio si origen humano |
+| `orc_system_origin` | `TEXT` anulable; identificador interno no blanco obligatorio si origen automático |
+| `orc_usr_id`, `orc_mbr_id`, `orc_est_id`, `orc_rte_id`, `orc_evt_id`, `orc_ord_id`, `orc_pbl_id`, `orc_mpr_id`, `orc_rsv_id`, `orc_cmv_id` | `BIGINT` anulable, FK a la PK de su recurso; exactamente una informada |
+| `orc_change_summary` | `TEXT` anulable; resumen mínimo cuando sea necesario |
+| `orc_previous_values`, `orc_new_values` | `JSONB` anulable; objetos con campos modificados necesarios, según 5.3.16 |
+
+No se fijan valores por defecto, salvo la identidad. La ausencia de valor anterior al crear o de valor nuevo al retirar una asociación no equivale a omitir indebidamente un cambio: la necesidad de cada dato se define por operación. `orc_change_summary` conserva `TEXT`; los dos campos de valores anteriores/nuevos quedan confirmados como `JSONB`. La ausencia se representa con `NULL` SQL cuando no haga falta conservar el dato, sin exigir ambos objetos en todas las operaciones.
+
+#### 5.1.19. `establishment_images`
+
+`esi_id` será PK identity; `esi_est_id` y `esi_fil_id`, `BIGINT NOT NULL`, FK a `establishments.est_id` y `files.fil_id`; `esi_is_primary`, `BOOLEAN NOT NULL`; y `esi_sort_order`, `INTEGER NOT NULL`. Se aplican las reglas uniformes de 5.3.17.
+
+#### 5.1.20. `route_images`
+
+`rti_id` será PK identity; `rti_rte_id` y `rti_fil_id`, `BIGINT NOT NULL`, FK a `routes.rte_id` y `files.fil_id`; `rti_is_primary`, `BOOLEAN NOT NULL`; y `rti_sort_order`, `INTEGER NOT NULL`. Se aplican las reglas uniformes de 5.3.17; el GPX continúa en su FK propia de `routes`.
+
+#### 5.1.21. `event_images`
+
+`evi_id` será PK identity; `evi_evt_id` y `evi_fil_id`, `BIGINT NOT NULL`, FK a `events.evt_id` y `files.fil_id`; `evi_is_primary`, `BOOLEAN NOT NULL`; y `evi_sort_order`, `INTEGER NOT NULL`. Se aplican las reglas uniformes de 5.3.17.
+
+#### 5.1.22. `organized_ride_images`
+
+`ori_id` será PK identity; `ori_ord_id` y `ori_fil_id`, `BIGINT NOT NULL`, FK a `organized_rides.ord_id` y `files.fil_id`; `ori_is_primary`, `BOOLEAN NOT NULL`; y `ori_sort_order`, `INTEGER NOT NULL`. Se aplican las reglas uniformes de 5.3.17.
+
+#### 5.1.23. `merchandise_product_images`
+
+`mpi_id` será PK identity; `mpi_mpr_id` y `mpi_fil_id`, `BIGINT NOT NULL`, FK a `merchandise_products.mpr_id` y `files.fil_id`; `mpi_is_primary`, `BOOLEAN NOT NULL`; y `mpi_sort_order`, `INTEGER NOT NULL`. Se aplican 5.3.17 y la obligación transaccional de principal válida para productos publicados de 5.4.12.
+
+En las cinco asociaciones no se fijan valores por defecto salvo identidad: principal y orden se informan expresamente. Cada tabla conserva sus cinco columnas y una PK propia. La reutilización de un archivo se representa mediante varias asociaciones, sin duplicar sus bytes ni imponer una unicidad global del archivo.
+
+### 5.2. Tipos de datos y convenciones generales
+
+- Se utiliza PostgreSQL como SGBD relacional. `BIGINT`, `BOOLEAN`, `INTEGER`, `DATE` y `TIMESTAMPTZ` conservan el significado acordado en el modelo lógico.
+- Las cadenas se representan con `TEXT`, sin límites arbitrarios de longitud. Los conjuntos cerrados se expresan con `TEXT` y restricciones `CHECK`, sin tipos `ENUM` propios de PostgreSQL ni nuevas tablas de catálogo.
+- Los textos obligatorios combinan `NOT NULL` y un `CHECK` de presencia de al menos un carácter no blanco; se rechazan cadenas vacías o compuestas solo por blancos. Los textos opcionales del esquema admiten `NULL`, pero, si se informan, deberán contener al menos un carácter no blanco. Esta regla no supone recortar ni transformar una contraseña antes de obtener su hash.
+- `DATE` representa calendario; `TIMESTAMPTZ`, instantes. Se mantiene la referencia UTC y se utiliza explícitamente `Europe/Madrid` para el calendario de membresías y los cambios de mes. No se deduce el mes local de la configuración accidental de una conexión. Las fechas e instantes del bloque deben ser finitos.
+- `NUMERIC(12,2)` queda adoptado para los cuatro importes monetarios históricos de `membership_requests`: tarifas total y mensual e importes estimado y confirmado. Se utiliza también para el precio de merchandising de 5.1.16; no se aplica a créditos. Su materialización y las pruebas de precisión, rango y cálculo continúan pendientes; no lo está la elección del tipo. La precisión es un límite técnico, no un nuevo límite funcional aprobado. Los importes presentes serán finitos y no negativos; las tarifas serán positivas y se excluirá expresamente `NaN`.
+- Los créditos se almacenan como `INTEGER`, sin decimales. El backend rechazará entradas fraccionarias antes de su conversión, sin confundirlas con el redondeo del cálculo proporcional automático. Comprobará también el rango representable al calcular saldos; un desbordamiento deberá rechazar y revertir la operación, no truncar ni modificar parcialmente los datos.
+
+El backend calculará los importes con aritmética decimal y redondeará solo el resultado final a dos decimales, conforme al alcance. El almacenamiento con escala dos puede redondear entradas con más decimales y no demuestra que el algoritmo haya evitado redondeos intermedios. El tratamiento y los límites físicos se contrastarán con la [documentación de `NUMERIC`](https://www.postgresql.org/docs/current/datatype-numeric.html).
 
 ### 5.3. Restricciones, índices y unicidad
 
-PENDIENTE.
+Los mecanismos siguientes se documentan para las 23 tablas; su existencia y eficacia reales quedan pendientes de implementación y pruebas. Un `CHECK` que produzca `NULL` no rechaza una fila: las condiciones de presencia deben utilizar comprobaciones explícitas de nulidad, según la [documentación de restricciones](https://www.postgresql.org/docs/current/ddl-constraints.html).
 
-### 5.4. Transacciones y concurrencia
+#### 5.3.1. Identidad, correo y asignación administrativa
 
-PENDIENTE.
+El correo tendrá un índice único funcional sobre `lower(btrim(usr_email))`. No se sustituye por una comprobación previa de disponibilidad en el backend ni se añade una segunda unicidad sensible a mayúsculas como garantía equivalente. El índice resuelve también el conflicto entre registros o cambios de correo concurrentes.
+
+El backend eliminará blancos exteriores antes de almacenar el correo, validará su formato y utilizará la misma expresión de comparación para registro, cambio de correo e inicio de sesión. PostgreSQL exigirá almacenamiento sin espacios exteriores y rechazará blancos al principio o al final, incluidos tabuladores y saltos de línea; esta validación de fila complementa `btrim`, cuyo recorte por defecto se refiere al espacio ordinario. No se aplican equivalencias específicas de proveedores de correo. El cotejamiento del entorno y los casos Unicode deberán comprobarse al preparar la instancia. Referencia: [índices sobre expresiones](https://www.postgresql.org/docs/current/indexes-expressional.html).
+
+El rol admite `NULL` o exactamente `establishment_manager` y `general_administrator`. No se almacenan etiquetas traducidas ni cadenas vacías. La asignación de establecimiento se someterá a la implicación de fila `usr_est_managed_id IS NULL OR usr_administrative_role IS NOT DISTINCT FROM 'establishment_manager'`, de forma que un rol nulo no permita una asignación por la semántica de `NULL` de los `CHECK`.
+
+Un gestor puede quedar temporalmente sin establecimiento. La comprobación de que tiene uno asignado para ejercer gestión corresponde al backend; no se impone una obligatoriedad incondicional de la FK para todo gestor. Ni la ausencia de rol ni el rol de administrador general asignan un establecimiento automáticamente. No habrá unicidad sobre `usr_est_managed_id`.
+
+#### 5.3.2. Membresías y solicitudes
+
+Se documentan como restricciones de PostgreSQL:
+
+- Unicidad de `memberships.mbr_usr_id`, además de su FK obligatoria.
+- Dominio de `mrq_status`: únicamente `pending` y `confirmed`. No se añaden estados de rechazo, cancelación ni pago.
+- Dominio común de `mrq_plan` y `mpe_plan`: `monthly`, `quarterly`, `semiannual` y `annual`; correspondencia de `mrq_plan_months` con 1, 3, 6 y 12, respectivamente.
+- Índice único parcial sobre `mrq_usr_id` limitado a filas con `mrq_status = 'pending'`. Admite varias solicitudes confirmadas históricas del mismo usuario. La comprobación previa de CU-09 no sustituye al índice frente a concurrencia. Referencia: [índices únicos parciales](https://www.postgresql.org/docs/current/indexes-partial.html).
+- Versiones de condiciones positivas. Si existe `mrq_accepted_version`, será positiva y no superior a `mrq_conditions_version`. La versión aceptada y `mrq_accepted_at` estarán ambos presentes o ambos ausentes.
+- En estado `pending`, `mrq_confirmed_at`, `mrq_usr_confirmed_by_id` y `mrq_confirmed_amount_eur` estarán ausentes. En estado `confirmed`, estarán presentes junto con `mrq_accepted_version`, `mrq_accepted_at`, `mrq_reference_date` y `mrq_end_date`, y la versión aceptada coincidirá con la vigente.
+- Si existe un instante de recálculo y la aceptación corresponde a la versión vigente, `mrq_accepted_at` no será anterior a `mrq_conditions_updated_at`. Una solicitud pendiente puede conservar una aceptación de versión anterior, sin quedar habilitada para confirmación.
+- La confirmación no será anterior a la solicitud ni a la aceptación. Las fechas de calendario informadas serán finitas; un `mrq_end_date` informado estará en el primer día del mes y, cuando exista la referencia, será posterior a `mrq_reference_date`.
+- Las tarifas históricas respetarán los tipos y signos de 5.2 y la coherencia entre duración, precio total y equivalente mensual de las modalidades acordadas. Los importes estimado y confirmado no tienen que coincidir: representan cálculos en momentos distintos.
+
+La selección de las tarifas aprobadas, la referencia de calendario correcta, la vigencia mensual de la aceptación y la conservación de las condiciones confirmadas corresponden al flujo transaccional de 5.4. Ningún `CHECK` consultará otras tablas ni la fecha actual para simular estas garantías.
+
+#### 5.3.3. Periodos y propuesta de exclusión temporal
+
+Se documentan las dos FK obligatorias, la unicidad de `mpe_mrq_id`, el dominio de `mpe_plan` y las restricciones de fechas de 5.1.4. Las fechas serán finitas; no se admitirán intervalos vacíos o con extremos invertidos.
+
+Para impedir el solapamiento se propone una restricción de exclusión mediante GiST que combine la igualdad de `mpe_mbr_id` con el operador de solapamiento `&&` sobre la expresión `daterange(mpe_start_date, mpe_end_date, '[)')`. No se añade una columna de intervalo ni se modifica el catálogo de 206 columnas. Dos periodos de la misma membresía no podrán solaparse; el fin de uno puede coincidir con el inicio del siguiente porque el extremo superior es exclusivo. Periodos de membresías diferentes no se excluyen entre sí.
+
+La propuesta depende de `btree_gist` para la comparación GiST de la clave `BIGINT`; no basta con que exista el tipo `daterange`. Deben verificarse su disponibilidad, los privilegios del entorno y la materialización de la exclusión antes de considerarla adoptada y probada. Véanse [restricciones sobre rangos](https://www.postgresql.org/docs/current/rangetypes.html#RANGETYPES-CONSTRAINT) y [`btree_gist`](https://www.postgresql.org/docs/current/btree-gist.html).
+
+La exclusión no acredita que la solicitud esté confirmada ni que pertenezca al mismo usuario de la membresía; tampoco garantiza que toda membresía conserve al menos un periodo. Estas comprobaciones corresponden a 5.4. La política física de solapamientos de bloques de aparcamiento permanece fuera de este bloque.
+
+#### 5.3.4. Conservación y acciones referenciales
+
+Las 51 FK quedan cubiertas documentalmente con `ON DELETE NO ACTION` y `ON UPDATE NO ACTION`, como `NOT DEFERRABLE`, sin comprobación diferida por defecto. Se mantienen las 15 referencias de los dos primeros bloques y las 15 del tercero; el cuarto añade 11 de `operation_records` y diez de asociaciones de imágenes. Todas las relaciones están confirmadas, incluida la FK histórica de reservas. La semántica se apoya en la [documentación de referencias y diferimiento de PostgreSQL](https://www.postgresql.org/docs/current/sql-createtable.html).
+
+Las PK representan identidad estable. Desactivar, retirar o cancelar no elimina datos. No se incorporan cascadas: una asociación auxiliar se elimina expresamente en una operación autorizada, sin borrar el contenido ni el archivo compartido. Las FK impiden eliminar una fila todavía referenciada, incluidos archivos desde las cinco asociaciones y desde `routes.rte_fil_gpx_id`. La conservación del histórico también se protege con permisos y operaciones de backend: que una fila no tenga referencias entrantes no autoriza su borrado ordinario.
+
+El orden de creación del esquema completo, sus dependencias e índices se materializará al implementar. No queda pendiente diseñar las FK de tablas todavía sin desarrollar. Cualquier necesidad futura de diferimiento deberá justificarse; no se confunde con las comprobaciones transaccionales adicionales entre filas ni se presupone para las referencias actuales. La eliminación de bytes externos y sus fallos no se resuelven con una FK, según 5.4.14.
+
+#### 5.3.5. Establecimientos y servicios
+
+Se exigirán `CHECK` de presencia para `est_trade_name`, `est_address` y `stp_name`, además de `NOT NULL`. Los textos opcionales de establecimientos y servicios cumplirán la regla de 5.2; no se fijan longitudes arbitrarias ni unicidad del correo de contacto de los locales. Su formato de contacto se validará en el backend cuando se informe.
+
+Las coordenadas se someterán a comprobaciones de fila: ambas nulas o ambas presentes, latitud entre −90 y 90 y longitud entre −180 y 180, extremos incluidos y sin valores especiales. Los rangos no sustituyen al control conjunto de nulidad. `NUMERIC(9,6)` fija el almacenamiento; deberán probarse precisión, redondeo y límites, también con validación de entrada antes de convertir valores.
+
+**DECISIÓN CONFIRMADA:** todo establecimiento activo tendrá ambas coordenadas. Se añade el `CHECK` condicional que exige su presencia cuando `est_active` es verdadero, junto con el control conjunto de nulidad y los rangos. Las columnas siguen siendo anulables para locales inactivos: no se convierte la obligación condicionada en `NOT NULL` global. Crear, activar o reactivar un local deberá respetar esta regla; su materialización y pruebas están pendientes.
+
+Para `service_types` se adopta el índice único funcional sobre `lower(btrim(stp_name))`, que impide denominaciones equivalentes por mayúsculas o espacios exteriores. La decisión está confirmada; la composición del catálogo inicial y la implementación siguen abiertas. Su aplicación prevé recortar blancos exteriores en la carga, rechazar blancos exteriores residuales mediante validación de fila y verificar el cotejamiento y los casos Unicode, como en 5.3.1; no se colapsan espacios internos ni se inventan equivalencias de nombres.
+
+Para consultar los servicios de un local se prevé un índice B-tree no único sobre `(esv_est_id, esv_id)`, que permite filtrar por establecimiento y recorrer sus servicios con un orden estable. No se convierte la disponibilidad en identidad ni se impide que dos servicios compartan tipo o nombre. No se duplicarán los índices de PK; otros índices de FK o filtros se justificarán con las consultas reales y sus planes durante la implementación.
+
+#### 5.3.6. Titularidad y saldo de las cuentas
+
+El XOR se expresará mediante la comprobación de fila `(cac_usr_id IS NOT NULL) <> (cac_est_id IS NOT NULL)`. Rechaza tanto la ausencia de titular como la presencia de ambos. Cada FK tendrá una unicidad independiente sobre sus valores informados; se conserva la semántica ordinaria de `UNIQUE`, que admite varios `NULL`, sin `NULLS NOT DISTINCT`. Así pueden coexistir varias cuentas personales y promocionales, sin repetir un mismo titular. Referencia: [índices únicos de PostgreSQL](https://www.postgresql.org/docs/current/indexes-unique.html).
+
+`cac_balance` combinará `NOT NULL`, valor por defecto cero y `CHECK` de saldo mayor o igual a cero. El XOR y las unicidades garantizan un titular por fila y como máximo una cuenta por titular; no garantizan que todo usuario o establecimiento tenga una. Esa existencia obligatoria y la consistencia entre saldo e historial corresponden a 5.4.2 y 5.4.3.
+
+#### 5.3.7. Operaciones, origen y referencias de movimientos
+
+Los tipos funcionales de R04 y la siguiente codificación técnica quedan confirmados. Se utilizará `TEXT + CHECK`, sin añadir operaciones ni tipos `ENUM`:
+
+| Operación confirmada | Código interno confirmado | Sentido permitido |
+| --- | --- | --- |
+| Asignación por membresía | `membership_allocation` | `credit` |
+| Incremento administrativo | `admin_increase` | `credit` |
+| Reducción administrativa | `admin_decrease` | `debit` |
+| Transferencia promocional | `promotional_transfer` | `debit` o `credit`, uno en cada cuenta |
+| Consumo de reserva | `reservation_consumption` | `debit` |
+| Devolución de reserva | `reservation_refund` | `credit` |
+
+`cmv_direction` tendrá el dominio `credit`/`debit`; un `CHECK` relacionará tipo y sentido conforme a esta tabla. `cmv_amount` será estrictamente positivo y `cmv_balance_after`, no negativo. `cmv_concept` será texto libre obligatorio no blanco, no un catálogo nuevo. Ningún `CHECK` de fila deduce el saldo anterior de otros movimientos ni acredita que el saldo resultante esté bien calculado.
+
+Para `cmv_origin` queda confirmado el dominio `human`/`system`: `human` exige `cmv_usr_responsible_id` no nulo y `system` exige su ausencia. Los ajustes administrativos y las transferencias promocionales tendrán origen humano y conservarán al responsable. Las demás operaciones registrarán el origen efectivo del flujo, incluida la automatización cuando proceda; no se presupone que toda devolución sea humana. La FK acredita existencia del usuario, no su rol o permiso, que se comprobará al ejecutar la operación. Un cambio posterior de rol no invalida el histórico.
+
+`cmv_reason_type` y `cmv_comment` serán obligatorios y no blancos para `admin_increase` y `admin_decrease`, tanto en cuentas personales como promocionales. En los otros tipos no se vuelven obligatorios; si se informan, se aplica la validación de presencia de 5.2. **DECISIÓN CONFIRMADA:** el dominio de motivos será `correction`, `promotion` y `other`, mediante `TEXT + CHECK` para cualquier motivo informado, sin otra tabla. Se mantiene el comentario obligatorio en ambos ajustes y la confirmación explícita del backend antes de ejecutarlos.
+
+La nulabilidad condicionada se concretará mediante `CHECK` con presencia y ausencia explícitas:
+
+| Tipo confirmado | Referencias y datos obligatorios | Referencias que deben quedar nulas |
+| --- | --- | --- |
+| `membership_allocation` | `cmv_mpe_id`, `cmv_allocation_month` | Reserva, consumo original e identificador de transferencia |
+| `admin_increase`, `admin_decrease` | Motivo, comentario y responsable humano | Reserva, consumo original, transferencia, periodo y mes de asignación |
+| `promotional_transfer` | `cmv_transfer_operation_id` y responsable humano en ambos movimientos | Reserva, consumo original, periodo y mes de asignación |
+| `reservation_consumption` | `cmv_rsv_id` | Consumo original, transferencia, periodo y mes de asignación |
+| `reservation_refund` | `cmv_rsv_id`, `cmv_cmv_original_consumption_id` | Transferencia, periodo y mes de asignación |
+
+La FK autorreferente de devolución no podrá apuntar al propio `cmv_id`. El mes de asignación será una fecha finita situada en el día 1 de un mes natural, con calendario `Europe/Madrid`; es el mes cubierto, no necesariamente el de `cmv_occurred_at`. Todas las condiciones de presencia se expresarán evitando que un resultado `NULL` permita aceptar combinaciones incompletas.
+
+Comprobar que el consumo original es realmente de consumo, que corresponde a la misma reserva y cuenta y que tiene la misma cantidad exige leer otras filas. Lo mismo ocurre con la titularidad del periodo, la cobertura mensual y el tipo de titular de las dos cuentas de una transferencia. Son invariantes transaccionales de 5.4, no garantías obtenidas por estos `CHECK` ni por una FK aislada.
+
+#### 5.3.8. Identificador de transferencia e índices de movimientos
+
+Se adopta `cmv_transfer_operation_id` con el tipo nativo **`UUID`**, generado como UUID v4. Se sustituye la anterior propuesta textual en el inventario lógico, el diseño físico y únicamente en la celda del tipo del diagrama relacional. Sigue siendo un identificador común, no una FK ni una nueva tabla.
+
+El servicio transaccional obtendrá **un solo UUID por operación**, mediante `gen_random_uuid()` de PostgreSQL, y lo suministrará a los dos movimientos. No se define un `DEFAULT gen_random_uuid()` por fila: dos evaluaciones independientes producirían identificadores distintos y no formarían la pareja. La columna no recibe otro valor por defecto. La generación y la política de reintentos son internas; el cliente no asigna arbitrariamente la identidad de la transferencia.
+
+El tipo nativo valida la representación de un UUID, pero admite distintas versiones. Se prevé comprobar versión 4 y variante RFC cuando la columna esté informada, además del control de presencia por tipo de operación; la expresión concreta compatible con la versión de PostgreSQL elegida se materializará y probará al implementar. La generación v4 no depende de la presentación textual del valor. Referencias: [tipo UUID](https://www.postgresql.org/docs/current/datatype-uuid.html) y [`gen_random_uuid()`](https://www.postgresql.org/docs/current/functions-uuid.html).
+
+Se prevén los siguientes índices B-tree, además de la PK:
+
+| Finalidad | Columnas y condición | Garantía o límite |
+| --- | --- | --- |
+| Historial de cuenta | `(cmv_cac_id, cmv_occurred_at DESC, cmv_id DESC)`, no único | Consulta por cuenta y orden estable ante instantes iguales; no demuestra por sí solo el orden de aplicación de saldos |
+| Acumulado de asignaciones | `(cmv_cac_id, cmv_allocation_month)`, no único, limitado a `membership_allocation` | Facilita sumar los abonos del mes; permite varios abonos legítimos |
+| Consumo ordinario por reserva | Único sobre `cmv_rsv_id`, limitado a `reservation_consumption` | Como máximo un consumo por reserva |
+| Devolución ordinaria por reserva | Único sobre `cmv_rsv_id`, limitado a `reservation_refund` | Como máximo una devolución por reserva |
+| Devolución del consumo original | Único sobre `cmv_cmv_original_consumption_id`, limitado a `reservation_refund` | Un consumo no puede devolverse dos veces |
+| Pareja de transferencia | Único sobre `(cmv_transfer_operation_id, cmv_direction)`, limitado a `promotional_transfer` | Como máximo un cargo y un abono por identificador; la presencia del identificador se exige en 5.3.7 |
+
+No habrá unicidad de asignación por usuario–mes, cuenta–mes ni periodo–mes. Los índices únicos parciales de reserva y transferencia no garantizan existencia de movimientos, titularidad, igualdad de importes ni confirmación conjunta. La pareja de transferencia requiere exactamente dos filas coherentes al finalizar la operación. Los recorridos y filtros se contrastarán con consultas y planes reales; no se duplican índices ya cubiertos por sus columnas iniciales. Véanse [índices parciales](https://www.postgresql.org/docs/current/indexes-partial.html) e [índices multicolumna](https://www.postgresql.org/docs/current/indexes-multicolumn.html).
+
+#### 5.3.9. Rutas y puntos: dominios, orden y responsabilidad
+
+Los dominios físicos con `TEXT + CHECK` serán `easy`, `medium`, `difficult` para fácil, media y difícil; `circular`, `linear` para circular y lineal; y `unpublished`, `published`, `withdrawn` para no publicada, publicada y retirada. Estos códigos representan únicamente las situaciones funcionales existentes. `rte_name` será no blanco; las descripciones, zona y duración conservan la opcionalidad de 4.1.10. Distancia y porcentaje informados serán finitos, con las comprobaciones de 5.1.10.
+
+La implicación de fila exigirá que un `rte_est_responsible_id` informado tenga `rte_est_origin_id` no nulo e igual. `NULL` en responsable identifica gestión central. Publicación `published` o `withdrawn` exige responsable nulo, pero un responsable nulo también es válido en `unpublished` para rutas centrales. El `CHECK` no demuestra que nunca se revierta una transferencia: las transiciones se protegen en 5.4.6. La FK GPX acredita existencia del archivo, no su tipo ni permiso de descarga, y no tendrá unicidad inversa.
+
+`rpt_point_role` tendrá los valores `departure`, `intermediate` y `arrival`. Se prevé unicidad sobre `(rpt_rte_id, rpt_sort_order)` y dos índices únicos parciales sobre `rpt_rte_id`, uno para `departure` y otro para `arrival`. El primero también permite recuperar los puntos por orden. Los índices garantizan posición no repetida y como máximo un extremo de cada función, no su existencia ni que ocupen los extremos del orden. No se exige unicidad de coordenadas ni establecimiento; salida y llegada pueden compartir ubicación en una ruta circular. Las coordenadas propias no se actualizan automáticamente cuando cambia el local asociado.
+
+#### 5.3.10. Modalidades, publicación y calendario de actividades
+
+`evt_access_mode` tendrá los códigos `informational`, `registered_users` y `active_members`, correspondientes a informativo, reservable por registrados y reservable por miembros activos. `evt_publication_status` y `ord_publication_status` utilizarán `unpublished`, `published` y `withdrawn`, sin añadir estados funcionales. La cancelación es un `BOOLEAN` independiente: no se impone una equivalencia entre estar cancelado y retirado ni se borra la publicación histórica al cancelar.
+
+En eventos se comprobará expresamente:
+
+- `informational`: capacidad, coste y ambos instantes de inscripción nulos.
+- `registered_users` o `active_members`: los cuatro campos presentes; capacidad mayor que cero, coste entero mayor o igual a cero e inicio de inscripción anterior a su fin, con cierre menor o igual que `evt_starts_at`.
+- En todas las modalidades: título y descripción no blancos e inicio de celebración anterior a finalización prevista, con instantes finitos.
+
+En salidas son incondicionales la capacidad positiva, el coste entero no negativo, el inicio de inscripción anterior a su fin, cierre menor o igual que `ord_starts_at` e inicio de celebración anterior a finalización prevista. Título y punto de encuentro son no blancos; descripciones y condiciones opcionales conservan la regla de presencia de 5.2. Todas requieren una ruta existente, y su recorrido completo se valida entre filas. No se deriva la duración del recorrido de la duración de la actividad.
+
+**DECISIÓN CONFIRMADA:** las inscripciones utilizan inicio inclusivo y cierre exclusivo, `[registration_starts_at, registration_ends_at)`. En el inicio exacto se admiten y en el cierre exacto se rechazan. La apertura se valida en la transacción con un instante fiable, no mediante `CHECK` con la fecha actual. Se confirma la coherencia de fila `registration_starts_at < registration_ends_at <= starts_at`: el cierre puede coincidir con el inicio de la actividad, pero no ser posterior. Las comparaciones se materializarán mediante `CHECK` en eventos reservables y salidas; los campos de inscripción siguen ausentes en informativos. Esta regla no se aplica a bloques de aparcamiento, que conservan sus condiciones propias. Esto es independiente de los plazos de cancelación ya confirmados.
+
+#### 5.3.11. Exclusión temporal de aparcamiento
+
+La estrategia física prevista combina en una exclusión GiST la igualdad de `pbl_est_id` y el solapamiento `&&` de `tstzrange(pbl_starts_at, pbl_ends_at, '[)')`, limitada a filas con `pbl_cancelled = FALSE`. La igualdad GiST de la FK `BIGINT` depende de `btree_gist`. Se utiliza una expresión de intervalo; no se añade una columna ni un estado.
+
+Con inicio inclusivo y fin exclusivo, dos bloques consecutivos pueden coexistir. Los bloques cancelados quedan fuera de la exclusión y permiten reutilizar su franja, conservando sus reservas e historial. El control cubre inserciones y cambios de establecimiento, extremos o cancelación que pudieran producir solapamientos. No depende de la hora actual: finalizar una franja no convierte por sí solo el bloque en cancelado.
+
+La exclusión expresa una regla entre bloques y resuelve conflictos concurrentes de solapamiento, pero no el aforo de un bloque ni la cancelación conjunta de sus reservas. Su materialización, disponibilidad de la extensión, privilegios y pruebas siguen pendientes. Referencias: [exclusiones condicionadas](https://www.postgresql.org/docs/current/sql-createtable.html) y [`btree_gist`](https://www.postgresql.org/docs/current/btree-gist.html). No se presupone instalada la extensión.
+
+#### 5.3.12. Reserva única, cancelación y referencia histórica
+
+El XOR exigirá exactamente una referencia no nula entre `rsv_evt_id`, `rsv_ord_id` y `rsv_pbl_id`; no basta con exigir que alguna exista. Las tres FK se mantienen separadas y anulables. Se comprobarán `rsv_status` en `confirmed`/`cancelled`, consumo entero no negativo y la siguiente coherencia de fila:
+
+- `confirmed`: instante de confirmación presente y campos de cancelación ausentes, incluido motivo.
+- `cancelled`: confirmación conservada, instante y origen de cancelación presentes; cancelación no anterior a confirmación y motivo opcional no blanco si se informa.
+- Origen `user`: cancelación voluntaria, responsable presente e igual al titular. Origen `administrative`: cancelación individual por gestor o administrador, con responsable presente. Orígenes `resource_cancellation` y `account_deactivation`: efectos automáticos de las operaciones confirmadas, sin responsable individual en esta FK; el actor de la operación principal se conserva en su trazabilidad administrativa.
+
+Estos cuatro códigos de origen se representan con `TEXT + CHECK` y corresponden a los flujos ya documentados; no crean nuevas vías de cancelación. La presencia se comprueba con condiciones explícitas de nulidad. Permisos, plazos, causa real y transición desde `confirmed` requieren la transacción; conservar una FK humana no exige que ese usuario mantenga su rol en el futuro.
+
+Habrá tres índices únicos parciales separados: `(rsv_usr_id, rsv_evt_id)`, `(rsv_usr_id, rsv_ord_id)` y `(rsv_usr_id, rsv_pbl_id)`, cada uno limitado a `rsv_status = 'confirmed'` y a su FK de recurso no nula. Impiden dos confirmadas equivalentes, también ante solicitudes simultáneas; las canceladas quedan fuera, conservan su identidad y permiten una nueva reserva válida. Los índices no prueban aforo, membresía, modalidad reservable, consumo ni titularidad histórica.
+
+La FK confirmada `rsv_est_historical_id` garantiza existencia del establecimiento, no su coincidencia con el recurso al confirmar ni su inmutabilidad posterior. Ambas condiciones se protegerán transaccionalmente; no se exige igualdad permanente con un recurso que pueda cambiar válidamente después. Se eliminan su marca de propuesta y el trazo discontinuo del diagrama.
+
+#### 5.3.13. Índices de consulta del tercer bloque
+
+Además de PK e índices de integridad anteriores, se prevén índices B-tree no únicos:
+
+| Consulta | Columnas previstas |
+| --- | --- |
+| Catálogo de rutas | `(rte_publication_status, rte_id)` |
+| Rutas de gestión local y procedencia | `(rte_est_responsible_id, rte_id)` y `(rte_est_origin_id, rte_id)`, para referencias informadas |
+| Actividades y bloques del establecimiento | `(evt_est_id, evt_starts_at, evt_id)`, `(ord_est_id, ord_starts_at, ord_id)` y `(pbl_est_id, pbl_starts_at, pbl_id)` |
+| Salidas asociadas a una ruta y protección del recorrido | `(ord_rte_id, ord_id)` |
+| Historial de reservas del usuario | `(rsv_usr_id, rsv_confirmed_at DESC, rsv_id DESC)` |
+| Reservas de un recurso, recuento de confirmadas y cancelaciones conjuntas | Un índice por FK: `(rsv_evt_id, rsv_status, rsv_id)`, `(rsv_ord_id, rsv_status, rsv_id)` y `(rsv_pbl_id, rsv_status, rsv_id)`, limitado cada uno a su FK no nula |
+
+Los índices de usuario–recurso no sustituyen a los que empiezan por recurso para contar reservas de todos los usuarios. Los puntos se consultan mediante la unicidad ruta–orden, sin duplicar ese índice. La FK histórica confirmada permite consultas por establecimiento; los permisos y la utilidad de un índice específico se concretarán con las consultas reales, sin deducir autorización de la FK. Los filtros públicos y la utilidad de índices adicionales se comprobarán con consultas y planes reales; no se crean índices especulativos de cada combinación. Capacidad disponible, plazas restantes y bloqueo del recorrido son valores derivados, no columnas nuevas.
+
+#### 5.3.14. Productos y catálogo público
+
+`mpr_publication_status` combinará `NOT NULL`, estado inicial `draft` y `CHECK` sobre `draft`, `published` y `withdrawn`. `mpr_category`, cuando esté informada, admitirá únicamente `clothing`, `accessories`, `complements` y `other`, mediante `TEXT + CHECK`. Los textos presentes serán no blancos. `mpr_price_eur` informado será finito y estrictamente positivo; se excluye `NaN`. Un `CHECK` de fila exigirá nombre, descripción, categoría y precio presentes y válidos cuando el estado sea `published`. Los campos siguen siendo físicamente anulables para admitir borradores incompletos; al retirar no se borran sus valores.
+
+La principal válida pertenece a `merchandise_product_images` y debe apuntar a una imagen admitida: su existencia no se garantiza con ese `CHECK`. La publicación y cualquier edición de producto o asociaciones que pueda invalidarla se coordinan en 5.4.12. Tallas, colores y características conservan su carácter descriptivo; no se crean existencias, variantes, pedidos ni pagos.
+
+Se prevé un B-tree parcial sobre `(mpr_category, mpr_id)` limitado a `published`, útil para el catálogo y su filtro de categoría. La búsqueda por nombre será parametrizada y limitada a productos publicados; para los seis a ocho productos previstos en la demostración puede resolverse recorriendo ese conjunto reducido. No se presupone que un índice B-tree sobre `lower(mpr_name)` acelere una búsqueda por fragmento contenido. Antes de añadir un índice específico se fijará la consulta y se medirá su plan; no se incorporan inicialmente trigramas, búsqueda avanzada ni índices por características descriptivas. El índice parcial previsto también se contrastará con el volumen real.
+
+#### 5.3.15. Metadatos, localización y validación de archivos
+
+PostgreSQL exigirá dominio `image`/`gpx`, presencia de los textos obligatorios, tamaño no negativo y dimensiones positivas cuando existan. Estos controles no demuestran contenido real, MIME correcto, inocuidad del nombre original ni existencia de los bytes. La reutilización se representa desde las asociaciones o la FK GPX, conservando un registro común de metadatos.
+
+**DECISIÓN CONFIRMADA:** los archivos físicos se conservan fuera de PostgreSQL mediante almacenamiento privado. `fil_storage_locator` guarda un identificador interno, opaco y único, generado por el backend e independiente del nombre original; no es una URL pública de acceso directo. Se adopta `UNIQUE` junto a `NOT NULL` y la presencia de texto no blanco. La reutilización enlaza el mismo `fil_id`, sin duplicar el objeto ni sus metadatos. Opacidad, generación segura y acceso privado requieren el mecanismo de almacenamiento y backend; la unicidad no prueba por sí sola que los bytes existan o estén protegidos.
+
+La decisión del proveedor y la configuración concreta siguen **PENDIENTES** del diseño de despliegue: directorio privado fuera de la raíz pública o almacenamiento de objetos privado según el entorno. El formato técnico de las claves, su espacio de nombres, permisos y recuperación de fallos se cerrarán al seleccionar esa configuración, manteniendo siempre opacidad y unicidad. No se añade columna de proveedor, URL pública ni tabla multimedia. La elección de almacenamiento privado y los siete metadatos ya no son propuestas pendientes de aprobación.
+
+El backend registrará metadatos tras verificar los bytes: formato real mediante parser/decodificador, MIME coherente, tamaño y dimensiones cuando proceda. El nombre original será información de presentación, nunca una ruta ejecutable; se tratarán de forma segura nombres, rutas y salida HTML. La política de formatos y límites de carga y las bibliotecas dependen del entorno. Para GPX se validará el documento con un parser configurado de forma segura, sin resolución de entidades externas. Referencia: [validación y almacenamiento de cargas de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
+
+La descarga GPX se entregará mediante el backend desde una ruta o salida autorizada, comprobando identidad, cuenta activa, membresía vigente y permiso sobre ese contenido antes de acceder al objeto privado. Conocer `fil_id`, el localizador o una URL directa no permite omitir esas comprobaciones. La entrega concreta y su integración con el almacenamiento se probarán al implementar.
+
+#### 5.3.16. Registro común: origen, recurso y cambios mínimos
+
+El origen será `human` o `system`, mediante `TEXT + CHECK`. `human` exige `orc_usr_responsible_id` presente y `orc_system_origin` nulo; `system` exige el responsable nulo e identificación interna del sistema presente y no blanca. El backend fija el origen efectivo y valida la identidad o proceso autorizado; el cliente no decide su propia atribución. No se exige que el actor histórico conserve su rol actual.
+
+El XOR contará únicamente las diez FK principales de 5.1.18 y exigirá exactamente una no nula. `orc_usr_responsible_id` queda fuera: una actuación sobre una cuenta puede informar simultáneamente usuario responsable y usuario afectado. Se mantienen FK específicas, sin recurso polimórfico, tabla nueva ni duplicación del tipo de recurso en otra columna.
+
+**DECISIÓN CONFIRMADA:** dominio cerrado de `orc_operation_type` con exactamente los 15 códigos siguientes y la misma correspondencia con la FK principal. Representan las operaciones existentes:
+
+| Código o códigos | Recurso principal compatible |
+| --- | --- |
+| `create`, `update` | Establecimiento, ruta, evento, salida, bloque o producto, según la gestión autorizada; incluye cambios de sus asociaciones |
+| `activate`, `deactivate` | Usuario o establecimiento |
+| `set_role`, `clear_role`, `set_manager`, `clear_manager` | Usuario afectado |
+| `confirm_membership` | Membresía confirmada o renovada |
+| `publish`, `withdraw` | Ruta, evento, salida o producto |
+| `cancel` | Evento, salida, bloque o reserva, según sea operación completa o individual |
+| `credit_increase`, `credit_decrease`, `promotional_transfer` | Movimiento de créditos principal |
+
+El catálogo se implementará con `TEXT + CHECK`; la correspondencia de código y FK puede comprobarse en la fila. Que `orc_cmv_id` sea un cargo al establecimiento, que exista una pareja de transferencia o que una cuenta haya sido realmente desactivada requiere consultar los datos funcionales. Los 15 códigos y su correspondencia quedan aprobados; faltan materializar el dominio y comprobar la aplicación de la política común de datos auditables en el backend.
+
+`orc_change_summary` permanece como `TEXT` opcional, sin límite arbitrario de longitud. `orc_previous_values` y `orc_new_values` se almacenarán como `JSONB` opcional, cada uno con un objeto que incluya únicamente los campos modificados que sea necesario conservar. Si tipo, FK e históricos ya explican el resultado, no se duplican sus datos. Al crear puede faltar el valor anterior y al eliminar una asociación, el nuevo; la ausencia se expresa con `NULL` SQL, no con un valor JSON `null` en la raíz.
+
+PostgreSQL comprobará, para cada campo informado, `jsonb_typeof(...) = 'object'`. Esto rechaza arrays, escalares y JSON `null` como documento raíz; permite ausencia SQL. No demuestra que las claves sean necesarias, que correspondan a campos realmente modificados ni que estén libres de información sensible. Un `null` dentro de un objeto puede representar el valor de un campo modificado; no se confunde con la ausencia del documento completo. Referencia: [funciones y forma de valores JSONB](https://www.postgresql.org/docs/current/functions-json.html).
+
+El backend aplicará un **mecanismo común de auditoría** a todos los servicios: determinar el contexto autorizado y principal, seleccionar los cambios necesarios, construir los objetos anterior/nuevo, aplicar la política común de minimización e insertar una sola auditoría en la misma transacción. Las entidades utilizan ese mecanismo transversal, sin implementaciones de auditoría independientes por entidad. La necesidad de datos se deriva de la operación, con una política central de campos permitidos. No se añaden tablas, columnas ni versionado. Se conserva el índice cronológico previsto; no se justifican índices JSONB para la consulta actual.
+
+Una lista permitida de campos auditables excluirá contraseñas y sus hashes, tokens, credenciales, secretos del almacenamiento y datos personales innecesarios, también en resúmenes y valores previos. Los errores técnicos y operaciones fallidas no generan registros funcionales de éxito. Se prevé un B-tree sobre `(orc_occurred_at DESC, orc_id DESC)` para CU-29; otros índices por responsable o recurso requerirán una consulta real que los justifique. No se impone unicidad global por recurso, pues un recurso puede recibir varias actuaciones legítimas.
+
+#### 5.3.17. Integridad uniforme de las cinco asociaciones de imágenes
+
+En cada tabla se exigirán `NOT NULL` en ambas FK, principal y orden; unicidad del par contenido–archivo; `CHECK` de `sort_order >= 0`; y unicidad del par contenido–posición. El orden se recorre ascendentemente y no exige numeración consecutiva ni que la principal ocupe una posición fija. Los booleanos y posiciones se informan expresamente. Se aplica cada regla a los nombres prefijados correspondientes, sin columnas genéricas adicionales.
+
+| Tabla | Pareja única | Posición única | Índice único parcial de principal |
+| --- | --- | --- | --- |
+| `establishment_images` | `(esi_est_id, esi_fil_id)` | `(esi_est_id, esi_sort_order)` | `esi_est_id` si `esi_is_primary = TRUE` |
+| `route_images` | `(rti_rte_id, rti_fil_id)` | `(rti_rte_id, rti_sort_order)` | `rti_rte_id` si `rti_is_primary = TRUE` |
+| `event_images` | `(evi_evt_id, evi_fil_id)` | `(evi_evt_id, evi_sort_order)` | `evi_evt_id` si `evi_is_primary = TRUE` |
+| `organized_ride_images` | `(ori_ord_id, ori_fil_id)` | `(ori_ord_id, ori_sort_order)` | `ori_ord_id` si `ori_is_primary = TRUE` |
+| `merchandise_product_images` | `(mpi_mpr_id, mpi_fil_id)` | `(mpi_mpr_id, mpi_sort_order)` | `mpi_mpr_id` si `mpi_is_primary = TRUE` |
+
+Los índices únicos permiten como máximo una principal por contenido y consultar la galería por su posición. No garantizan que exista una principal ni que el archivo sea de tipo `image`; ambas condiciones exigen consultar otras filas. Solo los productos publicados tienen la obligación confirmada de principal, sin extenderla a todos los contenidos. No habrá unicidad global sobre la FK del archivo: la misma imagen puede utilizarse en distintos contenidos, incluso de tipos diferentes.
+
+Se prevé un índice no único por FK de archivo para comprobar uso inverso y limpieza; las unicidades anteriores empiezan por contenido y no cubren esa consulta. La FK opcional `routes.rte_fil_gpx_id` también se considerará en la consulta inversa, con un índice no único si lo justifica su plan. No se duplicará el índice contenido–posición para ordenar galerías. Las restricciones y permisos de borrado se desarrollan en 5.4.12–5.4.14.
+
+### 5.4. Transacciones, concurrencia y reglas del backend
+
+#### 5.4.1. Confirmación de membresías
+
+La confirmación exige una operación coordinada, no una secuencia de escrituras independientes:
+
+1. Comprobar identidad, cuenta activa y permiso de administrador general. La FK al confirmador solo acredita que existe el usuario, no que está autorizado.
+2. Coordinar la solicitud para impedir dos confirmaciones simultáneas y comprobar que continúa `pending`. Revalidar las condiciones y su aceptación dentro de la misma transacción. Antes de consultar la cobertura y el acumulado, adquirir el bloqueo de la cuenta personal exigido en 4.3.3; mantenerlo hasta confirmar o revertir la transacción.
+3. Determinar el calendario conforme a 1.3 de contexto, 3.3.3 y 4.1.3: referencia inicial de solicitud o nueva aceptación, cambio de mes en `Europe/Madrid`, primera activación, renovación anticipada o reactivación tras expirar. No se exige que el inicio del periodo sea el día 1.
+4. Recuperar la membresía del titular o crearla en la primera confirmación. Solicitud y membresía deben pertenecer al mismo `users.usr_id`; la modalidad del periodo y su fin coinciden con lo confirmado en la solicitud y su inicio se calcula según la cobertura existente.
+5. Crear un único periodo y conservar tarifas, aceptación, calendario e importe confirmado como instantáneas históricas. Cambiar la modalidad, recalcular condiciones e incrementar su versión solo se permite mientras la solicitud está pendiente, registrando el recálculo y exigiendo nueva aceptación antes de confirmar. No se sobrescriben solicitudes confirmadas al renovar ni se crea otra membresía para el mismo usuario.
+6. Coordinar la confirmación con los créditos y la auditoría ya definidos: bajo el bloqueo anterior, volver a consultar cobertura y acumulado conforme a 4.3.3, registrar solo la diferencia procedente y el registro común exigido. Confirmar conjuntamente solicitud, membresía, periodo, saldo, movimientos y auditoría, o revertir el conjunto si falla una parte.
+
+Al confirmar se exige una aceptación de la versión vigente y del mes local de confirmación; una aceptación de un mes anterior no se vuelve válida por compartir un número de versión. El backend conserva la solicitud y recalcula las condiciones cuando corresponda, sin pagos reales ni estados nuevos. La fórmula de importes y los ejemplos de contexto siguen siendo la referencia, sin redondeos intermedios ni créditos anteriores a la confirmación.
+
+Las FK, unicidades y comprobaciones de fila no garantizan por sí solas la existencia del primer periodo de una membresía, un periodo para cada solicitud confirmada o la coincidencia de titulares entre tablas. El servicio transaccional debe preservar estas invariantes al finalizar la operación y proteger las posteriores modificaciones. El orden común propuesto en 5.4.11, los reintentos y la eventual necesidad de comprobaciones adicionales o disparadores se validarán con la arquitectura y las pruebas de implementación. Se respetan las reglas de cuentas de 5.4.3–5.4.4 y el criterio de FK sin diferimiento de 5.3.4. No se simulan mediante `CHECK` con consultas a otras filas.
+
+#### 5.4.2. Creación de titulares, establecimientos y servicios
+
+Crear un usuario registrado o un establecimiento y su cuenta de créditos formará una sola transacción. Primero se obtiene la identidad del titular y se crea su cuenta con saldo cero; si falla una parte, no se confirma ninguna. No se retrasa la creación hasta la primera consulta ni se introduce saldo inicial oculto o un movimiento de cantidad cero. Un incremento posterior deberá seguir la operación autorizada correspondiente, con movimiento y auditoría cuando proceda. Se preservará la titularidad al modificar datos para no reasignar el historial de una cuenta.
+
+El backend distinguirá la configuración estructural de la disponibilidad operativa: solo el administrador general crea locales y configura sus datos estructurales y los tipos, nombres y descripciones de sus servicios concretos. El gestor solo modifica los datos operativos permitidos de su local y la disponibilidad de sus servicios existentes. Se comprobarán identidad, cuenta activa, rol y asignación real; no basta con confiar en `esv_est_id` recibido del cliente ni con que exista la FK. No se añade una interfaz de mantenimiento de tipos.
+
+Solo el administrador general cambia `est_active`. Antes de desactivar debe comprobar, de manera coordinada con nuevas confirmaciones, que no existen reservas futuras confirmadas de eventos, salidas o aparcamiento. Si existen, se rechaza la desactivación hasta resolverlas mediante los procedimientos previstos; no se cancelan automáticamente por cambiar este indicador. Un local inactivo queda fuera del catálogo público, de proximidad y de nuevas reservas. La reactivación conserva los recursos y sus estados históricos, sin reactivar ni recrear reservas automáticamente. La coordinación con reservas se desarrolla en 5.4.7–5.4.10; su protocolo global sigue pendiente de las dependencias de 5.4.11.
+
+#### 5.4.3. Saldo, movimiento y concurrencia en una cuenta
+
+Toda operación de créditos adquirirá un bloqueo de fila sobre la cuenta antes de consultar su saldo y mantendrá ese bloqueo hasta confirmar o revertir. Tras adquirirlo se leerá el saldo vigente y se comprobarán de nuevo las condiciones sensibles a concurrencia. El cálculo aplicará la cantidad positiva con el sentido correspondiente; un cargo superior al saldo se rechazará. `CHECK` de saldo no negativo será una defensa adicional, no un sustituto del protocolo.
+
+La modificación de `cac_balance`, la inserción del movimiento con su `cmv_balance_after` calculado desde ese saldo bloqueado y el registro de auditoría exigido deberán confirmarse conjuntamente. Si falla una parte, se revierte el conjunto. Los movimientos confirmados no podrán editarse ni borrarse mediante las operaciones ordinarias; las correcciones serán nuevos movimientos compensatorios autorizados. Los permisos de la conexión y las operaciones del backend deberán impedir vías que actualicen el saldo sin su movimiento o destruyan el historial. Las FK y los `CHECK` por sí solos no aseguran esta correspondencia.
+
+La materialización del bloqueo, el aislamiento, la visibilidad de lecturas después de esperar y los reintentos por conflictos o interbloqueos se comprobarán durante la implementación, con la [documentación de bloqueos de PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html) como referencia. Un reintento deberá volver a leer y validar, sin reproducir escrituras ya confirmadas.
+
+#### 5.4.4. Transferencias promocionales
+
+Las dos cuentas implicadas se bloquearán en orden ascendente de `cac_id`, con independencia de cuál sea origen o destino. Una vez adquiridos ambos bloqueos se revalidan saldo y autorización: cargo en la cuenta del establecimiento autorizado y abono en la cuenta personal del usuario registrado, por la misma cantidad positiva. No se requiere membresía activa del beneficiario ni se permiten transferencias entre usuarios o entre establecimientos.
+
+Se registrarán ambos movimientos, cada uno con su saldo resultante y el mismo identificador de operación, junto con las dos actualizaciones de saldo y exactamente un registro en `operation_records`. Su recurso principal será el cargo al establecimiento mediante `orc_cmv_id`, conforme a 4.3.2. Un fallo revierte todo; el índice identificador–sentido no sustituye esta comprobación de pareja completa e importes iguales. La semántica de reintento deberá reutilizar o reconocer la operación ya procesada y no generar un nuevo UUID para repetir una transferencia confirmada; su integración concreta queda pendiente del backend, sin añadir tablas ni columnas.
+
+Este orden se fija únicamente para las cuentas de una transferencia. No determina un orden global entre cuentas, reservas, recursos, solicitudes y auditoría. La propuesta común de 5.4.11 requiere validar el backend, el aislamiento y sus operaciones concurrentes antes de adoptarse definitivamente.
+
+#### 5.4.5. Asignaciones mensuales y coordinación con reservas
+
+Se conserva íntegramente 4.3.3: bloqueo de cuenta personal antes de consultar cobertura y acumulado; unión de días cubiertos por todos los periodos confirmados del usuario; base de 1.200 créditos por mes completo; redondeo único al entero más cercano, con medios hacia arriba; y abono solo de la diferencia positiva respecto a lo ya asignado. Se selecciona el periodo asociado por mayor inicio y, a igualdad, menor identificador. `cmv_mpe_id` no reduce la cobertura a ese periodo. Renovaciones y reintentos vuelven a leer el acumulado tras adquirir el bloqueo, sin unicidad que impida ampliaciones legítimas. Las confirmaciones de membresía de 5.4.1 participan en esta misma coordinación.
+
+Un consumo de reserva se confirma junto con la reserva, su capacidad, saldo, movimiento y trazabilidad aplicable. Se comprobará que la cuenta es la del titular autorizado y que el recurso admite la reserva. Una cancelación válida coordina estado de reserva, nuevo abono y auditoría cuando proceda: conserva el consumo original, utiliza su cantidad histórica y su cuenta y exige que reserva y consumo coincidan. Una reserva gratuita no genera consumo ni devolución. Los índices parciales impiden duplicados ordinarios, pero no sustituyen las reglas de autorización, plazos ni consistencia entre filas. La coordinación con reservas se concreta en 5.4.8–5.4.10. El protocolo global permanece abierto por auditoría, archivos y operaciones compartidas, según 5.4.11.
+
+#### 5.4.6. Publicación, gestión y protección de rutas
+
+Crear una ruta local fija origen y responsable desde el establecimiento autorizado del gestor; crearla desde central no exige un local ficticio. Solo el administrador general publica o retira. La primera publicación valida los datos y el recorrido y pone `rte_est_responsible_id` a `NULL`, conservando el origen y la trazabilidad. No se permite volver de gestión central a local en operaciones posteriores, aunque se retire o vuelva a publicar. La autorización utiliza el responsable vigente, no el mero origen ni un dato recibido del cliente. Esta transición irreversible no se garantiza con el `CHECK` de igualdad de FK ni con un marcador nuevo.
+
+Publicar o asociar una ruta a una salida exige exactamente un `departure` y un `arrival`, situados en el mínimo y máximo `rpt_sort_order`, respectivamente; los restantes son intermedios. Se comprueba el conjunto de puntos bajo coordinación con inserciones, borrados y cambios de orden. Los índices solo garantizan máximos. Una ruta publicada o vinculada debe conservar el recorrido completo tras sus modificaciones; se admiten borradores incompletos cuando no exista esa exigencia.
+
+Antes de cambiar puntos, orden, zona, distancia, duración, dificultad, tipo, offroad o incorporar/sustituir GPX, se comprobará si existe alguna salida asociada no finalizada con reservas confirmadas. Si existe, el cambio se rechaza, también para el administrador general y con cualquier publicación de la ruta. Las descripciones e imágenes podrán cambiar conforme a las reglas existentes. La comprobación participará en la misma coordinación que nuevas reservas, cambios de ruta de una salida y gestión de archivos, para que no pierda validez entre lectura y escritura. Publicar o retirar no elimina asociaciones ni publica automáticamente una ruta por aparecer en una salida.
+
+El GPX opcional debe corresponder a un archivo compatible. Su descarga comprueba en el backend cuenta activa, membresía y contenido autorizado, incluida una salida con ruta no publicada; una FK o URL directa no acredita permiso. La protección frente a sustituciones de archivos compartidos se concreta en 5.4.14 mediante nuevos archivos y cambios autorizados de asociaciones; su validación y materialización siguen pendientes.
+
+#### 5.4.7. Capacidad y modificación de recursos
+
+Se prevé coordinar confirmaciones y cancelaciones sobre la fila del evento, salida o bloque mediante bloqueo transaccional. Tras adquirir la coordinación se vuelve a contar únicamente reservas `confirmed`; la confirmación de una nueva plaza exige que ese total sea menor que la capacidad. Todas las vías que cambien capacidad, estado, recurso asociado o reservas deben participar. Una consulta previa aislada, el índice único de usuario–recurso o bloquear solo las reservas existentes no impiden dos solicitudes para la última plaza.
+
+Las reducciones de capacidad exigen que la nueva capacidad no quede por debajo de las confirmadas. Mientras existan confirmadas, se aplican las protecciones de R07–R10:
+
+| Recurso | Cambios bloqueados |
+| --- | --- |
+| Evento | Inicio y finalización prevista, establecimiento, modalidad de acceso y coste |
+| Salida | Inicio y finalización prevista, establecimiento, punto de encuentro, ruta y coste |
+| Aparcamiento | Extremos temporales, establecimiento y coste |
+
+Las modificaciones descriptivas y de imágenes permitidas y los cambios válidos de capacidad no eluden esas protecciones. Una retirada de evento o salida exige ausencia de reservas futuras confirmadas; si debe dejar de celebrarse con reservas afectadas, se utiliza cancelación. Los bloques no tienen retirada. Las comprobaciones se revalidan en la operación y no se representan con `CHECK` que consulte reservas.
+
+#### 5.4.8. Confirmación de una reserva y créditos
+
+La transacción comprobará identidad y cuenta activa, titular propio, establecimiento activo, recurso disponible y no cancelado, inscripción abierta cuando existe, aforo y ausencia de duplicado. En eventos y salidas se exige publicación; aparcamiento admite reservas desde su creación y únicamente antes de `pbl_starts_at`. Los informativos no admiten reservas. `active_members` y todas las salidas requieren membresía vigente al confirmar, incluso si son gratuitas; `registered_users` y aparcamiento no la requieren. La expiración posterior no cancela reservas ya confirmadas.
+
+Las comprobaciones de estado y membresía deben conservar validez frente a desactivaciones, cambios de recurso y confirmaciones concurrentes. Se evaluará un instante fiable después de las esperas y antes de confirmar la operación; no se dará por válido un instante inicial de la petición o una comprobación que haya quedado obsoleta. Se aplica el calendario de membresía `Europe/Madrid` sin convertir sus fechas a un instante arbitrario de otra zona.
+
+Se conserva el coste consumido en `rsv_credits_spent` y el establecimiento del recurso en la FK histórica obligatoria `rsv_est_historical_id`. Un coste positivo genera exactamente un `reservation_consumption` en la cuenta del titular, con cantidad coincidente, saldo resultante y actualización de saldo bajo el bloqueo de 5.4.3. Un coste cero registra cero en la reserva y no genera movimiento. Reserva, consumo, saldo y trazabilidad exigida confirman o revierten conjuntamente. Un conflicto del índice de duplicados también revierte cualquier efecto de la operación fallida; no se confirma un débito independiente. No se añaden referencias inversas al movimiento ni columnas de plazas restantes.
+
+#### 5.4.9. Cancelación individual y plazos
+
+Se coordina la reserva y su recurso, se vuelve a comprobar que está `confirmed` y se aplica el plazo del flujo autorizado con un instante actual fiable:
+
+- Voluntaria de evento o salida: instante menor o igual que el inicio menos **24 horas**, incluyendo el límite exacto de CU-14 y R10F04.
+- Voluntaria de aparcamiento: instante estrictamente anterior al inicio del bloque; el comienzo exacto queda fuera.
+- Administrativa individual: instante estrictamente anterior al fin previsto del evento/salida o al fin del bloque. Puede ser posterior al inicio y al plazo voluntario; en el fin exacto se rechaza.
+
+Los plazos se comparan como instantes; las pruebas deben cubrir los cambios de horario de `Europe/Madrid`, conservando el significado de 24 horas. Gestores solo actúan en el ámbito autorizado y administradores en su ámbito global; la FK del actor no sustituye esa comprobación. La reserva propia exige titularidad y cuenta activa. Se conserva fecha de confirmación, consumo y referencia histórica; se registran fecha, origen y responsable de cancelación según 5.3.12.
+
+La devolución es un nuevo `reservation_refund` vinculado a la misma reserva y a su consumo original, sobre la misma cuenta y por su cantidad histórica, nunca por el coste actual del recurso. Las gratuitas no generan devolución. Estado cancelado, nuevo saldo, movimiento y auditoría aplicable deben confirmar juntos o revertirse; los índices de 5.3.8 y la transición coordinada impiden una segunda devolución, también por reintento o cancelaciones concurrentes. La liberación de plaza se deriva del estado, sin contador persistente nuevo. Tras finalizar el servicio no se utiliza cancelación ordinaria para cambiar históricos; una compensación posterior sigue los ajustes administrativos de R04.
+
+#### 5.4.10. Cancelación completa y desactivaciones
+
+Cancelar un evento, salida o bloque exige autorización y momento anterior a su finalización, incluso sin reservas. Se coordina el recurso con todas sus reservas confirmadas afectadas y las cuentas correspondientes; se impiden nuevas confirmaciones durante la operación, se cancelan las reservas y se devuelven sus consumos históricos. El indicador del recurso, los cambios de reservas, saldos, movimientos y la trazabilidad exigida se confirman como una operación consistente, sin resultados parciales. Se preservan los recursos, sus vínculos y reservas ya canceladas. Un fallo revierte el conjunto; los reintentos no repiten reintegros. No se añade un estado de cancelación en proceso ni una función de reprogramación.
+
+Desactivar una cuenta de usuario cancela automáticamente sus reservas futuras confirmadas y devuelve los créditos consumidos; conserva cuenta, saldo e históricos. La operación participa en la misma coordinación que nuevas reservas de esa cuenta para impedir una confirmación que eluda la desactivación. No se extiende esta regla a una cancelación de históricos ni se aplica el plazo voluntario a este efecto automático. La desactivación de un establecimiento mantiene la regla distinta de 5.4.2: se rechaza si existen reservas futuras confirmadas y no las cancela automáticamente. La reactivación no recrea reservas canceladas.
+
+#### 5.4.11. Propuesta común de orden de bloqueos y dependencias
+
+Se puede documentar un orden común sencillo para las raíces que protegen cada operación. Es una **propuesta técnica a validar**, no un protocolo ya implementado o probado. Solo se bloquearían las filas necesarias, ordenadas por estos niveles; dentro de cada nivel, por nombre de tabla y después por PK ascendente:
+
+1. Establecimientos y usuarios, incluidos actor y titulares afectados.
+2. Rutas y productos de merchandising.
+3. Solicitudes de membresía y membresías.
+4. Eventos, salidas, bloques de aparcamiento y reservas.
+5. Cuentas de créditos, siempre por `cac_id` ascendente.
+6. Archivos utilizados o candidatos a eliminación.
+
+Los puntos, periodos, servicios concretos y asociaciones se modifican después de coordinar su raíz; no sustituyen el bloqueo de la raíz. El registro común se inserta al final de la operación funcional, antes de confirmar, sin una segunda transacción ni edición de registros anteriores. La secuencia conserva el bloqueo de cuenta antes de consultar saldo, cobertura y acumulado, y el orden ascendente de las dos cuentas de una transferencia. Adquirir raíces de membresía no autoriza a leer anticipadamente la cobertura usada para asignar créditos.
+
+El servicio identificaría previamente los recursos y claves implicados sin usar esa lectura inicial para decidir aforo, autorización o saldo. Tras adquirir los bloqueos revalidaría relaciones, estados y el conjunto afectado. Si descubre una raíz anterior todavía no bloqueada, revertiría y repetiría con el conjunto correcto, en vez de adquirirla fuera de orden. Esta situación debe comprobarse especialmente en cancelaciones completas, desactivación de usuarios, cambio de establecimiento y archivos compartidos. La limpieza de un archivo no retira asociaciones para hacerse posible: si encuentra uso, no elimina el archivo.
+
+Falta seleccionar backend/ORM, versión y aislamiento de PostgreSQL y cómo expresar esa coordinación en todos los servicios; revisar los bloqueos implícitos de FK e índices, la visibilidad tras esperas, los reintentos y la granularidad en operaciones múltiples; y ejecutar pruebas cruzadas de interbloqueos y fallos. Eso desbloqueará la adopción o ajuste del orden propuesto. No basta con comprobar cada operación de forma aislada. Referencia: [bloqueos e interbloqueos de PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html). No se convierten las FK en diferidas ni se permiten resultados parciales mientras se resuelve esta dependencia.
+
+#### 5.4.12. Productos publicados y asociaciones de imágenes
+
+La gestión de merchandising exige administrador general; la consulta pública solo recupera `published`. El servicio coordina la fila del producto con sus asociaciones y archivos al publicar o editar. Además de las condiciones de fila, exige exactamente una principal válida de tipo `image`. El índice parcial garantiza como máximo una; la existencia y compatibilidad son comprobaciones entre tablas. Se conservan producto y asociaciones al retirar y se revalidan al volver a publicar.
+
+Toda alta, modificación, eliminación de asociación o cambio de principal que afecte a un producto publicado participará en esa coordinación. Para sustituir la principal se valida la nueva imagen, se retira la marca de la anterior y se marca la nueva, comprobando que al finalizar siga existiendo una principal válida; cualquier fallo revierte el conjunto. No se deja publicado un producto que pierda su única principal. Retirar una asociación no retira silenciosamente el producto: si la operación autorizada también retira el producto, ambas decisiones se procesan explícitamente y de manera consistente.
+
+Las galerías de los cinco tipos coordinan su contenido, los archivos y los índices de par y posición. La reordenación y el intercambio de principal deberán respetar las unicidades inmediatas, mediante una secuencia transaccional con posiciones libres válidas cuando sea necesario; no se presupone diferimiento. Una modificación de imágenes no exige alterar el recorrido protegido de una ruta ni introducir una principal obligatoria para todos los contenidos. La FK del archivo no garantiza que sea una imagen: el servicio valida tipo real y compatibilidad al asociar o sustituir. Los cambios administrativos sujetos a R12 conservan una sola auditoría de la operación completa.
+
+#### 5.4.13. Auditoría única, permisos e inmutabilidad
+
+El servicio que ejecuta la operación administrativa completa utilizará el mecanismo común de 5.3.16 para insertar exactamente un `operation_records` cuando R12 lo exige. Los servicios internos de saldo, cancelación o asociaciones aportan sus cambios e históricos sin insertar registros comunes duplicados para la misma actuación. Tipo, origen, principal y datos mínimos se obtienen del contexto verificado del backend. Operación funcional y auditoría confirman o revierten en la misma transacción: un fallo al registrar auditoría impide confirmar la operación que la requiere.
+
+En una transferencia se registran cargo, abono y sus saldos junto con un solo registro común cuyo `orc_cmv_id` es el cargo al establecimiento; el abono se recupera por el UUID compartido. Una confirmación de membresía usa su membresía como principal; una cancelación completa usa el recurso cancelado y una individual, la reserva. El XOR solo asegura un principal por fila: no garantiza existencia del registro requerido, que la operación haya ocurrido ni unicidad del registro por operación completa. Sin una identidad universal de operación en este inventario, no se presenta un índice como garantía general de ejecución exactamente una vez. La aplicación coordinará inserción única y reintentos con las identidades y estados funcionales existentes; las respuestas ambiguas tras un commit se resolverán en el diseño de API, sin añadir columnas aquí.
+
+La conexión ordinaria no tendrá vías autorizadas de edición o borrado de registros comunes ni de movimientos confirmados. Su protección combinará privilegios PostgreSQL y operaciones controladas del backend, con separación entre tareas de despliegue y uso ordinario. Una corrección se registra mediante una nueva actuación funcional y su trazabilidad procedente. Las FK no sustituyen esos controles de inmutabilidad.
+
+Únicamente el administrador general consultará el registro común, con comprobación en el backend y acceso de solo lectura; una cuenta técnica de escritura no otorga a gestores o usuarios permiso de consulta. Los históricos funcionales conservan sus permisos propios. Quedan por concretar credenciales, roles técnicos y matriz de campos mínimos por operación con la arquitectura del backend y las pruebas de autorización.
+
+#### 5.4.14. Sustituciones, archivos compartidos y borrado físico
+
+La estrategia de implementación prevista trata el contenido almacenado y sus metadatos verificables como inmutables mientras tengan referencias. Una sustitución crea un nuevo `fil_id` y un localizador nuevo; después cambia solo la asociación o FK autorizada. No se sobrescriben los bytes de un objeto compartido ni se transforma una imagen en GPX bajo un identificador ya utilizado. Las otras referencias siguen utilizando el archivo anterior. En GPX se valida además la protección de todas las rutas afectadas por la operación: una sustitución no puede eludir 5.4.6 modificando directamente el archivo.
+
+Retirar una asociación elimina únicamente esa relación, previa autorización y validaciones del contenido. El archivo sigue existiendo si lo utiliza cualquier otra asociación o `routes.rte_fil_gpx_id`. Una retirada de producto, evento o ruta no implica retirar automáticamente sus imágenes ni su GPX. Se comprobarán las cinco asociaciones y la FK GPX al valorar archivos sin uso; las FK `NO ACTION` son la defensa referencial frente a borrados concurrentes que dejarían referencias inválidas.
+
+La estrategia prevista para limpiar archivos sin uso coordina la fila de `files`, comprueba ausencia de referencias, elimina la fila de metadatos y confirma antes de intentar eliminar los bytes externos. Si apareció una referencia válida, se rechaza el borrado; no se elimina el archivo para forzar la operación. Tras confirmar, una nueva asociación ya no puede referenciar el `fil_id` eliminado. Los localizadores no se reutilizarán. Si falla la eliminación física, quedará un objeto sin uso que podrá limpiarse mediante una tarea técnica controlada y reintentable; no se rompe una referencia funcional. No se eliminan primero los bytes de un archivo aún registrado y referenciado.
+
+Al cargar o sustituir, la validación de un objeto temporal privado precedería a la confirmación de metadatos y asociaciones. Un fallo de base de datos puede dejar bytes temporales o sin referencia, cuya limpieza es responsabilidad técnica. PostgreSQL y un almacenamiento externo no forman por sí solos una transacción atómica. Proveedor, gestión de temporales, registro técnico de fallos, recuperación y pruebas de estos escenarios deben cerrarse con el despliegue; no se añade una tabla de tareas, un estado persistente ni un gestor multimedia avanzado.
+
+#### 5.4.15. Revisión transversal de las invariantes
+
+La revisión documental mantiene las siguientes responsabilidades, sin presentarlas como pruebas de ejecución:
+
+| Invariante | Coordinación que debe cubrir todas las vías de escritura |
+| --- | --- |
+| Saldo y movimiento resultante coherentes | Cuenta bloqueada, validación vigente, movimiento y saldo atómicos; históricos inmutables y conciliación según 4.5 |
+| Transferencia completa | Ambas cuentas en orden ascendente, UUID único por operación, dos movimientos iguales y una auditoría principal de cargo |
+| Reserva, aforo y créditos | Recurso y estado de usuario/local coordinados, membresía cuando corresponda, índices de duplicados, coste histórico y consumo/devolución en la misma transacción |
+| Cancelaciones y desactivaciones | Revalidación de plazos y estado, reintegro único, coordinación conjunta de reservas afectadas y trazabilidad requerida |
+| Periodos y asignaciones | Exclusión de periodos, titulares y solicitud coherentes, bloqueo antes de cobertura/acumulado y diferencia mensual legítima sin unicidad por mes |
+| Recorrido protegido | Ruta, puntos, salida no finalizada y reservas coordinadas; GPX y archivos inmutables compartidos sin vía alternativa de modificación |
+| Producto publicado e imágenes | Raíz y asociaciones coordinadas; principal existente y válida al final, no solo como máximo una |
+| Auditoría e históricos | Un registro común por actuación sujeta a R12, principal único por XOR, permisos de solo inserción/lectura autorizada y correcciones nuevas |
+| Referencias y almacenamiento | Borrados explícitos autorizados, archivo sin referencias incluido GPX, limpieza externa posterior y recuperación de fallos |
+
+Los mecanismos declarativos se complementan con estas operaciones; no se atribuyen a un `CHECK`, FK o índice garantías de titularidad entre tablas, permisos, cantidades contrapuestas o ejecución conjunta que no proporcionan. La normalización formal, los planes de consulta, las pruebas de concurrencia y la validación de la arquitectura siguen pendientes.
 
 ### 5.5. Seguridad y control de acceso a los datos
 
-PENDIENTE.
+La contraseña se transformará con **Argon2id** en el backend. `usr_password_hash` conservará exclusivamente la representación codificada del hash, con la sal individual aleatoria y los parámetros necesarios para verificarlo mediante la biblioteca elegida; no se añaden columnas para estos datos. No se almacenará ni registrará la contraseña original, ni se incluirán hashes o credenciales en auditoría. No se recortará ni normalizará la contraseña como si fuera un correo.
+
+La selección de Argon2id queda acordada; su biblioteca, versión y parámetros definitivos de memoria, iteraciones, paralelismo y longitud de salida siguen pendientes del entorno de backend y de pruebas de coste y verificación. La [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106.html) fundamenta el uso y ajuste de Argon2id; esta decisión no fija esos parámetros ni resuelve el mecanismo de sesiones.
+
+PostgreSQL exigirá presencia del hash, pero no verifica por ello la contraseña ni acredita que una cadena haya sido producida correctamente por Argon2id. El registro y el cambio de contraseña deben utilizar la biblioteca seleccionada. El backend validará los datos de registro y su formato, gestionará los conflictos del índice de correo, asignará el estado inicial y no admitirá roles o asignaciones administrativas suministrados por el formulario público. En cada operación protegida comprobará de nuevo estado, rol, membresía y establecimiento conforme a R02.
+
+Permanecen pendientes el contexto de autenticación y sesiones, la configuración de credenciales y privilegios de la conexión PostgreSQL y su verificación en despliegue. No se añaden tablas de sesiones, permisos genéricos ni nuevas funciones de recuperación de credenciales.
+
+### 5.6. Decisiones consolidadas y dependencias reales
+
+La cobertura documental de las **23 tablas y 206 columnas**, con **51 relaciones confirmadas**, está realizada y las decisiones de esta consolidación están aprobadas. El diseño físico sigue **EN DESARROLLO**: revisión formal, arquitectura pendiente de concretar, SQL, implementación y pruebas no están completados.
+
+| Decisión confirmada | Concreción |
+| --- | --- |
+| Archivos y metadatos | Bytes fuera de PostgreSQL mediante almacenamiento privado y siete metadatos existentes confirmados |
+| Localizador | Identificador interno, opaco, único y no público; `TEXT NOT NULL UNIQUE` |
+| Operaciones de auditoría | Exactamente los 15 códigos y su correspondencia con principal de 5.3.16, sin códigos nuevos |
+| Resumen y cambios | `orc_change_summary` sigue `TEXT`; `orc_previous_values` y `orc_new_values` son objetos `JSONB`, opcionales cuando no hacen falta |
+| Tratamiento de auditoría | Mecanismo común del backend, campos modificados necesarios, exclusión de secretos y datos personales innecesarios, sin versionado ni índices JSONB adicionales |
+| Inscripción de eventos reservables y salidas | Apertura anterior al cierre, cierre menor o igual que inicio de actividad e intervalo `[apertura, cierre)`; aparcamiento conserva sus propias reglas |
+
+| Dependencia pendiente | Qué la desbloqueará |
+| --- | --- |
+| Proveedor y configuración del almacenamiento privado | Diseño de despliegue y backend; concretar claves opacas, espacio de nombres, permisos, temporales y recuperación de cargas, sustituciones y limpieza |
+| Formatos, tamaños, MIME y parsers de archivos | Elegir bibliotecas y política de cargas y probar contenido real, GPX seguro, dimensiones y errores; metadatos y almacenamiento privado ya están decididos |
+| Orden común de bloqueos propuesto | Fijar ORM, versión y aislamiento, revisar bloqueos implícitos y lecturas tras esperas y probar los flujos de 5.4.11, incluidas operaciones múltiples y archivos compartidos |
+| Reintentos y respuestas ambiguas tras confirmar | Diseñar el contrato de API con las identidades y estados existentes, sin afirmar una garantía universal de ejecución única ni añadir columnas |
+| Restricciones, índices y acciones referenciales | Preparar instancia y orden completo de creación; generar DDL y migraciones en otra iteración y verificar las 51 FK sin diferimiento, unicidades y CHECK de calendario y objetos JSONB |
+| Exclusiones temporales | Comprobar `btree_gist`, operadores y privilegios y probar periodos y bloques solapados, consecutivos y cancelados |
+| Tipos numéricos y tiempos decididos | Probar precisión, rango, valores especiales, kilómetros, minutos, precios, créditos e inicio/cierre exactos de inscripción, incluido cierre igual al inicio de actividad |
+| Correo y denominaciones | Fijar cotejamiento y normalización compatibles con el backend y probar blancos, Unicode y concurrencia |
+| Índices previstos | Contrastar consultas y planes con el volumen esperado; no añadir índices JSONB sin una consulta justificada |
+| Seguridad y mecanismo común de auditoría | Seleccionar biblioteca/parámetros de Argon2id, sesiones y roles técnicos; implementar selección mínima, política común de campos permitidos, autorización e inmutabilidad |
+| Datos de demostración | Concretar establecimientos, tipos de servicio, productos, imágenes, horarios y costes sin crear entidades ni requisitos adicionales |
+| Revisión formal | Analizar claves candidatas y dependencias funcionales, normalización hasta tercera forma normal, redundancias históricas justificadas y las 51 referencias; aún no se ha realizado esa revisión |
+
+**Preparación para la siguiente fase:** la documentación conceptual, lógica y física consolidada permite comenzar la revisión formal de normalización, dependencias funcionales e integridad referencial. Las decisiones de proveedor, ORM y despliegue no impiden iniciar ese análisis documental; seguirán condicionando la materialización y las pruebas de ejecución. Estar preparado no demuestra que el modelo satisfaga ya todas las condiciones que se revisarán.
+
+Las pruebas de implementación permanecen **PENDIENTES**. Se conservan las previstas en los cuatro bloques y se concretan especialmente: localizador repetido o público y archivos referenciados; ejecución de los 15 códigos mediante el mismo mecanismo; objetos JSONB válidos o ausentes, rechazo de raíz array/escalar/JSON null, campos no modificados o sensibles y tratamiento común entre entidades; auditoría única y reversión conjunta; apertura inclusiva, cierre exclusivo, cierre igual al inicio válido y cierre posterior al inicio inválido para evento reservable y salida; conservación de las condiciones propias de aparcamiento. Se verificarán además las invariantes de 5.4.15, concurrencia, reintentos y fallos de almacenamiento. Son escenarios futuros, no pruebas ejecutadas.
 
 ---
 
 ## 6. Integridad y reglas de negocio
 
-**Estado:** PENDIENTE DE DESARROLLO
+**Estado:** EN DESARROLLO — 23 TABLAS DOCUMENTADAS EN EL APARTADO 5; VALIDACIÓN E IMPLEMENTACIÓN PENDIENTES
 
-Se distinguirán las restricciones garantizables directamente por la base de datos, las reglas funcionales que debe aplicar el backend y los mecanismos que requieren coordinación entre ambas capas.
+Las reglas lógicas se recogen en 4.4. Para las 23 tablas, 5.3–5.5 distingue las restricciones de PostgreSQL, las comprobaciones del backend y las invariantes transaccionales; 5.4.15 reúne la revisión transversal documental. Las decisiones de esta consolidación están confirmadas; la revisión formal, materialización y pruebas de los mecanismos continúan pendientes.
 
 Se prestará especial atención a:
 
@@ -2344,7 +3019,7 @@ La trazabilidad del diseño seguirá la secuencia:
 
 `Requisito → Caso de uso → Entidad/relación → Tabla → Implementación → Prueba`
 
-La relación con el código y las pruebas ejecutadas se completará durante la implementación, sin incorporar referencias hipotéticas.
+La relación documental de los cuatro bloques con requisitos y casos de uso se recoge al inicio de 5 y en los ámbitos de 3; cubre las 23 tablas sin crear requisitos nuevos. La relación con código y pruebas ejecutadas se completará durante la implementación. Las verificaciones documentales y gráficas de esta fase no equivalen a ejecutar las pruebas funcionales del RFTP.
 
 ---
 
@@ -2371,7 +3046,7 @@ D01–D08 se mantienen. Su transformación lógica y las concreciones confirmada
 
 **Estado:** ABIERTO
 
-Las decisiones de modelado pendientes se resolverán progresivamente, manteniendo la coherencia con los requisitos, permisos y casos de uso existentes.
+Las decisiones de modelado pendientes se resolverán progresivamente, manteniendo la coherencia con los requisitos, permisos y casos de uso existentes. El diseño físico está en desarrollo: los cuatro bloques cubren las 23 tablas y 206 columnas en 5, y 5.6 recoge las decisiones consolidadas, dependencias reales y condiciones de desbloqueo. La cobertura documental está realizada; no están cerradas la validación del diseño, la normalización formal, el SQL, la implementación ni las pruebas.
 
 Los valores de configuración y datos de demostración todavía no determinados se completarán cuando resulten necesarios para el diseño físico o las pruebas.
 

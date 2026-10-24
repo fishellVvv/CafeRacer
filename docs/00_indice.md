@@ -16,7 +16,7 @@ La documentación contenida en `docs/` constituye la referencia interna estable 
 | [`02_actores_y_permisos.md`](02_actores_y_permisos.md) | Actores funcionales, roles, permisos y restricciones de acceso                      | Estable       |
 | [`03_requisitos_rftp.md`](03_requisitos_rftp.md)       | Requisitos, funciones, tareas y pruebas previstas, con trazabilidad RFTP            | Estable       |
 | [`04_casos_de_uso.md`](04_casos_de_uso.md)             | Inventario y especificación de casos de uso y diagramas UML asociados               | Estable       |
-| [`05_modelo_de_datos.md`](05_modelo_de_datos.md)       | Modelo conceptual, lógico y relacional de los datos de CafeRacer                    | Conceptual y lógico revisados; físico pendiente |
+| [`05_modelo_de_datos.md`](05_modelo_de_datos.md)       | Modelo conceptual, lógico y relacional de los datos de CafeRacer                    | Conceptual y lógico revisados; físico documentado, pendiente de validar |
 
 ---
 
@@ -73,7 +73,7 @@ Cuando proceda, también se mantendrán las relaciones entre:
 
 La definición funcional de CafeRacer se encuentra actualmente consolidada mediante los documentos de contexto, actores, RFTP y casos de uso.
 
-Los modelos conceptual y lógico de datos están documentados y revisados, y quedan preparados para la revisión final. El diseño físico continúa pendiente.
+Los modelos conceptual y lógico de datos están documentados y revisados. El diseño físico está en desarrollo, con cobertura documental de las 23 tablas y 206 columnas en cuatro bloques del apartado 5 del modelo de datos y 51 relaciones confirmadas. Las últimas decisiones de diseño están consolidadas y la documentación está preparada para iniciar la revisión formal de normalización hasta tercera forma normal, dependencias funcionales e integridad referencial. Esa revisión y las dependencias de arquitectura y despliegue, SQL, implementación y pruebas continúan pendientes.
 
 La implementación de la aplicación todavía no ha comenzado.
 

@@ -1235,7 +1235,7 @@ Los eventos generales podrán reservarse con una cuenta registrada activa. Los e
 
 - El usuario debe estar autenticado y su cuenta debe encontrarse activa.
 - El evento debe estar publicado, admitir reservas y pertenecer a un establecimiento activo.
-- El periodo de inscripción debe estar abierto.
+- El periodo de inscripción debe estar abierto: apertura incluida y cierre excluido, con cierre anterior o igual al inicio de la actividad. En el cierre exacto no se admite la reserva.
 - El usuario debe cumplir las condiciones de acceso establecidas para la modalidad del evento.
 
 #### CU-11 · Flujo principal
@@ -1334,7 +1334,7 @@ La participación está reservada a usuarios con una membresía activa, independ
 - El usuario debe estar autenticado, tener una cuenta activa y disponer de una membresía vigente.
 - La salida debe encontrarse publicada, no cancelada y asociada a un establecimiento activo.
 - Debe disponer de una ruta asociada válida.
-- El periodo de inscripción debe estar abierto.
+- El periodo de inscripción debe estar abierto: apertura incluida y cierre excluido, con cierre anterior o igual al inicio de la actividad. En el cierre exacto no se admite la reserva.
 
 #### CU-12 · Flujo principal
 
@@ -1870,6 +1870,8 @@ La cancelación completa deberá integrarse de manera consistente con los sistem
 
 #### CU-17 · Observaciones y límites
 
+- En eventos reservables, la inscripción usa `[apertura, cierre)`, con apertura anterior al cierre y cierre anterior o igual al inicio de la actividad. Crear o modificar exige respetar este calendario; el cierre exacto no admite reservas.
+
 - El gestor podrá definir y publicar directamente cualquiera de las tres modalidades sin aprobación previa del administrador general.
 - Los eventos reservables admitirán un coste de cero créditos.
 - La capacidad nunca podrá quedar por debajo del número de reservas confirmadas.
@@ -1971,6 +1973,8 @@ Entidades conceptuales: establecimiento, salida organizada, ruta, reserva, usuar
 Se requerirán operaciones de gestión de salidas, validación de rutas asociadas, control de permisos y protección de condiciones esenciales cuando existan reservas confirmadas.
 
 #### CU-18 · Observaciones y límites
+
+- En las salidas organizadas, la inscripción usa `[apertura, cierre)`, con apertura anterior al cierre y cierre anterior o igual al inicio de la actividad. Crear o modificar exige respetar este calendario; el cierre exacto no admite reservas.
 
 - Todas las salidas organizadas requieren una ruta asociada y membresía activa para reservar.
 - Los gestores podrán publicar directamente las salidas de su establecimiento.
