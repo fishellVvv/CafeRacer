@@ -2181,7 +2181,7 @@ La lógica común de creación, consulta y cancelación de reservas se desarroll
 
 Los eventos podrán ser informativos, reservables por cualquier usuario registrado o reservables exclusivamente por miembros con una membresía activa.
 
-Los eventos informativos no dispondrán de reservas, capacidad reservable, periodo de inscripción ni coste en créditos.
+Los eventos informativos no admitirán nuevas reservas ni tendrán capacidad reservable, periodo de inscripción o coste en créditos. Podrán conservar reservas históricas canceladas anteriores a su conversión desde una modalidad reservable.
 
 Los eventos reservables dispondrán de capacidad, periodo de reserva y coste configurable en créditos, que podrá ser igual a cero.
 
@@ -2205,7 +2205,7 @@ Cada evento dispondrá de información que permita identificarlo, describirlo y 
 
 Los eventos deberán diferenciar tres modalidades:
 
-- evento informativo, sin reservas
+- evento informativo, sin nuevas reservas
 - evento reservable por cualquier usuario registrado
 - evento reservable exclusivamente por miembros activos
 
@@ -2243,7 +2243,7 @@ La representación lógica se recoge en el apartado 4 de [modelo de datos](05_mo
 
 Implementar las validaciones necesarias para asegurar que los datos de cada evento son coherentes con su modalidad.
 
-Los eventos informativos deberán poder registrarse sin capacidad reservable, periodo de inscripción ni coste en créditos.
+Los eventos informativos tendrán ausentes la capacidad reservable, el periodo de inscripción y el coste en créditos, tanto al crearlos como al convertir un evento reservable. La conversión no eliminará ni modificará las reservas históricas canceladas ni sus referencias.
 
 Los eventos reservables requerirán una capacidad válida, un periodo de reserva coherente y un coste en créditos entero y no negativo.
 
@@ -2257,7 +2257,7 @@ En eventos reservables, el periodo de inscripción tendrá apertura inclusiva y 
 
 Estas comprobaciones se realizarán en el backend. Los eventos informativos conservan ausentes sus campos de inscripción.
 
-- **R07F01T02P01:** registrar un evento informativo sin datos de reserva y comprobar que se acepta
+- **R07F01T02P01:** registrar un evento informativo sin datos de reserva y comprobar que se acepta; rechazar capacidad, periodo de inscripción o coste informados en esa modalidad
 - **R07F01T02P02:** registrar un evento reservable con capacidad, periodo y coste válidos
 - **R07F01T02P03:** registrar un evento reservable con coste de cero créditos y comprobar que se acepta
 - **R07F01T02P04:** intentar registrar un evento reservable sin capacidad válida y comprobar que se rechaza
@@ -2335,12 +2335,12 @@ El administrador general podrá crear eventos para cualquier establecimiento.
 
 Implementar las operaciones necesarias para modificar la información de los eventos por parte de los perfiles autorizados.
 
-La edición deberá respetar las restricciones que correspondan cuando existan reservas confirmadas.
+La edición deberá respetar las restricciones que correspondan cuando existan reservas confirmadas. Un evento reservable podrá pasar a informativo solo cuando no tenga ninguna confirmada, aunque conserve canceladas. La operación mantendrá estas filas y sus referencias históricas, dejará ausentes capacidad, periodo de inscripción y coste, y comprobará el estado de forma transaccional coordinada con nuevas confirmaciones.
 
-- **R07F03T02P01:** modificar un evento propio como gestor y comprobar que se conservan los cambios permitidos
-- **R07F03T02P02:** modificar como administrador general un evento perteneciente a otro establecimiento
+- **R07F03T02P01:** modificar un evento propio como gestor y comprobar que se conservan los cambios permitidos; en particular, convertir un evento reservable con reservas únicamente canceladas en informativo; comprobar que se conservan las reservas y sus referencias históricas, quedan ausentes capacidad, periodo de inscripción y coste y se rechazan nuevas reservas
+- **R07F03T02P02:** modificar como administrador general un evento perteneciente a otro establecimiento y comprobar que la conversión a informativo respeta las mismas condiciones de ausencia de confirmadas y conservación histórica
 - **R07F03T02P03:** modificar información descriptiva e imágenes y comprobar que se actualizan correctamente
-- **R07F03T02P04:** comprobar que las operaciones de edición aplican las validaciones correspondientes
+- **R07F03T02P04:** comprobar que las operaciones de edición aplican las validaciones correspondientes; rechazar una conversión incompatible con la modalidad o con reservas confirmadas y comprobar que un fallo revierte conjuntamente los cambios del evento, sin alterar reservas históricas
 
 ##### R07F03T03 · Restringir la gestión al establecimiento autorizado
 
@@ -2412,8 +2412,8 @@ El bloqueo deberá aplicarse desde el backend.
 - **R07F04T02P01:** intentar modificar la fecha de un evento con reservas confirmadas y comprobar que se rechaza
 - **R07F04T02P02:** intentar modificar las horas de inicio o finalización prevista de un evento con reservas confirmadas y comprobar que ambas operaciones se rechazan
 - **R07F04T02P03:** intentar cambiar su establecimiento y comprobar que se rechaza
-- **R07F04T02P04:** intentar modificar su modalidad de acceso y comprobar que se rechaza
-- **R07F04T02P05:** comprobar que las operaciones rechazadas conservan los valores originales
+- **R07F04T02P04:** intentar modificar la modalidad de acceso de un evento con reservas confirmadas, incluida su conversión a informativo, y comprobar que se rechaza, conservando su modalidad, datos de reserva e históricos
+- **R07F04T02P05:** comprobar que las operaciones rechazadas conservan los valores originales; ejecutar simultáneamente una conversión a informativo y una confirmación de reserva; comprobar que no se confirma una reserva en un evento convertido ni se convierte uno con reservas confirmadas, y que la operación rechazada conserva los valores originales
 - **R07F04T02P06:** intentar modificar la fecha de finalización prevista de un evento con reservas confirmadas y comprobar que se rechaza
 
 ##### R07F04T03 · Controlar las modificaciones de capacidad
@@ -3532,7 +3532,7 @@ Comprobar que el recurso existe, pertenece a un establecimiento activo y admite 
 
 Los eventos reservables y salidas deberán encontrarse publicados y dentro de `[apertura, cierre)`: se incluye la apertura y se excluye el cierre, que no podrá ser posterior al inicio de la actividad. La confirmación comprobará el instante vigente; en el cierre exacto ya no se admite la reserva.
 
-Los eventos informativos no permitirán reservas.
+Los eventos informativos no permitirán nuevas reservas; conservarán las históricas canceladas anteriores a su conversión.
 
 Los bloques de aparcamiento admitirán reservas desde su creación hasta el comienzo de su franja horaria, siempre que no estén cancelados.
 

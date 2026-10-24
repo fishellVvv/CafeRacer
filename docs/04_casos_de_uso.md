@@ -1817,7 +1817,7 @@ El gestor administrará los eventos de su establecimiento y podrá determinar su
 #### CU-17 · Flujos alternativos y excepciones
 
 - **FA-01 · Evento informativo:** se crea sin capacidad reservable, periodo de inscripción ni coste en créditos.
-- **FA-02 · Modificación:** el gestor actualiza los datos de un evento existente, aplicando las restricciones correspondientes a su estado y reservas.
+- **FA-02 · Modificación:** el gestor actualiza los datos de un evento existente, aplicando las restricciones correspondientes a su estado y reservas. Podrá convertirlo de reservable a informativo si no tiene reservas confirmadas, aunque conserve canceladas; se mantienen estas y sus referencias históricas y se dejan ausentes capacidad, periodo de inscripción y coste. La comprobación y el cambio se coordinan transaccionalmente con confirmaciones concurrentes.
 - **FA-03 · Evento con reservas confirmadas:** se permite modificar descripciones e imágenes y ajustar la capacidad sin reducirla por debajo de las reservas confirmadas. Se bloquean los cambios de fechas, horas de inicio y finalización prevista, establecimiento, modalidad de acceso y coste en créditos.
 - **FA-04 · Retirada de publicación:** se retira un evento del catálogo cuando no existen reservas futuras confirmadas. La retirada conserva el recurso y su historial.
 - **FA-05 · Cancelación completa:** antes de la finalización prevista, el gestor cancela el evento. El sistema cancela las reservas confirmadas asociadas, devuelve los créditos efectivamente consumidos y conserva el historial.
@@ -1827,7 +1827,7 @@ El gestor administrará los eventos de su establecimiento y podrá determinar su
 
 #### CU-17 · Postcondiciones
 
-- Los eventos creados o modificados conservan sus datos válidos.
+- Los eventos creados o modificados conservan sus datos válidos. La conversión a informativo mantiene las reservas canceladas y sus referencias históricas, no admite nuevas reservas y no deja reservas confirmadas incompatibles con la nueva modalidad.
 - Los eventos publicados quedan disponibles para consulta pública.
 - Los eventos retirados o cancelados conservan su información histórica.
 - Las cancelaciones válidas mantienen la consistencia de las reservas y los movimientos de créditos.
@@ -1864,7 +1864,7 @@ Entidades conceptuales: establecimiento, evento, reserva, usuario, saldo y movim
 
 **Definición técnica:** PENDIENTE.
 
-Se requerirán operaciones protegidas de gestión de eventos, validaciones específicas por modalidad y controles sobre reservas confirmadas.
+Se requerirán operaciones protegidas de gestión de eventos, validaciones específicas por modalidad y controles transaccionales sobre reservas confirmadas, incluida la conversión a informativo y su coordinación con nuevas reservas.
 
 La cancelación completa deberá integrarse de manera consistente con los sistemas de reservas y créditos.
 

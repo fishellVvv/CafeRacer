@@ -643,7 +643,9 @@ Todos los eventos estarán asociados a un establecimiento y dispondrán de infor
 
 La finalización prevista deberá ser posterior al inicio. Se permitirán eventos que comiencen un día y finalicen en una fecha posterior.
 
-Los eventos informativos tendrán carácter exclusivamente público y no dispondrán de reservas, capacidad reservable, periodo de inscripción ni coste en créditos.
+Los eventos informativos tendrán carácter exclusivamente público, no admitirán nuevas reservas y no tendrán capacidad reservable, periodo de inscripción ni coste en créditos.
+
+Un evento reservable podrá convertirse en informativo cuando no tenga reservas confirmadas, aunque conserve reservas históricas canceladas. Estas permanecerán almacenadas con sus referencias históricas intactas. La conversión dejará ausentes la capacidad, el periodo de inscripción y el coste del evento y se validará transaccionalmente frente a confirmaciones concurrentes.
 
 Los eventos que permitan reservas dispondrán de una capacidad máxima, un periodo de reserva y un coste configurable en créditos, que podrá ser igual a cero.
 

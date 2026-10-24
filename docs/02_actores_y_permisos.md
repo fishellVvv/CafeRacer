@@ -438,7 +438,7 @@ El gestor podrá decidir de manera independiente si un evento:
 
 No será necesaria la aprobación del administrador general para establecer esta condición.
 
-Los eventos informativos no dispondrán de reservas, capacidad reservable, periodo de inscripción ni coste en créditos.
+Los eventos informativos no admitirán nuevas reservas ni tendrán capacidad reservable, periodo de inscripción o coste en créditos; podrán conservar reservas canceladas anteriores a su conversión.
 
 Los eventos reservables podrán establecer un coste de cero créditos.
 

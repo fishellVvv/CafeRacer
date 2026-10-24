@@ -2,9 +2,11 @@
 
 ## Estado del documento
 
-**Estado:** MODELOS CONCEPTUAL Y LÓGICO DOCUMENTADOS Y REVISADOS — DISEÑO FÍSICO EN DESARROLLO; IMPLEMENTACIÓN PENDIENTE
+**Estado:** DISEÑO DOCUMENTAL DEL MODELO DE DATOS CERRADO Y REVISADO — IMPLEMENTACIÓN POSTGRESQL Y PRUEBAS PENDIENTES
 
-Este documento recoge los modelos conceptual y lógico de CafeRacer y la concreción documental del diseño físico para las 23 tablas y 206 columnas. Distingue las decisiones confirmadas, propuestas pendientes de aprobación, dependencias de arquitectura y despliegue y la validación e implementación todavía pendientes en PostgreSQL.
+Los modelos conceptual y lógico-relacional están documentados y revisados. La especificación documental del diseño físico de las 23 tablas, 206 columnas y 51 relaciones confirmadas está completada y revisada. La revisión formal de normalización y dependencias funcionales se recoge en 4.5, incluida la excepción controlada a 3FN de `membership_requests`; el dictamen documental de integridad se recoge en 6.
+
+Se cierra la fase de diseño documental. La implementación en PostgreSQL, el DDL, las migraciones y las pruebas ejecutables de restricciones, transacciones, concurrencia y rendimiento siguen pendientes. Las dependencias técnicas se trasladan a las fases indicadas en 5.6; este cierre no acredita una base de datos implementada o probada.
 
 El modelo deberá representar los requisitos funcionales y las reglas de negocio ya establecidos, manteniendo la integridad de la información, la conservación de los históricos y las restricciones de acceso correspondientes.
 
@@ -736,11 +738,11 @@ Cada evento tendrá un establecimiento organizador, información descriptiva y f
 
 Se distinguirán tres modalidades:
 
-- Evento informativo, sin reservas.
+- Evento informativo, sin nuevas reservas.
 - Evento reservable por usuarios registrados.
 - Evento reservable exclusivamente por miembros activos.
 
-Los eventos informativos no tendrán capacidad reservable, periodo de inscripción ni coste en créditos.
+Los eventos informativos no tendrán capacidad reservable, periodo de inscripción ni coste en créditos. Un evento reservable podrá convertirse en informativo cuando no tenga reservas confirmadas, aunque conserve canceladas. Estas filas y sus referencias históricas permanecerán intactas; la nueva modalidad no admitirá nuevas reservas. La coherencia de campos y la coordinación transaccional se concretan en 5.3.10 y 5.4.7.
 
 Los eventos reservables deberán disponer de capacidad, periodo de inscripción y coste en créditos, que podrá ser igual a cero.
 
@@ -803,7 +805,7 @@ Los tres recursos se relacionarán con la entidad conceptual común Reserva, def
 
 Cada reserva corresponderá a un único recurso reservable y a una única plaza.
 
-Los eventos informativos no admitirán reservas.
+Los eventos informativos no admitirán nuevas reservas.
 
 La disponibilidad efectiva de un recurso se determinará a partir de su capacidad y del número de reservas confirmadas.
 
@@ -877,7 +879,7 @@ Cada reserva pertenecerá exactamente a un usuario registrado.
 
 Un usuario podrá conservar varias reservas a lo largo del tiempo.
 
-Cada reserva estará asociada exactamente a uno de los siguientes tipos de recurso:
+Cada reserva estará asociada exactamente a uno de los siguientes tipos de recurso, que debe admitirla en el momento de confirmarla:
 
 - Evento reservable.
 - Salida organizada.
@@ -902,7 +904,7 @@ Las cardinalidades serán:
 - Bloque de aparcamiento → Reserva: 0..N.
 - Reserva → Recurso reservable: exactamente 1, entre los tres tipos admitidos.
 
-Los eventos informativos no admitirán reservas.
+Los eventos informativos no admitirán nuevas reservas. Las relaciones anteriores se conservan para reservas canceladas aunque el evento pase posteriormente a informativo, conforme a 3.7.1 y 5.4.7.
 
 Un usuario podrá mantener como máximo una reserva confirmada sobre un mismo recurso.
 
@@ -957,7 +959,7 @@ Las condiciones de acceso dependerán del recurso:
 - Salidas organizadas: membresía activa.
 - Aparcamiento: cuenta registrada activa.
 
-Los eventos informativos no admitirán reservas.
+Los eventos informativos no admitirán nuevas reservas.
 
 La expiración de una membresía después de confirmar una reserva exclusiva no provocará su cancelación.
 
@@ -1554,7 +1556,7 @@ Cada bloque de aparcamiento pertenecerá a un único establecimiento.
 
 Un establecimiento podrá disponer de varios eventos, salidas organizadas y bloques de aparcamiento.
 
-Los eventos informativos no admitirán reservas.
+Los eventos informativos no admitirán nuevas reservas.
 
 Los eventos reservables, las salidas organizadas y los bloques de aparcamiento utilizarán el sistema común de reservas.
 
@@ -1574,7 +1576,7 @@ Un usuario solamente podrá mantener una reserva confirmada sobre el mismo recur
 
 Las reservas canceladas no consumirán capacidad.
 
-Los eventos informativos no podrán tener reservas.
+Los eventos informativos no admitirán nuevas reservas, pero podrán conservar reservas canceladas anteriores a su conversión desde una modalidad reservable.
 
 El establecimiento asociado deberá poder identificarse mediante el recurso correspondiente, considerando las necesidades de conservación histórica.
 
@@ -1616,7 +1618,7 @@ Las referencias principales se representan mediante FK específicas y exclusión
 
 Las relaciones conceptuales entre usuarios, membresías, solicitudes y periodos, entre cuentas y movimientos de créditos, entre el origen, la responsabilidad administrativa y la publicación de rutas, entre reservas y movimientos de créditos, y entre archivos y contenidos están confirmadas en los apartados anteriores.
 
-El apartado 4 define su transformación en las 23 tablas, las claves, atributos, tipos y restricciones. Permanecen pendientes los detalles técnicos expresamente señalados, especialmente formatos físicos de algunos atributos, seguridad e implementación de los mecanismos de concurrencia e integridad ya definidos. Los tipos temporales, extremos de membresía, coordenadas y reglas de imágenes ya están definidos.
+El apartado 4 define su transformación en las 23 tablas, las claves, atributos, tipos y restricciones; el apartado 5 completa su especificación física documental. Los tipos, unidades, extremos de membresía, coordenadas y reglas de imágenes están definidos y revisados. Seguridad, almacenamiento, materialización de restricciones y verificación de concurrencia e integridad pasan a las fases indicadas en 5.6.
 
 Las restricciones de capacidad, plazos, solapamientos y permisos se mantienen y deberán garantizarse también en el backend.
 
@@ -1640,17 +1642,17 @@ La relación entre periodo y movimiento admite cero o un periodo por movimiento 
 
 ## 4. Modelo lógico y relacional
 
-**Estado:** DEFINICIÓN LÓGICA CONSOLIDADA — IMPLEMENTACIÓN PENDIENTE
+**Estado:** MODELO LÓGICO-RELACIONAL DOCUMENTADO Y REVISADO — IMPLEMENTACIÓN PENDIENTE
 
 La base acordada comprende 18 tablas principales y cinco tablas asociativas de imágenes, para un total inicial de 23 tablas. Se mantienen D01–D08 y las decisiones lógicas confirmadas: cuentas y reservas comunes con titularidad o recurso excluyentes, saldo almacenado, movimientos inmutables, referencias de créditos desde los movimientos, imágenes mediante asociaciones específicas y GPX opcional desde la ruta.
 
-El inventario, nombres de tablas, prefijos, claves primarias y decisiones funcionales recogidas están confirmados. Los tipos y representaciones de atributos no fijados expresamente se documentan como propuesta lógica para revisión, sin introducir límites funcionales nuevos. Los detalles aún no resueltos se señalan como **PENDIENTE**. No existe implementación, SQL ni migraciones de este esquema.
+El inventario, nombres de tablas, prefijos, claves primarias y decisiones funcionales recogidas están confirmados. Los tipos y representaciones de los atributos están concretados y revisados en 5.1–5.2, sin introducir límites funcionales nuevos. Los pendientes de arquitectura, despliegue, implementación y pruebas se identifican en 5.6. No existe implementación, SQL ni migraciones de este esquema.
 
 ### 4.1. Transformación de entidades en tablas
 
 Las 23 tablas utilizan una PK propia BIGINT GENERATED ALWAYS AS IDENTITY. Los nombres son ingleses, plurales y snake_case; todas las columnas llevan el prefijo único de tres letras de su tabla, también las PK y FK. Las FK incorporan el prefijo del destino y, si hay varias referencias al mismo destino, un calificador semántico. Las asociaciones de imágenes conservan además la unicidad contenido–archivo.
 
-En «Carácter», **O** indica obligatoriedad, **C** obligatoriedad condicionada por la regla indicada, **Opcional** admite ausencia y **PENDIENTE** identifica una decisión que no queda cerrada. Los valores derivados se recogen en 4.5 y no se añaden como columnas persistentes por defecto. «FK» identifica una referencia a la clave primaria de otra tabla.
+En «Carácter», **O** indica obligatoriedad, **C** obligatoriedad condicionada por la regla indicada y **Opcional** admite ausencia. Los valores derivados se recogen en 4.5 y no se añaden como columnas persistentes por defecto. «FK» identifica una referencia a la clave primaria de otra tabla.
 
 | Tabla                        | Prefijo |
 | ---------------------------- | ------- |
@@ -1678,7 +1680,7 @@ En «Carácter», **O** indica obligatoriedad, **C** obligatoriedad condicionada
 | `organized_ride_images`      | `ori_`  |
 | `merchandise_product_images` | `mpi_`  |
 
-Los tipos de texto, enteros de capacidad y representaciones descriptivas no fijados por una decisión expresa son propuestas lógicas; longitudes, unidades aún no definidas y límites físicos se revisarán antes de implementar. DATE representa calendario; TIMESTAMPTZ representa instantes con referencia UTC. Las reglas de calendario y presentación usan Europe/Madrid.
+Los tipos de texto, enteros de capacidad, representaciones descriptivas, unidades y límites de almacenamiento se concretan en 5.1–5.2. No se fijan longitudes arbitrarias ni se convierten los límites físicos en reglas funcionales nuevas. DATE representa calendario; TIMESTAMPTZ representa instantes con referencia UTC. Las reglas de calendario y presentación usan Europe/Madrid.
 
 #### 4.1.1. `users`
 
@@ -1891,7 +1893,7 @@ Representa una actividad motera programada vinculada a una ruta, conforme a R08.
 | `ord_cancelled`                                          | BOOLEAN                             | O        | Estados independientes                                        |
 | `ord_description`, `ord_participation_conditions`        | TEXT                                | Opcional | Información específica de la actividad                        |
 
-El punto de encuentro se propone como información propia de la salida; no se crea una tabla de lugares. Las imágenes se resuelven mediante `organized_ride_images`.
+El punto de encuentro se conserva como información propia de la salida; no se crea una tabla de lugares. Las imágenes se resuelven mediante `organized_ride_images`.
 
 #### 4.1.14. `parking_blocks`
 
@@ -2117,7 +2119,7 @@ No se introduce una tabla de asignaciones ni unicidad por usuario–mes o period
 
 #### 4.3.4. Reservas, recursos y establecimiento histórico
 
-Cada reserva tendrá un usuario y exactamente una de sus tres FK de recurso informada. Cada recurso admitirá cero o varias reservas históricas, salvo eventos informativos, que no admitirán ninguna. La exclusividad por usuario y recurso se aplicará solo a las confirmadas.
+Cada reserva tendrá un usuario y exactamente una de sus tres FK de recurso informada. Cada recurso admitirá cero o varias reservas históricas. Los eventos informativos no admitirán nuevas reservas, pero podrán conservar las canceladas de su modalidad reservable anterior, sin eliminar ni modificar sus referencias históricas. La exclusividad por usuario y recurso se aplicará solo a las confirmadas.
 
 Una reserva con coste positivo tendrá exactamente un consumo; una gratuita no requerirá ninguno. Una cancelación con devolución generará otro movimiento vinculado a reserva y consumo original, sin modificar los anteriores. Los vínculos se consultarán desde los movimientos, evitando ciclos de FK obligatorias con la reserva.
 
@@ -2223,7 +2225,7 @@ El bloqueo de cuenta y la consulta del acumulado de asignaciones están confirma
 
 La autorización se comprobará en el backend: identidad, estado de cuenta, rol, local asignado, acceso al recurso y membresía cuando proceda. Una FK válida no acredita permisos. La vigencia se evaluará al confirmar y su expiración posterior no invalidará reservas exclusivas confirmadas. Las comprobaciones sensibles a concurrencia conservarán su validez hasta completar la operación.
 
-#### 4.4.5. Decisiones pendientes, por prioridad
+#### 4.4.5. Dependencias de implementación, por prioridad
 
 | Prioridad | Detalle técnico pendiente                                                                                                                                            |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2239,7 +2241,63 @@ Argon2id se selecciona en 5.5; biblioteca, parámetros e integración continúan
 
 ### 4.5. Normalización y control de redundancias
 
-Se propone una estructura orientada a tercera forma normal, pendiente de validación formal de claves y dependencias funcionales. Las decisiones documentales se han consolidado y permiten iniciar esa revisión; no se declara realizada. La cobertura documental de las 23 tablas y 206 columnas no constituye esa validación. Cada fila representa una entidad o asociación identificable. Los datos de usuario, establecimiento, tipo, recurso y archivo se conservan en su tabla y se referencian mediante claves.
+**Estado:** REVISIÓN FORMAL DOCUMENTADA — EXCEPCIÓN CONTROLADA A 3FN EN `membership_requests`
+
+#### 4.5.1. Criterio y alcance del dictamen
+
+Se han examinado las 23 tablas, sus claves candidatas y las dependencias funcionales impuestas por las reglas de 3, 4 y 5, contrastadas con contexto, permisos, RFTP y casos de uso. El análisis se refiere al esquema documentado, no a coincidencias accidentales de datos de ejemplo ni a pruebas sobre una instancia PostgreSQL.
+
+Una clave candidata es un determinante mínimo de toda la fila. Para 1FN se consideran valores de los dominios definidos, sin grupos repetidos; los textos de horarios, tallas, colores y características son descripciones, no catálogos o variantes implícitos. Para 2FN se descartan dependencias de atributos no primos respecto de una parte propia de cualquier clave candidata, incluidas las compuestas. Para 3FN, toda dependencia funcional no trivial debe tener una superclave como determinante o un atributo primo como dependiente. Una PK artificial no demuestra por sí sola estas condiciones.
+
+Las unicidades parciales identifican filas únicamente dentro de su subconjunto; no se consideran claves globales del histórico. Una FK anulable única dentro de una rama XOR tampoco se presenta como clave global no nula. Los JSONB de auditoría se analizan como documentos de evidencia histórica con valor propio, sin certificar una normalización relacional de sus claves internas ni usarlos como entidades operativas anidadas.
+
+**Dictamen:** se cumplen 1FN y 2FN bajo estos dominios y las claves documentadas. No se detectan incumplimientos globales de 3FN en las restantes tablas respecto de las dependencias documentadas; `membership_requests` conserva la excepción expresa de 4.5.3. No se declara que las 23 tablas satisfagan 3FN estricta. Las dependencias condicionadas y redundancias entre históricos se valoran separadamente en 4.5.4. Normalización estructural, integridad de datos y comportamiento transaccional son análisis relacionados, pero no equivalentes: este dictamen no demuestra la ejecución de restricciones o servicios.
+
+#### 4.5.2. Matriz de claves y normalización de las 23 tablas
+
+En todas las filas, cada clave candidata indicada determina la totalidad de sus atributos. Las PK conservan su definición de 4.1 y 5.1. «Sí» se refiere al criterio y a las dependencias documentadas de 4.5.1; el asterisco del registro común recuerda el tratamiento de JSONB como evidencia.
+
+| Tabla | PK | Otras claves candidatas o unicidades relevantes | 1FN / 2FN / 3FN | Dependencias y resultado específico |
+| --- | --- | --- | --- | --- |
+| `users` | `usr_id` | `usr_email`, con comparación normalizada de 5.3.1 | Sí / Sí / Sí | El correo identifica la cuenta. Rol, estado y membresía son independientes; el establecimiento no determina al gestor porque admite varios. |
+| `memberships` | `mbr_id` | `mbr_usr_id` | Sí / Sí / Sí | Ambas claves identifican la membresía; vigencia y modalidad actual se obtienen de sus periodos. |
+| `membership_requests` | `mrq_id` | Usuario único solo en pendientes; sin otra clave global | Sí / Sí / Excepción | `mrq_plan → mrq_plan_months`, con ambos atributos no clave; condiciones y tarifas históricas según 4.5.3. |
+| `membership_periods` | `mpe_id` | `mpe_mrq_id`; `(mpe_mbr_id, mpe_start_date)` y `(mpe_mbr_id, mpe_end_date)` por no solapamiento | Sí / Sí / Sí | La solicitud de origen identifica todo el periodo. Las claves temporales se deducen de intervalos no vacíos sin solapamiento; no requieren índices únicos adicionales. |
+| `establishments` | `est_id` | Ninguna adicional documentada | Sí / Sí / Sí | Nombre, dirección y contactos no se presuponen únicos; no se duplica el saldo promocional. |
+| `service_types` | `stp_id` | `stp_name`, con comparación normalizada de 5.3.5 | Sí / Sí / Sí | Identificador y denominación única determinan el tipo. |
+| `establishment_services` | `esv_id` | Ninguna adicional | Sí / Sí / Sí | Establecimiento–tipo no identifica un servicio concreto; tipo o nombre pueden repetirse. |
+| `credit_accounts` | `cac_id` | Titular único por cada rama XOR, sin otra clave global no nula | Sí / Sí / Sí | El saldo es un agregado almacenado deliberadamente; la FK del titular no se reasigna para cambiar su histórico. |
+| `credit_movements` | `cmv_id` | Unicidades condicionadas por tipo en 5.3.8 | Sí / Sí / Sí | Sin otra clave global documentada; las dependencias de reserva, periodo y transferencia son condicionadas y se controlan entre filas. |
+| `routes` | `rte_id` | Ninguna adicional | Sí / Sí / Sí | Origen histórico y responsable actual tienen significados distintos; su igualdad local es condicionada. |
+| `route_points` | `rpt_id` | `(rpt_rte_id, rpt_sort_order)`; extremos únicos solo en sus subconjuntos | Sí / Sí / Sí | La clave compuesta completa determina el punto. Sus coordenadas son propias, no una copia actualizada desde `rpt_est_id`. |
+| `events` | `evt_id` | Ninguna adicional | Sí / Sí / Sí | Modalidad, publicación y cancelación son hechos distintos; la modalidad condiciona presencia de campos, sin determinar globalmente sus valores. |
+| `organized_rides` | `ord_id` | Ninguna adicional | Sí / Sí / Sí | Programación y punto de encuentro son propios de la actividad; no se deducen de la ruta. |
+| `parking_blocks` | `pbl_id` | Sin otra clave global; exclusión solo para no cancelados | Sí / Sí / Sí | El histórico cancelado permite reutilizar una franja sin perder identidad. |
+| `reservations` | `rsv_id` | Usuario–recurso único solo en confirmadas | Sí / Sí / Sí | El recurso actual no determina necesariamente el establecimiento o coste históricos; las canceladas admiten nuevas reservas con otra identidad. |
+| `merchandise_products` | `mpr_id` | Ninguna adicional | Sí / Sí / Sí | Nombre y categoría no son claves; tallas, colores y características son información descriptiva sin variantes. |
+| `files` | `fil_id` | `fil_storage_locator` | Sí / Sí / Sí | El localizador identifica el objeto y sus metadatos; no se deduce una dependencia MIME–clase sin la política concreta de formatos. |
+| `operation_records` | `orc_id` | Ninguna adicional | Sí* / Sí* / Sí* | Actor y recurso principal son hechos distintos; los objetos JSONB son evidencia histórica, no una segunda fuente editable. |
+| `establishment_images` | `esi_id` | `(esi_est_id, esi_fil_id)` y `(esi_est_id, esi_sort_order)` | Sí / Sí / Sí | Principal y posición pertenecen a la asociación; ninguna parte aislada de las claves determina la fila. |
+| `route_images` | `rti_id` | `(rti_rte_id, rti_fil_id)` y `(rti_rte_id, rti_sort_order)` | Sí / Sí / Sí | El archivo reutilizado no determina principal ni posición. |
+| `event_images` | `evi_id` | `(evi_evt_id, evi_fil_id)` y `(evi_evt_id, evi_sort_order)` | Sí / Sí / Sí | Ambas parejas identifican la asociación completa. |
+| `organized_ride_images` | `ori_id` | `(ori_ord_id, ori_fil_id)` y `(ori_ord_id, ori_sort_order)` | Sí / Sí / Sí | No hay dependencias parciales de atributos no primos respecto de las claves compuestas. |
+| `merchandise_product_images` | `mpi_id` | `(mpi_mpr_id, mpi_fil_id)` y `(mpi_mpr_id, mpi_sort_order)` | Sí / Sí / Sí | La existencia de principal al publicar es una invariante entre tablas, no otra clave candidata. |
+
+#### 4.5.3. F01: excepción controlada en `membership_requests`
+
+Se confirma conservar `mrq_plan` y `mrq_plan_months` sin modificar la estructura. Las modalidades `monthly`, `quarterly`, `semiannual` y `annual` corresponden de forma fija a 1, 3, 6 y 12 meses. Por tanto, existe la dependencia funcional `mrq_plan → mrq_plan_months` y la dependencia transitiva `mrq_id → mrq_plan → mrq_plan_months`. La modalidad no es superclave y la duración no es atributo primo: la tabla no cumple 3FN estricta.
+
+La duración se conserva deliberadamente como condición histórica de cada solicitud, junto con sus tarifas y aceptación. Es una excepción identificada, controlada y justificada por esa finalidad y por la simplicidad del proyecto; no se presenta la desnormalización como una mejora automática. No se introduce una tabla adicional de modalidades por esta única cuestión.
+
+El `CHECK` previsto en 5.3.2 impedirá combinaciones modalidad–duración incoherentes. Mientras la solicitud esté pendiente, el flujo actualizará conjuntamente modalidad, duración y condiciones afectadas, incrementará la versión cuando corresponda y exigirá aceptación vigente; las condiciones confirmadas no se sobrescriben. La materialización del `CHECK` y las pruebas del flujo siguen pendientes.
+
+Existe un riesgo de mantenimiento: cambiar en el futuro la correspondencia fija obliga a revisar la restricción, los servicios y el tratamiento de solicitudes históricas sin sobrescribirlas ni aplicarles silenciosamente nuevas duraciones. Ese cambio requerirá otra decisión de diseño; no queda autorizado por este cierre.
+
+Las tarifas son instantáneas de las condiciones aprobadas. Si se interpreta únicamente la tabla de tarifas fija del alcance actual, la modalidad determina también sus importes; no se presume esa dependencia como atemporal ante futuras decisiones tarifarias. En cada instantánea se mantendrá la coherencia entre duración, precio total y equivalente mensual de 5.3.2. Los importes estimado y confirmado describen cálculos en momentos distintos y no tienen obligación de coincidir.
+
+#### 4.5.4. Redundancias deliberadas y dependencias condicionadas
+
+Cada fila representa una entidad o asociación identificable. Los datos de usuario, establecimiento, tipo, recurso y archivo se conservan en su tabla y se referencian mediante claves. Se mantienen las siguientes redundancias por su semántica, con garantías previstas de consistencia:
 
 | Decisión                                    | Justificación y control                                                                                                                                   |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -2256,6 +2314,12 @@ Se propone una estructura orientada a tercera forma normal, pendiente de validac
 | Características de merchandising            | Información descriptiva sin variantes comerciales ni relaciones de stock                                                                                  |
 | Registro de operaciones                     | Cambios mínimos y referencias, evitando copias completas y duplicación de históricos                                                                      |
 
+En `membership_periods`, `mpe_mrq_id` es una clave alternativa: conservar la modalidad aprobada no crea una dependencia transitiva entre atributos no clave de esa tabla. La coincidencia con la solicitud y su titular se comprueba al confirmar y se protege después.
+
+En los movimientos de reserva, esta determina la cuenta y la cantidad histórica que deben coincidir en consumo y devolución; en asignaciones, el periodo determina indirectamente al titular; en transferencias, el UUID compartido exige la misma cantidad en ambas filas. Son dependencias condicionadas a esos tipos, no claves ni dependencias globales de toda `credit_movements`. Las FK y los índices parciales no sustituyen las comprobaciones transaccionales de 5.4.3–5.4.5.
+
+`rsv_est_historical_id` y `rsv_credits_spent` se fijan al confirmar. Un recurso modificado válidamente después puede tener reservas históricas con condiciones diferentes: no se exige igualdad permanente con sus valores actuales. Igualmente, los valores de auditoría conservan hechos anteriores y no se sincronizan con el recurso presente. En las imágenes, contenido–archivo y contenido–posición son claves completas; la reutilización de un archivo no determina sus atributos de presentación.
+
 La conciliación considera todos los abonos y cargos y una política inicial coherente. Los créditos y saldos son enteros; cada asignación mensual calcula el total proporcional redondeado con los medios hacia arriba y resta lo ya asignado. El saldo actual y el saldo resultante histórico se actualizan conjuntamente, sin editar movimientos confirmados.
 
 | Valor derivado                            | Procedencia; no se almacena de forma independiente por defecto                     |
@@ -2271,9 +2335,15 @@ La conciliación considera todos los abonos y cargos y una política inicial coh
 
 La distancia aproximada de una ruta y su duración estimada son datos introducidos durante su gestión, no cálculos obligatorios desde el GPX. Fecha y horario de actividades y bloques se representarán coherentemente con los campos temporales aprobados, evitando duplicar componentes sin necesidad.
 
+#### 4.5.5. Anomalías y límites de las garantías
+
+La repetición modalidad–duración de F01 exige actualizar ambas de forma coherente; el `CHECK` previsto protege esa combinación y la inmutabilidad conserva las confirmadas. Los demás riesgos identificados se concentran en modificaciones coordinadas: desfase entre saldo e historial, devolución duplicada, sobreocupación, pérdida de principal, alteración de instantáneas y eliminación de archivos compartidos. Se previenen mediante las restricciones y servicios previstos en 4.4 y 5.3–5.4, cuya ejecución queda pendiente.
+
+No se detectan otras anomalías estructurales de inserción, modificación o eliminación derivadas de las dependencias documentadas. Rechazar un borrado para conservar un histórico es una restricción deliberada, no una anomalía de normalización. El análisis formal no sustituye la prueba de todas las vías de escritura ni demuestra que los mecanismos estén implementados.
+
 ### 4.6. Diagrama de la base de datos
 
-**Estado:** DIAGRAMA LÓGICO ELABORADO Y REVISADO — DISEÑO FÍSICO EN DESARROLLO; IMPLEMENTACIÓN PENDIENTE
+**Estado:** DIAGRAMA LÓGICO ELABORADO Y REVISADO — ESPECIFICACIÓN FÍSICA DOCUMENTAL COMPLETADA Y REVISADA; IMPLEMENTACIÓN PENDIENTE
 
 El siguiente diagrama representa el modelo lógico-relacional actual de CafeRacer: 23 tablas, 206 atributos y 51 referencias mediante claves foráneas, todas correspondientes a relaciones confirmadas.
 
@@ -2285,17 +2355,17 @@ La representación conserva los nombres y tipos lógicos del apartado 4.1, con i
 
 Los siete metadatos de `files`, `rpt_name` y la FK `reservations.rsv_est_historical_id` están confirmados, sin marcas `†`; la relación histórica permanece continua. Los tipos de `orc_previous_values` y `orc_new_values` se representan como `JSONB`. Las dependencias de despliegue, implementación y validación se mantienen en el texto y no como propuestas de atributos del diagrama.
 
-Se ha revisado la correspondencia documental y gráfica del diagrama, incluidas sus cardinalidades y la coherencia cromática con el modelo conceptual. Esta revisión del diseño lógico no constituye una implementación ni una validación de una base de datos real. Los cuatro bloques del apartado 5 cubren documentalmente las 23 tablas y 206 columnas. La validación formal de normalización, dependencias funcionales e integridad referencial, SQL, implementación de integridad y concurrencia y pruebas de la aplicación continúan pendientes conforme a 4.4.5 y 5.6.
+Se ha revisado la correspondencia documental y gráfica del diagrama, incluidas sus cardinalidades y la coherencia cromática con el modelo conceptual. La revisión formal de normalización y dependencias funcionales está documentada en 4.5 y la de integridad en 6. Los cuatro bloques del apartado 5 completan la especificación documental de las 23 tablas y 206 columnas. F01 y F02 se resuelven sin cambios estructurales ni modificaciones de los diagramas. El SQL, la implementación de integridad y concurrencia y las pruebas de la aplicación siguen pendientes conforme a 4.4.5 y 5.6; esta revisión no acredita su ejecución en una base de datos real.
 
 ---
 
 ## 5. Diseño físico en PostgreSQL
 
-**Estado:** EN DESARROLLO — COBERTURA DOCUMENTAL DE LAS 23 TABLAS; VALIDACIÓN E IMPLEMENTACIÓN PENDIENTES
+**Estado:** ESPECIFICACIÓN DOCUMENTAL DE LAS 23 TABLAS COMPLETADA Y REVISADA — DDL, MIGRACIONES, IMPLEMENTACIÓN Y PRUEBAS PENDIENTES
 
-El primer bloque concreta `users`, `memberships`, `membership_requests` y `membership_periods` (35 columnas). El segundo añade `establishments`, `service_types`, `establishment_services`, `credit_accounts` y `credit_movements` (40 columnas). El tercero desarrolla `routes`, `route_points`, `events`, `organized_rides`, `parking_blocks` y `reservations` (70 columnas). El cuarto desarrolla `merchandise_products`, `files`, `operation_records` y las cinco asociaciones de imágenes (61 columnas). La cobertura documental abarca las 23 tablas, 206 columnas y 51 relaciones, ahora confirmadas. Las concreciones aprobadas de tipos de rutas, su nombre opcional de punto y la FK histórica de reservas se incorporan sin cambiar ese inventario. La cobertura no equivale a validación formal, SQL implementado ni pruebas ejecutadas.
+El primer bloque concreta `users`, `memberships`, `membership_requests` y `membership_periods` (35 columnas). El segundo añade `establishments`, `service_types`, `establishment_services`, `credit_accounts` y `credit_movements` (40 columnas). El tercero desarrolla `routes`, `route_points`, `events`, `organized_rides`, `parking_blocks` y `reservations` (70 columnas). El cuarto desarrolla `merchandise_products`, `files`, `operation_records` y las cinco asociaciones de imágenes (61 columnas). La cobertura documental abarca las 23 tablas, 206 columnas y 51 relaciones, ahora confirmadas. Las concreciones aprobadas de tipos de rutas, su nombre opcional de punto y la FK histórica de reservas se incorporan sin cambiar ese inventario. La especificación ha sido revisada documentalmente junto con los dictámenes de 4.5 y 6; no equivale a SQL implementado ni a pruebas ejecutadas.
 
-Las concreciones siguientes distinguen decisiones confirmadas y propuestas identificadas expresamente; no son elementos implementados o probados en PostgreSQL. No se generan DDL, migraciones ni scripts SQL. Las expresiones breves identifican criterios que deberán materializarse y verificarse durante la implementación.
+Las concreciones siguientes constituyen la especificación física revisada; las propuestas técnicas identificadas expresamente se trasladan a arquitectura e implementación según 5.6. No son elementos implementados o probados en PostgreSQL. No se generan DDL, migraciones ni scripts SQL. Las expresiones breves identifican criterios que deberán materializarse y verificarse durante la implementación.
 
 **Trazabilidad:** primer bloque, R01–R03, R04F02, R12 y CU-06 a CU-09, CU-24 y CU-25; segundo bloque, R02, R04, R05, R10, R12 y CU-01, CU-10, CU-14, CU-16, CU-22, CU-23 y CU-26; tercero, R02–R04, R06–R10, R12 y CU-03, CU-11 a CU-15, CU-17 a CU-21 y CU-27; cuarto, R02, R05–R08, R11, R12 y CU-05, CU-15 a CU-19, CU-23, CU-27, CU-28 y CU-29. Se mantienen D01–D08, en particular D02, D03, D04 y D06.
 
@@ -2560,7 +2630,7 @@ Se documentan como restricciones de PostgreSQL:
 
 - Unicidad de `memberships.mbr_usr_id`, además de su FK obligatoria.
 - Dominio de `mrq_status`: únicamente `pending` y `confirmed`. No se añaden estados de rechazo, cancelación ni pago.
-- Dominio común de `mrq_plan` y `mpe_plan`: `monthly`, `quarterly`, `semiannual` y `annual`; correspondencia de `mrq_plan_months` con 1, 3, 6 y 12, respectivamente.
+- Dominio común de `mrq_plan` y `mpe_plan`: `monthly`, `quarterly`, `semiannual` y `annual`; correspondencia de `mrq_plan_months` con 1, 3, 6 y 12, respectivamente, mediante `CHECK` de la fila. Es la garantía prevista para la excepción controlada a 3FN documentada en 4.5.3; su materialización y pruebas siguen pendientes.
 - Índice único parcial sobre `mrq_usr_id` limitado a filas con `mrq_status = 'pending'`. Admite varias solicitudes confirmadas históricas del mismo usuario. La comprobación previa de CU-09 no sustituye al índice frente a concurrencia. Referencia: [índices únicos parciales](https://www.postgresql.org/docs/current/indexes-partial.html).
 - Versiones de condiciones positivas. Si existe `mrq_accepted_version`, será positiva y no superior a `mrq_conditions_version`. La versión aceptada y `mrq_accepted_at` estarán ambos presentes o ambos ausentes.
 - En estado `pending`, `mrq_confirmed_at`, `mrq_usr_confirmed_by_id` y `mrq_confirmed_amount_eur` estarán ausentes. En estado `confirmed`, estarán presentes junto con `mrq_accepted_version`, `mrq_accepted_at`, `mrq_reference_date` y `mrq_end_date`, y la versión aceptada coincidirá con la vigente.
@@ -2852,11 +2922,13 @@ Las reducciones de capacidad exigen que la nueva capacidad no quede por debajo d
 | Salida | Inicio y finalización prevista, establecimiento, punto de encuentro, ruta y coste |
 | Aparcamiento | Extremos temporales, establecimiento y coste |
 
+La conversión de un evento reservable a `informational` se permite únicamente si no tiene reservas `confirmed`, aunque conserve canceladas. Bajo la coordinación de la fila del evento se reconsulta ese estado y se cambia conjuntamente la modalidad, `evt_capacity`, `evt_credit_cost`, `evt_registration_starts_at` y `evt_registration_ends_at`, dejando estos cuatro campos en `NULL` conforme a 5.3.10. No se eliminan ni modifican las reservas canceladas ni sus referencias históricas. La operación participa en el mismo protocolo que las nuevas confirmaciones: si una reserva se confirma primero, se rechaza la conversión; si se convierte primero, se rechaza la nueva reserva. Un fallo revierte el cambio completo. No se genera una cancelación ni un movimiento de créditos por convertir la modalidad.
+
 Las modificaciones descriptivas y de imágenes permitidas y los cambios válidos de capacidad no eluden esas protecciones. Una retirada de evento o salida exige ausencia de reservas futuras confirmadas; si debe dejar de celebrarse con reservas afectadas, se utiliza cancelación. Los bloques no tienen retirada. Las comprobaciones se revalidan en la operación y no se representan con `CHECK` que consulte reservas.
 
 #### 5.4.8. Confirmación de una reserva y créditos
 
-La transacción comprobará identidad y cuenta activa, titular propio, establecimiento activo, recurso disponible y no cancelado, inscripción abierta cuando existe, aforo y ausencia de duplicado. En eventos y salidas se exige publicación; aparcamiento admite reservas desde su creación y únicamente antes de `pbl_starts_at`. Los informativos no admiten reservas. `active_members` y todas las salidas requieren membresía vigente al confirmar, incluso si son gratuitas; `registered_users` y aparcamiento no la requieren. La expiración posterior no cancela reservas ya confirmadas.
+La transacción comprobará identidad y cuenta activa, titular propio, establecimiento activo, recurso disponible y no cancelado, inscripción abierta cuando existe, aforo y ausencia de duplicado. En eventos y salidas se exige publicación; aparcamiento admite reservas desde su creación y únicamente antes de `pbl_starts_at`. Los informativos no admiten nuevas reservas. `active_members` y todas las salidas requieren membresía vigente al confirmar, incluso si son gratuitas; `registered_users` y aparcamiento no la requieren. La expiración posterior no cancela reservas ya confirmadas.
 
 Las comprobaciones de estado y membresía deben conservar validez frente a desactivaciones, cambios de recurso y confirmaciones concurrentes. Se evaluará un instante fiable después de las esperas y antes de confirmar la operación; no se dará por válido un instante inicial de la petición o una comprobación que haya quedado obsoleta. Se aplica el calendario de membresía `Europe/Madrid` sin convertir sus fechas a un instante arbitrario de otra zona.
 
@@ -2941,7 +3013,7 @@ La revisión documental mantiene las siguientes responsabilidades, sin presentar
 | Auditoría e históricos | Un registro común por actuación sujeta a R12, principal único por XOR, permisos de solo inserción/lectura autorizada y correcciones nuevas |
 | Referencias y almacenamiento | Borrados explícitos autorizados, archivo sin referencias incluido GPX, limpieza externa posterior y recuperación de fallos |
 
-Los mecanismos declarativos se complementan con estas operaciones; no se atribuyen a un `CHECK`, FK o índice garantías de titularidad entre tablas, permisos, cantidades contrapuestas o ejecución conjunta que no proporcionan. La normalización formal, los planes de consulta, las pruebas de concurrencia y la validación de la arquitectura siguen pendientes.
+Los mecanismos declarativos se complementan con estas operaciones; no se atribuyen a un `CHECK`, FK o índice garantías de titularidad entre tablas, permisos, cantidades contrapuestas o ejecución conjunta que no proporcionan. La revisión formal de normalización está documentada en 4.5 y la de integridad en 6. Los planes de consulta, las pruebas de concurrencia y la validación de la arquitectura siguen pendientes.
 
 ### 5.5. Seguridad y control de acceso a los datos
 
@@ -2955,7 +3027,7 @@ Permanecen pendientes el contexto de autenticación y sesiones, la configuració
 
 ### 5.6. Decisiones consolidadas y dependencias reales
 
-La cobertura documental de las **23 tablas y 206 columnas**, con **51 relaciones confirmadas**, está realizada y las decisiones de esta consolidación están aprobadas. El diseño físico sigue **EN DESARROLLO**: revisión formal, arquitectura pendiente de concretar, SQL, implementación y pruebas no están completados.
+La especificación documental de las **23 tablas y 206 columnas**, con **51 relaciones confirmadas**, está completada y revisada. Los modelos conceptual y lógico-relacional, la especificación física, la revisión formal de normalización de 4.5 y los mecanismos previstos de integridad de 6 permiten cerrar la fase de diseño documental. F01 queda resuelto mediante la excepción controlada a 3FN, F02 mediante la conversión a informativo sin reservas confirmadas y R01 mediante la explicitación de claves y criterios. La arquitectura, el DDL y las migraciones, la implementación PostgreSQL y las pruebas ejecutables siguen pendientes en las fases siguientes.
 
 | Decisión confirmada | Concreción |
 | --- | --- |
@@ -2965,55 +3037,61 @@ La cobertura documental de las **23 tablas y 206 columnas**, con **51 relaciones
 | Resumen y cambios | `orc_change_summary` sigue `TEXT`; `orc_previous_values` y `orc_new_values` son objetos `JSONB`, opcionales cuando no hacen falta |
 | Tratamiento de auditoría | Mecanismo común del backend, campos modificados necesarios, exclusión de secretos y datos personales innecesarios, sin versionado ni índices JSONB adicionales |
 | Inscripción de eventos reservables y salidas | Apertura anterior al cierre, cierre menor o igual que inicio de actividad e intervalo `[apertura, cierre)`; aparcamiento conserva sus propias reglas |
+| Excepción de normalización F01 | Se conservan `mrq_plan` y `mrq_plan_months`; no hay 3FN estricta en `membership_requests`. Justificación y `CHECK` previsto en 4.5.3 y 5.3.2 |
+| Conversión de eventos F02 | Sin reservas confirmadas puede pasar a informativo conservando las canceladas y sus referencias; campos de reserva ausentes y validación transaccional en 5.4.7 |
 
-| Dependencia pendiente | Qué la desbloqueará |
-| --- | --- |
-| Proveedor y configuración del almacenamiento privado | Diseño de despliegue y backend; concretar claves opacas, espacio de nombres, permisos, temporales y recuperación de cargas, sustituciones y limpieza |
-| Formatos, tamaños, MIME y parsers de archivos | Elegir bibliotecas y política de cargas y probar contenido real, GPX seguro, dimensiones y errores; metadatos y almacenamiento privado ya están decididos |
-| Orden común de bloqueos propuesto | Fijar ORM, versión y aislamiento, revisar bloqueos implícitos y lecturas tras esperas y probar los flujos de 5.4.11, incluidas operaciones múltiples y archivos compartidos |
-| Reintentos y respuestas ambiguas tras confirmar | Diseñar el contrato de API con las identidades y estados existentes, sin afirmar una garantía universal de ejecución única ni añadir columnas |
-| Restricciones, índices y acciones referenciales | Preparar instancia y orden completo de creación; generar DDL y migraciones en otra iteración y verificar las 51 FK sin diferimiento, unicidades y CHECK de calendario y objetos JSONB |
-| Exclusiones temporales | Comprobar `btree_gist`, operadores y privilegios y probar periodos y bloques solapados, consecutivos y cancelados |
-| Tipos numéricos y tiempos decididos | Probar precisión, rango, valores especiales, kilómetros, minutos, precios, créditos e inicio/cierre exactos de inscripción, incluido cierre igual al inicio de actividad |
-| Correo y denominaciones | Fijar cotejamiento y normalización compatibles con el backend y probar blancos, Unicode y concurrencia |
-| Índices previstos | Contrastar consultas y planes con el volumen esperado; no añadir índices JSONB sin una consulta justificada |
-| Seguridad y mecanismo común de auditoría | Seleccionar biblioteca/parámetros de Argon2id, sesiones y roles técnicos; implementar selección mínima, política común de campos permitidos, autorización e inmutabilidad |
-| Datos de demostración | Concretar establecimientos, tipos de servicio, productos, imágenes, horarios y costes sin crear entidades ni requisitos adicionales |
-| Revisión formal | Analizar claves candidatas y dependencias funcionales, normalización hasta tercera forma normal, redundancias históricas justificadas y las 51 referencias; aún no se ha realizado esa revisión |
+| Dependencia pendiente | Fase responsable | Qué debe resolver o comprobar |
+| --- | --- | --- |
+| Backend y acceso a PostgreSQL | Arquitectura | Elegir backend, ORM o estrategia de consultas y migraciones, versión de PostgreSQL y reparto de garantías entre servicios, privilegios y posibles disparadores |
+| Proveedor y configuración del almacenamiento privado | Arquitectura y despliegue | Concretar claves opacas, espacio de nombres, permisos, temporales y recuperación de cargas, sustituciones y limpieza; almacenamiento privado y metadatos ya están confirmados |
+| Formatos, tamaños, MIME y parsers de archivos | Arquitectura e implementación | Elegir bibliotecas y política de cargas; verificar contenido real, GPX seguro, dimensiones y errores |
+| Orden común de bloqueos propuesto | Arquitectura, implementación y pruebas | Fijar aislamiento, revisar bloqueos implícitos y visibilidad tras esperas y comprobar todos los flujos de 5.4.11, incluidas operaciones múltiples y archivos compartidos |
+| Reintentos y respuestas ambiguas tras confirmar | Diseño de API e implementación | Resolverlos con las identidades y estados existentes, sin afirmar ejecución única universal ni añadir columnas |
+| Restricciones, índices y acciones referenciales | Implementación y pruebas | Preparar instancia y orden de creación; generar DDL y migraciones en otra iteración y verificar las 51 FK sin diferimiento, unicidades, XOR y CHECK de calendario, modalidad–duración y objetos JSONB |
+| Exclusiones temporales | Despliegue, implementación y pruebas | Comprobar disponibilidad de `btree_gist`, operadores y privilegios; materializar y probar periodos y bloques solapados, consecutivos y cancelados |
+| Tipos numéricos y tiempos decididos | Implementación y pruebas | Verificar precisión, rango, valores especiales, kilómetros, minutos, precios, créditos, redondeos y límites exactos de inscripción y cancelación |
+| Correo y denominaciones | Arquitectura, despliegue y pruebas | Fijar cotejamiento compatible con la comparación acordada; probar blancos, Unicode y concurrencia sin reabrir la unicidad confirmada |
+| Índices y rendimiento | Implementación y pruebas | Contrastar consultas y planes con el volumen esperado; no añadir índices JSONB sin una consulta justificada |
+| Autenticación, sesiones y seguridad | Arquitectura, implementación y despliegue | Elegir biblioteca y parámetros de Argon2id, mecanismo de sesiones, credenciales y roles técnicos; comprobar autorización y separación de privilegios |
+| Mecanismo común de auditoría | Arquitectura, implementación y pruebas | Concretar la matriz mínima de campos permitidos y comprobar origen, principal, minimización, inserción única, reversión conjunta e inmutabilidad |
+| Integridad y transacciones de negocio | Implementación y pruebas | Ejecutar los escenarios del RFTP y las invariantes de 5.4.15: membresías y asignaciones, saldos e historial, aforo, duplicados, cancelaciones, conversión a informativo y recuperación ante fallos |
+| Datos iniciales de demostración | Preparación de datos y pruebas | Concretar establecimientos, tipos de servicio, productos, imágenes, horarios y costes sin crear entidades ni requisitos adicionales |
 
-**Preparación para la siguiente fase:** la documentación conceptual, lógica y física consolidada permite comenzar la revisión formal de normalización, dependencias funcionales e integridad referencial. Las decisiones de proveedor, ORM y despliegue no impiden iniciar ese análisis documental; seguirán condicionando la materialización y las pruebas de ejecución. Estar preparado no demuestra que el modelo satisfaga ya todas las condiciones que se revisarán.
+**Paso a las siguientes fases:** la revisión formal está documentada y sus observaciones de cierre están resueltas sin alterar el inventario. Las dependencias anteriores se reservan para arquitectura, despliegue, implementación y pruebas; no son decisiones funcionales nuevamente pendientes. El cierre documental no acredita restricciones ejecutadas, concurrencia correcta ni rendimiento medido en PostgreSQL.
 
-Las pruebas de implementación permanecen **PENDIENTES**. Se conservan las previstas en los cuatro bloques y se concretan especialmente: localizador repetido o público y archivos referenciados; ejecución de los 15 códigos mediante el mismo mecanismo; objetos JSONB válidos o ausentes, rechazo de raíz array/escalar/JSON null, campos no modificados o sensibles y tratamiento común entre entidades; auditoría única y reversión conjunta; apertura inclusiva, cierre exclusivo, cierre igual al inicio válido y cierre posterior al inicio inválido para evento reservable y salida; conservación de las condiciones propias de aparcamiento. Se verificarán además las invariantes de 5.4.15, concurrencia, reintentos y fallos de almacenamiento. Son escenarios futuros, no pruebas ejecutadas.
+Las pruebas de implementación permanecen **PENDIENTES**. Se conservan las previstas en los cuatro bloques y se concretan especialmente: localizador repetido o público y archivos referenciados; ejecución de los 15 códigos mediante el mismo mecanismo; objetos JSONB válidos o ausentes, rechazo de raíz array/escalar/JSON null, campos no modificados o sensibles y tratamiento común entre entidades; auditoría única y reversión conjunta; apertura inclusiva, cierre exclusivo, cierre igual al inicio válido y cierre posterior al inicio inválido para evento reservable y salida; conservación de las condiciones propias de aparcamiento. Se verificarán además las invariantes de 5.4.15, concurrencia, reintentos y fallos de almacenamiento. La conversión a informativo se comprobará mediante las pruebas existentes ajustadas de R07F03T02 y R07F04T02: canceladas conservadas, rechazo con confirmadas, campos ausentes, nuevas reservas rechazadas y concurrencia sin estados incompatibles. Son escenarios futuros, no pruebas ejecutadas.
 
 ---
 
 ## 6. Integridad y reglas de negocio
 
-**Estado:** EN DESARROLLO — 23 TABLAS DOCUMENTADAS EN EL APARTADO 5; VALIDACIÓN E IMPLEMENTACIÓN PENDIENTES
+**Estado:** MECANISMOS PREVISTOS REVISADOS DOCUMENTALMENTE — MATERIALIZACIÓN Y PRUEBAS PENDIENTES
 
-Las reglas lógicas se recogen en 4.4. Para las 23 tablas, 5.3–5.5 distingue las restricciones de PostgreSQL, las comprobaciones del backend y las invariantes transaccionales; 5.4.15 reúne la revisión transversal documental. Las decisiones de esta consolidación están confirmadas; la revisión formal, materialización y pruebas de los mecanismos continúan pendientes.
+La revisión ha contrastado las 51 relaciones confirmadas, sus extremos, PK de destino, tipos compatibles, nulabilidad y cardinalidades con 4.1–4.4, 5.3–5.5 y los diagramas consolidados. No se detectan referencias inexistentes ni incompatibilidades estructurales que exijan cambiar las 23 tablas, 206 columnas o 51 relaciones. La conversión de eventos aclara el significado temporal de una relación existente; no la elimina ni añade otra.
 
-Se prestará especial atención a:
+| Ámbito revisado | Resultado documental y límite de la garantía |
+| --- | --- |
+| PK, FK y conservación histórica | Identidades estables y referencias compatibles; las 51 FK tienen `NO ACTION` en actualización y borrado, sin diferimiento, según 5.3.4. Una FK no acredita permisos ni impide por sí sola editar históricos o borrar filas sin referencias. |
+| Unicidades y condiciones XOR | Titular de cuenta, recurso de reserva y principal de auditoría son exclusivos y obligatorios. Se distinguen claves globales de índices únicos parciales; estos garantizan máximos, no existencia, según 4.4.1–4.4.3. |
+| Exclusiones temporales | Intervalos no vacíos y `[inicio, fin)` coherentes; periodos consecutivos permitidos y bloques cancelados fuera de su exclusión. `btree_gist`, privilegios y ejecución de 5.3.3 y 5.3.11 siguen pendientes. |
+| Membresías y créditos | Solicitud, titular, periodo y aceptación se coordinan al confirmar. Saldo, movimiento, pareja de transferencia y asignación acumulada requieren transacciones e inmutabilidad, no solo FK y CHECK, según 4.3.1–4.3.3 y 5.4.1–5.4.5. |
+| Reservas y capacidad | XOR, unicidades de confirmadas y estados son coherentes. Aforo, plazos, membresía, consumo y reintegro requieren coordinación sobre recurso y cuenta. Las instantáneas históricas no se recalculan desde valores actuales, según 5.3.12 y 5.4.7–5.4.10. |
+| Modalidad de eventos | F02 queda resuelto: solo sin confirmadas puede convertirse a informativo; conserva canceladas y referencias, no admite nuevas reservas y deja ausentes sus campos de reserva. La concurrencia se controla en la transacción de 5.4.7. |
+| Autorización, rutas y transiciones | Las FK no acreditan estado activo, rol ni ámbito del gestor. Se mantienen la gestión central irreversible y la protección del recorrido y GPX ante salidas no finalizadas con reservas confirmadas; su coordinación se especifica en 5.4.6 y 5.4.11, sin vías de edición que eludan las reglas. |
+| Imágenes y archivos compartidos | Pares y posiciones únicos y máximo una principal; existencia de principal válida al publicar producto y compatibilidad del archivo requieren backend. Reutilización, inmutabilidad de bytes referenciados y limpieza externa se separan de las FK, según 5.3.15, 5.3.17 y 5.4.12–5.4.14. |
+| Auditoría común | Origen, principal XOR, 15 códigos y forma objeto JSONB son coherentes. Registro único por actuación, datos mínimos, autorización e inmutabilidad dependen del mecanismo común y de privilegios, según 5.3.16 y 5.4.13. No se afirma una garantía universal de ejecución exactamente una vez. |
 
-- Autenticación y autorización.
-- Estado de cuentas y recursos.
-- Restricciones de gestores por establecimiento.
-- Vigencia de membresías.
-- Integridad de saldos y movimientos de créditos.
-- Capacidad y disponibilidad de reservas.
-- Consistencia entre reservas, consumos y devoluciones.
-- Protección de rutas y condiciones esenciales de actividades.
-- Conservación de históricos.
-- Trazabilidad de operaciones administrativas.
-- Integridad ante operaciones simultáneas.
+F01 se resuelve con la aceptación expresa de la excepción controlada a 3FN de 4.5.3; F02, con la regla funcional anterior y su reflejo en contexto, permisos, R07 y CU-17. R01 queda incorporado en los criterios, claves candidatas y dependencias de 4.5. No quedan incidencias sustanciales de aquella revisión abiertas en el diseño documental. Se conservan D01–D08.
+
+La normalización estructural revisa claves y dependencias; las restricciones declarativas controlan filas, referencias y conflictos expresables; los servicios transaccionales mantienen invariantes entre filas, estados y recursos. Se ha revisado documentalmente esa separación, sin sustituir las pruebas de ejecución. El orden común de bloqueos continúa siendo una propuesta técnica a validar y la eficacia real de restricciones, permisos, transacciones, reintentos y conciliación deberá acreditarse en las fases de 5.6.
 
 ---
 
 ## 7. Trazabilidad del modelo de datos
 
-**Estado:** EN DESARROLLO
+**Estado:** TRAZABILIDAD DOCUMENTAL ESTABLECIDA — CÓDIGO Y PRUEBAS PENDIENTES
 
-El modelo conservará referencias a los requisitos y casos de uso que justifican cada entidad y relación.
+El modelo conserva referencias a los requisitos y casos de uso que justifican cada entidad y relación.
 
 La trazabilidad del diseño seguirá la secuencia:
 
@@ -3044,11 +3122,13 @@ D01–D08 se mantienen. Su transformación lógica y las concreciones confirmada
 
 ## 9. Aspectos pendientes y evolución
 
-**Estado:** ABIERTO
+**Estado:** DISEÑO DOCUMENTAL CERRADO — DEPENDENCIAS ABIERTAS PARA LAS FASES SIGUIENTES
 
-Las decisiones de modelado pendientes se resolverán progresivamente, manteniendo la coherencia con los requisitos, permisos y casos de uso existentes. El diseño físico está en desarrollo: los cuatro bloques cubren las 23 tablas y 206 columnas en 5, y 5.6 recoge las decisiones consolidadas, dependencias reales y condiciones de desbloqueo. La cobertura documental está realizada; no están cerradas la validación del diseño, la normalización formal, el SQL, la implementación ni las pruebas.
+Los modelos conceptual y lógico-relacional y la especificación documental del diseño físico están completados y revisados. La revisión formal de normalización está documentada con la excepción controlada de `membership_requests` y los mecanismos previstos de integridad están revisados documentalmente. F01, F02 y R01 están incorporados; se mantienen D01–D08 y el inventario de 23 tablas, 206 columnas y 51 relaciones.
 
-Los valores de configuración y datos de demostración todavía no determinados se completarán cuando resulten necesarios para el diseño físico o las pruebas.
+Las dependencias reales se asignan a arquitectura, despliegue, implementación y pruebas en 5.6. Permanecen pendientes el DDL, las migraciones, la implementación PostgreSQL y las pruebas ejecutables de restricciones, integridad, transacciones, concurrencia y rendimiento. No se reabren como pendientes las decisiones funcionales y técnicas confirmadas.
+
+Los valores de configuración y datos de demostración todavía no determinados se completarán en las fases responsables indicadas en 5.6.
 
 Cualquier modificación que afecte a decisiones funcionales ya establecidas deberá contrastarse con los documentos anteriores y reflejarse en ellos cuando corresponda.
 
