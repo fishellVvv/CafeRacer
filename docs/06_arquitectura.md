@@ -4,7 +4,7 @@
 
 **Estado: EN ELABORACIÓN — DISEÑO DE ARQUITECTURA TÉCNICA**
 
-Este documento prepara la definición incremental de la arquitectura de CafeRacer. Esta primera versión establece los apartados de trabajo y los condicionantes heredados; no selecciona nuevas tecnologías ni acredita implementación o pruebas ejecutadas.
+Este documento recoge la definición incremental de la arquitectura de CafeRacer, sus condicionantes heredados y las decisiones técnicas confirmadas durante esta fase. Distingue los aspectos todavía pendientes y no acredita implementación o pruebas ejecutadas.
 
 Se utilizarán los siguientes estados:
 
@@ -40,16 +40,40 @@ Cada decisión futura deberá indicar sus requisitos o casos de uso afectados y 
 
 ## 3. Arquitectura general y stack tecnológico
 
-Se concretarán los componentes, sus responsabilidades y sus comunicaciones cuando se analicen las alternativas técnicas.
+El stack del frontend queda confirmado mediante AT-01. Los demás componentes y sus comunicaciones se concretarán conforme se analicen y aprueben las decisiones correspondientes.
 
-| Ámbito                                    | Estado     | Situación inicial                                                         |
-| ----------------------------------------- | ---------- | ------------------------------------------------------------------------- |
+| Ámbito                                    | Estado     | Situación actual                                                         |
+| ----------------------------------------- | ---------- | ------------------------------------------------------------------------ |
 | Sistema gestor relacional                 | CONFIRMADO | PostgreSQL, conforme al apartado 5 del modelo de datos; versión pendiente |
-| Framework frontend                        | PENDIENTE  | Sin selección definitiva                                                  |
-| Backend definitivo                        | PENDIENTE  | Sin selección definitiva de plataforma o framework                        |
-| Herramientas de desarrollo y construcción | PENDIENTE  | Por concretar con el stack                                                |
+| Stack frontend                            | CONFIRMADO | AT-01, definida en 3.1                                                    |
+| Backend definitivo                        | PENDIENTE  | Sin selección definitiva de plataforma o framework                       |
+| Resto de herramientas                     | PENDIENTE  | Por concretar con las decisiones de backend y despliegue                  |
 
-Las tecnologías de la línea base del README se mantienen como planteamiento inicial, sin ratificarlas mediante este esqueleto.
+Las restantes tecnologías de la línea base del README mantienen su carácter inicial hasta que exista una decisión confirmada.
+
+### 3.1. AT-01 · Stack tecnológico del frontend
+
+**Estado: CONFIRMADO**
+
+Tras analizar JavaScript nativo frente a React, se confirma el siguiente stack:
+
+| Tecnología           | Responsabilidad                                            |
+| -------------------- | ---------------------------------------------------------- |
+| React                | Biblioteca para construir la interfaz mediante componentes |
+| Vite                 | Herramienta de desarrollo y construcción del frontend      |
+| JavaScript           | Lenguaje del frontend, sin TypeScript                      |
+| JSX                  | Sintaxis habitual para describir los componentes React     |
+| HTML semántico y CSS | Estructura semántica y presentación visual de la interfaz  |
+
+**Justificación:** CafeRacer contará con interfaces públicas, áreas privadas de usuario y herramientas administrativas, conforme al [inventario de casos de uso](04_casos_de_uso.md#4-inventario-general-de-casos-de-uso). React facilita organizarlas mediante componentes reutilizables y gestionar sus estados e interacciones. Vite proporciona un entorno de desarrollo y construcción adecuado para este stack sin exigir un framework full-stack. La elección permite demostrar competencias de desarrollo frontend propias del ciclo DAW.
+
+**Consecuencias arquitectónicas:**
+
+- Las interfaces se compondrán mediante componentes reutilizables y React gestionará el estado y las interacciones de la interfaz.
+- El frontend consumirá la API del backend y no tendrá acceso directo a PostgreSQL. La elección del frontend no confirma tecnologías del backend.
+- Las validaciones de interfaz ayudarán al usuario, pero el backend deberá validar los datos y garantizar autorización, reglas de negocio, integridad y consistencia transaccional. El estado de la interfaz no sustituirá esas garantías, conforme a R02 y a los apartados 5 y 6 de este documento.
+
+**PENDIENTE:** navegación, estrategia de renderizado, estrategia CSS, gestión de estado compartido, organización definitiva del frontend y despliegue. AT-01 no presupone una SPA, SSR ni una estrategia concreta de alojamiento; tampoco selecciona paquetes adicionales para resolver esos aspectos.
 
 ---
 
@@ -117,10 +141,11 @@ La disponibilidad de extensiones, los privilegios, la configuración del almacen
 
 Este registro se completará incrementalmente con decisiones propias de esta fase. Se utilizará el formato `AT-XX`, separado de D01–D08. Los compromisos heredados se citan en los apartados anteriores y no se registran otra vez como decisiones nuevas.
 
-El registro comienza sin entradas; cada incorporación recogerá su referencia o justificación y su estado explícito.
+Cada entrada recoge su referencia o justificación y su estado explícito. La definición de cada decisión se desarrolla en su apartado correspondiente, evitando duplicarla en el registro.
 
-| Identificador | Ámbito | Decisión | Justificación o referencia | Estado |
-| ------------- | ------ | -------- | -------------------------- | ------ |
+| Identificador | Ámbito   | Decisión                       | Justificación o referencia                                                     | Estado     |
+| ------------- | -------- | ------------------------------ | ------------------------------------------------------------------------------ | ---------- |
+| AT-01         | Frontend | Stack tecnológico del frontend | [Definición y justificación en 3.1](#31-at-01--stack-tecnológico-del-frontend) | CONFIRMADO |
 
 ---
 
@@ -130,7 +155,7 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 
 | Dependencia                  | Resolver durante arquitectura — PENDIENTE                                  | Desarrollo o verificación posterior                                                         |
 | ---------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Stack, backend y API         | Componentes, tecnologías y contratos generales                             | Implementación y pruebas de los flujos existentes                                           |
+| Frontend, backend y API       | Aspectos pendientes de AT-01 según 3.1; backend y contratos generales de API | Implementación y pruebas de los flujos existentes                                           |
 | Persistencia y migraciones   | Acceso a datos, herramienta de migraciones, versión y reparto de garantías | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos          | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
 | Autenticación y seguridad    | Sesiones, biblioteca y parámetros de Argon2id y privilegios técnicos       | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
