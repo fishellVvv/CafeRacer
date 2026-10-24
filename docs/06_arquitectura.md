@@ -140,11 +140,37 @@ La definición partirá de R01–R12 y CU-01 a CU-29. Los módulos ilustrativos 
 
 **CONFIRMADO — heredado:** las restricciones declarativas y las invariantes transaccionales tienen responsabilidades distintas. Créditos, reservas, membresías y auditoría deben confirmar o revertir conjuntamente los efectos que corresponda, según [el apartado 5.4 del modelo de datos](05_modelo_de_datos.md#54-transacciones-concurrencia-y-reglas-del-backend).
 
-**PENDIENTE:** acceso a datos mediante ORM o consultas, estrategia y herramienta de migraciones, versión de PostgreSQL, aislamiento y reparto de garantías entre servicios y base de datos.
+**CONFIRMADO:** la biblioteca de acceso a PostgreSQL y el uso de SQL directo se establecen en AT-04, en 5.1. Las concreciones de configuración, migraciones y concurrencia allí indicadas permanecen pendientes.
 
 **PROPUESTO — heredado:** el orden común de bloqueos de [5.4.11](05_modelo_de_datos.md#5411-propuesta-común-de-orden-de-bloqueos-y-dependencias) requiere evaluación con el backend y el aislamiento elegidos. No se presenta como protocolo definitivo; se conservan los bloqueos de cuenta y el orden de cuentas de transferencias ya confirmados en 5.4.3–5.4.4.
 
 La generación de DDL y migraciones y la comprobación de restricciones se reservan para implementación y pruebas, sin reabrir el esquema relacional.
+
+---
+
+### 5.1. AT-04 · Acceso a PostgreSQL mediante `pg` y SQL directo
+
+**Estado: CONFIRMADO**
+
+Se utilizará `pg` (node-postgres) para acceder a PostgreSQL desde la aplicación Node.js de AT-03, dentro del backend monolítico modular de AT-02. Las operaciones de persistencia utilizarán SQL directo y consultas parametrizadas, sin incorporar un ORM ni un query builder.
+
+**Consultas y organización:** el texto SQL y los valores de entrada se suministrarán separadamente mediante los parámetros de `pg`, evitando concatenar esos valores en las consultas. Las consultas y operaciones de persistencia se organizarán de forma mantenible dentro del backend, sin distribuir SQL directamente por los controladores HTTP. La distribución definitiva de archivos y módulos sigue pendiente; esta decisión no implica construir un ORM propio ni una capa genérica de abstracción innecesaria.
+
+**Conexiones y transacciones:**
+
+- El acceso habitual utilizará conexiones reutilizables mediante `pg.Pool`.
+- Cada transacción explícita adquirirá una conexión del pool y la mantendrá durante toda la operación. Todas las consultas que participen en ella, incluidas las delegadas a otras operaciones de persistencia, utilizarán esa misma conexión. No se repartirán sus consultas mediante llamadas independientes a `pool.query`.
+- El backend gestionará explícitamente `BEGIN`, `COMMIT` y `ROLLBACK` cuando corresponda, y la liberación correcta de la conexión tanto al completar la operación como ante errores. El tratamiento de fallos deberá preservar las garantías de integridad y concurrencia del modelo de datos; elegir el driver y mantener una conexión no demuestra por sí solo que esas garantías estén implementadas o probadas.
+
+Estas reglas se apoyan en la documentación oficial de node-postgres sobre [consultas parametrizadas](https://node-postgres.com/features/queries), [pool de conexiones](https://node-postgres.com/features/pooling) y [transacciones](https://node-postgres.com/features/transactions).
+
+**Justificación:** se prioriza la simplicidad del stack y se evitan dependencias y abstracciones que no estén suficientemente justificadas para el proyecto. El acceso directo permite aprovechar el modelo PostgreSQL de 23 tablas, 206 columnas y 51 relaciones y conservar el control explícito de consultas, restricciones y operaciones transaccionales. Facilita analizar y preparar las pruebas de las operaciones sensibles a concurrencia de membresías, créditos, reservas y auditoría, relacionadas con R03, R04, R10 y R12, y demostrar conocimientos de SQL, bases de datos relacionales y desarrollo backend propios del TFG.
+
+Se valoraron Kysely y Prisma, pero no se consideran necesarios para los requisitos y criterios actuales. La principal contrapartida de la elección es tener que escribir y mantener las consultas SQL y organizar correctamente el código de persistencia; se asume esa responsabilidad para el alcance de CafeRacer.
+
+**Consecuencias arquitectónicas:** las operaciones de persistencia que formen una misma unidad transaccional deberán compartir la conexión adquirida, también cuando colaboren distintos módulos del backend. La parametrización y el uso del pool complementan las validaciones, autorización, restricciones y coordinación de negocio existentes; no sustituyen esas responsabilidades ni resuelven automáticamente la concurrencia. Se mantienen las garantías del apartado 5.4 del modelo de datos y D01–D08.
+
+**PENDIENTE:** versión concreta de PostgreSQL; herramienta y estrategia de migraciones; organización definitiva de archivos y módulos de persistencia; configuración del pool, límites de conexiones y tiempos de espera; niveles de aislamiento; protocolo global de bloqueos propuesto en 5.4.11; política de reintentos, gestión de interbloqueos y resultados ambiguos; distribución precisa de garantías entre SQL, restricciones y servicios; herramientas y procedimientos de pruebas de integración y concurrencia; y configuración de PostgreSQL en desarrollo y producción. El protocolo global conserva su estado de propuesta, sin resultados de pruebas ejecutadas.
 
 ---
 
@@ -199,6 +225,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-01         | Frontend | Stack tecnológico del frontend | [Definición y justificación en 3.1](#31-at-01--stack-tecnológico-del-frontend) | CONFIRMADO |
 | AT-02         | Sistema  | Arquitectura general           | [Definición y justificación en 3.2](#32-at-02--arquitectura-cliente-servidor-con-backend-monolítico-modular) | CONFIRMADO |
 | AT-03         | Backend  | Plataforma y framework del backend | [Definición y justificación en 3.3](#33-at-03--plataforma-y-framework-del-backend) | CONFIRMADO |
+| AT-04         | Persistencia | Acceso a PostgreSQL mediante `pg` y SQL directo | [Definición y justificación en 5.1](#51-at-04--acceso-a-postgresql-mediante-pg-y-sql-directo) | CONFIRMADO |
 
 ---
 
@@ -209,7 +236,7 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 | Dependencia                  | Resolver durante arquitectura — PENDIENTE                                  | Desarrollo o verificación posterior                                                         |
 | ---------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Frontend, backend y API       | Pendientes de AT-01 y AT-03; organización interna y API detallada según 4 | Implementación y pruebas de los flujos existentes                                           |
-| Persistencia y migraciones   | Acceso a datos, herramienta de migraciones, versión y reparto de garantías | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
+| Persistencia y migraciones   | Versión de PostgreSQL, migraciones y concreciones pendientes de AT-04 según 5.1 | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos          | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
 | Autenticación y seguridad    | Sesiones, biblioteca y parámetros de Argon2id y privilegios técnicos       | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
 | Archivos privados            | Proveedor, política de cargas y bibliotecas de validación                  | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
