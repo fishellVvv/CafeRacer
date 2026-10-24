@@ -16,7 +16,7 @@ La documentación contenida en `docs/` constituye la referencia interna estable 
 | [`02_actores_y_permisos.md`](02_actores_y_permisos.md) | Actores funcionales, roles, permisos y restricciones de acceso                      | Estable       |
 | [`03_requisitos_rftp.md`](03_requisitos_rftp.md)       | Requisitos, funciones, tareas y pruebas previstas, con trazabilidad RFTP            | Estable       |
 | [`04_casos_de_uso.md`](04_casos_de_uso.md)             | Inventario y especificación de casos de uso y diagramas UML asociados               | Estable       |
-| [`05_modelo_de_datos.md`](05_modelo_de_datos.md)       | Modelo conceptual, lógico y relacional de los datos de CafeRacer                    | En desarrollo |
+| [`05_modelo_de_datos.md`](05_modelo_de_datos.md)       | Modelo conceptual, lógico y relacional de los datos de CafeRacer                    | Conceptual y lógico revisados; físico pendiente |
 
 ---
 
@@ -29,8 +29,9 @@ Los diagramas editables y sus exportaciones se almacenan en:
 Actualmente se dispone de:
 
 - diagramas UML de casos de uso
-- archivo fuente editable en Draw.io
-- exportaciones SVG destinadas a documentación y memoria
+- [diagrama E/R conceptual](diagrams/data-model/conceptual-er.svg) y [fuente editable](diagrams/data-model/conceptual-er.drawio)
+- [diagrama lógico-relacional](diagrams/data-model/database-schema.svg) y [fuente editable](diagrams/data-model/database-schema.drawio)
+- fuentes editables en Draw.io y exportaciones SVG destinadas a documentación y memoria
 
 Cada nuevo conjunto de diagramas deberá conservar, siempre que sea posible:
 
@@ -72,7 +73,7 @@ Cuando proceda, también se mantendrán las relaciones entre:
 
 La definición funcional de CafeRacer se encuentra actualmente consolidada mediante los documentos de contexto, actores, RFTP y casos de uso.
 
-La fase actual corresponde al diseño del modelo de datos.
+Los modelos conceptual y lógico de datos están documentados y revisados, y quedan preparados para la revisión final. El diseño físico continúa pendiente.
 
 La implementación de la aplicación todavía no ha comenzado.
 
