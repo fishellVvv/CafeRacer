@@ -40,14 +40,14 @@ Cada decisión futura deberá indicar sus requisitos o casos de uso afectados y 
 
 ## 3. Arquitectura general y stack tecnológico
 
-El stack del frontend queda confirmado mediante AT-01 y la arquitectura general mediante AT-02. La plataforma y el framework del backend y los detalles técnicos pendientes se concretarán conforme se analicen y aprueben las decisiones correspondientes.
+El stack del frontend queda confirmado mediante AT-01, la arquitectura general mediante AT-02 y la plataforma y el framework del backend mediante AT-03. Los detalles técnicos pendientes se concretarán conforme se analicen y aprueben las decisiones correspondientes.
 
 | Ámbito                                    | Estado     | Situación actual                                                         |
 | ----------------------------------------- | ---------- | ------------------------------------------------------------------------ |
 | Sistema gestor relacional                 | CONFIRMADO | PostgreSQL, conforme al apartado 5 del modelo de datos; versión pendiente |
 | Stack frontend                            | CONFIRMADO | AT-01, definida en 3.1                                                    |
 | Arquitectura general                      | CONFIRMADO | Cliente-servidor con backend monolítico modular; AT-02, definida en 3.2   |
-| Plataforma y framework del backend        | PENDIENTE  | Sin selección definitiva                                                 |
+| Plataforma y framework del backend        | CONFIRMADO | Node.js + Express 5 + JavaScript; AT-03, definida en 3.3                  |
 | Resto de herramientas                     | PENDIENTE  | Por concretar con las decisiones de backend y despliegue                  |
 
 Las restantes tecnologías de la línea base del README mantienen su carácter inicial hasta que exista una decisión confirmada.
@@ -101,11 +101,36 @@ Las responsabilidades transversales, como autorización y auditoría, se aplicar
 
 ---
 
+### 3.3. AT-03 · Plataforma y framework del backend
+
+**Estado: CONFIRMADO**
+
+Tras comparar Express y Fastify, se confirma el siguiente stack para implementar el backend monolítico modular de AT-02:
+
+| Tecnología | Responsabilidad                                                    |
+| ---------- | ------------------------------------------------------------------ |
+| Node.js    | Plataforma de ejecución de la aplicación backend                   |
+| Express 5  | Framework HTTP para exponer la API que consumirá el frontend React |
+| JavaScript | Lenguaje del backend, sin incorporar TypeScript                    |
+
+**Justificación:** la familiaridad previa con Express reduce la curva de aprendizaje y permite priorizar requisitos, reglas de negocio, seguridad y pruebas. El uso de JavaScript mantiene coherencia con el lenguaje elegido para el frontend. La flexibilidad de Express permite organizar el backend monolítico modular y se considera suficiente para las necesidades HTTP previstas de CafeRacer. Las herramientas específicas de validación, logging y seguridad podrán incorporarse cuando su necesidad y selección estén justificadas.
+
+Fastify se consideró por su validación integrada, logging y encapsulación mediante plugins. Para las necesidades actuales del TFG, estas ventajas no justifican adoptar un framework nuevo frente a la familiaridad previa con Express.
+
+**Consecuencias arquitectónicas:**
+
+- La aplicación Node.js utilizará Express 5 para exponer la API HTTP definida en AT-02, manteniendo la separación lógica respecto al frontend de AT-01.
+- La autenticación, autorización, validación obligatoria, lógica de negocio y coordinación transaccional se ejecutarán en el servidor. Se mantienen las responsabilidades y garantías de AT-02 y de los apartados 5–8, sin atribuir su cumplimiento automático a la elección del framework.
+
+**PENDIENTE:** versión concreta de Node.js y política de actualizaciones; sistema de módulos de JavaScript; bibliotecas y estrategia de validación; logging técnico y tratamiento centralizado de errores. La organización definitiva de routers, controladores, servicios y demás componentes, la estructura de directorios y el diseño detallado de la API se concretarán en el apartado 4. Autenticación, sesiones, seguridad auxiliar, acceso a PostgreSQL, migraciones, gestión de transacciones, herramientas de pruebas y despliegue conservan los pendientes de los apartados 5–9 y 12. La elección de Express no confirma ninguna de estas soluciones.
+
+---
+
 ## 4. Organización del backend y diseño general de la API
 
-**CONFIRMADO:** la organización general del backend y la comunicación mediante API HTTP con intercambio principalmente JSON se establecen en AT-02.
+**CONFIRMADO:** la organización general del backend y la comunicación mediante API HTTP con intercambio principalmente JSON se establecen en AT-02. Node.js, Express 5 y JavaScript quedan seleccionados mediante AT-03.
 
-**PENDIENTE:** plataforma y framework del backend; distribución concreta de módulos, capas y directorios; y diseño detallado de la API, incluidos endpoints, contratos de entrada y salida, versionado, tratamiento de errores y respuestas ante reintentos o resultados ambiguos tras confirmar una operación.
+**PENDIENTE:** organización definitiva de routers, controladores, servicios y demás componentes, capas y directorios; y diseño detallado de la API, incluidos endpoints, contratos de entrada y salida, versionado, tratamiento de errores y respuestas ante reintentos o resultados ambiguos tras confirmar una operación.
 
 La definición partirá de R01–R12 y CU-01 a CU-29. Los módulos ilustrativos empleados durante el análisis no constituyen un inventario técnico definitivo.
 
@@ -173,6 +198,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | ------------- | -------- | ------------------------------ | ------------------------------------------------------------------------------ | ---------- |
 | AT-01         | Frontend | Stack tecnológico del frontend | [Definición y justificación en 3.1](#31-at-01--stack-tecnológico-del-frontend) | CONFIRMADO |
 | AT-02         | Sistema  | Arquitectura general           | [Definición y justificación en 3.2](#32-at-02--arquitectura-cliente-servidor-con-backend-monolítico-modular) | CONFIRMADO |
+| AT-03         | Backend  | Plataforma y framework del backend | [Definición y justificación en 3.3](#33-at-03--plataforma-y-framework-del-backend) | CONFIRMADO |
 
 ---
 
@@ -182,7 +208,7 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 
 | Dependencia                  | Resolver durante arquitectura — PENDIENTE                                  | Desarrollo o verificación posterior                                                         |
 | ---------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Frontend, backend y API       | Pendientes de AT-01; plataforma del backend, módulos y API detallada según 3.2 y 4 | Implementación y pruebas de los flujos existentes                                           |
+| Frontend, backend y API       | Pendientes de AT-01 y AT-03; organización interna y API detallada según 4 | Implementación y pruebas de los flujos existentes                                           |
 | Persistencia y migraciones   | Acceso a datos, herramienta de migraciones, versión y reparto de garantías | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos          | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
 | Autenticación y seguridad    | Sesiones, biblioteca y parámetros de Argon2id y privilegios técnicos       | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
