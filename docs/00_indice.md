@@ -17,6 +17,7 @@ La documentación contenida en `docs/` constituye la referencia interna estable 
 | [`03_requisitos_rftp.md`](03_requisitos_rftp.md)       | Requisitos, funciones, tareas y pruebas previstas, con trazabilidad RFTP            | Estable       |
 | [`04_casos_de_uso.md`](04_casos_de_uso.md)             | Inventario y especificación de casos de uso y diagramas UML asociados               | Estable       |
 | [`05_modelo_de_datos.md`](05_modelo_de_datos.md)       | Modelos conceptual, lógico-relacional y físico; revisión de normalización e integridad | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
+| [`06_arquitectura.md`](06_arquitectura.md) | Estructura de arquitectura técnica, condicionantes heredados y decisiones pendientes | En elaboración |
 
 ---
 
@@ -45,7 +46,7 @@ Cada nuevo conjunto de diagramas deberá conservar, siempre que sea posible:
 
 La documentación se desarrolla de forma progresiva y relacionada.
 
-El flujo principal actual es: **Contexto y alcance → Actores y permisos → RFTP → Casos de uso → Modelo de datos**
+El flujo principal actual es: **Contexto y alcance → Actores y permisos → RFTP → Casos de uso → Modelo de datos → Arquitectura técnica**
 
 Cada documento debe apoyarse en las decisiones ya consolidadas en los anteriores sin duplicarlas innecesariamente.
 
@@ -86,6 +87,8 @@ La fase de diseño documental del modelo de datos está cerrada. Se conservan la
 | Pruebas ejecutables de restricciones, integridad, transacciones, concurrencia y rendimiento | Pendientes |
 
 Las dependencias reales de backend, acceso a PostgreSQL, seguridad, almacenamiento privado, despliegue y datos iniciales se asignan a las fases siguientes en 5.6 del modelo de datos. El cierre documental no acredita una base de datos implementada, validada en PostgreSQL o probada.
+
+La fase actual es el diseño de arquitectura técnica. El [documento 06](06_arquitectura.md) está en elaboración y dispone de un esqueleto inicial para incorporar progresivamente las decisiones técnicas; no se considera estable ni cerrado.
 
 La implementación de la aplicación todavía no ha comenzado.
 

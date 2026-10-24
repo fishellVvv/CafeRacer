@@ -1,0 +1,143 @@
+# 06 · Arquitectura técnica
+
+## Estado del documento
+
+**Estado: EN ELABORACIÓN — DISEÑO DE ARQUITECTURA TÉCNICA**
+
+Este documento prepara la definición incremental de la arquitectura de CafeRacer. Esta primera versión establece los apartados de trabajo y los condicionantes heredados; no selecciona nuevas tecnologías ni acredita implementación o pruebas ejecutadas.
+
+Se utilizarán los siguientes estados:
+
+- **CONFIRMADO:** decisión respaldada por la documentación estable o aprobada expresamente durante esta fase.
+- **PROPUESTO:** alternativa técnica identificada, todavía no aprobada.
+- **PENDIENTE:** cuestión que debe resolverse antes de adoptar la decisión correspondiente.
+- **DIFERIDO:** detalle que puede concretarse durante la implementación sin comprometer la arquitectura acordada.
+
+---
+
+## 1. Documentación de referencia
+
+- [Índice de documentación](00_indice.md): estado general y relación entre fases.
+- [Contexto y alcance](01_contexto_y_alcance.md): objetivos, funcionalidades y límites del TFG.
+- [Actores y permisos](02_actores_y_permisos.md): identidad, membresía, roles y ámbito de autorización.
+- [Requisitos RFTP](03_requisitos_rftp.md): R01–R12, funciones, tareas y pruebas previstas.
+- [Casos de uso](04_casos_de_uso.md): interacciones y comportamientos transversales.
+- [Modelo de datos](05_modelo_de_datos.md): diseño documental cerrado, restricciones y dependencias técnicas.
+
+El [README](../README.md) recoge la orientación técnica inicial. Las tecnologías previstas allí o en el anteproyecto no se consideran definitivas salvo confirmación en la documentación estable.
+
+---
+
+## 2. Objetivos y criterios de arquitectura
+
+La arquitectura deberá permitir completar el alcance de DAW con una separación clara de responsabilidades entre frontend, backend, API y persistencia. Se priorizarán simplicidad, mantenibilidad, seguridad y trazabilidad, sin ampliar funcionalidades ni introducir complejidad sin justificación.
+
+**CONFIRMADO — condicionantes heredados:** se conservan las 23 tablas, 206 columnas, 51 relaciones y [D01–D08 del modelo de datos](05_modelo_de_datos.md#8-registro-de-decisiones-de-modelado). Estas decisiones sobre reservas, créditos, membresías, roles, archivos, servicios, gestión de rutas y auditoría mantienen sus identificadores y su documento de origen; no son nuevas decisiones arquitectónicas.
+
+Cada decisión futura deberá indicar sus requisitos o casos de uso afectados y respetar la cadena `Requisito → Función → Tarea → Prueba → Código → Commit`.
+
+---
+
+## 3. Arquitectura general y stack tecnológico
+
+Se concretarán los componentes, sus responsabilidades y sus comunicaciones cuando se analicen las alternativas técnicas.
+
+| Ámbito                                    | Estado     | Situación inicial                                                         |
+| ----------------------------------------- | ---------- | ------------------------------------------------------------------------- |
+| Sistema gestor relacional                 | CONFIRMADO | PostgreSQL, conforme al apartado 5 del modelo de datos; versión pendiente |
+| Framework frontend                        | PENDIENTE  | Sin selección definitiva                                                  |
+| Backend definitivo                        | PENDIENTE  | Sin selección definitiva de plataforma o framework                        |
+| Herramientas de desarrollo y construcción | PENDIENTE  | Por concretar con el stack                                                |
+
+Las tecnologías de la línea base del README se mantienen como planteamiento inicial, sin ratificarlas mediante este esqueleto.
+
+---
+
+## 4. Organización del backend y diseño general de la API
+
+**PENDIENTE:** organización interna, responsabilidades de los componentes y contratos generales de la API, incluida validación, tratamiento de errores y respuestas ante reintentos o resultados ambiguos tras confirmar una operación.
+
+La definición partirá de R01–R12 y CU-01 a CU-29. No se fijan todavía endpoints, nombres de módulos, clases ni estructura de directorios.
+
+---
+
+## 5. PostgreSQL, persistencia, migraciones y transacciones
+
+**CONFIRMADO — heredado:** las restricciones declarativas y las invariantes transaccionales tienen responsabilidades distintas. Créditos, reservas, membresías y auditoría deben confirmar o revertir conjuntamente los efectos que corresponda, según [el apartado 5.4 del modelo de datos](05_modelo_de_datos.md#54-transacciones-concurrencia-y-reglas-del-backend).
+
+**PENDIENTE:** acceso a datos mediante ORM o consultas, estrategia y herramienta de migraciones, versión de PostgreSQL, aislamiento y reparto de garantías entre servicios y base de datos.
+
+**PROPUESTO — heredado:** el orden común de bloqueos de [5.4.11](05_modelo_de_datos.md#5411-propuesta-común-de-orden-de-bloqueos-y-dependencias) requiere evaluación con el backend y el aislamiento elegidos. No se presenta como protocolo definitivo; se conservan los bloqueos de cuenta y el orden de cuentas de transferencias ya confirmados en 5.4.3–5.4.4.
+
+La generación de DDL y migraciones y la comprobación de restricciones se reservan para implementación y pruebas, sin reabrir el esquema relacional.
+
+---
+
+## 6. Autenticación, sesiones y autorización
+
+**CONFIRMADO — heredado:** la autorización se comprueba en el backend y depende de identidad, cuenta activa, membresía, rol, titularidad y establecimiento cuando proceda, conforme a [actores y permisos](02_actores_y_permisos.md#14-autorización) y R02. La interfaz y las FK no sustituyen esas comprobaciones.
+
+El acceso utiliza correo y contraseña conforme a R02. Argon2id está seleccionado para las contraseñas en [5.5 del modelo de datos](05_modelo_de_datos.md#55-seguridad-y-control-de-acceso-a-los-datos).
+
+**PENDIENTE:** mecanismo para mantener la autenticación entre peticiones, gestión y ciclo de vida de sesiones, integración con autorización y biblioteca y parámetros de Argon2id. No se presupone una tabla de sesiones ni un mecanismo concreto de tokens o cookies.
+
+---
+
+## 7. Gestión y almacenamiento de archivos
+
+**CONFIRMADO — heredado:** bytes fuera de PostgreSQL en almacenamiento privado; localizador interno, opaco y único; archivos reutilizables y GPX entregado mediante acceso autorizado. La sustitución y limpieza deben respetar referencias e históricos, según [5.3.15](05_modelo_de_datos.md#5315-metadatos-localización-y-validación-de-archivos) y [5.4.14](05_modelo_de_datos.md#5414-sustituciones-archivos-compartidos-y-borrado-físico).
+
+**PENDIENTE:** proveedor y configuración, política de formatos y tamaños, validación real de MIME y contenido, parsers y coordinación con cargas, sustituciones y recuperación de fallos.
+
+---
+
+## 8. Seguridad y mecanismos transversales de auditoría
+
+**CONFIRMADO — heredado:** mecanismo común de auditoría, un registro por operación administrativa completa cuando R12 lo exige, minimización de datos y protección de históricos. Se mantienen los 15 códigos y los objetos JSONB opcionales de cambios necesarios definidos en [5.3.16](05_modelo_de_datos.md#5316-registro-común-origen-recurso-y-cambios-mínimos), sin contraseñas, hashes, tokens ni credenciales.
+
+**PENDIENTE:** privilegios y credenciales técnicas, integración del mecanismo común, matriz de campos auditables y tratamiento de errores técnicos separado del registro funcional. La auditoría requerida formará parte de la misma transacción funcional, conforme a R12 y 5.4.13.
+
+---
+
+## 9. Entornos, pruebas y despliegue
+
+**PENDIENTE:** entornos de trabajo y ejecución, configuración y secretos, herramientas de pruebas y estrategia de despliegue. Se tomarán como referencia las pruebas previstas del RFTP y las dependencias de 5.6 del modelo de datos.
+
+La disponibilidad de extensiones, los privilegios, la configuración del almacenamiento y el comportamiento real de transacciones y consultas deberán comprobarse en los entornos elegidos. No se declara ninguna infraestructura preparada ni prueba ejecutada.
+
+---
+
+## 10. Diagramas de arquitectura
+
+**PENDIENTE:** representación de componentes, comunicaciones y despliegue cuando existan decisiones suficientes que la respalden. Este incremento no crea diagramas ni selecciona herramientas para elaborarlos.
+
+---
+
+## 11. Registro de decisiones técnicas
+
+Este registro se completará incrementalmente con decisiones propias de esta fase. Se utilizará el formato `AT-XX`, separado de D01–D08. Los compromisos heredados se citan en los apartados anteriores y no se registran otra vez como decisiones nuevas.
+
+El registro comienza sin entradas; cada incorporación recogerá su referencia o justificación y su estado explícito.
+
+| Identificador | Ámbito | Decisión | Justificación o referencia | Estado |
+| ------------- | ------ | -------- | -------------------------- | ------ |
+
+---
+
+## 12. Aspectos pendientes y evolución
+
+Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisiones-consolidadas-y-dependencias-reales) se distribuyen así, sin reabrir decisiones confirmadas:
+
+| Dependencia                  | Resolver durante arquitectura — PENDIENTE                                  | Desarrollo o verificación posterior                                                         |
+| ---------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Stack, backend y API         | Componentes, tecnologías y contratos generales                             | Implementación y pruebas de los flujos existentes                                           |
+| Persistencia y migraciones   | Acceso a datos, herramienta de migraciones, versión y reparto de garantías | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
+| Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos          | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
+| Autenticación y seguridad    | Sesiones, biblioteca y parámetros de Argon2id y privilegios técnicos       | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
+| Archivos privados            | Proveedor, política de cargas y bibliotecas de validación                  | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
+| Auditoría común              | Integración transversal y política de campos mínimos                       | Pruebas de los 15 códigos, JSONB, registro único e inmutabilidad                            |
+| Entornos y despliegue        | Estrategia de ejecución y configuración                                    | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
+
+**DIFERIDO:** datos concretos de demostración y ajuste justificado de índices a partir de consultas y planes reales, en las fases de preparación de datos, implementación y pruebas previstas en 5.6. No se difieren las decisiones que condicionen la arquitectura.
+
+Cada ampliación actualizará el apartado correspondiente y el registro cuando exista una decisión propia de esta fase. La trazabilidad con código y pruebas se completará únicamente con evidencia de implementación y ejecución.
