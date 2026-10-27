@@ -137,9 +137,9 @@ Fastify se consideró por su validación integrada, logging y encapsulación med
 - La aplicación Node.js utilizará Express 5 para exponer la API HTTP definida en AT-02, manteniendo la separación lógica respecto al frontend de AT-01.
 - La autenticación, autorización, validación obligatoria, lógica de negocio y coordinación transaccional se ejecutarán en el servidor. Se mantienen las responsabilidades y garantías de AT-02 y de los apartados 5–8, sin atribuir su cumplimiento automático a la elección del framework.
 
-La versión principal de Node.js, su política de mantenimiento y el sistema de módulos quedan concretados mediante AT-16, en 3.7. Se mantienen Express 5 y JavaScript.
+La versión principal de Node.js, su política de mantenimiento y el sistema de módulos quedan concretados mediante AT-16, en 3.7. Se mantienen Express 5 y JavaScript. La biblioteca y la estrategia de logging técnico quedan confirmadas mediante AT-20, en 4.4.
 
-**PENDIENTE:** concreciones del entorno y compatibilidad de dependencias según AT-16; concreciones de validación y errores según AT-08, en 4.3; biblioteca y estrategia de logging técnico. La organización definitiva de routers, controladores, servicios y demás componentes, la estructura de directorios y el diseño detallado de la API se concretarán en el apartado 4. Autenticación, sesiones, seguridad auxiliar, acceso a PostgreSQL, migraciones, gestión de transacciones, concreciones de pruebas según AT-17 y despliegue conservan los pendientes de los apartados 5–9 y 12. La elección de Express no confirma ninguna de estas soluciones.
+**PENDIENTE:** concreciones del entorno y compatibilidad de dependencias según AT-16; concreciones de validación y errores según AT-08, en 4.3; concreciones del logging técnico según AT-20. La organización definitiva de routers, controladores, servicios y demás componentes, la estructura de directorios y el diseño detallado de la API se concretarán en el apartado 4. Autenticación, sesiones, seguridad auxiliar, acceso a PostgreSQL, migraciones, gestión de transacciones, concreciones de pruebas según AT-17 y despliegue conservan los pendientes de los apartados 5–9 y 12. La elección de Express no confirma ninguna de estas soluciones.
 
 ---
 
@@ -307,7 +307,7 @@ ES Modules utiliza el sistema estándar de módulos de JavaScript y mantiene coh
 
 ## 4. Organización del backend y diseño general de la API
 
-**CONFIRMADO:** la organización general del backend y la comunicación mediante API HTTP con intercambio principalmente JSON se establecen en AT-02. Node.js, Express 5 y JavaScript quedan seleccionados mediante AT-03. AT-06 concreta las responsabilidades internas del backend en 4.1. AT-07 establece el estilo y los principios comunes de la API en 4.2. AT-08 confirma la validación de entradas y el mecanismo común de errores en 4.3.
+**CONFIRMADO:** la organización general del backend y la comunicación mediante API HTTP con intercambio principalmente JSON se establecen en AT-02. Node.js, Express 5 y JavaScript quedan seleccionados mediante AT-03. AT-06 concreta las responsabilidades internas del backend en 4.1. AT-07 establece el estilo y los principios comunes de la API en 4.2. AT-08 confirma la validación de entradas y el mecanismo común de errores en 4.3. AT-20 establece los registros técnicos y el diagnóstico en 4.4.
 
 **PENDIENTE:** el diseño detallado y las convenciones de la API se concretarán conforme a los pendientes de AT-07 y AT-08, en 4.2 y 4.3. Las concreciones de organización interna se recogen en AT-06.
 
@@ -334,7 +334,7 @@ Los servicios podrán coordinar operaciones de distintos repositorios. Cuando pa
 
 **Modularidad y evolución:** cada módulo podrá incorporar los servicios, controladores o repositorios que su complejidad justifique; no se exige crear exactamente cuatro archivos por módulo. Se favorecerán límites funcionales claros, dependencias comprensibles entre módulos y reutilización de servicios de negocio, evitando acoplamientos innecesarios y dependencias circulares. La estructura deberá permitir incorporar funcionalidades del alcance y ampliar módulos sin reorganizaciones generales innecesarias.
 
-La infraestructura común incluirá los mecanismos compartidos necesarios, como conexiones PostgreSQL, configuración y middleware HTTP. Se mantendrán coherentes los mecanismos transversales de autorización y auditoría ya documentados, sin añadir abstracciones innecesarias. No se introducirán microservicios, frameworks internos, sistemas de inyección de dependencias ni patrones adicionales sin una necesidad concreta.
+La infraestructura común incluirá los mecanismos compartidos necesarios, como conexiones PostgreSQL, configuración, middleware HTTP y logging técnico común de AT-20. Se mantendrán coherentes los mecanismos transversales de autorización y auditoría ya documentados, sin añadir abstracciones innecesarias. No se introducirán microservicios, frameworks internos, sistemas de inyección de dependencias ni patrones adicionales sin una necesidad concreta.
 
 **Justificación:** separar HTTP, lógica de negocio y persistencia facilita el mantenimiento y la ampliación funcional y favorece las pruebas independientes de los servicios. Mantiene la coherencia con el frontend React y con Express, `pg` y Dbmate, respetando sus responsabilidades ya confirmadas. Permite evolucionar con una complejidad proporcionada al TFG y sin imponer una estructura rígida. Esta organización facilita la evolución, pero no garantiza que futuros cambios tecnológicos o de escala puedan realizarse sin refactorizaciones.
 
@@ -395,7 +395,7 @@ Estas responsabilidades no constituyen nuevas capas. Zod no sustituye la autoriz
 
 **Gestión centralizada de errores:** el backend utilizará un mecanismo común basado en el middleware de errores de Express 5. Se aprovechará la propagación automática de los errores lanzados o rechazos de las promesas devueltas por sus manejadores asíncronos, sin bibliotecas adicionales para envolverlos, conforme a la [documentación de errores de Express 5](https://expressjs.com/en/guide/error-handling/).
 
-El mecanismo distinguirá errores de entrada, autorización, negocio y fallos técnicos para asignar respuestas y códigos HTTP coherentes y evitar tratamientos inconsistentes entre módulos. Las respuestas públicas no expondrán consultas SQL, trazas internas, credenciales ni otra información sensible. El diagnóstico técnico se mantendrá separado de la auditoría funcional de R12; un fallo técnico no se registrará como una operación funcional completada. No se selecciona una biblioteca de logging ni se diseña un sistema propio de excepciones.
+El mecanismo distinguirá errores de entrada, autorización, negocio y fallos técnicos para asignar respuestas y códigos HTTP coherentes y evitar tratamientos inconsistentes entre módulos. Las respuestas públicas no expondrán consultas SQL, trazas internas, credenciales ni otra información sensible. El diagnóstico técnico se mantendrá separado de la auditoría funcional de R12; un fallo técnico no se registrará como una operación funcional completada. La biblioteca y estrategia de logging se concretan mediante AT-20, en 4.4, sin diseñar un sistema propio de excepciones.
 
 **Respuestas de error HTTP:** se adopta [RFC 9457 · Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html), con el tipo de contenido `application/problem+json`. AT-08 concreta así la referencia de errores de AT-07, conforme al principio transversal de estandarización del apartado 2. El formato permitirá respuestas consistentes y comprensibles para React y posibles clientes futuros; sus tipos de problema, extensiones, campos adicionales, mensajes y correspondencia precisa con códigos HTTP se definirán al diseñar los contratos.
 
@@ -403,7 +403,70 @@ El mecanismo distinguirá errores de entrada, autorización, negocio y fallos t�
 
 **Consecuencias arquitectónicas:** la entrada HTTP se validará antes de delegar la operación funcional y la representación pública de los errores se resolverá mediante el mecanismo común. Los servicios conservarán las responsabilidades de AT-06 y las garantías transaccionales de AT-04. Elegir estas herramientas y el formato no acredita que los mecanismos estén implementados o probados.
 
-**PENDIENTE:** esquemas de validación específicos; política detallada de campos desconocidos y conversiones de tipos; organización física definitiva de archivos; formato concreto de los errores de validación dentro de RFC 9457; catálogo de tipos y códigos internos de error; extensiones, campos adicionales y mensajes; asignación definitiva de códigos HTTP a cada operación de negocio; biblioteca y estrategia de logging; middleware concretos de autenticación y autorización; política de idempotencia, reintentos y resultados ambiguos; contratos detallados de los endpoints; y configuración y procedimientos concretos de pruebas según AT-17, en 9.2. Estos aspectos se resolverán cuando sean necesarios, aplicando criterios uniformes.
+**PENDIENTE:** esquemas de validación específicos; política detallada de campos desconocidos y conversiones de tipos; organización física definitiva de archivos; formato concreto de los errores de validación dentro de RFC 9457; catálogo de tipos y códigos internos de error; extensiones, campos adicionales y mensajes; asignación definitiva de códigos HTTP a cada operación de negocio; concreciones de logging según AT-20; middleware concretos de autenticación y autorización; política de idempotencia, reintentos y resultados ambiguos; contratos detallados de los endpoints; y configuración y procedimientos concretos de pruebas según AT-17, en 9.2. Estos aspectos se resolverán cuando sean necesarios, aplicando criterios uniformes.
+
+---
+
+### 4.4. AT-20 · Registros técnicos y diagnóstico de errores
+
+**Estado:** CONFIRMADO
+
+Pino será la biblioteca común de logging técnico del backend Node.js y Express 5:
+
+| Ámbito                        | Decisión                                       |
+| ----------------------------- | ---------------------------------------------- |
+| Biblioteca                    | Pino                                           |
+| Formato                       | JSON estructurado                              |
+| Niveles principales           | `error`, `warn`, `info`, `debug`               |
+| Correlación                   | Identificador de petición HTTP                 |
+| Destino                       | Salida estándar del proceso Node.js            |
+| Consulta en producción        | Registros de ejecución de Vercel               |
+| Protección de datos           | Exclusión y ocultación de información sensible |
+| Auditoría funcional R12       | Mecanismo independiente                        |
+| Servicios externos de logging | Ninguno                                        |
+| Coste adicional previsto      | 0 €                                            |
+
+**Justificación:** Pino permite generar registros estructurados y procesables, utilizar niveles configurables e incorporar contexto técnico y mecanismos de ocultación de campos sensibles. Es compatible con Node.js 24 y ESM de AT-16 y permite escribir en salida estándar, adecuada al entorno Vercel previsto. Reduce la necesidad de construir un logger propio y mantiene una complejidad proporcionada al TFG. Se toman como referencias [Pino](https://getpino.io/) y su [API oficial](https://github.com/pinojs/pino/blob/main/docs/api.md); la versión concreta y la compatibilidad del conjunto deberán verificarse al implementar.
+
+Se valoraron el uso directo de `console.log` y bibliotecas como Winston. Se elige Pino para mantener registros uniformes sin añadir funcionalidades de gestión de destinos que CafeRacer no necesita inicialmente. No se modifica el mecanismo HTTP de errores de AT-08 ni se seleccionan herramientas adicionales.
+
+**Logging técnico y auditoría funcional:**
+
+- **Logging técnico:** facilitará el diagnóstico del funcionamiento y de los fallos. Podrá recoger errores inesperados, fallos de conexión o persistencia, conflictos técnicos de transacciones, problemas con servicios externos e incidencias operativas relevantes durante el procesamiento de peticiones, con información segura y necesaria.
+- **Auditoría R12:** conservará las operaciones funcionales relevantes en PostgreSQL, con registro obligatorio cuando corresponda, integración transaccional, conservación, integridad y minimización conforme al RFTP y al modelo de datos. Los logs técnicos no la sustituirán ni duplicarán innecesariamente sus registros. Un error técnico no se registrará como una operación funcional completada.
+
+**Organización y responsabilidades:** se utilizará una configuración centralizada de Pino, accesible a los módulos del backend conforme a AT-06. Se mantendrán formatos y niveles coherentes, evitando instancias o configuraciones independientes innecesarias. Se incorporará contexto útil sin repetir el mismo error en distintas capas salvo que se aporte información nueva. Registrar internamente un error y responder por HTTP serán responsabilidades distintas; la lógica de negocio permanecerá independiente del destino de los logs. La estructura física del módulo y una eventual biblioteca adicional de integración HTTP siguen pendientes.
+
+**Niveles principales:**
+
+- `error`: fallos técnicos que impiden completar una operación o requieren investigación.
+- `warn`: situaciones anómalas o recuperables que merecen atención.
+- `info`: acontecimientos operativos relevantes.
+- `debug`: detalle técnico para diagnóstico.
+
+Los niveles serán configurables por entorno, evitando depuración innecesaria en producción. No se fija una política exacta ni un catálogo definitivo de acontecimientos. La clasificación distinguirá fallos técnicos y respuestas funcionales esperadas: una validación rechazada no necesita tratarse como un fallo interno.
+
+**Correlación HTTP:** se utilizarán identificadores de petición para facilitar el seguimiento de errores. Cada petición podrá disponer de uno y sus registros relacionados podrán incluirlo. El identificador no contendrá datos personales ni secretos; las cabeceras externas no serán confiables automáticamente. Generación, validación y propagación se concretarán al implementar. La correlación ayudará al diagnóstico de AT-08 sin confirmar todavía nombre de cabecera, formato del identificador ni extensiones del contrato RFC 9457.
+
+**Protección de datos:** conforme a AT-09, AT-18, AT-19 y R12, se aplicará minimización desde el origen. No se registrarán:
+
+- Contraseñas ni sus hashes, cookies o identificadores secretos de sesión y tokens CSRF.
+- Claves de API, credenciales PostgreSQL, cadenas de conexión con credenciales ni tokens de Vercel Blob.
+- Cabeceras completas que puedan contener información sensible, cuerpos completos de peticiones o respuestas ni datos personales innecesarios para diagnosticar.
+
+Se utilizarán exclusión y ocultación de campos cuando corresponda. La ocultación ofrecida por Pino será complementaria a evitar incorporar datos sensibles al registro. Se revisará la serialización de errores para no filtrar secretos en mensajes, objetos o trazas, tomando como referencia la [guía de logging de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html).
+
+**Express y errores HTTP:** la integración mantendrá las convenciones de AT-07 y la validación y gestión centralizada con RFC 9457 de AT-08. Los registros internos podrán contener información técnica adicional solo si es segura y necesaria; las respuestas públicas no expondrán trazas internas, consultas SQL, credenciales ni detalles sensibles del servidor. La integración concreta de middleware, serializadores, identificadores de petición y tratamiento de excepciones seguirá pendiente, sin duplicar el registro de un mismo fallo al atravesar capas.
+
+**Destino y Vercel:** los registros técnicos se enviarán a la salida estándar del proceso Node.js y en producción se consultarán mediante los [registros de ejecución de Vercel](https://vercel.com/docs/logs), conforme al despliegue de AT-11. No se dependerá de archivos locales persistentes en Vercel Functions ni se incorporarán inicialmente servicios externos de observabilidad, bases de datos de logs, plataformas de monitorización, sistemas propios de agregación o búsqueda ni herramientas de pago.
+
+El volumen deberá ser proporcionado y ajustarse a las cuotas y condiciones del alojamiento, manteniendo el objetivo económico del apartado 2. No se presupone retención ilimitada ni disponibilidad permanente de los registros; conservación, consulta y consumo real deberán verificarse.
+
+**Consecuencias arquitectónicas:** los módulos utilizarán el mecanismo técnico común con contexto seguro y criterios de severidad coherentes; el diagnóstico interno, la respuesta HTTP y la auditoría R12 conservarán responsabilidades separadas. La configuración dependerá del entorno y no exigirá infraestructura adicional. No se altera la persistencia ni la coordinación transaccional de la auditoría y no se presentan registros o herramientas como implementados o probados.
+
+**Pruebas previstas:** conforme a AT-17, comprobar niveles adecuados, identificador de petición cuando corresponda, registro de fallos técnicos relevantes, ausencia de información sensible, serialización segura de excepciones, separación de R12, respuestas HTTP sin detalles internos y nivel configurado por entorno. Al desplegar se comprobará también el funcionamiento en Vercel. No se crean identificadores RFTP ni se declaran pruebas implementadas o ejecutadas.
+
+**PENDIENTE:** versión de Pino; organización física y configuración del logger; integración HTTP y middleware específico; generación, validación y propagación de identificadores; campos definitivos; serializadores y reglas de ocultación; niveles por entorno; volumen y frecuencia; tratamiento de excepciones y rechazos no controlados; conservación y consulta según Vercel; implementación y ejecución de pruebas; y verificación de comportamiento y consumo real en producción. Estas concreciones se resolverán progresivamente durante la implementación.
 
 ---
 
@@ -628,7 +691,9 @@ La elección conserva las 23 tablas funcionales, 206 columnas, 51 relaciones y D
 
 **CONFIRMADO:** AT-18 establece la separación de entornos, la protección de secretos y el principio de mínimo privilegio en 9.3, sin fijar todavía usuarios técnicos ni privilegios SQL concretos. AT-19 concreta la protección CSRF transversal en 6.2; no sustituye las validaciones, la autorización ni las garantías transaccionales existentes.
 
-**PENDIENTE:** concreción de privilegios y credenciales técnicas según AT-18, integración del mecanismo común, matriz de campos auditables y tratamiento de errores técnicos separado del registro funcional. La auditoría requerida formará parte de la misma transacción funcional, conforme a R12 y 5.4.13.
+El diagnóstico técnico se establece mediante AT-20, en 4.4, y permanece separado de la auditoría funcional R12 y de sus garantías transaccionales.
+
+**PENDIENTE:** concreción de privilegios y credenciales técnicas según AT-18, integración del mecanismo común, matriz de campos auditables e integración del diagnóstico técnico según AT-20. La auditoría requerida formará parte de la misma transacción funcional, conforme a R12 y 5.4.13.
 
 ---
 
@@ -809,6 +874,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-17         | Pruebas      | Estrategia de pruebas                           | [Definición y justificación en 9.2](#92-at-17--estrategia-de-pruebas)                                        | CONFIRMADO |
 | AT-18         | Entornos     | Entornos de ejecución y gestión de secretos     | [Definición y justificación en 9.3](#93-at-18--entornos-de-ejecución-y-gestión-de-secretos)                  | CONFIRMADO |
 | AT-19         | Seguridad    | Protección frente a CSRF                        | [Definición y justificación en 6.2](#62-at-19--protección-frente-a-csrf)                                     | CONFIRMADO |
+| AT-20         | Backend      | Registros técnicos y diagnóstico de errores     | [Definición y justificación en 4.4](#44-at-20--registros-técnicos-y-diagnóstico-de-errores)                  | CONFIRMADO |
 
 ---
 
@@ -829,6 +895,7 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 | Configuración y secretos     | Concreciones de AT-18 según 9.3; separación y protección confirmadas            | Datos y recursos aislados; permisos, rotación, restauración y seguridad verificadas         |
 | Pruebas automatizadas        | Concreciones de AT-17 según 9.2; estrategia y herramientas confirmadas          | Implementación y ejecución trazables al RFTP; resultados acreditados                        |
 | Protección CSRF              | Concreciones de AT-19 según 6.2; patrón sincronizado confirmado                 | Implementación y pruebas de tokens, sesiones, orígenes y rechazo sin efectos funcionales    |
+| Logging técnico              | Concreciones de AT-20 según 4.4; Pino y salida estándar confirmados             | Pruebas de niveles, correlación, ocultación y separación de R12; verificación en Vercel     |
 
 **DIFERIDO:** datos concretos de demostración y ajuste justificado de índices a partir de consultas y planes reales, en las fases de preparación de datos, implementación y pruebas previstas en 5.6. No se difieren las decisiones que condicionen la arquitectura.
 
