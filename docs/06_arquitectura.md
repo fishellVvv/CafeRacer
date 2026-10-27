@@ -36,6 +36,8 @@ La arquitectura deberá permitir completar el alcance de DAW con una separación
 
 Cada decisión futura deberá indicar sus requisitos o casos de uso afectados y respetar la cadena `Requisito → Función → Tarea → Prueba → Código → Commit`.
 
+**Principio transversal de estandarización:** en las distintas áreas de desarrollo se priorizarán estándares establecidos, convenciones ampliamente utilizadas y patrones coherentes. Las excepciones responderán a necesidades concretas y deberán justificarse, evitando tanto soluciones particulares innecesarias como la aplicación rígida de patrones que compliquen el proyecto. Este criterio no sustituye las decisiones técnicas confirmadas ni convierte automáticamente una práctica habitual en un requisito funcional.
+
 ---
 
 ## 3. Arquitectura general y stack tecnológico
@@ -128,9 +130,9 @@ Fastify se consideró por su validación integrada, logging y encapsulación med
 
 ## 4. Organización del backend y diseño general de la API
 
-**CONFIRMADO:** la organización general del backend y la comunicación mediante API HTTP con intercambio principalmente JSON se establecen en AT-02. Node.js, Express 5 y JavaScript quedan seleccionados mediante AT-03. AT-06 concreta las responsabilidades internas del backend en 4.1.
+**CONFIRMADO:** la organización general del backend y la comunicación mediante API HTTP con intercambio principalmente JSON se establecen en AT-02. Node.js, Express 5 y JavaScript quedan seleccionados mediante AT-03. AT-06 concreta las responsabilidades internas del backend en 4.1. AT-07 establece el estilo y los principios comunes de la API en 4.2.
 
-**PENDIENTE:** diseño detallado de la API, incluidos endpoints, contratos de entrada y salida, versionado, tratamiento de errores y respuestas ante reintentos o resultados ambiguos tras confirmar una operación. Las concreciones de organización interna se recogen en AT-06.
+**PENDIENTE:** el diseño detallado y las convenciones de la API se concretarán conforme a los pendientes de AT-07, en 4.2. Las concreciones de organización interna se recogen en AT-06.
 
 La definición partirá de R01–R12 y CU-01 a CU-29. Los módulos ilustrativos empleados durante el análisis no constituyen un inventario técnico definitivo.
 
@@ -162,6 +164,36 @@ La infraestructura común incluirá los mecanismos compartidos necesarios, como 
 **Consecuencias arquitectónicas:** rutas y controladores resolverán la interacción HTTP y delegarán el comportamiento funcional en servicios reutilizables; los repositorios concentrarán el acceso SQL. La coordinación entre ámbitos deberá respetar las comprobaciones de negocio, autorización y auditoría comunes y los límites transaccionales existentes. La elección de responsabilidades no confirma contratos internos ni mecanismos concretos de validación, seguridad o concurrencia.
 
 **PENDIENTE:** inventario definitivo de módulos funcionales; estructura concreta de carpetas y nombres de archivos; contratos internos, que podrán concretarse progresivamente durante el diseño detallado y la implementación; sistema de módulos JavaScript; diseño detallado de endpoints y contratos de API; estrategia y bibliotecas de validación; middleware concretos de autenticación, autorización y errores; mecanismos detallados de concurrencia, bloqueos y reintentos; y organización y herramientas específicas de pruebas.
+
+---
+
+### 4.2. AT-07 · API HTTP orientada a REST y basada en estándares
+
+**Estado:** CONFIRMADO
+
+CafeRacer utilizará una API HTTP orientada a REST, intercambiando principalmente JSON entre el frontend React y el backend Express. Se establecerán convenciones uniformes para todo el diseño de la API, priorizando estándares abiertos y prácticas ampliamente reconocidas del sector, en coherencia con AT-01–AT-06.
+
+**Principios de diseño:**
+
+- Utilizar los métodos HTTP de acuerdo con sus semánticas estándar.
+- Representar preferentemente los recursos mediante rutas coherentes. Se admitirán endpoints de acciones explícitas cuando expresen mejor operaciones de negocio complejas ya previstas, como confirmar membresías, cancelar reservas o transferir créditos.
+- Mantener criterios consistentes de nomenclatura, parámetros, estructuras JSON, respuestas y códigos HTTP, evitando convenciones particulares para cada módulo sin justificación.
+- Basar los mecanismos de error, validación y documentación en estándares existentes siempre que resulten adecuados, conforme al principio transversal del apartado 2.
+- Mantener los contratos HTTP separados de los servicios de negocio, conforme a AT-06, y favorecer una API comprensible, mantenible y reutilizable por posibles clientes futuros.
+
+**Referencias técnicas:**
+
+- [RFC 9110 · HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html): semántica de los métodos y códigos HTTP.
+- [RFC 9457 · Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html): formato estándar para detalles de errores HTTP.
+- [OpenAPI Specification](https://spec.openapis.org/oas/latest.html): descripción formal de contratos de API HTTP.
+
+Estas referencias orientarán las decisiones posteriores. Su mención no implica adoptar ahora todas sus características, fijar el formato definitivo de errores ni seleccionar una versión de OpenAPI o herramientas de implementación.
+
+**Justificación:** una base común de estándares y convenciones facilita comprender, mantener y reutilizar los contratos entre clientes y servidor. Reduce diferencias innecesarias entre módulos y permite expresar las operaciones del dominio sin forzarlas a convenciones rígidas que compliquen el alcance del TFG. La posible reutilización por otros clientes es un criterio de diseño, sin incorporar nuevas funcionalidades o integraciones.
+
+**Consecuencias arquitectónicas:** rutas y controladores adaptarán los contratos HTTP a los servicios de negocio definidos en AT-06. Las convenciones comunes deberán conservar las autorizaciones, validaciones obligatorias y garantías transaccionales existentes; elegir un estilo de API o un código HTTP no garantiza por sí solo su cumplimiento. El diseño de las operaciones complejas partirá de los requisitos y casos de uso vigentes, sin modificar sus efectos funcionales.
+
+**PENDIENTE:** inventario y rutas concretas de endpoints; convenciones detalladas de nomenclatura y versionado; contratos específicos de entrada y salida; formato definitivo de errores y validaciones; paginación, filtros y ordenación; política de idempotencia, reintentos y respuestas ambiguas; mecanismos concretos de autenticación y autorización HTTP; y versión, herramientas y proceso de mantenimiento de OpenAPI. Estos aspectos se resolverán antes de su utilización, de manera coherente para todos los módulos y sin anticipar decisiones innecesarias.
 
 ---
 
@@ -285,6 +317,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-04         | Persistencia | Acceso a PostgreSQL mediante `pg` y SQL directo | [Definición y justificación en 5.1](#51-at-04--acceso-a-postgresql-mediante-pg-y-sql-directo)                | CONFIRMADO |
 | AT-05         | Persistencia | Migraciones PostgreSQL con Dbmate               | [Definición y justificación en 5.2](#52-at-05--gestión-de-migraciones-postgresql-con-dbmate)                 | CONFIRMADO |
 | AT-06         | Backend      | Organización interna por módulos funcionales    | [Definición y justificación en 4.1](#41-at-06--organización-interna-del-backend-por-módulos-funcionales)     | CONFIRMADO |
+| AT-07         | API          | Estilo y convenciones generales de la API       | [Definición y justificación en 4.2](#42-at-07--api-http-orientada-a-rest-y-basada-en-estándares)             | CONFIRMADO |
 
 ---
 
@@ -294,7 +327,7 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 
 | Dependencia                  | Resolver durante arquitectura — PENDIENTE                                       | Desarrollo o verificación posterior                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Frontend, backend y API      | Pendientes de AT-01 y AT-03; concreciones de AT-06 y API detallada según 4      | Implementación y pruebas de los flujos existentes                                           |
+| Frontend, backend y API      | Pendientes de AT-01, AT-03, AT-06 y AT-07 según 3.1, 3.3 y 4                    | Implementación y pruebas de los flujos existentes                                           |
 | Persistencia y migraciones   | Versión de PostgreSQL y concreciones pendientes de AT-04 y AT-05 según 5.1–5.2  | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos               | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
 | Autenticación y seguridad    | Sesiones, biblioteca y parámetros de Argon2id y privilegios técnicos            | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
