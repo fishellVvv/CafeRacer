@@ -57,6 +57,7 @@ El stack del frontend queda confirmado mediante AT-01, la arquitectura general m
 | Estilos y tokens de diseño         | CONFIRMADO | CSS Modules y CSS Custom Properties; AT-15, definida en 3.6               |
 | Arquitectura general               | CONFIRMADO | Cliente-servidor con backend monolítico modular; AT-02, definida en 3.2   |
 | Plataforma y framework del backend | CONFIRMADO | Node.js + Express 5 + JavaScript; AT-03, definida en 3.3                  |
+| Entorno y módulos JavaScript       | CONFIRMADO | Node.js 24 LTS (24.x) y ES Modules; AT-16, definida en 3.7                |
 | Validación y errores HTTP          | CONFIRMADO | Zod, middleware de Express 5 y RFC 9457; AT-08, definida en 4.3           |
 | Almacenamiento de archivos         | CONFIRMADO | Vercel Blob privado; AT-10, definida en 7.1                               |
 | Plataforma de despliegue           | CONFIRMADO | Vercel Hobby desde GitHub; AT-11, definida en 9.1                         |
@@ -86,7 +87,7 @@ Tras analizar JavaScript nativo frente a React, se confirma el siguiente stack:
 - El frontend consumirá la API del backend y no tendrá acceso directo a PostgreSQL. La elección del frontend no confirma tecnologías del backend.
 - Las validaciones de interfaz ayudarán al usuario, pero el backend deberá validar los datos y garantizar autorización, reglas de negocio, integridad y consistencia transaccional. El estado de la interfaz no sustituirá esas garantías, conforme a R02 y a los apartados 5 y 6 de este documento.
 
-El renderizado y el enrutamiento se concretan mediante AT-13, en 3.4; la organización del frontend y la gestión de estado y datos, mediante AT-14, en 3.5; y la estrategia CSS y los tokens de diseño, mediante AT-15, en 3.6. Se mantienen el stack de AT-01 y el alojamiento de AT-11.
+El renderizado y el enrutamiento se concretan mediante AT-13, en 3.4; la organización del frontend y la gestión de estado y datos, mediante AT-14, en 3.5; y la estrategia CSS y los tokens de diseño, mediante AT-15, en 3.6. Se mantienen el stack de AT-01 y el alojamiento de AT-11. El entorno Node.js de las herramientas del frontend y el sistema de módulos se concretan en AT-16, en 3.7, conservando JavaScript y JSX.
 
 **PENDIENTE:** diseño detallado de navegación; concreciones de organización y gestión de datos según AT-14; diseño visual y concreciones de estilos según AT-15; configuración y verificación del despliegue según AT-11 y AT-13. Las decisiones confirmadas no cierran estos detalles.
 
@@ -136,7 +137,9 @@ Fastify se consideró por su validación integrada, logging y encapsulación med
 - La aplicación Node.js utilizará Express 5 para exponer la API HTTP definida en AT-02, manteniendo la separación lógica respecto al frontend de AT-01.
 - La autenticación, autorización, validación obligatoria, lógica de negocio y coordinación transaccional se ejecutarán en el servidor. Se mantienen las responsabilidades y garantías de AT-02 y de los apartados 5–8, sin atribuir su cumplimiento automático a la elección del framework.
 
-**PENDIENTE:** versión concreta de Node.js y política de actualizaciones; sistema de módulos de JavaScript; concreciones de validación y errores según AT-08, en 4.3; biblioteca y estrategia de logging técnico. La organización definitiva de routers, controladores, servicios y demás componentes, la estructura de directorios y el diseño detallado de la API se concretarán en el apartado 4. Autenticación, sesiones, seguridad auxiliar, acceso a PostgreSQL, migraciones, gestión de transacciones, herramientas de pruebas y despliegue conservan los pendientes de los apartados 5–9 y 12. La elección de Express no confirma ninguna de estas soluciones.
+La versión principal de Node.js, su política de mantenimiento y el sistema de módulos quedan concretados mediante AT-16, en 3.7. Se mantienen Express 5 y JavaScript.
+
+**PENDIENTE:** concreciones del entorno y compatibilidad de dependencias según AT-16; concreciones de validación y errores según AT-08, en 4.3; biblioteca y estrategia de logging técnico. La organización definitiva de routers, controladores, servicios y demás componentes, la estructura de directorios y el diseño detallado de la API se concretarán en el apartado 4. Autenticación, sesiones, seguridad auxiliar, acceso a PostgreSQL, migraciones, gestión de transacciones, herramientas de pruebas y despliegue conservan los pendientes de los apartados 5–9 y 12. La elección de Express no confirma ninguna de estas soluciones.
 
 ---
 
@@ -263,6 +266,45 @@ Los ejemplos no fijan una nomenclatura definitiva, paleta o catálogo de variabl
 
 ---
 
+### 3.7. AT-16 · Entorno de ejecución y sistema de módulos JavaScript
+
+**Estado:** CONFIRMADO
+
+Se confirman Node.js 24 LTS como entorno de ejecución del backend y de las herramientas del frontend, y ES Modules para el código JavaScript propio de la aplicación:
+
+| Ámbito                            | Decisión                                                          |
+| --------------------------------- | ----------------------------------------------------------------- |
+| Entorno de ejecución              | Node.js                                                           |
+| Versión principal                 | Node.js 24 LTS                                                    |
+| Política de actualizaciones       | Rama 24.x, con actualizaciones menores y de seguridad compatibles |
+| Sistema de módulos JavaScript     | ES Modules (ESM)                                                  |
+| Sintaxis de módulos               | `import` y `export`                                               |
+| Declaración del tipo de módulos   | `"type": "module"` en el paquete correspondiente                  |
+| Declaración de versión de Node.js | `"engines": { "node": "24.x" }`                                   |
+| Backend                           | JavaScript y Express 5, conforme a AT-03                          |
+| Frontend                          | React y Vite con JavaScript y JSX, conforme a AT-01               |
+
+CommonJS no será el sistema principal del código propio. Las dependencias externas podrán conservar sus formatos de distribución compatibles; no se exige convertir sus módulos ni cambiar herramientas independientes.
+
+**Justificación y respaldo documental:** Node.js 24 figura como LTS en el [calendario de versiones de Node.js](https://nodejs.org/en/about/previous-releases) y es una rama adecuada para el desarrollo y mantenimiento académico del TFG. Está disponible en la plataforma seleccionada, según las [versiones Node.js admitidas por Vercel](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions). La elección es compatible con Express 5 y con el entorno de desarrollo y construcción React + Vite, conforme a los requisitos de Node.js documentados por [Express](https://expressjs.com/en/starter/installing/) y [Vite](https://vite.dev/guide/).
+
+ES Modules utiliza el sistema estándar de módulos de JavaScript y mantiene coherencia con las importaciones habituales del frontend. Node.js 24 ofrece soporte nativo, sin incorporar Babel ni otras herramientas de transformación al backend para utilizar ESM. Es una elección sencilla de mantener y proporcionada al alcance de CafeRacer. El respaldo documental no acredita pruebas del proyecto: una rama LTS no garantiza automáticamente la compatibilidad de todas las versiones de las dependencias, que deberá comprobarse al implementar.
+
+**Política de versiones:**
+
+- Mantener la rama `24.x` durante el desarrollo, incorporando actualizaciones menores y de mantenimiento compatibles y revisando periódicamente las actualizaciones de seguridad. No se fija una versión de parche concreta.
+- Declarar la versión requerida mediante `engines` en el `package.json` correspondiente. Este campo expresa la versión prevista, pero no sustituye las comprobaciones ni la configuración específica de cada entorno.
+- Mantener versiones compatibles entre entorno local, herramientas de desarrollo, pruebas y Vercel. El despliegue previsto utilizará Node.js 24; deberán verificarse su configuración efectiva y la integración con Express y Vercel Functions.
+- Comprobar compatibilidad y justificar cualquier actualización futura a otra versión principal. El gestor de versiones local y la política concreta de actualización de dependencias siguen pendientes.
+
+**Convenciones ESM:** se utilizarán `import` y `export`, declarando `"type": "module"` en el `package.json` correspondiente. Las rutas de importación respetarán la resolución nativa de Node.js; las importaciones relativas del backend incluirán las extensiones de archivo, como `.js`, requeridas por ESM. Cuando aparezcan necesidades que CommonJS resuelve con `__dirname`, `__filename` o `require`, se utilizarán los mecanismos adecuados de ESM y su interoperabilidad, conservando la compatibilidad con las dependencias y herramientas. Se toma como referencia la [documentación de ES Modules de Node.js 24](https://nodejs.org/download/release/latest-v24.x/docs/api/esm.html), sin imponer todavía una estructura de paquetes, archivos o directorios.
+
+**Consecuencias arquitectónicas:** AT-16 concreta la versión principal, el mantenimiento de Node.js y el sistema de módulos de AT-03. La organización funcional de AT-06 utilizará las convenciones ESM manteniendo las responsabilidades de rutas, controladores, servicios y repositorios. React y Vite conservarán JavaScript y JSX de AT-01 y la estrategia de navegación de AT-13. Dbmate seguirá siendo una herramienta independiente que ejecuta migraciones SQL conforme a AT-05, sin requerir conversión a ESM. La configuración futura de Vercel respetará AT-11 y esta versión de Node.js; no se declara el entorno configurado ni ningún despliegue realizado.
+
+**PENDIENTE:** gestor de paquetes y convenciones de instalación; organización definitiva de `package.json` y de los paquetes del repositorio; estructura física de directorios y archivos; gestor de versiones local de Node.js si resulta necesario; versiones concretas de Express 5 y demás dependencias; configuración real de Node.js en Vercel; compatibilidad de dependencias en desarrollo y producción; herramientas y configuración de pruebas; ejecución y verificación del proyecto en Node.js 24; y política concreta de actualización de dependencias. Estas concreciones no constituyen nuevas decisiones confirmadas.
+
+---
+
 ## 4. Organización del backend y diseño general de la API
 
 **CONFIRMADO:** la organización general del backend y la comunicación mediante API HTTP con intercambio principalmente JSON se establecen en AT-02. Node.js, Express 5 y JavaScript quedan seleccionados mediante AT-03. AT-06 concreta las responsabilidades internas del backend en 4.1. AT-07 establece el estilo y los principios comunes de la API en 4.2. AT-08 confirma la validación de entradas y el mecanismo común de errores en 4.3.
@@ -298,7 +340,9 @@ La infraestructura común incluirá los mecanismos compartidos necesarios, como 
 
 **Consecuencias arquitectónicas:** rutas y controladores resolverán la interacción HTTP y delegarán el comportamiento funcional en servicios reutilizables; los repositorios concentrarán el acceso SQL. La coordinación entre ámbitos deberá respetar las comprobaciones de negocio, autorización y auditoría comunes y los límites transaccionales existentes. La elección de responsabilidades no confirma contratos internos ni mecanismos concretos de validación, seguridad o concurrencia.
 
-**PENDIENTE:** inventario definitivo de módulos funcionales; estructura concreta de carpetas y nombres de archivos; contratos internos, que podrán concretarse progresivamente durante el diseño detallado y la implementación; sistema de módulos JavaScript; diseño detallado de endpoints y contratos de API; esquemas y concreciones de validación y errores según AT-08, en 4.3; middleware concretos de autenticación y autorización; mecanismos detallados de concurrencia, bloqueos y reintentos; y organización y herramientas específicas de pruebas.
+El sistema de módulos JavaScript queda confirmado como ESM mediante AT-16, en 3.7.
+
+**PENDIENTE:** inventario definitivo de módulos funcionales; estructura concreta de carpetas y nombres de archivos; contratos internos, que podrán concretarse progresivamente durante el diseño detallado y la implementación; diseño detallado de endpoints y contratos de API; esquemas y concreciones de validación y errores según AT-08, en 4.3; middleware concretos de autenticación y autorización; mecanismos detallados de concurrencia, bloqueos y reintentos; y organización y herramientas específicas de pruebas.
 
 ---
 
@@ -541,7 +585,7 @@ La disponibilidad de extensiones, los privilegios, la configuración del almacen
 
 **Estado:** CONFIRMADO
 
-Vercel Hobby será la plataforma y el plan de despliegue de CafeRacer: frontend React + Vite de AT-01 y backend Node.js + Express 5 de AT-03, ejecutado mediante Vercel Functions, con Vercel Blob conforme a AT-10 y PostgreSQL en Neon conforme a AT-12. Se mantienen la comunicación HTTP y la organización de monolito modular de AT-02 y AT-06. La elección es definitiva para el diseño actual; cualquier cambio posterior deberá justificarse y documentarse.
+Vercel Hobby será la plataforma y el plan de despliegue de CafeRacer: frontend React + Vite de AT-01 y backend Node.js + Express 5 de AT-03, ejecutado mediante Vercel Functions, con Vercel Blob conforme a AT-10 y PostgreSQL en Neon conforme a AT-12. Se mantienen la comunicación HTTP y la organización de monolito modular de AT-02 y AT-06. El entorno Node.js 24 LTS se concreta mediante AT-16, en 3.7, con configuración efectiva y compatibilidad del conjunto pendientes de verificar. La elección es definitiva para el diseño actual; cualquier cambio posterior deberá justificarse y documentarse.
 
 **Origen y publicación:** se mantendrá un único repositorio de proyecto, `fishellVvv/CafeRacer` en GitHub, como origen del despliegue mediante integración directa GitHub–Vercel. Al incorporar cambios a la rama principal configurada se publicará automáticamente la aplicación, con posibilidad de generar previsualizaciones desde otras ramas y conservando la trazabilidad entre código, commit y despliegue. La [documentación de despliegues desde GitHub](https://vercel.com/docs/git/vercel-for-github) respalda este flujo; la integración y su funcionamiento todavía requieren configuración y verificación.
 
@@ -593,6 +637,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-13         | Frontend     | Renderizado y enrutamiento del frontend         | [Definición y justificación en 3.4](#34-at-13--renderizado-y-enrutamiento-del-frontend)                      | CONFIRMADO |
 | AT-14         | Frontend     | Organización del frontend y gestión de datos    | [Definición y justificación en 3.5](#35-at-14--organización-del-frontend-y-gestión-de-datos)                 | CONFIRMADO |
 | AT-15         | Frontend     | Estrategia CSS y sistema de Design Tokens       | [Definición y justificación en 3.6](#36-at-15--estrategia-css-y-sistema-de-design-tokens)                    | CONFIRMADO |
+| AT-16         | Entorno      | Node.js 24 LTS y ES Modules                     | [Definición y justificación en 3.7](#37-at-16--entorno-de-ejecución-y-sistema-de-módulos-javascript)         | CONFIRMADO |
 
 ---
 
@@ -603,12 +648,13 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 | Dependencia                  | Resolver durante arquitectura — PENDIENTE                                       | Desarrollo o verificación posterior                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Frontend, backend y API      | Concreciones de AT-01, AT-03, AT-06–AT-08 y AT-13–AT-15 según 3 y 4             | Implementación y pruebas: flujos, navegación, accesibilidad, caché, seguridad y rendimiento |
+| Entorno JavaScript           | Concreciones de AT-16 según 3.7; Node.js 24 LTS y ESM confirmados               | Configuración y ejecución en Node.js 24; compatibilidad de dependencias y pruebas           |
 | Persistencia y migraciones   | Concreciones de AT-04, AT-05 y AT-12 según 5.1–5.3                              | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos               | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
 | Autenticación y seguridad    | Concreciones de AT-09 según 6.1 y privilegios técnicos                          | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
 | Archivos privados            | Concreciones de AT-10 según 7.1; proveedor Vercel Blob confirmado               | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
 | Auditoría común              | Integración transversal y política de campos mínimos                            | Pruebas de los 15 códigos, JSONB, registro único e inmutabilidad                            |
-| Entornos y despliegue        | Concreciones de AT-11–AT-13 según 9.1, 5.3 y 3.4; cuotas y coste cero           | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
+| Entornos y despliegue        | AT-11–AT-13 y AT-16 según 9.1, 5.3, 3.4 y 3.7; cuotas y coste cero              | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
 
 **DIFERIDO:** datos concretos de demostración y ajuste justificado de índices a partir de consultas y planes reales, en las fases de preparación de datos, implementación y pruebas previstas en 5.6. No se difieren las decisiones que condicionen la arquitectura.
 
