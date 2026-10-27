@@ -128,11 +128,40 @@ Fastify se consideró por su validación integrada, logging y encapsulación med
 
 ## 4. Organización del backend y diseño general de la API
 
-**CONFIRMADO:** la organización general del backend y la comunicación mediante API HTTP con intercambio principalmente JSON se establecen en AT-02. Node.js, Express 5 y JavaScript quedan seleccionados mediante AT-03.
+**CONFIRMADO:** la organización general del backend y la comunicación mediante API HTTP con intercambio principalmente JSON se establecen en AT-02. Node.js, Express 5 y JavaScript quedan seleccionados mediante AT-03. AT-06 concreta las responsabilidades internas del backend en 4.1.
 
-**PENDIENTE:** organización definitiva de routers, controladores, servicios y demás componentes, capas y directorios; y diseño detallado de la API, incluidos endpoints, contratos de entrada y salida, versionado, tratamiento de errores y respuestas ante reintentos o resultados ambiguos tras confirmar una operación.
+**PENDIENTE:** diseño detallado de la API, incluidos endpoints, contratos de entrada y salida, versionado, tratamiento de errores y respuestas ante reintentos o resultados ambiguos tras confirmar una operación. Las concreciones de organización interna se recogen en AT-06.
 
 La definición partirá de R01–R12 y CU-01 a CU-29. Los módulos ilustrativos empleados durante el análisis no constituyen un inventario técnico definitivo.
+
+---
+
+### 4.1. AT-06 · Organización interna del backend por módulos funcionales
+
+**Estado:** CONFIRMADO
+
+El backend se organizará por ámbitos funcionales, agrupando los archivos relacionados con cada uno. Esta decisión concreta la organización del monolito modular de AT-02 sobre Node.js y Express 5 de AT-03, con cuatro responsabilidades diferenciadas:
+
+| Responsabilidad | Función                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| Rutas           | Definir los endpoints HTTP y conectar los middleware correspondientes                            |
+| Controladores   | Interpretar las peticiones HTTP, delegar en los servicios y preparar las respuestas              |
+| Servicios       | Implementar y coordinar las reglas de negocio, las comprobaciones necesarias y las transacciones |
+| Repositorios    | Encapsular las consultas SQL y las operaciones de persistencia mediante `pg`, conforme a AT-04   |
+
+La lógica de negocio de los servicios será independiente de Express y de los objetos HTTP. Las consultas SQL permanecerán en los repositorios, sin distribuirse entre rutas, controladores y servicios.
+
+Los servicios podrán coordinar operaciones de distintos repositorios. Cuando participen en una misma transacción, todos utilizarán la conexión compartida conforme a AT-04, para confirmar o revertir conjuntamente la operación completa. Se mantienen las garantías de 5.4 del modelo de datos para membresías, créditos, reservas y auditoría, relacionadas con R03, R04, R10 y R12 y reflejadas, entre otros, en CU-11 y CU-25. La separación de responsabilidades no divide una operación funcional en transacciones independientes.
+
+**Modularidad y evolución:** cada módulo podrá incorporar los servicios, controladores o repositorios que su complejidad justifique; no se exige crear exactamente cuatro archivos por módulo. Se favorecerán límites funcionales claros, dependencias comprensibles entre módulos y reutilización de servicios de negocio, evitando acoplamientos innecesarios y dependencias circulares. La estructura deberá permitir incorporar funcionalidades del alcance y ampliar módulos sin reorganizaciones generales innecesarias.
+
+La infraestructura común incluirá los mecanismos compartidos necesarios, como conexiones PostgreSQL, configuración y middleware HTTP. Se mantendrán coherentes los mecanismos transversales de autorización y auditoría ya documentados, sin añadir abstracciones innecesarias. No se introducirán microservicios, frameworks internos, sistemas de inyección de dependencias ni patrones adicionales sin una necesidad concreta.
+
+**Justificación:** separar HTTP, lógica de negocio y persistencia facilita el mantenimiento y la ampliación funcional y favorece las pruebas independientes de los servicios. Mantiene la coherencia con el frontend React y con Express, `pg` y Dbmate, respetando sus responsabilidades ya confirmadas. Permite evolucionar con una complejidad proporcionada al TFG y sin imponer una estructura rígida. Esta organización facilita la evolución, pero no garantiza que futuros cambios tecnológicos o de escala puedan realizarse sin refactorizaciones.
+
+**Consecuencias arquitectónicas:** rutas y controladores resolverán la interacción HTTP y delegarán el comportamiento funcional en servicios reutilizables; los repositorios concentrarán el acceso SQL. La coordinación entre ámbitos deberá respetar las comprobaciones de negocio, autorización y auditoría comunes y los límites transaccionales existentes. La elección de responsabilidades no confirma contratos internos ni mecanismos concretos de validación, seguridad o concurrencia.
+
+**PENDIENTE:** inventario definitivo de módulos funcionales; estructura concreta de carpetas y nombres de archivos; contratos internos, que podrán concretarse progresivamente durante el diseño detallado y la implementación; sistema de módulos JavaScript; diseño detallado de endpoints y contratos de API; estrategia y bibliotecas de validación; middleware concretos de autenticación, autorización y errores; mecanismos detallados de concurrencia, bloqueos y reintentos; y organización y herramientas específicas de pruebas.
 
 ---
 
@@ -170,7 +199,7 @@ Se valoraron Kysely y Prisma, pero no se consideran necesarios para los requisit
 
 **Consecuencias arquitectónicas:** las operaciones de persistencia que formen una misma unidad transaccional deberán compartir la conexión adquirida, también cuando colaboren distintos módulos del backend. La parametrización y el uso del pool complementan las validaciones, autorización, restricciones y coordinación de negocio existentes; no sustituyen esas responsabilidades ni resuelven automáticamente la concurrencia. Se mantienen las garantías del apartado 5.4 del modelo de datos y D01–D08.
 
-**PENDIENTE:** versión concreta de PostgreSQL; herramienta y estrategia de migraciones; organización definitiva de archivos y módulos de persistencia; configuración del pool, límites de conexiones y tiempos de espera; niveles de aislamiento; protocolo global de bloqueos propuesto en 5.4.11; política de reintentos, gestión de interbloqueos y resultados ambiguos; distribución precisa de garantías entre SQL, restricciones y servicios; herramientas y procedimientos de pruebas de integración y concurrencia; y configuración de PostgreSQL en desarrollo y producción. El protocolo global conserva su estado de propuesta, sin resultados de pruebas ejecutadas.
+**PENDIENTE:** versión concreta de PostgreSQL; concreciones de migraciones pendientes de AT-05 según 5.2; organización definitiva de archivos y módulos de persistencia; configuración del pool, límites de conexiones y tiempos de espera; niveles de aislamiento; protocolo global de bloqueos propuesto en 5.4.11; política de reintentos, gestión de interbloqueos y resultados ambiguos; distribución precisa de garantías entre SQL, restricciones y servicios; herramientas y procedimientos de pruebas de integración y concurrencia; y configuración de PostgreSQL en desarrollo y producción. El protocolo global conserva su estado de propuesta, sin resultados de pruebas ejecutadas.
 
 ---
 
@@ -255,6 +284,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-03         | Backend      | Plataforma y framework del backend              | [Definición y justificación en 3.3](#33-at-03--plataforma-y-framework-del-backend)                           | CONFIRMADO |
 | AT-04         | Persistencia | Acceso a PostgreSQL mediante `pg` y SQL directo | [Definición y justificación en 5.1](#51-at-04--acceso-a-postgresql-mediante-pg-y-sql-directo)                | CONFIRMADO |
 | AT-05         | Persistencia | Migraciones PostgreSQL con Dbmate               | [Definición y justificación en 5.2](#52-at-05--gestión-de-migraciones-postgresql-con-dbmate)                 | CONFIRMADO |
+| AT-06         | Backend      | Organización interna por módulos funcionales    | [Definición y justificación en 4.1](#41-at-06--organización-interna-del-backend-por-módulos-funcionales)     | CONFIRMADO |
 
 ---
 
@@ -264,7 +294,7 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 
 | Dependencia                  | Resolver durante arquitectura — PENDIENTE                                       | Desarrollo o verificación posterior                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Frontend, backend y API      | Pendientes de AT-01 y AT-03; organización interna y API detallada según 4       | Implementación y pruebas de los flujos existentes                                           |
+| Frontend, backend y API      | Pendientes de AT-01 y AT-03; concreciones de AT-06 y API detallada según 4      | Implementación y pruebas de los flujos existentes                                           |
 | Persistencia y migraciones   | Versión de PostgreSQL y concreciones pendientes de AT-04 y AT-05 según 5.1–5.2  | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos               | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
 | Autenticación y seguridad    | Sesiones, biblioteca y parámetros de Argon2id y privilegios técnicos            | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
