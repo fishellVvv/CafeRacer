@@ -301,7 +301,37 @@ Las migraciones materializarán las restricciones documentadas en 5.3 del modelo
 
 El acceso utiliza correo y contraseña conforme a R02. Argon2id está seleccionado para las contraseñas en [5.5 del modelo de datos](05_modelo_de_datos.md#55-seguridad-y-control-de-acceso-a-los-datos).
 
-**PENDIENTE:** mecanismo para mantener la autenticación entre peticiones, gestión y ciclo de vida de sesiones, integración con autorización y biblioteca y parámetros de Argon2id. No se presupone una tabla de sesiones ni un mecanismo concreto de tokens o cookies.
+**CONFIRMADO:** AT-09 establece las sesiones gestionadas por el servidor en 6.1. Sus versiones, configuración y concreciones de seguridad conservan los pendientes allí indicados.
+
+---
+
+### 6.1. AT-09 · Autenticación y sesiones gestionadas por el servidor
+
+**Estado:** CONFIRMADO
+
+El acceso mediante correo electrónico y contraseña de R02 y CU-07 utilizará sesiones gestionadas por el backend con `express-session`. Las contraseñas se protegerán y verificarán mediante Argon2id, conforme a la decisión heredada del modelo de datos. El navegador conservará una cookie con un identificador de sesión opaco; la información de sesión permanecerá en almacenamiento controlado por el servidor.
+
+Las sesiones se almacenarán en PostgreSQL mediante `connect-pg-simple`, como adaptador de `express-session`, previa verificación de compatibilidad durante la implementación. No se utilizarán JWT autocontenidos ni Redis para el mecanismo inicial. Las responsabilidades de ambas bibliotecas se describen en la [documentación de express-session](https://expressjs.com/en/resources/middleware/session/) y de [connect-pg-simple](https://github.com/voxpelli/node-connect-pg-simple).
+
+**Persistencia e implicaciones arquitectónicas:** el almacenamiento será compartido y no dependerá de la memoria de una instancia concreta de Node.js. Esto permitirá estudiar posteriormente varias instancias del backend, sin confirmar ahora esa topología de despliegue. La tabla de sesiones será infraestructura técnica ajena a las 23 tablas funcionales, como ocurre con `schema_migrations`; su incorporación futura se coordinará mediante Dbmate conforme a AT-05. Su configuración y migración técnica permanecen pendientes, sin modificar los modelos conceptual y lógico-relacional ni el inventario de 206 columnas y 51 relaciones funcionales.
+
+La integración se realizará en el monolito modular de AT-02 sobre Express 5 de AT-03, manteniendo la separación entre HTTP y servicios de AT-06. El almacenamiento técnico de sesiones y su configuración de conexiones deberán ser coherentes con el acceso PostgreSQL de AT-04, sin sustituir las transacciones funcionales existentes. Los contratos HTTP y el tratamiento de errores respetarán AT-07 y AT-08; sus concreciones para autenticación siguen pendientes.
+
+**Seguridad y autorización:**
+
+- La cookie utilizará `HttpOnly` y `Secure` en el entorno HTTPS correspondiente, con una política `SameSite` adecuada a la arquitectura y al despliegue. Su configuración detallada no queda fijada.
+- Las operaciones que modifiquen datos tendrán protección frente a CSRF. `SameSite` no se considerará una defensa universal suficiente; la estrategia concreta se decidirá posteriormente, tomando como referencia la [guía de prevención de CSRF de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
+- Tras completar correctamente la autenticación se regenerará el identificador de sesión.
+- Las sesiones estarán sujetas a expiración e invalidación. El cierre de sesión será efectivo mediante invalidación de la sesión del servidor, de modo que las peticiones privadas posteriores requieran autenticación.
+- El backend comprobará el estado actual de la cuenta y los permisos necesarios en cada operación protegida, aplicando rol, establecimiento y membresía conforme a los actores y requisitos existentes. Una sesión válida acredita la identidad autenticada, sin conceder autorización automática para todas las operaciones.
+- La desactivación administrativa impedirá el acceso posterior a funcionalidades privadas, aunque exista una sesión previa, conservando los efectos funcionales ya establecidos en R10F05T02. La política técnica de invalidación ante cambios administrativos y de credenciales sigue pendiente.
+- Se protegerán los identificadores de sesión y las credenciales frente a exposición accidental, también en respuestas, registros técnicos y auditoría funcional.
+
+Estas garantías deberán implementarse y probarse; no se atribuyen automáticamente a las bibliotecas elegidas.
+
+**Justificación:** las sesiones de servidor permiten invalidación y control centralizado y facilitan gestionar cierre de sesión, cuentas desactivadas y cambios de autorización. Evitan introducir mecanismos adicionales de revocación y renovación propios de determinados diseños con JWT. PostgreSQL aprovecha una infraestructura ya seleccionada y un almacenamiento compartido favorece la posible ampliación futura del backend. Redis no aporta actualmente una ventaja que justifique otro servicio. La elección mantiene una complejidad proporcionada al TFG y evita desarrollar un gestor de sesiones propio. Las sesiones web no impiden incorporar mecanismos de autenticación adicionales ante necesidades futuras justificadas, sin confirmarlos en esta decisión.
+
+**PENDIENTE:** versiones definitivas y compatibilidad de las bibliotecas; biblioteca y parámetros específicos de Argon2id; configuración detallada de cookies; duración, renovación, caducidad y limpieza de sesiones; estrategia exacta de protección CSRF; política de invalidación ante cambios administrativos y de credenciales; configuración y migración técnica de la tabla de sesiones; tratamiento de errores y limitación de intentos de autenticación; configuración de secretos, conexiones y permisos técnicos; interacción con el despliegue, los dominios y HTTPS; y pruebas funcionales y de seguridad. Estas cuestiones se resolverán mediante análisis posterior, sin seleccionar dependencias adicionales ni presentar mecanismos como implementados o probados.
 
 ---
 
@@ -351,6 +381,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-06         | Backend      | Organización interna por módulos funcionales    | [Definición y justificación en 4.1](#41-at-06--organización-interna-del-backend-por-módulos-funcionales)     | CONFIRMADO |
 | AT-07         | API          | Estilo y convenciones generales de la API       | [Definición y justificación en 4.2](#42-at-07--api-http-orientada-a-rest-y-basada-en-estándares)             | CONFIRMADO |
 | AT-08         | Backend      | Validación y gestión centralizada de errores    | [Definición y justificación en 4.3](#43-at-08--validación-de-entradas-y-gestión-centralizada-de-errores)     | CONFIRMADO |
+| AT-09         | Seguridad    | Autenticación y sesiones de servidor            | [Definición y justificación en 6.1](#61-at-09--autenticación-y-sesiones-gestionadas-por-el-servidor)         | CONFIRMADO |
 
 ---
 
@@ -363,7 +394,7 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 | Frontend, backend y API      | Pendientes de AT-01, AT-03 y AT-06–AT-08 según 3.1, 3.3 y 4                     | Implementación y pruebas de los flujos existentes                                           |
 | Persistencia y migraciones   | Versión de PostgreSQL y concreciones pendientes de AT-04 y AT-05 según 5.1–5.2  | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos               | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
-| Autenticación y seguridad    | Sesiones, biblioteca y parámetros de Argon2id y privilegios técnicos            | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
+| Autenticación y seguridad    | Concreciones de AT-09 según 6.1 y privilegios técnicos                          | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
 | Archivos privados            | Proveedor, política de cargas y bibliotecas de validación                       | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
 | Auditoría común              | Integración transversal y política de campos mínimos                            | Pruebas de los 15 códigos, JSONB, registro único e inmutabilidad                            |
 | Entornos y despliegue        | Estrategia de ejecución y configuración                                         | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
