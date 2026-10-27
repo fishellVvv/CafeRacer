@@ -477,7 +477,7 @@ Las migraciones materializarán las restricciones documentadas en 5.3 del modelo
 
 **Estado:** CONFIRMADO
 
-Neon será el proveedor de PostgreSQL gestionado, utilizando **Neon Free** mientras satisfaga las condiciones del despliegue académico gratuito. Se confirma **PostgreSQL 18** como versión principal, con actualizaciones menores de mantenimiento compatibles, conforme al [soporte de versiones de Neon](https://neon.com/docs/postgresql/postgres-version-support). El backend Express desplegado en Vercel se conectará a esta instancia mediante `pg` de AT-04; se mantienen Dbmate para migraciones (AT-05) y la persistencia de sesiones en PostgreSQL (AT-09).
+Neon será el proveedor de PostgreSQL gestionado en producción, utilizando **Neon Free** mientras satisfaga las condiciones del despliegue académico gratuito. Se confirma **PostgreSQL 18** como versión principal, con actualizaciones menores de mantenimiento compatibles, conforme al [soporte de versiones de Neon](https://neon.com/docs/postgresql/postgres-version-support). El backend Express de producción desplegado en Vercel se conectará a esta instancia mediante `pg` de AT-04; se mantienen Dbmate para migraciones (AT-05) y la persistencia de sesiones en PostgreSQL (AT-09).
 
 **Justificación:** Neon permite utilizar PostgreSQL gestionado sin administrar un servidor propio, con clientes PostgreSQL estándar e integración disponible con Vercel. Mantiene la coherencia con Node.js, Express y `pg`, SQL estándar, restricciones, transacciones y migraciones versionadas, sin incorporar un ORM, un SDK específico de Neon ni servicios adicionales de autenticación. Neon Free responde al [condicionante económico del apartado 2](#2-objetivos-y-criterios-de-arquitectura), sujeto a cuotas cuya suficiencia debe verificarse. La elección conserva las 23 tablas funcionales, 206 columnas, 51 relaciones y D01–D08.
 
@@ -491,7 +491,7 @@ La [agrupación de conexiones de Neon](https://neon.com/docs/connect/connection-
 
 **Compatibilidad pendiente con el modelo de datos:** la arquitectura deberá permitir materializar y comprobar PK y las 51 FK, `CHECK`, unicidades, índices funcionales y parciales, exclusiones GiST, disponibilidad y permisos de `btree_gist`, y las transacciones, bloqueos y mecanismos de concurrencia de 5.4 del modelo. Se verificarán también los tipos y comportamientos de fecha, hora, `NUMERIC`, `UUID` y JSONB cuando proceda. La [relación de extensiones de Neon](https://neon.com/docs/extensions/pg-extensions) y la [documentación de `btree_gist` en PostgreSQL 18](https://www.postgresql.org/docs/18/btree-gist.html) son referencias documentales, no pruebas sobre la instancia concreta. Se mantiene el carácter propuesto del protocolo global de bloqueos de 5.4.11; no se declaran restricciones implementadas ni probadas.
 
-**PENDIENTE:** creación y configuración de la instancia Neon; región definitiva, con Fráncfort como opción preferente sin confirmar; credenciales y privilegios separados para aplicación y operaciones administrativas; variables de entorno y mecanismos de conexión segura; configuración de pools, tiempos de espera y recuperación tras inactividad; gestión de conexiones en Vercel Functions y compatibilidad con `attachDatabasePool` cuando corresponda, según la [guía de conexiones de Vercel](https://vercel.com/kb/guide/connection-pooling-with-functions); separación de bases de datos o entornos de desarrollo, prueba y producción; migraciones, copias de seguridad y procedimientos de recuperación; pruebas de restricciones, transacciones, concurrencia y sesiones; y monitorización de cuotas y consumo. Estas cuestiones no reabren la elección de proveedor ni de versión principal.
+**PENDIENTE:** creación y configuración de la instancia Neon; región definitiva, con Fráncfort como opción preferente sin confirmar; credenciales y privilegios separados para aplicación y operaciones administrativas; variables de entorno y mecanismos de conexión segura; configuración de pools, tiempos de espera y recuperación tras inactividad; gestión de conexiones en Vercel Functions y compatibilidad con `attachDatabasePool` cuando corresponda, según la [guía de conexiones de Vercel](https://vercel.com/kb/guide/connection-pooling-with-functions); materialización de la separación de bases de datos y entornos conforme a AT-18, en 9.3; migraciones, copias de seguridad y procedimientos de recuperación; pruebas de restricciones, transacciones, concurrencia y sesiones; y monitorización de cuotas y consumo. Estas cuestiones no reabren la elección de proveedor ni de versión principal.
 
 ---
 
@@ -531,7 +531,7 @@ Estas garantías deberán implementarse y probarse; no se atribuyen automáticam
 
 **Justificación:** las sesiones de servidor permiten invalidación y control centralizado y facilitan gestionar cierre de sesión, cuentas desactivadas y cambios de autorización. Evitan introducir mecanismos adicionales de revocación y renovación propios de determinados diseños con JWT. PostgreSQL aprovecha una infraestructura ya seleccionada y un almacenamiento compartido favorece la posible ampliación futura del backend. Redis no aporta actualmente una ventaja que justifique otro servicio. La elección mantiene una complejidad proporcionada al TFG y evita desarrollar un gestor de sesiones propio. Las sesiones web no impiden incorporar mecanismos de autenticación adicionales ante necesidades futuras justificadas, sin confirmarlos en esta decisión.
 
-**PENDIENTE:** versiones definitivas y compatibilidad de las bibliotecas; biblioteca y parámetros específicos de Argon2id; configuración detallada de cookies; duración, renovación, caducidad y limpieza de sesiones; estrategia exacta de protección CSRF; política de invalidación ante cambios administrativos y de credenciales; configuración y migración técnica de la tabla de sesiones; tratamiento de errores y limitación de intentos de autenticación; configuración de secretos, conexiones y permisos técnicos; interacción con el despliegue, los dominios y HTTPS; y pruebas funcionales y de seguridad. Estas cuestiones se resolverán mediante análisis posterior, sin seleccionar dependencias adicionales ni presentar mecanismos como implementados o probados.
+**PENDIENTE:** versiones definitivas y compatibilidad de las bibliotecas; biblioteca y parámetros específicos de Argon2id; configuración detallada de cookies; duración, renovación, caducidad y limpieza de sesiones; estrategia exacta de protección CSRF; política de invalidación ante cambios administrativos y de credenciales; configuración y migración técnica de la tabla de sesiones; tratamiento de errores y limitación de intentos de autenticación; concreciones de secretos, conexiones y permisos técnicos según AT-18; interacción con el despliegue, los dominios y HTTPS; y pruebas funcionales y de seguridad. Estas cuestiones se resolverán mediante análisis posterior, sin seleccionar dependencias adicionales ni presentar mecanismos como implementados o probados.
 
 ---
 
@@ -561,7 +561,7 @@ La elección conserva las 23 tablas funcionales, 206 columnas, 51 relaciones y D
 
 **Justificación:** Vercel Blob ofrece almacenamiento persistente, acceso privado e integración directa con Vercel, con administración mediante su SDK oficial. Encaja con la separación ya confirmada entre metadatos y archivos. Se toman como referencia la [documentación de Vercel Blob](https://vercel.com/docs/vercel-blob) y su [almacenamiento privado](https://vercel.com/docs/vercel-blob/private-storage), sin considerar la elección una implementación o prueba del mecanismo.
 
-**PENDIENTE:** configuración del almacenamiento y sus credenciales; versiones del SDK; política de formatos, tamaños y validación real de imágenes y GPX; bibliotecas de procesamiento y parsers; mecanismo de subida, evaluando los límites de Vercel Functions y la posibilidad de subidas directas autorizadas; procedimiento seguro de entrega y configuración de caché; coordinación de metadatos, archivos, sustituciones, temporales, limpieza y recuperación de fallos parciales; y pruebas. Una eventual subida directa autorizada no sustituirá la validación de bytes y metadatos prevista en el modelo. Las dependencias de despliegue, cuotas y costes se recogen en AT-11.
+**PENDIENTE:** configuración del almacenamiento y sus credenciales; versiones del SDK; política de formatos, tamaños y validación real de imágenes y GPX; bibliotecas de procesamiento y parsers; mecanismo de subida, evaluando los límites de Vercel Functions y la posibilidad de subidas directas autorizadas; procedimiento seguro de entrega y configuración de caché; coordinación de metadatos, archivos, sustituciones, temporales, limpieza y recuperación de fallos parciales; y pruebas. Una eventual subida directa autorizada no sustituirá la validación de bytes y metadatos prevista en el modelo. Las dependencias de despliegue, cuotas y costes se recogen en AT-11. Los criterios de separación del almacenamiento y sus credenciales por entorno se establecen en AT-18, en 9.3; su materialización sigue pendiente.
 
 ---
 
@@ -569,13 +569,15 @@ La elección conserva las 23 tablas funcionales, 206 columnas, 51 relaciones y D
 
 **CONFIRMADO — heredado:** mecanismo común de auditoría, un registro por operación administrativa completa cuando R12 lo exige, minimización de datos y protección de históricos. Se mantienen los 15 códigos y los objetos JSONB opcionales de cambios necesarios definidos en [5.3.16](05_modelo_de_datos.md#5316-registro-común-origen-recurso-y-cambios-mínimos), sin contraseñas, hashes, tokens ni credenciales.
 
-**PENDIENTE:** privilegios y credenciales técnicas, integración del mecanismo común, matriz de campos auditables y tratamiento de errores técnicos separado del registro funcional. La auditoría requerida formará parte de la misma transacción funcional, conforme a R12 y 5.4.13.
+**CONFIRMADO:** AT-18 establece la separación de entornos, la protección de secretos y el principio de mínimo privilegio en 9.3, sin fijar todavía usuarios técnicos ni privilegios SQL concretos.
+
+**PENDIENTE:** concreción de privilegios y credenciales técnicas según AT-18, integración del mecanismo común, matriz de campos auditables y tratamiento de errores técnicos separado del registro funcional. La auditoría requerida formará parte de la misma transacción funcional, conforme a R12 y 5.4.13.
 
 ---
 
 ## 9. Entornos, pruebas y despliegue
 
-**CONFIRMADO:** Vercel será la plataforma de despliegue, según AT-11, en 9.1. AT-17 confirma la estrategia y las herramientas de pruebas en 9.2. La configuración de entornos y herramientas, los procedimientos concretos y las ejecuciones conservan los pendientes de ambos apartados, tomando como referencia el RFTP y las dependencias de 5.6 del modelo de datos.
+**CONFIRMADO:** Vercel será la plataforma de despliegue, según AT-11, en 9.1. AT-17 confirma la estrategia y las herramientas de pruebas en 9.2 y AT-18, la separación de entornos y la gestión de secretos en 9.3. La configuración efectiva de entornos y herramientas, los procedimientos concretos y las verificaciones conservan los pendientes de estos apartados, tomando como referencia el RFTP y las dependencias de 5.6 del modelo de datos.
 
 La disponibilidad de extensiones, los privilegios, la configuración del almacenamiento y el comportamiento real de transacciones y consultas deberán comprobarse en los entornos elegidos. No se declara ninguna infraestructura preparada ni prueba ejecutada.
 
@@ -589,7 +591,7 @@ Vercel Hobby será la plataforma y el plan de despliegue de CafeRacer: frontend 
 
 **Origen y publicación:** se mantendrá un único repositorio de proyecto, `fishellVvv/CafeRacer` en GitHub, como origen del despliegue mediante integración directa GitHub–Vercel. Al incorporar cambios a la rama principal configurada se publicará automáticamente la aplicación, con posibilidad de generar previsualizaciones desde otras ramas y conservando la trazabilidad entre código, commit y despliegue. La [documentación de despliegues desde GitHub](https://vercel.com/docs/git/vercel-for-github) respalda este flujo; la integración y su funcionamiento todavía requieren configuración y verificación.
 
-El mismo origen web para React y la API Express queda confirmado mediante AT-13, en 3.4. Se mantiene como topología preferente un proyecto Vercel; su configuración concreta, los dominios y el enrutamiento combinado deberán materializarse y verificarse conforme a AT-13. Los despliegues de previsualización no dispondrán automáticamente de acceso de escritura a los datos de producción; su estrategia de configuración y aislamiento queda pendiente.
+El mismo origen web para React y la API Express queda confirmado mediante AT-13, en 3.4. Se mantiene como topología preferente un proyecto Vercel; su configuración concreta, los dominios y el enrutamiento combinado deberán materializarse y verificarse conforme a AT-13. AT-18 confirma la separación de entornos y prohíbe el acceso de escritura de Preview a las bases de datos y al almacenamiento de producción; su configuración y aislamiento efectivos conservan los pendientes de 9.3.
 
 **Persistencia y migraciones:** el despliegue del código será independiente de la persistencia en Neon y Vercel Blob. Las migraciones Dbmate tendrán ejecución separada y controlada con conexión directa, según AT-12; cada despliegue de código no implica una modificación automática del esquema. Se mantiene AT-05 y su historial de migraciones versionadas.
 
@@ -604,7 +606,7 @@ El mismo origen web para React y la API Express queda confirmado mediante AT-13,
 
 **Consecuencias arquitectónicas:** el diseño detallado adaptará la configuración de ejecución y las conexiones al entorno de Functions, preservando los límites transaccionales, la autorización y la gestión común de errores. El almacenamiento persistente de archivos y sesiones seguirá en Blob y PostgreSQL, respectivamente. La selección de proveedores y del flujo GitHub–Vercel no implica que estén configurados o probados.
 
-**PENDIENTE:** creación y configuración de la integración GitHub–Vercel, de los proyectos y de las funciones; materialización y verificación del mismo origen, rutas, recargas y dominios según AT-13; aislamiento y permisos de las previsualizaciones; variables de entorno, secretos y entornos; versiones de dependencias; procedimientos de despliegue, migraciones y restauración; configuración y procedimientos de pruebas funcionales, de integración y seguridad según AT-17; y verificación del consumo real, condiciones vigentes y suficiencia de las cuotas gratuitas. Las concreciones de Neon y de archivos permanecen en 5.3 y 7.1. Se mantienen las limitaciones del apartado 2 y la obligación de verificar el objetivo de coste cero.
+**PENDIENTE:** creación y configuración de la integración GitHub–Vercel, de los proyectos y de las funciones; materialización y verificación del mismo origen, rutas, recargas y dominios según AT-13; concreciones de aislamiento, permisos, variables de entorno y secretos según AT-18; versiones de dependencias; procedimientos de despliegue, migraciones y restauración; configuración y procedimientos de pruebas funcionales, de integración y seguridad según AT-17; y verificación del consumo real, condiciones vigentes y suficiencia de las cuotas gratuitas. Las concreciones de Neon y de archivos permanecen en 5.3 y 7.1. Se mantienen las limitaciones del apartado 2 y la obligación de verificar el objetivo de coste cero.
 
 ---
 
@@ -636,7 +638,7 @@ Se incorporarán pruebas automatizadas progresivamente con cada incremento funci
 - **Componentes React:** React Testing Library y Vitest comprobarán comportamiento visible e interacciones: formularios, mensajes de validación, carga, error y acciones disponibles según el contexto y los casos de uso. Se priorizará lo observable por el usuario frente a detalles internos, manteniendo las responsabilidades de navegación y datos de AT-13 y AT-14. El entorno DOM simulado, las utilidades de interacción y las dependencias auxiliares siguen pendientes.
 - **E2E:** Playwright automatizará recorridos seleccionados en navegador real. Registro e inicio de sesión, acceso privado, reserva, consulta y cancelación de reservas y operaciones administrativas representativas son ejemplos ilustrativos, no un inventario definitivo ni sustitutos de los casos de uso. No se duplicarán indiscriminadamente combinaciones cubiertas mediante unitarias o integración.
 
-**PostgreSQL y persistencia:** las pruebas de integración y persistencia utilizarán PostgreSQL 18, coherente con AT-12 y con el acceso `pg` de AT-04, en una base de datos de pruebas independiente y aislada de producción:
+**PostgreSQL y persistencia:** las pruebas de integración y persistencia utilizarán PostgreSQL 18, coherente con AT-12 y con el acceso `pg` de AT-04, en una base de datos de pruebas independiente y aislada de producción, conforme a la separación de entornos de AT-18:
 
 - Preparar el esquema mediante migraciones Dbmate de AT-05 y emplear datos controlados y reproducibles.
 - Limpiar o restablecer el estado entre pruebas para evitar dependencias entre ejecuciones; concretar el mecanismo antes de utilizarlas.
@@ -661,6 +663,59 @@ Las pruebas serán reproducibles, con datos controlados, independencia entre ell
 **Evidencias y estado de los resultados:** se distinguirá **previsto** —pruebas identificadas en el RFTP—, **diseñado** —herramientas y estrategia de AT-17—, **implementado** —código de pruebas realmente creado— y **ejecutado y probado** —resultados acreditados mediante ejecución—. AT-17 documenta únicamente la estrategia técnica; no declara pruebas implementadas, ejecutadas ni superadas. Los resultados se incorporarán progresivamente a la documentación de desarrollo y a la memoria académica cuando existan evidencias.
 
 **PENDIENTE:** versiones y compatibilidad de las herramientas; organización de archivos, configuración y comandos de ejecución; entorno DOM simulado, utilidades de interacción y dependencias auxiliares; forma concreta de ejecutar PostgreSQL aislado y procedimientos de preparación, datos y restablecimiento; diseño concreto de pruebas unitarias, HTTP, componentes, transacciones, concurrencia y E2E; verificaciones reales de Blob y del despliegue; configuración de CI e informes; e implementación, ejecución y registro de resultados. Estas concreciones no reabren la selección de herramientas ni convierten las pruebas previstas en garantías demostradas.
+
+---
+
+### 9.3. AT-18 · Entornos de ejecución y gestión de secretos
+
+**Estado:** CONFIRMADO
+
+Se confirma la separación de entornos y la configuración mediante variables de entorno, diferenciando los valores públicos de los secretos privados:
+
+| Entorno             | Aplicación                            | Persistencia                               |
+| ------------------- | ------------------------------------- | ------------------------------------------ |
+| Desarrollo          | React y Express ejecutados localmente | PostgreSQL 18 local                        |
+| Pruebas automáticas | Entorno de ejecución aislado          | PostgreSQL 18 independiente                |
+| Preview             | Despliegues de revisión en Vercel     | Recursos de prueba separados de producción |
+| Producción          | Vercel Hobby                          | Neon Free y Vercel Blob                    |
+
+**Justificación:** separar ejecución, datos, credenciales y recursos reduce el riesgo de que el desarrollo, las pruebas o una revisión afecten a producción o expongan información privada. Las variables de entorno permiten adaptar la configuración sin incluir secretos en el código. La estrategia concreta los condicionantes de seguridad y persistencia ya documentados, con complejidad proporcionada al TFG y sin añadir servicios de pago. La configuración concreta se realizará durante implementación y despliegue; no se considera ninguna infraestructura preparada ni verificada.
+
+**Separación y datos:**
+
+- Desarrollo y pruebas dispondrán de datos independientes. Producción tendrá credenciales, configuración y recursos persistentes propios; las pruebas automáticas nunca realizarán operaciones destructivas contra ella.
+- Preview no tendrá acceso de escritura a las bases de datos ni a los archivos de producción. Preferentemente utilizará recursos totalmente independientes, sin acceso a datos privados reales.
+- Si Preview todavía no dispone de persistencia o almacenamiento seguro y aislado, permanecerán deshabilitadas las operaciones que los necesiten hasta completar su configuración.
+- Los datos de demostración serán ficticios y controlados. No se copiarán datos personales ni secretos de producción a desarrollo, pruebas o Preview.
+
+La separación se aplicará tanto a PostgreSQL como al almacenamiento privado de Vercel Blob y a los mecanismos de sesión cuando corresponda. Se conserva la protección de cookies y sesiones de AT-09, sin compartir secretos ni acceso a sesiones de producción desde otros entornos.
+
+**PostgreSQL por entorno:** desarrollo utilizará PostgreSQL 18 local, con instalación y preparación pendientes. Las pruebas utilizarán una base independiente, preparada mediante Dbmate de AT-05, con datos, limpieza y restablecimiento reproducibles conforme a AT-17; la forma concreta de ejecutarla sigue pendiente. Para Preview podrá evaluarse una base no productiva en Neon y sus posibilidades de aislamiento, incluidas las [ramas de base de datos de Neon](https://neon.com/docs/introduction/branching). No se confirma una rama por despliegue ni la automatización de su ciclo de vida; cualquier opción deberá respetar las cuotas gratuitas y la prohibición de copiar datos personales de producción.
+
+Producción utilizará Neon Free conforme a AT-12. Se mantienen `pg`, las conexiones de aplicación y migraciones, las restricciones de integridad y las transacciones existentes; las migraciones seguirán ejecutándose de forma separada y controlada. La separación de entornos no altera el modelo funcional ni las reglas de conservación de archivos.
+
+**Configuración y secretos:** las variables de entorno recogerán los valores dependientes de cada entorno. Se protegerán las credenciales PostgreSQL, los secretos de sesiones, las credenciales y tokens de Vercel Blob y las demás claves privadas que resulten necesarias. No se almacenarán en JavaScript o JSX versionados, CSS, configuración pública enviada al navegador, archivos incorporados a Git, datos de demostración, registros técnicos ni respuestas HTTP.
+
+Los secretos se configurarán mediante los mecanismos seguros de cada entorno. En Vercel se utilizarán sus [variables de entorno](https://vercel.com/docs/environment-variables), delimitadas al entorno correspondiente, y su [gestión de valores sensibles](https://vercel.com/docs/environment-variables/sensitive-environment-variables). Esta elección no sustituye la configuración ni la comprobación de permisos, destinos y valores efectivos.
+
+**Configuración local:**
+
+- Mantener los archivos de configuración privada excluidos de Git y comprobar su exclusión, evitando secretos en commits y documentación pública.
+- Podrá proporcionarse una plantilla como `.env.example`, con nombres de variables y valores ficticios, nunca credenciales reales. Su organización definitiva dependerá de los paquetes del repositorio; esta decisión no crea archivos.
+- Configurar cada entorno con sus propios secretos y validar la presencia y el formato de los valores obligatorios.
+- Impedir que la ausencia de configuración derive en una conexión accidental a producción; el mecanismo técnico de validación y rechazo sigue pendiente.
+
+**Variables públicas y privadas:** las variables con prefijo `VITE_` podrán incorporarse al código distribuido al navegador, según la [documentación de variables de Vite](https://vite.dev/guide/env-and-mode). Contendrán exclusivamente valores públicos. Las credenciales y secretos permanecerán en el backend o procesos autorizados; React no recibirá credenciales PostgreSQL ni secretos de sesión o almacenamiento. Las operaciones privadas conservarán el acceso autorizado de AT-09 y AT-10 y el mismo origen web de AT-13.
+
+`DATABASE_URL`, `SESSION_SECRET`, `BLOB_READ_WRITE_TOKEN` y `VITE_APP_TITLE` son ejemplos conceptuales de nombres, sin confirmar un inventario definitivo ni valores de configuración.
+
+**Mínimo privilegio:** cada proceso utilizará solo los permisos necesarios y cada entorno tendrá credenciales diferenciadas. La conexión de aplicación contará con los permisos adecuados a sus operaciones; administración y migraciones mantendrán la separación de credenciales prevista en AT-05 y AT-12. Las credenciales de producción no se utilizarán en pruebas automatizadas. Los secretos deberán poder sustituirse o revocarse cuando sea necesario; no se fija todavía una matriz de usuarios técnicos, privilegios SQL ni procedimientos de rotación.
+
+**Consecuencias arquitectónicas:** la configuración pública y la privada tendrán responsabilidades explícitas; el backend y los procesos autorizados accederán únicamente a los recursos y secretos de su entorno. Se mantienen las sesiones de servidor, Blob privado, el despliegue GitHub–Vercel, las conexiones de AT-12, el mismo origen React–Express y Node.js 24 LTS con ESM de AT-16. Los criterios de aislamiento deberán materializarse y verificarse con las pruebas de AT-17; su documentación no acredita implementación.
+
+**Coste y recursos:** se conserva el objetivo de alojamiento recurrente de 0 € del apartado 2. Separar entornos no implica contratar nuevos servicios de pago; los recursos adicionales, incluidas posibles ramas de Neon y Preview, deberán ajustarse a los límites y condiciones gratuitas aplicables. No se presuponen recursos ilimitados ni suficiencia de cuotas verificada; configuración y consumo real siguen pendientes.
+
+**PENDIENTE:** instalación y configuración local de PostgreSQL 18; preparación efectiva de las bases de desarrollo y pruebas; persistencia concreta de Preview y aislamiento de su almacenamiento Blob; creación y configuración de recursos Vercel y Neon; inventario y nombres definitivos de variables; validación técnica de configuración; permisos exactos de aplicación y migraciones; rotación y revocación de secretos; copias de seguridad y restauración; configuración de previsualizaciones; verificación de seguridad, aislamiento y disponibilidad; y comprobación del consumo dentro de cuotas gratuitas. Estas concreciones no se consideran decisiones confirmadas ni entornos probados.
 
 ---
 
@@ -695,6 +750,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-15         | Frontend     | Estrategia CSS y sistema de Design Tokens       | [Definición y justificación en 3.6](#36-at-15--estrategia-css-y-sistema-de-design-tokens)                    | CONFIRMADO |
 | AT-16         | Entorno      | Node.js 24 LTS y ES Modules                     | [Definición y justificación en 3.7](#37-at-16--entorno-de-ejecución-y-sistema-de-módulos-javascript)         | CONFIRMADO |
 | AT-17         | Pruebas      | Estrategia de pruebas                           | [Definición y justificación en 9.2](#92-at-17--estrategia-de-pruebas)                                        | CONFIRMADO |
+| AT-18         | Entornos     | Entornos de ejecución y gestión de secretos     | [Definición y justificación en 9.3](#93-at-18--entornos-de-ejecución-y-gestión-de-secretos)                  | CONFIRMADO |
 
 ---
 
@@ -708,10 +764,11 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 | Entorno JavaScript           | Concreciones de AT-16 según 3.7; Node.js 24 LTS y ESM confirmados               | Configuración y ejecución en Node.js 24; compatibilidad de dependencias y pruebas           |
 | Persistencia y migraciones   | Concreciones de AT-04, AT-05 y AT-12 según 5.1–5.3                              | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos               | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
-| Autenticación y seguridad    | Concreciones de AT-09 según 6.1 y privilegios técnicos                          | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
+| Autenticación y seguridad    | Concreciones de AT-09 y AT-18; permisos y rotación según 6.1 y 9.3              | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
 | Archivos privados            | Concreciones de AT-10 según 7.1; proveedor Vercel Blob confirmado               | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
 | Auditoría común              | Integración transversal y política de campos mínimos                            | Pruebas de los 15 códigos, JSONB, registro único e inmutabilidad                            |
-| Entornos y despliegue        | AT-11–AT-13 y AT-16 según 9.1, 5.3, 3.4 y 3.7; cuotas y coste cero              | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
+| Entornos y despliegue        | Concreciones de AT-11–AT-13, AT-16 y AT-18; cuotas y coste cero                 | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
+| Configuración y secretos     | Concreciones de AT-18 según 9.3; separación y protección confirmadas            | Datos y recursos aislados; permisos, rotación, restauración y seguridad verificadas         |
 | Pruebas automatizadas        | Concreciones de AT-17 según 9.2; estrategia y herramientas confirmadas          | Implementación y ejecución trazables al RFTP; resultados acreditados                        |
 
 **DIFERIDO:** datos concretos de demostración y ajuste justificado de índices a partir de consultas y planes reales, en las fases de preparación de datos, implementación y pruebas previstas en 5.6. No se difieren las decisiones que condicionen la arquitectura.
