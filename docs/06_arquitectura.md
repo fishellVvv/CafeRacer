@@ -54,6 +54,7 @@ El stack del frontend queda confirmado mediante AT-01, la arquitectura general m
 | Stack frontend                     | CONFIRMADO | AT-01, definida en 3.1                                                    |
 | Renderizado y navegación           | CONFIRMADO | SPA con CSR y React Router declarativo; AT-13, definida en 3.4            |
 | Organización y datos del frontend  | CONFIRMADO | Funcionalidades, hooks, Context, TanStack Query y fetch; AT-14, en 3.5    |
+| Estilos y tokens de diseño         | CONFIRMADO | CSS Modules y CSS Custom Properties; AT-15, definida en 3.6               |
 | Arquitectura general               | CONFIRMADO | Cliente-servidor con backend monolítico modular; AT-02, definida en 3.2   |
 | Plataforma y framework del backend | CONFIRMADO | Node.js + Express 5 + JavaScript; AT-03, definida en 3.3                  |
 | Validación y errores HTTP          | CONFIRMADO | Zod, middleware de Express 5 y RFC 9457; AT-08, definida en 4.3           |
@@ -85,9 +86,9 @@ Tras analizar JavaScript nativo frente a React, se confirma el siguiente stack:
 - El frontend consumirá la API del backend y no tendrá acceso directo a PostgreSQL. La elección del frontend no confirma tecnologías del backend.
 - Las validaciones de interfaz ayudarán al usuario, pero el backend deberá validar los datos y garantizar autorización, reglas de negocio, integridad y consistencia transaccional. El estado de la interfaz no sustituirá esas garantías, conforme a R02 y a los apartados 5 y 6 de este documento.
 
-El renderizado y el enrutamiento se concretan mediante AT-13, en 3.4; la organización del frontend y la gestión de estado y datos, mediante AT-14, en 3.5. Se mantienen el stack de AT-01 y el alojamiento de AT-11.
+El renderizado y el enrutamiento se concretan mediante AT-13, en 3.4; la organización del frontend y la gestión de estado y datos, mediante AT-14, en 3.5; y la estrategia CSS y los tokens de diseño, mediante AT-15, en 3.6. Se mantienen el stack de AT-01 y el alojamiento de AT-11.
 
-**PENDIENTE:** diseño detallado de navegación y estrategia CSS; concreciones de organización y gestión de datos según AT-14; configuración y verificación del despliegue según AT-11 y AT-13. Las decisiones confirmadas no cierran estos detalles.
+**PENDIENTE:** diseño detallado de navegación; concreciones de organización y gestión de datos según AT-14; diseño visual y concreciones de estilos según AT-15; configuración y verificación del despliegue según AT-11 y AT-13. Las decisiones confirmadas no cierran estos detalles.
 
 ---
 
@@ -168,9 +169,9 @@ Las protecciones de navegación de React no sustituirán la autorización del se
 
 La indexación del contenido dinámico puede presentar limitaciones propias de CSR y no se garantiza que todos los buscadores procesen e indexen correctamente las páginas. Se prestará atención al recurso inexistente y a los posibles problemas de soft 404, tomando como referencia los [fundamentos de SEO con JavaScript de Google](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics). No se incorporan prerenderizado ni servicios externos de SEO como soluciones adicionales.
 
-La organización por funcionalidades y las herramientas de gestión de estado y datos se concretan mediante AT-14, en 3.5, conservando React Router declarativo para la navegación.
+La organización por funcionalidades y las herramientas de gestión de estado y datos se concretan mediante AT-14, en 3.5; la estrategia CSS y los tokens de diseño, mediante AT-15, en 3.6. Se conserva React Router declarativo para la navegación.
 
-**PENDIENTE:** inventario definitivo de rutas y páginas; diseño de navegación y layouts concretos; estrategia CSS y diseño responsive detallado; concreciones de organización, consultas, carga y caché según AT-14; comportamiento preciso de los controles de navegación autenticada; tratamiento visual de errores y estados especiales, incluidos recursos inexistentes y soft 404; configuración exacta del despliegue combinado React–Express y convivencia entre Vite, Express y Functions; verificación del fallback y de `/api/*`; y pruebas de navegación, accesibilidad, autenticación y comportamiento en Vercel. La integración no se presenta como implementada o probada.
+**PENDIENTE:** inventario definitivo de rutas y páginas; diseño de navegación y layouts concretos; diseño responsive detallado y concreciones de estilos según AT-15; concreciones de organización, consultas, carga y caché según AT-14; comportamiento preciso de los controles de navegación autenticada; tratamiento visual de errores y estados especiales, incluidos recursos inexistentes y soft 404; configuración exacta del despliegue combinado React–Express y convivencia entre Vite, Express y Functions; verificación del fallback y de `/api/*`; y pruebas de navegación, accesibilidad, autenticación y comportamiento en Vercel. La integración no se presenta como implementada o probada.
 
 ---
 
@@ -218,7 +219,47 @@ TanStack Query no reemplaza a `fetch`, React Router ni Express. Por ejemplo, tra
 
 **Consecuencias arquitectónicas:** los componentes y hooks consumirán funciones de acceso HTTP reutilizables; el estado local y compartido de interfaz permanecerá diferenciado de la caché de datos remotos. Autorización, validación obligatoria, reglas de negocio y coordinación transaccional conservarán sus responsabilidades en el backend. Esta decisión no define endpoints ni presenta integración, funcionalidades o garantías como implementadas o probadas.
 
-**PENDIENTE:** estructura definitiva de directorios; inventario de módulos, componentes y hooks; diseño de funciones de acceso a la API; convenciones de claves de consultas; políticas de caducidad y revalidación; tratamiento detallado de errores y respuestas HTTP; configuración de mutaciones e invalidaciones; estrategias de carga, paginación y filtros cuando corresponda; gestión concreta de peticiones y caché en cambios de identidad; y pruebas funcionales, de seguridad y rendimiento. Son concreciones técnicas, no requisitos nuevos. La estrategia CSS y el diseño detallado de navegación conservan los pendientes de AT-01 y AT-13.
+**PENDIENTE:** estructura definitiva de directorios; inventario de módulos, componentes y hooks; diseño de funciones de acceso a la API; convenciones de claves de consultas; políticas de caducidad y revalidación; tratamiento detallado de errores y respuestas HTTP; configuración de mutaciones e invalidaciones; estrategias de carga, paginación y filtros cuando corresponda; gestión concreta de peticiones y caché en cambios de identidad; y pruebas funcionales, de seguridad y rendimiento. Son concreciones técnicas, no requisitos nuevos. La estrategia CSS queda confirmada mediante AT-15, en 3.6, manteniendo la organización por funcionalidades; el diseño detallado de navegación conserva los pendientes de AT-13.
+
+---
+
+### 3.6. AT-15 · Estrategia CSS y sistema de Design Tokens
+
+**Estado:** CONFIRMADO
+
+Se utilizará CSS estándar, con CSS Modules para los estilos específicos de componentes y funcionalidades y CSS global limitado a estilos generales y definiciones compartidas. Los Design Tokens se implementarán directamente mediante CSS Custom Properties. Flexbox, Grid y media queries permitirán construir las interfaces responsive.
+
+El alcance inicial no incorporará frameworks CSS, preprocesadores, soluciones CSS-in-JS ni sistemas adicionales de generación de estilos. No se añadirán Tailwind CSS, Sass ni otras dependencias para esta responsabilidad.
+
+**Justificación:** CSS estándar y el soporte de CSS Modules de Vite encajan con React, JavaScript y JSX de AT-01 y con la SPA de AT-13. Los estilos específicos favorecen la modularidad y reducen colisiones de nombres de clases; los tokens compartidos permiten mantener decisiones visuales coherentes entre las áreas públicas, privadas y administrativas. La estrategia complementa la organización por funcionalidades de AT-14 sin imponer una estructura rígida ni añadir herramientas innecesarias al TFG.
+
+**Organización conceptual de los tokens:**
+
+- **Primitivos:** valores concretos sin responsabilidad funcional asignada directamente. Ejemplos ilustrativos: `--palette-blue-400`, `--palette-neutral-900`, `--space-4` y `--radius-medium`. Sus nombres y escalas se definirán progresivamente, evitando valores innecesarios.
+- **Semánticos:** expresan la finalidad visual, como `--color-background`, `--color-surface`, `--color-text-primary`, `--color-border`, `--color-action-primary` y `--color-status-success`. Referenciarán preferentemente primitivos mediante `var()`. Los componentes utilizarán normalmente estos tokens para no depender de colores o valores físicos concretos.
+- **Específicos de componentes:** opcionales cuando una decisión particular no esté adecuadamente representada por un token semántico compartido. Ejemplos ilustrativos: `--button-bg`, `--card-radius` y `--navigation-height`. Se priorizará reutilizar tokens semánticos comunes; no se exigirá un token propio por componente ni una jerarquía artificial de tres niveles para cada valor.
+
+Los ejemplos no fijan una nomenclatura definitiva, paleta o catálogo de variables. La metodología se inspira en las referencias siguientes, sin copiar sus paletas o estilos ni adoptar sus herramientas:
+
+- [Adobe Spectrum · Design Tokens](https://spectrum.adobe.com/foundations/design-data/design-tokens): decisiones reutilizables y distinción entre primitivos, semánticos y específicos de componentes.
+- [USWDS · Design Tokens](https://designsystem.digital.gov/design-tokens/): escalas compartidas y selección coherente de valores.
+- [DTCG · Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/): referencia conceptual de intercambio de tokens. Seguir una metodología de tokens no equivale a cumplir formalmente este formato; CafeRacer no adoptará su formato JSON interoperable y utilizará propiedades personalizadas CSS sin herramientas adicionales.
+
+**Convenciones y mantenimiento:**
+
+- Nombres descriptivos, consistentes y en inglés, separando valores concretos y finalidad visual.
+- Evitar colores dispersos en los estilos de componentes cuando exista un token apropiado, duplicaciones y alias sin una responsabilidad diferenciada.
+- Mantener diferenciados los tokens de acciones y los de estados.
+- Compartir escalas de espaciado, tamaños y radios cuando aporten consistencia, admitiendo excepciones justificadas para propiedades que requieran valores específicos.
+- Incorporar tokens progresivamente según necesidades reales y comprobar las combinaciones de texto, fondo, controles y estados conforme a los criterios de contraste y accesibilidad aplicables.
+
+**Temas visuales:** la organización permitirá sobrescribir tokens semánticos mediante selectores CSS, por ejemplo con `data-theme`, conservando la independencia entre estilos de componentes y valores de cada tema. Esta capacidad no confirma el tema predeterminado, la paleta, un selector claro/oscuro ni la persistencia de preferencias. Esas decisiones corresponden al diseño visual y de interfaces posterior.
+
+**Integración y consecuencias arquitectónicas:** los estilos específicos podrán situarse junto a sus componentes en archivos `.module.css`, conforme a AT-14. Las propiedades compartidas estarán disponibles en el ámbito CSS de los componentes que las necesiten. Se aprovechará el soporte nativo de Vite, manteniendo pendientes la organización física de archivos y su integración concreta al iniciar la implementación. Se toman como referencias técnicas las [propiedades personalizadas CSS de MDN](https://developer.mozilla.org/es/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties) y el [soporte de CSS Modules de Vite](https://vite.dev/guide/features#css-modules).
+
+**El sistema básico de tokens deberá establecerse desde el primer incremento de implementación del frontend**, antes de desarrollar extensamente los componentes visuales. No se exige anticipar todas las variables del sistema de diseño. La decisión no acredita estilos implementados ni accesibilidad probada.
+
+**PENDIENTE:** identidad visual, paleta y tema predeterminado; decisión sobre selector de temas y persistencia de preferencias cuando corresponda; nombres, valores y escalas definitivos de tokens; organización concreta de archivos globales y módulos; diseño responsive detallado; y comprobaciones de contraste y accesibilidad de las combinaciones reales. El diseño detallado de navegación conserva los pendientes de AT-13 y la estructura física del frontend los de AT-14.
 
 ---
 
@@ -551,6 +592,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-12         | Persistencia | PostgreSQL gestionado mediante Neon             | [Definición y justificación en 5.3](#53-at-12--postgresql-gestionado-mediante-neon)                          | CONFIRMADO |
 | AT-13         | Frontend     | Renderizado y enrutamiento del frontend         | [Definición y justificación en 3.4](#34-at-13--renderizado-y-enrutamiento-del-frontend)                      | CONFIRMADO |
 | AT-14         | Frontend     | Organización del frontend y gestión de datos    | [Definición y justificación en 3.5](#35-at-14--organización-del-frontend-y-gestión-de-datos)                 | CONFIRMADO |
+| AT-15         | Frontend     | Estrategia CSS y sistema de Design Tokens       | [Definición y justificación en 3.6](#36-at-15--estrategia-css-y-sistema-de-design-tokens)                    | CONFIRMADO |
 
 ---
 
@@ -560,7 +602,7 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 
 | Dependencia                  | Resolver durante arquitectura — PENDIENTE                                       | Desarrollo o verificación posterior                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Frontend, backend y API      | Concreciones de AT-01, AT-03, AT-06–AT-08 y AT-13–AT-14 según 3 y 4             | Implementación y pruebas: flujos, navegación, accesibilidad, caché, seguridad y rendimiento |
+| Frontend, backend y API      | Concreciones de AT-01, AT-03, AT-06–AT-08 y AT-13–AT-15 según 3 y 4             | Implementación y pruebas: flujos, navegación, accesibilidad, caché, seguridad y rendimiento |
 | Persistencia y migraciones   | Concreciones de AT-04, AT-05 y AT-12 según 5.1–5.3                              | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos               | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
 | Autenticación y seguridad    | Concreciones de AT-09 según 6.1 y privilegios técnicos                          | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
