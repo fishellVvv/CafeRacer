@@ -95,6 +95,10 @@ If implementation reveals that a documented decision must change, report the dis
 
 If some information is still unknown, mark it clearly as pending instead of inventing it.
 
+Whenever you create or modify Markdown files, run Markdownlint on every changed `.md` file using the project's active rules and configuration before completing the task. Check all enabled rules, not only those motivating the change. Fix warnings introduced by your changes without disabling rules to hide them, while preserving content, links, anchors, document structure and existing decisions. Identify and report pre-existing or out-of-scope warnings without unsolicited bulk corrections.
+
+In the final summary of each documentation task, state the validation command or method and its actual result. If validation cannot run, explain why; never claim Markdownlint passed without running it.
+
 ## Language conventions
 
 Use these conventions unless the current task explicitly requires otherwise:

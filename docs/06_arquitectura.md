@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado: EN ELABORACIÓN — DISEÑO DE ARQUITECTURA TÉCNICA**
+**Estado:** EN ELABORACIÓN — DISEÑO DE ARQUITECTURA TÉCNICA
 
 Este documento recoge la definición incremental de la arquitectura de CafeRacer, sus condicionantes heredados y las decisiones técnicas confirmadas durante esta fase. Distingue los aspectos todavía pendientes y no acredita implementación o pruebas ejecutadas.
 
@@ -42,19 +42,19 @@ Cada decisión futura deberá indicar sus requisitos o casos de uso afectados y 
 
 El stack del frontend queda confirmado mediante AT-01, la arquitectura general mediante AT-02 y la plataforma y el framework del backend mediante AT-03. Los detalles técnicos pendientes se concretarán conforme se analicen y aprueben las decisiones correspondientes.
 
-| Ámbito                                    | Estado     | Situación actual                                                         |
-| ----------------------------------------- | ---------- | ------------------------------------------------------------------------ |
-| Sistema gestor relacional                 | CONFIRMADO | PostgreSQL, conforme al apartado 5 del modelo de datos; versión pendiente |
-| Stack frontend                            | CONFIRMADO | AT-01, definida en 3.1                                                    |
-| Arquitectura general                      | CONFIRMADO | Cliente-servidor con backend monolítico modular; AT-02, definida en 3.2   |
-| Plataforma y framework del backend        | CONFIRMADO | Node.js + Express 5 + JavaScript; AT-03, definida en 3.3                  |
-| Resto de herramientas                     | PENDIENTE  | Por concretar con las decisiones de backend y despliegue                  |
+| Ámbito                             | Estado     | Situación actual                                                          |
+| ---------------------------------- | ---------- | ------------------------------------------------------------------------- |
+| Sistema gestor relacional          | CONFIRMADO | PostgreSQL, conforme al apartado 5 del modelo de datos; versión pendiente |
+| Stack frontend                     | CONFIRMADO | AT-01, definida en 3.1                                                    |
+| Arquitectura general               | CONFIRMADO | Cliente-servidor con backend monolítico modular; AT-02, definida en 3.2   |
+| Plataforma y framework del backend | CONFIRMADO | Node.js + Express 5 + JavaScript; AT-03, definida en 3.3                  |
+| Resto de herramientas              | PENDIENTE  | Por concretar con las decisiones de backend y despliegue                  |
 
 Las restantes tecnologías de la línea base del README mantienen su carácter inicial hasta que exista una decisión confirmada.
 
 ### 3.1. AT-01 · Stack tecnológico del frontend
 
-**Estado: CONFIRMADO**
+**Estado:** CONFIRMADO
 
 Tras analizar JavaScript nativo frente a React, se confirma el siguiente stack:
 
@@ -80,7 +80,7 @@ Tras analizar JavaScript nativo frente a React, se confirma el siguiente stack:
 
 ### 3.2. AT-02 · Arquitectura cliente-servidor con backend monolítico modular
 
-**Estado: CONFIRMADO**
+**Estado:** CONFIRMADO
 
 CafeRacer seguirá una arquitectura cliente-servidor. El frontend estará diferenciado lógicamente del backend y mantendrá el stack de AT-01. El backend será una única aplicación de servidor, organizada internamente en módulos con responsabilidades diferenciadas.
 
@@ -103,7 +103,7 @@ Las responsabilidades transversales, como autorización y auditoría, se aplicar
 
 ### 3.3. AT-03 · Plataforma y framework del backend
 
-**Estado: CONFIRMADO**
+**Estado:** CONFIRMADO
 
 Tras comparar Express y Fastify, se confirma el siguiente stack para implementar el backend monolítico modular de AT-02:
 
@@ -150,7 +150,7 @@ La generación de DDL y migraciones y la comprobación de restricciones se reser
 
 ### 5.1. AT-04 · Acceso a PostgreSQL mediante `pg` y SQL directo
 
-**Estado: CONFIRMADO**
+**Estado:** CONFIRMADO
 
 Se utilizará `pg` (node-postgres) para acceder a PostgreSQL desde la aplicación Node.js de AT-03, dentro del backend monolítico modular de AT-02. Las operaciones de persistencia utilizarán SQL directo y consultas parametrizadas, sin incorporar un ORM ni un query builder.
 
@@ -220,12 +220,12 @@ Este registro se completará incrementalmente con decisiones propias de esta fas
 
 Cada entrada recoge su referencia o justificación y su estado explícito. La definición de cada decisión se desarrolla en su apartado correspondiente, evitando duplicarla en el registro.
 
-| Identificador | Ámbito   | Decisión                       | Justificación o referencia                                                     | Estado     |
-| ------------- | -------- | ------------------------------ | ------------------------------------------------------------------------------ | ---------- |
-| AT-01         | Frontend | Stack tecnológico del frontend | [Definición y justificación en 3.1](#31-at-01--stack-tecnológico-del-frontend) | CONFIRMADO |
-| AT-02         | Sistema  | Arquitectura general           | [Definición y justificación en 3.2](#32-at-02--arquitectura-cliente-servidor-con-backend-monolítico-modular) | CONFIRMADO |
-| AT-03         | Backend  | Plataforma y framework del backend | [Definición y justificación en 3.3](#33-at-03--plataforma-y-framework-del-backend) | CONFIRMADO |
-| AT-04         | Persistencia | Acceso a PostgreSQL mediante `pg` y SQL directo | [Definición y justificación en 5.1](#51-at-04--acceso-a-postgresql-mediante-pg-y-sql-directo) | CONFIRMADO |
+| Identificador | Ámbito       | Decisión                                        | Justificación o referencia                                                                                   | Estado     |
+| ------------- | ------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------- |
+| AT-01         | Frontend     | Stack tecnológico del frontend                  | [Definición y justificación en 3.1](#31-at-01--stack-tecnológico-del-frontend)                               | CONFIRMADO |
+| AT-02         | Sistema      | Arquitectura general                            | [Definición y justificación en 3.2](#32-at-02--arquitectura-cliente-servidor-con-backend-monolítico-modular) | CONFIRMADO |
+| AT-03         | Backend      | Plataforma y framework del backend              | [Definición y justificación en 3.3](#33-at-03--plataforma-y-framework-del-backend)                           | CONFIRMADO |
+| AT-04         | Persistencia | Acceso a PostgreSQL mediante `pg` y SQL directo | [Definición y justificación en 5.1](#51-at-04--acceso-a-postgresql-mediante-pg-y-sql-directo)                | CONFIRMADO |
 
 ---
 
@@ -233,15 +233,15 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 
 Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisiones-consolidadas-y-dependencias-reales) se distribuyen así, sin reabrir decisiones confirmadas:
 
-| Dependencia                  | Resolver durante arquitectura — PENDIENTE                                  | Desarrollo o verificación posterior                                                         |
-| ---------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Frontend, backend y API       | Pendientes de AT-01 y AT-03; organización interna y API detallada según 4 | Implementación y pruebas de los flujos existentes                                           |
+| Dependencia                  | Resolver durante arquitectura — PENDIENTE                                       | Desarrollo o verificación posterior                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Frontend, backend y API      | Pendientes de AT-01 y AT-03; organización interna y API detallada según 4       | Implementación y pruebas de los flujos existentes                                           |
 | Persistencia y migraciones   | Versión de PostgreSQL, migraciones y concreciones pendientes de AT-04 según 5.1 | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
-| Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos          | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
-| Autenticación y seguridad    | Sesiones, biblioteca y parámetros de Argon2id y privilegios técnicos       | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
-| Archivos privados            | Proveedor, política de cargas y bibliotecas de validación                  | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
-| Auditoría común              | Integración transversal y política de campos mínimos                       | Pruebas de los 15 códigos, JSONB, registro único e inmutabilidad                            |
-| Entornos y despliegue        | Estrategia de ejecución y configuración                                    | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
+| Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos               | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
+| Autenticación y seguridad    | Sesiones, biblioteca y parámetros de Argon2id y privilegios técnicos            | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
+| Archivos privados            | Proveedor, política de cargas y bibliotecas de validación                       | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
+| Auditoría común              | Integración transversal y política de campos mínimos                            | Pruebas de los 15 códigos, JSONB, registro único e inmutabilidad                            |
+| Entornos y despliegue        | Estrategia de ejecución y configuración                                         | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
 
 **DIFERIDO:** datos concretos de demostración y ajuste justificado de índices a partir de consultas y planes reales, en las fases de preparación de datos, implementación y pruebas previstas en 5.6. No se difieren las decisiones que condicionen la arquitectura.
 

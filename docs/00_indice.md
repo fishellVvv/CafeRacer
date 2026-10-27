@@ -10,14 +10,14 @@ La documentación contenida en `docs/` constituye la referencia interna estable 
 
 ## 1. Documentación actual
 
-| Documento                                              | Contenido principal                                                                 | Estado        |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------- | ------------- |
-| [`01_contexto_y_alcance.md`](01_contexto_y_alcance.md) | Contexto del proyecto, objetivos, alcance funcional, límites y ampliaciones futuras | Estable       |
-| [`02_actores_y_permisos.md`](02_actores_y_permisos.md) | Actores funcionales, roles, permisos y restricciones de acceso                      | Estable       |
-| [`03_requisitos_rftp.md`](03_requisitos_rftp.md)       | Requisitos, funciones, tareas y pruebas previstas, con trazabilidad RFTP            | Estable       |
-| [`04_casos_de_uso.md`](04_casos_de_uso.md)             | Inventario y especificación de casos de uso y diagramas UML asociados               | Estable       |
+| Documento                                              | Contenido principal                                                                    | Estado                                                                    |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [`01_contexto_y_alcance.md`](01_contexto_y_alcance.md) | Contexto del proyecto, objetivos, alcance funcional, límites y ampliaciones futuras    | Estable                                                                   |
+| [`02_actores_y_permisos.md`](02_actores_y_permisos.md) | Actores funcionales, roles, permisos y restricciones de acceso                         | Estable                                                                   |
+| [`03_requisitos_rftp.md`](03_requisitos_rftp.md)       | Requisitos, funciones, tareas y pruebas previstas, con trazabilidad RFTP               | Estable                                                                   |
+| [`04_casos_de_uso.md`](04_casos_de_uso.md)             | Inventario y especificación de casos de uso y diagramas UML asociados                  | Estable                                                                   |
 | [`05_modelo_de_datos.md`](05_modelo_de_datos.md)       | Modelos conceptual, lógico-relacional y físico; revisión de normalización e integridad | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
-| [`06_arquitectura.md`](06_arquitectura.md) | Estructura de arquitectura técnica, condicionantes heredados y decisiones pendientes | En elaboración |
+| [`06_arquitectura.md`](06_arquitectura.md)             | Estructura de arquitectura técnica, condicionantes heredados y decisiones pendientes   | En elaboración                                                            |
 
 ---
 
@@ -76,15 +76,15 @@ La definición funcional de CafeRacer se encuentra actualmente consolidada media
 
 La fase de diseño documental del modelo de datos está cerrada. Se conservan las 23 tablas, 206 columnas, 51 relaciones confirmadas y decisiones D01–D08.
 
-| Ámbito | Estado |
-| --- | --- |
-| Modelo conceptual | Documentado y revisado |
-| Modelo lógico-relacional | Documentado y revisado |
-| Diseño físico | Especificación documental de las 23 tablas completada y revisada |
-| Normalización y dependencias funcionales | Revisión formal documentada en 4.5, con excepción controlada a 3FN en `membership_requests`; no se declara 3FN estricta para todas las tablas |
-| Integridad | Mecanismos previstos revisados documentalmente en 6; F01, F02 y R01 incorporados |
-| Implementación PostgreSQL, DDL y migraciones | Pendientes |
-| Pruebas ejecutables de restricciones, integridad, transacciones, concurrencia y rendimiento | Pendientes |
+| Ámbito                                                                                      | Estado                                                                                                                                        |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Modelo conceptual                                                                           | Documentado y revisado                                                                                                                        |
+| Modelo lógico-relacional                                                                    | Documentado y revisado                                                                                                                        |
+| Diseño físico                                                                               | Especificación documental de las 23 tablas completada y revisada                                                                              |
+| Normalización y dependencias funcionales                                                    | Revisión formal documentada en 4.5, con excepción controlada a 3FN en `membership_requests`; no se declara 3FN estricta para todas las tablas |
+| Integridad                                                                                  | Mecanismos previstos revisados documentalmente en 6; F01, F02 y R01 incorporados                                                              |
+| Implementación PostgreSQL, DDL y migraciones                                                | Pendientes                                                                                                                                    |
+| Pruebas ejecutables de restricciones, integridad, transacciones, concurrencia y rendimiento | Pendientes                                                                                                                                    |
 
 Las dependencias reales de backend, acceso a PostgreSQL, seguridad, almacenamiento privado, despliegue y datos iniciales se asignan a las fases siguientes en 5.6 del modelo de datos. El cierre documental no acredita una base de datos implementada, validada en PostgreSQL o probada.
 
