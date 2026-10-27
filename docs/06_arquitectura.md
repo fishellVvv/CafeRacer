@@ -53,6 +53,7 @@ El stack del frontend queda confirmado mediante AT-01, la arquitectura general m
 | Sistema gestor relacional          | CONFIRMADO | PostgreSQL 18 en Neon Free; AT-12, definida en 5.3                        |
 | Stack frontend                     | CONFIRMADO | AT-01, definida en 3.1                                                    |
 | Renderizado y navegación           | CONFIRMADO | SPA con CSR y React Router declarativo; AT-13, definida en 3.4            |
+| Organización y datos del frontend  | CONFIRMADO | Funcionalidades, hooks, Context, TanStack Query y fetch; AT-14, en 3.5    |
 | Arquitectura general               | CONFIRMADO | Cliente-servidor con backend monolítico modular; AT-02, definida en 3.2   |
 | Plataforma y framework del backend | CONFIRMADO | Node.js + Express 5 + JavaScript; AT-03, definida en 3.3                  |
 | Validación y errores HTTP          | CONFIRMADO | Zod, middleware de Express 5 y RFC 9457; AT-08, definida en 4.3           |
@@ -84,9 +85,9 @@ Tras analizar JavaScript nativo frente a React, se confirma el siguiente stack:
 - El frontend consumirá la API del backend y no tendrá acceso directo a PostgreSQL. La elección del frontend no confirma tecnologías del backend.
 - Las validaciones de interfaz ayudarán al usuario, pero el backend deberá validar los datos y garantizar autorización, reglas de negocio, integridad y consistencia transaccional. El estado de la interfaz no sustituirá esas garantías, conforme a R02 y a los apartados 5 y 6 de este documento.
 
-El renderizado y el enrutamiento se concretan mediante AT-13, en 3.4, manteniendo el stack de AT-01 y el alojamiento de AT-11.
+El renderizado y el enrutamiento se concretan mediante AT-13, en 3.4; la organización del frontend y la gestión de estado y datos, mediante AT-14, en 3.5. Se mantienen el stack de AT-01 y el alojamiento de AT-11.
 
-**PENDIENTE:** diseño detallado de navegación, estrategia CSS, gestión de estado compartido y organización definitiva del frontend, conforme a las concreciones de AT-13; configuración y verificación del despliegue según AT-11. No se seleccionan paquetes adicionales para resolver estos pendientes.
+**PENDIENTE:** diseño detallado de navegación y estrategia CSS; concreciones de organización y gestión de datos según AT-14; configuración y verificación del despliegue según AT-11 y AT-13. Las decisiones confirmadas no cierran estos detalles.
 
 ---
 
@@ -167,7 +168,57 @@ Las protecciones de navegación de React no sustituirán la autorización del se
 
 La indexación del contenido dinámico puede presentar limitaciones propias de CSR y no se garantiza que todos los buscadores procesen e indexen correctamente las páginas. Se prestará atención al recurso inexistente y a los posibles problemas de soft 404, tomando como referencia los [fundamentos de SEO con JavaScript de Google](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics). No se incorporan prerenderizado ni servicios externos de SEO como soluciones adicionales.
 
-**PENDIENTE:** inventario definitivo de rutas y páginas; diseño de navegación y layouts concretos; organización física del frontend; estrategia CSS y diseño responsive detallado; gestión del estado compartido; convenciones de consultas, carga de datos y caché del frontend; comportamiento preciso de los controles de navegación autenticada; tratamiento visual de errores y estados especiales, incluidos recursos inexistentes y soft 404; configuración exacta del despliegue combinado React–Express y convivencia entre Vite, Express y Functions; verificación del fallback y de `/api/*`; y pruebas de navegación, accesibilidad, autenticación y comportamiento en Vercel. No se seleccionan bibliotecas adicionales ni se presenta la integración como implementada o probada.
+La organización por funcionalidades y las herramientas de gestión de estado y datos se concretan mediante AT-14, en 3.5, conservando React Router declarativo para la navegación.
+
+**PENDIENTE:** inventario definitivo de rutas y páginas; diseño de navegación y layouts concretos; estrategia CSS y diseño responsive detallado; concreciones de organización, consultas, carga y caché según AT-14; comportamiento preciso de los controles de navegación autenticada; tratamiento visual de errores y estados especiales, incluidos recursos inexistentes y soft 404; configuración exacta del despliegue combinado React–Express y convivencia entre Vite, Express y Functions; verificación del fallback y de `/api/*`; y pruebas de navegación, accesibilidad, autenticación y comportamiento en Vercel. La integración no se presenta como implementada o probada.
+
+---
+
+### 3.5. AT-14 · Organización del frontend y gestión de datos
+
+**Estado:** CONFIRMADO
+
+Se confirma la siguiente estrategia para el frontend React de AT-01 y la SPA de AT-13:
+
+| Ámbito                        | Solución                                   |
+| ----------------------------- | ------------------------------------------ |
+| Organización del frontend     | Por funcionalidades                        |
+| Componentes reutilizables     | Elementos compartidos cuando corresponda   |
+| Estado local                  | Hooks nativos de React                     |
+| Estado compartido de interfaz | React Context cuando sea necesario         |
+| Datos procedentes del backend | TanStack Query para React                  |
+| Peticiones HTTP               | API nativa `fetch`                         |
+| Navegación                    | React Router declarativo, conforme a AT-13 |
+
+No se incorporarán Redux, Zustand, Axios ni otros gestores de estado o clientes HTTP en esta fase. TanStack Query responde a la necesidad concreta de gestionar datos del servidor, sin añadir otros servicios o tecnologías.
+
+**Organización por funcionalidades:** se agrupará preferentemente el código relacionado con cada funcionalidad, que podrá contener sus componentes, hooks y operaciones de acceso a la API según sus necesidades. Autenticación, establecimientos, rutas y reservas son ejemplos de ámbitos, sin cerrar un inventario de módulos o carpetas. Habrá responsabilidades compartidas para inicialización y configuración de React, proveedores y navegación, componentes reutilizables, cliente HTTP y utilidades transversales. No se exige un directorio por responsabilidad; la estructura física se concretará al preparar la implementación.
+
+**Justificación:** agrupar el código por funcionalidades facilita localizarlo y mantenerlo, favorece la reutilización de componentes y reduce el acoplamiento entre ámbitos. Mantiene coherencia con la modularidad del backend de AT-06, con responsabilidades diferentes en cliente y servidor, y permite crecer progresivamente sin imponer una arquitectura excesivamente compleja. Separar estado de interfaz y datos remotos evita replicar su gestión de forma particular en cada componente y resulta proporcionado a las áreas públicas, privadas y administrativas de los casos de uso existentes.
+
+**Estado de interfaz y estado del servidor:**
+
+- **Local:** hooks nativos, principalmente `useState` y `useReducer` cuando la complejidad lo justifique, para formularios, pestañas seleccionadas y controles de interfaz.
+- **Compartido de interfaz:** React Context cuando información propia de la interfaz deba compartirse entre componentes distantes. No se utilizará indiscriminadamente ni para replicar el almacenamiento de datos del servidor.
+- **Del servidor:** TanStack Query gestionará consultas y caché de establecimientos, rutas, eventos, perfil, reservas, saldos e historiales de créditos, estado de membresía y consultas administrativas obtenidos mediante la API Express. La fuente de verdad seguirá siendo el backend y PostgreSQL, no la caché del navegador.
+
+**Consultas y comunicación HTTP:** TanStack Query coordinará consultas, caché temporal en memoria, estados de carga y error, revalidación cuando corresponda, mutaciones e invalidación de consultas relacionadas tras operaciones satisfactorias. Las peticiones se realizarán mediante `fetch` nativo, encapsulado en funciones reutilizables coherentes con los contratos de AT-07 y los errores de AT-08. Estas funciones deberán reconocer las respuestas HTTP de error y comunicarlas a TanStack Query; su tratamiento detallado sigue pendiente. Se toman como referencia la [gestión de estado del servidor de TanStack Query](https://tanstack.com/query/latest/docs/framework/react/overview) y sus [funciones de consulta con fetch y tratamiento de errores](https://tanstack.com/query/latest/docs/framework/react/guides/query-functions).
+
+TanStack Query no reemplaza a `fetch`, React Router ni Express. Por ejemplo, tras confirmar una reserva podrán invalidarse las consultas de reservas del usuario, saldo de créditos y disponibilidad del recurso. La operación de negocio y sus garantías transaccionales se ejecutarán íntegramente en el backend; invalidar caché no garantiza consistencia transaccional ni actualización instantánea entre usuarios. La API Express conservará su independencia respecto a la organización y las bibliotecas del frontend.
+
+**Eficiencia y coste cero:** TanStack Query es una biblioteca gratuita y de código abierto que se ejecutará en el frontend, sin infraestructura adicional. Se mantiene el condicionante económico del apartado 2: evitar consultas duplicadas innecesarias, reutilizar datos temporales cuando proceda, configurar conscientemente la actualización automática, evitar sondeo periódico indiscriminado e invalidar consultas relacionadas tras modificaciones confirmadas. Se distinguirán las necesidades de información pública y datos sensibles o cambiantes. Los [valores predeterminados de TanStack Query](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults) deberán revisarse; no se fijan todavía `staleTime`, `gcTime`, reintentos ni intervalos. Sus valores dependerán de cada funcionalidad y sus pruebas. La biblioteca no garantiza por sí sola un consumo determinado de Vercel o Neon.
+
+**Sesiones, seguridad y datos privados:** se mantienen las sesiones mediante cookies y PostgreSQL de AT-09 y el mismo origen de AT-13. El frontend podrá consultar al backend el estado actual de autenticación. La caché no será autoridad de permisos: el servidor seguirá comprobando identidad, cuenta activa, rol, establecimiento, membresía y autorización cuando corresponda.
+
+- No se almacenarán contraseñas, tokens de sesión ni credenciales en la caché del frontend.
+- La caché privada permanecerá en memoria, sin persistencia en `localStorage`, `sessionStorage` o IndexedDB.
+- Al cerrar sesión o cambiar de identidad se gestionarán las peticiones pendientes y se limpiarán los datos privados temporales, evitando que respuestas tardías repongan información de la identidad anterior. El mecanismo concreto deberá diseñarse y probarse.
+- Las mutaciones sensibles no se reintentarán automáticamente sin una política segura de idempotencia.
+- Las operaciones HTTP respetarán la protección CSRF y los demás mecanismos de seguridad de la API.
+
+**Consecuencias arquitectónicas:** los componentes y hooks consumirán funciones de acceso HTTP reutilizables; el estado local y compartido de interfaz permanecerá diferenciado de la caché de datos remotos. Autorización, validación obligatoria, reglas de negocio y coordinación transaccional conservarán sus responsabilidades en el backend. Esta decisión no define endpoints ni presenta integración, funcionalidades o garantías como implementadas o probadas.
+
+**PENDIENTE:** estructura definitiva de directorios; inventario de módulos, componentes y hooks; diseño de funciones de acceso a la API; convenciones de claves de consultas; políticas de caducidad y revalidación; tratamiento detallado de errores y respuestas HTTP; configuración de mutaciones e invalidaciones; estrategias de carga, paginación y filtros cuando corresponda; gestión concreta de peticiones y caché en cambios de identidad; y pruebas funcionales, de seguridad y rendimiento. Son concreciones técnicas, no requisitos nuevos. La estrategia CSS y el diseño detallado de navegación conservan los pendientes de AT-01 y AT-13.
 
 ---
 
@@ -499,6 +550,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-11         | Despliegue   | Despliegue de CafeRacer en Vercel               | [Definición y justificación en 9.1](#91-at-11--despliegue-de-caferacer-en-vercel)                            | CONFIRMADO |
 | AT-12         | Persistencia | PostgreSQL gestionado mediante Neon             | [Definición y justificación en 5.3](#53-at-12--postgresql-gestionado-mediante-neon)                          | CONFIRMADO |
 | AT-13         | Frontend     | Renderizado y enrutamiento del frontend         | [Definición y justificación en 3.4](#34-at-13--renderizado-y-enrutamiento-del-frontend)                      | CONFIRMADO |
+| AT-14         | Frontend     | Organización del frontend y gestión de datos    | [Definición y justificación en 3.5](#35-at-14--organización-del-frontend-y-gestión-de-datos)                 | CONFIRMADO |
 
 ---
 
@@ -508,7 +560,7 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 
 | Dependencia                  | Resolver durante arquitectura — PENDIENTE                                       | Desarrollo o verificación posterior                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Frontend, backend y API      | Pendientes de AT-01, AT-03, AT-06–AT-08 y AT-13 según 3 y 4                     | Implementación y pruebas de flujos, navegación, accesibilidad y estados del frontend        |
+| Frontend, backend y API      | Concreciones de AT-01, AT-03, AT-06–AT-08 y AT-13–AT-14 según 3 y 4             | Implementación y pruebas: flujos, navegación, accesibilidad, caché, seguridad y rendimiento |
 | Persistencia y migraciones   | Concreciones de AT-04, AT-05 y AT-12 según 5.1–5.3                              | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos               | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
 | Autenticación y seguridad    | Concreciones de AT-09 según 6.1 y privilegios técnicos                          | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
