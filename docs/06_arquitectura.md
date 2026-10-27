@@ -140,7 +140,7 @@ La definición partirá de R01–R12 y CU-01 a CU-29. Los módulos ilustrativos 
 
 **CONFIRMADO — heredado:** las restricciones declarativas y las invariantes transaccionales tienen responsabilidades distintas. Créditos, reservas, membresías y auditoría deben confirmar o revertir conjuntamente los efectos que corresponda, según [el apartado 5.4 del modelo de datos](05_modelo_de_datos.md#54-transacciones-concurrencia-y-reglas-del-backend).
 
-**CONFIRMADO:** la biblioteca de acceso a PostgreSQL y el uso de SQL directo se establecen en AT-04, en 5.1. Las concreciones de configuración, migraciones y concurrencia allí indicadas permanecen pendientes.
+**CONFIRMADO:** la biblioteca de acceso a PostgreSQL y el uso de SQL directo se establecen en AT-04, en 5.1; la gestión de migraciones mediante Dbmate se confirma en AT-05, en 5.2. AT-05 resuelve la elección de herramienta de migraciones indicada como pendiente en las decisiones anteriores. Las demás concreciones de persistencia, configuración y concurrencia conservan los pendientes de 5.1 y 5.2.
 
 **PROPUESTO — heredado:** el orden común de bloqueos de [5.4.11](05_modelo_de_datos.md#5411-propuesta-común-de-orden-de-bloqueos-y-dependencias) requiere evaluación con el backend y el aislamiento elegidos. No se presenta como protocolo definitivo; se conservan los bloqueos de cuenta y el orden de cuentas de transferencias ya confirmados en 5.4.3–5.4.4.
 
@@ -171,6 +171,34 @@ Se valoraron Kysely y Prisma, pero no se consideran necesarios para los requisit
 **Consecuencias arquitectónicas:** las operaciones de persistencia que formen una misma unidad transaccional deberán compartir la conexión adquirida, también cuando colaboren distintos módulos del backend. La parametrización y el uso del pool complementan las validaciones, autorización, restricciones y coordinación de negocio existentes; no sustituyen esas responsabilidades ni resuelven automáticamente la concurrencia. Se mantienen las garantías del apartado 5.4 del modelo de datos y D01–D08.
 
 **PENDIENTE:** versión concreta de PostgreSQL; herramienta y estrategia de migraciones; organización definitiva de archivos y módulos de persistencia; configuración del pool, límites de conexiones y tiempos de espera; niveles de aislamiento; protocolo global de bloqueos propuesto en 5.4.11; política de reintentos, gestión de interbloqueos y resultados ambiguos; distribución precisa de garantías entre SQL, restricciones y servicios; herramientas y procedimientos de pruebas de integración y concurrencia; y configuración de PostgreSQL en desarrollo y producción. El protocolo global conserva su estado de propuesta, sin resultados de pruebas ejecutadas.
+
+---
+
+### 5.2. AT-05 · Gestión de migraciones PostgreSQL con Dbmate
+
+**Estado:** CONFIRMADO
+
+Se utilizará Dbmate para gestionar las migraciones del esquema PostgreSQL mediante archivos SQL versionados. La decisión mantiene el uso de SQL directo de AT-04, sin incorporar un ORM ni una abstracción adicional del esquema.
+
+**Gestión y evolución del esquema:**
+
+- Los archivos de migración formarán parte del repositorio y su evolución se controlará mediante Git.
+- Dbmate registrará las versiones aplicadas en su tabla técnica `schema_migrations` y determinará las pendientes a partir de los archivos disponibles. Las migraciones pendientes se aplicarán en orden de versión.
+- Se aprovechará la ejecución transaccional que Dbmate proporciona por defecto para PostgreSQL, por archivo de migración, salvo que alguna operación concreta requiera justificadamente otro tratamiento.
+- Las migraciones ya aplicadas se conservarán sin alterar su contenido. Los cambios posteriores del esquema se introducirán mediante nuevas migraciones.
+- El proceso deberá permitir reconstruir el esquema desde una base de datos vacía y reproducir su evolución en los distintos entornos. Esta capacidad deberá verificarse durante la implementación y las pruebas.
+
+El funcionamiento de las versiones, la tabla técnica y las transacciones se apoya en la [documentación oficial de Dbmate](https://github.com/amacneil/dbmate).
+
+**Justificación:** Dbmate permite mantener SQL directo y un historial de migraciones sin desarrollar un sistema propio. Facilita la creación y actualización reproducible de PostgreSQL y el control de sus cambios mediante Git, reduciendo el trabajo manual y los errores asociados a ejecutar scripts individualmente. Se considera una solución sencilla, mantenible y proporcionada al alcance del TFG de DAW.
+
+Se valoraron la ejecución manual mediante `psql` y `node-pg-migrate`. Se elige Dbmate por su equilibrio entre simplicidad y gestión automática de versiones, sin exigir definir las migraciones mediante JavaScript.
+
+**Consecuencias arquitectónicas:** Dbmate gestionará la estructura de PostgreSQL; el backend Express continuará utilizando `pg` y consultas parametrizadas para sus operaciones habituales, conforme a AT-04. La tabla `schema_migrations` es infraestructura técnica de Dbmate, ajena al inventario de 23 tablas funcionales de CafeRacer; no se incorpora al modelo conceptual ni al lógico-relacional. Se conservan las 206 columnas, 51 relaciones y D01–D08 del modelo funcional.
+
+Las migraciones materializarán las restricciones documentadas en 5.3 del modelo de datos. Sus transacciones de ejecución no sustituyen las transacciones funcionales de créditos, reservas, membresías y auditoría de 5.4, ni resuelven el aislamiento, los bloqueos o los reintentos del backend. Elegir la herramienta no acredita que el esquema esté implementado ni que sus garantías estén probadas.
+
+**PENDIENTE:** versión definitiva de PostgreSQL; distribución concreta del DDL inicial entre archivos de migración; estructura definitiva de directorios y comandos npm; política de reversión; generación y versionado del archivo opcional `schema.sql`; configuración concreta de Dbmate y sus bloqueos de ejecución; mecanismo de aplicación de migraciones en los distintos entornos; credenciales, privilegios y configuración de PostgreSQL; y estrategia de pruebas del esquema y de las migraciones. Se mantienen también los pendientes de aislamiento, bloqueos funcionales, reintentos y concurrencia del backend de 5.1, incluido el carácter propuesto del protocolo global.
 
 ---
 
@@ -226,6 +254,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-02         | Sistema      | Arquitectura general                            | [Definición y justificación en 3.2](#32-at-02--arquitectura-cliente-servidor-con-backend-monolítico-modular) | CONFIRMADO |
 | AT-03         | Backend      | Plataforma y framework del backend              | [Definición y justificación en 3.3](#33-at-03--plataforma-y-framework-del-backend)                           | CONFIRMADO |
 | AT-04         | Persistencia | Acceso a PostgreSQL mediante `pg` y SQL directo | [Definición y justificación en 5.1](#51-at-04--acceso-a-postgresql-mediante-pg-y-sql-directo)                | CONFIRMADO |
+| AT-05         | Persistencia | Migraciones PostgreSQL con Dbmate               | [Definición y justificación en 5.2](#52-at-05--gestión-de-migraciones-postgresql-con-dbmate)                 | CONFIRMADO |
 
 ---
 
@@ -236,7 +265,7 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 | Dependencia                  | Resolver durante arquitectura — PENDIENTE                                       | Desarrollo o verificación posterior                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Frontend, backend y API      | Pendientes de AT-01 y AT-03; organización interna y API detallada según 4       | Implementación y pruebas de los flujos existentes                                           |
-| Persistencia y migraciones   | Versión de PostgreSQL, migraciones y concreciones pendientes de AT-04 según 5.1 | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
+| Persistencia y migraciones   | Versión de PostgreSQL y concreciones pendientes de AT-04 y AT-05 según 5.1–5.2  | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos               | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
 | Autenticación y seguridad    | Sesiones, biblioteca y parámetros de Argon2id y privilegios técnicos            | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
 | Archivos privados            | Proveedor, política de cargas y bibliotecas de validación                       | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
