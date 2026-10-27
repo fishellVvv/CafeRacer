@@ -139,7 +139,7 @@ Fastify se consideró por su validación integrada, logging y encapsulación med
 
 La versión principal de Node.js, su política de mantenimiento y el sistema de módulos quedan concretados mediante AT-16, en 3.7. Se mantienen Express 5 y JavaScript.
 
-**PENDIENTE:** concreciones del entorno y compatibilidad de dependencias según AT-16; concreciones de validación y errores según AT-08, en 4.3; biblioteca y estrategia de logging técnico. La organización definitiva de routers, controladores, servicios y demás componentes, la estructura de directorios y el diseño detallado de la API se concretarán en el apartado 4. Autenticación, sesiones, seguridad auxiliar, acceso a PostgreSQL, migraciones, gestión de transacciones, herramientas de pruebas y despliegue conservan los pendientes de los apartados 5–9 y 12. La elección de Express no confirma ninguna de estas soluciones.
+**PENDIENTE:** concreciones del entorno y compatibilidad de dependencias según AT-16; concreciones de validación y errores según AT-08, en 4.3; biblioteca y estrategia de logging técnico. La organización definitiva de routers, controladores, servicios y demás componentes, la estructura de directorios y el diseño detallado de la API se concretarán en el apartado 4. Autenticación, sesiones, seguridad auxiliar, acceso a PostgreSQL, migraciones, gestión de transacciones, concreciones de pruebas según AT-17 y despliegue conservan los pendientes de los apartados 5–9 y 12. La elección de Express no confirma ninguna de estas soluciones.
 
 ---
 
@@ -301,7 +301,7 @@ ES Modules utiliza el sistema estándar de módulos de JavaScript y mantiene coh
 
 **Consecuencias arquitectónicas:** AT-16 concreta la versión principal, el mantenimiento de Node.js y el sistema de módulos de AT-03. La organización funcional de AT-06 utilizará las convenciones ESM manteniendo las responsabilidades de rutas, controladores, servicios y repositorios. React y Vite conservarán JavaScript y JSX de AT-01 y la estrategia de navegación de AT-13. Dbmate seguirá siendo una herramienta independiente que ejecuta migraciones SQL conforme a AT-05, sin requerir conversión a ESM. La configuración futura de Vercel respetará AT-11 y esta versión de Node.js; no se declara el entorno configurado ni ningún despliegue realizado.
 
-**PENDIENTE:** gestor de paquetes y convenciones de instalación; organización definitiva de `package.json` y de los paquetes del repositorio; estructura física de directorios y archivos; gestor de versiones local de Node.js si resulta necesario; versiones concretas de Express 5 y demás dependencias; configuración real de Node.js en Vercel; compatibilidad de dependencias en desarrollo y producción; herramientas y configuración de pruebas; ejecución y verificación del proyecto en Node.js 24; y política concreta de actualización de dependencias. Estas concreciones no constituyen nuevas decisiones confirmadas.
+**PENDIENTE:** gestor de paquetes y convenciones de instalación; organización definitiva de `package.json` y de los paquetes del repositorio; estructura física de directorios y archivos; gestor de versiones local de Node.js si resulta necesario; versiones concretas de Express 5 y demás dependencias; configuración real de Node.js en Vercel; compatibilidad de dependencias en desarrollo y producción; configuración de las herramientas de AT-17; ejecución y verificación del proyecto en Node.js 24; y política concreta de actualización de dependencias. Estas concreciones no constituyen nuevas decisiones confirmadas.
 
 ---
 
@@ -342,7 +342,7 @@ La infraestructura común incluirá los mecanismos compartidos necesarios, como 
 
 El sistema de módulos JavaScript queda confirmado como ESM mediante AT-16, en 3.7.
 
-**PENDIENTE:** inventario definitivo de módulos funcionales; estructura concreta de carpetas y nombres de archivos; contratos internos, que podrán concretarse progresivamente durante el diseño detallado y la implementación; diseño detallado de endpoints y contratos de API; esquemas y concreciones de validación y errores según AT-08, en 4.3; middleware concretos de autenticación y autorización; mecanismos detallados de concurrencia, bloqueos y reintentos; y organización y herramientas específicas de pruebas.
+**PENDIENTE:** inventario definitivo de módulos funcionales; estructura concreta de carpetas y nombres de archivos; contratos internos, que podrán concretarse progresivamente durante el diseño detallado y la implementación; diseño detallado de endpoints y contratos de API; esquemas y concreciones de validación y errores según AT-08, en 4.3; middleware concretos de autenticación y autorización; mecanismos detallados de concurrencia, bloqueos y reintentos; y organización y configuración de pruebas según AT-17, en 9.2.
 
 ---
 
@@ -403,7 +403,7 @@ El mecanismo distinguirá errores de entrada, autorización, negocio y fallos t�
 
 **Consecuencias arquitectónicas:** la entrada HTTP se validará antes de delegar la operación funcional y la representación pública de los errores se resolverá mediante el mecanismo común. Los servicios conservarán las responsabilidades de AT-06 y las garantías transaccionales de AT-04. Elegir estas herramientas y el formato no acredita que los mecanismos estén implementados o probados.
 
-**PENDIENTE:** esquemas de validación específicos; política detallada de campos desconocidos y conversiones de tipos; organización física definitiva de archivos; formato concreto de los errores de validación dentro de RFC 9457; catálogo de tipos y códigos internos de error; extensiones, campos adicionales y mensajes; asignación definitiva de códigos HTTP a cada operación de negocio; biblioteca y estrategia de logging; middleware concretos de autenticación y autorización; política de idempotencia, reintentos y resultados ambiguos; contratos detallados de los endpoints; y herramientas y procedimientos concretos de pruebas. Estos aspectos se resolverán cuando sean necesarios, aplicando criterios uniformes.
+**PENDIENTE:** esquemas de validación específicos; política detallada de campos desconocidos y conversiones de tipos; organización física definitiva de archivos; formato concreto de los errores de validación dentro de RFC 9457; catálogo de tipos y códigos internos de error; extensiones, campos adicionales y mensajes; asignación definitiva de códigos HTTP a cada operación de negocio; biblioteca y estrategia de logging; middleware concretos de autenticación y autorización; política de idempotencia, reintentos y resultados ambiguos; contratos detallados de los endpoints; y configuración y procedimientos concretos de pruebas según AT-17, en 9.2. Estos aspectos se resolverán cuando sean necesarios, aplicando criterios uniformes.
 
 ---
 
@@ -441,7 +441,7 @@ Se valoraron Kysely y Prisma, pero no se consideran necesarios para los requisit
 
 **Consecuencias arquitectónicas:** las operaciones de persistencia que formen una misma unidad transaccional deberán compartir la conexión adquirida, también cuando colaboren distintos módulos del backend. La parametrización y el uso del pool complementan las validaciones, autorización, restricciones y coordinación de negocio existentes; no sustituyen esas responsabilidades ni resuelven automáticamente la concurrencia. Se mantienen las garantías del apartado 5.4 del modelo de datos y D01–D08.
 
-**PENDIENTE:** concreciones de Neon y PostgreSQL 18 según AT-12, en 5.3; concreciones de migraciones pendientes de AT-05 según 5.2; organización definitiva de archivos y módulos de persistencia; configuración del pool, límites de conexiones y tiempos de espera; niveles de aislamiento; protocolo global de bloqueos propuesto en 5.4.11; política de reintentos, gestión de interbloqueos y resultados ambiguos; distribución precisa de garantías entre SQL, restricciones y servicios; herramientas y procedimientos de pruebas de integración y concurrencia; y configuración de PostgreSQL en desarrollo y producción. El protocolo global conserva su estado de propuesta, sin resultados de pruebas ejecutadas.
+**PENDIENTE:** concreciones de Neon y PostgreSQL 18 según AT-12, en 5.3; concreciones de migraciones pendientes de AT-05 según 5.2; organización definitiva de archivos y módulos de persistencia; configuración del pool, límites de conexiones y tiempos de espera; niveles de aislamiento; protocolo global de bloqueos propuesto en 5.4.11; política de reintentos, gestión de interbloqueos y resultados ambiguos; distribución precisa de garantías entre SQL, restricciones y servicios; configuración y procedimientos de pruebas de integración y concurrencia según AT-17; y configuración de PostgreSQL en desarrollo y producción. El protocolo global conserva su estado de propuesta, sin resultados de pruebas ejecutadas.
 
 ---
 
@@ -469,7 +469,7 @@ Se valoraron la ejecución manual mediante `psql` y `node-pg-migrate`. Se elige 
 
 Las migraciones materializarán las restricciones documentadas en 5.3 del modelo de datos. Sus transacciones de ejecución no sustituyen las transacciones funcionales de créditos, reservas, membresías y auditoría de 5.4, ni resuelven el aislamiento, los bloqueos o los reintentos del backend. Elegir la herramienta no acredita que el esquema esté implementado ni que sus garantías estén probadas.
 
-**PENDIENTE:** concreciones de conexión y ejecución separada según AT-12, en 5.3; distribución concreta del DDL inicial entre archivos de migración; estructura definitiva de directorios y comandos npm; política de reversión; generación y versionado del archivo opcional `schema.sql`; configuración concreta de Dbmate y sus bloqueos de ejecución; procedimiento concreto de aplicación de migraciones en los distintos entornos; credenciales, privilegios y configuración de PostgreSQL; y estrategia de pruebas del esquema y de las migraciones. Se mantienen también los pendientes de aislamiento, bloqueos funcionales, reintentos y concurrencia del backend de 5.1, incluido el carácter propuesto del protocolo global.
+**PENDIENTE:** concreciones de conexión y ejecución separada según AT-12, en 5.3; distribución concreta del DDL inicial entre archivos de migración; estructura definitiva de directorios y comandos npm; política de reversión; generación y versionado del archivo opcional `schema.sql`; configuración concreta de Dbmate y sus bloqueos de ejecución; procedimiento concreto de aplicación de migraciones en los distintos entornos; credenciales, privilegios y configuración de PostgreSQL; y concreción de las pruebas del esquema y de las migraciones según AT-17. Se mantienen también los pendientes de aislamiento, bloqueos funcionales, reintentos y concurrencia del backend de 5.1, incluido el carácter propuesto del protocolo global.
 
 ---
 
@@ -575,7 +575,7 @@ La elección conserva las 23 tablas funcionales, 206 columnas, 51 relaciones y D
 
 ## 9. Entornos, pruebas y despliegue
 
-**CONFIRMADO:** Vercel será la plataforma de despliegue, según AT-11, en 9.1. Los entornos, la configuración, los procedimientos y las pruebas conservan los pendientes allí indicados, tomando como referencia el RFTP y las dependencias de 5.6 del modelo de datos.
+**CONFIRMADO:** Vercel será la plataforma de despliegue, según AT-11, en 9.1. AT-17 confirma la estrategia y las herramientas de pruebas en 9.2. La configuración de entornos y herramientas, los procedimientos concretos y las ejecuciones conservan los pendientes de ambos apartados, tomando como referencia el RFTP y las dependencias de 5.6 del modelo de datos.
 
 La disponibilidad de extensiones, los privilegios, la configuración del almacenamiento y el comportamiento real de transacciones y consultas deberán comprobarse en los entornos elegidos. No se declara ninguna infraestructura preparada ni prueba ejecutada.
 
@@ -604,7 +604,63 @@ El mismo origen web para React y la API Express queda confirmado mediante AT-13,
 
 **Consecuencias arquitectónicas:** el diseño detallado adaptará la configuración de ejecución y las conexiones al entorno de Functions, preservando los límites transaccionales, la autorización y la gestión común de errores. El almacenamiento persistente de archivos y sesiones seguirá en Blob y PostgreSQL, respectivamente. La selección de proveedores y del flujo GitHub–Vercel no implica que estén configurados o probados.
 
-**PENDIENTE:** creación y configuración de la integración GitHub–Vercel, de los proyectos y de las funciones; materialización y verificación del mismo origen, rutas, recargas y dominios según AT-13; aislamiento y permisos de las previsualizaciones; variables de entorno, secretos y entornos; versiones de dependencias; procedimientos de despliegue, migraciones y restauración; herramientas y procedimientos de pruebas funcionales, de integración y seguridad; y verificación del consumo real, condiciones vigentes y suficiencia de las cuotas gratuitas. Las concreciones de Neon y de archivos permanecen en 5.3 y 7.1. Se mantienen las limitaciones del apartado 2 y la obligación de verificar el objetivo de coste cero.
+**PENDIENTE:** creación y configuración de la integración GitHub–Vercel, de los proyectos y de las funciones; materialización y verificación del mismo origen, rutas, recargas y dominios según AT-13; aislamiento y permisos de las previsualizaciones; variables de entorno, secretos y entornos; versiones de dependencias; procedimientos de despliegue, migraciones y restauración; configuración y procedimientos de pruebas funcionales, de integración y seguridad según AT-17; y verificación del consumo real, condiciones vigentes y suficiencia de las cuotas gratuitas. Las concreciones de Neon y de archivos permanecen en 5.3 y 7.1. Se mantienen las limitaciones del apartado 2 y la obligación de verificar el objetivo de coste cero.
+
+---
+
+### 9.2. AT-17 · Estrategia de pruebas
+
+**Estado:** CONFIRMADO
+
+Se incorporarán pruebas automatizadas progresivamente con cada incremento funcional, utilizando herramientas gratuitas y ejecución inicial en el entorno de desarrollo, sin contratar servicios externos de pruebas.
+
+| Ámbito                   | Herramienta o estrategia                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------- |
+| Ejecutor principal       | [Vitest](https://vitest.dev/guide/)                                                               |
+| Unitarias de JavaScript  | Vitest                                                                                            |
+| Integración del backend  | Vitest                                                                                            |
+| HTTP de Express          | [Supertest](https://github.com/forwardemail/supertest)                                            |
+| Componentes React        | [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) con Vitest |
+| Recorridos completos E2E | [Playwright](https://playwright.dev/docs/intro)                                                   |
+| Persistencia             | PostgreSQL 18 aislado                                                                             |
+| Preparación del esquema  | Migraciones Dbmate                                                                                |
+| Trazabilidad             | Requisitos, funciones, tareas y pruebas del RFTP                                                  |
+| Automatización de CI     | Configuración concreta pendiente                                                                  |
+
+**Justificación:** la combinación es compatible con Node.js 24 LTS y ESM de AT-16, React y Vite de AT-01 y Express 5 de AT-03, sin modificar el stack ni el despliegue confirmado. Vitest permite compartir ejecutor y convenciones para buena parte de las pruebas de frontend y backend, reduciendo aprendizaje y mantenimiento frente a sistemas principales distintos. Supertest, React Testing Library y Playwright aportan herramientas específicas para HTTP, componentes y navegadores reales. La combinación permite comprobar reglas de negocio independientemente de la interfaz e incorporar pruebas según los requisitos implementados, con complejidad proporcionada al TFG. La compatibilidad de las versiones concretas y del conjunto deberá verificarse durante la implementación; su selección no acredita configuración ni pruebas ejecutadas.
+
+**Tipos de pruebas:**
+
+- **Unitarias:** Vitest comprobará funciones aislables, como cálculos de importes de membresía, validaciones, transformaciones y auxiliares de negocio. Podrán usarse dobles cuando proceda. Una prueba con consultas simuladas no demuestra que PostgreSQL aplique restricciones.
+- **Integración del backend:** se distinguirán integración HTTP mediante Express y Supertest, integración con PostgreSQL real, sesiones y autorización, y operaciones transaccionales con varias modificaciones coordinadas. Supertest permitirá comprobar códigos HTTP, respuestas, validaciones, cookies y acceso sin desplegar en Vercel, conforme a AT-08 y AT-09. Las restricciones SQL, bloqueos y consistencia transaccional se comprobarán con PostgreSQL real; las consultas simuladas no son equivalentes.
+- **Componentes React:** React Testing Library y Vitest comprobarán comportamiento visible e interacciones: formularios, mensajes de validación, carga, error y acciones disponibles según el contexto y los casos de uso. Se priorizará lo observable por el usuario frente a detalles internos, manteniendo las responsabilidades de navegación y datos de AT-13 y AT-14. El entorno DOM simulado, las utilidades de interacción y las dependencias auxiliares siguen pendientes.
+- **E2E:** Playwright automatizará recorridos seleccionados en navegador real. Registro e inicio de sesión, acceso privado, reserva, consulta y cancelación de reservas y operaciones administrativas representativas son ejemplos ilustrativos, no un inventario definitivo ni sustitutos de los casos de uso. No se duplicarán indiscriminadamente combinaciones cubiertas mediante unitarias o integración.
+
+**PostgreSQL y persistencia:** las pruebas de integración y persistencia utilizarán PostgreSQL 18, coherente con AT-12 y con el acceso `pg` de AT-04, en una base de datos de pruebas independiente y aislada de producción:
+
+- Preparar el esquema mediante migraciones Dbmate de AT-05 y emplear datos controlados y reproducibles.
+- Limpiar o restablecer el estado entre pruebas para evitar dependencias entre ejecuciones; concretar el mecanismo antes de utilizarlas.
+- Diferenciar credenciales y limitar privilegios cuando corresponda. Se prohíben las pruebas destructivas contra producción.
+- Verificar PK, FK, nulabilidad, unicidades e índices parciales, XOR, `CHECK` y exclusiones temporales del modelo físico, incluidas las condiciones dependientes de PostgreSQL 18, extensiones y permisos como `btree_gist`.
+- Comprobar confirmación y reversión de transacciones completas. Para concurrencia se utilizarán conexiones y transacciones independientes cuando sea necesario, con operaciones realmente solapadas y comprobaciones posteriores del estado persistido.
+
+La ejecución de PostgreSQL mediante instancia local, contenedor u otra opción gratuita y aislada sigue pendiente. Docker no queda confirmado ni se exige contratar otra base de datos alojada. Se conservan las [restricciones de 5.3](05_modelo_de_datos.md#53-restricciones-índices-y-unicidad) y las [responsabilidades transaccionales de 5.4](05_modelo_de_datos.md#54-transacciones-concurrencia-y-reglas-del-backend) del modelo de datos; el orden global de bloqueos de 5.4.11 mantiene su carácter de propuesta a validar.
+
+**Prioridad según riesgos de negocio:**
+
+- **Membresías, reservas y créditos:** comprobar cálculos, condiciones de vigencia, disponibilidad y capacidad, autorización, consumos correctos, devoluciones por cancelación, prevención de duplicados, reversión completa y resultados de operaciones simultáneas. Verificar integridad y límites transaccionales de los servicios de AT-06, sin atribuir estas garantías automáticamente a Express, `pg` o PostgreSQL. El RFTP ya contempla la última plaza concurrente en R10F02T03P08 y la reversión entre reserva y consumo en R10F02T04P04–P05.
+- **Autenticación y autorización:** comprobar inicio y cierre de sesión, credenciales incorrectas, cuentas desactivadas, rol, establecimiento asignado al gestor, membresía, recursos privados, protección CSRF y los demás mecanismos confirmados. La comprobación se realizará contra el backend, no solo ocultando elementos de React.
+- **Archivos y auditoría:** verificar acceso autorizado a archivos privados, errores de almacenamiento y registro de operaciones conforme a AT-10 y R12, incluida la confirmación o reversión conjunta de operación y auditoría obligatoria. Las pruebas aisladas podrán utilizar dobles controlados del almacenamiento externo; la integración real con Vercel Blob y su comportamiento desplegado requerirán verificaciones específicas.
+
+**Organización, ejecución y trazabilidad:** se mantendrá la cadena `Requisito → Función → Tarea → Prueba → Código → Commit`, utilizando los identificadores y pruebas previstos del [RFTP](03_requisitos_rftp.md) y los [casos de uso](04_casos_de_uso.md) como referencias de alcance. Podrán añadirse pruebas técnicas justificadas al implementar, sin crear ahora casos para completar artificialmente un inventario. Los cambios funcionales deberán acompañarse de las pruebas pertinentes.
+
+Las pruebas serán reproducibles, con datos controlados, independencia entre ellas cuando sea posible y fallos útiles para el diagnóstico. Las unitarias rápidas podrán ejecutarse con mayor frecuencia; integración y E2E se ejecutarán según su coste y las necesidades del incremento. La cobertura se valorará por riesgos y requisitos, sin porcentaje obligatorio ni número fijo de pruebas.
+
+**Automatización y coste:** la configuración de CI sigue pendiente. GitHub Actions podrá estudiarse posteriormente, sin confirmar proveedor, workflows, matrices de navegadores o plataformas, PostgreSQL automático en CI, umbrales de cobertura ni publicación de informes en servicios externos. Las herramientas gratuitas consumen recursos de ejecución y no garantizan capacidad ilimitada; la configuración definitiva respetará el objetivo de alojamiento recurrente de 0 € del apartado 2.
+
+**Evidencias y estado de los resultados:** se distinguirá **previsto** —pruebas identificadas en el RFTP—, **diseñado** —herramientas y estrategia de AT-17—, **implementado** —código de pruebas realmente creado— y **ejecutado y probado** —resultados acreditados mediante ejecución—. AT-17 documenta únicamente la estrategia técnica; no declara pruebas implementadas, ejecutadas ni superadas. Los resultados se incorporarán progresivamente a la documentación de desarrollo y a la memoria académica cuando existan evidencias.
+
+**PENDIENTE:** versiones y compatibilidad de las herramientas; organización de archivos, configuración y comandos de ejecución; entorno DOM simulado, utilidades de interacción y dependencias auxiliares; forma concreta de ejecutar PostgreSQL aislado y procedimientos de preparación, datos y restablecimiento; diseño concreto de pruebas unitarias, HTTP, componentes, transacciones, concurrencia y E2E; verificaciones reales de Blob y del despliegue; configuración de CI e informes; e implementación, ejecución y registro de resultados. Estas concreciones no reabren la selección de herramientas ni convierten las pruebas previstas en garantías demostradas.
 
 ---
 
@@ -638,6 +694,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-14         | Frontend     | Organización del frontend y gestión de datos    | [Definición y justificación en 3.5](#35-at-14--organización-del-frontend-y-gestión-de-datos)                 | CONFIRMADO |
 | AT-15         | Frontend     | Estrategia CSS y sistema de Design Tokens       | [Definición y justificación en 3.6](#36-at-15--estrategia-css-y-sistema-de-design-tokens)                    | CONFIRMADO |
 | AT-16         | Entorno      | Node.js 24 LTS y ES Modules                     | [Definición y justificación en 3.7](#37-at-16--entorno-de-ejecución-y-sistema-de-módulos-javascript)         | CONFIRMADO |
+| AT-17         | Pruebas      | Estrategia de pruebas                           | [Definición y justificación en 9.2](#92-at-17--estrategia-de-pruebas)                                        | CONFIRMADO |
 
 ---
 
@@ -655,6 +712,7 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 | Archivos privados            | Concreciones de AT-10 según 7.1; proveedor Vercel Blob confirmado               | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
 | Auditoría común              | Integración transversal y política de campos mínimos                            | Pruebas de los 15 códigos, JSONB, registro único e inmutabilidad                            |
 | Entornos y despliegue        | AT-11–AT-13 y AT-16 según 9.1, 5.3, 3.4 y 3.7; cuotas y coste cero              | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
+| Pruebas automatizadas        | Concreciones de AT-17 según 9.2; estrategia y herramientas confirmadas          | Implementación y ejecución trazables al RFTP; resultados acreditados                        |
 
 **DIFERIDO:** datos concretos de demostración y ajuste justificado de índices a partir de consultas y planes reales, en las fases de preparación de datos, implementación y pruebas previstas en 5.6. No se difieren las decisiones que condicionen la arquitectura.
 
