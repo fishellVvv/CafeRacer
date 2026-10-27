@@ -51,7 +51,9 @@ El stack del frontend queda confirmado mediante AT-01, la arquitectura general m
 | Arquitectura general               | CONFIRMADO | Cliente-servidor con backend monolítico modular; AT-02, definida en 3.2   |
 | Plataforma y framework del backend | CONFIRMADO | Node.js + Express 5 + JavaScript; AT-03, definida en 3.3                  |
 | Validación y errores HTTP          | CONFIRMADO | Zod, middleware de Express 5 y RFC 9457; AT-08, definida en 4.3           |
-| Resto de herramientas              | PENDIENTE  | Por concretar con las decisiones de backend y despliegue                  |
+| Almacenamiento de archivos         | CONFIRMADO | Vercel Blob privado; AT-10, definida en 7.1                               |
+| Plataforma de despliegue           | CONFIRMADO | Vercel; backend Express en Functions; AT-11, definida en 9.1              |
+| Resto de herramientas              | PENDIENTE  | Herramientas adicionales y configuración según las decisiones confirmadas |
 
 Las restantes tecnologías de la línea base del README mantienen su carácter inicial hasta que exista una decisión confirmada.
 
@@ -77,7 +79,7 @@ Tras analizar JavaScript nativo frente a React, se confirma el siguiente stack:
 - El frontend consumirá la API del backend y no tendrá acceso directo a PostgreSQL. La elección del frontend no confirma tecnologías del backend.
 - Las validaciones de interfaz ayudarán al usuario, pero el backend deberá validar los datos y garantizar autorización, reglas de negocio, integridad y consistencia transaccional. El estado de la interfaz no sustituirá esas garantías, conforme a R02 y a los apartados 5 y 6 de este documento.
 
-**PENDIENTE:** navegación, estrategia de renderizado, estrategia CSS, gestión de estado compartido, organización definitiva del frontend y despliegue. AT-01 no presupone una SPA, SSR ni una estrategia concreta de alojamiento; tampoco selecciona paquetes adicionales para resolver esos aspectos.
+**PENDIENTE:** navegación, estrategia de renderizado, estrategia CSS, gestión de estado compartido, organización definitiva del frontend y concreciones de despliegue según AT-11, en 9.1. AT-01 no presupone una SPA ni SSR; la plataforma de alojamiento queda confirmada mediante AT-11. Tampoco selecciona paquetes adicionales para resolver los aspectos pendientes del frontend.
 
 ---
 
@@ -92,7 +94,7 @@ CafeRacer seguirá una arquitectura cliente-servidor. El frontend estará difere
 | Frontend                           | Presentar la interfaz y gestionar sus estados e interacciones mediante el stack confirmado en AT-01                                  |
 | Backend monolítico modular         | Centralizar autenticación, autorización, validación obligatoria, reglas de negocio y coordinación de las operaciones transaccionales |
 | PostgreSQL                         | Proporcionar persistencia relacional y las restricciones de integridad correspondientes al modelo de datos                           |
-| Almacenamiento privado de archivos | Conservar los archivos fuera de PostgreSQL conforme al modelo de datos, con proveedor y mecanismos concretos pendientes              |
+| Almacenamiento privado de archivos | Conservar los archivos fuera de PostgreSQL; Vercel Blob confirmado en AT-10, con configuración pendiente                             |
 
 Frontend y backend se comunicarán mediante una API HTTP, utilizando principalmente JSON para intercambiar datos. El frontend no accederá directamente a PostgreSQL. El acceso a recursos privados estará sujeto a autorización del backend.
 
@@ -100,7 +102,7 @@ Las responsabilidades transversales, como autorización y auditoría, se aplicar
 
 **Justificación:** se elige un backend monolítico modular frente a una arquitectura de microservicios para reducir la complejidad de comunicación, coordinación y despliegue. Permite mantener las operaciones de negocio y la coordinación de sus transacciones dentro de una misma aplicación backend y organizar y evolucionar el código mediante módulos, sin introducir servicios independientes innecesarios. Favorece el desarrollo incremental y la trazabilidad entre requisitos, código y pruebas. Esta organización resulta proporcionada al alcance académico y funcional del TFG y permite demostrar competencias de DAW sin añadir complejidad tecnológica sin valor para el proyecto.
 
-**Alcance de la decisión:** la separación lógica no obliga a desplegar frontend y backend en servidores distintos. AT-02 no fija una SPA, SSR, REST estricto ni una estrategia de alojamiento. La distribución concreta de módulos, capas y directorios y el diseño detallado de la API permanecen pendientes en el apartado 4; las herramientas de persistencia y migraciones, sesiones, almacenamiento privado, protocolos detallados de transacciones, concurrencia y reintentos y despliegue conservan los pendientes de los apartados 5–9 y 12. Se mantienen también los pendientes del frontend indicados en AT-01.
+**Alcance de la decisión:** la separación lógica no obliga a desplegar frontend y backend en servidores distintos. AT-02 no fija una SPA, SSR ni REST estricto. La plataforma de despliegue queda confirmada mediante AT-11; la distribución entre proyectos y dominios sigue pendiente. La distribución concreta de módulos, capas y directorios y el diseño detallado de la API permanecen pendientes en el apartado 4; las concreciones de persistencia, migraciones, sesiones, almacenamiento privado, protocolos de transacciones, concurrencia, reintentos y despliegue conservan los pendientes de los apartados 5–9 y 12. Se mantienen también los pendientes del frontend indicados en AT-01.
 
 ---
 
@@ -339,7 +341,29 @@ Estas garantías deberán implementarse y probarse; no se atribuyen automáticam
 
 **CONFIRMADO — heredado:** bytes fuera de PostgreSQL en almacenamiento privado; localizador interno, opaco y único; archivos reutilizables y GPX entregado mediante acceso autorizado. La sustitución y limpieza deben respetar referencias e históricos, según [5.3.15](05_modelo_de_datos.md#5315-metadatos-localización-y-validación-de-archivos) y [5.4.14](05_modelo_de_datos.md#5414-sustituciones-archivos-compartidos-y-borrado-físico).
 
-**PENDIENTE:** proveedor y configuración, política de formatos y tamaños, validación real de MIME y contenido, parsers y coordinación con cargas, sustituciones y recuperación de fallos.
+**CONFIRMADO:** el proveedor será Vercel Blob en almacenamiento privado, conforme a AT-10, en 7.1. Permanecen pendientes sus concreciones de configuración e implementación.
+
+---
+
+### 7.1. AT-10 · Almacenamiento privado mediante Vercel Blob
+
+**Estado:** CONFIRMADO
+
+Vercel Blob será el proveedor de almacenamiento persistente para los archivos gestionados por CafeRacer. Se utilizará almacenamiento privado, conforme al modelo de datos. La elección es definitiva para el diseño actual; una necesidad técnica posterior que justifique cambiarla requerirá revisar y documentar la evolución de la decisión.
+
+**Responsabilidades y consecuencias arquitectónicas:**
+
+- Los bytes permanecerán fuera de PostgreSQL. `files` conservará los metadatos y `fil_storage_locator`, un identificador interno, opaco y único, no una URL pública ni un medio de acceso directo al archivo.
+- Las operaciones con el proveedor se encapsularán en funciones de infraestructura sencillas. Los servicios de negocio no dependerán directamente de su SDK. La encapsulación será mínima y permitirá sustituir el almacenamiento ante una necesidad justificada, sin construir un sistema genérico para varios proveedores.
+- La reutilización se mantendrá mediante referencias al mismo registro de archivo, sin duplicar los bytes.
+- Las imágenes asociadas a contenido público se entregarán mediante mecanismos controlados por el backend. La entrega de GPX comprobará previamente identidad, cuenta activa, membresía y autorización sobre el contenido conforme al modelo funcional.
+- Las sustituciones, eliminaciones y limpieza respetarán las referencias, los históricos y el procedimiento de 5.4.14 del modelo de datos. Los fallos parciales entre PostgreSQL y Blob requerirán coordinación y recuperación, sin asumir transacciones distribuidas automáticas.
+
+La elección conserva las 23 tablas funcionales, 206 columnas, 51 relaciones y D01–D08. La separación entre contenido binario y metadatos relacionales se mantiene sin modificar los modelos conceptual y lógico-relacional.
+
+**Justificación:** Vercel Blob ofrece almacenamiento persistente, acceso privado e integración directa con Vercel, con administración mediante su SDK oficial. Encaja con la separación ya confirmada entre metadatos y archivos. Se toman como referencia la [documentación de Vercel Blob](https://vercel.com/docs/vercel-blob) y su [almacenamiento privado](https://vercel.com/docs/vercel-blob/private-storage), sin considerar la elección una implementación o prueba del mecanismo.
+
+**PENDIENTE:** configuración del almacenamiento y sus credenciales; versiones del SDK; política de formatos, tamaños y validación real de imágenes y GPX; bibliotecas de procesamiento y parsers; mecanismo de subida, evaluando los límites de Vercel Functions y la posibilidad de subidas directas autorizadas; procedimiento seguro de entrega y configuración de caché; coordinación de metadatos, archivos, sustituciones, temporales, limpieza y recuperación de fallos parciales; y pruebas. Una eventual subida directa autorizada no sustituirá la validación de bytes y metadatos prevista en el modelo. Las dependencias de despliegue, cuotas y costes se recogen en AT-11.
 
 ---
 
@@ -353,9 +377,32 @@ Estas garantías deberán implementarse y probarse; no se atribuyen automáticam
 
 ## 9. Entornos, pruebas y despliegue
 
-**PENDIENTE:** entornos de trabajo y ejecución, configuración y secretos, herramientas de pruebas y estrategia de despliegue. Se tomarán como referencia las pruebas previstas del RFTP y las dependencias de 5.6 del modelo de datos.
+**CONFIRMADO:** Vercel será la plataforma de despliegue, según AT-11, en 9.1. Los entornos, la configuración, los procedimientos y las pruebas conservan los pendientes allí indicados, tomando como referencia el RFTP y las dependencias de 5.6 del modelo de datos.
 
 La disponibilidad de extensiones, los privilegios, la configuración del almacenamiento y el comportamiento real de transacciones y consultas deberán comprobarse en los entornos elegidos. No se declara ninguna infraestructura preparada ni prueba ejecutada.
+
+---
+
+### 9.1. AT-11 · Despliegue de CafeRacer en Vercel
+
+**Estado:** CONFIRMADO
+
+Vercel será la plataforma de despliegue de la aplicación web CafeRacer: frontend React + Vite de AT-01 y backend Node.js + Express 5 de AT-03, ejecutado mediante Vercel Functions, con integración de Vercel Blob conforme a AT-10. Se mantienen la comunicación HTTP y las responsabilidades confirmadas; el backend conserva la organización de monolito modular de AT-02 y AT-06. La elección es definitiva para el diseño actual; cualquier cambio posterior deberá justificarse y documentarse.
+
+PostgreSQL continúa siendo el sistema gestor relacional confirmado. Su proveedor de alojamiento y las conexiones desde Vercel permanecen pendientes de selección y validación técnica. Tampoco se fija todavía la distribución entre proyectos de Vercel, dominios ni configuración de las funciones.
+
+**Justificación:** la plataforma permite reunir el despliegue del frontend y la ejecución del backend Express, integrando el almacenamiento elegido en AT-10 y conservando el stack aprobado. Se mantiene una solución proporcionada al proyecto sin introducir otra organización del backend. La [documentación de Express en Vercel](https://vercel.com/docs/frameworks/backend/express) respalda la ejecución mediante Functions; no acredita por sí sola la compatibilidad del conjunto de CafeRacer.
+
+**Comprobaciones técnicas pendientes:**
+
+- Compatibilidad de `pg.Pool` y gestión de conexiones de AT-04 con Vercel Functions y el proveedor PostgreSQL que se seleccione.
+- Funcionamiento de las sesiones persistidas en PostgreSQL mediante AT-09, cookies seguras, HTTPS, dominios y protección CSRF.
+- Ejecución controlada de migraciones Dbmate conforme a AT-05 y configuración de variables de entorno, secretos y permisos técnicos.
+- Adecuación a los [límites de tamaño, duración y recursos de Vercel Functions](https://vercel.com/docs/functions/limitations) y a los requisitos de subida y entrega de archivos de AT-10.
+
+**Consecuencias arquitectónicas:** el diseño detallado deberá adaptar la configuración de ejecución y las conexiones al entorno de Functions, preservando los límites transaccionales, la autorización y la gestión común de errores ya confirmados. El almacenamiento persistente de archivos y sesiones seguirá en Blob y PostgreSQL, respectivamente. La selección de Vercel no implica que estos aspectos estén configurados o probados.
+
+**PENDIENTE:** proveedor concreto y versión de PostgreSQL y configuración de conexiones; organización y configuración de los proyectos de Vercel y de las funciones; variables de entorno, secretos, dominios y entornos; versiones de dependencias; procedimientos de despliegue, migraciones y restauración; herramientas y procedimientos de pruebas funcionales, de integración y seguridad; y evaluación de cuotas y costes según el uso real. Las concreciones de cargas, entrega y recuperación de archivos permanecen en 7.1. Estas verificaciones y configuraciones no revierten el estado confirmado de Vercel y Vercel Blob.
 
 ---
 
@@ -382,6 +429,8 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-07         | API          | Estilo y convenciones generales de la API       | [Definición y justificación en 4.2](#42-at-07--api-http-orientada-a-rest-y-basada-en-estándares)             | CONFIRMADO |
 | AT-08         | Backend      | Validación y gestión centralizada de errores    | [Definición y justificación en 4.3](#43-at-08--validación-de-entradas-y-gestión-centralizada-de-errores)     | CONFIRMADO |
 | AT-09         | Seguridad    | Autenticación y sesiones de servidor            | [Definición y justificación en 6.1](#61-at-09--autenticación-y-sesiones-gestionadas-por-el-servidor)         | CONFIRMADO |
+| AT-10         | Archivos     | Almacenamiento privado mediante Vercel Blob     | [Definición y justificación en 7.1](#71-at-10--almacenamiento-privado-mediante-vercel-blob)                  | CONFIRMADO |
+| AT-11         | Despliegue   | Despliegue de CafeRacer en Vercel               | [Definición y justificación en 9.1](#91-at-11--despliegue-de-caferacer-en-vercel)                            | CONFIRMADO |
 
 ---
 
@@ -395,9 +444,9 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 | Persistencia y migraciones   | Versión de PostgreSQL y concreciones pendientes de AT-04 y AT-05 según 5.1–5.2  | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos               | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
 | Autenticación y seguridad    | Concreciones de AT-09 según 6.1 y privilegios técnicos                          | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
-| Archivos privados            | Proveedor, política de cargas y bibliotecas de validación                       | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
+| Archivos privados            | Concreciones de AT-10 según 7.1; proveedor Vercel Blob confirmado               | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
 | Auditoría común              | Integración transversal y política de campos mínimos                            | Pruebas de los 15 códigos, JSONB, registro único e inmutabilidad                            |
-| Entornos y despliegue        | Estrategia de ejecución y configuración                                         | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
+| Entornos y despliegue        | Proveedor PostgreSQL y concreciones de AT-11 según 9.1; Vercel confirmado       | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
 
 **DIFERIDO:** datos concretos de demostración y ajuste justificado de índices a partir de consultas y planes reales, en las fases de preparación de datos, implementación y pruebas previstas en 5.6. No se difieren las decisiones que condicionen la arquitectura.
 
