@@ -218,7 +218,7 @@ TanStack Query no reemplaza a `fetch`, React Router ni Express. Por ejemplo, tra
 - La caché privada permanecerá en memoria, sin persistencia en `localStorage`, `sessionStorage` o IndexedDB.
 - Al cerrar sesión o cambiar de identidad se gestionarán las peticiones pendientes y se limpiarán los datos privados temporales, evitando que respuestas tardías repongan información de la identidad anterior. El mecanismo concreto deberá diseñarse y probarse.
 - Las mutaciones sensibles no se reintentarán automáticamente sin una política segura de idempotencia.
-- Las operaciones HTTP respetarán la protección CSRF y los demás mecanismos de seguridad de la API.
+- Las operaciones HTTP respetarán la protección CSRF de AT-19, en 6.2, y los demás mecanismos de seguridad de la API.
 
 **Consecuencias arquitectónicas:** los componentes y hooks consumirán funciones de acceso HTTP reutilizables; el estado local y compartido de interfaz permanecerá diferenciado de la caché de datos remotos. Autorización, validación obligatoria, reglas de negocio y coordinación transaccional conservarán sus responsabilidades en el backend. Esta decisión no define endpoints ni presenta integración, funcionalidades o garantías como implementadas o probadas.
 
@@ -501,7 +501,7 @@ La [agrupación de conexiones de Neon](https://neon.com/docs/connect/connection-
 
 El acceso utiliza correo y contraseña conforme a R02. Argon2id está seleccionado para las contraseñas en [5.5 del modelo de datos](05_modelo_de_datos.md#55-seguridad-y-control-de-acceso-a-los-datos).
 
-**CONFIRMADO:** AT-09 establece las sesiones gestionadas por el servidor en 6.1. Sus versiones, configuración y concreciones de seguridad conservan los pendientes allí indicados.
+**CONFIRMADO:** AT-09 establece las sesiones gestionadas por el servidor en 6.1 y AT-19 concreta la estrategia CSRF en 6.2. Las versiones, configuración e integración efectiva conservan los pendientes de ambos apartados.
 
 ---
 
@@ -520,7 +520,7 @@ La integración se realizará en el monolito modular de AT-02 sobre Express 5 de
 **Seguridad y autorización:**
 
 - La cookie utilizará `HttpOnly` y `Secure` en el entorno HTTPS correspondiente, con una política `SameSite` adecuada a la arquitectura y al despliegue. Su configuración detallada no queda fijada.
-- Las operaciones que modifiquen datos tendrán protección frente a CSRF. `SameSite` no se considerará una defensa universal suficiente; la estrategia concreta se decidirá posteriormente, tomando como referencia la [guía de prevención de CSRF de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
+- Las operaciones que modifiquen datos tendrán protección frente a CSRF mediante la estrategia confirmada en AT-19, en 6.2. `SameSite` no se considerará una defensa universal suficiente; se toma como referencia la [guía de prevención de CSRF de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
 - Tras completar correctamente la autenticación se regenerará el identificador de sesión.
 - Las sesiones estarán sujetas a expiración e invalidación. El cierre de sesión será efectivo mediante invalidación de la sesión del servidor, de modo que las peticiones privadas posteriores requieran autenticación.
 - El backend comprobará el estado actual de la cuenta y los permisos necesarios en cada operación protegida, aplicando rol, establecimiento y membresía conforme a los actores y requisitos existentes. Una sesión válida acredita la identidad autenticada, sin conceder autorización automática para todas las operaciones.
@@ -531,7 +531,64 @@ Estas garantías deberán implementarse y probarse; no se atribuyen automáticam
 
 **Justificación:** las sesiones de servidor permiten invalidación y control centralizado y facilitan gestionar cierre de sesión, cuentas desactivadas y cambios de autorización. Evitan introducir mecanismos adicionales de revocación y renovación propios de determinados diseños con JWT. PostgreSQL aprovecha una infraestructura ya seleccionada y un almacenamiento compartido favorece la posible ampliación futura del backend. Redis no aporta actualmente una ventaja que justifique otro servicio. La elección mantiene una complejidad proporcionada al TFG y evita desarrollar un gestor de sesiones propio. Las sesiones web no impiden incorporar mecanismos de autenticación adicionales ante necesidades futuras justificadas, sin confirmarlos en esta decisión.
 
-**PENDIENTE:** versiones definitivas y compatibilidad de las bibliotecas; biblioteca y parámetros específicos de Argon2id; configuración detallada de cookies; duración, renovación, caducidad y limpieza de sesiones; estrategia exacta de protección CSRF; política de invalidación ante cambios administrativos y de credenciales; configuración y migración técnica de la tabla de sesiones; tratamiento de errores y limitación de intentos de autenticación; concreciones de secretos, conexiones y permisos técnicos según AT-18; interacción con el despliegue, los dominios y HTTPS; y pruebas funcionales y de seguridad. Estas cuestiones se resolverán mediante análisis posterior, sin seleccionar dependencias adicionales ni presentar mecanismos como implementados o probados.
+**PENDIENTE:** versiones definitivas y compatibilidad de las bibliotecas; biblioteca y parámetros específicos de Argon2id; configuración detallada de cookies; duración, renovación, caducidad y limpieza de sesiones; concreciones de implementación y configuración CSRF según AT-19; política de invalidación ante cambios administrativos y de credenciales; configuración y migración técnica de la tabla de sesiones; tratamiento de errores y limitación de intentos de autenticación; concreciones de secretos, conexiones y permisos técnicos según AT-18; interacción con el despliegue, los dominios y HTTPS; y pruebas funcionales y de seguridad. Estas cuestiones se resolverán mediante análisis posterior, sin seleccionar dependencias adicionales ni presentar mecanismos como implementados o probados.
+
+---
+
+### 6.2. AT-19 · Protección frente a CSRF
+
+**Estado:** CONFIRMADO
+
+Se utilizará el **Synchronizer Token Pattern**, mediante tokens CSRF asociados a las sesiones gestionadas por el backend:
+
+| Ámbito                           | Decisión                                        |
+| -------------------------------- | ----------------------------------------------- |
+| Protección principal             | Token CSRF sincronizado con la sesión           |
+| Almacenamiento del lado servidor | Sesión gestionada por Express y PostgreSQL      |
+| Entrega al frontend              | Respuesta controlada de la API del mismo origen |
+| Envío en operaciones protegidas  | Cabecera HTTP personalizada                     |
+| Almacenamiento en React          | Memoria temporal                                |
+| Defensas complementarias         | Cookies SameSite y comprobación del origen      |
+| Gestión de errores               | Mecanismo común de AT-08                        |
+| Biblioteca de implementación     | Pendiente                                       |
+| Coste adicional                  | Ninguno                                         |
+
+**Justificación:** el patrón encaja con las sesiones de servidor persistidas en PostgreSQL de AT-09 y con React y Express bajo el mismo origen de AT-13. Permite comprobar que las peticiones protegidas aportan el token correspondiente a su sesión antes de ejecutar efectos de negocio. Concreta la protección CSRF ya exigida, tomando como referencia las recomendaciones de [OWASP sobre prevención de CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html), sin modificar la autenticación ni añadir mecanismos de identidad o servicios de pago.
+
+**Funcionamiento general:**
+
+1. El backend establecerá un token aleatorio generado mediante mecanismos criptográficamente seguros y asociado a la sesión correspondiente, que lo conservará del lado servidor.
+2. React lo obtendrá mediante una operación controlada de la API del mismo origen.
+3. El frontend mantendrá el token temporalmente en memoria.
+4. Las peticiones protegidas incluirán el token en una cabecera HTTP personalizada, por ejemplo `X-CSRF-Token`, sin fijar todavía su nombre definitivo.
+5. Express validará el token recibido contra el asociado a la sesión antes de ejecutar la operación protegida, utilizando comparaciones seguras cuando corresponda.
+6. Si falta el token o falla la comprobación, rechazará la operación sin modificaciones funcionales y sin exponer el valor esperado ni detalles internos del mecanismo.
+
+**Operaciones protegidas:** la protección se aplicará a las peticiones HTTP que puedan modificar el estado de la aplicación, en particular `POST`, `PUT`, `PATCH` y `DELETE`. Se contemplarán las operaciones de registro, autenticación y cierre de sesión que correspondan. `GET`, `HEAD` y `OPTIONS` no ejecutarán modificaciones funcionales de negocio. Las excepciones deberán justificarse expresamente y contar con garantías equivalentes cuando corresponda; no habrá una exclusión general por módulo.
+
+La obtención inicial del token podrá requerir establecer una sesión técnica antes de iniciar sesión. Este diseño no alterará las reglas funcionales del RFTP ni otorgará una identidad autenticada por obtener el token. El endpoint de entrega y la biblioteca siguen pendientes.
+
+**Ciclo de vida e integración con sesiones:** se mantienen `express-session`, la persistencia PostgreSQL, las cookies `HttpOnly` y `Secure` en HTTPS, la política `SameSite` adecuada, la regeneración tras autenticación correcta, la invalidación al cerrar sesión y la autorización efectiva de AT-09. La integración deberá permitir obtener el token antes de autenticarse, renovarlo o sustituirlo al regenerar o cambiar la sesión e invalidar el anterior cuando deje de corresponder a la sesión activa. Contemplará recuperación controlada y rechazo de tokens incorrectos, caducados o de otra sesión. No se fija una rotación temporal independiente del ciclo de vida de las sesiones.
+
+**React y funciones compartidas de acceso HTTP:** las funciones reutilizables con `fetch` de AT-14 incorporarán el token en las operaciones protegidas, evitando duplicar este tratamiento en cada componente y manteniendo el mismo origen de AT-13:
+
+- Conservar el token solo temporalmente en memoria, sin `localStorage`, `sessionStorage` ni IndexedDB.
+- No incluirlo en URLs o parámetros de consulta, ni registrarlo en logs o herramientas de trazabilidad.
+- No enviarlo a dominios o proveedores externos.
+- Actualizarlo o descartarlo al cambiar la sesión o la identidad autenticada.
+- Mantener la protección en las mutaciones de TanStack Query y la política de reintentos de AT-14, sin repetir indiscriminadamente operaciones sensibles tras un error CSRF.
+
+**Defensas complementarias:** se conservarán `SameSite`, `HttpOnly` para impedir el acceso directo a la cookie de sesión desde JavaScript y `Secure` en HTTPS. Se comprobará el origen mediante `Origin` y, cuando corresponda, `Referer`, con criterios explícitos para los orígenes confiables y el tratamiento seguro de peticiones sin información suficiente. Su configuración exacta sigue pendiente y deberá ser coherente con los entornos de AT-18. Se evitará la exposición accidental de tokens y secretos y se mantendrán validación y autorización en el backend. El token sincronizado será la protección principal; `SameSite` no será suficiente como única defensa.
+
+**Errores y recuperación:** conforme a AT-07 y AT-08, los errores CSRF rechazarán la operación antes de sus efectos mediante un código HTTP adecuado y una respuesta RFC 9457 compatible con el mecanismo centralizado. No expondrán el token esperado, secretos de sesión ni detalles internos de seguridad. El frontend deberá poder informar y recuperar el estado de forma controlada. Código HTTP, tipo de problema, mensajes y convenciones de recuperación quedan pendientes del diseño detallado de la API, sin contratos de endpoints definitivos.
+
+**Archivos:** las operaciones de la API que autoricen acciones sensibles de Vercel Blob estarán sujetas a estas garantías cuando corresponda. Si se concretan subidas directas autorizadas de AT-10, la solicitud de autorización deberá respetar autenticación, autorización y CSRF; el token interno no se transmitirá al proveedor externo. Se mantienen el almacenamiento privado y la validación de archivos confirmados.
+
+**Consecuencias arquitectónicas:** el backend comprobará la protección antes de delegar los efectos funcionales y el cliente centralizará el envío y la gestión temporal del token. El mecanismo complementa autenticación y autorización; no sustituye permisos, reglas de negocio ni la coordinación transaccional de membresías, créditos, reservas y auditoría. No se añaden requisitos funcionales ni mecanismos innecesarios y no se presenta la protección como implementada o probada.
+
+**Pruebas previstas:** conforme a AT-17, comprobar peticiones con token válido, ausente, incorrecto, caducado o de otra sesión; cambio y regeneración de sesión; operaciones antes y después de autenticarse; invalidación tras cerrar sesión; orígenes no autorizados; ausencia de modificaciones funcionales ante rechazos; compatibilidad con los errores comunes; y ausencia de exposición de tokens. Las pruebas HTTP de integración podrán utilizar Vitest y Supertest. No se crean identificadores RFTP ni se declaran ejecuciones o resultados superados.
+
+**PENDIENTE:** biblioteca o implementación concreta; endpoint de entrega; formato y longitud del token; política exacta de emisión, renovación y caducidad; integración detallada con `express-session`; middleware y orden de ejecución; comprobación concreta de orígenes y política de cookies; errores y recuperación del frontend; integración con funciones HTTP compartidas; comportamiento ante sesiones caducadas y cambios de identidad; integración con subidas autorizadas; e implementación y ejecución de pruebas funcionales y de seguridad. Se concretarán al preparar el backend y sus contratos HTTP.
 
 ---
 
@@ -569,7 +626,7 @@ La elección conserva las 23 tablas funcionales, 206 columnas, 51 relaciones y D
 
 **CONFIRMADO — heredado:** mecanismo común de auditoría, un registro por operación administrativa completa cuando R12 lo exige, minimización de datos y protección de históricos. Se mantienen los 15 códigos y los objetos JSONB opcionales de cambios necesarios definidos en [5.3.16](05_modelo_de_datos.md#5316-registro-común-origen-recurso-y-cambios-mínimos), sin contraseñas, hashes, tokens ni credenciales.
 
-**CONFIRMADO:** AT-18 establece la separación de entornos, la protección de secretos y el principio de mínimo privilegio en 9.3, sin fijar todavía usuarios técnicos ni privilegios SQL concretos.
+**CONFIRMADO:** AT-18 establece la separación de entornos, la protección de secretos y el principio de mínimo privilegio en 9.3, sin fijar todavía usuarios técnicos ni privilegios SQL concretos. AT-19 concreta la protección CSRF transversal en 6.2; no sustituye las validaciones, la autorización ni las garantías transaccionales existentes.
 
 **PENDIENTE:** concreción de privilegios y credenciales técnicas según AT-18, integración del mecanismo común, matriz de campos auditables y tratamiento de errores técnicos separado del registro funcional. La auditoría requerida formará parte de la misma transacción funcional, conforme a R12 y 5.4.13.
 
@@ -751,6 +808,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-16         | Entorno      | Node.js 24 LTS y ES Modules                     | [Definición y justificación en 3.7](#37-at-16--entorno-de-ejecución-y-sistema-de-módulos-javascript)         | CONFIRMADO |
 | AT-17         | Pruebas      | Estrategia de pruebas                           | [Definición y justificación en 9.2](#92-at-17--estrategia-de-pruebas)                                        | CONFIRMADO |
 | AT-18         | Entornos     | Entornos de ejecución y gestión de secretos     | [Definición y justificación en 9.3](#93-at-18--entornos-de-ejecución-y-gestión-de-secretos)                  | CONFIRMADO |
+| AT-19         | Seguridad    | Protección frente a CSRF                        | [Definición y justificación en 6.2](#62-at-19--protección-frente-a-csrf)                                     | CONFIRMADO |
 
 ---
 
@@ -764,12 +822,13 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 | Entorno JavaScript           | Concreciones de AT-16 según 3.7; Node.js 24 LTS y ESM confirmados               | Configuración y ejecución en Node.js 24; compatibilidad de dependencias y pruebas           |
 | Persistencia y migraciones   | Concreciones de AT-04, AT-05 y AT-12 según 5.1–5.3                              | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos               | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
-| Autenticación y seguridad    | Concreciones de AT-09 y AT-18; permisos y rotación según 6.1 y 9.3              | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
+| Autenticación y seguridad    | Concreciones de AT-09, AT-18 y AT-19 según 6 y 9; cookies, permisos y CSRF      | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
 | Archivos privados            | Concreciones de AT-10 según 7.1; proveedor Vercel Blob confirmado               | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
 | Auditoría común              | Integración transversal y política de campos mínimos                            | Pruebas de los 15 códigos, JSONB, registro único e inmutabilidad                            |
 | Entornos y despliegue        | Concreciones de AT-11–AT-13, AT-16 y AT-18; cuotas y coste cero                 | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
 | Configuración y secretos     | Concreciones de AT-18 según 9.3; separación y protección confirmadas            | Datos y recursos aislados; permisos, rotación, restauración y seguridad verificadas         |
 | Pruebas automatizadas        | Concreciones de AT-17 según 9.2; estrategia y herramientas confirmadas          | Implementación y ejecución trazables al RFTP; resultados acreditados                        |
+| Protección CSRF              | Concreciones de AT-19 según 6.2; patrón sincronizado confirmado                 | Implementación y pruebas de tokens, sesiones, orígenes y rechazo sin efectos funcionales    |
 
 **DIFERIDO:** datos concretos de demostración y ajuste justificado de índices a partir de consultas y planes reales, en las fases de preparación de datos, implementación y pruebas previstas en 5.6. No se difieren las decisiones que condicionen la arquitectura.
 
