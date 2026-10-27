@@ -50,6 +50,7 @@ El stack del frontend queda confirmado mediante AT-01, la arquitectura general m
 | Stack frontend                     | CONFIRMADO | AT-01, definida en 3.1                                                    |
 | Arquitectura general               | CONFIRMADO | Cliente-servidor con backend monolítico modular; AT-02, definida en 3.2   |
 | Plataforma y framework del backend | CONFIRMADO | Node.js + Express 5 + JavaScript; AT-03, definida en 3.3                  |
+| Validación y errores HTTP          | CONFIRMADO | Zod, middleware de Express 5 y RFC 9457; AT-08, definida en 4.3           |
 | Resto de herramientas              | PENDIENTE  | Por concretar con las decisiones de backend y despliegue                  |
 
 Las restantes tecnologías de la línea base del README mantienen su carácter inicial hasta que exista una decisión confirmada.
@@ -124,15 +125,15 @@ Fastify se consideró por su validación integrada, logging y encapsulación med
 - La aplicación Node.js utilizará Express 5 para exponer la API HTTP definida en AT-02, manteniendo la separación lógica respecto al frontend de AT-01.
 - La autenticación, autorización, validación obligatoria, lógica de negocio y coordinación transaccional se ejecutarán en el servidor. Se mantienen las responsabilidades y garantías de AT-02 y de los apartados 5–8, sin atribuir su cumplimiento automático a la elección del framework.
 
-**PENDIENTE:** versión concreta de Node.js y política de actualizaciones; sistema de módulos de JavaScript; bibliotecas y estrategia de validación; logging técnico y tratamiento centralizado de errores. La organización definitiva de routers, controladores, servicios y demás componentes, la estructura de directorios y el diseño detallado de la API se concretarán en el apartado 4. Autenticación, sesiones, seguridad auxiliar, acceso a PostgreSQL, migraciones, gestión de transacciones, herramientas de pruebas y despliegue conservan los pendientes de los apartados 5–9 y 12. La elección de Express no confirma ninguna de estas soluciones.
+**PENDIENTE:** versión concreta de Node.js y política de actualizaciones; sistema de módulos de JavaScript; concreciones de validación y errores según AT-08, en 4.3; biblioteca y estrategia de logging técnico. La organización definitiva de routers, controladores, servicios y demás componentes, la estructura de directorios y el diseño detallado de la API se concretarán en el apartado 4. Autenticación, sesiones, seguridad auxiliar, acceso a PostgreSQL, migraciones, gestión de transacciones, herramientas de pruebas y despliegue conservan los pendientes de los apartados 5–9 y 12. La elección de Express no confirma ninguna de estas soluciones.
 
 ---
 
 ## 4. Organización del backend y diseño general de la API
 
-**CONFIRMADO:** la organización general del backend y la comunicación mediante API HTTP con intercambio principalmente JSON se establecen en AT-02. Node.js, Express 5 y JavaScript quedan seleccionados mediante AT-03. AT-06 concreta las responsabilidades internas del backend en 4.1. AT-07 establece el estilo y los principios comunes de la API en 4.2.
+**CONFIRMADO:** la organización general del backend y la comunicación mediante API HTTP con intercambio principalmente JSON se establecen en AT-02. Node.js, Express 5 y JavaScript quedan seleccionados mediante AT-03. AT-06 concreta las responsabilidades internas del backend en 4.1. AT-07 establece el estilo y los principios comunes de la API en 4.2. AT-08 confirma la validación de entradas y el mecanismo común de errores en 4.3.
 
-**PENDIENTE:** el diseño detallado y las convenciones de la API se concretarán conforme a los pendientes de AT-07, en 4.2. Las concreciones de organización interna se recogen en AT-06.
+**PENDIENTE:** el diseño detallado y las convenciones de la API se concretarán conforme a los pendientes de AT-07 y AT-08, en 4.2 y 4.3. Las concreciones de organización interna se recogen en AT-06.
 
 La definición partirá de R01–R12 y CU-01 a CU-29. Los módulos ilustrativos empleados durante el análisis no constituyen un inventario técnico definitivo.
 
@@ -163,7 +164,7 @@ La infraestructura común incluirá los mecanismos compartidos necesarios, como 
 
 **Consecuencias arquitectónicas:** rutas y controladores resolverán la interacción HTTP y delegarán el comportamiento funcional en servicios reutilizables; los repositorios concentrarán el acceso SQL. La coordinación entre ámbitos deberá respetar las comprobaciones de negocio, autorización y auditoría comunes y los límites transaccionales existentes. La elección de responsabilidades no confirma contratos internos ni mecanismos concretos de validación, seguridad o concurrencia.
 
-**PENDIENTE:** inventario definitivo de módulos funcionales; estructura concreta de carpetas y nombres de archivos; contratos internos, que podrán concretarse progresivamente durante el diseño detallado y la implementación; sistema de módulos JavaScript; diseño detallado de endpoints y contratos de API; estrategia y bibliotecas de validación; middleware concretos de autenticación, autorización y errores; mecanismos detallados de concurrencia, bloqueos y reintentos; y organización y herramientas específicas de pruebas.
+**PENDIENTE:** inventario definitivo de módulos funcionales; estructura concreta de carpetas y nombres de archivos; contratos internos, que podrán concretarse progresivamente durante el diseño detallado y la implementación; sistema de módulos JavaScript; diseño detallado de endpoints y contratos de API; esquemas y concreciones de validación y errores según AT-08, en 4.3; middleware concretos de autenticación y autorización; mecanismos detallados de concurrencia, bloqueos y reintentos; y organización y herramientas específicas de pruebas.
 
 ---
 
@@ -193,7 +194,38 @@ Estas referencias orientarán las decisiones posteriores. Su mención no implica
 
 **Consecuencias arquitectónicas:** rutas y controladores adaptarán los contratos HTTP a los servicios de negocio definidos en AT-06. Las convenciones comunes deberán conservar las autorizaciones, validaciones obligatorias y garantías transaccionales existentes; elegir un estilo de API o un código HTTP no garantiza por sí solo su cumplimiento. El diseño de las operaciones complejas partirá de los requisitos y casos de uso vigentes, sin modificar sus efectos funcionales.
 
-**PENDIENTE:** inventario y rutas concretas de endpoints; convenciones detalladas de nomenclatura y versionado; contratos específicos de entrada y salida; formato definitivo de errores y validaciones; paginación, filtros y ordenación; política de idempotencia, reintentos y respuestas ambiguas; mecanismos concretos de autenticación y autorización HTTP; y versión, herramientas y proceso de mantenimiento de OpenAPI. Estos aspectos se resolverán antes de su utilización, de manera coherente para todos los módulos y sin anticipar decisiones innecesarias.
+**PENDIENTE:** inventario y rutas concretas de endpoints; convenciones detalladas de nomenclatura y versionado; contratos específicos de entrada y salida; concreciones de errores y validaciones según AT-08, en 4.3; paginación, filtros y ordenación; política de idempotencia, reintentos y respuestas ambiguas; mecanismos concretos de autenticación y autorización HTTP; y versión, herramientas y proceso de mantenimiento de OpenAPI. Estos aspectos se resolverán antes de su utilización, de manera coherente para todos los módulos y sin anticipar decisiones innecesarias.
+
+---
+
+### 4.3. AT-08 · Validación de entradas y gestión centralizada de errores
+
+**Estado:** CONFIRMADO
+
+Se utilizará Zod para validar los datos externos recibidos por el backend mediante esquemas declarativos y reutilizables. La validación comprobará la estructura, los tipos y las restricciones de formato o valores que correspondan, antes de ejecutar las operaciones de negocio. Zod se utilizará directamente desde JavaScript, sin introducir TypeScript, conforme al lenguaje confirmado en AT-03.
+
+Los esquemas se organizarán de forma coherente con los módulos funcionales de AT-06, sin añadir una capa arquitectónica ni exigir un archivo independiente por esquema. Se reutilizarán cuando resulte conveniente, manteniendo una utilización deliberadamente sencilla, sin mecanismos complejos de abstracción o validación genérica salvo necesidad justificada. La [documentación oficial de Zod](https://zod.dev/) confirma su uso desde JavaScript.
+
+**Responsabilidades diferenciadas:**
+
+- **Validación de entrada:** Zod comprobará que los datos externos cumplen el contrato esperado.
+- **Autenticación y autorización:** los mecanismos correspondientes comprobarán identidad y permisos según los requisitos y actores documentados.
+- **Reglas de negocio:** los servicios aplicarán las condiciones funcionales, como disponibilidad, créditos o restricciones de membresía, manteniendo su lógica independiente de Express y de los objetos HTTP.
+- **Integridad y concurrencia:** PostgreSQL y la coordinación transaccional mantendrán las garantías del modelo de datos, con la conexión compartida de AT-04 cuando corresponda.
+
+Estas responsabilidades no constituyen nuevas capas. Zod no sustituye la autorización, las comprobaciones de negocio, las restricciones SQL ni las transacciones de membresías, créditos, reservas y auditoría, vinculadas a R02, R03, R04, R10 y R12 y a 5.4 del modelo de datos.
+
+**Gestión centralizada de errores:** el backend utilizará un mecanismo común basado en el middleware de errores de Express 5. Se aprovechará la propagación automática de los errores lanzados o rechazos de las promesas devueltas por sus manejadores asíncronos, sin bibliotecas adicionales para envolverlos, conforme a la [documentación de errores de Express 5](https://expressjs.com/en/guide/error-handling/).
+
+El mecanismo distinguirá errores de entrada, autorización, negocio y fallos técnicos para asignar respuestas y códigos HTTP coherentes y evitar tratamientos inconsistentes entre módulos. Las respuestas públicas no expondrán consultas SQL, trazas internas, credenciales ni otra información sensible. El diagnóstico técnico se mantendrá separado de la auditoría funcional de R12; un fallo técnico no se registrará como una operación funcional completada. No se selecciona una biblioteca de logging ni se diseña un sistema propio de excepciones.
+
+**Respuestas de error HTTP:** se adopta [RFC 9457 · Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html), con el tipo de contenido `application/problem+json`. AT-08 concreta así la referencia de errores de AT-07, conforme al principio transversal de estandarización del apartado 2. El formato permitirá respuestas consistentes y comprensibles para React y posibles clientes futuros; sus tipos de problema, extensiones, campos adicionales, mensajes y correspondencia precisa con códigos HTTP se definirán al diseñar los contratos.
+
+**Justificación:** los esquemas legibles y reutilizables reducen validaciones manuales repetitivas y favorecen su consistencia. Zod incorpora una dependencia, considerada justificada por la reducción de código propio; su uso no añade una capa ni acopla la lógica de negocio a Express. Aprovechar el mecanismo de errores de Express 5 y un estándar de respuestas facilita incorporar módulos y clientes con una complejidad proporcionada al TFG.
+
+**Consecuencias arquitectónicas:** la entrada HTTP se validará antes de delegar la operación funcional y la representación pública de los errores se resolverá mediante el mecanismo común. Los servicios conservarán las responsabilidades de AT-06 y las garantías transaccionales de AT-04. Elegir estas herramientas y el formato no acredita que los mecanismos estén implementados o probados.
+
+**PENDIENTE:** esquemas de validación específicos; política detallada de campos desconocidos y conversiones de tipos; organización física definitiva de archivos; formato concreto de los errores de validación dentro de RFC 9457; catálogo de tipos y códigos internos de error; extensiones, campos adicionales y mensajes; asignación definitiva de códigos HTTP a cada operación de negocio; biblioteca y estrategia de logging; middleware concretos de autenticación y autorización; política de idempotencia, reintentos y resultados ambiguos; contratos detallados de los endpoints; y herramientas y procedimientos concretos de pruebas. Estos aspectos se resolverán cuando sean necesarios, aplicando criterios uniformes.
 
 ---
 
@@ -318,6 +350,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-05         | Persistencia | Migraciones PostgreSQL con Dbmate               | [Definición y justificación en 5.2](#52-at-05--gestión-de-migraciones-postgresql-con-dbmate)                 | CONFIRMADO |
 | AT-06         | Backend      | Organización interna por módulos funcionales    | [Definición y justificación en 4.1](#41-at-06--organización-interna-del-backend-por-módulos-funcionales)     | CONFIRMADO |
 | AT-07         | API          | Estilo y convenciones generales de la API       | [Definición y justificación en 4.2](#42-at-07--api-http-orientada-a-rest-y-basada-en-estándares)             | CONFIRMADO |
+| AT-08         | Backend      | Validación y gestión centralizada de errores    | [Definición y justificación en 4.3](#43-at-08--validación-de-entradas-y-gestión-centralizada-de-errores)     | CONFIRMADO |
 
 ---
 
@@ -327,7 +360,7 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 
 | Dependencia                  | Resolver durante arquitectura — PENDIENTE                                       | Desarrollo o verificación posterior                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Frontend, backend y API      | Pendientes de AT-01, AT-03, AT-06 y AT-07 según 3.1, 3.3 y 4                    | Implementación y pruebas de los flujos existentes                                           |
+| Frontend, backend y API      | Pendientes de AT-01, AT-03 y AT-06–AT-08 según 3.1, 3.3 y 4                     | Implementación y pruebas de los flujos existentes                                           |
 | Persistencia y migraciones   | Versión de PostgreSQL y concreciones pendientes de AT-04 y AT-05 según 5.1–5.2  | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos               | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
 | Autenticación y seguridad    | Sesiones, biblioteca y parámetros de Argon2id y privilegios técnicos            | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
