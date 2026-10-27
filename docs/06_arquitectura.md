@@ -38,6 +38,10 @@ Cada decisión futura deberá indicar sus requisitos o casos de uso afectados y 
 
 **Principio transversal de estandarización:** en las distintas áreas de desarrollo se priorizarán estándares establecidos, convenciones ampliamente utilizadas y patrones coherentes. Las excepciones responderán a necesidades concretas y deberán justificarse, evitando tanto soluciones particulares innecesarias como la aplicación rígida de patrones que compliquen el proyecto. Este criterio no sustituye las decisiones técnicas confirmadas ni convierte automáticamente una práctica habitual en un requisito funcional.
 
+**Condicionante económico — CONFIRMADO:** CafeRacer deberá poder desplegarse y mantenerse durante su uso académico con un coste recurrente de alojamiento de **0 €**, utilizando las cuotas gratuitas de los proveedores seleccionados. La combinación confirmada es Vercel Hobby para frontend y backend, Neon Free para PostgreSQL y Vercel Blob dentro de sus cuotas gratuitas. Este límite se ha tenido en cuenta al revisar las alternativas de alojamiento.
+
+El despliegue previsto tiene carácter académico, personal y no comercial; si cambia esa finalidad, deberán revisarse las condiciones de los proveedores. Quedan pendientes de verificación las condiciones vigentes al crear los servicios, el consumo real y la suficiencia de las cuotas. Los planes gratuitos están sujetos a límites, restricciones de uso y posibles cambios de condiciones: el objetivo de coste cero no implica disponibilidad ilimitada, recursos garantizados ni capacidad para tráfico arbitrario. Se consultarán las condiciones oficiales de [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Neon Free](https://neon.com/pricing) y las [cuotas y costes de Vercel Blob](https://vercel.com/docs/vercel-blob/usage-and-pricing), sin fijar aquí cifras de cuotas que puedan quedar desactualizadas.
+
 ---
 
 ## 3. Arquitectura general y stack tecnológico
@@ -46,13 +50,13 @@ El stack del frontend queda confirmado mediante AT-01, la arquitectura general m
 
 | Ámbito                             | Estado     | Situación actual                                                          |
 | ---------------------------------- | ---------- | ------------------------------------------------------------------------- |
-| Sistema gestor relacional          | CONFIRMADO | PostgreSQL, conforme al apartado 5 del modelo de datos; versión pendiente |
+| Sistema gestor relacional          | CONFIRMADO | PostgreSQL 18 en Neon Free; AT-12, definida en 5.3                        |
 | Stack frontend                     | CONFIRMADO | AT-01, definida en 3.1                                                    |
 | Arquitectura general               | CONFIRMADO | Cliente-servidor con backend monolítico modular; AT-02, definida en 3.2   |
 | Plataforma y framework del backend | CONFIRMADO | Node.js + Express 5 + JavaScript; AT-03, definida en 3.3                  |
 | Validación y errores HTTP          | CONFIRMADO | Zod, middleware de Express 5 y RFC 9457; AT-08, definida en 4.3           |
 | Almacenamiento de archivos         | CONFIRMADO | Vercel Blob privado; AT-10, definida en 7.1                               |
-| Plataforma de despliegue           | CONFIRMADO | Vercel; backend Express en Functions; AT-11, definida en 9.1              |
+| Plataforma de despliegue           | CONFIRMADO | Vercel Hobby desde GitHub; AT-11, definida en 9.1                         |
 | Resto de herramientas              | PENDIENTE  | Herramientas adicionales y configuración según las decisiones confirmadas |
 
 Las restantes tecnologías de la línea base del README mantienen su carácter inicial hasta que exista una decisión confirmada.
@@ -235,7 +239,7 @@ El mecanismo distinguirá errores de entrada, autorización, negocio y fallos t�
 
 **CONFIRMADO — heredado:** las restricciones declarativas y las invariantes transaccionales tienen responsabilidades distintas. Créditos, reservas, membresías y auditoría deben confirmar o revertir conjuntamente los efectos que corresponda, según [el apartado 5.4 del modelo de datos](05_modelo_de_datos.md#54-transacciones-concurrencia-y-reglas-del-backend).
 
-**CONFIRMADO:** la biblioteca de acceso a PostgreSQL y el uso de SQL directo se establecen en AT-04, en 5.1; la gestión de migraciones mediante Dbmate se confirma en AT-05, en 5.2. AT-05 resuelve la elección de herramienta de migraciones indicada como pendiente en las decisiones anteriores. Las demás concreciones de persistencia, configuración y concurrencia conservan los pendientes de 5.1 y 5.2.
+**CONFIRMADO:** la biblioteca de acceso a PostgreSQL y el uso de SQL directo se establecen en AT-04, en 5.1; la gestión de migraciones mediante Dbmate, en AT-05, en 5.2; y Neon Free, PostgreSQL 18 y la estrategia de conexiones, en AT-12, en 5.3. Las concreciones de persistencia, configuración y concurrencia conservan los pendientes de 5.1–5.3.
 
 **PROPUESTO — heredado:** el orden común de bloqueos de [5.4.11](05_modelo_de_datos.md#5411-propuesta-común-de-orden-de-bloqueos-y-dependencias) requiere evaluación con el backend y el aislamiento elegidos. No se presenta como protocolo definitivo; se conservan los bloqueos de cuenta y el orden de cuentas de transferencias ya confirmados en 5.4.3–5.4.4.
 
@@ -265,7 +269,7 @@ Se valoraron Kysely y Prisma, pero no se consideran necesarios para los requisit
 
 **Consecuencias arquitectónicas:** las operaciones de persistencia que formen una misma unidad transaccional deberán compartir la conexión adquirida, también cuando colaboren distintos módulos del backend. La parametrización y el uso del pool complementan las validaciones, autorización, restricciones y coordinación de negocio existentes; no sustituyen esas responsabilidades ni resuelven automáticamente la concurrencia. Se mantienen las garantías del apartado 5.4 del modelo de datos y D01–D08.
 
-**PENDIENTE:** versión concreta de PostgreSQL; concreciones de migraciones pendientes de AT-05 según 5.2; organización definitiva de archivos y módulos de persistencia; configuración del pool, límites de conexiones y tiempos de espera; niveles de aislamiento; protocolo global de bloqueos propuesto en 5.4.11; política de reintentos, gestión de interbloqueos y resultados ambiguos; distribución precisa de garantías entre SQL, restricciones y servicios; herramientas y procedimientos de pruebas de integración y concurrencia; y configuración de PostgreSQL en desarrollo y producción. El protocolo global conserva su estado de propuesta, sin resultados de pruebas ejecutadas.
+**PENDIENTE:** concreciones de Neon y PostgreSQL 18 según AT-12, en 5.3; concreciones de migraciones pendientes de AT-05 según 5.2; organización definitiva de archivos y módulos de persistencia; configuración del pool, límites de conexiones y tiempos de espera; niveles de aislamiento; protocolo global de bloqueos propuesto en 5.4.11; política de reintentos, gestión de interbloqueos y resultados ambiguos; distribución precisa de garantías entre SQL, restricciones y servicios; herramientas y procedimientos de pruebas de integración y concurrencia; y configuración de PostgreSQL en desarrollo y producción. El protocolo global conserva su estado de propuesta, sin resultados de pruebas ejecutadas.
 
 ---
 
@@ -293,7 +297,29 @@ Se valoraron la ejecución manual mediante `psql` y `node-pg-migrate`. Se elige 
 
 Las migraciones materializarán las restricciones documentadas en 5.3 del modelo de datos. Sus transacciones de ejecución no sustituyen las transacciones funcionales de créditos, reservas, membresías y auditoría de 5.4, ni resuelven el aislamiento, los bloqueos o los reintentos del backend. Elegir la herramienta no acredita que el esquema esté implementado ni que sus garantías estén probadas.
 
-**PENDIENTE:** versión definitiva de PostgreSQL; distribución concreta del DDL inicial entre archivos de migración; estructura definitiva de directorios y comandos npm; política de reversión; generación y versionado del archivo opcional `schema.sql`; configuración concreta de Dbmate y sus bloqueos de ejecución; mecanismo de aplicación de migraciones en los distintos entornos; credenciales, privilegios y configuración de PostgreSQL; y estrategia de pruebas del esquema y de las migraciones. Se mantienen también los pendientes de aislamiento, bloqueos funcionales, reintentos y concurrencia del backend de 5.1, incluido el carácter propuesto del protocolo global.
+**PENDIENTE:** concreciones de conexión y ejecución separada según AT-12, en 5.3; distribución concreta del DDL inicial entre archivos de migración; estructura definitiva de directorios y comandos npm; política de reversión; generación y versionado del archivo opcional `schema.sql`; configuración concreta de Dbmate y sus bloqueos de ejecución; procedimiento concreto de aplicación de migraciones en los distintos entornos; credenciales, privilegios y configuración de PostgreSQL; y estrategia de pruebas del esquema y de las migraciones. Se mantienen también los pendientes de aislamiento, bloqueos funcionales, reintentos y concurrencia del backend de 5.1, incluido el carácter propuesto del protocolo global.
+
+---
+
+### 5.3. AT-12 · PostgreSQL gestionado mediante Neon
+
+**Estado:** CONFIRMADO
+
+Neon será el proveedor de PostgreSQL gestionado, utilizando **Neon Free** mientras satisfaga las condiciones del despliegue académico gratuito. Se confirma **PostgreSQL 18** como versión principal, con actualizaciones menores de mantenimiento compatibles, conforme al [soporte de versiones de Neon](https://neon.com/docs/postgresql/postgres-version-support). El backend Express desplegado en Vercel se conectará a esta instancia mediante `pg` de AT-04; se mantienen Dbmate para migraciones (AT-05) y la persistencia de sesiones en PostgreSQL (AT-09).
+
+**Justificación:** Neon permite utilizar PostgreSQL gestionado sin administrar un servidor propio, con clientes PostgreSQL estándar e integración disponible con Vercel. Mantiene la coherencia con Node.js, Express y `pg`, SQL estándar, restricciones, transacciones y migraciones versionadas, sin incorporar un ORM, un SDK específico de Neon ni servicios adicionales de autenticación. Neon Free responde al [condicionante económico del apartado 2](#2-objetivos-y-criterios-de-arquitectura), sujeto a cuotas cuya suficiencia debe verificarse. La elección conserva las 23 tablas funcionales, 206 columnas, 51 relaciones y D01–D08.
+
+**Estrategia de conexiones confirmada:**
+
+- **Backend Express:** utilizará `pg.Pool` y preferentemente el endpoint de conexión agrupada de Neon mediante PgBouncer. Cada transacción adquirirá una única conexión y la compartirá durante toda la operación entre los repositorios participantes, conforme a AT-04 y AT-06.
+- **Migraciones Dbmate:** utilizarán conexión directa a PostgreSQL, sin pasar por el endpoint agrupado en modo transaccional. Se ejecutarán mediante un procedimiento controlado, separado de las peticiones HTTP y del despliegue automático ordinario. Se conserva el registro técnico `schema_migrations`.
+- **Sesiones:** `express-session` y `connect-pg-simple` mantendrán PostgreSQL como almacenamiento compartido. Su configuración deberá ser compatible con la infraestructura de conexiones elegida; esa compatibilidad debe comprobarse.
+
+La [agrupación de conexiones de Neon](https://neon.com/docs/connect/connection-pooling) utiliza PgBouncer en modo transaccional. Las operaciones que dependan del estado de sesión SQL, los bloqueos consultivos de sesión y otras características incompatibles requieren precauciones y evaluación específica; no se presupone que una sesión SQL persista entre transacciones. La conexión directa de migraciones es coherente con esas limitaciones y con los bloqueos de ejecución documentados por Dbmate. No se fijan todavía tamaños de pool, tiempos de espera ni parámetros concretos.
+
+**Compatibilidad pendiente con el modelo de datos:** la arquitectura deberá permitir materializar y comprobar PK y las 51 FK, `CHECK`, unicidades, índices funcionales y parciales, exclusiones GiST, disponibilidad y permisos de `btree_gist`, y las transacciones, bloqueos y mecanismos de concurrencia de 5.4 del modelo. Se verificarán también los tipos y comportamientos de fecha, hora, `NUMERIC`, `UUID` y JSONB cuando proceda. La [relación de extensiones de Neon](https://neon.com/docs/extensions/pg-extensions) y la [documentación de `btree_gist` en PostgreSQL 18](https://www.postgresql.org/docs/18/btree-gist.html) son referencias documentales, no pruebas sobre la instancia concreta. Se mantiene el carácter propuesto del protocolo global de bloqueos de 5.4.11; no se declaran restricciones implementadas ni probadas.
+
+**PENDIENTE:** creación y configuración de la instancia Neon; región definitiva, con Fráncfort como opción preferente sin confirmar; credenciales y privilegios separados para aplicación y operaciones administrativas; variables de entorno y mecanismos de conexión segura; configuración de pools, tiempos de espera y recuperación tras inactividad; gestión de conexiones en Vercel Functions y compatibilidad con `attachDatabasePool` cuando corresponda, según la [guía de conexiones de Vercel](https://vercel.com/kb/guide/connection-pooling-with-functions); separación de bases de datos o entornos de desarrollo, prueba y producción; migraciones, copias de seguridad y procedimientos de recuperación; pruebas de restricciones, transacciones, concurrencia y sesiones; y monitorización de cuotas y consumo. Estas cuestiones no reabren la elección de proveedor ni de versión principal.
 
 ---
 
@@ -317,7 +343,7 @@ Las sesiones se almacenarán en PostgreSQL mediante `connect-pg-simple`, como ad
 
 **Persistencia e implicaciones arquitectónicas:** el almacenamiento será compartido y no dependerá de la memoria de una instancia concreta de Node.js. Esto permitirá estudiar posteriormente varias instancias del backend, sin confirmar ahora esa topología de despliegue. La tabla de sesiones será infraestructura técnica ajena a las 23 tablas funcionales, como ocurre con `schema_migrations`; su incorporación futura se coordinará mediante Dbmate conforme a AT-05. Su configuración y migración técnica permanecen pendientes, sin modificar los modelos conceptual y lógico-relacional ni el inventario de 206 columnas y 51 relaciones funcionales.
 
-La integración se realizará en el monolito modular de AT-02 sobre Express 5 de AT-03, manteniendo la separación entre HTTP y servicios de AT-06. El almacenamiento técnico de sesiones y su configuración de conexiones deberán ser coherentes con el acceso PostgreSQL de AT-04, sin sustituir las transacciones funcionales existentes. Los contratos HTTP y el tratamiento de errores respetarán AT-07 y AT-08; sus concreciones para autenticación siguen pendientes.
+La integración se realizará en el monolito modular de AT-02 sobre Express 5 de AT-03, manteniendo la separación entre HTTP y servicios de AT-06. El almacenamiento técnico de sesiones y su configuración de conexiones deberán ser coherentes con el acceso PostgreSQL de AT-04 y las conexiones de AT-12, sin sustituir las transacciones funcionales existentes. Los contratos HTTP y el tratamiento de errores respetarán AT-07 y AT-08; sus concreciones para autenticación siguen pendientes.
 
 **Seguridad y autorización:**
 
@@ -387,22 +413,26 @@ La disponibilidad de extensiones, los privilegios, la configuración del almacen
 
 **Estado:** CONFIRMADO
 
-Vercel será la plataforma de despliegue de la aplicación web CafeRacer: frontend React + Vite de AT-01 y backend Node.js + Express 5 de AT-03, ejecutado mediante Vercel Functions, con integración de Vercel Blob conforme a AT-10. Se mantienen la comunicación HTTP y las responsabilidades confirmadas; el backend conserva la organización de monolito modular de AT-02 y AT-06. La elección es definitiva para el diseño actual; cualquier cambio posterior deberá justificarse y documentarse.
+Vercel Hobby será la plataforma y el plan de despliegue de CafeRacer: frontend React + Vite de AT-01 y backend Node.js + Express 5 de AT-03, ejecutado mediante Vercel Functions, con Vercel Blob conforme a AT-10 y PostgreSQL en Neon conforme a AT-12. Se mantienen la comunicación HTTP y la organización de monolito modular de AT-02 y AT-06. La elección es definitiva para el diseño actual; cualquier cambio posterior deberá justificarse y documentarse.
 
-PostgreSQL continúa siendo el sistema gestor relacional confirmado. Su proveedor de alojamiento y las conexiones desde Vercel permanecen pendientes de selección y validación técnica. Tampoco se fija todavía la distribución entre proyectos de Vercel, dominios ni configuración de las funciones.
+**Origen y publicación:** se mantendrá un único repositorio de proyecto, `fishellVvv/CafeRacer` en GitHub, como origen del despliegue mediante integración directa GitHub–Vercel. Al incorporar cambios a la rama principal configurada se publicará automáticamente la aplicación, con posibilidad de generar previsualizaciones desde otras ramas y conservando la trazabilidad entre código, commit y despliegue. La [documentación de despliegues desde GitHub](https://vercel.com/docs/git/vercel-for-github) respalda este flujo; la integración y su funcionamiento todavía requieren configuración y verificación.
 
-**Justificación:** la plataforma permite reunir el despliegue del frontend y la ejecución del backend Express, integrando el almacenamiento elegido en AT-10 y conservando el stack aprobado. Se mantiene una solución proporcionada al proyecto sin introducir otra organización del backend. La [documentación de Express en Vercel](https://vercel.com/docs/frameworks/backend/express) respalda la ejecución mediante Functions; no acredita por sí sola la compatibilidad del conjunto de CafeRacer.
+La topología preferente será un proyecto Vercel que permita servir frontend y API bajo el mismo origen. La distribución y configuración definitivas, los dominios, las rutas `/api/*`, las rutas de React y el comportamiento de sus recargas deberán verificarse. Los despliegues de previsualización no dispondrán automáticamente de acceso de escritura a los datos de producción; su estrategia de configuración y aislamiento queda pendiente.
+
+**Persistencia y migraciones:** el despliegue del código será independiente de la persistencia en Neon y Vercel Blob. Las migraciones Dbmate tendrán ejecución separada y controlada con conexión directa, según AT-12; cada despliegue de código no implica una modificación automática del esquema. Se mantiene AT-05 y su historial de migraciones versionadas.
+
+**Justificación:** la plataforma permite reunir el despliegue del frontend y la ejecución del backend Express, integrando los proveedores elegidos y conservando el stack aprobado. Vercel Hobby responde al [condicionante de coste recurrente cero del apartado 2](#2-objetivos-y-criterios-de-arquitectura), sujeto a condiciones y cuotas verificables. Se mantiene una solución proporcionada al proyecto sin introducir otra organización del backend. La [documentación de Express en Vercel](https://vercel.com/docs/frameworks/backend/express) respalda la ejecución mediante Functions; no acredita por sí sola la compatibilidad del conjunto de CafeRacer.
 
 **Comprobaciones técnicas pendientes:**
 
-- Compatibilidad de `pg.Pool` y gestión de conexiones de AT-04 con Vercel Functions y el proveedor PostgreSQL que se seleccione.
+- Compatibilidad de `pg.Pool` y de la estrategia de conexiones de AT-12 entre Neon y Vercel Functions, manteniendo AT-04.
 - Funcionamiento de las sesiones persistidas en PostgreSQL mediante AT-09, cookies seguras, HTTPS, dominios y protección CSRF.
-- Ejecución controlada de migraciones Dbmate conforme a AT-05 y configuración de variables de entorno, secretos y permisos técnicos.
+- Procedimiento concreto de ejecución separada de Dbmate, configuración de variables de entorno, secretos y permisos técnicos.
 - Adecuación a los [límites de tamaño, duración y recursos de Vercel Functions](https://vercel.com/docs/functions/limitations) y a los requisitos de subida y entrega de archivos de AT-10.
 
-**Consecuencias arquitectónicas:** el diseño detallado deberá adaptar la configuración de ejecución y las conexiones al entorno de Functions, preservando los límites transaccionales, la autorización y la gestión común de errores ya confirmados. El almacenamiento persistente de archivos y sesiones seguirá en Blob y PostgreSQL, respectivamente. La selección de Vercel no implica que estos aspectos estén configurados o probados.
+**Consecuencias arquitectónicas:** el diseño detallado adaptará la configuración de ejecución y las conexiones al entorno de Functions, preservando los límites transaccionales, la autorización y la gestión común de errores. El almacenamiento persistente de archivos y sesiones seguirá en Blob y PostgreSQL, respectivamente. La selección de proveedores y del flujo GitHub–Vercel no implica que estén configurados o probados.
 
-**PENDIENTE:** proveedor concreto y versión de PostgreSQL y configuración de conexiones; organización y configuración de los proyectos de Vercel y de las funciones; variables de entorno, secretos, dominios y entornos; versiones de dependencias; procedimientos de despliegue, migraciones y restauración; herramientas y procedimientos de pruebas funcionales, de integración y seguridad; y evaluación de cuotas y costes según el uso real. Las concreciones de cargas, entrega y recuperación de archivos permanecen en 7.1. Estas verificaciones y configuraciones no revierten el estado confirmado de Vercel y Vercel Blob.
+**PENDIENTE:** creación y configuración de la integración GitHub–Vercel, de los proyectos y de las funciones; configuración definitiva del mismo origen, rutas, recargas y dominios; aislamiento y permisos de las previsualizaciones; variables de entorno, secretos y entornos; versiones de dependencias; procedimientos de despliegue, migraciones y restauración; herramientas y procedimientos de pruebas funcionales, de integración y seguridad; y verificación del consumo real, condiciones vigentes y suficiencia de las cuotas gratuitas. Las concreciones de Neon y de archivos permanecen en 5.3 y 7.1. Se mantienen las limitaciones del apartado 2 y la obligación de verificar el objetivo de coste cero.
 
 ---
 
@@ -431,6 +461,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-09         | Seguridad    | Autenticación y sesiones de servidor            | [Definición y justificación en 6.1](#61-at-09--autenticación-y-sesiones-gestionadas-por-el-servidor)         | CONFIRMADO |
 | AT-10         | Archivos     | Almacenamiento privado mediante Vercel Blob     | [Definición y justificación en 7.1](#71-at-10--almacenamiento-privado-mediante-vercel-blob)                  | CONFIRMADO |
 | AT-11         | Despliegue   | Despliegue de CafeRacer en Vercel               | [Definición y justificación en 9.1](#91-at-11--despliegue-de-caferacer-en-vercel)                            | CONFIRMADO |
+| AT-12         | Persistencia | PostgreSQL gestionado mediante Neon             | [Definición y justificación en 5.3](#53-at-12--postgresql-gestionado-mediante-neon)                          | CONFIRMADO |
 
 ---
 
@@ -441,12 +472,12 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 | Dependencia                  | Resolver durante arquitectura — PENDIENTE                                       | Desarrollo o verificación posterior                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Frontend, backend y API      | Pendientes de AT-01, AT-03 y AT-06–AT-08 según 3.1, 3.3 y 4                     | Implementación y pruebas de los flujos existentes                                           |
-| Persistencia y migraciones   | Versión de PostgreSQL y concreciones pendientes de AT-04 y AT-05 según 5.1–5.2  | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
+| Persistencia y migraciones   | Concreciones de AT-04, AT-05 y AT-12 según 5.1–5.3                              | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos               | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
 | Autenticación y seguridad    | Concreciones de AT-09 según 6.1 y privilegios técnicos                          | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
 | Archivos privados            | Concreciones de AT-10 según 7.1; proveedor Vercel Blob confirmado               | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
 | Auditoría común              | Integración transversal y política de campos mínimos                            | Pruebas de los 15 códigos, JSONB, registro único e inmutabilidad                            |
-| Entornos y despliegue        | Proveedor PostgreSQL y concreciones de AT-11 según 9.1; Vercel confirmado       | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
+| Entornos y despliegue        | Configuración de AT-11 y AT-12 según 9.1 y 5.3; cuotas y coste cero             | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
 
 **DIFERIDO:** datos concretos de demostración y ajuste justificado de índices a partir de consultas y planes reales, en las fases de preparación de datos, implementación y pruebas previstas en 5.6. No se difieren las decisiones que condicionen la arquitectura.
 
