@@ -342,7 +342,7 @@ La infraestructura común incluirá los mecanismos compartidos necesarios, como 
 
 El sistema de módulos JavaScript queda confirmado como ESM mediante AT-16, en 3.7.
 
-**PENDIENTE:** inventario definitivo de módulos funcionales; estructura concreta de carpetas y nombres de archivos; contratos internos, que podrán concretarse progresivamente durante el diseño detallado y la implementación; diseño detallado de endpoints y contratos de API; esquemas y concreciones de validación y errores según AT-08, en 4.3; middleware concretos de autenticación y autorización; mecanismos detallados de concurrencia, bloqueos y reintentos; y organización y configuración de pruebas según AT-17, en 9.2.
+**PENDIENTE:** inventario definitivo de módulos funcionales; estructura concreta de carpetas y nombres de archivos; contratos internos, que podrán concretarse progresivamente durante el diseño detallado y la implementación; diseño detallado de endpoints y contratos de API; esquemas y concreciones de validación y errores según AT-08, en 4.3; middleware concretos de autenticación y autorización; concreciones y validación de concurrencia, bloqueos y reintentos según AT-21; y organización y configuración de pruebas según AT-17, en 9.2.
 
 ---
 
@@ -372,7 +372,7 @@ Estas referencias orientarán las decisiones posteriores. Su mención no implica
 
 **Consecuencias arquitectónicas:** rutas y controladores adaptarán los contratos HTTP a los servicios de negocio definidos en AT-06. Las convenciones comunes deberán conservar las autorizaciones, validaciones obligatorias y garantías transaccionales existentes; elegir un estilo de API o un código HTTP no garantiza por sí solo su cumplimiento. El diseño de las operaciones complejas partirá de los requisitos y casos de uso vigentes, sin modificar sus efectos funcionales.
 
-**PENDIENTE:** inventario y rutas concretas de endpoints; convenciones detalladas de nomenclatura y versionado; contratos específicos de entrada y salida; concreciones de errores y validaciones según AT-08, en 4.3; paginación, filtros y ordenación; política de idempotencia, reintentos y respuestas ambiguas; mecanismos concretos de autenticación y autorización HTTP; y versión, herramientas y proceso de mantenimiento de OpenAPI. Estos aspectos se resolverán antes de su utilización, de manera coherente para todos los módulos y sin anticipar decisiones innecesarias.
+**PENDIENTE:** inventario y rutas concretas de endpoints; convenciones detalladas de nomenclatura y versionado; contratos específicos de entrada y salida; concreciones de errores y validaciones según AT-08, en 4.3; paginación, filtros y ordenación; contratos específicos de idempotencia, reintentos y respuestas ambiguas según AT-21, en 5.4; mecanismos concretos de autenticación y autorización HTTP; y versión, herramientas y proceso de mantenimiento de OpenAPI. Estos aspectos se resolverán antes de su utilización, de manera coherente para todos los módulos y sin anticipar decisiones innecesarias.
 
 ---
 
@@ -403,7 +403,7 @@ El mecanismo distinguirá errores de entrada, autorización, negocio y fallos t�
 
 **Consecuencias arquitectónicas:** la entrada HTTP se validará antes de delegar la operación funcional y la representación pública de los errores se resolverá mediante el mecanismo común. Los servicios conservarán las responsabilidades de AT-06 y las garantías transaccionales de AT-04. Elegir estas herramientas y el formato no acredita que los mecanismos estén implementados o probados.
 
-**PENDIENTE:** esquemas de validación específicos; política detallada de campos desconocidos y conversiones de tipos; organización física definitiva de archivos; formato concreto de los errores de validación dentro de RFC 9457; catálogo de tipos y códigos internos de error; extensiones, campos adicionales y mensajes; asignación definitiva de códigos HTTP a cada operación de negocio; concreciones de logging según AT-20; middleware concretos de autenticación y autorización; política de idempotencia, reintentos y resultados ambiguos; contratos detallados de los endpoints; y configuración y procedimientos concretos de pruebas según AT-17, en 9.2. Estos aspectos se resolverán cuando sean necesarios, aplicando criterios uniformes.
+**PENDIENTE:** esquemas de validación específicos; política detallada de campos desconocidos y conversiones de tipos; organización física definitiva de archivos; formato concreto de los errores de validación dentro de RFC 9457; catálogo de tipos y códigos internos de error; extensiones, campos adicionales y mensajes; asignación definitiva de códigos HTTP a cada operación de negocio; concreciones de logging según AT-20; middleware concretos de autenticación y autorización; concreciones de idempotencia, reintentos y resultados ambiguos según AT-21, en 5.4; contratos detallados de los endpoints; y configuración y procedimientos concretos de pruebas según AT-17, en 9.2. Estos aspectos se resolverán cuando sean necesarios, aplicando criterios uniformes.
 
 ---
 
@@ -474,9 +474,9 @@ El volumen deberá ser proporcionado y ajustarse a las cuotas y condiciones del 
 
 **CONFIRMADO — heredado:** las restricciones declarativas y las invariantes transaccionales tienen responsabilidades distintas. Créditos, reservas, membresías y auditoría deben confirmar o revertir conjuntamente los efectos que corresponda, según [el apartado 5.4 del modelo de datos](05_modelo_de_datos.md#54-transacciones-concurrencia-y-reglas-del-backend).
 
-**CONFIRMADO:** la biblioteca de acceso a PostgreSQL y el uso de SQL directo se establecen en AT-04, en 5.1; la gestión de migraciones mediante Dbmate, en AT-05, en 5.2; y Neon Free, PostgreSQL 18 y la estrategia de conexiones, en AT-12, en 5.3. Las concreciones de persistencia, configuración y concurrencia conservan los pendientes de 5.1–5.3.
+**CONFIRMADO:** la biblioteca de acceso a PostgreSQL y el uso de SQL directo se establecen en AT-04, en 5.1; la gestión de migraciones mediante Dbmate, en AT-05, en 5.2; y Neon Free, PostgreSQL 18 y la estrategia de conexiones, en AT-12, en 5.3. AT-21 concreta la estrategia transaccional, de concurrencia e idempotencia en 5.4. Las concreciones de persistencia y configuración y las verificaciones conservan los pendientes de 5.1–5.4.
 
-**PROPUESTO — heredado:** el orden común de bloqueos de [5.4.11](05_modelo_de_datos.md#5411-propuesta-común-de-orden-de-bloqueos-y-dependencias) requiere evaluación con el backend y el aislamiento elegidos. No se presenta como protocolo definitivo; se conservan los bloqueos de cuenta y el orden de cuentas de transferencias ya confirmados en 5.4.3–5.4.4.
+**PROPUESTO — heredado:** el orden común de bloqueos de [5.4.11](05_modelo_de_datos.md#5411-propuesta-común-de-orden-de-bloqueos-y-dependencias) requiere validación con la estrategia de AT-21. No se presenta como protocolo definitivo; se conservan los bloqueos de cuenta y el orden de cuentas de transferencias ya confirmados en 5.4.3–5.4.4.
 
 La generación de DDL y migraciones y la comprobación de restricciones se reservan para implementación y pruebas, sin reabrir el esquema relacional.
 
@@ -504,7 +504,9 @@ Se valoraron Kysely y Prisma, pero no se consideran necesarios para los requisit
 
 **Consecuencias arquitectónicas:** las operaciones de persistencia que formen una misma unidad transaccional deberán compartir la conexión adquirida, también cuando colaboren distintos módulos del backend. La parametrización y el uso del pool complementan las validaciones, autorización, restricciones y coordinación de negocio existentes; no sustituyen esas responsabilidades ni resuelven automáticamente la concurrencia. Se mantienen las garantías del apartado 5.4 del modelo de datos y D01–D08.
 
-**PENDIENTE:** concreciones de Neon y PostgreSQL 18 según AT-12, en 5.3; concreciones de migraciones pendientes de AT-05 según 5.2; organización definitiva de archivos y módulos de persistencia; configuración del pool, límites de conexiones y tiempos de espera; niveles de aislamiento; protocolo global de bloqueos propuesto en 5.4.11; política de reintentos, gestión de interbloqueos y resultados ambiguos; distribución precisa de garantías entre SQL, restricciones y servicios; configuración y procedimientos de pruebas de integración y concurrencia según AT-17; y configuración de PostgreSQL en desarrollo y producción. El protocolo global conserva su estado de propuesta, sin resultados de pruebas ejecutadas.
+La estrategia de aislamiento inicial, bloqueos, reintentos e idempotencia queda confirmada mediante AT-21, en 5.4; la conexión compartida de AT-04 se mantiene.
+
+**PENDIENTE:** concreciones de Neon y PostgreSQL 18 según AT-12, en 5.3; concreciones de migraciones pendientes de AT-05 según 5.2; organización definitiva de archivos y módulos de persistencia; configuración del pool, límites de conexiones y tiempos de espera; validación del aislamiento inicial y concreciones de bloqueos, reintentos, interbloqueos y resultados ambiguos según AT-21, en 5.4; distribución precisa de garantías entre SQL, restricciones y servicios; configuración y procedimientos de pruebas de integración y concurrencia según AT-17; y configuración de PostgreSQL en desarrollo y producción. El protocolo global conserva su estado de propuesta, sin resultados de pruebas ejecutadas.
 
 ---
 
@@ -532,7 +534,7 @@ Se valoraron la ejecución manual mediante `psql` y `node-pg-migrate`. Se elige 
 
 Las migraciones materializarán las restricciones documentadas en 5.3 del modelo de datos. Sus transacciones de ejecución no sustituyen las transacciones funcionales de créditos, reservas, membresías y auditoría de 5.4, ni resuelven el aislamiento, los bloqueos o los reintentos del backend. Elegir la herramienta no acredita que el esquema esté implementado ni que sus garantías estén probadas.
 
-**PENDIENTE:** concreciones de conexión y ejecución separada según AT-12, en 5.3; distribución concreta del DDL inicial entre archivos de migración; estructura definitiva de directorios y comandos npm; política de reversión; generación y versionado del archivo opcional `schema.sql`; configuración concreta de Dbmate y sus bloqueos de ejecución; procedimiento concreto de aplicación de migraciones en los distintos entornos; credenciales, privilegios y configuración de PostgreSQL; y concreción de las pruebas del esquema y de las migraciones según AT-17. Se mantienen también los pendientes de aislamiento, bloqueos funcionales, reintentos y concurrencia del backend de 5.1, incluido el carácter propuesto del protocolo global.
+**PENDIENTE:** concreciones de conexión y ejecución separada según AT-12, en 5.3; distribución concreta del DDL inicial entre archivos de migración; estructura definitiva de directorios y comandos npm; política de reversión; generación y versionado del archivo opcional `schema.sql`; configuración concreta de Dbmate y sus bloqueos de ejecución; procedimiento concreto de aplicación de migraciones en los distintos entornos; credenciales, privilegios y configuración de PostgreSQL; y concreción de las pruebas del esquema y de las migraciones según AT-17. Se mantienen las concreciones y verificaciones transaccionales de AT-21, en 5.4, incluido el carácter propuesto del protocolo global de bloqueos.
 
 ---
 
@@ -555,6 +557,49 @@ La [agrupación de conexiones de Neon](https://neon.com/docs/connect/connection-
 **Compatibilidad pendiente con el modelo de datos:** la arquitectura deberá permitir materializar y comprobar PK y las 51 FK, `CHECK`, unicidades, índices funcionales y parciales, exclusiones GiST, disponibilidad y permisos de `btree_gist`, y las transacciones, bloqueos y mecanismos de concurrencia de 5.4 del modelo. Se verificarán también los tipos y comportamientos de fecha, hora, `NUMERIC`, `UUID` y JSONB cuando proceda. La [relación de extensiones de Neon](https://neon.com/docs/extensions/pg-extensions) y la [documentación de `btree_gist` en PostgreSQL 18](https://www.postgresql.org/docs/18/btree-gist.html) son referencias documentales, no pruebas sobre la instancia concreta. Se mantiene el carácter propuesto del protocolo global de bloqueos de 5.4.11; no se declaran restricciones implementadas ni probadas.
 
 **PENDIENTE:** creación y configuración de la instancia Neon; región definitiva, con Fráncfort como opción preferente sin confirmar; credenciales y privilegios separados para aplicación y operaciones administrativas; variables de entorno y mecanismos de conexión segura; configuración de pools, tiempos de espera y recuperación tras inactividad; gestión de conexiones en Vercel Functions y compatibilidad con `attachDatabasePool` cuando corresponda, según la [guía de conexiones de Vercel](https://vercel.com/kb/guide/connection-pooling-with-functions); materialización de la separación de bases de datos y entornos conforme a AT-18, en 9.3; migraciones, copias de seguridad y procedimientos de recuperación; pruebas de restricciones, transacciones, concurrencia y sesiones; y monitorización de cuotas y consumo. Estas cuestiones no reabren la elección de proveedor ni de versión principal.
+
+---
+
+### 5.4. AT-21 · Transacciones, concurrencia e idempotencia
+
+**Estado:** CONFIRMADO
+
+Se confirma la siguiente estrategia arquitectónica, sin introducir Redis, colas, nuevas bibliotecas de coordinación ni tablas adicionales:
+
+| Aspecto                   | Decisión                                                                                             |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Aislamiento inicial       | `READ COMMITTED`                                                                                     |
+| Coordinación concurrente  | Bloqueos explícitos de filas de PostgreSQL                                                           |
+| Gestión transaccional     | Una conexión `pg` adquirida y compartida durante toda la operación                                   |
+| Orden de bloqueos         | Base: propuesta de 5.4.11 del modelo de datos, pendiente de validación                               |
+| Comprobaciones de negocio | Revalidar estados, saldos, permisos y disponibilidad tras adquirir los bloqueos correspondientes     |
+| Reintentos                | Controlados y limitados desde el backend                                                             |
+| Peticiones repetidas      | Reconocer operaciones mediante identidades y estados funcionales persistidos cuando sean suficientes |
+| Resultados ambiguos       | Consultar el estado persistido antes de repetir una operación de confirmación incierta               |
+| Validación                | Pruebas reales de integración y concurrencia sobre PostgreSQL 18                                     |
+
+**Justificación:** `READ COMMITTED`, bloqueos explícitos y revalidación permiten partir de una estrategia comprensible que utiliza PostgreSQL y `pg` ya seleccionados, conservando el control transaccional de los servicios. Su adecuación debe demostrarse por operación; el aislamiento por sí solo no acredita las invariantes. Se toma como referencia el [aislamiento de transacciones de PostgreSQL 18](https://www.postgresql.org/docs/18/transaction-iso.html). Si el protocolo previsto no proporciona las garantías necesarias, deberá revisarse y justificarse el mecanismo correspondiente.
+
+**Transacciones y responsabilidades:** una operación funcional con cambios en varias entidades que deban ser atómicos utilizará una única transacción PostgreSQL. Los servicios de AT-06 coordinarán todos los repositorios con la misma conexión adquirida, conforme a AT-04. Los efectos se confirmarán conjuntamente o se revertirán ante un fallo, sin confirmaciones parciales, liberando correctamente la conexión al finalizar. Se conservan las reglas de membresías, créditos, reservas y auditoría de [5.4 del modelo de datos](05_modelo_de_datos.md#54-transacciones-concurrencia-y-reglas-del-backend), sin reproducirlas ni modificar su alcance.
+
+**Bloqueos y revalidación:** el orden de [5.4.11 del modelo](05_modelo_de_datos.md#5411-propuesta-común-de-orden-de-bloqueos-y-dependencias) será la referencia inicial y **continúa siendo una propuesta técnica pendiente de validación**, no un protocolo definitivo ni probado. Se mantienen los bloqueos de cuenta y el orden entre cuentas ya confirmados. Tras adquirir los bloqueos correspondientes se revalidarán estados, permisos, saldos y disponibilidad; una lectura previa no sustituye estas comprobaciones.
+
+**Reintentos e idempotencia:**
+
+- **Conflictos técnicos transitorios:** podrán justificar reintentos controlados y limitados de la transacción completa, incluidas nuevas lecturas y validaciones. Se contemplarán especialmente `40001` (`serialization_failure`) y `40P01` (`deadlock_detected`), según la [documentación de recuperación de PostgreSQL 18](https://www.postgresql.org/docs/18/mvcc-serialization-failure-handling.html). Límites y esperas concretos siguen pendientes.
+- **Errores de negocio:** no producirán reintentos automáticos indiscriminados.
+- **Peticiones duplicadas:** se impedirán efectos duplicados de operaciones ya confirmadas cuando las identidades, estados persistidos y restricciones funcionales existentes permitan reconocerlas con garantías suficientes.
+- **Resultados ambiguos:** ante una confirmación incierta se consultará el estado persistido antes de decidir si puede repetirse con seguridad. Esa consulta no permite asumir una repetición segura sin una identidad y un estado que la justifiquen.
+
+**Transferencias de créditos:** se conserva el UUID compartido de sus dos movimientos y las reglas de [5.4.4 del modelo](05_modelo_de_datos.md#544-transferencias-promocionales). Generar un UUID nuevo no permite reconocer una transferencia previamente confirmada. El contrato técnico para tratar una petición HTTP repetida tras una respuesta perdida **deberá resolverse antes de implementar el endpoint correspondiente**. No se confirma aquí ese contrato ni una garantía universal de ejecución exactamente una vez, y no se modifica el modelo para introducirla.
+
+**Consecuencias y validación:** el backend coordinará transacciones y reintentos; los contratos HTTP de AT-07 y AT-08 deberán concretar los casos repetidos o ambiguos antes de utilizarlos. Conforme a AT-17, se comprobarán con PostgreSQL 18 real y conexiones y transacciones independientes, con operaciones realmente solapadas cuando corresponda: última plaza, créditos y movimientos concurrentes, modificaciones y cancelaciones simultáneas, operaciones sobre varias cuentas o recursos, bloqueos implícitos, visibilidad tras esperas e interbloqueos. Se verificará atomicidad, reintentos, ausencia de duplicados y conservación de saldos, aforos e historiales.
+
+**Estado y pendientes:**
+
+- **CONFIRMADO:** estrategia arquitectónica, incluido el aislamiento inicial `READ COMMITTED`.
+- **PENDIENTE:** concreción y validación del protocolo global de bloqueos; límites y esperas de reintentos; contratos para duplicados y respuestas ambiguas, especialmente transferencias; mecanismos específicos por operación; e implementación y ejecución de pruebas.
+- **NO IMPLEMENTADO NI PROBADO:** ejecución real de transacciones y garantías de concurrencia. La selección de estrategia no acredita resultados de pruebas ni cierra la validación del orden global.
 
 ---
 
@@ -768,7 +813,7 @@ Se incorporarán pruebas automatizadas progresivamente con cada incremento funci
 - Verificar PK, FK, nulabilidad, unicidades e índices parciales, XOR, `CHECK` y exclusiones temporales del modelo físico, incluidas las condiciones dependientes de PostgreSQL 18, extensiones y permisos como `btree_gist`.
 - Comprobar confirmación y reversión de transacciones completas. Para concurrencia se utilizarán conexiones y transacciones independientes cuando sea necesario, con operaciones realmente solapadas y comprobaciones posteriores del estado persistido.
 
-La ejecución de PostgreSQL mediante instancia local, contenedor u otra opción gratuita y aislada sigue pendiente. Docker no queda confirmado ni se exige contratar otra base de datos alojada. Se conservan las [restricciones de 5.3](05_modelo_de_datos.md#53-restricciones-índices-y-unicidad) y las [responsabilidades transaccionales de 5.4](05_modelo_de_datos.md#54-transacciones-concurrencia-y-reglas-del-backend) del modelo de datos; el orden global de bloqueos de 5.4.11 mantiene su carácter de propuesta a validar.
+La ejecución de PostgreSQL mediante instancia local, contenedor u otra opción gratuita y aislada sigue pendiente. Docker no queda confirmado ni se exige contratar otra base de datos alojada. Se conservan las [restricciones de 5.3](05_modelo_de_datos.md#53-restricciones-índices-y-unicidad) y las [responsabilidades transaccionales de 5.4](05_modelo_de_datos.md#54-transacciones-concurrencia-y-reglas-del-backend) del modelo de datos; el orden global de bloqueos de 5.4.11 mantiene su carácter de propuesta a validar, conforme a la estrategia de AT-21, en 5.4 de este documento.
 
 **Prioridad según riesgos de negocio:**
 
@@ -875,6 +920,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-18         | Entornos     | Entornos de ejecución y gestión de secretos     | [Definición y justificación en 9.3](#93-at-18--entornos-de-ejecución-y-gestión-de-secretos)                  | CONFIRMADO |
 | AT-19         | Seguridad    | Protección frente a CSRF                        | [Definición y justificación en 6.2](#62-at-19--protección-frente-a-csrf)                                     | CONFIRMADO |
 | AT-20         | Backend      | Registros técnicos y diagnóstico de errores     | [Definición y justificación en 4.4](#44-at-20--registros-técnicos-y-diagnóstico-de-errores)                  | CONFIRMADO |
+| AT-21         | Persistencia | Transacciones, concurrencia e idempotencia      | [Definición y justificación en 5.4](#54-at-21--transacciones-concurrencia-e-idempotencia)                    | CONFIRMADO |
 
 ---
 
@@ -887,7 +933,7 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 | Frontend, backend y API      | Concreciones de AT-01, AT-03, AT-06–AT-08 y AT-13–AT-15 según 3 y 4             | Implementación y pruebas: flujos, navegación, accesibilidad, caché, seguridad y rendimiento |
 | Entorno JavaScript           | Concreciones de AT-16 según 3.7; Node.js 24 LTS y ESM confirmados               | Configuración y ejecución en Node.js 24; compatibilidad de dependencias y pruebas           |
 | Persistencia y migraciones   | Concreciones de AT-04, AT-05 y AT-12 según 5.1–5.3                              | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
-| Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos               | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
+| Transacciones y concurrencia | Concreciones de AT-21 según 5.4; READ COMMITTED inicial confirmado              | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
 | Autenticación y seguridad    | Concreciones de AT-09, AT-18 y AT-19 según 6 y 9; cookies, permisos y CSRF      | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
 | Archivos privados            | Concreciones de AT-10 según 7.1; proveedor Vercel Blob confirmado               | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
 | Auditoría común              | Integración transversal y política de campos mínimos                            | Pruebas de los 15 códigos, JSONB, registro único e inmutabilidad                            |
@@ -896,6 +942,7 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 | Pruebas automatizadas        | Concreciones de AT-17 según 9.2; estrategia y herramientas confirmadas          | Implementación y ejecución trazables al RFTP; resultados acreditados                        |
 | Protección CSRF              | Concreciones de AT-19 según 6.2; patrón sincronizado confirmado                 | Implementación y pruebas de tokens, sesiones, orígenes y rechazo sin efectos funcionales    |
 | Logging técnico              | Concreciones de AT-20 según 4.4; Pino y salida estándar confirmados             | Pruebas de niveles, correlación, ocultación y separación de R12; verificación en Vercel     |
+| Idempotencia y reintentos    | Contratos y límites según AT-21; transferencias antes de su endpoint            | Pruebas de duplicados y confirmaciones ambiguas; sin garantía universal de ejecución única  |
 
 **DIFERIDO:** datos concretos de demostración y ajuste justificado de índices a partir de consultas y planes reales, en las fases de preparación de datos, implementación y pruebas previstas en 5.6. No se difieren las decisiones que condicionen la arquitectura.
 
