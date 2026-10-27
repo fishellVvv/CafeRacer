@@ -52,6 +52,7 @@ El stack del frontend queda confirmado mediante AT-01, la arquitectura general m
 | ---------------------------------- | ---------- | ------------------------------------------------------------------------- |
 | Sistema gestor relacional          | CONFIRMADO | PostgreSQL 18 en Neon Free; AT-12, definida en 5.3                        |
 | Stack frontend                     | CONFIRMADO | AT-01, definida en 3.1                                                    |
+| Renderizado y navegación           | CONFIRMADO | SPA con CSR y React Router declarativo; AT-13, definida en 3.4            |
 | Arquitectura general               | CONFIRMADO | Cliente-servidor con backend monolítico modular; AT-02, definida en 3.2   |
 | Plataforma y framework del backend | CONFIRMADO | Node.js + Express 5 + JavaScript; AT-03, definida en 3.3                  |
 | Validación y errores HTTP          | CONFIRMADO | Zod, middleware de Express 5 y RFC 9457; AT-08, definida en 4.3           |
@@ -83,7 +84,9 @@ Tras analizar JavaScript nativo frente a React, se confirma el siguiente stack:
 - El frontend consumirá la API del backend y no tendrá acceso directo a PostgreSQL. La elección del frontend no confirma tecnologías del backend.
 - Las validaciones de interfaz ayudarán al usuario, pero el backend deberá validar los datos y garantizar autorización, reglas de negocio, integridad y consistencia transaccional. El estado de la interfaz no sustituirá esas garantías, conforme a R02 y a los apartados 5 y 6 de este documento.
 
-**PENDIENTE:** navegación, estrategia de renderizado, estrategia CSS, gestión de estado compartido, organización definitiva del frontend y concreciones de despliegue según AT-11, en 9.1. AT-01 no presupone una SPA ni SSR; la plataforma de alojamiento queda confirmada mediante AT-11. Tampoco selecciona paquetes adicionales para resolver los aspectos pendientes del frontend.
+El renderizado y el enrutamiento se concretan mediante AT-13, en 3.4, manteniendo el stack de AT-01 y el alojamiento de AT-11.
+
+**PENDIENTE:** diseño detallado de navegación, estrategia CSS, gestión de estado compartido y organización definitiva del frontend, conforme a las concreciones de AT-13; configuración y verificación del despliegue según AT-11. No se seleccionan paquetes adicionales para resolver estos pendientes.
 
 ---
 
@@ -106,7 +109,7 @@ Las responsabilidades transversales, como autorización y auditoría, se aplicar
 
 **Justificación:** se elige un backend monolítico modular frente a una arquitectura de microservicios para reducir la complejidad de comunicación, coordinación y despliegue. Permite mantener las operaciones de negocio y la coordinación de sus transacciones dentro de una misma aplicación backend y organizar y evolucionar el código mediante módulos, sin introducir servicios independientes innecesarios. Favorece el desarrollo incremental y la trazabilidad entre requisitos, código y pruebas. Esta organización resulta proporcionada al alcance académico y funcional del TFG y permite demostrar competencias de DAW sin añadir complejidad tecnológica sin valor para el proyecto.
 
-**Alcance de la decisión:** la separación lógica no obliga a desplegar frontend y backend en servidores distintos. AT-02 no fija una SPA, SSR ni REST estricto. La plataforma de despliegue queda confirmada mediante AT-11; la distribución entre proyectos y dominios sigue pendiente. La distribución concreta de módulos, capas y directorios y el diseño detallado de la API permanecen pendientes en el apartado 4; las concreciones de persistencia, migraciones, sesiones, almacenamiento privado, protocolos de transacciones, concurrencia, reintentos y despliegue conservan los pendientes de los apartados 5–9 y 12. Se mantienen también los pendientes del frontend indicados en AT-01.
+**Alcance de la decisión:** la separación lógica no obliga a desplegar frontend y backend en servidores distintos. AT-13 confirma la SPA y el mismo origen web para React y la API Express. AT-02 no fija REST estricto. La plataforma de despliegue queda confirmada mediante AT-11; la configuración concreta de proyectos y dominios sigue pendiente. La distribución concreta de módulos, capas y directorios y el diseño detallado de la API permanecen pendientes en el apartado 4; las concreciones de persistencia, migraciones, sesiones, almacenamiento privado, protocolos de transacciones, concurrencia, reintentos y despliegue conservan los pendientes de los apartados 5–9 y 12. Se mantienen también los pendientes del frontend indicados en AT-01.
 
 ---
 
@@ -132,6 +135,39 @@ Fastify se consideró por su validación integrada, logging y encapsulación med
 - La autenticación, autorización, validación obligatoria, lógica de negocio y coordinación transaccional se ejecutarán en el servidor. Se mantienen las responsabilidades y garantías de AT-02 y de los apartados 5–8, sin atribuir su cumplimiento automático a la elección del framework.
 
 **PENDIENTE:** versión concreta de Node.js y política de actualizaciones; sistema de módulos de JavaScript; concreciones de validación y errores según AT-08, en 4.3; biblioteca y estrategia de logging técnico. La organización definitiva de routers, controladores, servicios y demás componentes, la estructura de directorios y el diseño detallado de la API se concretarán en el apartado 4. Autenticación, sesiones, seguridad auxiliar, acceso a PostgreSQL, migraciones, gestión de transacciones, herramientas de pruebas y despliegue conservan los pendientes de los apartados 5–9 y 12. La elección de Express no confirma ninguna de estas soluciones.
+
+---
+
+### 3.4. AT-13 · Renderizado y enrutamiento del frontend
+
+**Estado:** CONFIRMADO
+
+CafeRacer utilizará una aplicación de página única (SPA), con renderizado en el navegador mediante React (CSR) y React Router en modo declarativo. Se utilizará `BrowserRouter` para URLs convencionales, con rutas anidadas y componentes de estructura compartidos cuando corresponda. Los cambios de vista habituales utilizarán navegación cliente sin recarga completa; los datos se consultarán o modificarán mediante peticiones HTTP a la API Express. El alcance inicial no incorporará SSR, SSG ni otro framework de renderizado. Se toma como referencia la documentación de [React Router declarativo y BrowserRouter](https://reactrouter.com/start/declarative/installation) y de [rutas anidadas y layouts](https://reactrouter.com/start/declarative/routing).
+
+**Justificación:** encaja con React, Vite, JavaScript y JSX de AT-01 y permite componer las áreas públicas, privadas y administrativas existentes con componentes reutilizables. Los datos dinámicos y actualizados se obtendrán de Express, manteniendo la separación cliente-servidor de AT-02 y reduciendo la configuración y mantenimiento frente a introducir renderizado adicional en el servidor. La estrategia admite distribución estática del frontend en Vercel Hobby y resulta proporcionada al alcance académico, sin añadir funcionalidades, actores, permisos ni casos de uso.
+
+**Mismo origen y enrutamiento en Vercel:** React y la API Express utilizarán un mismo origen web, como criterio arquitectónico confirmado. El despliegue procederá del repositorio GitHub de AT-11, con la siguiente distribución de responsabilidades:
+
+- `/api/*`: peticiones dirigidas al backend Express.
+- Rutas de navegación restantes: gestionadas por React Router.
+- Recursos estáticos: servidos mediante los mecanismos de distribución estática de Vercel.
+
+Se utilizará una estrategia de rewrite o fallback compatible con Vercel para entregar el documento inicial de React cuando corresponda a navegación del frontend. Deberá permitir el acceso directo y la recarga de rutas React sin un 404 incorrecto, excluyendo `/api/*` y respetando la entrega de recursos estáticos. La API conservará sus códigos HTTP y respuestas JSON, sin que el fallback los sustituya por el documento de la SPA. La [guía de Vite en Vercel](https://vercel.com/docs/frameworks/frontend/vite) sirve de referencia para el acceso directo a rutas; su integración concreta con Express y Functions deberá materializarse y verificarse.
+
+El mismo origen simplifica la integración de las cookies de sesión de AT-09 y evita CORS innecesario entre frontend y backend. Se mantienen las garantías de autenticación, autorización, HTTPS y protección CSRF ya confirmadas; la elección de enrutamiento no las garantiza por sí sola.
+
+**Navegación y seguridad:**
+
+- **Frontend:** gestionará navegación y presentación de vistas; podrá comprobar el estado de autenticación para mostrar u ocultar opciones y proteger la experiencia de navegación. Presentará estados de carga, error, acceso denegado y recurso inexistente. Consumirá la API sin acceder directamente a PostgreSQL.
+- **Backend:** comprobará identidad, estado de cuenta y permisos; aplicará las restricciones de rol, establecimiento y membresía; validará los datos, ejecutará las reglas de negocio y devolverá los códigos y respuestas HTTP correspondientes, conforme a AT-03, AT-07 y AT-08.
+
+Las protecciones de navegación de React no sustituirán la autorización del servidor. La API conservará su independencia del sistema de navegación del frontend, manteniendo las sesiones de AT-09 y la persistencia de AT-12. El inventario de páginas y las rutas concretas se definirán durante el diseño posterior de navegación e interfaces.
+
+**SEO y accesibilidad:** se confirma una prioridad normal de SEO, adecuada al TFG. Se utilizarán HTML semántico y buenas prácticas de accesibilidad, URLs propias para secciones y recursos según el diseño posterior, títulos, metadatos y otros elementos SEO básicos compatibles con CSR. No se establece como objetivo el posicionamiento avanzado en buscadores.
+
+La indexación del contenido dinámico puede presentar limitaciones propias de CSR y no se garantiza que todos los buscadores procesen e indexen correctamente las páginas. Se prestará atención al recurso inexistente y a los posibles problemas de soft 404, tomando como referencia los [fundamentos de SEO con JavaScript de Google](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics). No se incorporan prerenderizado ni servicios externos de SEO como soluciones adicionales.
+
+**PENDIENTE:** inventario definitivo de rutas y páginas; diseño de navegación y layouts concretos; organización física del frontend; estrategia CSS y diseño responsive detallado; gestión del estado compartido; convenciones de consultas, carga de datos y caché del frontend; comportamiento preciso de los controles de navegación autenticada; tratamiento visual de errores y estados especiales, incluidos recursos inexistentes y soft 404; configuración exacta del despliegue combinado React–Express y convivencia entre Vite, Express y Functions; verificación del fallback y de `/api/*`; y pruebas de navegación, accesibilidad, autenticación y comportamiento en Vercel. No se seleccionan bibliotecas adicionales ni se presenta la integración como implementada o probada.
 
 ---
 
@@ -417,7 +453,7 @@ Vercel Hobby será la plataforma y el plan de despliegue de CafeRacer: frontend 
 
 **Origen y publicación:** se mantendrá un único repositorio de proyecto, `fishellVvv/CafeRacer` en GitHub, como origen del despliegue mediante integración directa GitHub–Vercel. Al incorporar cambios a la rama principal configurada se publicará automáticamente la aplicación, con posibilidad de generar previsualizaciones desde otras ramas y conservando la trazabilidad entre código, commit y despliegue. La [documentación de despliegues desde GitHub](https://vercel.com/docs/git/vercel-for-github) respalda este flujo; la integración y su funcionamiento todavía requieren configuración y verificación.
 
-La topología preferente será un proyecto Vercel que permita servir frontend y API bajo el mismo origen. La distribución y configuración definitivas, los dominios, las rutas `/api/*`, las rutas de React y el comportamiento de sus recargas deberán verificarse. Los despliegues de previsualización no dispondrán automáticamente de acceso de escritura a los datos de producción; su estrategia de configuración y aislamiento queda pendiente.
+El mismo origen web para React y la API Express queda confirmado mediante AT-13, en 3.4. Se mantiene como topología preferente un proyecto Vercel; su configuración concreta, los dominios y el enrutamiento combinado deberán materializarse y verificarse conforme a AT-13. Los despliegues de previsualización no dispondrán automáticamente de acceso de escritura a los datos de producción; su estrategia de configuración y aislamiento queda pendiente.
 
 **Persistencia y migraciones:** el despliegue del código será independiente de la persistencia en Neon y Vercel Blob. Las migraciones Dbmate tendrán ejecución separada y controlada con conexión directa, según AT-12; cada despliegue de código no implica una modificación automática del esquema. Se mantiene AT-05 y su historial de migraciones versionadas.
 
@@ -432,7 +468,7 @@ La topología preferente será un proyecto Vercel que permita servir frontend y 
 
 **Consecuencias arquitectónicas:** el diseño detallado adaptará la configuración de ejecución y las conexiones al entorno de Functions, preservando los límites transaccionales, la autorización y la gestión común de errores. El almacenamiento persistente de archivos y sesiones seguirá en Blob y PostgreSQL, respectivamente. La selección de proveedores y del flujo GitHub–Vercel no implica que estén configurados o probados.
 
-**PENDIENTE:** creación y configuración de la integración GitHub–Vercel, de los proyectos y de las funciones; configuración definitiva del mismo origen, rutas, recargas y dominios; aislamiento y permisos de las previsualizaciones; variables de entorno, secretos y entornos; versiones de dependencias; procedimientos de despliegue, migraciones y restauración; herramientas y procedimientos de pruebas funcionales, de integración y seguridad; y verificación del consumo real, condiciones vigentes y suficiencia de las cuotas gratuitas. Las concreciones de Neon y de archivos permanecen en 5.3 y 7.1. Se mantienen las limitaciones del apartado 2 y la obligación de verificar el objetivo de coste cero.
+**PENDIENTE:** creación y configuración de la integración GitHub–Vercel, de los proyectos y de las funciones; materialización y verificación del mismo origen, rutas, recargas y dominios según AT-13; aislamiento y permisos de las previsualizaciones; variables de entorno, secretos y entornos; versiones de dependencias; procedimientos de despliegue, migraciones y restauración; herramientas y procedimientos de pruebas funcionales, de integración y seguridad; y verificación del consumo real, condiciones vigentes y suficiencia de las cuotas gratuitas. Las concreciones de Neon y de archivos permanecen en 5.3 y 7.1. Se mantienen las limitaciones del apartado 2 y la obligación de verificar el objetivo de coste cero.
 
 ---
 
@@ -462,6 +498,7 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 | AT-10         | Archivos     | Almacenamiento privado mediante Vercel Blob     | [Definición y justificación en 7.1](#71-at-10--almacenamiento-privado-mediante-vercel-blob)                  | CONFIRMADO |
 | AT-11         | Despliegue   | Despliegue de CafeRacer en Vercel               | [Definición y justificación en 9.1](#91-at-11--despliegue-de-caferacer-en-vercel)                            | CONFIRMADO |
 | AT-12         | Persistencia | PostgreSQL gestionado mediante Neon             | [Definición y justificación en 5.3](#53-at-12--postgresql-gestionado-mediante-neon)                          | CONFIRMADO |
+| AT-13         | Frontend     | Renderizado y enrutamiento del frontend         | [Definición y justificación en 3.4](#34-at-13--renderizado-y-enrutamiento-del-frontend)                      | CONFIRMADO |
 
 ---
 
@@ -471,13 +508,13 @@ Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisione
 
 | Dependencia                  | Resolver durante arquitectura — PENDIENTE                                       | Desarrollo o verificación posterior                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Frontend, backend y API      | Pendientes de AT-01, AT-03 y AT-06–AT-08 según 3.1, 3.3 y 4                     | Implementación y pruebas de los flujos existentes                                           |
+| Frontend, backend y API      | Pendientes de AT-01, AT-03, AT-06–AT-08 y AT-13 según 3 y 4                     | Implementación y pruebas de flujos, navegación, accesibilidad y estados del frontend        |
 | Persistencia y migraciones   | Concreciones de AT-04, AT-05 y AT-12 según 5.1–5.3                              | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
 | Transacciones y concurrencia | Aislamiento, protocolo común de bloqueos y contrato de reintentos               | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
 | Autenticación y seguridad    | Concreciones de AT-09 según 6.1 y privilegios técnicos                          | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
 | Archivos privados            | Concreciones de AT-10 según 7.1; proveedor Vercel Blob confirmado               | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
 | Auditoría común              | Integración transversal y política de campos mínimos                            | Pruebas de los 15 códigos, JSONB, registro único e inmutabilidad                            |
-| Entornos y despliegue        | Configuración de AT-11 y AT-12 según 9.1 y 5.3; cuotas y coste cero             | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
+| Entornos y despliegue        | Concreciones de AT-11–AT-13 según 9.1, 5.3 y 3.4; cuotas y coste cero           | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
 
 **DIFERIDO:** datos concretos de demostración y ajuste justificado de índices a partir de consultas y planes reales, en las fases de preparación de datos, implementación y pruebas previstas en 5.6. No se difieren las decisiones que condicionen la arquitectura.
 
