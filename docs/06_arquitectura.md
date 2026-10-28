@@ -888,7 +888,15 @@ Los secretos se configurarán mediante los mecanismos seguros de cada entorno. E
 
 ## 10. Diagramas de arquitectura
 
-**PENDIENTE:** representación de componentes, comunicaciones y despliegue cuando existan decisiones suficientes que la respalden. Este incremento no crea diagramas ni selecciona herramientas para elaborarlos.
+El diagrama de componentes representa la arquitectura lógica diseñada a partir de AT-01–AT-21: frontend React SPA, backend monolítico modular y sistemas externos de persistencia y archivos. Utiliza componentes UML, agrupaciones y dependencias dirigidas discontinuas; las flechas apuntan del componente que utiliza un mecanismo hacia el utilizado. No concreta interfaces formales ni contratos internos todavía pendientes.
+
+![Diagrama UML de componentes de CafeRacer](diagrams/architecture/components.svg)
+
+[Fuente editable en Draw.io](diagrams/architecture/components.drawio).
+
+Los seis ámbitos de servicios son agrupaciones lógicas de diseño, sin fijar clases, carpetas ni servicios desplegables. La vista diferencia autorización y sesiones, auditoría funcional transaccional y logging técnico a salida estándar; no acredita componentes implementados, desplegados o probados. El diagrama está elaborado y revisado documentalmente, con la exportación SVG de fondo transparente verificada.
+
+**PENDIENTE:** diagrama de despliegue y revisión final de la arquitectura. La infraestructura de alojamiento y los entornos se reservan para esa vista; el documento continúa en elaboración.
 
 ---
 

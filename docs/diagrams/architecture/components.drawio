@@ -1,0 +1,311 @@
+<mxfile host="65bd71144e">
+    <diagram id="caferacer-components" name="Componentes">
+        <mxGraphModel dx="1838" dy="1459" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2000" pageHeight="1000" background="#FFFFFF" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="frontend" parent="1" role="uml-package" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=folder;tabPosition=left;tabWidth=160;tabHeight=30;rounded=0;fillColor=#FFFFFF;strokeColor=#89939C;strokeWidth=1.3;fontSize=18;fontStyle=1;align=left;verticalAlign=top;spacingTop=0;spacingLeft=10;spacing=0;" value="Frontend" vertex="1">
+                    <mxGeometry height="180" width="240" x="20" y="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="spa" componentName="React SPA" parent="frontend" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#FFFFFF;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="130" width="220" x="10" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="spa_name" connectable="0" parent="spa" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="React SPA" vertex="1">
+                    <mxGeometry height="20" width="160" x="10" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="spa_symbol" connectable="0" parent="spa" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#FFFFFF;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="190" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="spa_body" connectable="0" parent="spa" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=14;fontStyle=0;align=left;verticalAlign=top;spacing=0;" value="React Router&#xa;Hooks · Context&#xa;TanStack Query&#xa;fetch" vertex="1">
+                    <mxGeometry height="80" width="200" x="10" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="backend" parent="1" role="uml-package" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=folder;tabPosition=left;tabWidth=440;tabHeight=30;rounded=0;fillColor=#FFFFFF;strokeColor=#89939C;strokeWidth=1.3;fontSize=18;fontStyle=1;align=left;verticalAlign=top;spacingTop=0;spacingLeft=10;spacing=0;" value="Backend CafeRacer — Node.js 24 / Express 5" vertex="1">
+                    <mxGeometry height="650" width="1140" x="340" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="api" componentName="API HTTP" parent="backend" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#FFFFFF;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="110" width="220" x="20" y="240" as="geometry"/>
+                </mxCell>
+                <mxCell id="api_name" connectable="0" parent="api" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="API HTTP" vertex="1">
+                    <mxGeometry height="20" width="170" x="10" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="api_symbol" connectable="0" parent="api" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#FFFFFF;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="190" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="api_body" connectable="0" parent="api" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=14;fontStyle=0;align=left;verticalAlign=middle;spacing=0;" value="Rutas y controladores&#xa;Zod · RFC 9457&#xa;Respuestas HTTP" vertex="1">
+                    <mxGeometry height="60" width="200" x="10" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="services" componentName="Servicios de negocio" parent="backend" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#FFFFFF;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="360" width="480" x="320" y="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="services_name" connectable="0" parent="services" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="Servicios de negocio" vertex="1">
+                    <mxGeometry height="20" width="400" x="20" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="services_symbol" connectable="0" parent="services" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#FFFFFF;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="450" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="services_coordination" connectable="0" parent="services" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=14;fontStyle=0;align=left;verticalAlign=middle;spacing=0;" value="Coordinación funcional y transaccional" vertex="1">
+                    <mxGeometry height="20" width="440" x="20" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="users" componentName="Usuarios y cuentas" parent="services" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#EAF2FA;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="60" width="180" x="20" y="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="users_name" connectable="0" parent="users" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="Usuarios y&#xa;cuentas" vertex="1">
+                    <mxGeometry height="40" width="130" x="10" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="users_symbol" connectable="0" parent="users" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#EAF2FA;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="150" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="establishments" componentName="Establecimientos" parent="services" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#E8F3ED;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="60" width="180" x="280" y="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="establishments_name" connectable="0" parent="establishments" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="Establecimientos" vertex="1">
+                    <mxGeometry height="40" width="130" x="10" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="establishments_symbol" connectable="0" parent="establishments" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#E8F3ED;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="150" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="activities" componentName="Rutas y actividades" parent="services" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#E8F4F4;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="60" width="180" x="20" y="180" as="geometry"/>
+                </mxCell>
+                <mxCell id="activities_name" connectable="0" parent="activities" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="Rutas y&#xa;actividades" vertex="1">
+                    <mxGeometry height="40" width="130" x="10" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="activities_symbol" connectable="0" parent="activities" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#E8F4F4;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="150" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="activities_accent" connectable="0" parent="activities" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;fillColor=#FCEBE4;strokeColor=none;" value="" vertex="1">
+                    <mxGeometry height="7.25" width="178.5" x="0.75" y="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="reservations" componentName="Reservas" parent="services" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#FCEBE4;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="60" width="180" x="280" y="180" as="geometry"/>
+                </mxCell>
+                <mxCell id="reservations_name" connectable="0" parent="reservations" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="Reservas" vertex="1">
+                    <mxGeometry height="40" width="130" x="10" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="reservations_symbol" connectable="0" parent="reservations" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#FCEBE4;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="150" y="11" as="geometry"/>
+                </mxCell>
+                <mxCell id="merchandising" componentName="Merchandising" parent="services" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#F1F1F1;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="60" width="180" x="20" y="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="merchandising_name" connectable="0" parent="merchandising" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="Merchandising" vertex="1">
+                    <mxGeometry height="40" width="130" x="10" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="merchandising_symbol" connectable="0" parent="merchandising" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#F1F1F1;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="150" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="membership_credits" componentName="Membresías y créditos" parent="services" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#F0EBF8;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="60" width="180" x="280" y="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="membership_credits_name" connectable="0" parent="membership_credits" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="Membresías y&#xa;créditos" vertex="1">
+                    <mxGeometry height="40" width="130" x="10" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="membership_credits_symbol" connectable="0" parent="membership_credits" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#F0EBF8;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="150" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="membership_credits_accent" connectable="0" parent="membership_credits" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;fillColor=#FFF3DA;strokeColor=none;" value="" vertex="1">
+                    <mxGeometry height="7.25" width="178.5" x="0.75" y="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="reservation_activities_label" connectable="0" edgeLabelFor="reservation_activities" parent="services" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="actividad" vertex="1">
+                    <mxGeometry height="20" width="60" x="215" y="188" as="geometry"/>
+                </mxCell>
+                <mxCell id="reservation_credits_label" connectable="0" edgeLabelFor="reservation_credits" parent="services" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Vigencia y&#xa;créditos" vertex="1">
+                    <mxGeometry height="30.00000000000001" width="70" x="370" y="245" as="geometry"/>
+                </mxCell>
+                <mxCell id="repositories" componentName="Repositorios SQL" parent="backend" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#FFFFFF;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="110" width="220" x="880" y="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="repositories_name" connectable="0" parent="repositories" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="Repositorios SQL" vertex="1">
+                    <mxGeometry height="20" width="170" x="10" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="repositories_symbol" connectable="0" parent="repositories" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#FFFFFF;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="190" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="repositories_body" connectable="0" parent="repositories" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=14;fontStyle=0;align=left;verticalAlign=middle;spacing=0;" value="pg · SQL parametrizado&#xa;Conexión transaccional&#xa;compartida" vertex="1">
+                    <mxGeometry height="60" width="200" x="10" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="security" componentName="Autenticación y seguridad" parent="backend" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#FFFFFF;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="130" width="220" x="880" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="security_name" connectable="0" parent="security" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=17;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="Autenticación y&#xa;seguridad" vertex="1">
+                    <mxGeometry height="40" width="170" x="10" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="security_symbol" connectable="0" parent="security" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#FFFFFF;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="190" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="security_body" connectable="0" parent="security" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=14;fontStyle=0;align=left;verticalAlign=middle;spacing=0;" value="express-session&#xa;connect-pg-simple&#xa;Autorización · token CSRF" vertex="1">
+                    <mxGeometry height="60" width="200" x="10" y="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="audit" componentName="Auditoría funcional R12" parent="backend" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#F1F1F1;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="110" width="220" x="880" y="390" as="geometry"/>
+                </mxCell>
+                <mxCell id="audit_name" connectable="0" parent="audit" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=17;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="Auditoría&#xa;funcional R12" vertex="1">
+                    <mxGeometry height="40" width="170" x="10" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="audit_symbol" connectable="0" parent="audit" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#F1F1F1;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="190" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="audit_body" connectable="0" parent="audit" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=14;fontStyle=0;align=left;verticalAlign=middle;spacing=0;" value="Registro común · PostgreSQL&#xa;Misma transacción funcional" vertex="1">
+                    <mxGeometry height="40" width="200" x="10" y="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="files" componentName="Archivos privados" parent="backend" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#F1F1F1;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="90" width="220" x="880" y="540" as="geometry"/>
+                </mxCell>
+                <mxCell id="files_name" connectable="0" parent="files" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="Archivos privados" vertex="1">
+                    <mxGeometry height="20" width="170" x="10" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="files_symbol" connectable="0" parent="files" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#F1F1F1;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="190" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="files_body" connectable="0" parent="files" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=14;fontStyle=0;align=left;verticalAlign=middle;spacing=0;" value="Acceso autorizado&#xa;Imágenes · GPX · metadatos" vertex="1">
+                    <mxGeometry height="40" width="200" x="10" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="logging" componentName="Logging técnico" parent="backend" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#F1F1F1;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="90" width="220" x="320" y="540" as="geometry"/>
+                </mxCell>
+                <mxCell id="logging_name" connectable="0" parent="logging" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="Logging técnico" vertex="1">
+                    <mxGeometry height="20" width="170" x="10" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="logging_symbol" connectable="0" parent="logging" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#F1F1F1;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="190" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="logging_body" connectable="0" parent="logging" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=14;fontStyle=0;align=left;verticalAlign=middle;spacing=0;" value="Pino · JSON · salida estándar&#xa;Mecanismo común del backend" vertex="1">
+                    <mxGeometry height="40" width="200" x="10" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="services_files_label" connectable="0" edgeLabelFor="services_files" parent="backend" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Acceso autorizado" vertex="1">
+                    <mxGeometry height="15.05" width="130" x="710" y="600" as="geometry"/>
+                </mxCell>
+                <mxCell id="services_logging_label" connectable="0" edgeLabelFor="services_logging" parent="backend" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="diagnóstico" vertex="1">
+                    <mxGeometry height="20" width="80" x="430" y="505" as="geometry"/>
+                </mxCell>
+                <mxCell id="services_sql_label" connectable="0" edgeLabelFor="services_sql" parent="backend" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Acceso&#xa;a datos" vertex="1">
+                    <mxGeometry height="30" width="60" x="805" y="242" as="geometry"/>
+                </mxCell>
+                <mxCell id="services_logging" edge="1" parent="backend" role="uml-dependency" source="services" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0.229;exitY=0.999;exitDx=0;exitDy=0;exitPerimeter=0;" target="logging" traceability="AT-20" value="">
+                    <mxGeometry relative="1" x="-0.6642" as="geometry">
+                        <mxPoint x="375" y="465.2631578947369" as="sourcePoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="services_security_label" connectable="0" edgeLabelFor="services_security" parent="backend" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="permisos" vertex="1">
+                    <mxGeometry height="20" width="60" x="805" y="137" as="geometry"/>
+                </mxCell>
+                <mxCell id="api_services_label" connectable="0" edgeLabelFor="api_services" parent="backend" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="delega" vertex="1">
+                    <mxGeometry height="20" width="60" x="245" y="273" as="geometry"/>
+                </mxCell>
+                <mxCell id="api_logging_label" connectable="0" edgeLabelFor="api_logging" parent="backend" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="diagnóstico" vertex="1">
+                    <mxGeometry height="20" width="80" x="210" y="563" as="geometry"/>
+                </mxCell>
+                <mxCell id="services_audit_label" connectable="0" edgeLabelFor="services_audit" parent="backend" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="R12" vertex="1">
+                    <mxGeometry height="20" width="60" x="805" y="422" as="geometry"/>
+                </mxCell>
+                <mxCell id="audit_sql_label" connectable="0" edgeLabelFor="audit_sql" parent="backend" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Misma&#xa;transacción" vertex="1">
+                    <mxGeometry height="30" width="80" x="990" y="345" as="geometry"/>
+                </mxCell>
+                <mxCell id="files_sql_label" connectable="0" edgeLabelFor="files_sql" parent="backend" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="metadatos" vertex="1">
+                    <mxGeometry height="20" width="70" x="1050" y="510" as="geometry"/>
+                </mxCell>
+                <mxCell id="api_security_label" connectable="0" edgeLabelFor="api_security" parent="backend" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Sesión y protección HTTP" vertex="1">
+                    <mxGeometry height="20" width="170" x="480" y="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="external" parent="1" role="uml-package" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=folder;tabPosition=left;tabWidth=180;tabHeight=30;rounded=0;fillColor=#FFFFFF;strokeColor=#89939C;strokeWidth=1.3;fontSize=18;fontStyle=1;align=left;verticalAlign=top;spacingTop=0;spacingLeft=10;spacing=0;" value="Sistemas externos" vertex="1">
+                    <mxGeometry height="220" width="240" x="1560" y="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="postgres" componentName="PostgreSQL 18" parent="external" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#FFFFFF;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="80" width="220" x="10" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="postgres_name" connectable="0" parent="postgres" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="PostgreSQL 18" vertex="1">
+                    <mxGeometry height="20" width="160" x="10" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="postgres_symbol" connectable="0" parent="postgres" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#FFFFFF;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="190" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="postgres_body" connectable="0" parent="postgres" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=14;fontStyle=0;align=left;verticalAlign=middle;spacing=0;" value="Datos funcionales&#xa;Sesiones · auditoría" vertex="1">
+                    <mxGeometry height="30" width="200" x="10" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="blob" componentName="Vercel Blob privado" parent="external" role="uml-component" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;rounded=0;fillColor=#FFFFFF;strokeColor=#43515D;strokeWidth=1.5;" value="" vertex="1">
+                    <mxGeometry height="80" width="220" x="10" y="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="blob_name" connectable="0" parent="blob" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=17;fontStyle=1;align=left;verticalAlign=middle;spacing=0;" value="Vercel Blob privado" vertex="1">
+                    <mxGeometry height="20" width="160" x="10" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="blob_symbol" connectable="0" parent="blob" role="uml-component-symbol" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;shape=module;jettyWidth=10;jettyHeight=4;fillColor=#FFFFFF;strokeColor=#43515D;strokeWidth=1.25;aspect=fixed;" value="" vertex="1">
+                    <mxGeometry height="20" width="20" x="190" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="blob_body" connectable="0" parent="blob" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=none;fontSize=14;fontStyle=0;align=left;verticalAlign=middle;spacing=0;" value="Imágenes · archivos GPX" vertex="1">
+                    <mxGeometry height="30" width="200" x="10" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="spa_api" edge="1" parent="1" role="uml-dependency" source="spa" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=1.001;exitY=0.538;entryX=0;entryY=0.637;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitPerimeter=0;" target="api" traceability="AT-02 AT-07 AT-13 AT-14" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="spa_api_label" connectable="0" edgeLabelFor="spa_api" parent="1" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=#FFFFFF;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="HTTP&#xa;JSON&#xa;fetch" vertex="1">
+                    <mxGeometry height="50" width="60" x="270" y="270" as="geometry"/>
+                </mxCell>
+                <mxCell id="api_services" edge="1" parent="1" role="uml-dependency" source="api" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.431;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="services" traceability="AT-06" value="">
+                    <mxGeometry relative="1" x="-0.0025" as="geometry"/>
+                </mxCell>
+                <mxCell id="services_sql" edge="1" parent="1" role="uml-dependency" source="services" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=1;exitY=0.375;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitDx=0;exitDy=0;" target="repositories" traceability="AT-04 AT-06 AT-21" value="">
+                    <mxGeometry relative="1" x="-0.057" as="geometry"/>
+                </mxCell>
+                <mxCell id="sql_postgres" edge="1" parent="1" role="uml-dependency" source="repositories" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=1;exitY=0.546;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitDx=0;exitDy=0;exitPerimeter=0;" target="postgres" traceability="AT-04" value="">
+                    <mxGeometry relative="1" x="-0.1914" as="geometry">
+                        <Array as="points"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="sql_postgres_label" connectable="0" edgeLabelFor="sql_postgres" parent="1" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=#FFFFFF;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="pg" vertex="1">
+                    <mxGeometry height="20" width="30" x="1505" y="270" as="geometry"/>
+                </mxCell>
+                <mxCell id="api_security" edge="1" parent="1" role="uml-dependency" source="api" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=0.75;exitY=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;exitDx=0;exitDy=0;" target="security" traceability="AT-09 AT-19" value="">
+                    <mxGeometry relative="1" x="0.2465" as="geometry"/>
+                </mxCell>
+                <mxCell id="services_security" edge="1" parent="1" role="uml-dependency" source="services" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=1;exitY=0.054;exitPerimeter=0;entryX=0.002;entryY=0.84;exitDx=0;exitDy=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="security" traceability="AT-06 AT-09" value="">
+                    <mxGeometry relative="1" x="0.112" as="geometry"/>
+                </mxCell>
+                <mxCell id="security_postgres" edge="1" parent="1" role="uml-dependency" source="security" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=1;exitY=0.5;entryX=0.868;entryY=0.004;entryPerimeter=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="postgres" traceability="AT-09" value="">
+                    <mxGeometry relative="1" x="-0.1351" as="geometry"/>
+                </mxCell>
+                <mxCell id="security_postgres_label" connectable="0" edgeLabelFor="security_postgres" parent="1" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=#FFFFFF;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="connect-pg-simple&#xa;sesiones" vertex="1">
+                    <mxGeometry height="30" width="120" x="1490" y="95" as="geometry"/>
+                </mxCell>
+                <mxCell id="services_audit" edge="1" parent="1" role="uml-dependency" source="services" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=0.998;exitY=0.847;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitDx=0;exitDy=0;" target="audit" traceability="R12 AT-06 AT-21" value="">
+                    <mxGeometry relative="1" x="-0.0326" as="geometry"/>
+                </mxCell>
+                <mxCell id="audit_sql" edge="1" parent="1" role="uml-dependency" source="audit" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=0.5;exitY=0;exitPerimeter=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="repositories" traceability="R12 AT-04 AT-06 AT-21" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="services_files" edge="1" parent="1" role="uml-dependency" source="services" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=0.75;exitY=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitDx=0;exitDy=0;" target="files" traceability="AT-10" value="">
+                    <mxGeometry relative="1" x="0.2063" as="geometry"/>
+                </mxCell>
+                <mxCell id="files_blob" edge="1" parent="1" role="uml-dependency" source="files" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="blob" traceability="AT-10" value="">
+                    <mxGeometry relative="1" x="-0.0203" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1520" y="605"/>
+                            <mxPoint x="1520" y="390"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="files_sql" edge="1" parent="1" role="uml-dependency" source="files" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=1;exitY=0.24;exitPerimeter=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;" target="repositories" traceability="D05 AT-04 AT-06 AT-10" value="">
+                    <mxGeometry relative="1" x="-0.1107" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1460" y="581.6"/>
+                            <mxPoint x="1460" y="322.5"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="api_logging" edge="1" parent="1" role="uml-dependency" source="api" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=0.75;exitY=1;entryX=0;entryY=0.5;entryPerimeter=0;exitDx=0;exitDy=0;" target="logging" traceability="AT-20" value="">
+                    <mxGeometry relative="1" x="0.0002" as="geometry"/>
+                </mxCell>
+                <mxCell id="reservation_activities" edge="1" parent="1" role="uml-dependency" source="reservations" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;" target="activities" traceability="R07 R08 R09 R10 CU-11 CU-12 CU-13" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="reservation_credits" edge="1" parent="1" role="uml-dependency" source="reservations" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=0;dashed=1;dashPattern=6 4;strokeColor=#53616E;strokeWidth=1.35;startArrow=none;endArrow=open;endFill=0;endSize=10;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="membership_credits" traceability="R03 R04 R10 AT-21" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="files_blob_label" connectable="0" edgeLabelFor="files_blob" parent="1" style="html=0;convertToSvg=1;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;text;strokeColor=none;fillColor=#FFFFFF;fontSize=13;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="API Blob&#xa;bytes privados" vertex="1">
+                    <mxGeometry height="40" width="90" x="1530" y="450" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
