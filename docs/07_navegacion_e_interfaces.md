@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** ESTRUCTURA INICIAL — DISEÑO DE NAVEGACIÓN E INTERFACES PENDIENTE.
+**Estado:** INVENTARIO INICIAL PARCIALMENTE DEFINIDO (CU-01–CU-15) — DISEÑO DETALLADO PENDIENTE.
 
 Este documento define progresivamente la navegación, organización funcional, interfaces y sistema visual de CafeRacer.
 
@@ -108,20 +108,98 @@ Las rutas funcionales, componentes y decisiones visuales concretas permanecen pe
 
 ## 3. Inventario de interfaces y trazabilidad
 
+**Estado:** VISTAS E INTERFACES INICIALES ACORDADAS PARA CU-01–CU-15 — CU-16–CU-29 Y DISEÑO DETALLADO PENDIENTES.
+
+### 3.1. Criterios generales de identificación
+
+[CONFIRMADO]
+
+Este inventario registra las vistas, secciones, formularios y acciones acordados para el área pública y la cuenta personal. Se apoya en las [especificaciones de CU-01–CU-15](04_casos_de_uso.md#5-especificación-detallada-de-casos-de-uso) y en sus [funciones RFTP](03_requisitos_rftp.md#3-requisitos-rftp), sin reproducir sus flujos ni modificar sus reglas.
+
+- Los identificadores `IF-XX` son referencias propias del inventario documental. No identifican rutas implementadas, componentes ni endpoints.
+- Una entrada puede representar una vista, una sección o un formulario. La identificación funcional no decide por sí sola su separación en páginas ni fija el número definitivo de pantallas.
+- Las tablas recogen las relaciones funcionales principales. Se mantienen las condiciones transversales de estado de cuenta, autorización y protección de recursos privados de R02F03, R02F05 y R02F06.
+- Las fichas públicas de establecimientos, rutas, eventos, salidas y productos se comparten entre visitantes y usuarios autenticados. Sus acciones se adaptarán a autenticación, membresía y permisos; la autorización efectiva seguirá correspondiendo al backend.
+- Las confirmaciones, errores y resultados no originan automáticamente nuevas páginas: podrán resolverse mediante estados o componentes, cuya presentación queda pendiente.
+
+Las vistas e integraciones descritas a continuación están acordadas. Las URLs, jerarquías de navegación, elementos del menú, layouts y diseños visuales siguen pendientes en los apartados 4 a 11.
+
+### 3.2. Inventario del área pública — CU-01–CU-06
+
+[CONFIRMADO]
+
+La consulta pública no requiere autenticación ni membresía. El formulario de registro corresponde al visitante que desea crear una cuenta.
+
+| ID | Vista o formulario acordado | Casos de uso | Funciones RFTP principales | Alcance del inventario |
+| --- | --- | --- | --- | --- |
+| IF-01 | Inicio y presentación de la franquicia | CU-01 | R05F01 | Información general estática de CafeRacer. |
+| IF-02 | Listado de establecimientos | CU-01, CU-02 | R05F02, R05F06 | Consulta de establecimientos activos con búsqueda por proximidad integrada. |
+| IF-03 | Ficha individual de establecimiento | CU-01, CU-02 | R05F02, R05F06 | Información pública, servicios integrados y acceso al aparcamiento privado cuando corresponda. |
+| IF-04 | Catálogo de rutas | CU-03 | R06F02 | Consulta de rutas publicadas. |
+| IF-05 | Ficha individual de ruta | CU-03 | R06F01, R06F02 | Información del recorrido publicado; la descarga GPX mantiene sus condiciones propias. |
+| IF-06 | Agenda unificada de actividades | CU-04 | R07F02, R08F02 | Consulta conjunta de eventos y salidas organizadas publicados. |
+| IF-07 | Ficha individual de evento | CU-04 | R07F01, R07F02 | Información del evento y sus condiciones; reserva solo si es reservable. |
+| IF-08 | Ficha individual de salida organizada | CU-04 | R08F01, R08F02 | Información de la actividad y del recorrido asociado, aunque la ruta no esté publicada. |
+| IF-09 | Catálogo de merchandising | CU-05 | R11F04 | Productos publicados, con búsqueda por nombre y filtro por categoría integrados. |
+| IF-10 | Ficha individual de producto | CU-05 | R11F04 | Información del producto y consulta presencial de disponibilidad, sin operaciones comerciales. |
+| IF-11 | Formulario de registro | CU-06 | R01F01 | Creación de cuenta y presentación del resultado y errores, sin página de confirmación independiente acordada. |
+
+Los eventos y las salidas compartirán una entrada pública denominada provisionalmente **«Agenda»**. Esta agrupación mantiene sus fichas individuales, tipos de actividad y reglas de negocio; no fija filtros de agenda, ubicación en el menú ni estructura visual.
+
+### 3.3. Inventario de cuenta y servicios — CU-07–CU-15
+
+[CONFIRMADO]
+
+El área personal tendrá una entrada denominada **«Mi cuenta»**, disponible para cualquier usuario autenticado con cuenta activa, incluidos gestores y administradores cuando actúen sobre su propia cuenta. No exigirá membresía activa para el acceso general ni concederá ventajas de socio por disponer de un rol administrativo.
+
+| ID | Vista, sección o formulario acordado | Casos de uso | Funciones RFTP principales | Alcance del inventario |
+| --- | --- | --- | --- | --- |
+| IF-12 | Formulario de inicio de sesión | CU-07 | R02F01, R02F03 | Acceso mediante credenciales de una cuenta activa; el cierre se identifica como acción en 3.4. |
+| IF-13 | Inicio de «Mi cuenta» | CU-08, CU-09, CU-10, CU-14 | R01F02, R03F04, R04F01, R10F03 | Resumen ligero de la información personal ya prevista y acceso al perfil y secciones personales. |
+| IF-14 | Perfil y edición de datos | CU-08 | R01F02, R01F03, R01F04 | Consulta y modificación de datos propios, con los procedimientos de cambio de correo y contraseña. |
+| IF-15 | Membresía y solicitudes | CU-09 | R03F01, R03F03, R03F04 | Consulta de estado y vigencia; solicitud, renovación y modificación de la solicitud pendiente con aceptación de condiciones cuando corresponda. |
+| IF-16 | Saldo e historial de créditos | CU-10 | R04F01 | Consulta del saldo personal y sus movimientos, sin edición de saldos ni del historial. |
+| IF-17 | Reservas propias | CU-14 | R10F01, R10F03, R10F04, R10F05, R04F07 | Consulta de reservas confirmadas y canceladas, su información y cancelación voluntaria dentro de plazo. |
+| IF-18 | Consulta de disponibilidad y reserva de aparcamiento | CU-13 | R09F01, R09F02, R10F01, R10F02, R04F06 | Consulta privada por establecimiento, selección de bloque y reserva de una plaza genérica. |
+
+El inicio de **«Mi cuenta»** será una vista de resumen sencilla con estado y vigencia de membresía, saldo de créditos, próximas reservas y acceso a los datos del perfil y a las secciones personales. Reutiliza las consultas de CU-08, CU-09, CU-10 y CU-14; no añade gráficos estadísticos ni nuevas funcionalidades. Quedan pendientes la distribución, el detalle de presentación y el desglose de formularios de las secciones personales.
+
+El formulario de inicio de sesión permite acceder al área privada y no exige una sesión previa. Las restantes interfaces de esta tabla requieren autenticación y cuenta activa, respetando la titularidad de los datos.
+
+El aparcamiento tendrá una entrada general y también podrá iniciarse desde IF-03, con el establecimiento preseleccionado. Tanto la consulta de disponibilidad como la reserva requieren autenticación, sin exigir membresía activa. La ubicación de esa entrada y su organización dentro de la navegación todavía no están decididas.
+
+CU-11, CU-12 y CU-15 reutilizan las fichas públicas según 3.4; no se crean versiones privadas duplicadas de esas fichas.
+
+### 3.4. Funcionalidades integradas y acciones sin página propia
+
+[CONFIRMADO]
+
+| Funcionalidad o acción | Integración acordada | Casos de uso | Funciones RFTP principales |
+| --- | --- | --- | --- |
+| Localizar el establecimiento más cercano | En la consulta de establecimientos (IF-02), con resultado y acceso a IF-03; sin pantalla independiente. Solo se solicita autorización de geolocalización al activar la función y se conserva la consulta manual. | CU-01, CU-02 | R05F02, R05F06 |
+| Consultar servicios de un establecimiento | Dentro de IF-03, sin fichas ni páginas independientes por servicio. | CU-01 | R05F02 |
+| Buscar y filtrar merchandising | En IF-09, mediante búsqueda por nombre y filtro por categoría. | CU-05 | R11F04 |
+| Presentar el resultado del registro | Asociado a IF-11, con confirmación o errores; no se ha acordado una pantalla independiente de confirmación. | CU-06 | R01F01 |
+| Cerrar sesión | Acción sobre la sesión autenticada, sin pantalla específica; su ubicación queda pendiente. | CU-07 | R02F02 |
+| Cambiar correo electrónico o contraseña | Procedimientos del perfil propio (IF-14), sin decidir páginas independientes para cada formulario. | CU-08 | R01F03, R01F04 |
+| Reservar una plaza en un evento | Desde IF-07, con acción, confirmación y resultado; autenticación y membresía activa si el evento es exclusivo. Los eventos informativos no ofrecen reserva. | CU-11 | R07F01, R07F02, R10F01, R10F02, R04F06 |
+| Reservar una plaza en una salida | Desde IF-08, con acción, confirmación y resultado; cuenta y membresía activas, aunque sea gratuita. | CU-12 | R08F01, R08F02, R10F01, R10F02, R04F06 |
+| Cancelar una reserva propia | Desde IF-17, dentro de las condiciones de CU-14, conservando el historial y devolviendo los créditos consumidos cuando corresponda. | CU-14 | R10F04, R04F07 |
+| Descargar un GPX | Desde IF-05 o IF-08, cuando exista archivo y el contexto esté autorizado; exige cuenta y membresía activas. Una ruta no publicada puede ofrecer el GPX desde una salida accesible sin incorporarse al catálogo público. | CU-15 | R06F05 |
+
+Las reservas de eventos, salidas y aparcamiento conservan todas las comprobaciones de acceso, plazo, capacidad, duplicidad y créditos de sus casos de uso. Las confirmaciones, rechazos, errores y resultados de las operaciones podrán presentarse mediante estados o componentes asociados a la interfaz de origen; no se decide todavía su formato ni se convierten automáticamente en nuevas páginas.
+
+### 3.5. Inventario y decisiones pendientes
+
 [PENDIENTE DE DISEÑO]
 
-Identificar las vistas necesarias y relacionarlas con los requisitos RFTP, casos de uso, actores y permisos.
+- **CU-16–CU-22, gestión de establecimientos:** identificación de interfaces y trazabilidad pendientes; no se diseñan en este inventario inicial.
+- **CU-23–CU-29, administración general:** identificación de interfaces y trazabilidad pendientes; no se diseñan en este inventario inicial.
+- **Organización y presentación de CU-01–CU-15:** URLs, jerarquías, elementos del menú, filtros de la Agenda, layouts y diseño visual; presentación concreta de formularios, confirmaciones, errores y resultados; responsive, accesibilidad, diagramas y wireframes.
 
-La revisión comprenderá los cuatro grupos existentes:
+La recuperación de contraseña continúa pendiente de decisión funcional y no se incorpora al inventario confirmado. El nombre «Agenda» es provisional; se conserva «Mi cuenta» para el área personal, sin introducir terminología de marca adicional.
 
-- CU-01–CU-06: área pública.
-- CU-07–CU-15: cuenta y servicios.
-- CU-16–CU-22: gestión de establecimientos.
-- CU-23–CU-29: administración general.
-
-Distinguir pantallas independientes, secciones de una pantalla, formularios, diálogos y acciones que no requieran una vista propia.
-
-Registrar la cobertura funcional sin crear pantallas innecesarias ni duplicar las especificaciones de `04`.
+Este inventario parcial no cierra la fase ni fija el número definitivo de pantallas de la aplicación. Los apartados 4 a 11 mantienen su estado pendiente de desarrollo.
 
 ## 4. Áreas, rutas y mapa de navegación
 

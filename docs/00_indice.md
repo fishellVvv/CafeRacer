@@ -18,7 +18,7 @@ La documentación contenida en `docs/` constituye la referencia interna estable 
 | [`04_casos_de_uso.md`](04_casos_de_uso.md)                               | Inventario y especificación de casos de uso y diagramas UML asociados                        | Estable                                                                   |
 | [`05_modelo_de_datos.md`](05_modelo_de_datos.md)                         | Modelos conceptual, lógico-relacional y físico; revisión de normalización e integridad       | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
 | [`06_arquitectura.md`](06_arquitectura.md)                               | Arquitectura técnica, AT-01–AT-21 y diagramas UML de componentes y despliegue                | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
-| [`07_navegacion_e_interfaces.md`](07_navegacion_e_interfaces.md)         | Estructura para inventario de interfaces, navegación, recorridos y diseño funcional y visual | Estructura inicial creada; diseño pendiente de completar                  |
+| [`07_navegacion_e_interfaces.md`](07_navegacion_e_interfaces.md)         | Inventario de interfaces, navegación, recorridos y diseño funcional y visual                 | Inventario inicial CU-01–CU-15 definido; resto del diseño pendiente       |
 | [`08_planificacion_y_seguimiento.md`](08_planificacion_y_seguimiento.md) | Calendario, capacidad disponible, horas estimadas por bloque, hitos y controles cronológicos | Planificación inicial provisional; seguimiento activo                     |
 
 ---
@@ -96,7 +96,7 @@ Las elecciones generales de backend, acceso a PostgreSQL, seguridad, almacenamie
 
 El [diseño documental de arquitectura](06_arquitectura.md) está cerrado y revisado: conserva AT-01–AT-21 confirmadas y los diagramas de componentes y despliegue elaborados y revisados documentalmente. Sus detalles de diseño, configuración, implementación, pruebas y comprobación de infraestructura permanecen pendientes según su apartado 12.
 
-La fase de [navegación e interfaces](07_navegacion_e_interfaces.md) se ha iniciado documentalmente con una estructura inicial y los condicionantes confirmados. El inventario de interfaces, rutas, recorridos, layouts, identidad visual, componentes, responsive, accesibilidad, estados, diagrama de navegación y wireframes permanecen pendientes de diseño. Después se concretarán los contratos de API y demás detalles necesarios antes de la implementación incremental; los servicios no se consideran configurados ni desplegados.
+La fase de [navegación e interfaces](07_navegacion_e_interfaces.md) dispone de los condicionantes confirmados y del inventario inicial acordado para CU-01–CU-15, con vistas, formularios, acciones integradas y trazabilidad RFTP. El inventario de CU-16–CU-29, las rutas, recorridos, layouts, identidad visual, componentes, responsive, accesibilidad, estados, diagrama de navegación y wireframes permanecen pendientes de diseño. Después se concretarán los contratos de API y demás detalles necesarios antes de la implementación incremental; los servicios no se consideran configurados ni desplegados.
 
 La implementación de la aplicación todavía no ha comenzado. La [planificación inicial](08_planificacion_y_seguimiento.md) es provisional y su seguimiento permanece activo. La creación de `07` no supone el cierre de la fase de navegación e interfaces.
 
