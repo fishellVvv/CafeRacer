@@ -18,6 +18,7 @@ La documentación contenida en `docs/` constituye la referencia interna estable 
 | [`04_casos_de_uso.md`](04_casos_de_uso.md)                               | Inventario y especificación de casos de uso y diagramas UML asociados                        | Estable                                                                   |
 | [`05_modelo_de_datos.md`](05_modelo_de_datos.md)                         | Modelos conceptual, lógico-relacional y físico; revisión de normalización e integridad       | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
 | [`06_arquitectura.md`](06_arquitectura.md)                               | Arquitectura técnica, AT-01–AT-21 y diagramas UML de componentes y despliegue                | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
+| [`07_navegacion_e_interfaces.md`](07_navegacion_e_interfaces.md)         | Estructura para inventario de interfaces, navegación, recorridos y diseño funcional y visual | Estructura inicial creada; diseño pendiente de completar                  |
 | [`08_planificacion_y_seguimiento.md`](08_planificacion_y_seguimiento.md) | Calendario, capacidad disponible, horas estimadas por bloque, hitos y controles cronológicos | Planificación inicial provisional; seguimiento activo                     |
 
 ---
@@ -49,11 +50,11 @@ Cada nuevo conjunto de diagramas deberá conservar, siempre que sea posible:
 
 La documentación se desarrolla de forma progresiva y relacionada.
 
-El flujo principal actual es: **Contexto y alcance → Actores y permisos → RFTP → Casos de uso → Modelo de datos → Arquitectura técnica**
+El flujo principal actual es: **Contexto y alcance → Actores y permisos → RFTP → Casos de uso → Modelo de datos → Arquitectura técnica → Navegación e interfaces**
 
 Cada documento debe apoyarse en las decisiones ya consolidadas en los anteriores sin duplicarlas innecesariamente.
 
-La [planificación y seguimiento](08_planificacion_y_seguimiento.md) es transversal a estas fases: relaciona el calendario académico comunicado y los objetivos internos con las tareas y pruebas del RFTP, las decisiones de arquitectura y los próximos trabajos de navegación, interfaces e implementación. Conserva la línea base provisional, recoge los hitos históricos y las horas estimadas por bloque y mantiene los controles cronológicos. Separa las estimaciones de dedicación de la capacidad temporal disponible para la memoria académica; no modifica el alcance ni convierte los objetivos internos en compromisos.
+La [planificación y seguimiento](08_planificacion_y_seguimiento.md) es transversal a estas fases: relaciona el calendario académico comunicado y los objetivos internos con las tareas y pruebas del RFTP, las decisiones de arquitectura, el diseño de navegación e interfaces y la implementación posterior. Conserva la línea base provisional, recoge los hitos históricos y las horas estimadas por bloque y mantiene los controles cronológicos. Separa las estimaciones de dedicación de la capacidad temporal disponible para la memoria académica; no modifica el alcance ni convierte los objetivos internos en compromisos.
 
 Cuando una decisión posterior obligue a modificar documentación previa, deberán actualizarse los documentos afectados para mantener la coherencia y la trazabilidad del proyecto.
 
@@ -95,8 +96,8 @@ Las elecciones generales de backend, acceso a PostgreSQL, seguridad, almacenamie
 
 El [diseño documental de arquitectura](06_arquitectura.md) está cerrado y revisado: conserva AT-01–AT-21 confirmadas y los diagramas de componentes y despliegue elaborados y revisados documentalmente. Sus detalles de diseño, configuración, implementación, pruebas y comprobación de infraestructura permanecen pendientes según su apartado 12.
 
-La siguiente fase será el diseño de navegación e interfaces, seguido de los contratos de API y demás concreciones necesarias antes de su implementación incremental. No se han iniciado esos trabajos ni se consideran los servicios configurados o desplegados.
+La fase de [navegación e interfaces](07_navegacion_e_interfaces.md) se ha iniciado documentalmente con una estructura inicial y los condicionantes confirmados. El inventario de interfaces, rutas, recorridos, layouts, identidad visual, componentes, responsive, accesibilidad, estados, diagrama de navegación y wireframes permanecen pendientes de diseño. Después se concretarán los contratos de API y demás detalles necesarios antes de la implementación incremental; los servicios no se consideran configurados ni desplegados.
 
-La implementación de la aplicación todavía no ha comenzado. La [planificación inicial](08_planificacion_y_seguimiento.md) es provisional y su seguimiento permanece activo. El número 07 queda reservado para navegación e interfaces, sin documento creado todavía.
+La implementación de la aplicación todavía no ha comenzado. La [planificación inicial](08_planificacion_y_seguimiento.md) es provisional y su seguimiento permanece activo. La creación de `07` no supone el cierre de la fase de navegación e interfaces.
 
 Los documentos posteriores se incorporarán a este índice a medida que se definan y creen, evitando registrar como estable documentación que todavía no exista o no haya sido validada.

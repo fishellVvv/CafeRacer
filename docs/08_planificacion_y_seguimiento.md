@@ -134,7 +134,9 @@ Los detalles que dependan de la implementación se resolverán antes o durante e
 
 Las pruebas y la revisión acompañarán cada incremento conforme a AT-17, sin reservarse únicamente para el cierre. Durante el desarrollo se actualizarán el RFTP, la documentación técnica y la memoria cuando exista información nueva o resultados verificables.
 
-El siguiente trabajo previsto es diseñar y documentar la navegación y las interfaces. El número 07 queda reservado para ese documento, todavía no creado. Después se concretarán los contratos esenciales de API, se revisará esta planificación provisional y se preparará el primer incremento de implementación.
+En la situación de partida de la línea base, el siguiente trabajo previsto era diseñar y documentar la navegación y las interfaces; el número 07 estaba reservado para ese documento, todavía no creado. Después se preveía concretar los contratos esenciales de API, revisar esta planificación provisional y preparar el primer incremento de implementación.
+
+**Inicio documental de la fase — 29/10/2026:** se dispone de la [estructura inicial de navegación e interfaces](07_navegacion_e_interfaces.md), con objetivos, fuentes, condicionantes confirmados y apartados pendientes de diseño. Esta evidencia acredita únicamente el inicio documental: no completa el hito de cierre del 01/11/2026 ni modifica los objetivos, fechas, capacidad u horas estimadas de la línea base. No se incorporan horas de esta fase ni resultados de implementación o pruebas sin evidencia.
 
 ## 7. Hitos futuros, riesgos y desviaciones
 
