@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** INVENTARIO COMPLETO — ÁREAS Y RUTAS PRINCIPALES DEFINIDAS — DISEÑO DE INTERFACES PENDIENTE.
+**Estado:** INVENTARIO COMPLETO — DISEÑO DOCUMENTAL FUNCIONAL Y TÉCNICO DE NAVEGACIÓN CERRADO — APROBACIÓN GRÁFICA E INTERFACES PENDIENTES.
 
 Este documento define progresivamente la navegación, organización funcional, interfaces y sistema visual de CafeRacer.
 
@@ -263,7 +263,7 @@ Las confirmaciones, resultados y errores de estas operaciones permanecen asociad
 
 ### 3.7. Cobertura del inventario y decisiones pendientes
 
-**Estado:** INVENTARIO FUNCIONAL INICIAL DE CU-01–CU-29 COMPLETO — CONTINÚA EL DISEÑO DE NAVEGACIÓN E INTERFACES.
+**Estado:** INVENTARIO FUNCIONAL INICIAL DE CU-01–CU-29 COMPLETO — NAVEGACIÓN CERRADA DOCUMENTALMENTE — INTERFACES PENDIENTES.
 
 Las tablas de 3.2–3.6 cubren los 29 casos de uso mediante IF-01–IF-32 y las acciones integradas, con referencias a las funciones RFTP correspondientes. Los identificadores no equivalen a un número definitivo de páginas. La parte pública y los espacios personales, de gestión local y de administración central mantienen los ámbitos y oportunidades de reutilización descritos.
 
@@ -271,20 +271,22 @@ Las tablas de 3.2–3.6 cubren los 29 casos de uso mediante IF-01–IF-32 y las 
 
 Permanecen pendientes:
 
-- Las rutas secundarias de detalle, creación y edición todavía no separadas en páginas; la representación externa definitiva mediante identificadores técnicos o slugs; la composición visual de menús y los mecanismos visuales de cambio entre espacios.
+- Las rutas secundarias de detalle, creación y edición cuya separación en páginas corresponde al diseño de interfaces; la composición visual de menús y los mecanismos visuales de cambio entre espacios.
 - Los recorridos por actor, los layouts y componentes compartidos, la identidad visual y el diseño de pantallas y formularios, incluida la presentación de la selección de establecimiento y los filtros de la Agenda.
 - Responsive, accesibilidad y estados concretos de interacción, confirmaciones, errores y resultados.
 - Los wireframes y las demás representaciones de interfaz todavía no elaboradas; los mapas de navegación se recogen en 4.8 y 11.1.
+- La revisión y aprobación gráfica definitiva de los mapas por el autor del TFG, diferenciada de su elaboración y verificación técnica ya realizadas.
 - La presentación concreta de la consulta común de reservas y participantes y los parámetros de sus filtros contextuales, sin reabrir la ubicación funcional confirmada en N-05.
+- La implementación y las pruebas de navegación, incluido el tratamiento de identificadores `BIGINT` en JavaScript sin pérdida de precisión, sin fijar ahora una solución concreta.
 - Las demás decisiones expresamente abiertas en los documentos de referencia, sin considerarlas resueltas por completar el inventario.
 
 La recuperación de contraseña continúa pendiente de decisión funcional y no se incorpora al inventario confirmado. Se conservan «Agenda» y «Mi cuenta» como entradas de navegación acordadas, sin introducir terminología de marca adicional.
 
-El cierre del inventario funcional inicial y la definición de navegación del apartado 4 no finalizan la fase ni acreditan implementación o pruebas. Los apartados 5 a 10 y los wireframes permanecen pendientes.
+El inventario funcional inicial y el diseño documental funcional y técnico de navegación del apartado 4 están cerrados. Este cierre no finaliza la fase de navegación e interfaces ni acredita implementación o pruebas: permanecen pendientes la aprobación gráfica de los mapas por el autor, los apartados 5 a 10, los wireframes y los detalles de diseño de interfaces e implementación asignados a sus fases posteriores.
 
 ## 4. Áreas, rutas y mapa de navegación
 
-**Estado:** DISEÑO DOCUMENTAL DE NAVEGACIÓN PRINCIPAL DEFINIDO — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** DISEÑO DOCUMENTAL FUNCIONAL Y TÉCNICO DE NAVEGACIÓN CERRADO — APROBACIÓN GRÁFICA, IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 ### 4.1. Criterios y arquitectura de navegación
 
@@ -292,15 +294,17 @@ Se confirman las siguientes decisiones de esta fase. Concretan el inventario IF-
 
 | ID | Decisión confirmada | Desarrollo |
 | --- | --- | --- |
-| N-01 | URLs por recursos y áreas, en español, minúsculas y sin tildes | Rutas principales de 4.2–4.5; recursos dinámicos mediante parámetros, con representación externa definitiva pendiente. |
+| N-01 | URLs por recursos y áreas, en español, minúsculas y sin tildes | Rutas principales de 4.2–4.5; parámetros de recurso con identificadores numéricos basados en las PK `BIGINT` existentes, sin slugs. |
 | N-02 | Navegación pública común, «Mi cuenta» bajo `/cuenta` y aparcamiento privado independiente | Consulta pública compartida, espacio personal para todas las cuentas autenticadas y dos accesos al aparcamiento. |
-| N-03 | Gestión contextual bajo `/gestion/establecimientos/:establecimientoId` | Mismas interfaces locales; establecimiento asignado para el gestor y selección para el administrador. |
-| N-04 | Operaciones centrales exclusivas bajo `/admin` | Reutilización de elementos locales cuando corresponda, sin dashboards adicionales. |
+| N-03 | Gestión contextual bajo `/gestion/establecimientos/:establecimientoId` | `/gestion` dirige al gestor asignado a `informacion` de su establecimiento; sin asignación muestra un estado informativo. El administrador selecciona establecimiento y reutiliza las interfaces locales. |
+| N-04 | Operaciones centrales exclusivas bajo `/admin` | `/admin` dirige a `/admin/establecimientos`, sin dashboard adicional; se reutilizan elementos locales cuando corresponda. |
 | N-05 | Consulta común de reservas y participantes, retorno interno seguro y estados de acceso diferenciados | Enlaces contextuales, autenticación sin ejecución automática de operaciones y dos mapas de navegación. |
 
 La parte pública, «Mi cuenta», «Gestión de establecimientos» y «Administración general» pertenecen a una misma SPA. Se mantienen React Router declarativo y `BrowserRouter`, las sesiones de servidor de AT-09, la separación entre estado de interfaz y datos del servidor de AT-14 y la estrategia CSS de AT-15. Las referencias técnicas se conservan en [arquitectura](06_arquitectura.md#34-at-13--renderizado-y-enrutamiento-del-frontend).
 
-Los segmentos estáticos utilizan los nombres acordados en las tablas. Los parámetros `:establecimientoId`, `:rutaId`, `:eventoId`, `:salidaId` y `:productoId` identifican el recurso de navegación; no resuelven todavía si su representación externa definitiva utilizará identificadores técnicos o slugs. Las rutas son diseño documental, no rutas implementadas ni contratos de API.
+Los segmentos estáticos utilizan los nombres acordados en las tablas. Los parámetros de recurso conservan sus nombres actuales, como `:establecimientoId`, `:rutaId`, `:eventoId`, `:salidaId` y `:productoId`, y utilizarán los identificadores numéricos de las entidades basados en las claves primarias `BIGINT` del [modelo de datos](05_modelo_de_datos.md#421-identidad-de-los-registros). Este criterio se aplica a las rutas públicas, personales cuando corresponda, de gestión y de administración. No se introducirán slugs, columnas ni mecanismos alternativos de generación de identificadores para las rutas iniciales. Las rutas son diseño documental, no rutas implementadas ni contratos de API.
+
+La validación de los identificadores y la autorización sobre el recurso corresponden al backend, independientemente de que el valor sea numérico o figure en una URL válida. Durante la implementación JavaScript deberá evitarse la pérdida de precisión al tratar valores `BIGINT`; la solución concreta de tratamiento y sus comprobaciones se mantienen pendientes de implementación, sin modificar el modelo de datos.
 
 React y Express mantienen el mismo origen web. `/api/*` queda reservado para el backend y los recursos estáticos conservan su entrega propia. El fallback de la SPA deberá permitir acceso directo y recarga de rutas del frontend sin sustituir respuestas de la API por HTML ni capturar recursos estáticos. Su configuración y comprobación real permanecen pendientes conforme a AT-13.
 
@@ -338,7 +342,7 @@ Estas rutas requieren cuenta activa y sesión autenticada. Están disponibles ta
 | `/cuenta/reservas` | IF-17 | Consulta y cancelación autorizada de reservas propias. |
 | `/aparcamiento` | IF-18 | Consulta privada de disponibilidad y reserva por establecimiento. |
 
-La entrada visible del área personal se denomina **«Mi cuenta»**. El aparcamiento queda fuera del prefijo `/cuenta`: se accede desde la entrada general o desde una ficha de establecimiento. Puede recibir contexto mediante un parámetro de consulta, por ejemplo `/aparcamiento?establecimiento=123`, para preseleccionar el establecimiento. El valor se valida y no acredita existencia, actividad, disponibilidad ni autorización por sí solo. El ejemplo no confirma una representación externa definitiva del identificador.
+La entrada visible del área personal se denomina **«Mi cuenta»**. El aparcamiento queda fuera del prefijo `/cuenta`: se accede desde la entrada general o desde una ficha de establecimiento. Puede recibir contexto mediante un parámetro de consulta, por ejemplo `/aparcamiento?establecimiento=123`, para preseleccionar el establecimiento mediante su identificador numérico confirmado en N-01. El valor se valida y no acredita existencia, actividad, disponibilidad ni autorización por sí solo.
 
 Tanto la consulta de disponibilidad como la reserva de aparcamiento requieren autenticación, sin membresía activa. Las reservas de eventos y salidas y la descarga de GPX conservan sus entradas en IF-07, IF-08 e IF-05; no se añaden fichas privadas duplicadas ni rutas de confirmación obligatorias.
 
@@ -358,11 +362,11 @@ El contexto base es **`/gestion/establecimientos/:establecimientoId`**. El estab
 
 `/gestion` es un punto de entrada contextual:
 
-- **Gestor con establecimiento asignado:** acceso a su contexto de establecimiento.
+- **Gestor con establecimiento asignado:** acceso directo a `/gestion/establecimientos/:establecimientoId/informacion`, utilizando el identificador numérico de su establecimiento autorizado.
 - **Gestor sin establecimiento asignado:** estado informativo, sin operaciones locales.
 - **Administrador general:** selección del establecimiento con el que desea trabajar y acceso a las mismas interfaces locales.
 
-El contexto base organiza las secciones, sin añadir una pantalla de resumen o dashboard ni fijar una sección inicial por defecto. Los listados podrán enlazar a detalle, creación y edición mediante rutas anidadas cuando su separación en páginas se justifique. Sufijos como `nuevo` y `:recursoId/editar` son patrones posibles, no un inventario secundario cerrado.
+El destino del gestor con asignación queda confirmado como concreción de N-03, sin añadir una pantalla de resumen o dashboard. El administrador utiliza la selección de establecimiento y, tras elegirlo, las mismas interfaces locales. El backend comprueba siempre el ámbito autorizado, independientemente del identificador de la URL. Los listados podrán enlazar a detalle, creación y edición mediante rutas anidadas cuando su separación en páginas se justifique. Sufijos como `nuevo` y `:recursoId/editar` son patrones posibles para el diseño posterior de interfaces, no un inventario secundario cerrado.
 
 La sección `reservas` es la consulta común de IF-24. Permite consultar reservas y filtrar participantes por evento, salida o bloque del establecimiento. Los recursos de IF-20, IF-21 e IF-23 pueden enlazar a ella conservando ese contexto; los nombres y representación de los parámetros de filtro quedan pendientes. No se crean consultas de participantes duplicadas por rol ni se amplían los datos personales autorizados por CU-21.
 
@@ -380,7 +384,7 @@ Las siguientes rutas quedan reservadas al administrador general con cuenta activ
 | `/admin/merchandising` | IF-31 | Catálogo global de merchandising. |
 | `/admin/trazabilidad` | IF-32 | Registro común de operaciones, exclusivamente de lectura. |
 
-`/admin` podrá dirigir a la primera sección administrativa correspondiente, sin dashboard adicional; el destino concreto queda pendiente. El administrador mantiene acceso a «Mi cuenta» y a `/gestion` para elegir un establecimiento. Se reutilizan IF-19 para edición operativa y los elementos de IF-22 para rutas cuando corresponda, conservando la distinción entre permisos centrales y operaciones locales compartidas.
+`/admin` dirigirá a **`/admin/establecimientos`**, como destino confirmado de N-04 y sin página de dashboard adicional. El acceso permanece reservado al administrador general, que mantiene acceso a «Mi cuenta» y a `/gestion` para elegir un establecimiento. Se reutilizan IF-19 para edición operativa y los elementos de IF-22 para rutas cuando corresponda, conservando la distinción entre permisos centrales y operaciones locales compartidas.
 
 ### 4.6. Navegación contextual y transiciones
 
@@ -421,7 +425,9 @@ El mapa de gestión distingue `/gestion`, la asignación o selección de estable
 
 ![Mapa de navegación de gestión y administración de CafeRacer](diagrams/navigation/management.svg)
 
-Ambos mapas conservan composición vertical para una página A4 y SVG independientes con fondo transparente. La fuente se ha decodificado y renderizado con el motor local de Draw.io y las exportaciones se han revisado visualmente, sin desbordamientos de texto ni contenido fuera del lienzo. Esta verificación documental no acredita navegación implementada ni pruebas de aplicación; los detalles se registran en 11.1.
+Ambos mapas están elaborados y publicados, con composición vertical prevista para A4 y SVG independientes con fondo transparente. La verificación técnica de la fuente y las exportaciones está realizada según las comprobaciones documentadas en 11.1. **La revisión y aprobación gráfica definitiva por el autor del TFG está PENDIENTE**: comprende composición, legibilidad, distribución, conexiones y acabado gráfico. La elaboración y las comprobaciones técnicas no equivalen a esa aprobación ni acreditan navegación implementada o pruebas ejecutadas.
+
+Las rutas y permisos de este documento prevalecen como referencia para la futura revisión gráfica. Los archivos publicados conservan una anotación de representación externa pendiente y un destino genérico de `/admin`; durante esa revisión deberán alinearse con los identificadores numéricos y destinos confirmados en 4.1, 4.4 y 4.5, incluido el acceso directo del gestor asignado a `informacion`. Estos ajustes gráficos quedan pendientes, sin reabrir las decisiones funcionales ni modificar o regenerar ahora los archivos `.drawio` o `.svg`.
 
 ## 5. Recorridos principales por actor
 
@@ -494,13 +500,13 @@ Distinguir las respuestas de interfaz de las reglas de negocio y garantías de s
 
 Los recursos existentes se consultan en sus documentos de origen: los cuatro [diagramas UML de casos de uso](04_casos_de_uso.md#6-diagramas-de-casos-de-uso), el [modelo conceptual E/R](05_modelo_de_datos.md#313-diagrama-entidad-relación), el [modelo lógico-relacional](05_modelo_de_datos.md#46-diagrama-de-la-base-de-datos) y los [diagramas UML de componentes y despliegue](06_arquitectura.md#10-diagramas-de-arquitectura). No se duplican en esta fase.
 
-Los dos mapas de navegación de este documento están elaborados y verificados documentalmente; los wireframes representativos continúan pendientes. Se utiliza Draw.io para sus fuentes `.drawio` y exportaciones SVG en `docs/diagrams/`, según el [índice documental](00_indice.md#2-diagramas-y-recursos-técnicos).
+Los dos mapas de navegación están elaborados y publicados y su verificación técnica está realizada. La revisión y aprobación gráfica definitiva del autor y los wireframes representativos continúan pendientes. Se utiliza Draw.io para sus fuentes `.drawio` y exportaciones SVG en `docs/diagrams/`, según el [índice documental](00_indice.md#2-diagramas-y-recursos-técnicos).
 
 La necesidad de un diagrama de clases para la memoria académica permanece pendiente de valoración; esta revisión no decide su elaboración ni su contenido.
 
 ### 11.1. Diagrama de navegación
 
-**Estado:** DOS MAPAS ELABORADOS Y VERIFICADOS DOCUMENTALMENTE — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** ELABORACIÓN Y VERIFICACIÓN TÉCNICA REALIZADAS — REVISIÓN Y APROBACIÓN GRÁFICA DEFINITIVA PENDIENTES.
 
 | Recurso | Archivo | Contenido |
 | --- | --- | --- |
@@ -508,7 +514,16 @@ La necesidad de un diagrama de clases para la memoria académica permanece pendi
 | Mapa general | [general.svg](diagrams/navigation/general.svg) | Parte pública, autenticación, cuenta, aparcamiento y accesos por rol. |
 | Mapa de gestión | [management.svg](diagrams/navigation/management.svg) | Contexto de establecimiento, siete ámbitos locales y administración central independiente. |
 
-Los mapas se presentan en [4.8](#48-diagramas-de-navegación). Se han comprobado la estructura XML, las dos páginas y sus elementos editables, la correspondencia con IF y rutas, la apertura de los modelos mediante el motor mxGraph de Draw.io instalado y el renderizado de las exportaciones SVG en un navegador local. La revisión de capturas a escala de página y de límites de texto y geometría comprueba legibilidad y ausencia de recortes, con composición vertical para A4. No se han instalado dependencias ni ejecutado pruebas de aplicación.
+| Etapa | Estado |
+| --- | --- |
+| Elaboración y publicación | REALIZADAS. |
+| Verificación técnica | REALIZADA según las comprobaciones documentadas de generación y exportación. |
+| Revisión y aprobación gráfica definitiva | PENDIENTES por el autor del TFG: composición, legibilidad, distribución, conexiones y acabado gráfico. |
+| Implementación y pruebas de navegación | PENDIENTES. |
+
+Los mapas se presentan en [4.8](#48-diagramas-de-navegación). Durante su elaboración se comprobaron la estructura XML, las dos páginas y sus elementos editables, la correspondencia con IF y las rutas entonces documentadas, la apertura mediante el motor mxGraph de Draw.io instalado y el renderizado de los SVG en un navegador local. Las capturas a escala de página y los límites de texto y geometría se utilizaron como comprobación técnica preliminar de renderizado, desbordamientos y recortes; no constituyen aprobación gráfica definitiva del autor. No se instalaron dependencias ni se ejecutaron pruebas de aplicación.
+
+La revisión gráfica posterior tomará como referencia las rutas y permisos vigentes del documento, incluidas las concreciones de N-01, N-03 y N-04 descritas en 4.8. Los archivos publicados se conservan sin cambios en esta intervención.
 
 ### 11.2. Wireframes e interfaces representativas
 
@@ -524,7 +539,7 @@ No se establece inicialmente una cantidad fija de wireframes.
 
 [SEGUIMIENTO ACTIVO]
 
-N-01–N-05 se registran como decisiones confirmadas en [4.1](#41-criterios-y-arquitectura-de-navegación). La representación externa de identificadores, las rutas secundarias y los detalles visuales e implementación expresamente pendientes conservan ese estado.
+N-01–N-05 se registran como decisiones confirmadas en [4.1](#41-criterios-y-arquitectura-de-navegación). Se concretan N-01 mediante identificadores numéricos basados en las PK `BIGINT`, N-03 mediante el acceso del gestor asignado a `informacion` y N-04 mediante el destino `/admin/establecimientos`, sin crear nuevos identificadores de decisión. El diseño documental funcional y técnico de navegación queda cerrado; permanecen pendientes la aprobación gráfica del autor y los detalles de diseño de interfaces e implementación asignados a sus fases posteriores.
 
 Mantener identificadas las decisiones confirmadas de esta fase, sus fundamentos y las cuestiones todavía pendientes.
 
