@@ -33,6 +33,7 @@ Actualmente se dispone de:
 - [diagrama E/R conceptual](diagrams/data-model/conceptual-er.svg) y [fuente editable](diagrams/data-model/conceptual-er.drawio)
 - [diagrama lógico-relacional](diagrams/data-model/database-schema.svg) y [fuente editable](diagrams/data-model/database-schema.drawio)
 - [diagrama UML de componentes](diagrams/architecture/components.svg) y [fuente editable](diagrams/architecture/components.drawio)
+- [diagrama UML de despliegue y comunicaciones](diagrams/architecture/deployment.svg) y [fuente editable](diagrams/architecture/deployment.drawio)
 - fuentes editables en Draw.io y exportaciones SVG destinadas a documentación y memoria
 
 Cada nuevo conjunto de diagramas deberá conservar, siempre que sea posible:
@@ -89,7 +90,7 @@ La fase de diseño documental del modelo de datos está cerrada. Se conservan la
 
 Las dependencias reales de backend, acceso a PostgreSQL, seguridad, almacenamiento privado, despliegue y datos iniciales se asignan a las fases siguientes en 5.6 del modelo de datos. El cierre documental no acredita una base de datos implementada, validada en PostgreSQL o probada.
 
-La fase actual es el diseño de arquitectura técnica. El [documento 06](06_arquitectura.md) continúa en elaboración: recoge AT-01–AT-21 y el diagrama de componentes elaborado y revisado documentalmente. Permanecen pendientes el diagrama de despliegue y la revisión final de arquitectura; el documento no se considera estable ni cerrado.
+La fase actual es el diseño de arquitectura técnica. El [documento 06](06_arquitectura.md) continúa en elaboración: recoge AT-01–AT-21 y los diagramas de componentes y de despliegue, ambos elaborados y revisados documentalmente. Quedan pendientes la revisión integral y el cierre documental de la arquitectura.
 
 La implementación de la aplicación todavía no ha comenzado.
 

@@ -896,7 +896,15 @@ El diagrama de componentes representa la arquitectura lógica diseñada a partir
 
 Los seis ámbitos de servicios son agrupaciones lógicas de diseño, sin fijar clases, carpetas ni servicios desplegables. La vista diferencia autorización y sesiones, auditoría funcional transaccional y logging técnico a salida estándar; no acredita componentes implementados, desplegados o probados. El diagrama está elaborado y revisado documentalmente, con la exportación SVG de fondo transparente verificada.
 
-**PENDIENTE:** diagrama de despliegue y revisión final de la arquitectura. La infraestructura de alojamiento y los entornos se reservan para esa vista; el documento continúa en elaboración.
+El diagrama de despliegue y comunicaciones representa la topología prevista de producción: navegador, distribución estática y Functions de Vercel, PostgreSQL gestionado por Neon y Vercel Blob privado, conforme a AT-09–AT-13, AT-16 y AT-18. Los caminos de comunicación son asociaciones continuas entre nodos; los procesos separados de publicación desde GitHub y migraciones con Dbmate se distinguen con trazos discontinuos.
+
+![Diagrama UML de despliegue y comunicaciones de CafeRacer](diagrams/architecture/deployment.svg)
+
+[Fuente editable del diagrama de despliegue en Draw.io](diagrams/architecture/deployment.drawio).
+
+El diagrama está elaborado y revisado documentalmente, con composición vertical para A4 y exportación SVG de fondo transparente verificada. Representa un diseño previsto, sin acreditar recursos configurados, aplicación desplegada ni verificaciones de infraestructura ejecutadas.
+
+**PENDIENTE:** revisión integral y cierre documental de la arquitectura; el documento continúa en elaboración.
 
 ---
 
