@@ -18,7 +18,7 @@ La documentación contenida en `docs/` constituye la referencia interna estable 
 | [`04_casos_de_uso.md`](04_casos_de_uso.md)                               | Inventario y especificación de casos de uso y diagramas UML asociados                     | Estable                                                                   |
 | [`05_modelo_de_datos.md`](05_modelo_de_datos.md)                         | Modelos conceptual, lógico-relacional y físico; revisión de normalización e integridad    | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
 | [`06_arquitectura.md`](06_arquitectura.md)                               | Arquitectura técnica, AT-01–AT-21 y diagramas UML de componentes y despliegue             | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
-| [`08_planificacion_y_seguimiento.md`](08_planificacion_y_seguimiento.md) | Calendario académico comunicado, disponibilidad estimada, hitos y registro de seguimiento | Planificación inicial provisional; seguimiento activo                     |
+| [`08_planificacion_y_seguimiento.md`](08_planificacion_y_seguimiento.md) | Calendario, capacidad estimada, hitos, histórico de evidencias y controles cronológicos   | Planificación inicial provisional; seguimiento activo                     |
 
 ---
 
@@ -53,7 +53,7 @@ El flujo principal actual es: **Contexto y alcance → Actores y permisos → RF
 
 Cada documento debe apoyarse en las decisiones ya consolidadas en los anteriores sin duplicarlas innecesariamente.
 
-La [planificación y seguimiento](08_planificacion_y_seguimiento.md) es transversal a estas fases: relaciona el calendario académico comunicado y los objetivos internos con las tareas y pruebas del RFTP, las decisiones de arquitectura y los próximos trabajos de navegación, interfaces e implementación. Distingue previsiones de horas y resultados registrados para aportar evidencias a la memoria académica; no modifica el alcance ni hace definitivas las estimaciones.
+La [planificación y seguimiento](08_planificacion_y_seguimiento.md) es transversal a estas fases: relaciona el calendario académico comunicado y los objetivos internos con las tareas y pruebas del RFTP, las decisiones de arquitectura y los próximos trabajos de navegación, interfaces e implementación. Conserva la línea base provisional, prepara el histórico de evidencias y los controles cronológicos y distingue capacidad prevista de dedicación acreditada o no determinada para la memoria académica; no modifica el alcance ni hace definitivas las estimaciones.
 
 Cuando una decisión posterior obligue a modificar documentación previa, deberán actualizarse los documentos afectados para mantener la coherencia y la trazabilidad del proyecto.
 

@@ -4,7 +4,7 @@
 **Fecha de referencia:** 29/10/2026  
 **Estado:** PLANIFICACIÓN INICIAL PROVISIONAL — SEGUIMIENTO ACTIVO
 
-## 1. Objetivo
+## 1. Objetivo y criterios de seguimiento
 
 Este documento recoge la planificación temporal, la disponibilidad estimada, los hitos académicos y el seguimiento del desarrollo de CafeRacer.
 
@@ -13,6 +13,21 @@ Su finalidad es mantener una referencia persistente para organizar el trabajo, i
 Se distinguirán las previsiones iniciales de los resultados reales. Las estimaciones podrán revisarse durante el desarrollo, conservando la referencia de partida y justificando los cambios.
 
 La planificación se apoya en los requisitos, tareas y pruebas del [RFTP](03_requisitos_rftp.md) y en las decisiones confirmadas de [arquitectura](06_arquitectura.md). El [índice documental](00_indice.md) recoge el estado de las fases; este documento organiza sus previsiones y seguimiento, sin modificar el alcance ni las decisiones consolidadas.
+
+El progreso se evaluará mediante evidencias, no únicamente mediante porcentajes estimados.
+
+Se comprobará:
+
+- Documentación prevista, elaborada y revisada.
+- Funciones del RFTP implementadas.
+- Pruebas previstas, ejecutadas y superadas.
+- Integración entre frontend, backend y PostgreSQL.
+- Funcionalidades verificables mediante la aplicación.
+- Estado real del despliegue.
+- Actualización de la memoria.
+- Horas estimadas frente a horas reales.
+
+Una funcionalidad no se considerará terminada únicamente por disponer de código generado. Deberá cumplir sus criterios de aceptación y superar las pruebas pertinentes.
 
 ## 2. Calendario académico
 
@@ -30,24 +45,16 @@ El objetivo interno del 20 de noviembre es más exigente que la referencia acad�
 
 La fecha límite de depósito es el 7 de diciembre. El periodo posterior se reservará para preparar y ensayar la defensa.
 
-## 3. Disponibilidad estimada
+## 3. Capacidad de dedicación y criterios de estimación
 
-### Días laborables
+La dedicación efectiva inicialmente prevista es:
 
-- Prácticas FFE en Hermes: 08:30–14:00.
-- Jornada en Portulaca: cuatro horas contractuales, con finalización operativa habitual aproximada a las 20:00.
-- Franja disponible para CafeRacer: aproximadamente 20:00–00:00.
-- Dedicación efectiva estimada: 2–3 horas diarias.
+- Días laborables: 2–3 horas diarias.
+- Fines de semana: 4–6 horas por día.
 
-Durante algunas jornadas de prácticas podrá avanzarse en el TFG cuando exista disponibilidad y autorización. Este tiempo será adicional y no se incluirá como disponibilidad garantizada.
+Podrá existir dedicación adicional no garantizada, excluida de la capacidad de referencia. Solo se incorporará a las horas reales cuando exista un registro o declaración explícita suficiente para acreditarla.
 
-### Fines de semana
-
-Sin jornadas habituales de Hermes ni Portulaca.
-
-Dedicación efectiva inicialmente prevista: 4–6 horas por día.
-
-### Capacidad temporal estimada
+### 3.1. Método y capacidad estimada
 
 | Periodo                 | Horas efectivas previstas |
 | ----------------------- | ------------------------: |
@@ -63,7 +70,48 @@ Estas estimaciones corresponden exclusivamente a la capacidad futura desde el 29
 
 Estas cifras estiman capacidad disponible, no el esfuerzo necesario para completar el trabajo pendiente. La viabilidad de los hitos sigue pendiente de revisión conjunta; la disponibilidad real se revisará periódicamente.
 
-## 4. Estrategia de desarrollo
+## 4. Histórico de trabajo realizado y evidencias
+
+**Estado:** RECONSTRUCCIÓN HISTÓRICA PENDIENTE.
+
+El histórico completo desde el inicio del proyecto se investigará posteriormente, contrastando las conversaciones del proyecto con el historial completo de Git y las demás fuentes disponibles. Esta revisión solo conserva los hitos recogidos en la situación de partida y señala sus evidencias actuales; no reconstruye fechas de ejecución ni incorpora tareas nuevas como realizadas.
+
+| Fecha o periodo | Fase o ámbito | Hito o resultado | Evidencia identificada | Estado de verificación |
+| ---------------- | -------------- | ---------------- | ---------------------- | ---------------------- |
+| Fecha indicada en el [calendario académico](#2-calendario-académico) | Entrega académica | Primera entrega parcial realizada | Declaración del alumno recogida en el apartado 2 | COMUNICADO POR EL ALUMNO; cotejo de la entrega pendiente |
+| Al corte documental de referencia | Definición funcional | Contexto y alcance, actores y permisos, RFTP con doce requisitos y veintinueve casos de uso con diagramas UML consolidados | [Contexto](01_contexto_y_alcance.md), [actores](02_actores_y_permisos.md), [RFTP](03_requisitos_rftp.md) y [casos de uso](04_casos_de_uso.md) | ACREDITADO DOCUMENTALMENTE; cronología de elaboración pendiente |
+| Al corte documental de referencia | Modelo de datos | Diseño conceptual, lógico-relacional y físico cerrado y revisado; 23 tablas, 206 columnas y 51 relaciones documentadas | [Modelo de datos y diagramas](05_modelo_de_datos.md) | ACREDITADO DOCUMENTALMENTE; cronología de elaboración pendiente |
+| Al corte documental de referencia | Arquitectura técnica | Diseño documental cerrado y revisado, AT-01–AT-21 confirmadas y diagramas UML de componentes y despliegue | [Arquitectura y diagramas](06_arquitectura.md) | ACREDITADO DOCUMENTALMENTE; cronología de elaboración pendiente |
+
+El corte documental es la fecha de referencia de este documento; no se atribuye a esa fecha la ejecución de todos los trabajos anteriores. Los archivos citados acreditan la existencia y el estado de los diseños, no horas de dedicación, implementación ni pruebas ejecutadas. Los periodos todavía no investigados permanecen pendientes de reconstrucción.
+
+Cada entrada que se incorpore deberá identificar fecha o periodo, ámbito, resultado, fuente localizable y estado de verificación. Los datos comunicados pendientes de cotejo se distinguirán de los hechos acreditados.
+
+## 5. Dedicación histórica acreditada y datos no determinados
+
+Se distinguirán los siguientes conceptos:
+
+- **Hecho acreditado:** existe evidencia suficiente de que un hito ocurrió, sin que ello determine su duración.
+- **Dedicación acreditada:** existe un registro o declaración explícita de horas que permite justificar su duración, con su fuente identificada.
+- **Dedicación no determinada:** se conoce el resultado, pero no se dispone de una duración fiable.
+
+**Estado actual:** DEDICACIÓN HISTÓRICA NO DETERMINADA. Este documento no contiene todavía registros o declaraciones explícitas de horas reales. Los resultados del apartado 4 no permiten asignarles duraciones ni un total acumulado; la ausencia de datos no equivale a cero horas.
+
+Cuando exista evidencia, se registrarán la fecha o periodo, el ámbito o hito relacionado, las horas acreditadas, el registro o declaración que las respalda y su estado de verificación. Los datos sin respaldo suficiente conservarán la indicación de no determinados.
+
+No se deducirán horas a partir de diferencias horarias entre commits, cantidad de mensajes o tamaño de documentos. Las estimaciones retrospectivas, si llegaran a recogerse, se identificarán como tales y no como horas acreditadas ni planificación previa. La capacidad prevista del apartado 3 permanece separada de este registro.
+
+## 6. Planificación de referencia desde el 29/10/2026
+
+### 6.1. Línea base y situación de partida
+
+Las previsiones de calendario, capacidad y objetivos internos de los apartados 2, 3 y 7 constituyen la línea base provisional del 29/10/2026. Las futuras revisiones se registrarán como nuevos puntos de control en el apartado 8, identificando las diferencias y su justificación, sin sobrescribir retrospectivamente esta referencia.
+
+El diseño documental funcional, de datos y de arquitectura está consolidado según las evidencias del apartado 4. La implementación no está iniciada a la fecha de referencia; tampoco se presentan pruebas de aplicación ni recursos desplegados como verificados.
+
+Según la situación de partida comunicada, existe una copia de trabajo de la memoria pendiente de actualizar con los diseños de datos y arquitectura completados. La entrega académica anterior se recoge en el apartado 2 y su estado de cotejo, en el 4.
+
+### 6.2. Estrategia y siguiente trabajo
 
 Se adopta como propuesta de planificación el siguiente orden:
 
@@ -81,7 +129,13 @@ Los detalles que dependan de la implementación se resolverán antes o durante e
 
 Las pruebas y la revisión acompañarán cada incremento conforme a AT-17, sin reservarse únicamente para el cierre. Durante el desarrollo se actualizarán el RFTP, la documentación técnica y la memoria cuando exista información nueva o resultados verificables.
 
-## 5. Hitos internos propuestos
+El siguiente trabajo previsto es diseñar y documentar la navegación y las interfaces. El número 07 queda reservado para ese documento, todavía no creado. Después se concretarán los contratos esenciales de API, se revisará esta planificación provisional y se preparará el primer incremento de implementación.
+
+## 7. Hitos futuros, riesgos y desviaciones
+
+### 7.1. Hitos internos de la línea base
+
+La tabla conserva los objetivos intermedios y su estado a la fecha de referencia. Los plazos de entregas, depósito y defensa y el objetivo interno de finalización se consultan en el apartado 2, sin repetir el calendario.
 
 | Fecha objetivo | Hito                                                              | Estado    |
 | -------------- | ----------------------------------------------------------------- | --------- |
@@ -90,54 +144,14 @@ Las pruebas y la revisión acompañarán cada incremento conforme a AT-17, sin r
 | 08/11/2026     | Infraestructura básica y primer incremento técnico                | PENDIENTE |
 | 10/11/2026     | Primeros flujos funcionales comprobados                           | PENDIENTE |
 | 16/11/2026     | Revisión de cobertura y ajuste de prioridades                     | PENDIENTE |
-| 20/11/2026     | Segunda entrega parcial                                           | PENDIENTE |
-| 07/12/2026     | Depósito final                                                    | PENDIENTE |
 
 Las fechas intermedias son objetivos internos propuestos, sujetos a revisión. No son compromisos académicos adicionales. El estado **PENDIENTE** indica que el hito no está completado; no confirma la viabilidad ni convierte su fecha objetivo en definitiva.
 
-## 6. Criterios de seguimiento
-
-El progreso se evaluará mediante evidencias, no únicamente mediante porcentajes estimados.
-
-Se comprobará:
-
-- Documentación prevista, elaborada y revisada.
-- Funciones del RFTP implementadas.
-- Pruebas previstas, ejecutadas y superadas.
-- Integración entre frontend, backend y PostgreSQL.
-- Funcionalidades verificables mediante la aplicación.
-- Estado real del despliegue.
-- Actualización de la memoria.
-- Horas estimadas frente a horas reales.
-
-Una funcionalidad no se considerará terminada únicamente por disponer de código generado. Deberá cumplir sus criterios de aceptación y superar las pruebas pertinentes.
-
-## 7. Registro periódico de seguimiento
-
-La siguiente tabla es una plantilla para los puntos de control, no un registro ya cumplimentado. **SEGUIMIENTO ACTIVO** indica que este documento se mantendrá actualizado; los campos **PENDIENTES** no representan horas reales ni resultados acreditados.
-
-En cada punto de control se registrarán:
-
-| Campo                                       | Información |
-| ------------------------------------------- | ----------- |
-| Fecha de revisión                           | PENDIENTE   |
-| Último commit revisado                      | PENDIENTE   |
-| Trabajo terminado desde el control anterior | PENDIENTE   |
-| Funcionalidades implementadas y probadas    | PENDIENTE   |
-| Horas reales registradas                    | PENDIENTE   |
-| Desviaciones respecto a la planificación    | PENDIENTE   |
-| Problemas, riesgos o bloqueos               | PENDIENTE   |
-| Próximo objetivo y fecha                    | PENDIENTE   |
-
-Se conservarán las revisiones relevantes para poder explicar la evolución del proyecto.
-
-No se inventarán horas retrospectivas ni resultados de pruebas.
-
-## 8. Riesgos identificados
+### 7.2. Riesgos identificados
 
 **Alcance funcional:** doce requisitos principales y veintinueve casos de uso, con reglas de negocio interdependientes.
 
-**Tiempo disponible:** compatibilidad del TFG con las prácticas y el trabajo, con disponibilidad principalmente nocturna y durante fines de semana.
+**Capacidad temporal:** variaciones respecto a la dedicación prevista pueden reducir el margen disponible para completar, comprobar y documentar el trabajo pendiente.
 
 **Complejidad técnica:** integridad relacional, autenticación, autorización, créditos, reservas y operaciones concurrentes.
 
@@ -147,34 +161,32 @@ No se inventarán horas retrospectivas ni resultados de pruebas.
 
 Las prioridades se revisarán cuando los resultados reales demuestren que alguna previsión no es alcanzable.
 
-## 9. Situación de partida — 29/10/2026
+### 7.3. Tratamiento de desviaciones
 
-### Diseño documental consolidado
+Cada desviación identificará la previsión de referencia, el resultado acreditado, la diferencia observable y su causa cuando se conozca. Si faltan fechas o duraciones fiables, se indicará que la diferencia no está determinada, sin inventar datos.
 
-- Contexto y alcance.
-- Actores y permisos.
-- RFTP: doce requisitos principales.
-- Veintinueve casos de uso y diagramas UML.
-- Diseño documental del modelo de datos conceptual, lógico-relacional y físico cerrado y revisado; materialización pendiente.
-- Veintitrés tablas, 206 columnas y 51 relaciones documentadas.
-- Diseño documental de arquitectura cerrado y revisado, con AT-01–AT-21 confirmadas; implementación y pruebas pendientes.
-- Diagramas UML de componentes y despliegue.
+Las decisiones de reorganización se registrarán en el punto de control correspondiente. Los ajustes de planificación no modificarán por sí solos requisitos, permisos, modelo de datos ni decisiones técnicas confirmadas.
 
-### Memoria académica
+## 8. Registro cronológico de puntos de control
 
-Primera entrega realizada el 09/10/2026.
+**Estado:** ESTRUCTURA PREPARADA — SIN PUNTOS DE CONTROL REGISTRADOS.
 
-Existe una copia de trabajo de la memoria pendiente de actualizar con los diseños de datos y arquitectura completados posteriormente.
+**SEGUIMIENTO ACTIVO** indica que este documento se mantendrá actualizado; no acredita una reconstrucción histórica ni registros de horas o resultados todavía inexistentes.
 
-### Implementación
+Cada control se añadirá como una nueva subsección, identificada por su fecha real y ordenada cronológicamente. Incluirá:
 
-No iniciada a fecha de referencia.
+- Fecha del control y referencia del último commit efectivamente revisado.
+- Trabajo completado desde el control anterior, con referencias a las evidencias del apartado 4 y al RFTP cuando corresponda; en el primer control, periodo examinado.
+- Estado de documentación, implementación y pruebas, diferenciando lo previsto, elaborado, implementado y ejecutado con evidencia.
+- Horas reales acreditadas y su fuente según el apartado 5; si no existen datos fiables, dedicación no determinada.
+- Diferencias respecto a la línea base o a la revisión anterior.
+- Riesgos, problemas o bloqueos detectados.
+- Decisiones de reorganización y justificación.
+- Próximo objetivo y fecha propuesta.
 
-### Siguiente trabajo
+Los controles anteriores se conservarán. Las correcciones posteriores identificarán el control afectado, la fecha y el motivo, sin borrar la información de partida. No se rellenarán controles ficticios ni se atribuirán resultados a fechas sin evidencia.
 
-Diseñar y documentar la navegación y las interfaces de CafeRacer. El número 07 queda reservado para ese documento, todavía no creado. Después se concretarán los contratos esenciales de API, se revisará esta planificación provisional y se preparará el primer incremento de implementación.
-
-## 10. Cierre de la planificación
+## 9. Cierre y valoración final
 
 Al finalizar el TFG se incorporarán:
 
