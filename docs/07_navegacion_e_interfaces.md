@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** INVENTARIO FUNCIONAL INICIAL COMPLETO (CU-01–CU-29) — DISEÑO DETALLADO PENDIENTE.
+**Estado:** INVENTARIO COMPLETO — ÁREAS Y RUTAS PRINCIPALES DEFINIDAS — DISEÑO DE INTERFACES PENDIENTE.
 
 Este documento define progresivamente la navegación, organización funcional, interfaces y sistema visual de CafeRacer.
 
@@ -102,7 +102,7 @@ React y la API utilizarán el mismo origen web. Las rutas del frontend permanece
 
 Se mantienen HTML semántico, buenas prácticas de accesibilidad y SEO básico compatible con CSR según AT-13. El tratamiento de validaciones y errores respetará AT-08; sus mensajes y presentación concretos siguen pendientes.
 
-Las rutas funcionales, componentes y decisiones visuales concretas permanecen pendientes.
+Las áreas y rutas principales se definen en el apartado 4. Los componentes, formularios y decisiones visuales concretas permanecen pendientes.
 
 ---
 
@@ -122,7 +122,7 @@ Este inventario registra las vistas, ámbitos funcionales, secciones, formulario
 - Las fichas públicas de establecimientos, rutas, eventos, salidas y productos se comparten entre visitantes y usuarios autenticados. Sus acciones se adaptarán a autenticación, membresía y permisos; la autorización efectiva seguirá correspondiendo al backend.
 - Las confirmaciones, errores y resultados no originan automáticamente nuevas páginas: podrán resolverse mediante estados o componentes, cuya presentación queda pendiente.
 
-Las vistas e integraciones descritas a continuación están acordadas. Las URLs, jerarquías de navegación, elementos del menú, layouts y diseños visuales siguen pendientes en los apartados 4 a 11.
+Las vistas e integraciones descritas a continuación están acordadas. El apartado 4 concreta las áreas, rutas principales, accesos y navegación contextual. La composición visual de menús, los layouts y los diseños de interfaz siguen pendientes.
 
 Dentro de la misma SPA se diferencian tres espacios funcionales privados, junto con la consulta pública ya inventariada:
 
@@ -130,7 +130,7 @@ Dentro de la misma SPA se diferencian tres espacios funcionales privados, junto 
 - **Gestión de establecimientos:** operaciones de gestión local compartidas por gestores y administradores, dentro de sus respectivos ámbitos autorizados.
 - **Administración general:** operaciones centrales exclusivas del administrador general.
 
-El administrador conserva su cuenta personal, utiliza las interfaces compartidas seleccionando el establecimiento correspondiente y accede a las operaciones centrales. El gestor solo administra su establecimiento asignado y no accede a Administración general. La membresía permanece independiente del rol y la autorización efectiva corresponde siempre al backend. Esta separación funcional no define aplicaciones independientes, menús, rutas, layouts, dashboards ni mecanismos visuales de cambio entre espacios.
+El administrador conserva su cuenta personal, utiliza las interfaces compartidas seleccionando el establecimiento correspondiente y accede a las operaciones centrales. El gestor solo administra su establecimiento asignado y no accede a Administración general. La membresía permanece independiente del rol y la autorización efectiva corresponde siempre al backend. Esta separación funcional no define aplicaciones independientes ni dashboards adicionales; su navegación principal se concreta en el apartado 4, sin cerrar la presentación visual.
 
 ### 3.2. Inventario del área pública — CU-01–CU-06
 
@@ -152,7 +152,7 @@ La consulta pública no requiere autenticación ni membresía. El formulario de 
 | IF-10 | Ficha individual de producto | CU-05 | R11F04 | Información del producto y consulta presencial de disponibilidad, sin operaciones comerciales. |
 | IF-11 | Formulario de registro | CU-06 | R01F01 | Creación de cuenta y presentación del resultado y errores, sin página de confirmación independiente acordada. |
 
-Los eventos y las salidas compartirán una entrada pública denominada provisionalmente **«Agenda»**. Esta agrupación mantiene sus fichas individuales, tipos de actividad y reglas de negocio; no fija filtros de agenda, ubicación en el menú ni estructura visual.
+Los eventos y las salidas compartirán una entrada pública denominada **«Agenda»**. Esta agrupación mantiene sus fichas individuales, tipos de actividad y reglas de negocio; sus rutas se concretan en 4.2, sin fijar filtros de agenda ni estructura visual.
 
 ### 3.3. Inventario de cuenta y servicios — CU-07–CU-15
 
@@ -174,7 +174,7 @@ El inicio de **«Mi cuenta»** será una vista de resumen sencilla con estado y 
 
 El formulario de inicio de sesión permite acceder al área privada y no exige una sesión previa. Las restantes interfaces de esta tabla requieren autenticación y cuenta activa, respetando la titularidad de los datos.
 
-El aparcamiento tendrá una entrada general y también podrá iniciarse desde IF-03, con el establecimiento preseleccionado. Tanto la consulta de disponibilidad como la reserva requieren autenticación, sin exigir membresía activa. La ubicación de esa entrada y su organización dentro de la navegación todavía no están decididas.
+El aparcamiento tendrá una entrada general y también podrá iniciarse desde IF-03, con el establecimiento preseleccionado. Tanto la consulta de disponibilidad como la reserva requieren autenticación, sin exigir membresía activa. Sus accesos y ruta independiente se concretan en 4.3 y 4.6, manteniendo pendiente su presentación visual.
 
 CU-11, CU-12 y CU-15 reutilizan las fichas públicas según 3.4; no se crean versiones privadas duplicadas de esas fichas.
 
@@ -203,7 +203,7 @@ Las reservas de eventos, salidas y aparcamiento conservan todas las comprobacion
 
 **«Gestión de establecimientos»** será un espacio independiente de **«Mi cuenta»**, destinado a las funciones de gestión local. Gestores y administradores conservarán su acceso normal al espacio personal y utilizarán las mismas interfaces de gestión, sin duplicar listados ni formularios únicamente por el rol.
 
-El gestor trabajará exclusivamente sobre su establecimiento asignado; sin asignación no podrá ejercer la gestión local. El administrador general podrá seleccionar el establecimiento sobre el que desea operar. Este contexto delimita los recursos gestionados, sin decidir todavía un menú, rutas URL ni la presentación de la selección. El backend comprobará la cuenta activa, los permisos, el ámbito autorizado y las restricciones de cada operación conforme a [actores y permisos](02_actores_y_permisos.md#5-gestor-de-establecimiento).
+El gestor trabajará exclusivamente sobre su establecimiento asignado; sin asignación no podrá ejercer la gestión local. El administrador general podrá seleccionar el establecimiento sobre el que desea operar. Este contexto delimita los recursos gestionados y se identifica en la URL según 4.4, sin decidir la presentación de la selección. El backend comprobará la cuenta activa, los permisos, el ámbito autorizado y las restricciones de cada operación conforme a [actores y permisos](02_actores_y_permisos.md#5-gestor-de-establecimiento).
 
 Las siguientes entradas son ámbitos funcionales: identifican consultas, listados, formularios y acciones necesarios, sin presuponer una única página por ámbito ni definir un dashboard de gestión.
 
@@ -223,7 +223,7 @@ La retirada de publicación y la cancelación completa son acciones distintas. L
 
 IF-22 no incorpora la publicación oficial de rutas como operación del gestor. Esta corresponde exclusivamente al administrador general en CU-27; la primera publicación transfiere permanentemente la responsabilidad a la administración central y una retirada posterior no devuelve la gestión al establecimiento original. La administración global y la publicación oficial se recogen en IF-30.
 
-IF-24 limita los datos personales a los necesarios para gestionar la actividad o reserva, sin acceso general al perfil privado del participante. Sigue pendiente decidir si la consulta de participantes se integra en las fichas administrativas de cada actividad, en una sección general o en ambas.
+IF-24 limita los datos personales a los necesarios para gestionar la actividad o reserva, sin acceso general al perfil privado del participante. N-05 confirma una consulta común del establecimiento, con enlaces contextuales desde eventos, salidas y bloques, según 4.4 y 4.6. Su presentación visual permanece pendiente.
 
 IF-25 mantiene separados los créditos promocionales del establecimiento y los créditos personales de IF-16. La transferencia utiliza saldo disponible y una cantidad entera positiva, identifica al beneficiario y conserva su motivo e historial. R04F04 se cita como contexto del saldo promocional: sus ajustes exclusivos del administrador general corresponden a CU-26 y no se incorporan a este inventario de gestión local.
 
@@ -271,26 +271,157 @@ Las tablas de 3.2–3.6 cubren los 29 casos de uso mediante IF-01–IF-32 y las 
 
 Permanecen pendientes:
 
-- La organización detallada de áreas y navegación, las rutas URL y sus jerarquías, los elementos del menú y los mecanismos visuales de cambio entre espacios.
+- Las rutas secundarias de detalle, creación y edición todavía no separadas en páginas; la representación externa definitiva mediante identificadores técnicos o slugs; la composición visual de menús y los mecanismos visuales de cambio entre espacios.
 - Los recorridos por actor, los layouts y componentes compartidos, la identidad visual y el diseño de pantallas y formularios, incluida la presentación de la selección de establecimiento y los filtros de la Agenda.
 - Responsive, accesibilidad y estados concretos de interacción, confirmaciones, errores y resultados.
-- Los diagramas y wireframes.
-- **Consulta administrativa de participantes:** ubicación en las fichas de actividad, en una sección general o en ambas, pendiente de acordar.
+- Los wireframes y las demás representaciones de interfaz todavía no elaboradas; los mapas de navegación se recogen en 4.8 y 11.1.
+- La presentación concreta de la consulta común de reservas y participantes y los parámetros de sus filtros contextuales, sin reabrir la ubicación funcional confirmada en N-05.
 - Las demás decisiones expresamente abiertas en los documentos de referencia, sin considerarlas resueltas por completar el inventario.
 
-La recuperación de contraseña continúa pendiente de decisión funcional y no se incorpora al inventario confirmado. El nombre «Agenda» es provisional; se conserva «Mi cuenta» para el área personal, sin introducir terminología de marca adicional.
+La recuperación de contraseña continúa pendiente de decisión funcional y no se incorpora al inventario confirmado. Se conservan «Agenda» y «Mi cuenta» como entradas de navegación acordadas, sin introducir terminología de marca adicional.
 
-El cierre del inventario funcional inicial no finaliza la fase de navegación e interfaces ni acredita implementación o pruebas. Los apartados 4 a 11 mantienen su estado pendiente de desarrollo.
+El cierre del inventario funcional inicial y la definición de navegación del apartado 4 no finalizan la fase ni acreditan implementación o pruebas. Los apartados 5 a 10 y los wireframes permanecen pendientes.
 
 ## 4. Áreas, rutas y mapa de navegación
 
-[PENDIENTE DE DISEÑO]
+**Estado:** DISEÑO DOCUMENTAL DE NAVEGACIÓN PRINCIPAL DEFINIDO — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
-Definir la organización de las áreas públicas, personales y administrativas.
+### 4.1. Criterios y arquitectura de navegación
 
-Establecer la jerarquía de URLs, navegación entre vistas, rutas dinámicas, accesos protegidos y comportamiento ante rutas inexistentes.
+Se confirman las siguientes decisiones de esta fase. Concretan el inventario IF-01–IF-32 sin modificar requisitos, permisos ni AT-01–AT-21.
 
-Elaborar un diagrama esquemático de navegación coherente con React Router y con el inventario de interfaces aprobado.
+| ID | Decisión confirmada | Desarrollo |
+| --- | --- | --- |
+| N-01 | URLs por recursos y áreas, en español, minúsculas y sin tildes | Rutas principales de 4.2–4.5; recursos dinámicos mediante parámetros, con representación externa definitiva pendiente. |
+| N-02 | Navegación pública común, «Mi cuenta» bajo `/cuenta` y aparcamiento privado independiente | Consulta pública compartida, espacio personal para todas las cuentas autenticadas y dos accesos al aparcamiento. |
+| N-03 | Gestión contextual bajo `/gestion/establecimientos/:establecimientoId` | Mismas interfaces locales; establecimiento asignado para el gestor y selección para el administrador. |
+| N-04 | Operaciones centrales exclusivas bajo `/admin` | Reutilización de elementos locales cuando corresponda, sin dashboards adicionales. |
+| N-05 | Consulta común de reservas y participantes, retorno interno seguro y estados de acceso diferenciados | Enlaces contextuales, autenticación sin ejecución automática de operaciones y dos mapas de navegación. |
+
+La parte pública, «Mi cuenta», «Gestión de establecimientos» y «Administración general» pertenecen a una misma SPA. Se mantienen React Router declarativo y `BrowserRouter`, las sesiones de servidor de AT-09, la separación entre estado de interfaz y datos del servidor de AT-14 y la estrategia CSS de AT-15. Las referencias técnicas se conservan en [arquitectura](06_arquitectura.md#34-at-13--renderizado-y-enrutamiento-del-frontend).
+
+Los segmentos estáticos utilizan los nombres acordados en las tablas. Los parámetros `:establecimientoId`, `:rutaId`, `:eventoId`, `:salidaId` y `:productoId` identifican el recurso de navegación; no resuelven todavía si su representación externa definitiva utilizará identificadores técnicos o slugs. Las rutas son diseño documental, no rutas implementadas ni contratos de API.
+
+React y Express mantienen el mismo origen web. `/api/*` queda reservado para el backend y los recursos estáticos conservan su entrega propia. El fallback de la SPA deberá permitir acceso directo y recarga de rutas del frontend sin sustituir respuestas de la API por HTML ni capturar recursos estáticos. Su configuración y comprobación real permanecen pendientes conforme a AT-13.
+
+### 4.2. Rutas públicas
+
+La información pública y las fichas son compartidas por visitantes y usuarios autenticados. Registro e inicio de sesión son formularios accesibles sin sesión previa.
+
+| Ruta | Interfaz | Contenido o acceso |
+| --- | --- | --- |
+| `/` | IF-01 | Inicio y presentación de la franquicia. |
+| `/establecimientos` | IF-02 | Listado de establecimientos activos y búsqueda opcional por proximidad. |
+| `/establecimientos/:establecimientoId` | IF-03 | Ficha pública y servicios integrados del establecimiento. |
+| `/rutas` | IF-04 | Catálogo de rutas publicadas. |
+| `/rutas/:rutaId` | IF-05 | Ficha pública de ruta; GPX sujeto a autorización independiente. |
+| `/agenda` | IF-06 | Consulta unificada de eventos y salidas publicados. |
+| `/agenda/eventos/:eventoId` | IF-07 | Ficha pública de evento y entrada a reserva cuando proceda. |
+| `/agenda/salidas/:salidaId` | IF-08 | Ficha pública de salida y entradas autorizadas a reserva y GPX. |
+| `/merchandising` | IF-09 | Catálogo informativo con búsqueda y filtro por categoría. |
+| `/merchandising/:productoId` | IF-10 | Ficha pública de producto, sin operaciones comerciales. |
+| `/registro` | IF-11 | Formulario de registro y resultado. |
+| `/iniciar-sesion` | IF-12 | Formulario de autenticación y resultado. |
+
+La navegación pública principal contempla Inicio mediante el logotipo y accesos a Establecimientos, Rutas, Agenda, Merchandising y Aparcamiento. Este último acceso conduce a un servicio privado y no hace pública su disponibilidad. No se fija la composición visual de la cabecera ni de los menús. La Agenda conserva fichas diferenciadas y las reglas propias de eventos y salidas.
+
+### 4.3. «Mi cuenta» y aparcamiento
+
+Estas rutas requieren cuenta activa y sesión autenticada. Están disponibles también para gestores y administradores respecto a su propia cuenta; el acceso general no exige membresía activa.
+
+| Ruta | Interfaz | Contenido o acceso |
+| --- | --- | --- |
+| `/cuenta` | IF-13 | Resumen personal sencillo de «Mi cuenta». |
+| `/cuenta/perfil` | IF-14 | Consulta y edición del perfil propio. |
+| `/cuenta/membresia` | IF-15 | Membresía y solicitudes propias. |
+| `/cuenta/creditos` | IF-16 | Saldo e historial personal de créditos. |
+| `/cuenta/reservas` | IF-17 | Consulta y cancelación autorizada de reservas propias. |
+| `/aparcamiento` | IF-18 | Consulta privada de disponibilidad y reserva por establecimiento. |
+
+La entrada visible del área personal se denomina **«Mi cuenta»**. El aparcamiento queda fuera del prefijo `/cuenta`: se accede desde la entrada general o desde una ficha de establecimiento. Puede recibir contexto mediante un parámetro de consulta, por ejemplo `/aparcamiento?establecimiento=123`, para preseleccionar el establecimiento. El valor se valida y no acredita existencia, actividad, disponibilidad ni autorización por sí solo. El ejemplo no confirma una representación externa definitiva del identificador.
+
+Tanto la consulta de disponibilidad como la reserva de aparcamiento requieren autenticación, sin membresía activa. Las reservas de eventos y salidas y la descarga de GPX conservan sus entradas en IF-07, IF-08 e IF-05; no se añaden fichas privadas duplicadas ni rutas de confirmación obligatorias.
+
+### 4.4. Gestión de establecimientos
+
+El contexto base es **`/gestion/establecimientos/:establecimientoId`**. El establecimiento figura expresamente en la URL y delimita los recursos consultados; el backend comprueba el ámbito autorizado en cada operación. Conocer o modificar el parámetro no concede acceso a otro establecimiento.
+
+| Ruta relativa al contexto base | Interfaz | Ámbito |
+| --- | --- | --- |
+| `informacion` | IF-19 | Información operativa autorizada. |
+| `eventos` | IF-20 | Gestión local de eventos. |
+| `salidas` | IF-21 | Gestión local de salidas organizadas. |
+| `rutas` | IF-22 | Gestión de rutas del establecimiento. |
+| `aparcamiento` | IF-23 | Bloques de aparcamiento. |
+| `reservas` | IF-24 | Consulta común de reservas y participantes. |
+| `creditos` | IF-25 | Saldo e historial promocionales y transferencias autorizadas. |
+
+`/gestion` es un punto de entrada contextual:
+
+- **Gestor con establecimiento asignado:** acceso a su contexto de establecimiento.
+- **Gestor sin establecimiento asignado:** estado informativo, sin operaciones locales.
+- **Administrador general:** selección del establecimiento con el que desea trabajar y acceso a las mismas interfaces locales.
+
+El contexto base organiza las secciones, sin añadir una pantalla de resumen o dashboard ni fijar una sección inicial por defecto. Los listados podrán enlazar a detalle, creación y edición mediante rutas anidadas cuando su separación en páginas se justifique. Sufijos como `nuevo` y `:recursoId/editar` son patrones posibles, no un inventario secundario cerrado.
+
+La sección `reservas` es la consulta común de IF-24. Permite consultar reservas y filtrar participantes por evento, salida o bloque del establecimiento. Los recursos de IF-20, IF-21 e IF-23 pueden enlazar a ella conservando ese contexto; los nombres y representación de los parámetros de filtro quedan pendientes. No se crean consultas de participantes duplicadas por rol ni se amplían los datos personales autorizados por CU-21.
+
+### 4.5. Administración general
+
+Las siguientes rutas quedan reservadas al administrador general con cuenta activa y sesión válida. Los gestores no disponen de acciones centrales autorizadas.
+
+| Ruta | Interfaz | Ámbito |
+| --- | --- | --- |
+| `/admin/establecimientos` | IF-26 | Establecimientos y configuración estructural. |
+| `/admin/usuarios` | IF-27 | Cuentas, estados, roles y asignaciones de gestores. |
+| `/admin/membresias` | IF-28 | Solicitudes y confirmación administrativa de membresías. |
+| `/admin/creditos` | IF-29 | Ajustes administrativos de créditos. |
+| `/admin/rutas` | IF-30 | Administración global y publicación oficial de rutas. |
+| `/admin/merchandising` | IF-31 | Catálogo global de merchandising. |
+| `/admin/trazabilidad` | IF-32 | Registro común de operaciones, exclusivamente de lectura. |
+
+`/admin` podrá dirigir a la primera sección administrativa correspondiente, sin dashboard adicional; el destino concreto queda pendiente. El administrador mantiene acceso a «Mi cuenta» y a `/gestion` para elegir un establecimiento. Se reutilizan IF-19 para edición operativa y los elementos de IF-22 para rutas cuando corresponda, conservando la distinción entre permisos centrales y operaciones locales compartidas.
+
+### 4.6. Navegación contextual y transiciones
+
+Los enlaces entre listados y fichas conservan el recurso seleccionado. Las entradas a aparcamiento pueden preseleccionar el establecimiento y los enlaces de eventos, salidas y bloques a la consulta común de reservas conservan el contexto del recurso. El servidor vuelve a comprobar existencia, estado, permisos y reglas de negocio; un filtro de navegación no es una autorización.
+
+El acceso privado sin sesión válida podrá conducir a `/iniciar-sesion` conservando un destino de retorno interno validado. Solo se admitirán destinos de navegación internos seguros: no redirecciones a dominios externos ni destinos relativos a otro origen, como `//otro-dominio`. El mecanismo y nombre del parámetro de retorno quedan pendientes de implementación y verificación.
+
+Tras autenticarse, se podrá volver al destino original si continúa existiendo y el usuario está autorizado. **Volver al destino no ejecuta automáticamente la operación pendiente:** reservas, ajustes, transferencias y demás operaciones sensibles deben iniciarse o confirmarse expresamente conforme a sus casos de uso. No se reproducen mutaciones como efecto de una redirección o de recuperar la sesión.
+
+Los cambios de sesión, rol, asignación de establecimiento, membresía o estado de cuenta deberán reflejarse en las opciones y accesos disponibles. Se respetarán la consulta del estado actual al backend y el tratamiento de datos privados temporales de AT-14, incluida su limpieza al cerrar sesión o cambiar de identidad. La forma concreta de actualizar navegación y caché queda pendiente.
+
+### 4.7. Acceso protegido y estados especiales
+
+Se mantienen R02F01–R02F06, las restricciones de titularidad y ámbito de [actores y permisos](02_actores_y_permisos.md#1-modelo-general-de-acceso) y CU-07, CU-11–CU-15 y CU-16–CU-29. Las protecciones del frontend organizan la experiencia de navegación; no sustituyen la autorización, validación y reglas de negocio del backend.
+
+| Situación | Tratamiento de navegación previsto |
+| --- | --- |
+| Sesión pendiente de comprobación | Diferenciar el estado de carga de una sesión confirmada; no presentar acceso privado como autorizado por anticipado. |
+| Ausencia de autenticación | Exigir inicio de sesión para rutas privadas, con posible retorno interno validado. La consulta pública continúa disponible. |
+| Sesión expirada | Identificar la pérdida de una sesión previa, requerir nueva autenticación y evitar continuar operaciones automáticamente. |
+| Cuenta desactivada | Impedir el acceso a funciones privadas incluso con sesión previa; conservar los efectos funcionales de CU-24, sin inventar un nuevo flujo de cuenta. |
+| Usuario autenticado sin autorización | Tratar el acceso como denegado sin exponer datos ajenos; incluye rol insuficiente o establecimiento fuera del ámbito autorizado. |
+| Ausencia de membresía activa | Diferenciarla de la falta de sesión. Restringir GPX y reservas exclusivas; mantener públicas las fichas y accesibles los servicios generales autorizados. |
+| Recurso inexistente o no disponible públicamente | No mostrar como contenido público recursos inexistentes, inactivos cuando corresponda, retirados o no publicados; no revelar información protegida. |
+| URL inexistente | Presentar un tratamiento de página no encontrada, sin confundirlo con falta de sesión o de permisos. |
+
+Las reservas de salidas y eventos exclusivos y las descargas GPX requieren membresía activa según sus propias reglas; no es un requisito general de las fichas públicas ni del aparcamiento privado. La expiración posterior de membresía conserva las reservas exclusivas ya confirmadas conforme a CU-14. Los mensajes, componentes y respuestas visuales concretas se diseñarán en el apartado 10, sin definir aquí endpoints, códigos HTTP adicionales ni implementación de guards.
+
+### 4.8. Diagramas de navegación
+
+Se han elaborado dos vistas complementarias en una [fuente editable de Draw.io con dos páginas](diagrams/navigation/navigation.drawio). Representan áreas y conexiones principales, no cada formulario, confirmación o error. Los colores distinguen condiciones de acceso del diagrama técnico y no fijan la identidad visual de la aplicación.
+
+El mapa general muestra la entrada pública, catálogos y fichas, registro e inicio de sesión, «Mi cuenta», aparcamiento y accesos sujetos a rol. Los parámetros de las fichas se muestran bajo el prefijo del catálogo y las secciones personales bajo `/cuenta`; las tablas anteriores conservan las rutas completas.
+
+![Mapa general de navegación de CafeRacer](diagrams/navigation/general.svg)
+
+El mapa de gestión distingue `/gestion`, la asignación o selección de establecimiento, el contexto explícito y sus siete ámbitos, los enlaces de recursos a la consulta común de reservas y el acceso independiente del administrador a `/admin`. Los siete ámbitos centrales utilizan ese prefijo; no constituyen un dashboard.
+
+![Mapa de navegación de gestión y administración de CafeRacer](diagrams/navigation/management.svg)
+
+Ambos mapas conservan composición vertical para una página A4 y SVG independientes con fondo transparente. La fuente se ha decodificado y renderizado con el motor local de Draw.io y las exportaciones se han revisado visualmente, sin desbordamientos de texto ni contenido fuera del lienzo. Esta verificación documental no acredita navegación implementada ni pruebas de aplicación; los detalles se registran en 11.1.
 
 ## 5. Recorridos principales por actor
 
@@ -363,17 +494,21 @@ Distinguir las respuestas de interfaz de las reglas de negocio y garantías de s
 
 Los recursos existentes se consultan en sus documentos de origen: los cuatro [diagramas UML de casos de uso](04_casos_de_uso.md#6-diagramas-de-casos-de-uso), el [modelo conceptual E/R](05_modelo_de_datos.md#313-diagrama-entidad-relación), el [modelo lógico-relacional](05_modelo_de_datos.md#46-diagrama-de-la-base-de-datos) y los [diagramas UML de componentes y despliegue](06_arquitectura.md#10-diagramas-de-arquitectura). No se duplican en esta fase.
 
-El diagrama de navegación y los wireframes representativos corresponden a este documento y todavía no se han elaborado. Se utilizará preferentemente Draw.io para los diagramas técnicos, conservando fuentes `.drawio` y exportaciones SVG en `docs/diagrams/`, según el [índice documental](00_indice.md#2-diagramas-y-recursos-técnicos).
+Los dos mapas de navegación de este documento están elaborados y verificados documentalmente; los wireframes representativos continúan pendientes. Se utiliza Draw.io para sus fuentes `.drawio` y exportaciones SVG en `docs/diagrams/`, según el [índice documental](00_indice.md#2-diagramas-y-recursos-técnicos).
 
 La necesidad de un diagrama de clases para la memoria académica permanece pendiente de valoración; esta revisión no decide su elaboración ni su contenido.
 
 ### 11.1. Diagrama de navegación
 
-[PENDIENTE]
+**Estado:** DOS MAPAS ELABORADOS Y VERIFICADOS DOCUMENTALMENTE — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
-Elaborar un diagrama esquemático de navegación que refleje las áreas, vistas y principales conexiones aprobadas.
+| Recurso | Archivo | Contenido |
+| --- | --- | --- |
+| Fuente editable | [navigation.drawio](diagrams/navigation/navigation.drawio) | Dos páginas: «01 - Navegación general» y «02 - Gestión y administración». |
+| Mapa general | [general.svg](diagrams/navigation/general.svg) | Parte pública, autenticación, cuenta, aparcamiento y accesos por rol. |
+| Mapa de gestión | [management.svg](diagrams/navigation/management.svg) | Contexto de establecimiento, siete ámbitos locales y administración central independiente. |
 
-Conservar una fuente editable en Draw.io y una exportación SVG legible para documentación y memoria.
+Los mapas se presentan en [4.8](#48-diagramas-de-navegación). Se han comprobado la estructura XML, las dos páginas y sus elementos editables, la correspondencia con IF y rutas, la apertura de los modelos mediante el motor mxGraph de Draw.io instalado y el renderizado de las exportaciones SVG en un navegador local. La revisión de capturas a escala de página y de límites de texto y geometría comprueba legibilidad y ausencia de recortes, con composición vertical para A4. No se han instalado dependencias ni ejecutado pruebas de aplicación.
 
 ### 11.2. Wireframes e interfaces representativas
 
@@ -388,6 +523,8 @@ No se establece inicialmente una cantidad fija de wireframes.
 ### 11.3. Registro de decisiones y aspectos pendientes
 
 [SEGUIMIENTO ACTIVO]
+
+N-01–N-05 se registran como decisiones confirmadas en [4.1](#41-criterios-y-arquitectura-de-navegación). La representación externa de identificadores, las rutas secundarias y los detalles visuales e implementación expresamente pendientes conservan ese estado.
 
 Mantener identificadas las decisiones confirmadas de esta fase, sus fundamentos y las cuestiones todavía pendientes.
 

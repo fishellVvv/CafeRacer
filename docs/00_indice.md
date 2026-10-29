@@ -18,7 +18,7 @@ La documentación contenida en `docs/` constituye la referencia interna estable 
 | [`04_casos_de_uso.md`](04_casos_de_uso.md)                               | Inventario y especificación de casos de uso y diagramas UML asociados                        | Estable                                                                   |
 | [`05_modelo_de_datos.md`](05_modelo_de_datos.md)                         | Modelos conceptual, lógico-relacional y físico; revisión de normalización e integridad       | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
 | [`06_arquitectura.md`](06_arquitectura.md)                               | Arquitectura técnica, AT-01–AT-21 y diagramas UML de componentes y despliegue                | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
-| [`07_navegacion_e_interfaces.md`](07_navegacion_e_interfaces.md)         | Inventario de interfaces, navegación, recorridos y diseño funcional y visual                 | Inventario funcional inicial completo; diseño detallado pendiente         |
+| [`07_navegacion_e_interfaces.md`](07_navegacion_e_interfaces.md)         | Inventario de interfaces, áreas, rutas principales, mapas y diseño funcional y visual        | Inventario y navegación principal documentados; interfaces pendientes     |
 | [`08_planificacion_y_seguimiento.md`](08_planificacion_y_seguimiento.md) | Calendario, capacidad disponible, horas estimadas por bloque, hitos y controles cronológicos | Planificación inicial provisional; seguimiento activo                     |
 
 ---
@@ -36,6 +36,7 @@ Actualmente se dispone de:
 - [diagrama lógico-relacional](diagrams/data-model/database-schema.svg) y [fuente editable](diagrams/data-model/database-schema.drawio)
 - [diagrama UML de componentes](diagrams/architecture/components.svg) y [fuente editable](diagrams/architecture/components.drawio)
 - [diagrama UML de despliegue y comunicaciones](diagrams/architecture/deployment.svg) y [fuente editable](diagrams/architecture/deployment.drawio)
+- [mapa general de navegación](diagrams/navigation/general.svg), [mapa de gestión y administración](diagrams/navigation/management.svg) y [fuente editable de dos páginas](diagrams/navigation/navigation.drawio)
 - fuentes editables en Draw.io y exportaciones SVG destinadas a documentación y memoria
 
 Cada nuevo conjunto de diagramas deberá conservar, siempre que sea posible:
@@ -96,8 +97,10 @@ Las elecciones generales de backend, acceso a PostgreSQL, seguridad, almacenamie
 
 El [diseño documental de arquitectura](06_arquitectura.md) está cerrado y revisado: conserva AT-01–AT-21 confirmadas y los diagramas de componentes y despliegue elaborados y revisados documentalmente. Sus detalles de diseño, configuración, implementación, pruebas y comprobación de infraestructura permanecen pendientes según su apartado 12.
 
-La fase de [navegación e interfaces](07_navegacion_e_interfaces.md) dispone de los condicionantes confirmados y del inventario funcional inicial completo de CU-01–CU-29, con referencias IF-01–IF-32, acciones integradas y trazabilidad RFTP. Se diferencian la parte pública y los espacios Mi cuenta, Gestión de establecimientos y Administración general dentro de la misma SPA. La organización detallada de áreas, las rutas, recorridos, layouts, identidad visual, componentes, responsive, accesibilidad, estados, diagrama de navegación y wireframes permanecen pendientes de diseño, incluida la ubicación definitiva de la consulta administrativa de participantes. Después se concretarán los contratos de API y demás detalles necesarios antes de la implementación incremental; los servicios no se consideran configurados ni desplegados.
+La fase de [navegación e interfaces](07_navegacion_e_interfaces.md) conserva el inventario completo de CU-01–CU-29 y las referencias IF-01–IF-32. N-01–N-05 concretan las áreas, rutas principales, accesos y navegación contextual de la parte pública, Mi cuenta, aparcamiento, Gestión de establecimientos y Administración general dentro de la misma SPA. Se dispone de dos mapas de navegación elaborados y verificados documentalmente, con fuente Draw.io y exportaciones SVG. La consulta de reservas y participantes queda ubicada en una sección común del establecimiento, con enlaces contextuales desde eventos, salidas y bloques.
 
-La implementación de la aplicación todavía no ha comenzado. La [planificación inicial](08_planificacion_y_seguimiento.md) es provisional y su seguimiento permanece activo. El cierre del inventario funcional inicial de `07` no supone el cierre de la fase de navegación e interfaces.
+Permanecen pendientes la representación externa definitiva mediante identificadores técnicos o slugs, las rutas secundarias de formularios aún no separados en páginas, la composición visual de la navegación, los recorridos detallados, layouts, identidad visual, componentes, responsive, accesibilidad, estados concretos y wireframes. Después se concretarán los contratos de API y demás detalles necesarios antes de la implementación incremental; los servicios no se consideran configurados ni desplegados.
+
+La implementación de la aplicación todavía no ha comenzado. La [planificación inicial](08_planificacion_y_seguimiento.md) es provisional y su seguimiento permanece activo. El inventario completo y el diseño documental de navegación principal no suponen el cierre de la fase de navegación e interfaces ni acreditan implementación o pruebas ejecutadas.
 
 Los documentos posteriores se incorporarán a este índice a medida que se definan y creen, evitando registrar como estable documentación que todavía no exista o no haya sido validada.

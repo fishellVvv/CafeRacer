@@ -1,0 +1,338 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="caferacer-navigation-general" name="01 - Navegación general">
+    <mxGraphModel dx="800" dy="1120" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="1120" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="CafeRacer · Mapa general de navegación" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=none;fontSize=23;align=center;verticalAlign=middle;spacing=7;shape=text;strokeColor=none;rounded=0;align=left;spacing=0;fontStyle=1;">
+          <mxGeometry x="30" y="18" width="740" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="N-01–N-05 · Rutas principales e interfaces IF · Diseño documental" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=none;fontSize=13;align=center;verticalAlign=middle;spacing=7;shape=text;strokeColor=none;rounded=0;align=left;spacing=0;">
+          <mxGeometry x="30" y="56" width="740" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="public" value="" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#F5F6F7;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="30" y="95" width="740" height="390" as="geometry" />
+        </mxCell>
+        <mxCell id="public-title" value="PÚBLICO · Visitantes y usuarios autenticados" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=none;fontSize=15;align=center;verticalAlign=middle;spacing=7;shape=text;strokeColor=none;rounded=0;align=left;spacing=0;fontStyle=1;">
+          <mxGeometry x="45" y="104" width="710" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="home" value="Inicio · IF-01&#10;/" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFFFFF;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="300" y="139" width="200" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="stores" value="Establecimientos · IF-02&#10;/establecimientos" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFFFFF;fontSize=13;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="45" y="237" width="140" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="home-stores" edge="1" parent="1" source="home" target="stores" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="211" />
+              <mxPoint x="115" y="211" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="routes" value="Rutas · IF-04&#10;/rutas" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFFFFF;fontSize=13;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="235" y="237" width="140" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="home-routes" edge="1" parent="1" source="home" target="routes" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="211" />
+              <mxPoint x="305" y="211" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="agenda" value="Agenda · IF-06&#10;/agenda" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFFFFF;fontSize=13;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="425" y="237" width="140" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="home-agenda" edge="1" parent="1" source="home" target="agenda" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="211" />
+              <mxPoint x="495" y="211" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="merch" value="Merchandising · IF-09&#10;/merchandising" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFFFFF;fontSize=13;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="615" y="237" width="140" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="home-merch" edge="1" parent="1" source="home" target="merch" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="211" />
+              <mxPoint x="685" y="211" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="store-detail" value="Ficha · IF-03&#10;:establecimientoId" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFFFFF;fontSize=13;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="45" y="352" width="140" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="route-detail" value="Ficha · IF-05&#10;:rutaId" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFFFFF;fontSize=13;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="235" y="352" width="140" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="event-detail" value="Evento · IF-07&#10;eventos/:eventoId" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFFFFF;fontSize=13;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="425" y="325" width="140" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="ride-detail" value="Salida · IF-08&#10;salidas/:salidaId" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFFFFF;fontSize=13;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="425" y="401" width="140" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="product-detail" value="Ficha · IF-10&#10;:productoId" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFFFFF;fontSize=13;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="615" y="352" width="140" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="store-ficha" edge="1" parent="1" source="stores" target="store-detail" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="route-ficha" edge="1" parent="1" source="routes" target="route-detail" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="merch-ficha" edge="1" parent="1" source="merch" target="product-detail" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="agenda-event" edge="1" parent="1" source="agenda" target="event-detail" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="agenda-ride" edge="1" parent="1" source="agenda" target="ride-detail" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=1;exitY=0.5;entryX=1;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="585" y="311" />
+              <mxPoint x="585" y="426" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="public-note" value="Fichas bajo el prefijo del catálogo. Parámetros como :rutaId; representación externa pendiente." vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=none;fontSize=11;align=center;verticalAlign=middle;spacing=7;shape=text;strokeColor=none;rounded=0;align=left;spacing=0;">
+          <mxGeometry x="45" y="455" width="710" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="auth" value="" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#F5F6F7;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="30" y="520" width="740" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="auth-title" value="ACCESO · Formularios públicos" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=none;fontSize=15;align=center;verticalAlign=middle;spacing=7;shape=text;strokeColor=none;rounded=0;align=left;spacing=0;fontStyle=1;">
+          <mxGeometry x="45" y="529" width="710" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="register" value="Registro · IF-11&#10;/registro" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFFFFF;fontSize=13;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="50" y="557" width="210" height="47" as="geometry" />
+        </mxCell>
+        <mxCell id="login" value="Inicio de sesión · IF-12&#10;/iniciar-sesion" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFFFFF;fontSize=13;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="300" y="557" width="210" height="47" as="geometry" />
+        </mxCell>
+        <mxCell id="return-note" value="Retorno interno validado.&#10;Sin ejecutar operaciones&#10;automáticamente." vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=none;fontSize=12;align=center;verticalAlign=middle;spacing=7;shape=text;strokeColor=none;rounded=0;align=left;spacing=0;">
+          <mxGeometry x="550" y="552" width="200" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="public-access" edge="1" parent="1" source="public" target="auth" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="personal-zone" value="" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EAF2F8;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="30" y="660" width="740" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="personal-zone-title" value="AUTENTICADO · Cuenta activa · Sin membresía para el acceso general" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=none;fontSize=15;align=center;verticalAlign=middle;spacing=7;shape=text;strokeColor=none;rounded=0;align=left;spacing=0;fontStyle=1;">
+          <mxGeometry x="45" y="669" width="710" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="account" value="Mi cuenta&#10;IF-13 · /cuenta&#10;IF-14 · perfil | IF-15 · membresia&#10;IF-16 · creditos | IF-17 · reservas" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EAF2F8;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="50" y="709" width="335" height="119" as="geometry" />
+        </mxCell>
+        <mxCell id="parking" value="Aparcamiento · IF-18&#10;/aparcamiento&#10;Entrada general o ficha del local&#10;Contexto: ?establecimiento=123" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EAF2F8;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="430" y="709" width="320" height="119" as="geometry" />
+        </mxCell>
+        <mxCell id="login-private" edge="1" parent="1" source="login" target="personal-zone" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="store-parking" edge="1" parent="1" source="store-detail" target="parking" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0;exitY=0.5;entryX=0.5;entryY=1;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="15" y="385" />
+              <mxPoint x="15" y="864" />
+              <mxPoint x="590" y="864" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles-zone" value="" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EDF4EA;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="30" y="912" width="740" height="116" as="geometry" />
+        </mxCell>
+        <mxCell id="roles-zone-title" value="RESTRINGIDO POR ROL · El usuario mantiene su espacio personal" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=none;fontSize=15;align=center;verticalAlign=middle;spacing=7;shape=text;strokeColor=none;rounded=0;align=left;spacing=0;fontStyle=1;">
+          <mxGeometry x="45" y="921" width="710" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="management" value="Gestión de establecimientos&#10;/gestion · IF-19–IF-25&#10;Gestor asignado o administrador" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EDF4EA;fontSize=13;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="50" y="951" width="335" height="61" as="geometry" />
+        </mxCell>
+        <mxCell id="administration" value="Administración general&#10;/admin · IF-26–IF-32&#10;Solo administrador general" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFF2DE;fontSize=13;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="430" y="951" width="320" height="61" as="geometry" />
+        </mxCell>
+        <mxCell id="session-roles" edge="1" parent="1" source="personal-zone" target="roles-zone" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="Flecha continua: navegación/acceso según permisos. Discontinua: enlace contextual.&#10;GPX y nuevas reservas exclusivas exigen membresía activa; las fichas siguen siendo públicas.&#10;Mapa esquemático: no fija cabeceras, menús visuales ni pantallas de confirmación. Ver documento 07, §4." vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=none;fontSize=12;align=center;verticalAlign=middle;spacing=7;shape=text;strokeColor=none;rounded=0;align=left;spacing=0;">
+          <mxGeometry x="30" y="1054" width="740" height="55" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="caferacer-navigation-management" name="02 - Gestión y administración">
+    <mxGraphModel dx="800" dy="1120" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="1120" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="CafeRacer · Navegación de gestión" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=none;fontSize=23;align=center;verticalAlign=middle;spacing=7;shape=text;strokeColor=none;rounded=0;align=left;spacing=0;fontStyle=1;">
+          <mxGeometry x="30" y="18" width="740" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="N-03–N-05 · Contexto explícito del establecimiento y operaciones centrales" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=none;fontSize=13;align=center;verticalAlign=middle;spacing=7;shape=text;strokeColor=none;rounded=0;align=left;spacing=0;">
+          <mxGeometry x="30" y="56" width="740" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="manager" value="Gestor autenticado" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EDF4EA;fontSize=15;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="50" y="100" width="250" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="admin" value="Administrador general autenticado" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFF2DE;fontSize=15;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="480" y="100" width="280" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="entry" value="Entrada contextual&#10;/gestion" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#F5F6F7;fontSize=15;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="250" y="191" width="300" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="manager-entry" edge="1" parent="1" source="manager" target="entry" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="175" y="170" />
+              <mxPoint x="350" y="170" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="admin-to-management" edge="1" parent="1" source="admin" target="entry" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="170" />
+              <mxPoint x="450" y="170" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assigned" value="Gestor con asignación&#10;Su establecimiento" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EDF4EA;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="40" y="288" width="220" height="61" as="geometry" />
+        </mxCell>
+        <mxCell id="unassigned" value="Gestor sin asignación&#10;Estado informativo&#10;Sin operaciones locales" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#F5F6F7;fontSize=13;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="290" y="288" width="220" height="61" as="geometry" />
+        </mxCell>
+        <mxCell id="selection" value="Administrador&#10;Selecciona establecimiento" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFF2DE;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="540" y="288" width="220" height="61" as="geometry" />
+        </mxCell>
+        <mxCell id="entry-assigned" edge="1" parent="1" source="entry" target="assigned" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="268" />
+              <mxPoint x="150" y="268" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="entry-unassigned" edge="1" parent="1" source="entry" target="unassigned" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="268" />
+              <mxPoint x="400" y="268" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="entry-selection" edge="1" parent="1" source="entry" target="selection" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="268" />
+              <mxPoint x="650" y="268" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="context" value="Contexto autorizado&#10;/gestion/establecimientos/:establecimientoId" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EDF4EA;fontSize=16;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="125" y="391" width="550" height="63" as="geometry" />
+        </mxCell>
+        <mxCell id="assigned-context" edge="1" parent="1" source="assigned" target="context" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="150" y="370" />
+              <mxPoint x="280" y="370" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="selection-context" edge="1" parent="1" source="selection" target="context" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="650" y="370" />
+              <mxPoint x="520" y="370" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="local" value="" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EDF4EA;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="30" y="490" width="740" height="394" as="geometry" />
+        </mxCell>
+        <mxCell id="local-title" value="GESTIÓN LOCAL COMPARTIDA · Rutas relativas al contexto" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=none;fontSize=15;align=center;verticalAlign=middle;spacing=7;shape=text;strokeColor=none;rounded=0;align=left;spacing=0;fontStyle=1;">
+          <mxGeometry x="45" y="499" width="710" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="info" value="IF-19 · informacion" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EDF4EA;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="55" y="535" width="290" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="events" value="IF-20 · eventos" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EDF4EA;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="55" y="590" width="290" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="rides" value="IF-21 · salidas" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EDF4EA;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="55" y="645" width="290" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="routes" value="IF-22 · rutas" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EDF4EA;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="55" y="700" width="290" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="blocks" value="IF-23 · aparcamiento" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EDF4EA;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="55" y="755" width="290" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="credits" value="IF-25 · creditos" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EDF4EA;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="55" y="810" width="290" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="reservations" value="IF-24 · reservas&#10;Consulta común de&#10;reservas y participantes&#10;Contexto: evento, salida o bloque" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#EAF2F8;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="450" y="622" width="290" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="context-note" value="Enlaces desde el recurso.&#10;Parámetros de filtro pendientes.&#10;Datos personales mínimos." vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=none;fontSize=13;align=center;verticalAlign=middle;spacing=7;shape=text;strokeColor=none;rounded=0;align=left;spacing=0;">
+          <mxGeometry x="455" y="785" width="280" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="context-local" edge="1" parent="1" source="context" target="local" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="events-reservations" edge="1" parent="1" source="events" target="reservations" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.2;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="395" y="612" />
+              <mxPoint x="395" y="645" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rides-reservations" edge="1" parent="1" source="rides" target="reservations" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="blocks-reservations" edge="1" parent="1" source="blocks" target="reservations" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.8;dashed=1;dashPattern=6 4;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="405" y="777" />
+              <mxPoint x="405" y="722" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="central" value="" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFF2DE;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="30" y="924" width="740" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="central-title" value="ADMINISTRACIÓN CENTRAL · Acceso independiente y exclusivo del administrador" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=none;fontSize=15;align=center;verticalAlign=middle;spacing=7;shape=text;strokeColor=none;rounded=0;align=left;spacing=0;fontStyle=1;">
+          <mxGeometry x="45" y="933" width="710" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-entry" value="/admin&#10;Dirige a sección administrativa&#10;Sin dashboard adicional" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFF2DE;fontSize=14;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="50" y="972" width="270" height="71" as="geometry" />
+        </mxCell>
+        <mxCell id="central-sections" value="IF-26 · establecimientos | IF-27 · usuarios&#10;IF-28 · membresias | IF-29 · creditos&#10;IF-30 · rutas | IF-31 · merchandising&#10;IF-32 · trazabilidad (solo lectura)" vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=#FFF2DE;fontSize=13;align=center;verticalAlign=middle;spacing=7;">
+          <mxGeometry x="350" y="965" width="400" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="admin-direct" edge="1" parent="1" source="admin" target="admin-entry" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="780" y="124" />
+              <mxPoint x="780" y="904" />
+              <mxPoint x="15" y="904" />
+              <mxPoint x="15" y="1007" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="central-sections-edge" edge="1" parent="1" source="admin-entry" target="central-sections" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=block;endFill=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="Continua: navegación autorizada. Discontinua: contexto de recurso. El backend valida rol y ámbito.&#10;Los siete ámbitos centrales usan el prefijo /admin. No se representan formularios ni acciones sensibles." vertex="1" parent="1" style="html=0;whiteSpace=wrap;fontFamily=Arial;fontColor=#26323C;strokeColor=#89939C;strokeWidth=1.2;shadow=0;rounded=1;arcSize=8;fillColor=none;fontSize=11;align=center;verticalAlign=middle;spacing=7;shape=text;strokeColor=none;rounded=0;align=left;spacing=0;">
+          <mxGeometry x="30" y="1087" width="740" height="31" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
