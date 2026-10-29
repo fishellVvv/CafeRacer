@@ -10,15 +10,15 @@ La documentación contenida en `docs/` constituye la referencia interna estable 
 
 ## 1. Documentación actual
 
-| Documento                                                                | Contenido principal                                                                       | Estado                                                                    |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [`01_contexto_y_alcance.md`](01_contexto_y_alcance.md)                   | Contexto del proyecto, objetivos, alcance funcional, límites y ampliaciones futuras       | Estable                                                                   |
-| [`02_actores_y_permisos.md`](02_actores_y_permisos.md)                   | Actores funcionales, roles, permisos y restricciones de acceso                            | Estable                                                                   |
-| [`03_requisitos_rftp.md`](03_requisitos_rftp.md)                         | Requisitos, funciones, tareas y pruebas previstas, con trazabilidad RFTP                  | Estable                                                                   |
-| [`04_casos_de_uso.md`](04_casos_de_uso.md)                               | Inventario y especificación de casos de uso y diagramas UML asociados                     | Estable                                                                   |
-| [`05_modelo_de_datos.md`](05_modelo_de_datos.md)                         | Modelos conceptual, lógico-relacional y físico; revisión de normalización e integridad    | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
-| [`06_arquitectura.md`](06_arquitectura.md)                               | Arquitectura técnica, AT-01–AT-21 y diagramas UML de componentes y despliegue             | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
-| [`08_planificacion_y_seguimiento.md`](08_planificacion_y_seguimiento.md) | Calendario, capacidad estimada, hitos, histórico de evidencias y controles cronológicos   | Planificación inicial provisional; seguimiento activo                     |
+| Documento                                                                | Contenido principal                                                                          | Estado                                                                    |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [`01_contexto_y_alcance.md`](01_contexto_y_alcance.md)                   | Contexto del proyecto, objetivos, alcance funcional, límites y ampliaciones futuras          | Estable                                                                   |
+| [`02_actores_y_permisos.md`](02_actores_y_permisos.md)                   | Actores funcionales, roles, permisos y restricciones de acceso                               | Estable                                                                   |
+| [`03_requisitos_rftp.md`](03_requisitos_rftp.md)                         | Requisitos, funciones, tareas y pruebas previstas, con trazabilidad RFTP                     | Estable                                                                   |
+| [`04_casos_de_uso.md`](04_casos_de_uso.md)                               | Inventario y especificación de casos de uso y diagramas UML asociados                        | Estable                                                                   |
+| [`05_modelo_de_datos.md`](05_modelo_de_datos.md)                         | Modelos conceptual, lógico-relacional y físico; revisión de normalización e integridad       | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
+| [`06_arquitectura.md`](06_arquitectura.md)                               | Arquitectura técnica, AT-01–AT-21 y diagramas UML de componentes y despliegue                | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
+| [`08_planificacion_y_seguimiento.md`](08_planificacion_y_seguimiento.md) | Calendario, capacidad disponible, horas estimadas por bloque, hitos y controles cronológicos | Planificación inicial provisional; seguimiento activo                     |
 
 ---
 
@@ -53,7 +53,7 @@ El flujo principal actual es: **Contexto y alcance → Actores y permisos → RF
 
 Cada documento debe apoyarse en las decisiones ya consolidadas en los anteriores sin duplicarlas innecesariamente.
 
-La [planificación y seguimiento](08_planificacion_y_seguimiento.md) es transversal a estas fases: relaciona el calendario académico comunicado y los objetivos internos con las tareas y pruebas del RFTP, las decisiones de arquitectura y los próximos trabajos de navegación, interfaces e implementación. Conserva la línea base provisional, prepara el histórico de evidencias y los controles cronológicos y distingue capacidad prevista de dedicación acreditada o no determinada para la memoria académica; no modifica el alcance ni hace definitivas las estimaciones.
+La [planificación y seguimiento](08_planificacion_y_seguimiento.md) es transversal a estas fases: relaciona el calendario académico comunicado y los objetivos internos con las tareas y pruebas del RFTP, las decisiones de arquitectura y los próximos trabajos de navegación, interfaces e implementación. Conserva la línea base provisional, recoge los hitos históricos y las horas estimadas por bloque y mantiene los controles cronológicos. Separa las estimaciones de dedicación de la capacidad temporal disponible para la memoria académica; no modifica el alcance ni convierte los objetivos internos en compromisos.
 
 Cuando una decisión posterior obligue a modificar documentación previa, deberán actualizarse los documentos afectados para mantener la coherencia y la trazabilidad del proyecto.
 

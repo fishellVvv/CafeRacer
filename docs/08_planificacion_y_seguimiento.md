@@ -25,7 +25,7 @@ Se comprobará:
 - Funcionalidades verificables mediante la aplicación.
 - Estado real del despliegue.
 - Actualización de la memoria.
-- Horas estimadas frente a horas reales.
+- Horas estimadas por bloque de trabajo y su evolución respecto a la referencia.
 
 Una funcionalidad no se considerará terminada únicamente por disponer de código generado. Deberá cumplir sus criterios de aceptación y superar las pruebas pertinentes.
 
@@ -45,24 +45,22 @@ El objetivo interno del 20 de noviembre es más exigente que la referencia acad�
 
 La fecha límite de depósito es el 7 de diciembre. El periodo posterior se reservará para preparar y ensayar la defensa.
 
-## 3. Capacidad de dedicación y criterios de estimación
+## 3. Capacidad temporal disponible
 
 La dedicación efectiva inicialmente prevista es:
 
 - Días laborables: 2–3 horas diarias.
 - Fines de semana: 4–6 horas por día.
 
-Podrá existir dedicación adicional no garantizada, excluida de la capacidad de referencia. Solo se incorporará a las horas reales cuando exista un registro o declaración explícita suficiente para acreditarla.
+Podrá existir dedicación adicional no garantizada, excluida de la capacidad de referencia. Su efecto se reflejará en las estimaciones del bloque de trabajo correspondiente, sin duplicar tareas ni horas.
 
-### 3.1. Método y capacidad estimada
+### 3.1. Capacidad estimada hasta el depósito
 
 | Periodo                 | Horas efectivas previstas |
 | ----------------------- | ------------------------: |
 | 29/10–20/11             |                   58–87 h |
 | 21/11–07/12             |                   46–69 h |
 | Total hasta el depósito |                 104–156 h |
-
-El cálculo incluye ambos extremos de cada periodo: del 29/10 al 20/11 hay 17 días de lunes a viernes y 6 de fin de semana; del 21/11 al 07/12, 11 y 6, respectivamente. Se aplican las franjas efectivas de 2–3 y 4–6 horas, sin ajustes específicos por festivos u otras indisponibilidades todavía no concretadas.
 
 Escenario central orientativo: aproximadamente 70–75 horas hasta la segunda entrega y unas 130 horas hasta el depósito.
 
@@ -72,34 +70,41 @@ Estas cifras estiman capacidad disponible, no el esfuerzo necesario para complet
 
 ## 4. Histórico de trabajo realizado y evidencias
 
-**Estado:** RECONSTRUCCIÓN HISTÓRICA PENDIENTE.
+**Estado:** HITOS HISTÓRICOS REVISADOS Y DOCUMENTADOS.
 
-El histórico completo desde el inicio del proyecto se investigará posteriormente, contrastando las conversaciones del proyecto con el historial completo de Git y las demás fuentes disponibles. Esta revisión solo conserva los hitos recogidos en la situación de partida y señala sus evidencias actuales; no reconstruye fechas de ejecución ni incorpora tareas nuevas como realizadas.
+El histórico recoge los resultados principales revisados y aprobados del proyecto. Las referencias documentales y los commits identifican los hitos y su evolución, conservando la distinción entre diseño documental, implementación y pruebas.
 
-| Fecha o periodo | Fase o ámbito | Hito o resultado | Evidencia identificada | Estado de verificación |
-| ---------------- | -------------- | ---------------- | ---------------------- | ---------------------- |
-| Fecha indicada en el [calendario académico](#2-calendario-académico) | Entrega académica | Primera entrega parcial realizada | Declaración del alumno recogida en el apartado 2 | COMUNICADO POR EL ALUMNO; cotejo de la entrega pendiente |
-| Al corte documental de referencia | Definición funcional | Contexto y alcance, actores y permisos, RFTP con doce requisitos y veintinueve casos de uso con diagramas UML consolidados | [Contexto](01_contexto_y_alcance.md), [actores](02_actores_y_permisos.md), [RFTP](03_requisitos_rftp.md) y [casos de uso](04_casos_de_uso.md) | ACREDITADO DOCUMENTALMENTE; cronología de elaboración pendiente |
-| Al corte documental de referencia | Modelo de datos | Diseño conceptual, lógico-relacional y físico cerrado y revisado; 23 tablas, 206 columnas y 51 relaciones documentadas | [Modelo de datos y diagramas](05_modelo_de_datos.md) | ACREDITADO DOCUMENTALMENTE; cronología de elaboración pendiente |
-| Al corte documental de referencia | Arquitectura técnica | Diseño documental cerrado y revisado, AT-01–AT-21 confirmadas y diagramas UML de componentes y despliegue | [Arquitectura y diagramas](06_arquitectura.md) | ACREDITADO DOCUMENTALMENTE; cronología de elaboración pendiente |
+| Fecha o periodo | Fase o ámbito | Hito o resultado | Referencias documentales y commits | Estado |
+| ---------------- | -------------- | ---------------- | ---------------------------------- | ------ |
+| Septiembre de 2026 | Definición inicial y repositorio | Definición inicial, anteproyecto, autorización del tutor y creación del repositorio | [Contexto y alcance](01_contexto_y_alcance.md), [README](../README.md#desarrollo) y `2f7a0d6` | DOCUMENTADO |
+| 07–09/10/2026 | Definición funcional y primera entrega | Doce requisitos principales, 29 casos de uso, cuatro diagramas UML de casos de uso, modelo conceptual inicial y primera entrega parcial | [RFTP](03_requisitos_rftp.md), [casos de uso](04_casos_de_uso.md), [calendario académico](#2-calendario-académico); `f05a423`, `aa43a32`, `0b28723`, `6bed820` y `232be67` | DOCUMENTADO; entrega realizada |
+| 18–24/10/2026 | Modelo de datos | Consolidación y cierre documental del modelo conceptual, lógico-relacional y físico; 23 tablas, 206 columnas y 51 relaciones | [Modelo de datos](05_modelo_de_datos.md); `dee3d6a`, `1e004e6` y `73668c4` | DISEÑO DOCUMENTAL CERRADO Y REVISADO |
+| 24–29/10/2026 | Arquitectura técnica | Decisiones AT-01–AT-21, diagramas UML de componentes y despliegue y cierre documental de arquitectura | [Arquitectura](06_arquitectura.md); `e3dd429`, `bee280e`, `396150a`, `7ade852` y `d9c8719` | DISEÑO DOCUMENTAL CERRADO Y REVISADO |
+| 29/10/2026 | Planificación y seguimiento | Incorporación de la planificación, la línea base y la estructura de seguimiento histórico y cronológico | Este documento; `c6b5ad1` y `f0b908d` | DOCUMENTADO; planificación provisional y seguimiento activo |
 
-El corte documental es la fecha de referencia de este documento; no se atribuye a esa fecha la ejecución de todos los trabajos anteriores. Los archivos citados acreditan la existencia y el estado de los diseños, no horas de dedicación, implementación ni pruebas ejecutadas. Los periodos todavía no investigados permanecen pendientes de reconstrucción.
+La primera entrega se mantiene conforme al calendario académico comunicado. Los commits citados respaldan el versionado de los documentos correspondientes. Estos resultados no acreditan funcionalidades implementadas, pruebas de aplicación ejecutadas ni infraestructura desplegada; la implementación de CafeRacer todavía no ha comenzado.
 
-Cada entrada que se incorpore deberá identificar fecha o periodo, ámbito, resultado, fuente localizable y estado de verificación. Los datos comunicados pendientes de cotejo se distinguirán de los hechos acreditados.
+Los hitos posteriores se incorporarán con su fecha o periodo, ámbito, resultado, referencias y estado, sin atribuir fechas de realización adicionales que no estén justificadas.
 
-## 5. Dedicación histórica acreditada y datos no determinados
+## 5. Estimación de dedicación por bloques de trabajo
 
-Se distinguirán los siguientes conceptos:
+**Estado:** DISTRIBUCIÓN DE HORAS ESTIMADAS CONFIRMADA.
 
-- **Hecho acreditado:** existe evidencia suficiente de que un hito ocurrió, sin que ello determine su duración.
-- **Dedicación acreditada:** existe un registro o declaración explícita de horas que permite justificar su duración, con su fuente identificada.
-- **Dedicación no determinada:** se conoce el resultado, pero no se dispone de una duración fiable.
+Todas las horas del proyecto se documentarán como **horas estimadas por bloque de trabajo**, aplicando el mismo criterio a los bloques actuales y futuros.
 
-**Estado actual:** DEDICACIÓN HISTÓRICA NO DETERMINADA. Este documento no contiene todavía registros o declaraciones explícitas de horas reales. Los resultados del apartado 4 no permiten asignarles duraciones ni un total acumulado; la ausencia de datos no equivale a cero horas.
+| Bloque | Periodo | Trabajo | Horas estimadas |
+| ------ | ------- | ------- | --------------: |
+| B01 | 18–27/09/2026 | Definición inicial y anteproyecto | 14 |
+| B02 | 29/09–06/10/2026 | Preparación del repositorio y documentación inicial | 6 |
+| B03 | 07–09/10/2026 | Requisitos, casos de uso, diagramas iniciales y primera entrega | 24 |
+| B04 | 10–24/10/2026 | Diseño y cierre del modelo de datos | 30 |
+| B05 | 24–29/10/2026 | Diseño y cierre de arquitectura técnica | 24 |
+| B06 | 29/10/2026 | Planificación y seguimiento | 4 |
+| **Total** | | | **102** |
 
-Cuando exista evidencia, se registrarán la fecha o periodo, el ámbito o hito relacionado, las horas acreditadas, el registro o declaración que las respalda y su estado de verificación. Los datos sin respaldo suficiente conservarán la indicación de no determinados.
+Los periodos pueden compartir fechas porque corresponden a trabajos diferentes. Cada tarea y sus horas se asignarán a un único bloque, sin duplicarlas. Los bloques posteriores podrán incorporarse conforme avance el desarrollo, actualizando el total.
 
-No se deducirán horas a partir de diferencias horarias entre commits, cantidad de mensajes o tamaño de documentos. Las estimaciones retrospectivas, si llegaran a recogerse, se identificarán como tales y no como horas acreditadas ni planificación previa. La capacidad prevista del apartado 3 permanece separada de este registro.
+Las estimaciones por bloque expresan la dedicación al trabajo descrito. La capacidad del apartado 3 expresa el tiempo disponible para cumplir los plazos académicos; ambas magnitudes se mantienen separadas.
 
 ## 6. Planificación de referencia desde el 29/10/2026
 
@@ -109,7 +114,7 @@ Las previsiones de calendario, capacidad y objetivos internos de los apartados 2
 
 El diseño documental funcional, de datos y de arquitectura está consolidado según las evidencias del apartado 4. La implementación no está iniciada a la fecha de referencia; tampoco se presentan pruebas de aplicación ni recursos desplegados como verificados.
 
-Según la situación de partida comunicada, existe una copia de trabajo de la memoria pendiente de actualizar con los diseños de datos y arquitectura completados. La entrega académica anterior se recoge en el apartado 2 y su estado de cotejo, en el 4.
+Según la situación de partida comunicada, existe una copia de trabajo de la memoria pendiente de actualizar con los diseños de datos y arquitectura completados. La entrega académica anterior se recoge en el apartado 2 y en el histórico del apartado 4.
 
 ### 6.2. Estrategia y siguiente trabajo
 
@@ -163,7 +168,7 @@ Las prioridades se revisarán cuando los resultados reales demuestren que alguna
 
 ### 7.3. Tratamiento de desviaciones
 
-Cada desviación identificará la previsión de referencia, el resultado acreditado, la diferencia observable y su causa cuando se conozca. Si faltan fechas o duraciones fiables, se indicará que la diferencia no está determinada, sin inventar datos.
+Cada desviación identificará la previsión de referencia, el resultado observado, la diferencia y su causa cuando se conozca. Los cambios de dedicación se expresarán como actualizaciones de las horas estimadas del bloque correspondiente, conservando la referencia anterior. Si falta información para cuantificar una desviación, se indicará esa limitación sin inventar datos.
 
 Las decisiones de reorganización se registrarán en el punto de control correspondiente. Los ajustes de planificación no modificarán por sí solos requisitos, permisos, modelo de datos ni decisiones técnicas confirmadas.
 
@@ -171,14 +176,14 @@ Las decisiones de reorganización se registrarán en el punto de control corresp
 
 **Estado:** ESTRUCTURA PREPARADA — SIN PUNTOS DE CONTROL REGISTRADOS.
 
-**SEGUIMIENTO ACTIVO** indica que este documento se mantendrá actualizado; no acredita una reconstrucción histórica ni registros de horas o resultados todavía inexistentes.
+**SEGUIMIENTO ACTIVO** indica que este documento se mantendrá actualizado. Los hitos del apartado 4 y las horas estimadas por bloque del apartado 5 constituyen las referencias para los nuevos controles, sin presentar resultados de implementación o pruebas todavía inexistentes.
 
 Cada control se añadirá como una nueva subsección, identificada por su fecha real y ordenada cronológicamente. Incluirá:
 
 - Fecha del control y referencia del último commit efectivamente revisado.
 - Trabajo completado desde el control anterior, con referencias a las evidencias del apartado 4 y al RFTP cuando corresponda; en el primer control, periodo examinado.
 - Estado de documentación, implementación y pruebas, diferenciando lo previsto, elaborado, implementado y ejecutado con evidencia.
-- Horas reales acreditadas y su fuente según el apartado 5; si no existen datos fiables, dedicación no determinada.
+- Bloques de trabajo afectados, sus horas estimadas y las actualizaciones respecto al apartado 5, evitando duplicar tareas y horas entre bloques.
 - Diferencias respecto a la línea base o a la revisión anterior.
 - Riesgos, problemas o bloqueos detectados.
 - Decisiones de reorganización y justificación.
@@ -190,7 +195,7 @@ Los controles anteriores se conservarán. Las correcciones posteriores identific
 
 Al finalizar el TFG se incorporarán:
 
-- Horas reales y desviaciones respecto a las estimaciones.
+- Horas estimadas por bloque y evolución respecto a las estimaciones de referencia.
 - Fechas reales de los hitos.
 - Resultados de las pruebas y del despliegue.
 - Incidencias y cambios relevantes de planificación.

@@ -97,7 +97,7 @@ Actualmente la documentación principal incluye:
 - [`04_casos_de_uso.md`](./docs/04_casos_de_uso.md) — 29 casos de uso documentados y sus diagramas UML
 - [`05_modelo_de_datos.md`](./docs/05_modelo_de_datos.md) — diseño documental cerrado de los modelos conceptual, lógico-relacional y físico, revisión de normalización e integridad y diagramas
 - [`06_arquitectura.md`](./docs/06_arquitectura.md) — diseño documental de arquitectura cerrado y revisado, con AT-01–AT-21; implementación y pruebas pendientes
-- [`08_planificacion_y_seguimiento.md`](./docs/08_planificacion_y_seguimiento.md) — calendario académico comunicado, capacidad estimada, objetivos internos, histórico de evidencias y seguimiento cronológico; planificación provisional, con seguimiento activo
+- [`08_planificacion_y_seguimiento.md`](./docs/08_planificacion_y_seguimiento.md) — calendario académico comunicado, capacidad disponible, horas estimadas por bloque, hitos históricos y seguimiento cronológico; planificación provisional, con seguimiento activo
 
 Los diagramas y sus fuentes editables se almacenan en [`docs/diagrams/`](./docs/diagrams/). La arquitectura incluye el [diagrama UML de componentes](./docs/diagrams/architecture/components.svg) ([fuente editable](./docs/diagrams/architecture/components.drawio)) y el [diagrama UML de despliegue y comunicaciones](./docs/diagrams/architecture/deployment.svg) ([fuente editable](./docs/diagrams/architecture/deployment.drawio)), ambos elaborados y revisados documentalmente.
 
