@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** INVENTARIO INICIAL PARCIALMENTE DEFINIDO (CU-01–CU-15) — DISEÑO DETALLADO PENDIENTE.
+**Estado:** INVENTARIO INICIAL PARCIALMENTE DEFINIDO (CU-01–CU-22) — DISEÑO DETALLADO PENDIENTE.
 
 Este documento define progresivamente la navegación, organización funcional, interfaces y sistema visual de CafeRacer.
 
@@ -108,16 +108,16 @@ Las rutas funcionales, componentes y decisiones visuales concretas permanecen pe
 
 ## 3. Inventario de interfaces y trazabilidad
 
-**Estado:** VISTAS E INTERFACES INICIALES ACORDADAS PARA CU-01–CU-15 — CU-16–CU-29 Y DISEÑO DETALLADO PENDIENTES.
+**Estado:** VISTAS E INTERFACES INICIALES ACORDADAS PARA CU-01–CU-22 — CU-23–CU-29 Y DISEÑO DETALLADO PENDIENTES.
 
 ### 3.1. Criterios generales de identificación
 
 [CONFIRMADO]
 
-Este inventario registra las vistas, secciones, formularios y acciones acordados para el área pública y la cuenta personal. Se apoya en las [especificaciones de CU-01–CU-15](04_casos_de_uso.md#5-especificación-detallada-de-casos-de-uso) y en sus [funciones RFTP](03_requisitos_rftp.md#3-requisitos-rftp), sin reproducir sus flujos ni modificar sus reglas.
+Este inventario registra las vistas, ámbitos funcionales, secciones, formularios y acciones acordados para el área pública, la cuenta personal y la gestión de establecimientos. Se apoya en las [especificaciones de CU-01–CU-22](04_casos_de_uso.md#5-especificación-detallada-de-casos-de-uso) y en sus [funciones RFTP](03_requisitos_rftp.md#3-requisitos-rftp), sin reproducir sus flujos ni modificar sus reglas.
 
 - Los identificadores `IF-XX` son referencias propias del inventario documental. No identifican rutas implementadas, componentes ni endpoints.
-- Una entrada puede representar una vista, una sección o un formulario. La identificación funcional no decide por sí sola su separación en páginas ni fija el número definitivo de pantallas.
+- Una entrada puede representar una vista, un ámbito funcional, una sección o un formulario. La identificación funcional no decide por sí sola su separación en páginas ni fija el número definitivo de pantallas.
 - Las tablas recogen las relaciones funcionales principales. Se mantienen las condiciones transversales de estado de cuenta, autorización y protección de recursos privados de R02F03, R02F05 y R02F06.
 - Las fichas públicas de establecimientos, rutas, eventos, salidas y productos se comparten entre visitantes y usuarios autenticados. Sus acciones se adaptarán a autenticación, membresía y permisos; la autorización efectiva seguirá correspondiendo al backend.
 - Las confirmaciones, errores y resultados no originan automáticamente nuevas páginas: podrán resolverse mediante estados o componentes, cuya presentación queda pendiente.
@@ -189,13 +189,45 @@ CU-11, CU-12 y CU-15 reutilizan las fichas públicas según 3.4; no se crean ver
 
 Las reservas de eventos, salidas y aparcamiento conservan todas las comprobaciones de acceso, plazo, capacidad, duplicidad y créditos de sus casos de uso. Las confirmaciones, rechazos, errores y resultados de las operaciones podrán presentarse mediante estados o componentes asociados a la interfaz de origen; no se decide todavía su formato ni se convierten automáticamente en nuevas páginas.
 
-### 3.5. Inventario y decisiones pendientes
+### 3.5. Inventario de gestión de establecimientos — CU-16–CU-22
+
+[CONFIRMADO]
+
+**«Gestión de establecimientos»** será un espacio independiente de **«Mi cuenta»**, destinado a las funciones de gestión local. Gestores y administradores conservarán su acceso normal al espacio personal y utilizarán las mismas interfaces de gestión, sin duplicar listados ni formularios únicamente por el rol.
+
+El gestor trabajará exclusivamente sobre su establecimiento asignado; sin asignación no podrá ejercer la gestión local. El administrador general podrá seleccionar el establecimiento sobre el que desea operar. Este contexto delimita los recursos gestionados, sin decidir todavía un menú, rutas URL ni la presentación de la selección. El backend comprobará la cuenta activa, los permisos, el ámbito autorizado y las restricciones de cada operación conforme a [actores y permisos](02_actores_y_permisos.md#5-gestor-de-establecimiento).
+
+Las siguientes entradas son ámbitos funcionales: identifican consultas, listados, formularios y acciones necesarios, sin presuponer una única página por ámbito ni definir un dashboard de gestión.
+
+| ID | Ámbito funcional acordado | Caso de uso | Funciones RFTP principales | Alcance y elementos de interfaz |
+| --- | --- | --- | --- | --- |
+| IF-19 | Información operativa del establecimiento | [CU-16](04_casos_de_uso.md#cu-16--gestionar-información-operativa-del-establecimiento) | R05F04 | Consulta y formularios de edición de horarios, contacto, imágenes, disponibilidad operativa de servicios existentes y avisos. No comprende datos corporativos ni estructurales. |
+| IF-20 | Gestión de eventos | [CU-17](04_casos_de_uso.md#cu-17--gestionar-eventos-del-establecimiento) | R07F01, R07F03, R07F04, R07F05, R10F05, R04F07 | Listado y consulta de estados; formularios de creación y edición según modalidad; acciones de publicación, retirada y cancelación completa, sujetas al estado y las reservas. |
+| IF-21 | Gestión de salidas organizadas | [CU-18](04_casos_de_uso.md#cu-18--gestionar-salidas-organizadas) | R08F01, R08F03, R08F04, R08F05, R06F06, R10F05, R04F07 | Listado y consulta de salidas; formularios de creación y edición con selección de ruta autorizada; publicación, retirada y cancelación completa conforme a sus restricciones. |
+| IF-22 | Gestión de rutas del establecimiento | [CU-19](04_casos_de_uso.md#cu-19--crear-y-gestionar-rutas-del-establecimiento) | R06F01, R06F03, R06F05, R06F06 | Consulta de rutas y responsabilidad actual, distinguiendo las modificables; formularios de creación y edición, puntos ordenados, imágenes y GPX opcional, con protección del recorrido cuando corresponda. |
+| IF-23 | Gestión de bloques de aparcamiento | [CU-20](04_casos_de_uso.md#cu-20--gestionar-bloques-de-aparcamiento) | R09F01, R09F03, R09F04, R09F05, R10F05, R04F07 | Listado de bloques y estados; formularios de creación y modificación de fecha, franja, capacidad y coste; cancelación completa. No existe publicación ni retirada independiente de bloques. |
+| IF-24 | Gestión de reservas y participantes | [CU-21](04_casos_de_uso.md#cu-21--gestionar-reservas-y-participantes-del-establecimiento) | R10F01, R10F03, R10F04, R04F07 | Consulta de reservas, estados y participantes de eventos, salidas y bloques del ámbito autorizado; datos personales mínimos y acción de cancelación administrativa individual antes de finalizar el servicio. |
+| IF-25 | Gestión de créditos promocionales | [CU-22](04_casos_de_uso.md#cu-22--gestionar-créditos-promocionales-del-establecimiento) | R04F01, R04F04, R04F05 | Consulta de saldo e historial promocionales; formulario de transferencia con beneficiario, cantidad y motivo o concepto; presentación del resultado y saldo actualizado. No incluye ajustes administrativos de saldo. |
+
+La Agenda pública unificada no unifica las operaciones administrativas de eventos y salidas: IF-20 e IF-21 conservan sus respectivos formularios, modalidades, datos y restricciones. Para seleccionar la ruta de una salida, el gestor podrá utilizar rutas publicadas del catálogo o rutas no publicadas que continúen bajo gestión de su establecimiento, con recorrido completo y correctamente ordenado; la selección respetará el ámbito autorizado de cada actor.
+
+La retirada de publicación y la cancelación completa son acciones distintas. La retirada conserva el recurso y su historial y respeta la protección de reservas futuras confirmadas; la cancelación gestiona las reservas afectadas y las devoluciones de créditos cuando correspondan. Las reglas completas permanecen en CU-17, CU-18 y CU-20. La cancelación individual de IF-24 se mantiene diferenciada de la cancelación completa del recurso.
+
+IF-22 no incorpora la publicación oficial de rutas como operación del gestor. Esta corresponde exclusivamente al administrador general en CU-27; la primera publicación transfiere permanentemente la responsabilidad a la administración central y una retirada posterior no devuelve la gestión al establecimiento original. Las interfaces exclusivas de gestión central se documentarán al abordar CU-23–CU-29.
+
+IF-24 limita los datos personales a los necesarios para gestionar la actividad o reserva, sin acceso general al perfil privado del participante. Sigue pendiente decidir si la consulta de participantes se integra en las fichas administrativas de cada actividad, en una sección general o en ambas.
+
+IF-25 mantiene separados los créditos promocionales del establecimiento y los créditos personales de IF-16. La transferencia utiliza saldo disponible y una cantidad entera positiva, identifica al beneficiario y conserva su motivo e historial. R04F04 se cita como contexto del saldo promocional: sus ajustes exclusivos del administrador general corresponden a CU-26 y no se incorporan a este inventario de gestión local.
+
+Las acciones de publicación, retirada, cancelación y transferencia, junto con sus confirmaciones, resultados y errores, se asocian a sus ámbitos funcionales; no se crean páginas independientes para cada operación ni se decide todavía su presentación.
+
+### 3.6. Inventario y decisiones pendientes
 
 [PENDIENTE DE DISEÑO]
 
-- **CU-16–CU-22, gestión de establecimientos:** identificación de interfaces y trazabilidad pendientes; no se diseñan en este inventario inicial.
 - **CU-23–CU-29, administración general:** identificación de interfaces y trazabilidad pendientes; no se diseñan en este inventario inicial.
-- **Organización y presentación de CU-01–CU-15:** URLs, jerarquías, elementos del menú, filtros de la Agenda, layouts y diseño visual; presentación concreta de formularios, confirmaciones, errores y resultados; responsive, accesibilidad, diagramas y wireframes.
+- **Organización y presentación de CU-01–CU-22:** URLs, jerarquías, elementos del menú, filtros de la Agenda, layouts y diseño visual; presentación concreta de la selección de establecimiento, formularios, confirmaciones, errores y resultados; responsive, accesibilidad, diagramas y wireframes.
+- **Consulta administrativa de participantes:** ubicación en las fichas de actividad, en una sección general o en ambas, pendiente de acordar.
 
 La recuperación de contraseña continúa pendiente de decisión funcional y no se incorpora al inventario confirmado. El nombre «Agenda» es provisional; se conserva «Mi cuenta» para el área personal, sin introducir terminología de marca adicional.
 
