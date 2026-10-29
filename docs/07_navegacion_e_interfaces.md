@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** INVENTARIO COMPLETO — DISEÑO DOCUMENTAL FUNCIONAL Y TÉCNICO DE NAVEGACIÓN CERRADO — APROBACIÓN GRÁFICA E INTERFACES PENDIENTES.
+**Estado:** INVENTARIO COMPLETO — NAVEGACIÓN CERRADA DOCUMENTALMENTE — RECORRIDOS Y ESTRUCTURA DE LAYOUTS DOCUMENTADOS — APROBACIÓN GRÁFICA Y DISEÑO VISUAL PENDIENTES.
 
 Este documento define progresivamente la navegación, organización funcional, interfaces y sistema visual de CafeRacer.
 
@@ -102,7 +102,7 @@ React y la API utilizarán el mismo origen web. Las rutas del frontend permanece
 
 Se mantienen HTML semántico, buenas prácticas de accesibilidad y SEO básico compatible con CSR según AT-13. El tratamiento de validaciones y errores respetará AT-08; sus mensajes y presentación concretos siguen pendientes.
 
-Las áreas y rutas principales se definen en el apartado 4. Los componentes, formularios y decisiones visuales concretas permanecen pendientes.
+Las áreas y rutas principales se definen en el apartado 4; los recorridos por actor y la estructura de layouts compartidos, en los apartados 5 y 6. Los componentes, formularios y decisiones visuales concretas permanecen pendientes.
 
 ---
 
@@ -122,7 +122,7 @@ Este inventario registra las vistas, ámbitos funcionales, secciones, formulario
 - Las fichas públicas de establecimientos, rutas, eventos, salidas y productos se comparten entre visitantes y usuarios autenticados. Sus acciones se adaptarán a autenticación, membresía y permisos; la autorización efectiva seguirá correspondiendo al backend.
 - Las confirmaciones, errores y resultados no originan automáticamente nuevas páginas: podrán resolverse mediante estados o componentes, cuya presentación queda pendiente.
 
-Las vistas e integraciones descritas a continuación están acordadas. El apartado 4 concreta las áreas, rutas principales, accesos y navegación contextual. La composición visual de menús, los layouts y los diseños de interfaz siguen pendientes.
+Las vistas e integraciones descritas a continuación están acordadas. El apartado 4 concreta las áreas, rutas principales, accesos y navegación contextual; los apartados 5 y 6 desarrollan los recorridos y la estructura de layouts. La composición visual de menús y los diseños detallados de interfaz siguen pendientes.
 
 Dentro de la misma SPA se diferencian tres espacios funcionales privados, junto con la consulta pública ya inventariada:
 
@@ -170,7 +170,7 @@ El área personal tendrá una entrada denominada **«Mi cuenta»**, disponible p
 | IF-17 | Reservas propias | CU-14 | R10F01, R10F03, R10F04, R10F05, R04F07 | Consulta de reservas confirmadas y canceladas, su información y cancelación voluntaria dentro de plazo. |
 | IF-18 | Consulta de disponibilidad y reserva de aparcamiento | CU-13 | R09F01, R09F02, R10F01, R10F02, R04F06 | Consulta privada por establecimiento, selección de bloque y reserva de una plaza genérica. |
 
-El inicio de **«Mi cuenta»** será una vista de resumen sencilla con estado y vigencia de membresía, saldo de créditos, próximas reservas y acceso a los datos del perfil y a las secciones personales. Reutiliza las consultas de CU-08, CU-09, CU-10 y CU-14; no añade gráficos estadísticos ni nuevas funcionalidades. Quedan pendientes la distribución, el detalle de presentación y el desglose de formularios de las secciones personales.
+El inicio de **«Mi cuenta»** será una vista de resumen sencilla con estado y vigencia de membresía, saldo de créditos, próximas reservas y acceso a los datos del perfil y a las secciones personales. Reutiliza las consultas de CU-08, CU-09, CU-10 y CU-14; no añade gráficos estadísticos ni nuevas funcionalidades. La estructura se concreta en 6.3; quedan pendientes la distribución visual detallada, la presentación y el desglose de formularios de las secciones personales.
 
 El formulario de inicio de sesión permite acceder al área privada y no exige una sesión previa. Las restantes interfaces de esta tabla requieren autenticación y cuenta activa, respetando la titularidad de los datos.
 
@@ -188,7 +188,7 @@ CU-11, CU-12 y CU-15 reutilizan las fichas públicas según 3.4; no se crean ver
 | Consultar servicios de un establecimiento | Dentro de IF-03, sin fichas ni páginas independientes por servicio. | CU-01 | R05F02 |
 | Buscar y filtrar merchandising | En IF-09, mediante búsqueda por nombre y filtro por categoría. | CU-05 | R11F04 |
 | Presentar el resultado del registro | Asociado a IF-11, con confirmación o errores; no se ha acordado una pantalla independiente de confirmación. | CU-06 | R01F01 |
-| Cerrar sesión | Acción sobre la sesión autenticada, sin pantalla específica; su ubicación queda pendiente. | CU-07 | R02F02 |
+| Cerrar sesión | Acción sobre la sesión autenticada, sin pantalla específica; integrada en la cabecera global según L-01, con presentación concreta pendiente. | CU-07 | R02F02 |
 | Cambiar correo electrónico o contraseña | Procedimientos del perfil propio (IF-14), sin decidir páginas independientes para cada formulario. | CU-08 | R01F03, R01F04 |
 | Reservar una plaza en un evento | Desde IF-07, con acción, confirmación y resultado; autenticación y membresía activa si el evento es exclusivo. Los eventos informativos no ofrecen reserva. | CU-11 | R07F01, R07F02, R10F01, R10F02, R04F06 |
 | Reservar una plaza en una salida | Desde IF-08, con acción, confirmación y resultado; cuenta y membresía activas, aunque sea gratuita. | CU-12 | R08F01, R08F02, R10F01, R10F02, R04F06 |
@@ -263,7 +263,7 @@ Las confirmaciones, resultados y errores de estas operaciones permanecen asociad
 
 ### 3.7. Cobertura del inventario y decisiones pendientes
 
-**Estado:** INVENTARIO FUNCIONAL INICIAL DE CU-01–CU-29 COMPLETO — NAVEGACIÓN CERRADA DOCUMENTALMENTE — INTERFACES PENDIENTES.
+**Estado:** INVENTARIO FUNCIONAL INICIAL DE CU-01–CU-29 COMPLETO — NAVEGACIÓN, RECORRIDOS Y ESTRUCTURA DE LAYOUTS DOCUMENTADOS — DISEÑO DETALLADO PENDIENTE.
 
 Las tablas de 3.2–3.6 cubren los 29 casos de uso mediante IF-01–IF-32 y las acciones integradas, con referencias a las funciones RFTP correspondientes. Los identificadores no equivalen a un número definitivo de páginas. La parte pública y los espacios personales, de gestión local y de administración central mantienen los ámbitos y oportunidades de reutilización descritos.
 
@@ -272,8 +272,8 @@ Las tablas de 3.2–3.6 cubren los 29 casos de uso mediante IF-01–IF-32 y las 
 Permanecen pendientes:
 
 - Las rutas secundarias de detalle, creación y edición cuya separación en páginas corresponde al diseño de interfaces; la composición visual de menús y los mecanismos visuales de cambio entre espacios.
-- Los recorridos por actor, los layouts y componentes compartidos, la identidad visual y el diseño de pantallas y formularios, incluida la presentación de la selección de establecimiento y los filtros de la Agenda.
-- Responsive, accesibilidad y estados concretos de interacción, confirmaciones, errores y resultados.
+- La composición visual de los layouts y el diseño detallado de componentes compartidos, identidad visual, pantallas y formularios, incluida la presentación de la selección de establecimiento y los filtros de la Agenda. Los recorridos y responsabilidades estructurales se documentan en 5 y 6.
+- El diseño responsive y de accesibilidad detallado y los estados concretos de interacción, confirmaciones, errores y resultados, a partir de los criterios estructurales de L-06.
 - Los wireframes y las demás representaciones de interfaz todavía no elaboradas; los mapas de navegación se recogen en 4.8 y 11.1.
 - La revisión y aprobación gráfica definitiva de los mapas por el autor del TFG, diferenciada de su elaboración y verificación técnica ya realizadas.
 - La presentación concreta de la consulta común de reservas y participantes y los parámetros de sus filtros contextuales, sin reabrir la ubicación funcional confirmada en N-05.
@@ -282,7 +282,7 @@ Permanecen pendientes:
 
 La recuperación de contraseña continúa pendiente de decisión funcional y no se incorpora al inventario confirmado. Se conservan «Agenda» y «Mi cuenta» como entradas de navegación acordadas, sin introducir terminología de marca adicional.
 
-El inventario funcional inicial y el diseño documental funcional y técnico de navegación del apartado 4 están cerrados. Este cierre no finaliza la fase de navegación e interfaces ni acredita implementación o pruebas: permanecen pendientes la aprobación gráfica de los mapas por el autor, los apartados 5 a 10, los wireframes y los detalles de diseño de interfaces e implementación asignados a sus fases posteriores.
+El inventario funcional inicial y el diseño documental funcional y técnico de navegación del apartado 4 están cerrados. Los apartados 5 y 6 documentan REC-01–REC-10 y L-01–L-06. Este avance no finaliza la fase de navegación e interfaces ni acredita implementación o pruebas: permanecen pendientes la aprobación gráfica de los mapas por el autor, los apartados 7 a 10, los wireframes y los detalles de diseño de interfaces e implementación asignados a sus fases posteriores.
 
 ## 4. Áreas, rutas y mapa de navegación
 
@@ -431,21 +431,206 @@ Las rutas y permisos de este documento prevalecen como referencia para la futura
 
 ## 5. Recorridos principales por actor
 
-[PENDIENTE DE DISEÑO]
+**Estado:** REC-01–REC-10 DOCUMENTADOS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
-Documentar los recorridos necesarios para completar las interacciones principales de visitantes, usuarios registrados, socios, gestores y administradores.
+Los recorridos siguientes concretan transiciones entre las interfaces del apartado 3 y las rutas del apartado 4. Son representativos de los cinco actores funcionales y reutilizan los [casos de uso](04_casos_de_uso.md) y su [trazabilidad RFTP](03_requisitos_rftp.md); los resultados descritos son los previstos, sin acreditar ejecución. Las reglas completas siguen en esas fuentes y en [actores y permisos](02_actores_y_permisos.md).
 
-Incluir las transiciones relacionadas con autenticación, membresías, reservas y restricciones de acceso cuando afecten a la experiencia de navegación.
+En todos ellos se mantienen N-01–N-05: las fichas públicas son compartidas y las acciones se adaptan a autenticación, membresía y permisos. El retorno tras iniciar sesión solo admite destinos internos seguros y autorizados; recuperar la sesión nunca ejecuta automáticamente una reserva u otra operación sensible. El backend comprueba identidad, cuenta activa, rol, establecimiento y membresía cuando corresponda. El gestor actúa solo sobre su establecimiento asignado; el administrador tiene ámbito global dentro de las mismas reglas de negocio.
 
-Reutilizar las especificaciones existentes de los casos de uso sin reproducir íntegramente sus flujos.
+La comprobación de sesión, su ausencia o expiración, la cuenta desactivada, el acceso denegado, la membresía insuficiente y el recurso inexistente se distinguen según 4.7. Los recorridos identifican también errores de validación y negocio, sin fijar mensajes, controles ni páginas adicionales.
+
+### 5.1. REC-01 · Descubrimiento de contenidos públicos
+
+**Actor y acceso:** visitante, sin registro ni sesión. **Objetivo:** conocer la franquicia y localizar contenidos publicados.
+
+**Secuencia:** Inicio `/` (IF-01) → `/establecimientos` (IF-02) → `/establecimientos/:establecimientoId` (IF-03). Desde la navegación pública puede continuar por `/rutas` (IF-04) → `/rutas/:rutaId` (IF-05), `/agenda` (IF-06) → `/agenda/eventos/:eventoId` (IF-07) o `/agenda/salidas/:salidaId` (IF-08), y `/merchandising` (IF-09) → `/merchandising/:productoId` (IF-10).
+
+**Alternativas y restricciones:** en IF-02 puede activar la búsqueda por proximidad; solo entonces se solicita permiso de geolocalización. Si no lo concede, falla la localización o prefiere no usarla, mantiene la consulta manual. Los servicios se consultan dentro de IF-03. Las fichas permiten conocer condiciones, pero las reservas, disponibilidad de aparcamiento y GPX requieren su autorización específica. El merchandising es informativo, sin compra ni operaciones privadas del visitante.
+
+**Trazabilidad:** CU-01–CU-05; R05F01, R05F02, R05F06, R06F01, R06F02, R07F02, R08F02 y R11F04.
+
+**Resultado previsto:** acceso a la ficha pública elegida y a sus condiciones, conservando la relación con su listado.
+
+### 5.2. REC-02 · Registro, autenticación y acceso
+
+**Actor y acceso:** visitante que desea registrarse o usuario registrado con cuenta activa. **Objetivo:** acceder a su espacio personal y gestionar su sesión.
+
+**Secuencia:** `/registro` (IF-11) → presentación del resultado del registro → `/iniciar-sesion` (IF-12) → `/cuenta` (IF-13), o retorno interno autorizado conforme a 4.6. Desde el resumen accede a `/cuenta/perfil` (IF-14) para consultar o modificar los datos propios permitidos y a `/cuenta/creditos` (IF-16) para consultar saldo e historial. El cierre de sesión es una acción integrada de la cabecera, sin página propia.
+
+**Alternativas y restricciones:** una cuenta existente pasa directamente a IF-12. Registro y autenticación son operaciones distintas: el registro no presupone inicio automático de sesión. Un acceso privado sin sesión requiere autenticarse; las credenciales incorrectas o la cuenta desactivada impiden completarlo. El retorno no admite destinos externos ni concede permisos; la acción sensible se solicita de nuevo expresamente. El cambio de correo o contraseña mantiene sus validaciones y exige la contraseña actual. Al cerrar sesión se invalida la sesión del servidor y se limpiarán los datos privados temporales según AT-09 y AT-14; su mecanismo concreto sigue pendiente.
+
+**Trazabilidad:** CU-06–CU-08 y CU-10; R01F01–R01F04, R02F01–R02F03 y R04F01.
+
+**Resultado previsto:** cuenta registrada o sesión autenticada con acceso autorizado; tras cerrarla, las operaciones privadas vuelven a requerir autenticación.
+
+### 5.3. REC-03 · Solicitud y renovación de membresía
+
+**Actores y acceso:** usuario autenticado con cuenta activa y, en una etapa separada, administrador general autorizado. **Objetivo:** solicitar o renovar la membresía y consultar su vigencia tras confirmación.
+
+**Secuencia:** `/cuenta` (IF-13) → `/cuenta/membresia` (IF-15) → selección de modalidad y aceptación de condiciones → solicitud pendiente. En su sesión administrativa, el administrador consulta `/admin/membresias` (IF-28), revisa la solicitud y confirma cuando proceda. Después, el usuario consulta la vigencia en IF-15 y los movimientos correspondientes en `/cuenta/creditos` (IF-16).
+
+**Alternativas y restricciones:** se conserva como máximo una solicitud pendiente, modificable conforme a CU-09. Un cambio de mes desde la solicitud o última aceptación exige recálculo y nueva aceptación del usuario antes de confirmar. La activación inicial o tras caducar comienza en la confirmación; el vencimiento respeta modalidad y tramo de aceptación. La renovación anticipada añade meses desde el vencimiento vigente. CU-25 determina fechas, cobertura inclusiva/exclusiva y créditos proporcionales por mes, con redondeo y asignación solo de la diferencia acumulada, sin duplicados. No hay confirmación o renovación automática ni pagos reales.
+
+**Trazabilidad:** CU-09, CU-10 y CU-25; R03F01–R03F04, R04F01 y R04F02. Las reglas de cálculo se mantienen en CU-09, CU-25 y sus referencias al contexto.
+
+**Resultado previsto:** solicitud pendiente hasta la confirmación válida; posteriormente, vigencia y créditos que correspondan según las reglas existentes.
+
+### 5.4. REC-04 · Reserva de evento
+
+**Actor y acceso:** usuario registrado con cuenta activa; además, membresía activa si el evento es exclusivo. **Objetivo:** reservar una plaza propia en un evento reservable.
+
+**Secuencia:** `/agenda` (IF-06) → `/agenda/eventos/:eventoId` (IF-07) → consulta de modalidad, condiciones, plazo, capacidad y coste → solicitud y confirmación expresa de reserva → `/cuenta/reservas` (IF-17).
+
+**Alternativas y restricciones:** el evento informativo no admite reservas; el general admite cuentas activas sin exigir membresía y el exclusivo exige membresía activa al confirmar. Sin sesión se aplica REC-02 y se vuelve a la ficha sin reservar automáticamente. El backend revalida publicación, establecimiento activo, plazo de inscripción, disponibilidad, ausencia de duplicados y saldo cuando exista coste. La falta de membresía, cierre de plazo, capacidad agotada, duplicidad o saldo insuficiente impiden confirmar. Si el coste es cero no hay consumo de créditos.
+
+**Trazabilidad:** CU-04 y CU-11; R07F01, R07F02, R10F01, R10F02 y R04F06.
+
+**Resultado previsto:** reserva confirmada consultable en IF-17 y consumo consistente de créditos cuando corresponda, o rechazo sin reserva parcial.
+
+### 5.5. REC-05 · Salida organizada y archivo GPX
+
+**Actor y acceso:** socio autenticado con cuenta y membresía activas. **Objetivo:** reservar una salida y obtener su GPX cuando exista y esté autorizado.
+
+**Secuencia:** `/agenda` (IF-06) → `/agenda/salidas/:salidaId` (IF-08) → consulta del recorrido y condiciones → solicitud y confirmación expresa de reserva → `/cuenta/reservas` (IF-17). Como acción independiente, puede descargar el GPX existente desde `/rutas/:rutaId` (IF-05), si la ruta está publicada, o desde IF-08 si una salida accesible utiliza una ruta no publicada.
+
+**Alternativas y restricciones:** la membresía activa es obligatoria para reservar incluso con coste cero. Se comprueban publicación, establecimiento, plazo, capacidad, duplicidad y saldo, además de la vigencia al confirmar. La descarga exige autorización propia y membresía activa en ese momento; no deriva automáticamente de tener reserva ni publica una ruta fuera del catálogo. Si no existe GPX, continúa la consulta sin descarga. No se genera un archivo automáticamente ni se permite eludir el control mediante una URL directa.
+
+**Trazabilidad:** CU-03, CU-04, CU-12 y CU-15; R06F01, R06F02, R06F05, R08F01, R08F02, R10F01, R10F02 y R04F06.
+
+**Resultado previsto:** reserva consultable y, por separado, descarga del archivo existente cuando se autorice.
+
+### 5.6. REC-06 · Reserva de aparcamiento
+
+**Actor y acceso:** usuario autenticado con cuenta activa, sin exigir membresía. **Objetivo:** reservar una plaza genérica de un bloque disponible.
+
+**Secuencia:** entrada general `/aparcamiento` (IF-18) → selección de establecimiento → consulta de fecha y bloques. Como alternativa, `/establecimientos/:establecimientoId` (IF-03) → `/aparcamiento?establecimiento=123` (IF-18), con preselección conforme a 4.6. Tras elegir franja, consultar capacidad y coste y confirmar expresamente, accede a `/cuenta/reservas` (IF-17).
+
+**Alternativas y restricciones:** tanto disponibilidad como reserva requieren sesión; si falta, se aplica REC-02 sin ejecutar la reserva al volver. La preselección no concede autorización ni garantiza disponibilidad. Se valida establecimiento activo, bloque no cancelado y todavía no iniciado, horario, capacidad, ausencia de duplicados y saldo para el coste aplicable. Un bloque no disponible o datos no válidos impiden confirmar. No se elige una plaza física individual ni se exige membresía activa.
+
+**Trazabilidad:** CU-01 y CU-13; R05F01, R05F02, R09F01, R09F02, R10F01, R10F02 y R04F06.
+
+**Resultado previsto:** reserva propia confirmada para el bloque seleccionado, con el consumo de créditos que proceda.
+
+### 5.7. REC-07 · Consulta y cancelación de reservas propias
+
+**Actor y acceso:** usuario autenticado con cuenta activa. **Objetivo:** consultar sus reservas y cancelar voluntariamente una confirmada cuando esté permitido.
+
+**Secuencia:** `/cuenta` (IF-13) → `/cuenta/reservas` (IF-17) → consulta de reservas confirmadas o canceladas y sus condiciones → solicitud expresa de cancelación autorizada → consulta del estado actualizado. Si hubo consumo, puede consultar su devolución en `/cuenta/creditos` (IF-16).
+
+**Alternativas y restricciones:** solo se accede a reservas propias. Para eventos y salidas se permite cancelar hasta 24 horas antes del inicio, incluido el límite exacto; para aparcamiento, estrictamente antes del comienzo de la franja. Fuera del plazo no se realiza una cancelación voluntaria. Una reserva ya cancelada no vuelve a cancelar ni a devolver créditos. Se reintegran una sola vez los créditos efectivamente consumidos, conservando reserva e historial. La expiración posterior de la membresía no cancela reservas exclusivas confirmadas ni impide consultarlas o cancelarlas dentro del plazo con cuenta activa.
+
+**Trazabilidad:** CU-10 y CU-14; R04F01, R04F07, R10F01, R10F03, R10F04 y R10F05.
+
+**Resultado previsto:** consulta del historial propio y, si se permite cancelar, reserva cancelada con devolución consistente del consumo original.
+
+### 5.8. REC-08 · Gestión local de actividades y participantes
+
+**Actores y acceso:** gestor autenticado con cuenta activa y establecimiento asignado; administrador general al trabajar en contexto local. **Objetivo:** gestionar actividades y sus participantes sin duplicar interfaces por rol.
+
+**Secuencia:** `/gestion` → el gestor asignado entra en `/gestion/establecimientos/:establecimientoId/informacion` (IF-19); el administrador selecciona establecimiento. Dentro de esa base contextual acceden a `eventos` (IF-20), `salidas` (IF-21) o `aparcamiento` (IF-23) → consulta, creación y edición → acción de estado permitida → `reservas` (IF-24). Los accesos desde una actividad aplican filtros contextuales a esa consulta común, sin fijar todavía sus parámetros.
+
+**Alternativas y restricciones:** el gestor sin asignación recibe información y no opera. Eventos y salidas permiten publicar, retirar cuando no hay reservas futuras confirmadas o cancelar íntegramente antes de su fin previsto. La cancelación completa cancela sus reservas confirmadas y devuelve los consumos; retirar conserva el recurso y no equivale a cancelar. Los bloques permiten crear, editar y cancelar antes del fin de la franja, sin publicación ni retirada. Se mantienen las restricciones de edición con reservas confirmadas, capacidad y horarios; las salidas requieren una ruta válida. En IF-24 la cancelación administrativa individual solo afecta a la reserva elegida y exige que el servicio no haya finalizado, aunque haya vencido el plazo voluntario. Se conserva el historial y se limita la información personal a lo necesario para gestionar participantes.
+
+**Trazabilidad:** CU-17, CU-18, CU-20 y CU-21; funciones de R07, R08, R09 y R10 y R06F06 y R04F07, según las referencias exactas de IF-20, IF-21, IF-23 e IF-24 en 3.5.
+
+**Resultado previsto:** actividad actualizada mediante una operación permitida o consulta y gestión autorizada de sus reservas, manteniendo ámbito local e historial.
+
+### 5.9. REC-09 · Información, rutas y créditos promocionales locales
+
+**Actores y acceso:** gestor autenticado con cuenta activa y establecimiento asignado; administrador general en contexto local. **Objetivo:** mantener información operativa, gestionar rutas permitidas y conceder recompensas promocionales.
+
+**Secuencia:** `/gestion` → contexto autorizado `/gestion/establecimientos/:establecimientoId` → `informacion` (IF-19), `rutas` (IF-22) o `creditos` (IF-25). En IF-19 consulta y edita los datos operativos permitidos. En IF-22 consulta o crea una ruta y edita sus datos, puntos ordenados, imágenes y GPX opcional mientras conserva permisos. En IF-25 consulta saldo e historial promocionales, identifica beneficiario, indica cantidad y motivo y solicita la transferencia.
+
+**Alternativas y restricciones:** la edición operativa no modifica los datos estructurales reservados a IF-26. Las rutas locales no se publican oficialmente por el gestor; su primera publicación transfiere permanentemente la gestión a la administración central, incluso tras retirarlas. Una salida no finalizada con reservas confirmadas protege el recorrido y la incorporación o sustitución de GPX, también frente al administrador. La transferencia exige cantidad entera positiva, motivo, beneficiario válido y fondos suficientes; el beneficiario no necesita membresía activa. El débito promocional y abono personal deben ser consistentes. El gestor no crea fondos ni ajusta arbitrariamente saldos: el ajuste central corresponde a IF-29, separado de la transferencia.
+
+**Trazabilidad:** CU-16, CU-19 y CU-22; R05F04, R06F01, R06F03, R06F05, R06F06, R04F01, R04F04 y R04F05. Las diferencias con gestión central se delimitan en CU-23, CU-26 y CU-27.
+
+**Resultado previsto:** información o ruta modificada dentro de los permisos vigentes, o transferencia registrada con origen, destino y motivo, sin ampliar competencias locales.
+
+### 5.10. REC-10 · Administración general
+
+**Actor y acceso:** administrador general autenticado con cuenta activa. **Objetivo:** realizar las operaciones centrales autorizadas y consultar su trazabilidad.
+
+**Secuencia:** `/admin` → `/admin/establecimientos` (IF-26). La navegación propia permite estas siete variantes; los detalles, formularios y confirmaciones permanecen dentro de sus ámbitos funcionales, sin añadir rutas secundarias:
+
+| Área y ruta | Interfaz y referencia | Variante principal |
+| --- | --- | --- |
+| Establecimientos · `/admin/establecimientos` | IF-26; CU-23; R05F03, R05F05 | Consulta, creación, edición estructural, desactivación o reactivación; acceso al contexto local compartido cuando corresponda. |
+| Usuarios y roles · `/admin/usuarios` | IF-27; CU-24; R01F05, R02F03, R02F04, R10F05 | Consulta y estado de cuentas, rol administrativo y asignación de establecimiento a gestores. |
+| Membresías · `/admin/membresias` | IF-28; CU-25; R03F02–R03F04, R04F02 | Revisión y confirmación de solicitudes aceptadas, enlazando con la etapa administrativa de REC-03. |
+| Créditos · `/admin/creditos` | IF-29; CU-26; R04F03, R04F04 | Ajuste de saldo personal o promocional con destinatario, operación, cantidad positiva, motivo válido, comentario y confirmación expresa. |
+| Rutas · `/admin/rutas` | IF-30; CU-27; R06F01, R06F04, R06F05 | Consulta y gestión global, publicación oficial o retirada, reutilizando los elementos de edición de rutas. |
+| Merchandising · `/admin/merchandising` | IF-31; CU-28; R11F01–R11F03 | Consulta, creación, edición, publicación o retirada del catálogo global, con las validaciones de publicación existentes. |
+| Trazabilidad · `/admin/trazabilidad` | IF-32; CU-29; R12F01, R12F03, R12F04 | Consulta del registro y de sus datos relacionados, exclusivamente de lectura. |
+
+**Alternativas y restricciones:** desactivar una cuenta impide operaciones privadas y cancela automáticamente sus reservas futuras confirmadas con devolución; desactivar un establecimiento exige que no existan esas reservas y no las cancela automáticamente. La reactivación conserva el historial sin restaurar reservas canceladas. Los ajustes no pueden dejar saldo negativo ni editar movimientos anteriores: requieren confirmación expresa y las correcciones se registran como movimientos compensatorios. Cancelar la confirmación no ejecuta el ajuste. La confirmación de membresía exige condiciones vigentes aceptadas por el usuario. La protección de rutas con reservas se aplica también aquí; la primera publicación centraliza su gestión permanentemente. Las acciones se solicitan expresamente y se presenta su resultado, sin confundirlas con la navegación. La trazabilidad no admite edición o borrado; el merchandising no incorpora ventas.
+
+**Trazabilidad:** CU-23–CU-29 y funciones RFTP indicadas en la tabla, con especificación completa en 3.6 y en cada caso de uso.
+
+**Resultado previsto:** operación central confirmada dentro de sus reglas o consulta autorizada; conservación de datos e historial y rechazo funcional cuando no se cumplan las condiciones.
 
 ## 6. Layouts y navegación compartida
 
-[PENDIENTE DE DISEÑO]
+**Estado:** L-01–L-06 CONFIRMADAS Y DOCUMENTADAS — COMPOSICIÓN VISUAL E IMPLEMENTACIÓN PENDIENTES.
 
-Definir las estructuras compartidas de las áreas de la aplicación, incluyendo cabeceras, pies, menús, navegación contextual y distribución del contenido.
+Se define la estructura común de las áreas, coherente con las interfaces y rutas de 3 y 4. Según [AT-13, AT-14 y AT-15](06_arquitectura.md#34-at-13--renderizado-y-enrutamiento-del-frontend), se utilizarán React Router declarativo con `BrowserRouter`, rutas anidadas, organización por funcionalidades y elementos reutilizables. Estas decisiones no fijan todavía carpetas, nombres o inventario definitivo de componentes React, endpoints ni rutas adicionales.
 
-Determinar los elementos reutilizables y su adaptación a los distintos actores y dispositivos.
+### 6.1. L-01 · Cabecera global compartida
+
+La cabecera global reúne la identidad de CafeRacer con enlace a Inicio y los accesos públicos principales: Establecimientos, Rutas, Agenda y Merchandising. Ofrece registro e inicio de sesión cuando corresponda; para usuarios autenticados, «Mi cuenta» y la acción de cierre de sesión. Gestión se ofrece a gestores y administradores, y Administración general solo al administrador general. Un gestor sin asignación conserva el acceso informativo de `/gestion` definido en N-03, sin operaciones locales.
+
+Las opciones reflejan el estado autenticado y los permisos vigentes, sin sustituir la comprobación del backend. El cierre de sesión aplica REC-02 y AT-09; no añade una pantalla. Altura, colores, posición exacta de controles y composición gráfica siguen pendientes.
+
+### 6.2. L-02 · Layout público
+
+Inicio, establecimientos, rutas, Agenda y merchandising comparten cabecera, navegación principal, contenedor de contenido adaptable y pie público. No tendrán menú lateral permanente. El contenido conserva la relación entre cada listado y sus fichas y utiliza las mismas fichas para visitantes y usuarios autenticados, adaptando las acciones disponibles a sus permisos.
+
+Registro e inicio de sesión emplean la estructura general de la aplicación con sus formularios funcionales, sin crear una aplicación o navegación pública duplicada. La composición concreta de listados, fichas y formularios queda para los apartados posteriores.
+
+### 6.3. L-03 · Layout de «Mi cuenta»
+
+`/cuenta` (IF-13) es la entrada al resumen personal sencillo de 3.3. Su estructura combina la cabecera global, navegación secundaria personal y área principal de contenido. La navegación secundaria ofrece el resumen y las secciones Perfil, Membresía, Créditos y Reservas (IF-14–IF-17) en las rutas de N-02.
+
+En escritorio se utilizará un menú lateral; en pantallas pequeñas se adaptará conforme a L-06 sin perder acceso a las secciones. El resumen reutiliza estado y vigencia de membresía, saldo, próximas reservas y accesos al perfil, sin métricas ni analíticas nuevas. El contenido solo corresponde a la cuenta autenticada; este layout no concede funciones de gestión por disponer de membresía.
+
+### 6.4. L-04 · Layout de gestión de establecimientos
+
+Gestión mantiene la cabecera global, una navegación secundaria propia, identificación clara del establecimiento de trabajo y un área principal reutilizable para consultas, listados y formularios. La navegación contextual comprende Información, Eventos, Salidas, Rutas, Aparcamiento, Reservas y participantes y Créditos promocionales (IF-19–IF-25), con las rutas de N-03 y la consulta común de N-05.
+
+El gestor asignado entra en `informacion` de su establecimiento; si carece de asignación, `/gestion` presenta información sin operaciones. El administrador puede seleccionar otro establecimiento y utiliza las mismas interfaces locales. El contexto seleccionado organiza la navegación, pero cada operación valida el establecimiento y los permisos en el backend. Se distingue de «Mi cuenta» y de los ámbitos centrales, sin incorporar un dashboard de gestión.
+
+### 6.5. L-05 · Layout de administración general
+
+`/admin` dirige a `/admin/establecimientos`. El área combina cabecera global, navegación administrativa propia para las siete secciones IF-26–IF-32 y un área principal con estructura compartida de listados, detalles y formularios, conforme a N-04.
+
+La reutilización de elementos de gestión, como la edición de rutas o la información operativa local, conserva sus reglas y evita duplicar interfaces por rol. El cambio al contexto de un establecimiento utiliza L-04; no convierte sus funciones locales en ámbitos centrales nuevos. Las opciones y acciones de cada sección respetan su autorización y las consultas de solo lectura. No se añade un dashboard administrativo ni se determina todavía la composición gráfica de la navegación.
+
+### 6.6. L-06 · Navegación responsive
+
+La estructura conservará las funcionalidades autorizadas y las relaciones entre áreas en escritorio, tabletas y móviles. Los menús laterales previstos en escritorio, incluido el personal, se adaptarán al espacio disponible; el cambio de formato no ocultará definitivamente secciones o acciones autorizadas.
+
+La jerarquía entre navegación principal, secundaria y contenido deberá ser comprensible. Los controles deberán permitir uso con teclado y tecnologías de asistencia, manteniendo las opciones que correspondan a los permisos del usuario. Estos criterios estructurales orientan el diseño posterior; no acreditan accesibilidad ni comportamiento responsive probados.
+
+Breakpoints, dimensiones, patrones visuales concretos, iconografía, estilos y tratamiento detallado del foco y de los estados quedan pendientes en los apartados 7–10. Su materialización respetará CSS estándar, CSS Modules y tokens mediante CSS Custom Properties de AT-15.
+
+### 6.7. Responsabilidades compartidas y reutilización
+
+Las estructuras anteriores organizan áreas y navegación; los componentes funcionales presentan datos y operaciones de cada ámbito. La reutilización se define por responsabilidad, sin imponer todavía una estructura física de carpetas o un componente React por fila:
+
+| Responsabilidad conceptual | Criterio compartido |
+| --- | --- |
+| Cabecera global y navegación principal | Identidad, secciones públicas y accesos autenticados de L-01, con visibilidad según permisos. |
+| Navegación secundaria por área | Secciones personales, locales o centrales, manteniendo rutas y contexto propios. |
+| Contenedor de contenido | Área principal adaptable donde se presenta la interfaz elegida, con jerarquía respecto de la navegación. |
+| Pie de página | Compartido en el área pública; podrá adoptar una versión mínima en gestión y administración para priorizar el espacio de trabajo. Su contenido y presentación siguen pendientes. |
+| Contexto de usuario autenticado | Información necesaria para presentar opciones y estado de sesión; no es autoridad de permisos ni almacena credenciales. |
+| Contexto del establecimiento gestionado | Identificación y navegación del establecimiento autorizado, con selección para el administrador y tratamiento informativo del gestor sin asignación. |
+| Indicaciones de ubicación o jerarquía | Orientación dentro del área cuando aporte claridad, sin fijar todavía un patrón visual o control concreto. |
+| Presentación funcional de listados, fichas y formularios | Reutilización cuando coincidan responsabilidades, preservando validaciones, diferencias de ámbito y acciones autorizadas. No cierra su catálogo de componentes. |
+
+Los datos procedentes del servidor seguirán gestionándose según AT-14, separados del estado local o compartido de interfaz; React Context se utilizará cuando sea necesario, sin replicar la autoridad del backend. El contexto de usuario y la caché privada respetarán AT-09 y AT-14, incluida la limpieza de datos al cerrar sesión o cambiar de identidad. Esta estructura no resuelve la configuración concreta de consultas, caché, mutaciones o sesiones.
+
+L-01–L-06 concretan estructura y responsabilidades, sin cerrar el diseño visual, los componentes detallados, responsive y accesibilidad de los apartados 7–10 ni los wireframes. Tampoco modifican los mapas existentes: su aprobación gráfica continúa pendiente del autor del TFG.
 
 ## 7. Identidad visual y componentes
 
