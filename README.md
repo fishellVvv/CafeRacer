@@ -5,11 +5,11 @@
 **Alumno:** Víctor García Vigil  
 **Tutor:** José Manuel Prieto Gordo  
 **Curso:** 2026  
-**Estado:** Definición funcional y modelo de datos documentados · Arquitectura técnica pendiente
+**Estado:** Definición funcional consolidada · Diseños de datos y arquitectura cerrados documentalmente · Implementación y pruebas pendientes
 
 ## Descripción
 
-CafeRacer es una aplicación web desarrollada como Trabajo Fin de Grado del ciclo de Desarrollo de Aplicaciones Web.
+CafeRacer es un proyecto de aplicación web para el Trabajo Fin de Grado del ciclo de Desarrollo de Aplicaciones Web.
 
 El proyecto plantea una plataforma para una franquicia ficticia de establecimientos inspirados en la cultura café racer, scrambler y en la reinterpretación contemporánea de la estética de las motos clásicas.
 
@@ -70,24 +70,16 @@ El catálogo de merchandising tendrá carácter informativo y será gestionado d
 
 El comercio electrónico completo, los pagos online, los pedidos y otras funcionalidades avanzadas quedan fuera del alcance inicial del TFG.
 
-## Tecnologías previstas
+## Arquitectura y tecnologías confirmadas
 
-PostgreSQL está confirmado como sistema gestor de base de datos relacional de CafeRacer.
+CafeRacer seguirá una arquitectura cliente-servidor con backend monolítico modular:
 
-La arquitectura y el resto de las tecnologías definitivas se concretarán durante el diseño técnico del proyecto.
+- **Frontend:** React SPA con JavaScript y JSX, Vite, React Router, hooks y Context; TanStack Query y `fetch` para datos de la API; HTML semántico, CSS Modules y tokens mediante propiedades CSS.
+- **Backend:** Node.js 24 LTS, ES Modules y Express 5; API HTTP orientada a REST con intercambio principalmente JSON, validación con Zod y errores conforme a RFC 9457.
+- **Datos:** PostgreSQL 18, SQL directo y parametrizado mediante `pg`, sin ORM; migraciones versionadas con Dbmate.
+- **Infraestructura prevista:** Vercel Hobby para distribución estática y ejecución del backend mediante Functions; Neon Free para PostgreSQL y Vercel Blob privado para archivos, sujetos a condiciones y cuotas gratuitas.
 
-Como línea base técnica inicial se plantea:
-
-- HTML
-- CSS
-- JavaScript
-- Vite
-- Node.js
-- Express
-
-Podrán incorporarse librerías y herramientas auxiliares cuando exista una necesidad concreta y su utilización quede justificada.
-
-La selección definitiva del resto del stack se documentará antes de su implementación.
+Las decisiones y sus detalles pendientes se recogen en [Arquitectura técnica](./docs/06_arquitectura.md). La aplicación y los servicios todavía no están implementados, configurados ni desplegados.
 
 ## Documentación
 
@@ -103,9 +95,10 @@ Actualmente la documentación principal incluye:
 - [`02_actores_y_permisos.md`](./docs/02_actores_y_permisos.md) — actores, roles, permisos y reglas de autorización
 - [`03_requisitos_rftp.md`](./docs/03_requisitos_rftp.md) — requisitos, funciones, tareas y pruebas previstas
 - [`04_casos_de_uso.md`](./docs/04_casos_de_uso.md) — 29 casos de uso documentados y sus diagramas UML
-- [`05_modelo_de_datos.md`](./docs/05_modelo_de_datos.md) — modelos conceptual y lógico-relacional, diseño físico previsto y diagramas
+- [`05_modelo_de_datos.md`](./docs/05_modelo_de_datos.md) — diseño documental cerrado de los modelos conceptual, lógico-relacional y físico, revisión de normalización e integridad y diagramas
+- [`06_arquitectura.md`](./docs/06_arquitectura.md) — diseño documental de arquitectura cerrado y revisado, con AT-01–AT-21; implementación y pruebas pendientes
 
-Los diagramas y sus fuentes editables se almacenan en [`docs/diagrams/`](./docs/diagrams/).
+Los diagramas y sus fuentes editables se almacenan en [`docs/diagrams/`](./docs/diagrams/). La arquitectura incluye el [diagrama UML de componentes](./docs/diagrams/architecture/components.svg) ([fuente editable](./docs/diagrams/architecture/components.drawio)) y el [diagrama UML de despliegue y comunicaciones](./docs/diagrams/architecture/deployment.svg) ([fuente editable](./docs/diagrams/architecture/deployment.drawio)), ambos elaborados y revisados documentalmente.
 
 La documentación constituye la referencia interna estable del desarrollo y evolucionará conforme se adopten decisiones técnicas y se implementen las funcionalidades.
 
@@ -119,7 +112,7 @@ El trabajo seguirá un proceso iterativo: **definición → documentación → d
 
 La trazabilidad se mantendrá mediante la relación: **Requisito → Función → Tarea → Prueba → Código → Commit**
 
-Los cambios se registrarán mediante Git, utilizando mensajes de commit basados en Conventional Commits.
+El usuario registrará y publicará los cambios mediante Git, utilizando mensajes de commit basados en Conventional Commits. Los agentes no realizarán staging, commits ni push sin autorización expresa.
 
 Las instrucciones operativas para agentes que trabajen sobre el repositorio se encuentran en [`AGENTS.md`](./AGENTS.md).
 
@@ -138,16 +131,18 @@ Actualmente se han completado:
 - diagramas UML de casos de uso, con fuente editable Draw.io y exportaciones SVG
 - diseño documental del modelo de datos cerrado y revisado, con 23 tablas, 206 columnas y 51 relaciones confirmadas
 - diagramas conceptual E/R y lógico-relacional, con fuentes Draw.io y exportaciones SVG
+- diseño documental de arquitectura cerrado y revisado, con 21 decisiones técnicas confirmadas
+- diagramas UML de componentes y despliegue, con fuentes Draw.io y exportaciones SVG
 
-La fase actual corresponde al **diseño de la arquitectura técnica**, que se documentará en `docs/06_arquitectura.md`.
+La revisión integral cierra la fase de **diseño documental de arquitectura**. Los detalles pendientes se clasifican por fase en el apartado 12 de `docs/06_arquitectura.md`.
 
 La implementación de la aplicación todavía no ha comenzado.
 
-Una vez definida la arquitectura técnica se abordarán progresivamente:
+La siguiente fase será el **diseño de navegación e interfaces**, seguida de las concreciones necesarias de API y la implementación incremental:
 
 - navegación e interfaces
-- diseño de la API
-- implementación de las funcionalidades
+- contratos y diseño detallado de la API
+- implementación de las funcionalidades mediante incrementos acotados y comprobables
 - ejecución y documentación de las pruebas
 - despliegue
 - elaboración y cierre progresivo de la memoria académica

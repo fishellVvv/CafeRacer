@@ -17,7 +17,7 @@ La documentación contenida en `docs/` constituye la referencia interna estable 
 | [`03_requisitos_rftp.md`](03_requisitos_rftp.md)       | Requisitos, funciones, tareas y pruebas previstas, con trazabilidad RFTP               | Estable                                                                   |
 | [`04_casos_de_uso.md`](04_casos_de_uso.md)             | Inventario y especificación de casos de uso y diagramas UML asociados                  | Estable                                                                   |
 | [`05_modelo_de_datos.md`](05_modelo_de_datos.md)       | Modelos conceptual, lógico-relacional y físico; revisión de normalización e integridad | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
-| [`06_arquitectura.md`](06_arquitectura.md)             | Estructura de arquitectura técnica, condicionantes heredados y decisiones pendientes   | En elaboración                                                            |
+| [`06_arquitectura.md`](06_arquitectura.md)             | Arquitectura técnica, AT-01–AT-21 y diagramas UML de componentes y despliegue          | Diseño documental cerrado y revisado; implementación y pruebas pendientes |
 
 ---
 
@@ -88,9 +88,11 @@ La fase de diseño documental del modelo de datos está cerrada. Se conservan la
 | Implementación PostgreSQL, DDL y migraciones                                                | Pendientes                                                                                                                                    |
 | Pruebas ejecutables de restricciones, integridad, transacciones, concurrencia y rendimiento | Pendientes                                                                                                                                    |
 
-Las dependencias reales de backend, acceso a PostgreSQL, seguridad, almacenamiento privado, despliegue y datos iniciales se asignan a las fases siguientes en 5.6 del modelo de datos. El cierre documental no acredita una base de datos implementada, validada en PostgreSQL o probada.
+Las elecciones generales de backend, acceso a PostgreSQL, seguridad, almacenamiento y despliegue quedan concretadas en arquitectura. Las configuraciones, materialización y verificaciones pendientes se asignan por fase en 5.6 del modelo de datos y en el apartado 12 de arquitectura. El cierre documental no acredita una base de datos implementada, validada en PostgreSQL o probada.
 
-La fase actual es el diseño de arquitectura técnica. El [documento 06](06_arquitectura.md) continúa en elaboración: recoge AT-01–AT-21 y los diagramas de componentes y de despliegue, ambos elaborados y revisados documentalmente. Quedan pendientes la revisión integral y el cierre documental de la arquitectura.
+El [diseño documental de arquitectura](06_arquitectura.md) está cerrado y revisado: conserva AT-01–AT-21 confirmadas y los diagramas de componentes y despliegue elaborados y revisados documentalmente. Sus detalles de diseño, configuración, implementación, pruebas y comprobación de infraestructura permanecen pendientes según su apartado 12.
+
+La siguiente fase será el diseño de navegación e interfaces, seguido de los contratos de API y demás concreciones necesarias antes de su implementación incremental. No se han iniciado esos trabajos ni se consideran los servicios configurados o desplegados.
 
 La implementación de la aplicación todavía no ha comenzado.
 

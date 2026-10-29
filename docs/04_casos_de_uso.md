@@ -8,7 +8,7 @@ Este documento identifica y describe los casos de uso de CafeRacer, estableciend
 
 Su finalidad es servir como referencia funcional durante el diseño, la implementación y las pruebas, así como proporcionar una base contrastada para elaborar los diagramas y el apartado correspondiente de la memoria académica del TFG.
 
-El documento se desarrollará progresivamente, manteniendo la coherencia con los requisitos y las decisiones confirmadas durante el proyecto.
+El documento se mantendrá actualizado durante el desarrollo, conservando la coherencia con los requisitos y las decisiones confirmadas durante el proyecto.
 
 ---
 
@@ -94,9 +94,9 @@ Las operaciones automáticas sin interacción directa de un actor se documentar�
 
 Las especificaciones podrán identificar entidades conceptuales y recursos implicados cuando estén definidos funcionalmente.
 
-Los nombres concretos de tablas, campos, interfaces, componentes y clases se incorporarán cuando existan decisiones de diseño o implementación que los respalden.
+Las tablas y campos están definidos en el [modelo de datos](05_modelo_de_datos.md), y las responsabilidades y tecnologías generales, en [arquitectura](06_arquitectura.md). No se duplican aquí esos inventarios.
 
-Hasta entonces, estos elementos se identificarán expresamente como **PENDIENTES**.
+Las interfaces, contratos de API, componentes y clases concretos todavía no diseñados se identifican como **PENDIENTES**; se concretarán durante el diseño detallado y la implementación conforme a esas decisiones.
 
 ---
 
@@ -130,7 +130,7 @@ No se identifica inicialmente ningún servicio externo obligatorio que deba inco
 
 La funcionalidad de localización del establecimiento más cercano utilizará la geolocalización proporcionada por el navegador, previa autorización del usuario.
 
-Su representación concreta en el diagrama se revisará durante el diseño, sin introducir integraciones externas que no formen parte del alcance confirmado.
+La representación del apartado 6 no introduce servicios externos para esta funcionalidad de geolocalización del navegador.
 
 ---
 
@@ -140,7 +140,7 @@ El inventario revisado comprende **29 casos de uso**, agrupados por ámbito func
 
 Este inventario procede de la revisión de los 37 casos inicialmente identificados. Se han agrupado las operaciones que comparten un objetivo funcional, conservando la cobertura de los requisitos y las reglas de negocio establecidas.
 
-Los requisitos indicados representan las relaciones principales con el RFTP. Las dependencias transversales adicionales se identificarán durante la especificación de cada caso.
+Los requisitos indicados representan las relaciones principales con el RFTP. Las dependencias transversales adicionales se recogen en la especificación de cada caso.
 
 ### 4.1 Área pública
 
@@ -237,7 +237,7 @@ Los requisitos transversales de autenticación, autorización, membresía, integ
 
 **Estado:** CU-01 A CU-29 REDACTADOS — REVISIÓN FUNCIONAL INICIAL REALIZADA; IMPLEMENTACIÓN PENDIENTE
 
-Cada caso de uso se documentará mediante una ficha individual que recogerá, cuando corresponda:
+Cada caso de uso está documentado mediante una ficha individual que recoge, cuando corresponde:
 
 - identificador y nombre;
 - actor o actores;
@@ -253,9 +253,7 @@ Cada caso de uso se documentará mediante una ficha individual que recogerá, cu
 - interfaces implicadas;
 - componentes o clases, cuando estén definidos.
 
-Las fichas se incorporarán progresivamente siguiendo la numeración del inventario.
-
-Se utilizará una estructura común que permita identificar el objetivo, los actores, los requisitos relacionados, las condiciones de ejecución, los datos implicados y los resultados de cada caso.
+Las 29 fichas siguen la numeración del inventario y utilizan una estructura común para identificar el objetivo, los actores, los requisitos relacionados, las condiciones de ejecución, los datos implicados y los resultados de cada caso.
 
 El nivel de detalle será proporcional a su complejidad funcional:
 
@@ -377,7 +375,7 @@ La definición técnica de los componentes y clases está **pendiente**.
 
 La consulta de establecimientos requerirá operaciones de backend para recuperar los establecimientos activos y su información pública.
 
-La estructura concreta de componentes frontend, módulos backend y operaciones de la API se determinará durante el diseño de la arquitectura y la implementación.
+La estructura concreta de componentes frontend, módulos backend y operaciones de la API se determinará durante el diseño detallado y la implementación, conforme a [arquitectura](06_arquitectura.md).
 
 #### CU-01 · Observaciones y límites
 
@@ -932,7 +930,7 @@ Permite iniciar sesión en CafeRacer mediante credenciales válidas y cerrar pos
 
 Entidad conceptual: cuenta de usuario, credenciales y estado administrativo.
 
-**Persistencia y mecanismo concreto de sesión:** PENDIENTES de definir.
+**Persistencia y mecanismo de sesión:** sesiones de servidor con `express-session` y PostgreSQL mediante `connect-pg-simple`, confirmadas en [AT-09](06_arquitectura.md#61-at-09--autenticación-y-sesiones-gestionadas-por-el-servidor); configuración, integración y pruebas pendientes.
 
 #### CU-07 · Interfaces implicadas
 
@@ -953,7 +951,7 @@ Se requerirán mecanismos de autenticación, mantenimiento y finalización de se
 - El sistema no permitirá utilizar funcionalidades privadas desde cuentas desactivadas, aunque exista una autenticación previa.
 - La identidad utilizada por el backend procederá del contexto autenticado.
 - Las comprobaciones específicas de rol y membresía corresponderán a las funcionalidades protegidas.
-- El mecanismo técnico de autenticación se decidirá durante el diseño de seguridad.
+- El mecanismo técnico de autenticación está definido en AT-09 y la protección CSRF en AT-19; sus concreciones e implementación permanecen pendientes en arquitectura.
 
 ---
 

@@ -327,7 +327,7 @@ La condición de usuario registrado y la existencia de una membresía son concep
 
 Una persona podrá mantener su cuenta registrada aunque no tenga una membresía activa o esta haya expirado.
 
-Las acciones concretas permitidas para cada actor se desarrollarán en `02_actores_y_permisos.md`.
+Las acciones concretas permitidas para cada actor se desarrollan en [Actores y permisos](02_actores_y_permisos.md).
 
 ---
 
@@ -960,7 +960,7 @@ El administrador general será además responsable de las operaciones globales q
 
 La existencia de una cuenta de usuario, su rol administrativo y el estado de su membresía deberán tratarse como conceptos diferenciados.
 
-Las operaciones concretas disponibles sobre cada recurso deberán detallarse posteriormente mediante requisitos y casos de uso.
+Las operaciones concretas disponibles sobre cada recurso se detallan en [Requisitos RFTP](03_requisitos_rftp.md) y [Casos de uso](04_casos_de_uso.md).
 
 ### 5.8 Datos de demostración
 
@@ -1291,4 +1291,4 @@ La primera versión del contexto y alcance queda definida. Los siguientes puntos
 - identificación concreta de los eventos de demostración que serán generales o exclusivos para miembros
 - direcciones, coordenadas, horarios, servicios, imágenes y demás datos definitivos de los establecimientos ficticios de Sevilla, Málaga y Granada
 
-Estos valores deberán concretarse durante la definición detallada de requisitos, reglas de negocio y datos iniciales de demostración.
+Estos valores deberán concretarse durante la preparación de los datos iniciales de demostración, respetando los requisitos y reglas de negocio ya definidos.

@@ -4,7 +4,7 @@
 
 **Estado:** DEFINICIÓN FUNCIONAL COMPLETADA — R01–R12 Y F/T/P DEFINIDOS; IMPLEMENTACIÓN PENDIENTE
 
-Este documento define la estructura inicial del RFTP de CafeRacer.
+Este documento recoge la definición funcional consolidada del RFTP de CafeRacer y sus tareas y pruebas previstas.
 
 La referencia funcional actual del proyecto está formada por:
 
@@ -28,7 +28,7 @@ La estructura utilizada sigue el modelo RFTP establecido en la documentación of
 
 La trazabilidad del proyecto deberá mantenerse mediante la cadena: **Requisito → Función → Tarea → Prueba → Código → Commit**.
 
-En esta versión inicial se consideran cerrados los requisitos principales `R`. Las funciones `F`, tareas `T` y pruebas `P` se desarrollan progresivamente a partir de estos requisitos, manteniendo la trazabilidad definida en este documento.
+Los requisitos principales `R`, funciones `F`, tareas `T` y pruebas `P` están definidos documentalmente. Las tareas y pruebas representan trabajo previsto; su implementación, ejecución, resultados y referencias al código permanecen pendientes. El RFTP se mantendrá actualizado durante el desarrollo, conservando la trazabilidad definida en este documento.
 
 Las referencias a código y commits se incorporarán únicamente cuando exista una implementación real. No se crearán nombres de archivos, endpoints, pruebas, tareas o commits hipotéticos con el único objetivo de completar la estructura documental.
 
@@ -306,7 +306,7 @@ El sistema debe permitir que un usuario registrado inicie sesión utilizando su 
 
 La autenticación únicamente deberá completarse cuando las credenciales sean válidas y la cuenta se encuentre activa.
 
-El mecanismo técnico utilizado para mantener la autenticación entre peticiones se definirá posteriormente junto con la arquitectura de seguridad del proyecto.
+El mecanismo técnico para mantener la autenticación entre peticiones queda definido mediante sesiones de servidor persistidas en PostgreSQL en [AT-09 de arquitectura](06_arquitectura.md#61-at-09--autenticación-y-sesiones-gestionadas-por-el-servidor). Su configuración, implementación y pruebas permanecen pendientes.
 
 ##### R02F01T01 · Implementar la autenticación de credenciales
 
@@ -406,7 +406,7 @@ Implementar la persistencia necesaria para conocer:
 - qué rol tienen asignado
 - qué establecimiento corresponde a un gestor cuando proceda, sin superar una asignación por gestor y admitiendo varios gestores por establecimiento
 
-La representación relacional se definirá a partir de la decisión conceptual D04 de `05_modelo_de_datos.md`.
+La representación relacional está definida en el apartado 4 del [modelo de datos](05_modelo_de_datos.md), conforme a D04, y concretada físicamente en el apartado 5; su implementación permanece pendiente.
 
 - **R02F04T01P01:** comprobar que puede identificarse correctamente a un usuario con rol de gestor y a otro sin rol administrativo
 - **R02F04T01P02:** comprobar que puede identificarse correctamente a un usuario con rol de administrador general
@@ -1387,7 +1387,7 @@ El modelo deberá permitir distinguir entre:
 
 Cada establecimiento deberá disponer de la información de ubicación necesaria para identificarlo y utilizar posteriormente la funcionalidad de geolocalización.
 
-La representación relacional de estos datos se definirá a partir de la decisión conceptual D06 de `05_modelo_de_datos.md`.
+La representación relacional de estos datos está definida en el apartado 4 del [modelo de datos](05_modelo_de_datos.md), conforme a D06, y concretada físicamente en el apartado 5; su implementación permanece pendiente.
 
 - **R05F02T01P01:** almacenar un establecimiento y comprobar que se conservan sus datos principales
 - **R05F02T01P02:** comprobar que pueden registrarse distintos horarios e imágenes y servicios concretos de un mismo tipo para diferentes establecimientos, conservando sus nombres, descripciones y disponibilidades
@@ -4547,20 +4547,20 @@ La protección del registro común se complementará con las reglas de conservac
 
 Los siguientes aspectos aparecen identificados como pendientes en la documentación estable del proyecto.
 
-No modifican los requisitos principales ya definidos, pero deberán resolverse antes de cerrar las funciones, tareas o pruebas a las que afecten.
+No reabren la definición de requisitos, funciones, tareas y pruebas previstas. Los detalles técnicos se concretarán antes de implementar las operaciones afectadas; los datos de demostración se prepararán antes de sus pruebas. La recuperación de contraseña conserva su decisión de alcance pendiente.
 
 ### 4.1 Cuenta y autenticación
 
 - decisión sobre la incorporación y funcionamiento de la recuperación de contraseña
-- representación concreta de los estados de cuenta y roles en la base de datos
+- implementación y pruebas de los estados de cuenta y roles ya concretados en 5.3.1 del [modelo de datos](05_modelo_de_datos.md#531-identidad-correo-y-asignación-administrativa), con configuración de sesiones según AT-09
 
 ### 4.2 Membresía
 
-- implementación de solicitudes, condiciones y periodos de membresía conforme al modelo lógico
+- implementación y pruebas de solicitudes, condiciones y periodos de membresía conforme al modelo lógico y al diseño físico documentados
 
 ### 4.3 Créditos
 
-- tipos de motivo disponibles para los ajustes administrativos
+- implementación y pruebas de los motivos de ajuste `correction`, `promotion` y `other`, ya confirmados en 5.3.7 del [modelo de datos](05_modelo_de_datos.md#537-operaciones-origen-y-referencias-de-movimientos)
 - cantidades utilizadas en los datos de demostración
 
 ### 4.4 Reservas
@@ -4576,11 +4576,11 @@ No modifican los requisitos principales ya definidos, pero deberán resolverse a
 - servicios concretos
 - imágenes
 - resto de datos definitivos de los establecimientos ficticios de Sevilla, Málaga y Granada
-- campos obligatorios y validaciones concretas para crear establecimientos
+- implementación y pruebas de los campos obligatorios y validaciones de establecimientos definidos en 5.1.5 y 5.3.5 del modelo de datos; las concreciones de interfaz siguen pendientes
 
 ### 4.6 Trazabilidad
 
-- codificación física de tipos de operación y formato de cambios almacenados; las FK específicas, la unicidad de auditoría y el cargo al establecimiento como principal de la transferencia promocional ya están definidos
+- implementación y pruebas del mecanismo común de auditoría conforme a 5.3.16 y 5.4.13 del [modelo de datos](05_modelo_de_datos.md): los 15 códigos, resumen `TEXT`, objetos `JSONB`, FK específicas y registro único con cargo al establecimiento como principal de la transferencia ya están definidos; permanece pendiente concretar la matriz mínima de campos auditables
 
 ---
 
@@ -4594,4 +4594,4 @@ La estructura prevista será:
 
 `R → F → T → P → Código → Commit`
 
-El detalle de funciones, tareas y pruebas se incorporará progresivamente a este documento conforme se cierre cada requisito y se avance en su implementación.
+Las funciones, tareas y pruebas previstas ya están documentadas. Se incorporarán progresivamente las referencias al código, los commits y los resultados reales de ejecución conforme avance la implementación, sin presentar el trabajo previsto como realizado.

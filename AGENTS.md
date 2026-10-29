@@ -10,7 +10,7 @@ The stable project documentation is located in `docs/` and must be treated as th
 
 ## Primary instructions for agents
 
-Before making any functional, technical or structural decision, review the relevant documentation in `docs/`.
+Before modifying code or documentation or making any functional, technical or structural decision, review the affected documentation in `docs/`. Start with `docs/00_indice.md` to identify the current documents and their status.
 
 Do not start implementing based only on assumptions, partial memory or inferred behaviour.
 
@@ -23,9 +23,12 @@ At minimum, consider these documents when relevant:
 - `docs/03_requisitos_rftp.md`
 - `docs/04_casos_de_uso.md`
 - `docs/05_modelo_de_datos.md`
+- `docs/06_arquitectura.md`, the technical reference for confirmed AT decisions
 - any later stable document added to `docs/`
 
-If a later stable document exists, prefer it over older planning material.
+Later confirmed decisions in stable documentation take precedence over older planning material where they provide a subsequent definition. The validated preliminary proposal remains a baseline where no later definition exists.
+
+Preserve the confirmed functional rules, actors and permissions, data model and architectural decisions. Distinguish them from explicitly pending design details, configuration, implementation and verification; documentary closure does not resolve those details or prove execution.
 
 ## Source of truth and priority
 
@@ -60,7 +63,7 @@ Maintain traceability whenever possible: **Requirement → Function → Task →
 
 When working on a change, identify the related requirement or use case if it is known.
 
-Use `docs/03_requisitos_rftp.md` and `docs/04_casos_de_uso.md` as the main references for this traceability.
+Use `docs/03_requisitos_rftp.md` and `docs/04_casos_de_uso.md` as the main references for this traceability. Connect implemented work to the relevant planned tests, actual code, execution evidence and user-created commits when they exist.
 
 ## Working method
 
@@ -76,7 +79,7 @@ When performing a task:
 6. Review the result.
 7. Report any documentation impact or pending decision.
 
-Do not mix unrelated changes in the same task unless clearly necessary.
+Prefer bounded, verifiable functional increments. Do not mix unrelated changes in the same task unless clearly necessary. The user handles commits and publication under the Git policy below.
 
 ## Documentation rules
 
@@ -89,9 +92,9 @@ Before modifying a document in `docs/`:
 - avoid unnecessary duplication
 - preserve coherence with the rest of the project documentation
 
-Do not present something as implemented, tested or verified if it is not.
+Do not present functionality, infrastructure or tests as implemented, executed or verified without evidence. Distinguish planned tests and documentary checks from application test results.
 
-If implementation reveals that a documented decision must change, report the discrepancy and update the affected documentation only when the task requires or allows it.
+If a decision or implementation change affects documentation, identify all affected documents and update them coherently within the authorized scope, preserving traceability. Report any discrepancy requiring a change to a confirmed decision before making that change; do not silently redefine it.
 
 If some information is still unknown, mark it clearly as pending instead of inventing it.
 
@@ -140,6 +143,10 @@ Apply appropriate safeguards in implementation, especially around:
 Never expose secrets or credentials in source code.
 
 ## Git conventions
+
+The user personally creates commits and publishes them. By default, do not run `git add`, `git commit` or `git push`. Read-only inspection and validation such as `git status`, `git diff` and `git diff --check` are permitted.
+
+Do not modify history, force publication or perform Git operations that change repository state without explicit authorization. Suggesting a commit message does not authorize staging, committing or publication.
 
 Use Conventional Commits:
 

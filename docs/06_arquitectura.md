@@ -2,9 +2,9 @@
 
 ## Estado del documento
 
-**Estado:** EN ELABORACIÓN — DISEÑO DE ARQUITECTURA TÉCNICA
+**Estado:** DISEÑO DOCUMENTAL DE ARQUITECTURA CERRADO Y REVISADO — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES
 
-Este documento recoge la definición incremental de la arquitectura de CafeRacer, sus condicionantes heredados y las decisiones técnicas confirmadas durante esta fase. Distingue los aspectos todavía pendientes y no acredita implementación o pruebas ejecutadas.
+Este documento recoge el diseño documental de arquitectura de CafeRacer, revisado de forma integral y contrastado con contexto, permisos, RFTP, casos de uso y modelo de datos. Conserva AT-01–AT-21 confirmadas y los diagramas UML de componentes y despliegue elaborados y revisados. Los detalles pendientes se asignan por fase en el apartado 12; este cierre no acredita implementación, configuración de servicios ni pruebas ejecutadas.
 
 Se utilizarán los siguientes estados:
 
@@ -24,7 +24,7 @@ Se utilizarán los siguientes estados:
 - [Casos de uso](04_casos_de_uso.md): interacciones y comportamientos transversales.
 - [Modelo de datos](05_modelo_de_datos.md): diseño documental cerrado, restricciones y dependencias técnicas.
 
-El [README](../README.md) recoge la orientación técnica inicial. Las tecnologías previstas allí o en el anteproyecto no se consideran definitivas salvo confirmación en la documentación estable.
+El [README](../README.md) resume el stack confirmado y el estado actual del proyecto. Este documento desarrolla sus decisiones técnicas; el anteproyecto mantiene su valor de línea base histórica en lo que no haya sido concretado posteriormente.
 
 ---
 
@@ -46,24 +46,24 @@ El despliegue previsto tiene carácter académico, personal y no comercial; si c
 
 ## 3. Arquitectura general y stack tecnológico
 
-El stack del frontend queda confirmado mediante AT-01, la arquitectura general mediante AT-02 y la plataforma y el framework del backend mediante AT-03. Los detalles técnicos pendientes se concretarán conforme se analicen y aprueben las decisiones correspondientes.
+El stack del frontend queda confirmado mediante AT-01, la arquitectura general mediante AT-02 y la plataforma y el framework del backend mediante AT-03. Las restantes elecciones generales se recogen en AT-04–AT-21; los detalles de diseño, configuración e implementación pendientes se distribuyen en el apartado 12.
 
-| Ámbito                             | Estado     | Situación actual                                                          |
-| ---------------------------------- | ---------- | ------------------------------------------------------------------------- |
-| Sistema gestor relacional          | CONFIRMADO | PostgreSQL 18 en Neon Free; AT-12, definida en 5.3                        |
-| Stack frontend                     | CONFIRMADO | AT-01, definida en 3.1                                                    |
-| Renderizado y navegación           | CONFIRMADO | SPA con CSR y React Router declarativo; AT-13, definida en 3.4            |
-| Organización y datos del frontend  | CONFIRMADO | Funcionalidades, hooks, Context, TanStack Query y fetch; AT-14, en 3.5    |
-| Estilos y tokens de diseño         | CONFIRMADO | CSS Modules y CSS Custom Properties; AT-15, definida en 3.6               |
-| Arquitectura general               | CONFIRMADO | Cliente-servidor con backend monolítico modular; AT-02, definida en 3.2   |
-| Plataforma y framework del backend | CONFIRMADO | Node.js + Express 5 + JavaScript; AT-03, definida en 3.3                  |
-| Entorno y módulos JavaScript       | CONFIRMADO | Node.js 24 LTS (24.x) y ES Modules; AT-16, definida en 3.7                |
-| Validación y errores HTTP          | CONFIRMADO | Zod, middleware de Express 5 y RFC 9457; AT-08, definida en 4.3           |
-| Almacenamiento de archivos         | CONFIRMADO | Vercel Blob privado; AT-10, definida en 7.1                               |
-| Plataforma de despliegue           | CONFIRMADO | Vercel Hobby desde GitHub; AT-11, definida en 9.1                         |
-| Resto de herramientas              | PENDIENTE  | Herramientas adicionales y configuración según las decisiones confirmadas |
+| Ámbito                             | Estado     | Situación actual                                                                    |
+| ---------------------------------- | ---------- | ----------------------------------------------------------------------------------- |
+| Sistema gestor relacional          | CONFIRMADO | PostgreSQL 18 en Neon Free; AT-12, definida en 5.3                                  |
+| Stack frontend                     | CONFIRMADO | AT-01, definida en 3.1                                                              |
+| Renderizado y navegación           | CONFIRMADO | SPA con CSR y React Router declarativo; AT-13, definida en 3.4                      |
+| Organización y datos del frontend  | CONFIRMADO | Funcionalidades, hooks, Context, TanStack Query y fetch; AT-14, en 3.5              |
+| Estilos y tokens de diseño         | CONFIRMADO | CSS Modules y CSS Custom Properties; AT-15, definida en 3.6                         |
+| Arquitectura general               | CONFIRMADO | Cliente-servidor con backend monolítico modular; AT-02, definida en 3.2             |
+| Plataforma y framework del backend | CONFIRMADO | Node.js + Express 5 + JavaScript; AT-03, definida en 3.3                            |
+| Entorno y módulos JavaScript       | CONFIRMADO | Node.js 24 LTS (24.x) y ES Modules; AT-16, definida en 3.7                          |
+| Validación y errores HTTP          | CONFIRMADO | Zod, middleware de Express 5 y RFC 9457; AT-08, definida en 4.3                     |
+| Almacenamiento de archivos         | CONFIRMADO | Vercel Blob privado; AT-10, definida en 7.1                                         |
+| Plataforma de despliegue           | CONFIRMADO | Vercel Hobby desde GitHub; AT-11, definida en 9.1                                   |
+| Concreciones de herramientas       | PENDIENTE  | Versiones, configuración y auxiliares justificados según las decisiones confirmadas |
 
-Las restantes tecnologías de la línea base del README mantienen su carácter inicial hasta que exista una decisión confirmada.
+La tabla resume el stack; el registro del apartado 11 reúne las 21 decisiones confirmadas. Los detalles expresamente pendientes no reabren estas elecciones.
 
 ### 3.1. AT-01 · Stack tecnológico del frontend
 
@@ -366,7 +366,7 @@ CafeRacer utilizará una API HTTP orientada a REST, intercambiando principalment
 - [RFC 9457 · Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html): formato estándar para detalles de errores HTTP.
 - [OpenAPI Specification](https://spec.openapis.org/oas/latest.html): descripción formal de contratos de API HTTP.
 
-Estas referencias orientarán las decisiones posteriores. Su mención no implica adoptar ahora todas sus características, fijar el formato definitivo de errores ni seleccionar una versión de OpenAPI o herramientas de implementación.
+Estas referencias orientarán las decisiones posteriores. Su mención no implica adoptar todas sus características ni seleccionar una versión de OpenAPI o sus herramientas. AT-08 concreta el uso de RFC 9457 para errores; el catálogo y los contratos detallados siguen pendientes.
 
 **Justificación:** una base común de estándares y convenciones facilita comprender, mantener y reutilizar los contratos entre clientes y servidor. Reduce diferencias innecesarias entre módulos y permite expresar las operaciones del dominio sin forzarlas a convenciones rígidas que compliquen el alcance del TFG. La posible reutilización por otros clientes es un criterio de diseño, sin incorporar nuevas funcionalidades o integraciones.
 
@@ -904,13 +904,13 @@ El diagrama de despliegue y comunicaciones representa la topología prevista de 
 
 El diagrama está elaborado y revisado documentalmente, con composición vertical para A4 y exportación SVG de fondo transparente verificada. Representa un diseño previsto, sin acreditar recursos configurados, aplicación desplegada ni verificaciones de infraestructura ejecutadas.
 
-**PENDIENTE:** revisión integral y cierre documental de la arquitectura; el documento continúa en elaboración.
+Ambos diagramas forman parte del diseño documental de arquitectura cerrado y revisado. La implementación y las verificaciones técnicas conservan los pendientes del apartado 12.
 
 ---
 
 ## 11. Registro de decisiones técnicas
 
-Este registro se completará incrementalmente con decisiones propias de esta fase. Se utilizará el formato `AT-XX`, separado de D01–D08. Los compromisos heredados se citan en los apartados anteriores y no se registran otra vez como decisiones nuevas.
+Este registro recoge las 21 decisiones técnicas confirmadas de esta fase, con formato `AT-XX`, separado de D01–D08. Los compromisos heredados se citan en los apartados anteriores y no se registran otra vez como decisiones nuevas.
 
 Cada entrada recoge su referencia o justificación y su estado explícito. La definición de cada decisión se desarrolla en su apartado correspondiente, evitando duplicarla en el registro.
 
@@ -942,24 +942,19 @@ Cada entrada recoge su referencia o justificación y su estado explícito. La de
 
 ## 12. Aspectos pendientes y evolución
 
-Las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisiones-consolidadas-y-dependencias-reales) se distribuyen así, sin reabrir decisiones confirmadas:
+Las decisiones generales AT-01–AT-21 están confirmadas y el diseño documental de arquitectura queda cerrado y revisado. Los detalles siguientes continúan abiertos en sus fases responsables, junto con las dependencias de [5.6 del modelo de datos](05_modelo_de_datos.md#56-decisiones-consolidadas-y-dependencias-reales). No se consideran tecnologías, servicios ni garantías implementados o probados.
 
-| Dependencia                  | Resolver durante arquitectura — PENDIENTE                                       | Desarrollo o verificación posterior                                                         |
-| ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Frontend, backend y API      | Concreciones de AT-01, AT-03, AT-06–AT-08 y AT-13–AT-15 según 3 y 4             | Implementación y pruebas: flujos, navegación, accesibilidad, caché, seguridad y rendimiento |
-| Entorno JavaScript           | Concreciones de AT-16 según 3.7; Node.js 24 LTS y ESM confirmados               | Configuración y ejecución en Node.js 24; compatibilidad de dependencias y pruebas           |
-| Persistencia y migraciones   | Concreciones de AT-04, AT-05 y AT-12 según 5.1–5.3                              | DDL, 51 FK, unicidades, XOR, CHECK y exclusiones                                            |
-| Transacciones y concurrencia | Concreciones de AT-21 según 5.4; READ COMMITTED inicial confirmado              | Lecturas tras esperas, interbloqueos, reversión e integridad de saldos y aforo              |
-| Autenticación y seguridad    | Concreciones de AT-09, AT-18 y AT-19 según 6 y 9; cookies, permisos y CSRF      | Pruebas de autorización, verificación de contraseñas y configuración de credenciales        |
-| Archivos privados            | Concreciones de AT-10 según 7.1; proveedor Vercel Blob confirmado               | GPX seguro, reutilización, sustituciones, limpieza y recuperación de fallos                 |
-| Auditoría común              | Integración transversal y política de campos mínimos                            | Pruebas de los 15 códigos, JSONB, registro único e inmutabilidad                            |
-| Entornos y despliegue        | Concreciones de AT-11–AT-13, AT-16 y AT-18; cuotas y coste cero                 | Disponibilidad de `btree_gist`, privilegios, cotejamiento, Unicode, precisión y rendimiento |
-| Configuración y secretos     | Concreciones de AT-18 según 9.3; separación y protección confirmadas            | Datos y recursos aislados; permisos, rotación, restauración y seguridad verificadas         |
-| Pruebas automatizadas        | Concreciones de AT-17 según 9.2; estrategia y herramientas confirmadas          | Implementación y ejecución trazables al RFTP; resultados acreditados                        |
-| Protección CSRF              | Concreciones de AT-19 según 6.2; patrón sincronizado confirmado                 | Implementación y pruebas de tokens, sesiones, orígenes y rechazo sin efectos funcionales    |
-| Logging técnico              | Concreciones de AT-20 según 4.4; Pino y salida estándar confirmados             | Pruebas de niveles, correlación, ocultación y separación de R12; verificación en Vercel     |
-| Idempotencia y reintentos    | Contratos y límites según AT-21; transferencias antes de su endpoint            | Pruebas de duplicados y confirmaciones ambiguas; sin garantía universal de ejecución única  |
+| Ámbito pendiente                 | Fase responsable                                      | Concreción o verificación pendiente                                                                                                                                                                                                                                                                                                                                                                                                |
+| -------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Navegación e interfaces          | Siguiente fase de diseño                              | Páginas, rutas y layouts concretos, flujos visuales, identidad visual, responsive, tokens y accesibilidad según AT-13–AT-15                                                                                                                                                                                                                                                                                                        |
+| API y organización concreta      | Diseño detallado, antes de implementar cada operación | Endpoints, contratos de entrada/salida y errores, nomenclatura, versionado, OpenAPI, paginación, filtros y ordenación; módulos, carpetas y contratos internos según AT-06–AT-08 y AT-14                                                                                                                                                                                                                                            |
+| Idempotencia y coordinación      | Diseño detallado e implementación                     | Contratos para duplicados y respuestas ambiguas, especialmente transferencias antes de su endpoint; límites y esperas de reintentos según AT-21. El orden común de bloqueos de 5.4.11 del modelo sigue propuesto y pendiente de validación                                                                                                                                                                                         |
+| Configuración técnica y secretos | Preparación e implementación de cada incremento       | Gestor de paquetes, versiones compatibles, archivos y comandos; Node.js 24/ESM, pools y conexiones, Dbmate, cookies y sesiones, biblioteca y parámetros de Argon2id, CSRF, caché del frontend, Pino, variables, credenciales y privilegios según las AT correspondientes                                                                                                                                                           |
+| Materialización del diseño       | Implementación incremental                            | Frontend y backend, DDL y migraciones con las 51 FK, unicidades, XOR, CHECK y exclusiones; transacciones e invariantes de negocio, sesiones técnicas, archivos privados y auditoría común de 15 códigos con política mínima de campos, sin reabrir el inventario funcional                                                                                                                                                         |
+| Pruebas y evidencias             | Con cada incremento implementado                      | Configuración de Vitest, Supertest, React Testing Library y Playwright, PostgreSQL aislado y datos reproducibles; concreción de CI; implementación, ejecución y resultados trazables al RFTP. Comprobar autorización, CSRF, caché, logging, auditoría, integridad, concurrencia, interbloqueos, reversión y respuestas ambiguas según AT-17 y AT-21                                                                                |
+| Infraestructura y despliegue     | Configuración, despliegue y verificación              | Vercel, Neon y Blob, separación de desarrollo/pruebas/Preview/producción y secretos; mismo origen y fallback SPA sin afectar API ni estáticos; conexiones y sesiones en Functions, subida y entrega segura, sustituciones y recuperación de archivos, migraciones separadas, copias y restauración. Comprobar extensiones, privilegios, cotejamiento, Unicode, condiciones vigentes, cuotas y coste cero según AT-10–AT-13 y AT-18 |
+| Datos y ajustes diferidos        | Preparación de datos, implementación y pruebas        | Datos ficticios de demostración y ajuste justificado de índices a partir de consultas, planes y mediciones reales, según 5.6 del modelo de datos                                                                                                                                                                                                                                                                                   |
 
-**DIFERIDO:** datos concretos de demostración y ajuste justificado de índices a partir de consultas y planes reales, en las fases de preparación de datos, implementación y pruebas previstas en 5.6. No se difieren las decisiones que condicionen la arquitectura.
+La siguiente fase será navegación e interfaces, seguida de los contratos de API y demás concreciones necesarias antes de implementar las operaciones afectadas. El cierre no resuelve anticipadamente estos detalles ni acredita las garantías de concurrencia del orden propuesto.
 
-Cada ampliación actualizará el apartado correspondiente y el registro cuando exista una decisión propia de esta fase. La trazabilidad con código y pruebas se completará únicamente con evidencia de implementación y ejecución.
+Cada evolución autorizada actualizará el apartado correspondiente y, si modifica una decisión técnica, su registro y los documentos afectados. La trazabilidad con código, commits y pruebas se completará únicamente con evidencia de implementación y ejecución.

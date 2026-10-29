@@ -1072,9 +1072,9 @@ La siguiente tabla resume los permisos principales definidos para cada actor.
 
 El modelo general de actores y permisos queda definido.
 
-Los siguientes aspectos deberán concretarse durante la definición detallada de requisitos, reglas de negocio y autenticación:
+Permanecen pendientes los siguientes aspectos:
 
-- procedimiento de recuperación de contraseña
-- implementación y codificación física de los estados de cuenta, membresía y roles definidos en el modelo lógico
+- decisión sobre la incorporación y el procedimiento de recuperación de contraseña, conforme a R01F04; no forma parte del alcance confirmado
+- implementación y pruebas de los estados de cuenta, membresía y roles ya definidos en el [modelo de datos](05_modelo_de_datos.md), con autenticación y sesiones según AT-09 de [arquitectura](06_arquitectura.md#61-at-09--autenticación-y-sesiones-gestionadas-por-el-servidor); sus concreciones de configuración e integración siguen pendientes
 
 Estas cuestiones no modifican la separación general de responsabilidades y permisos establecida en este documento.

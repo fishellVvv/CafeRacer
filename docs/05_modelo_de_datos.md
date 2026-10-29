@@ -24,6 +24,7 @@ El diseño del modelo de datos se fundamenta en la documentación estable del pr
 - `02_actores_y_permisos.md`: identidad, roles administrativos, membresías y restricciones de autorización.
 - `03_requisitos_rftp.md`: requisitos, funciones, tareas y pruebas previstas.
 - `04_casos_de_uso.md`: interacciones funcionales y entidades conceptuales identificadas.
+- [Arquitectura técnica](06_arquitectura.md): AT-01–AT-21 concretan las dependencias técnicas posteriores sin modificar el modelo funcional.
 
 El anteproyecto constituye la línea base histórica del proyecto. Las decisiones posteriores recogidas en la documentación estable prevalecen cuando concretan o modifican sus planteamientos iniciales.
 
@@ -45,7 +46,7 @@ El modelo de datos deberá:
 - Facilitar la aplicación de restricciones de integridad y reglas de negocio.
 - Mantener una complejidad adecuada para el alcance del TFG.
 
-El diseño se realizará de forma progresiva, evitando introducir entidades, relaciones o funcionalidades que no estén justificadas por los requisitos existentes.
+La evolución del diseño evitará introducir entidades, relaciones o funcionalidades que no estén justificadas por los requisitos existentes.
 
 Se distinguirán tres niveles:
 
@@ -99,7 +100,7 @@ Una cuenta podrá estar activa o desactivada.
 
 La desactivación impedirá utilizar las funcionalidades privadas, pero no eliminará la cuenta ni sus históricos.
 
-Las credenciales deberán almacenarse de forma segura. Los mecanismos concretos de autenticación se definirán durante el diseño técnico.
+Las credenciales deberán almacenarse de forma segura. El mecanismo de autenticación queda definido en [AT-09 de arquitectura](06_arquitectura.md#61-at-09--autenticación-y-sesiones-gestionadas-por-el-servidor); su configuración, implementación y pruebas permanecen pendientes.
 
 #### 3.2.2. Roles administrativos
 
@@ -175,7 +176,7 @@ No se considera necesario incorporar un histórico independiente de asignaciones
 - Implementación de los roles administrativos definidos en users.
 - Implementación de las claves y restricciones de asignación del apartado 4.
 - Implementación de la coherencia entre rol y establecimiento asignado, con el `CHECK` físico definido en 5.3.1.
-- Biblioteca, parámetros y pruebas de Argon2id, seleccionado en 5.5; mecanismos de autenticación y sesiones.
+- Biblioteca, parámetros y pruebas de Argon2id, seleccionado en 5.5; configuración, integración y pruebas de las sesiones de servidor y CSRF confirmados en AT-09 y AT-19.
 - Implementación de la autorización en el backend.
 - Integración de los cambios administrativos con el registro común de trazabilidad.
 
@@ -512,7 +513,7 @@ Los movimientos funcionales complementarán el registro administrativo común de
 - Implementación de las claves y restricciones de integridad definidas en el apartado 4.
 - Implementación de la actualización transaccional del saldo actual y del saldo resultante de cada movimiento.
 - Materialización y pruebas del UUID v4 nativo confirmado y del índice identificador–sentido de 5.3.8; generación única, pareja completa e importes iguales mediante 5.4.4.
-- Materialización del bloqueo de cuenta y del orden ascendente de las dos cuentas en transferencias de 5.4.3–5.4.4; estrategia conjunta con reservas y auditoría todavía abierta.
+- Materialización del bloqueo de cuenta y del orden ascendente de las dos cuentas en transferencias de 5.4.3–5.4.4; concreción y pruebas de la coordinación conjunta con reservas y auditoría según AT-21. El orden común de 5.4.11 continúa propuesto y pendiente de validación.
 - Implementación del control de reintentos por acumulado mensual en asignaciones y mediante las referencias de reserva en consumos y devoluciones.
 - Mecanismos que apliquen los créditos enteros y el redondeo confirmado sobre el acumulado por usuario y mes.
 - Implementación de las referencias a reservas y periodos de membresía, con asignación acumulada y bloqueo de cuenta definidos en 4.3.3.
@@ -705,7 +706,7 @@ La protección de las características esenciales del recorrido se determinará 
 
 No será necesario almacenar una entidad o estado independiente para representar el bloqueo.
 
-Los mecanismos relacionales para garantizar estas restricciones se definirán durante el diseño lógico.
+Los mecanismos relacionales para garantizar estas restricciones se definen en el apartado 4 y se concretan físicamente en el 5; su materialización y pruebas permanecen pendientes.
 
 #### 3.6.9. Aspectos pendientes
 
@@ -918,7 +919,7 @@ La FK obligatoria `rsv_est_historical_id` queda confirmada en 4.1.15 y 5.1.15: s
 
 La representación relacional utilizará referencias que permitan garantizar la integridad de las asociaciones y su exclusividad.
 
-Los mecanismos técnicos concretos se definirán durante el diseño lógico para PostgreSQL.
+Los mecanismos técnicos se definen en los apartados 4 y 5 para PostgreSQL; su materialización y pruebas permanecen pendientes.
 
 #### 3.8.3. Exclusividad y control de capacidad
 
@@ -934,7 +935,7 @@ La capacidad disponible se determinará considerando la capacidad máxima del re
 
 La confirmación deberá impedir que las reservas superen la capacidad disponible, incluso cuando se produzcan solicitudes simultáneas.
 
-Los mecanismos concretos para garantizar estas restricciones se definirán en el modelo lógico y durante la implementación.
+Los mecanismos previstos para garantizar estas restricciones se definen en los apartados 4 y 5; su implementación y pruebas permanecen pendientes.
 
 #### 3.8.4. Condiciones de confirmación
 
@@ -1374,7 +1375,7 @@ Se identifica una entidad conceptual común:
 
 Esta entidad permitirá gestionar de forma coherente los metadatos de imágenes y archivos GPX, sin duplicar innecesariamente su representación.
 
-Los ocho atributos existentes se recogen en 4.1.17 y se concretan documentalmente en 5.1.17 y 5.3.15. Los siete metadatos y el almacenamiento privado fuera de PostgreSQL están confirmados; proveedor, configuración, formatos admitidos e implementación mantienen sus dependencias explícitas.
+Los ocho atributos existentes se recogen en 4.1.17 y se concretan documentalmente en 5.1.17 y 5.3.15. Los siete metadatos y el almacenamiento privado fuera de PostgreSQL están confirmados; AT-10 selecciona Vercel Blob privado. Configuración, formatos admitidos, implementación y pruebas mantienen sus dependencias explícitas.
 
 #### 3.11.2. Relaciones de imágenes con contenidos
 
@@ -1444,7 +1445,7 @@ Se confirma que los archivos físicos se conservarán fuera de PostgreSQL median
 
 **PENDIENTE:**
 
-- Proveedor, ubicación y configuración del almacenamiento privado, dependientes del diseño de despliegue.
+- Configuración y materialización del almacenamiento privado Vercel Blob, confirmado en AT-10, conforme al despliegue de AT-11 y la separación de entornos de AT-18.
 - Materialización y pruebas de los siete metadatos y localizador único confirmados en 5.3.15, sin cambiar las ocho columnas existentes.
 - Implementación de las cinco asociaciones específicas definidas en el apartado 4.
 - Implementación de la unicidad de principal, archivo y posición por contenido.
@@ -1582,7 +1583,7 @@ El establecimiento asociado deberá poder identificarse mediante el recurso corr
 
 Las relaciones con los movimientos de créditos deberán permitir reconstruir el consumo y, cuando corresponda, la devolución.
 
-La representación de la exclusividad, la unicidad de reservas confirmadas y las referencias históricas se define en el apartado 4; sus mecanismos físicos e implementación permanecen pendientes.
+La representación de la exclusividad, la unicidad de reservas confirmadas y las referencias históricas se define en el apartado 4; sus mecanismos físicos se concretan en el 5 y su implementación y pruebas permanecen pendientes.
 
 #### 3.12.8. Merchandising y archivos
 
@@ -1646,7 +1647,7 @@ La relación entre periodo y movimiento admite cero o un periodo por movimiento 
 
 La base acordada comprende 18 tablas principales y cinco tablas asociativas de imágenes, para un total inicial de 23 tablas. Se mantienen D01–D08 y las decisiones lógicas confirmadas: cuentas y reservas comunes con titularidad o recurso excluyentes, saldo almacenado, movimientos inmutables, referencias de créditos desde los movimientos, imágenes mediante asociaciones específicas y GPX opcional desde la ruta.
 
-El inventario, nombres de tablas, prefijos, claves primarias y decisiones funcionales recogidas están confirmados. Los tipos y representaciones de los atributos están concretados y revisados en 5.1–5.2, sin introducir límites funcionales nuevos. Los pendientes de arquitectura, despliegue, implementación y pruebas se identifican en 5.6. No existe implementación, SQL ni migraciones de este esquema.
+El inventario, nombres de tablas, prefijos, claves primarias y decisiones funcionales recogidas están confirmados. Los tipos y representaciones de los atributos están concretados y revisados en 5.1–5.2, sin introducir límites funcionales nuevos. Las concreciones pendientes de diseño detallado, configuración, despliegue, implementación y pruebas se identifican en 5.6. No existe implementación, SQL ni migraciones de este esquema.
 
 ### 4.1. Transformación de entidades en tablas
 
@@ -1955,7 +1956,7 @@ Conserva los metadatos comunes de imágenes y GPX, conforme a D05.
 | `fil_size_bytes`                       | BIGINT                              | O        | Metadatos de identificación y validación                         |
 | `fil_width`, `fil_height`              | INTEGER                             | Opcional | Dimensiones de imágenes cuando sean necesarias                   |
 
-Los siete metadatos, sus tipos y validaciones quedan confirmados en 5.1.17 y 5.3.15: almacenamiento privado fuera de PostgreSQL y localizador interno, opaco y único. Proveedor, configuración de despliegue, formatos admitidos, materialización y pruebas siguen **PENDIENTES**. El localizador no se interpreta como dirección pública de descarga GPX. No se duplica el archivo en sus asociaciones ni se presupone exclusividad para un contenido.
+Los siete metadatos, sus tipos y validaciones quedan confirmados en 5.1.17 y 5.3.15: almacenamiento privado fuera de PostgreSQL y localizador interno, opaco y único. Vercel Blob privado queda confirmado en [AT-10](06_arquitectura.md#71-at-10--almacenamiento-privado-mediante-vercel-blob); configuración de despliegue, formatos admitidos, materialización y pruebas siguen **PENDIENTES**. El localizador no se interpreta como dirección pública de descarga GPX. No se duplica el archivo en sus asociaciones ni se presupone exclusividad para un contenido.
 
 #### 4.1.18. `operation_records`
 
@@ -2085,7 +2086,7 @@ Las FK apuntan a la PK prefijada del destino; su presencia depende de la partici
 
 Las referencias a usuarios, establecimientos, solicitudes, periodos, recursos y movimientos deberán conservar los históricos. Desactivar, retirar o cancelar no provocará borrados en cascada de esos datos. Se impide el borrado físico que destruya históricos referenciados. Las 23 tablas concretan sus 51 FK confirmadas, incluida la referencia histórica obligatoria, en 5.3.4 con `ON DELETE NO ACTION` y `ON UPDATE NO ACTION`, sin diferimiento. La materialización y pruebas de este criterio y de las garantías transaccionales complementarias siguen pendientes.
 
-La retirada o sustitución de imágenes y GPX mantendrá la integridad de asociaciones. Solo se permiten eliminaciones físicas auxiliares seguras y archivos sin ninguna referencia. El diseño físico elige `NO ACTION` también para las asociaciones auxiliares: su retirada se ejecuta expresamente y no elimina archivos compartidos. La estrategia de limpieza de 5.4.14 requiere cerrar el almacenamiento y probar los fallos externos.
+La retirada o sustitución de imágenes y GPX mantendrá la integridad de asociaciones. Solo se permiten eliminaciones físicas auxiliares seguras y archivos sin ninguna referencia. El diseño físico elige `NO ACTION` también para las asociaciones auxiliares: su retirada se ejecuta expresamente y no elimina archivos compartidos. La estrategia de limpieza de 5.4.14 requiere concretar la integración con Vercel Blob y probar los fallos externos.
 
 ### 4.3. Relaciones y tablas asociativas
 
@@ -2221,7 +2222,7 @@ Toda modificación de créditos deberá registrar el movimiento con su saldo res
 
 La capacidad se calculará contando únicamente reservas confirmadas. La comprobación del aforo y la confirmación de la reserva deberán coordinarse sobre el recurso para impedir que dos solicitudes ocupen la última plaza. Las reducciones de capacidad, cancelaciones de recursos y modificaciones de disponibilidad participarán en la misma estrategia de concurrencia.
 
-El bloqueo de cuenta y la consulta del acumulado de asignaciones están confirmados en 4.3.3. **PENDIENTE DE IMPLEMENTACIÓN:** materialización de ese bloqueo y de la visibilidad de las lecturas; materialización del bloqueo de las demás operaciones de cuentas y del orden ascendente en transferencias previstos en 5.4.3–5.4.4; estrategia conjunta con recursos y tratamiento de reintentos, con aislamiento y corrección comprobados. Al crear intervalos sin fila previa que bloquear, como dos bloques nuevos, habrá que coordinarse sobre el establecimiento o usar una restricción que impida solapamiento. La [documentación de bloqueos de PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html) describe mecanismos disponibles; el protocolo global entre recursos sigue abierto, sin alterar las reglas de cuentas documentadas en 5.4.
+El bloqueo de cuenta y la consulta del acumulado de asignaciones están confirmados en 4.3.3. **PENDIENTE DE IMPLEMENTACIÓN:** materialización de ese bloqueo y de la visibilidad de las lecturas; materialización del bloqueo de las demás operaciones de cuentas y del orden ascendente en transferencias previstos en 5.4.3–5.4.4; concreciones de coordinación con recursos y reintentos según AT-21, con aislamiento inicial `READ COMMITTED` confirmado y corrección pendiente de comprobar. Al crear intervalos sin fila previa que bloquear, como dos bloques nuevos, habrá que coordinarse sobre el establecimiento o usar una restricción que impida solapamiento. La [documentación de bloqueos de PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html) describe mecanismos disponibles; el protocolo global entre recursos sigue abierto, sin alterar las reglas de cuentas documentadas en 5.4.
 
 La autorización se comprobará en el backend: identidad, estado de cuenta, rol, local asignado, acceso al recurso y membresía cuando proceda. Una FK válida no acredita permisos. La vigencia se evaluará al confirmar y su expiración posterior no invalidará reservas exclusivas confirmadas. Las comprobaciones sensibles a concurrencia conservarán su validez hasta completar la operación.
 
@@ -2232,12 +2233,12 @@ La autorización se comprobará en el backend: identidad, estado de cuenta, rol,
 | 1         | Implementación y pruebas del bloqueo de cuenta y de las lecturas del acumulado; granularidad, selección del periodo y prevención de duplicados ya definidas en 4.3.3                                                                                                          |
 | 2         | Materialización y pruebas de metadatos, localizador y auditoría confirmados en 5.6; configuración y datos de demostración. Las 23 tablas tienen concreción documental consolidada                                                                                             |
 | 3         | Implementación del UUID v4 nativo compartido, del índice identificador–sentido y de la pareja transaccional de 5.3.8 y 5.4.4; los motivos administrativos ya están aprobados                                                                                                  |
-| 4         | Proveedor y configuración técnica del almacenamiento privado confirmado en 5.3.15 y pruebas de sustitución/limpieza de 5.4.14; metadatos, opacidad y unicidad ya confirmados                                                                                                  |
+| 4         | Configuración e integración de Vercel Blob privado según AT-10 y pruebas de sustitución/limpieza de 5.4.14; proveedor, metadatos, opacidad y unicidad ya confirmados                                                                                                          |
 | 5         | Implementar la codificación y representación mínima confirmadas en 5.3.16: resumen TEXT y objetos JSONB; mecanismo común, auditoría única, XOR y minimización de datos                                                                                                        |
 | 6         | Implementación y pruebas de las transiciones irreversibles de gestión de rutas y su auditoría, sin marcador adicional de primera publicación                                                                                                                                  |
 | 7         | Protocolo de bloqueo, materialización de las exclusiones de 5.3.3 y 5.3.11, disparadores y posibles comprobaciones adicionales; materialización de las 51 FK bajo el criterio `NO ACTION` y validación del orden común propuesto en 5.4.11, respetando conservación histórica |
 
-Argon2id se selecciona en 5.5; biblioteca, parámetros e integración continúan pendientes. Autenticación y sesiones requieren concretar el diseño de seguridad. No se deduce una tabla de sesiones ni se modifica el catálogo de 23 tablas.
+Argon2id se selecciona en 5.5; biblioteca, parámetros e integración continúan pendientes. AT-09 confirma sesiones de servidor con `express-session` y persistencia PostgreSQL mediante `connect-pg-simple`; AT-19 concreta la estrategia CSRF. Su configuración e implementación siguen pendientes. La futura tabla técnica de sesiones, prevista en AT-09 y coordinada mediante Dbmate, es ajena al catálogo de 23 tablas funcionales y no modifica este modelo.
 
 ### 4.5. Normalización y control de redundancias
 
@@ -2365,7 +2366,7 @@ Se ha revisado la correspondencia documental y gráfica del diagrama, incluidas 
 
 El primer bloque concreta `users`, `memberships`, `membership_requests` y `membership_periods` (35 columnas). El segundo añade `establishments`, `service_types`, `establishment_services`, `credit_accounts` y `credit_movements` (40 columnas). El tercero desarrolla `routes`, `route_points`, `events`, `organized_rides`, `parking_blocks` y `reservations` (70 columnas). El cuarto desarrolla `merchandise_products`, `files`, `operation_records` y las cinco asociaciones de imágenes (61 columnas). La cobertura documental abarca las 23 tablas, 206 columnas y 51 relaciones, ahora confirmadas. Las concreciones aprobadas de tipos de rutas, su nombre opcional de punto y la FK histórica de reservas se incorporan sin cambiar ese inventario. La especificación ha sido revisada documentalmente junto con los dictámenes de 4.5 y 6; no equivale a SQL implementado ni a pruebas ejecutadas.
 
-Las concreciones siguientes constituyen la especificación física revisada; las propuestas técnicas identificadas expresamente se trasladan a arquitectura e implementación según 5.6. No son elementos implementados o probados en PostgreSQL. No se generan DDL, migraciones ni scripts SQL. Las expresiones breves identifican criterios que deberán materializarse y verificarse durante la implementación.
+Las concreciones siguientes constituyen la especificación física revisada; las propuestas técnicas identificadas expresamente se trasladan a diseño detallado, implementación y verificación según 5.6 y las decisiones de arquitectura. No son elementos implementados o probados en PostgreSQL. No se generan DDL, migraciones ni scripts SQL. Las expresiones breves identifican criterios que deberán materializarse y verificarse durante la implementación.
 
 **Trazabilidad:** primer bloque, R01–R03, R04F02, R12 y CU-06 a CU-09, CU-24 y CU-25; segundo bloque, R02, R04, R05, R10, R12 y CU-01, CU-10, CU-14, CU-16, CU-22, CU-23 y CU-26; tercero, R02–R04, R06–R10, R12 y CU-03, CU-11 a CU-15, CU-17 a CU-21 y CU-27; cuarto, R02, R05–R08, R11, R12 y CU-05, CU-15 a CU-19, CU-23, CU-27, CU-28 y CU-29. Se mantienen D01–D08, en particular D02, D03, D04 y D06.
 
@@ -2558,7 +2559,7 @@ Todos los textos informados deberán contener caracteres no blancos. La omisión
 | `fil_size_bytes`                     | `BIGINT NOT NULL`, mayor o igual a cero                                                               |
 | `fil_width`, `fil_height`            | `INTEGER` anulable, cada dimensión informada mayor que cero                                           |
 
-No se fijan valores por defecto, salvo la identidad. Se confirman los siete metadatos existentes, además de la PK, y se retiran sus marcas de propuesta. No se añaden atributos. El proveedor, la configuración de almacenamiento, los formatos admitidos y los límites de carga se concretarán con arquitectura y despliegue. PostgreSQL valida presencia, tipos y rangos; no deduce del MIME declarado que los bytes sean una imagen o un GPX válido. Las dimensiones opcionales no se inventan para un GPX.
+No se fijan valores por defecto, salvo la identidad. Se confirman los siete metadatos existentes, además de la PK, y se retiran sus marcas de propuesta. No se añaden atributos. AT-10 confirma Vercel Blob privado; la configuración de almacenamiento, los formatos admitidos y los límites de carga se concretarán durante el diseño detallado y la implementación conforme a esa decisión. PostgreSQL valida presencia, tipos y rangos; no deduce del MIME declarado que los bytes sean una imagen o un GPX válido. Las dimensiones opcionales no se inventan para un GPX.
 
 #### 5.1.18. `operation_records`
 
@@ -2803,7 +2804,7 @@ PostgreSQL exigirá dominio `image`/`gpx`, presencia de los textos obligatorios,
 
 **DECISIÓN CONFIRMADA:** los archivos físicos se conservan fuera de PostgreSQL mediante almacenamiento privado. `fil_storage_locator` guarda un identificador interno, opaco y único, generado por el backend e independiente del nombre original; no es una URL pública de acceso directo. Se adopta `UNIQUE` junto a `NOT NULL` y la presencia de texto no blanco. La reutilización enlaza el mismo `fil_id`, sin duplicar el objeto ni sus metadatos. Opacidad, generación segura y acceso privado requieren el mecanismo de almacenamiento y backend; la unicidad no prueba por sí sola que los bytes existan o estén protegidos.
 
-La decisión del proveedor y la configuración concreta siguen **PENDIENTES** del diseño de despliegue: directorio privado fuera de la raíz pública o almacenamiento de objetos privado según el entorno. El formato técnico de las claves, su espacio de nombres, permisos y recuperación de fallos se cerrarán al seleccionar esa configuración, manteniendo siempre opacidad y unicidad. No se añade columna de proveedor, URL pública ni tabla multimedia. La elección de almacenamiento privado y los siete metadatos ya no son propuestas pendientes de aprobación.
+El proveedor queda confirmado como Vercel Blob privado en [AT-10](06_arquitectura.md#71-at-10--almacenamiento-privado-mediante-vercel-blob), conforme al despliegue de AT-11 y la separación de entornos de AT-18. Su configuración concreta, el formato técnico de las claves, su espacio de nombres, permisos y recuperación de fallos siguen **PENDIENTES** de implementación y verificación, manteniendo siempre opacidad y unicidad. No se añade columna de proveedor, URL pública ni tabla multimedia. La elección de almacenamiento privado y los siete metadatos ya no son propuestas pendientes de aprobación.
 
 El backend registrará metadatos tras verificar los bytes: formato real mediante parser/decodificador, MIME coherente, tamaño y dimensiones cuando proceda. El nombre original será información de presentación, nunca una ruta ejecutable; se tratarán de forma segura nombres, rutas y salida HTML. La política de formatos y límites de carga y las bibliotecas dependen del entorno. Para GPX se validará el documento con un parser configurado de forma segura, sin resolución de entidades externas. Referencia: [validación y almacenamiento de cargas de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
 
@@ -2868,7 +2869,7 @@ La confirmación exige una operación coordinada, no una secuencia de escrituras
 
 Al confirmar se exige una aceptación de la versión vigente y del mes local de confirmación; una aceptación de un mes anterior no se vuelve válida por compartir un número de versión. El backend conserva la solicitud y recalcula las condiciones cuando corresponda, sin pagos reales ni estados nuevos. La fórmula de importes y los ejemplos de contexto siguen siendo la referencia, sin redondeos intermedios ni créditos anteriores a la confirmación.
 
-Las FK, unicidades y comprobaciones de fila no garantizan por sí solas la existencia del primer periodo de una membresía, un periodo para cada solicitud confirmada o la coincidencia de titulares entre tablas. El servicio transaccional debe preservar estas invariantes al finalizar la operación y proteger las posteriores modificaciones. El orden común propuesto en 5.4.11, los reintentos y la eventual necesidad de comprobaciones adicionales o disparadores se validarán con la arquitectura y las pruebas de implementación. Se respetan las reglas de cuentas de 5.4.3–5.4.4 y el criterio de FK sin diferimiento de 5.3.4. No se simulan mediante `CHECK` con consultas a otras filas.
+Las FK, unicidades y comprobaciones de fila no garantizan por sí solas la existencia del primer periodo de una membresía, un periodo para cada solicitud confirmada o la coincidencia de titulares entre tablas. El servicio transaccional debe preservar estas invariantes al finalizar la operación y proteger las posteriores modificaciones. El orden común propuesto en 5.4.11, los reintentos y la eventual necesidad de comprobaciones adicionales o disparadores se concretarán y validarán durante la implementación y sus pruebas conforme a AT-21. Se respetan las reglas de cuentas de 5.4.3–5.4.4 y el criterio de FK sin diferimiento de 5.3.4. No se simulan mediante `CHECK` con consultas a otras filas.
 
 #### 5.4.2. Creación de titulares, establecimientos y servicios
 
@@ -2892,7 +2893,7 @@ Las dos cuentas implicadas se bloquearán en orden ascendente de `cac_id`, con i
 
 Se registrarán ambos movimientos, cada uno con su saldo resultante y el mismo identificador de operación, junto con las dos actualizaciones de saldo y exactamente un registro en `operation_records`. Su recurso principal será el cargo al establecimiento mediante `orc_cmv_id`, conforme a 4.3.2. Un fallo revierte todo; el índice identificador–sentido no sustituye esta comprobación de pareja completa e importes iguales. La semántica de reintento deberá reutilizar o reconocer la operación ya procesada y no generar un nuevo UUID para repetir una transferencia confirmada; su integración concreta queda pendiente del backend, sin añadir tablas ni columnas.
 
-Este orden se fija únicamente para las cuentas de una transferencia. No determina un orden global entre cuentas, reservas, recursos, solicitudes y auditoría. La propuesta común de 5.4.11 requiere validar el backend, el aislamiento y sus operaciones concurrentes antes de adoptarse definitivamente.
+Este orden se fija únicamente para las cuentas de una transferencia. No determina un orden global entre cuentas, reservas, recursos, solicitudes y auditoría. La propuesta común de 5.4.11 requiere validar su implementación en el backend y sus operaciones concurrentes bajo el aislamiento inicial `READ COMMITTED` de AT-21 antes de adoptarse definitivamente.
 
 #### 5.4.5. Asignaciones mensuales y coordinación con reservas
 
@@ -2967,7 +2968,7 @@ Los puntos, periodos, servicios concretos y asociaciones se modifican después d
 
 El servicio identificaría previamente los recursos y claves implicados sin usar esa lectura inicial para decidir aforo, autorización o saldo. Tras adquirir los bloqueos revalidaría relaciones, estados y el conjunto afectado. Si descubre una raíz anterior todavía no bloqueada, revertiría y repetiría con el conjunto correcto, en vez de adquirirla fuera de orden. Esta situación debe comprobarse especialmente en cancelaciones completas, desactivación de usuarios, cambio de establecimiento y archivos compartidos. La limpieza de un archivo no retira asociaciones para hacerse posible: si encuentra uso, no elimina el archivo.
 
-Falta seleccionar backend/ORM, versión y aislamiento de PostgreSQL y cómo expresar esa coordinación en todos los servicios; revisar los bloqueos implícitos de FK e índices, la visibilidad tras esperas, los reintentos y la granularidad en operaciones múltiples; y ejecutar pruebas cruzadas de interbloqueos y fallos. Eso desbloqueará la adopción o ajuste del orden propuesto. No basta con comprobar cada operación de forma aislada. Referencia: [bloqueos e interbloqueos de PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html). No se convierten las FK en diferidas ni se permiten resultados parciales mientras se resuelve esta dependencia.
+AT-03, AT-04, AT-05 y AT-12 confirman Node.js y Express 5, SQL directo mediante `pg` sin ORM, migraciones Dbmate y PostgreSQL 18 en Neon Free; AT-16 concreta Node.js 24 LTS y ESM. [AT-21](06_arquitectura.md#54-at-21--transacciones-concurrencia-e-idempotencia) fija `READ COMMITTED` como aislamiento inicial, bloqueos explícitos, revalidación y reintentos controlados. Sigue pendiente expresar y verificar esta coordinación en todos los servicios: revisar bloqueos implícitos de FK e índices, visibilidad tras esperas, límites de reintentos y granularidad en operaciones múltiples, y ejecutar pruebas cruzadas de interbloqueos y fallos. Esas comprobaciones permitirán adoptar o ajustar el orden propuesto; las elecciones arquitectónicas no lo convierten en protocolo definitivo. No basta con comprobar cada operación de forma aislada. Referencia: [bloqueos e interbloqueos de PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html). No se convierten las FK en diferidas ni se permiten resultados parciales mientras se resuelve esta dependencia.
 
 #### 5.4.12. Productos publicados y asociaciones de imágenes
 
@@ -2985,7 +2986,7 @@ En una transferencia se registran cargo, abono y sus saldos junto con un solo re
 
 La conexión ordinaria no tendrá vías autorizadas de edición o borrado de registros comunes ni de movimientos confirmados. Su protección combinará privilegios PostgreSQL y operaciones controladas del backend, con separación entre tareas de despliegue y uso ordinario. Una corrección se registra mediante una nueva actuación funcional y su trazabilidad procedente. Las FK no sustituyen esos controles de inmutabilidad.
 
-Únicamente el administrador general consultará el registro común, con comprobación en el backend y acceso de solo lectura; una cuenta técnica de escritura no otorga a gestores o usuarios permiso de consulta. Los históricos funcionales conservan sus permisos propios. Quedan por concretar credenciales, roles técnicos y matriz de campos mínimos por operación con la arquitectura del backend y las pruebas de autorización.
+Únicamente el administrador general consultará el registro común, con comprobación en el backend y acceso de solo lectura; una cuenta técnica de escritura no otorga a gestores o usuarios permiso de consulta. Los históricos funcionales conservan sus permisos propios. Quedan por concretar credenciales, roles técnicos y matriz de campos mínimos por operación durante el diseño detallado y la implementación conforme a AT-06 y AT-18, y verificarlos mediante las pruebas de autorización.
 
 #### 5.4.14. Sustituciones, archivos compartidos y borrado físico
 
@@ -2995,7 +2996,7 @@ Retirar una asociación elimina únicamente esa relación, previa autorización 
 
 La estrategia prevista para limpiar archivos sin uso coordina la fila de `files`, comprueba ausencia de referencias, elimina la fila de metadatos y confirma antes de intentar eliminar los bytes externos. Si apareció una referencia válida, se rechaza el borrado; no se elimina el archivo para forzar la operación. Tras confirmar, una nueva asociación ya no puede referenciar el `fil_id` eliminado. Los localizadores no se reutilizarán. Si falla la eliminación física, quedará un objeto sin uso que podrá limpiarse mediante una tarea técnica controlada y reintentable; no se rompe una referencia funcional. No se eliminan primero los bytes de un archivo aún registrado y referenciado.
 
-Al cargar o sustituir, la validación de un objeto temporal privado precedería a la confirmación de metadatos y asociaciones. Un fallo de base de datos puede dejar bytes temporales o sin referencia, cuya limpieza es responsabilidad técnica. PostgreSQL y un almacenamiento externo no forman por sí solos una transacción atómica. Proveedor, gestión de temporales, registro técnico de fallos, recuperación y pruebas de estos escenarios deben cerrarse con el despliegue; no se añade una tabla de tareas, un estado persistente ni un gestor multimedia avanzado.
+Al cargar o sustituir, la validación de un objeto temporal privado precedería a la confirmación de metadatos y asociaciones. Un fallo de base de datos puede dejar bytes temporales o sin referencia, cuya limpieza es responsabilidad técnica. PostgreSQL y un almacenamiento externo no forman por sí solos una transacción atómica. Con Vercel Blob confirmado en AT-10 y Pino en AT-20, la gestión de temporales, el registro técnico de fallos, la recuperación y las pruebas de estos escenarios deben concretarse durante implementación y despliegue; no se añade una tabla de tareas, un estado persistente ni un gestor multimedia avanzado.
 
 #### 5.4.15. Revisión transversal de las invariantes
 
@@ -3013,25 +3014,25 @@ La revisión documental mantiene las siguientes responsabilidades, sin presentar
 | Auditoría e históricos                   | Un registro común por actuación sujeta a R12, principal único por XOR, permisos de solo inserción/lectura autorizada y correcciones nuevas                       |
 | Referencias y almacenamiento             | Borrados explícitos autorizados, archivo sin referencias incluido GPX, limpieza externa posterior y recuperación de fallos                                       |
 
-Los mecanismos declarativos se complementan con estas operaciones; no se atribuyen a un `CHECK`, FK o índice garantías de titularidad entre tablas, permisos, cantidades contrapuestas o ejecución conjunta que no proporcionan. La revisión formal de normalización está documentada en 4.5 y la de integridad en 6. Los planes de consulta, las pruebas de concurrencia y la validación de la arquitectura siguen pendientes.
+Los mecanismos declarativos se complementan con estas operaciones; no se atribuyen a un `CHECK`, FK o índice garantías de titularidad entre tablas, permisos, cantidades contrapuestas o ejecución conjunta que no proporcionan. La revisión formal de normalización está documentada en 4.5 y la de integridad en 6. Los planes de consulta, las pruebas de concurrencia y la verificación de la arquitectura implementada siguen pendientes.
 
 ### 5.5. Seguridad y control de acceso a los datos
 
 La contraseña se transformará con **Argon2id** en el backend. `usr_password_hash` conservará exclusivamente la representación codificada del hash, con la sal individual aleatoria y los parámetros necesarios para verificarlo mediante la biblioteca elegida; no se añaden columnas para estos datos. No se almacenará ni registrará la contraseña original, ni se incluirán hashes o credenciales en auditoría. No se recortará ni normalizará la contraseña como si fuera un correo.
 
-La selección de Argon2id queda acordada; su biblioteca, versión y parámetros definitivos de memoria, iteraciones, paralelismo y longitud de salida siguen pendientes del entorno de backend y de pruebas de coste y verificación. La [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106.html) fundamenta el uso y ajuste de Argon2id; esta decisión no fija esos parámetros ni resuelve el mecanismo de sesiones.
+La selección de Argon2id queda acordada; su biblioteca, versión y parámetros definitivos de memoria, iteraciones, paralelismo y longitud de salida siguen pendientes del entorno de backend y de pruebas de coste y verificación. La [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106.html) fundamenta el uso y ajuste de Argon2id; esta decisión no fija esos parámetros. El mecanismo de sesiones queda confirmado en AT-09, con configuración e integración pendientes.
 
 PostgreSQL exigirá presencia del hash, pero no verifica por ello la contraseña ni acredita que una cadena haya sido producida correctamente por Argon2id. El registro y el cambio de contraseña deben utilizar la biblioteca seleccionada. El backend validará los datos de registro y su formato, gestionará los conflictos del índice de correo, asignará el estado inicial y no admitirá roles o asignaciones administrativas suministrados por el formulario público. En cada operación protegida comprobará de nuevo estado, rol, membresía y establecimiento conforme a R02.
 
-Permanecen pendientes el contexto de autenticación y sesiones, la configuración de credenciales y privilegios de la conexión PostgreSQL y su verificación en despliegue. No se añaden tablas de sesiones, permisos genéricos ni nuevas funciones de recuperación de credenciales.
+Permanecen pendientes la configuración e integración del contexto autenticado y las sesiones confirmados en AT-09, la protección CSRF según AT-19, las credenciales y privilegios PostgreSQL según AT-18 y su verificación en despliegue. La tabla técnica de sesiones se reserva para la implementación de AT-09, fuera de las 23 tablas funcionales; no se añaden tablas al modelo, permisos genéricos ni nuevas funciones de recuperación de credenciales.
 
 ### 5.6. Decisiones consolidadas y dependencias reales
 
-La especificación documental de las **23 tablas y 206 columnas**, con **51 relaciones confirmadas**, está completada y revisada. Los modelos conceptual y lógico-relacional, la especificación física, la revisión formal de normalización de 4.5 y los mecanismos previstos de integridad de 6 permiten cerrar la fase de diseño documental. F01 queda resuelto mediante la excepción controlada a 3FN, F02 mediante la conversión a informativo sin reservas confirmadas y R01 mediante la explicitación de claves y criterios. La arquitectura, el DDL y las migraciones, la implementación PostgreSQL y las pruebas ejecutables siguen pendientes en las fases siguientes.
+La especificación documental de las **23 tablas y 206 columnas**, con **51 relaciones confirmadas**, está completada y revisada. Los modelos conceptual y lógico-relacional, la especificación física, la revisión formal de normalización de 4.5 y los mecanismos previstos de integridad de 6 permiten cerrar la fase de diseño documental. F01 queda resuelto mediante la excepción controlada a 3FN, F02 mediante la conversión a informativo sin reservas confirmadas y R01 mediante la explicitación de claves y criterios. La arquitectura se concreta mediante AT-01–AT-21 en el [documento 06](06_arquitectura.md). El DDL y las migraciones, la implementación PostgreSQL y las pruebas ejecutables siguen pendientes en las fases siguientes.
 
 | Decisión confirmada                          | Concreción                                                                                                                                                      |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Archivos y metadatos                         | Bytes fuera de PostgreSQL mediante almacenamiento privado y siete metadatos existentes confirmados                                                              |
+| Archivos y metadatos                         | Bytes fuera de PostgreSQL en Vercel Blob privado según AT-10 y siete metadatos existentes confirmados                                                           |
 | Localizador                                  | Identificador interno, opaco, único y no público; `TEXT NOT NULL UNIQUE`                                                                                        |
 | Operaciones de auditoría                     | Exactamente los 15 códigos y su correspondencia con principal de 5.3.16, sin códigos nuevos                                                                     |
 | Resumen y cambios                            | `orc_change_summary` sigue `TEXT`; `orc_previous_values` y `orc_new_values` son objetos `JSONB`, opcionales cuando no hacen falta                               |
@@ -3040,24 +3041,24 @@ La especificación documental de las **23 tablas y 206 columnas**, con **51 rela
 | Excepción de normalización F01               | Se conservan `mrq_plan` y `mrq_plan_months`; no hay 3FN estricta en `membership_requests`. Justificación y `CHECK` previsto en 4.5.3 y 5.3.2                    |
 | Conversión de eventos F02                    | Sin reservas confirmadas puede pasar a informativo conservando las canceladas y sus referencias; campos de reserva ausentes y validación transaccional en 5.4.7 |
 
-| Dependencia pendiente                                | Fase responsable                          | Qué debe resolver o comprobar                                                                                                                                                                         |
-| ---------------------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend y acceso a PostgreSQL                        | Arquitectura                              | Elegir backend, ORM o estrategia de consultas y migraciones, versión de PostgreSQL y reparto de garantías entre servicios, privilegios y posibles disparadores                                        |
-| Proveedor y configuración del almacenamiento privado | Arquitectura y despliegue                 | Concretar claves opacas, espacio de nombres, permisos, temporales y recuperación de cargas, sustituciones y limpieza; almacenamiento privado y metadatos ya están confirmados                         |
-| Formatos, tamaños, MIME y parsers de archivos        | Arquitectura e implementación             | Elegir bibliotecas y política de cargas; verificar contenido real, GPX seguro, dimensiones y errores                                                                                                  |
-| Orden común de bloqueos propuesto                    | Arquitectura, implementación y pruebas    | Fijar aislamiento, revisar bloqueos implícitos y visibilidad tras esperas y comprobar todos los flujos de 5.4.11, incluidas operaciones múltiples y archivos compartidos                              |
-| Reintentos y respuestas ambiguas tras confirmar      | Diseño de API e implementación            | Resolverlos con las identidades y estados existentes, sin afirmar ejecución única universal ni añadir columnas                                                                                        |
-| Restricciones, índices y acciones referenciales      | Implementación y pruebas                  | Preparar instancia y orden de creación; generar DDL y migraciones en otra iteración y verificar las 51 FK sin diferimiento, unicidades, XOR y CHECK de calendario, modalidad–duración y objetos JSONB |
-| Exclusiones temporales                               | Despliegue, implementación y pruebas      | Comprobar disponibilidad de `btree_gist`, operadores y privilegios; materializar y probar periodos y bloques solapados, consecutivos y cancelados                                                     |
-| Tipos numéricos y tiempos decididos                  | Implementación y pruebas                  | Verificar precisión, rango, valores especiales, kilómetros, minutos, precios, créditos, redondeos y límites exactos de inscripción y cancelación                                                      |
-| Correo y denominaciones                              | Arquitectura, despliegue y pruebas        | Fijar cotejamiento compatible con la comparación acordada; probar blancos, Unicode y concurrencia sin reabrir la unicidad confirmada                                                                  |
-| Índices y rendimiento                                | Implementación y pruebas                  | Contrastar consultas y planes con el volumen esperado; no añadir índices JSONB sin una consulta justificada                                                                                           |
-| Autenticación, sesiones y seguridad                  | Arquitectura, implementación y despliegue | Elegir biblioteca y parámetros de Argon2id, mecanismo de sesiones, credenciales y roles técnicos; comprobar autorización y separación de privilegios                                                  |
-| Mecanismo común de auditoría                         | Arquitectura, implementación y pruebas    | Concretar la matriz mínima de campos permitidos y comprobar origen, principal, minimización, inserción única, reversión conjunta e inmutabilidad                                                      |
-| Integridad y transacciones de negocio                | Implementación y pruebas                  | Ejecutar los escenarios del RFTP y las invariantes de 5.4.15: membresías y asignaciones, saldos e historial, aforo, duplicados, cancelaciones, conversión a informativo y recuperación ante fallos    |
-| Datos iniciales de demostración                      | Preparación de datos y pruebas            | Concretar establecimientos, tipos de servicio, productos, imágenes, horarios y costes sin crear entidades ni requisitos adicionales                                                                   |
+| Dependencia pendiente                                | Fase responsable                              | Qué debe resolver o comprobar                                                                                                                                                                                                            |
+| ---------------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend y acceso a PostgreSQL                        | Diseño detallado e implementación             | Node.js 24 LTS, Express 5, SQL directo con `pg`, Dbmate y PostgreSQL 18 en Neon Free confirmados; concretar configuración y reparto preciso de garantías entre servicios, privilegios y posibles disparadores                            |
+| Configuración del almacenamiento privado             | Implementación y despliegue                   | Concretar claves opacas, espacio de nombres, permisos, temporales y recuperación de cargas, sustituciones y limpieza en Vercel Blob privado, confirmado en AT-10                                                                         |
+| Formatos, tamaños, MIME y parsers de archivos        | Diseño detallado e implementación             | Elegir bibliotecas y política de cargas; verificar contenido real, GPX seguro, dimensiones y errores                                                                                                                                     |
+| Orden común de bloqueos propuesto                    | Diseño detallado, implementación y pruebas    | Validar la propuesta con `READ COMMITTED` inicial y la estrategia de AT-21; revisar bloqueos implícitos y visibilidad tras esperas y comprobar todos los flujos de 5.4.11, incluidas operaciones múltiples y archivos compartidos        |
+| Reintentos y respuestas ambiguas tras confirmar      | Diseño de API e implementación                | Resolverlos con las identidades y estados existentes, sin afirmar ejecución única universal ni añadir columnas                                                                                                                           |
+| Restricciones, índices y acciones referenciales      | Implementación y pruebas                      | Preparar instancia y orden de creación; generar DDL y migraciones en otra iteración y verificar las 51 FK sin diferimiento, unicidades, XOR y CHECK de calendario, modalidad–duración y objetos JSONB                                    |
+| Exclusiones temporales                               | Despliegue, implementación y pruebas          | Comprobar disponibilidad de `btree_gist`, operadores y privilegios; materializar y probar periodos y bloques solapados, consecutivos y cancelados                                                                                        |
+| Tipos numéricos y tiempos decididos                  | Implementación y pruebas                      | Verificar precisión, rango, valores especiales, kilómetros, minutos, precios, créditos, redondeos y límites exactos de inscripción y cancelación                                                                                         |
+| Correo y denominaciones                              | Configuración, despliegue y pruebas           | Fijar cotejamiento compatible con la comparación acordada; probar blancos, Unicode y concurrencia sin reabrir la unicidad confirmada                                                                                                     |
+| Índices y rendimiento                                | Implementación y pruebas                      | Contrastar consultas y planes con el volumen esperado; no añadir índices JSONB sin una consulta justificada                                                                                                                              |
+| Autenticación, sesiones y seguridad                  | Diseño detallado, implementación y despliegue | Sesiones de servidor persistidas en PostgreSQL y estrategia CSRF confirmadas en AT-09 y AT-19; concretar biblioteca y parámetros de Argon2id, cookies, credenciales y roles técnicos; comprobar autorización y separación de privilegios |
+| Mecanismo común de auditoría                         | Diseño detallado, implementación y pruebas    | Concretar la matriz mínima de campos permitidos y comprobar origen, principal, minimización, inserción única, reversión conjunta e inmutabilidad                                                                                         |
+| Integridad y transacciones de negocio                | Implementación y pruebas                      | Ejecutar los escenarios del RFTP y las invariantes de 5.4.15: membresías y asignaciones, saldos e historial, aforo, duplicados, cancelaciones, conversión a informativo y recuperación ante fallos                                       |
+| Datos iniciales de demostración                      | Preparación de datos y pruebas                | Concretar establecimientos, tipos de servicio, productos, imágenes, horarios y costes sin crear entidades ni requisitos adicionales                                                                                                      |
 
-**Paso a las siguientes fases:** la revisión formal está documentada y sus observaciones de cierre están resueltas sin alterar el inventario. Las dependencias anteriores se reservan para arquitectura, despliegue, implementación y pruebas; no son decisiones funcionales nuevamente pendientes. El cierre documental no acredita restricciones ejecutadas, concurrencia correcta ni rendimiento medido en PostgreSQL.
+**Paso a las siguientes fases:** la revisión formal está documentada y sus observaciones de cierre están resueltas sin alterar el inventario. Las dependencias anteriores se reservan para diseño detallado, configuración, despliegue, implementación y pruebas conforme a AT-01–AT-21; no son decisiones funcionales nuevamente pendientes. El cierre documental no acredita restricciones ejecutadas, concurrencia correcta ni rendimiento medido en PostgreSQL.
 
 Las pruebas de implementación permanecen **PENDIENTES**. Se conservan las previstas en los cuatro bloques y se concretan especialmente: localizador repetido o público y archivos referenciados; ejecución de los 15 códigos mediante el mismo mecanismo; objetos JSONB válidos o ausentes, rechazo de raíz array/escalar/JSON null, campos no modificados o sensibles y tratamiento común entre entidades; auditoría única y reversión conjunta; apertura inclusiva, cierre exclusivo, cierre igual al inicio válido y cierre posterior al inicio inválido para evento reservable y salida; conservación de las condiciones propias de aparcamiento. Se verificarán además las invariantes de 5.4.15, concurrencia, reintentos y fallos de almacenamiento. La conversión a informativo se comprobará mediante las pruebas existentes ajustadas de R07F03T02 y R07F04T02: canceladas conservadas, rechazo con confirmadas, campos ausentes, nuevas reservas rechazadas y concurrencia sin estados incompatibles. Son escenarios futuros, no pruebas ejecutadas.
 
@@ -3126,7 +3127,7 @@ D01–D08 se mantienen. Su transformación lógica y las concreciones confirmada
 
 Los modelos conceptual y lógico-relacional y la especificación documental del diseño físico están completados y revisados. La revisión formal de normalización está documentada con la excepción controlada de `membership_requests` y los mecanismos previstos de integridad están revisados documentalmente. F01, F02 y R01 están incorporados; se mantienen D01–D08 y el inventario de 23 tablas, 206 columnas y 51 relaciones.
 
-Las dependencias reales se asignan a arquitectura, despliegue, implementación y pruebas en 5.6. Permanecen pendientes el DDL, las migraciones, la implementación PostgreSQL y las pruebas ejecutables de restricciones, integridad, transacciones, concurrencia y rendimiento. No se reabren como pendientes las decisiones funcionales y técnicas confirmadas.
+Las decisiones generales de arquitectura están confirmadas en el documento 06; las dependencias reales de diseño detallado, configuración, despliegue, implementación y pruebas se asignan por fase en 5.6. Permanecen pendientes el DDL, las migraciones, la implementación PostgreSQL y las pruebas ejecutables de restricciones, integridad, transacciones, concurrencia y rendimiento. No se reabren como pendientes las decisiones funcionales y técnicas confirmadas.
 
 Los valores de configuración y datos de demostración todavía no determinados se completarán en las fases responsables indicadas en 5.6.
 
