@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** INVENTARIO IF-01–IF-34 COMPLETO — NAVEGACIÓN, RECORRIDOS, LAYOUTS, IDENTIDAD Y FAMILIAS DOCUMENTADOS — DISEÑO DETALLADO, WIREFRAMES Y APROBACIÓN GRÁFICA PENDIENTES.
+**Estado:** DISEÑO GENERAL DOCUMENTADO — INVENTARIO, NAVEGACIÓN, RECORRIDOS, LAYOUTS, IDENTIDAD, FAMILIAS, RESPONSIVE, ACCESIBILIDAD Y ESTADOS DEFINIDOS — CONCRECIONES VISUALES, WIREFRAMES, APROBACIÓN GRÁFICA, IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 Este documento define progresivamente la navegación, organización funcional, interfaces y sistema visual de CafeRacer.
 
@@ -100,9 +100,9 @@ Conforme a AT-01, AT-09 y AT-13–AT-15 de arquitectura:
 
 React y la API utilizarán el mismo origen web. Las rutas del frontend permanecerán diferenciadas de `/api/*`, reservado para la API; el acceso directo y la recarga de rutas deberán respetar el fallback de la SPA, la API y los recursos estáticos, conforme a AT-13.
 
-Se mantienen HTML semántico, buenas prácticas de accesibilidad y SEO básico compatible con CSR según AT-13. El tratamiento de validaciones y errores respetará AT-08; sus mensajes y presentación concretos siguen pendientes.
+Se mantienen HTML semántico, accesibilidad y SEO básico compatible con CSR según AT-13. AC-01 fija WCAG 2.2 AA como objetivo en 9; EI-01 define en 10 el tratamiento común de validaciones y errores conforme a AT-08. Los textos y la presentación final de los mensajes siguen pendientes.
 
-Las áreas y rutas principales se definen en el apartado 4; los recorridos y layouts, en 5 y 6; la identidad, el catálogo conceptual de componentes y las familias funcionales, en 7 y 8. Los valores visuales finales, wireframes y concreciones de responsive, accesibilidad y estados permanecen pendientes.
+Las áreas y rutas principales se definen en 4; los recorridos y layouts, en 5 y 6; identidad, componentes conceptuales y familias, en 7 y 8; responsive y accesibilidad, en 9; y estados de interacción, en 10. Permanecen pendientes los valores visuales finales, wireframes, concreciones de implementación y comprobaciones reales.
 
 ---
 
@@ -122,7 +122,7 @@ Este inventario registra las vistas, ámbitos funcionales, secciones, formulario
 - Las fichas públicas de establecimientos, rutas, eventos, salidas y productos se comparten entre visitantes y usuarios autenticados. Sus acciones se adaptarán a autenticación, membresía y permisos; la autorización efectiva seguirá correspondiendo al backend.
 - Las confirmaciones, errores y resultados no originan automáticamente nuevas páginas: podrán resolverse mediante estados o componentes, cuya presentación queda pendiente.
 
-Las vistas e integraciones descritas a continuación están acordadas. El apartado 4 concreta áreas, rutas principales, accesos y navegación contextual; 5 y 6 desarrollan recorridos y layouts; 7 y 8 establecen identidad visual y patrones funcionales. Los detalles gráficos, wireframes y concreciones de los apartados 9 y 10 siguen pendientes.
+Las vistas e integraciones descritas a continuación están acordadas. El apartado 4 concreta áreas, rutas principales, accesos y navegación contextual; 5 y 6 desarrollan recorridos y layouts; 7 y 8 establecen identidad visual y patrones funcionales. Los apartados 9 y 10 completan el diseño general responsive, de accesibilidad y estados. Los detalles gráficos, wireframes, materialización técnica y pruebas siguen pendientes.
 
 Dentro de la misma SPA se diferencian tres espacios funcionales privados, junto con la consulta pública ya inventariada:
 
@@ -195,7 +195,7 @@ CU-11, CU-12 y CU-15 reutilizan las fichas públicas según 3.4; no se crean ver
 | Cancelar una reserva propia | Desde IF-17, dentro de las condiciones de CU-14, conservando el historial y devolviendo los créditos consumidos cuando corresponda. | CU-14 | R10F04, R04F07 |
 | Descargar un GPX | Desde IF-05 o IF-08, cuando exista archivo y el contexto esté autorizado; exige cuenta y membresía activas. Una ruta no publicada puede ofrecer el GPX desde una salida accesible sin incorporarse al catálogo público. | CU-15 | R06F05 |
 
-Las reservas de eventos, salidas y aparcamiento conservan todas las comprobaciones de acceso, plazo, capacidad, duplicidad y créditos de sus casos de uso. Las confirmaciones, rechazos, errores y resultados de las operaciones podrán presentarse mediante estados o componentes asociados a la interfaz de origen; no se decide todavía su formato ni se convierten automáticamente en nuevas páginas.
+Las reservas de eventos, salidas y aparcamiento conservan todas las comprobaciones de acceso, plazo, capacidad, duplicidad y créditos de sus casos de uso. Las confirmaciones, rechazos, errores y resultados se asociarán a la interfaz de origen según EI-01, con diálogos de uso selectivo conforme a 10.4. Su composición visual final sigue pendiente y no originan automáticamente nuevas páginas.
 
 ### 3.5. Inventario de gestión de establecimientos — CU-16–CU-22
 
@@ -265,7 +265,7 @@ Las confirmaciones, resultados y errores de estas operaciones permanecen asociad
 
 ### 3.7. Cobertura del inventario y decisiones pendientes
 
-**Estado:** INVENTARIO IF-01–IF-34 COMPLETO — NAVEGACIÓN, RECORRIDOS, LAYOUTS, IDENTIDAD Y FAMILIAS DOCUMENTADOS — CONCRECIONES DE DISEÑO PENDIENTES.
+**Estado:** INVENTARIO IF-01–IF-34 Y DISEÑO GENERAL DOCUMENTADOS — INCLUIDOS RD-01, AC-01 Y EI-01 — CONCRECIONES VISUALES Y VERIFICACIÓN PENDIENTES.
 
 Las tablas de 3.2–3.6 cubren CU-01–CU-29 mediante IF-01–IF-32 y las acciones integradas, con referencias RFTP; incorporan además IF-33 e IF-34 como resúmenes de consultas y operaciones ya previstas, sin crear nuevos casos de uso o requisitos. Los identificadores no equivalen a un número definitivo de páginas. Las ocho familias de P-01 cubren las 34 interfaces y conservan los ámbitos y la reutilización descritos.
 
@@ -275,7 +275,7 @@ Permanecen pendientes:
 
 - Las rutas secundarias de detalle, creación y edición cuya separación en páginas todavía no se ha cerrado; la composición visual detallada de menús y los mecanismos concretos de cambio entre espacios.
 - La composición visual detallada de layouts, componentes, pantallas y formularios; familias tipográficas, iconografía y valores finales de tokens. La identidad y los patrones se documentan en 7 y 8; P-04 ya confirma el filtro de tipo de Agenda, sin cerrar su control visual ni añadir otros filtros.
-- El diseño responsive y de accesibilidad detallado y los estados concretos de interacción, confirmaciones, errores y resultados, a partir de los criterios estructurales de L-06.
+- Los valores finales de breakpoints, dimensiones y presentación de controles, mensajes y estados, y su comprobación en componentes reales. RD-01, AC-01 y EI-01 ya definen los criterios generales de los apartados 9 y 10 a partir de L-06.
 - Los wireframes y las demás representaciones de interfaz todavía no elaboradas; los mapas de navegación se recogen en 4.8 y 11.1.
 - La adaptación de los mapas a IF-33, IF-34 y las entradas revisadas por P-03 y su revisión y aprobación gráfica definitiva por el autor, diferenciadas de su elaboración y verificación técnica anteriores.
 - La presentación concreta de la consulta común de reservas y participantes y los parámetros de sus filtros contextuales, sin reabrir la ubicación funcional confirmada en N-05.
@@ -284,7 +284,7 @@ Permanecen pendientes:
 
 La recuperación de contraseña continúa pendiente de decisión funcional y no se incorpora al inventario confirmado. Se conservan «Agenda» y «Mi cuenta» como entradas de navegación acordadas, sin introducir terminología de marca adicional.
 
-El inventario y el diseño documental funcional y técnico de navegación están definidos, con N-03 y N-04 revisadas expresamente por P-03. Los apartados 5–8 documentan REC-01–REC-10, L-01–L-06, V-01–V-05 y P-01–P-04. Este avance no finaliza la fase ni acredita implementación o pruebas: permanecen pendientes los apartados 9 y 10, las concreciones visuales, los wireframes, la adaptación y aprobación gráfica de los mapas y los detalles técnicos asignados a fases posteriores.
+El inventario y el diseño documental funcional y técnico de navegación están definidos, con N-03 y N-04 revisadas por P-03. Los apartados 5–10 documentan REC-01–REC-10, L-01–L-06, V-01–V-05, P-01–P-04, RD-01, AC-01 y EI-01. El diseño general no finaliza todo este documento ni acredita implementación o pruebas: permanecen pendientes las concreciones visuales y técnicas, wireframes, adaptación y aprobación gráfica de los mapas y verificaciones asignadas a sus fases posteriores.
 
 ## 4. Áreas, rutas y mapa de navegación
 
@@ -415,7 +415,7 @@ Se mantienen R02F01–R02F06, las restricciones de titularidad y ámbito de [act
 | Recurso inexistente o no disponible públicamente | No mostrar como contenido público recursos inexistentes, inactivos cuando corresponda, retirados o no publicados; no revelar información protegida. |
 | URL inexistente | Presentar un tratamiento de página no encontrada, sin confundirlo con falta de sesión o de permisos. |
 
-Las reservas de salidas y eventos exclusivos y las descargas GPX requieren membresía activa según sus propias reglas; no es un requisito general de las fichas públicas ni del aparcamiento privado. La expiración posterior de membresía conserva las reservas exclusivas ya confirmadas conforme a CU-14. Los mensajes, componentes y respuestas visuales concretas se diseñarán en el apartado 10, sin definir aquí endpoints, códigos HTTP adicionales ni implementación de guards.
+Las reservas de salidas y eventos exclusivos y las descargas GPX requieren membresía activa según sus propias reglas; no es un requisito general de las fichas públicas ni del aparcamiento privado. La expiración posterior de membresía conserva las reservas exclusivas ya confirmadas conforme a CU-14. EI-01 define el tratamiento común de estos estados en 10.3, con mensajes y composición final pendientes, sin añadir endpoints, códigos HTTP ni implementación de guards.
 
 ### 4.8. Diagramas de navegación
 
@@ -613,9 +613,9 @@ La reutilización de elementos de gestión, como la edición de rutas o la infor
 
 La estructura conservará las funcionalidades autorizadas y las relaciones entre áreas en escritorio, tabletas y móviles. Los menús laterales previstos en escritorio, incluido el personal, se adaptarán al espacio disponible; el cambio de formato no ocultará definitivamente secciones o acciones autorizadas.
 
-La jerarquía entre navegación principal, secundaria y contenido deberá ser comprensible. Los controles deberán permitir uso con teclado y tecnologías de asistencia, manteniendo las opciones que correspondan a los permisos del usuario. Estos criterios estructurales orientan el diseño posterior; no acreditan accesibilidad ni comportamiento responsive probados.
+La jerarquía entre navegación principal, secundaria y contenido deberá ser comprensible. Los controles deberán permitir uso con teclado y tecnologías de asistencia, manteniendo las opciones que correspondan a los permisos del usuario. RD-01 y AC-01 desarrollan estos criterios en 9; no acreditan accesibilidad ni comportamiento responsive probados.
 
-V-01–V-05 y las familias del apartado 8 establecen la base visual y funcional. Breakpoints, dimensiones y adaptación detallada quedan pendientes en 9; el tratamiento sistemático del foco y estados de interacción, en 10; iconografía y valores finales de estilos y tokens se concretarán en el diseño posterior. Su materialización respetará CSS estándar, CSS Modules y tokens mediante CSS Custom Properties de AT-15.
+V-01–V-05 y las familias del apartado 8 establecen la base visual y funcional. RD-01 y AC-01 concretan en 9 el enfoque mobile-first, la adaptación y accesibilidad; EI-01 define en 10 el tratamiento general de estados, foco y confirmaciones. Breakpoints, dimensiones, iconografía, valores finales de estilos y materialización de interacciones siguen pendientes de concreción y verificación. Se mantienen CSS estándar, CSS Modules y tokens mediante CSS Custom Properties de AT-15.
 
 ### 6.7. Responsabilidades compartidas y reutilización
 
@@ -634,7 +634,7 @@ Las estructuras anteriores organizan áreas y navegación; los componentes funci
 
 Los datos procedentes del servidor seguirán gestionándose según AT-14, separados del estado local o compartido de interfaz; React Context se utilizará cuando sea necesario, sin replicar la autoridad del backend. El contexto de usuario y la caché privada respetarán AT-09 y AT-14, incluida la limpieza de datos al cerrar sesión o cambiar de identidad. Esta estructura no resuelve la configuración concreta de consultas, caché, mutaciones o sesiones.
 
-L-01–L-06 concretan estructura y responsabilidades y se complementan con la base visual de 7 y las familias de 8. L-04 y L-05 incorporan los dashboards confirmados por P-03, sin resolver las concreciones visuales, responsive y accesibilidad de 9, los estados de 10 ni los wireframes. Los mapas existentes se conservan sin cambios, pendientes de adaptación a P-03 y aprobación gráfica del autor.
+L-01–L-06 concretan estructura y responsabilidades y se complementan con la base visual de 7, las familias de 8 y los criterios generales RD-01, AC-01 y EI-01 de 9 y 10. L-04 y L-05 conservan los dashboards confirmados por P-03. Permanecen pendientes composición visual final, valores de adaptación, wireframes, implementación y pruebas. Los mapas se conservan sin cambios, pendientes de adaptación a P-03 y aprobación gráfica del autor.
 
 ## 7. Identidad visual y componentes
 
@@ -727,7 +727,7 @@ El catálogo complementa las estructuras de L-01–L-06. Sus elementos se reutil
 | Listados y tablas | Encabezados y valores comparables, con densidad adecuada al trabajo | Consultar colecciones y estados; ofrecer únicamente las acciones y filtros confirmados para cada ámbito. |
 | Etiquetas de estado | Texto y apoyo visual coherentes, sin depender solo del color | Identificar estado de cuenta, solicitud, publicación, cancelación o reserva según su dominio. |
 | Mensajes de validación | Asociación reconocible con el campo o la operación, lectura accesible | Explicar el problema y orientar su corrección sin exponer datos protegidos. |
-| Diálogos de confirmación | Operación, destinatario o recurso e impacto claramente diferenciados | Obtener confirmación expresa cuando corresponda y permitir desistir sin ejecutar la operación. Su comportamiento detallado queda en 10. |
+| Diálogos de confirmación | Operación, destinatario o recurso e impacto claramente diferenciados | Obtener confirmación expresa cuando corresponda y permitir desistir sin ejecutar la operación. Tratamiento común en 10.4 y composición visual final pendiente. |
 | Navegación contextual | Jerarquía y ubicación actual comprensibles | Mantener área, establecimiento o recurso seleccionado y respetar permisos. |
 | Contenedores y encabezados de sección | Separaciones y tipografía compartidas | Agrupar contenido relacionado y orientar su lectura, sin añadir ámbitos funcionales. |
 | Indicadores de resumen | Valor y denominación legibles; presentación sobria | Mostrar datos o recuentos existentes de IF-13, IF-33 e IF-34, sin analítica avanzada. |
@@ -741,7 +741,7 @@ La identidad deberá admitir carga, listados vacíos, errores de validación, co
 
 Se mantiene como objetivo una legibilidad y contraste compatibles con [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/), con texto legible sobre imágenes y comunicación que no dependa solo del color. La [referencia de contraste de W3C](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum) orientará la comprobación de las combinaciones reales. No se afirma conformidad ni pruebas superadas a partir de la paleta o la referencia conceptual.
 
-Permanecen pendientes familias tipográficas, valores y escalas finales de tokens, iconografía y recursos de marca, composición detallada y wireframes. La adaptación responsive y las comprobaciones detalladas de accesibilidad corresponden al apartado 9; el diseño sistemático de estados, mensajes, foco y confirmaciones, al 10. Los apartados 7 y 8 fijan la base visual y los patrones funcionales que condicionan ese trabajo.
+Permanecen pendientes familias tipográficas, valores y escalas finales de tokens, iconografía y recursos de marca, composición detallada y wireframes. RD-01 y AC-01 definen adaptación, accesibilidad y comprobación prevista en 9; EI-01 define estados y confirmaciones en 10, con criterios de foco y comunicación accesible. Su composición final, implementación y pruebas siguen pendientes. Los apartados 7 y 8 conservan la base visual y funcional de ese trabajo.
 
 ## 8. Diseño funcional de las pantallas
 
@@ -783,7 +783,7 @@ Los campos y relaciones proceden del [modelo lógico-relacional](05_modelo_de_da
 
 **Relaciones y reutilización:** tarjetas, imágenes, etiquetas y controles de selección o búsqueda se comparten cuando tengan igual responsabilidad. La navegación conserva la relación listado–ficha y no crea una búsqueda global ni funciones de organización personal de Agenda.
 
-**Estados y restricciones:** distinguir carga, colección vacía, ausencia de coincidencias y error. La geolocalización requiere acción y permiso del usuario; su rechazo o fallo no bloquea la consulta manual. Solo se muestran recursos accesibles públicamente. Referencias: CU-01–CU-05; R05F02, R05F06, R06F02, R07F02, R08F02 y R11F04; estados detallados pendientes en 10.
+**Estados y restricciones:** distinguir carga, colección vacía, ausencia de coincidencias y error. La geolocalización requiere acción y permiso del usuario; su rechazo o fallo no bloquea la consulta manual. Solo se muestran recursos accesibles públicamente. Referencias: CU-01–CU-05; R05F02, R05F06, R06F02, R07F02, R08F02 y R11F04; tratamiento común de estados definido en 10, pendiente de materialización y pruebas.
 
 ### 8.3. Familia 3 · Fichas públicas
 
@@ -811,7 +811,7 @@ Los campos y relaciones proceden del [modelo lógico-relacional](05_modelo_de_da
 
 **Controles y relaciones:** envío expreso del formulario y enlaces entre registro e inicio de sesión. El resultado del registro pertenece a IF-11 y no presupone autenticación automática. El acceso válido conduce a «Mi cuenta» o al destino interno autorizado de REC-02 y 4.6. El cierre de sesión permanece como acción de L-01, sin nueva pantalla.
 
-**Reutilización, estados y restricciones:** campos, ayudas, mensajes y botones compartidos con otros formularios. Se deben distinguir datos no válidos, credenciales incorrectas, cuenta desactivada, envío en curso y resultado confirmado, sin conservar credenciales en la caché. La sesión expirada exige autenticación y nunca repite operaciones sensibles. El diseño sistemático queda en 10; no se incorpora recuperación de contraseña. Referencias: CU-06 y CU-07; R01F01 y R02F01–R02F03.
+**Reutilización, estados y restricciones:** campos, ayudas, mensajes y botones compartidos con otros formularios. Se deben distinguir datos no válidos, credenciales incorrectas, cuenta desactivada, envío en curso y resultado confirmado, sin conservar credenciales en la caché. La sesión expirada exige autenticación y nunca repite operaciones sensibles. EI-01 define el tratamiento común en 10; no se incorpora recuperación de contraseña. Referencias: CU-06 y CU-07; R01F01 y R02F01–R02F03.
 
 ### 8.5. Familia 5 · «Mi cuenta»
 
@@ -885,34 +885,189 @@ Los campos y relaciones proceden del [modelo lógico-relacional](05_modelo_de_da
 
 **Reutilización y restricciones:** encabezados, indicadores, listas, tablas, formularios y diálogos compartidos, manteniendo diferencias de permisos y negocio. Las operaciones sensibles exigen confirmación expresa cuando corresponda. Se muestran sus efectos: desactivar cuenta cancela reservas futuras confirmadas y devuelve consumos; desactivar establecimiento exige resolverlas previamente. Membresías requieren aceptación vigente; ajustes no admiten saldo negativo ni edición histórica; rutas mantienen su protección también ante el administrador. Merchandising exige datos e imagen principal válidos para publicar y no incorpora ventas. Se mantienen REC-03, REC-10, CU-23–CU-29 y sus funciones de 3.6.
 
-**Estados y límites:** resúmenes vacíos, ausencia de solicitudes o trazabilidad, carga y error deben diferenciarse del cero confirmado y del resultado de una operación. IF-34 no es un dashboard de auditoría avanzada: reutiliza datos y consultas existentes, sin nuevas alertas, informes estadísticos ni gráficas. Solo se confirman los dos dashboards de P-03. El diseño detallado de estados queda en 10 y la adaptación responsive y validación de accesibilidad, en 9.
+**Estados y límites:** resúmenes vacíos, ausencia de solicitudes o trazabilidad, carga y error deben diferenciarse del cero confirmado y del resultado de una operación. IF-34 no es un dashboard de auditoría avanzada: reutiliza datos y consultas existentes, sin nuevas alertas, informes estadísticos ni gráficas. Solo se confirman los dos dashboards de P-03. EI-01 define el tratamiento común de estados en 10; RD-01 y AC-01 concretan adaptación, accesibilidad y comprobaciones previstas en 9, sin acreditar ejecución.
 
 ## 9. Diseño responsive y accesibilidad
 
-[PENDIENTE DE DISEÑO]
+**Estado:** RD-01 Y AC-01 CONFIRMADAS — DISEÑO GENERAL DOCUMENTADO — CONCRECIONES VISUALES, IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
-Definir la adaptación a móvil, tablet y escritorio, incluyendo cambios en distribución, navegación, tablas, formularios y componentes cuando corresponda.
+Los criterios se aplican a IF-01–IF-34 y a las ocho familias del apartado 8, reutilizando L-01–L-06 y V-01–V-05. Adaptan la presentación y el acceso a los controles sin cambiar rutas, funcionalidades, titularidad, membresía o permisos. La accesibilidad se integra en los componentes compartidos de la misma aplicación, sin una versión independiente.
 
-Establecer criterios de accesibilidad y usabilidad aplicables a la interfaz: semántica, navegación por teclado, foco, contraste, etiquetado y comunicación accesible de estados y errores.
+### 9.1. RD-01 · Diseño responsive
 
-Concretar los criterios de validación durante el diseño y ejecutar las comprobaciones correspondientes durante la implementación.
+**Estado:** CONFIRMADO.
+
+Se utilizará un enfoque **mobile-first** con CSS estándar, CSS Modules, CSS Grid, Flexbox y media queries, conforme a [AT-15](06_arquitectura.md#36-at-15--estrategia-css-y-sistema-de-design-tokens). La distribución partirá de superficies reducidas y aprovechará progresivamente el espacio adicional. Escritorio, tablet y móvil conservarán las mismas funciones autorizadas, incluyendo acciones administrativas y accesos de los dashboards.
+
+#### 9.1.1. Adaptación de la navegación
+
+| Contexto de presentación | Criterio previsto |
+| --- | --- |
+| Escritorio | Cabecera global de L-01 y navegación secundaria lateral en «Mi cuenta», gestión y administración, con área principal de contenido y contexto de trabajo identificable. El área pública conserva L-02, sin menú lateral permanente. |
+| Tablet | Distribución ajustada al contenido; la navegación secundaria podrá ser más compacta, manteniendo su jerarquía y el acceso a todas las secciones autorizadas. |
+| Móvil | Cabecera compacta y mecanismo desplegable accesible para la navegación principal. Cada área privada conserva navegación secundaria propia adaptada al espacio, sin que ambas navegaciones ocupen innecesariamente una parte permanente de la pantalla. |
+
+Los cambios de formato no eliminarán opciones autorizadas ni modificarán el destino de `/gestion`, el dashboard local IF-33 o `/admin` con IF-34. El establecimiento gestionado y la sección activa seguirán siendo reconocibles. Los desplegables deberán poder abrirse, recorrerse y cerrarse mediante teclado y comunicar su estado, conforme a AC-01. La presentación exacta de los controles queda pendiente de composición visual y verificación.
+
+#### 9.1.2. Adaptación del contenido y los controles
+
+| Elemento o patrón | Adaptación prevista |
+| --- | --- |
+| Tarjetas e indicadores | Reorganización en una o varias columnas según espacio y legibilidad; conservar denominaciones, valores, relaciones y accesos de IF-13, IF-33 e IF-34. |
+| Fichas públicas | Ajustar la relación entre imágenes, datos y acciones contextuales sin perder condiciones de acceso, costes o información relevante para decidir. |
+| Formularios | Campos y grupos distribuidos según su contenido, sin anchuras fijas incompatibles con pantallas pequeñas; etiquetas, ayudas, errores y acciones legibles y asociados. |
+| Tablas administrativas | Presentación compacta o desplazamiento horizontal accesible dentro de su contenedor cuando sea necesario, conservando encabezados, relaciones entre celdas y acciones. El desplazamiento deberá poder utilizarse con teclado y resultar comprensible. |
+| Listados y formularios de gestión | Mantener datos esenciales, estado del recurso y acciones permitidas; compactar no equivale a suprimir funciones o exponer datos adicionales. |
+| Diálogos, mensajes y estados | Contenido ajustado a la superficie disponible, con lectura y desplazamiento cuando se necesiten, sin impedir alcanzar la confirmación, el cierre o los controles enfocados. |
+| Imágenes | Proporciones y encuadre adecuados al contenido, sin desbordamientos ni pérdida de información esencial; adaptar la relación con los textos superpuestos. |
+
+Se evitarán desbordamientos generales de página y recortes de texto o acciones. El desplazamiento bidimensional se limitará a contenidos que lo necesiten, como determinadas tablas, respetando los criterios de reorganización de AC-01. Los puntos de ruptura responderán a las necesidades del contenido, no a una lista rígida de modelos comerciales. Breakpoints, dimensiones y tamaños finales se concretarán y comprobarán durante el desarrollo; estas previsiones no acreditan pruebas responsive realizadas.
+
+### 9.2. AC-01 · Accesibilidad
+
+**Estado:** CONFIRMADO — WCAG 2.2 NIVEL AA COMO OBJETIVO, SIN CONFORMIDAD ACREDITADA.
+
+La referencia normativa será la [especificación oficial WCAG 2.2 del W3C](https://www.w3.org/TR/WCAG22/). Se establece como objetivo cumplir los criterios aplicables de niveles A y AA. Los criterios prácticos siguientes orientan el diseño y la posterior validación; su documentación y las comprobaciones automáticas aisladas no demuestran conformidad.
+
+#### 9.2.1. Contraste y percepción
+
+| Aplicación | Criterio de contraste |
+| --- | --- |
+| Texto normal | Relación mínima de 4,5:1 con su fondo, según 1.4.3. |
+| Texto grande | Relación mínima de 3:1, aplicando la definición de texto grande de WCAG, según 1.4.3. |
+| Controles y elementos gráficos | Al menos 3:1 respecto a colores adyacentes para la información visual necesaria para identificar controles, estados y gráficos comprendidos en 1.4.11, con las excepciones normativas correspondientes. No se exige a todo borde decorativo. |
+
+Se mantendrá el tema oscuro único de V-03. Las referencias de V-02 deberán ajustarse si una combinación real de texto, fondo, borde, icono o estado no cumple lo necesario. Se comprobarán también foco y variantes de interacción, y especialmente los textos sobre fotografías. La ausencia de contraste no se resolverá presuponiendo un selector de tema.
+
+Estados, errores y resultados se comunicarán con texto u otras señales comprensibles además del color. Los colores semánticos conservarán su significado y se distinguirán del rojo teja decorativo. La diferenciación tonal de superficies no acredita por sí sola la identificación accesible de un control.
+
+#### 9.2.2. Semántica y orientación
+
+Se utilizará HTML semántico, encabezados jerarquizados y regiones identificables de cabecera, navegación principal, navegación secundaria cuando exista, contenido principal y pie. Habrá un enlace para saltar al contenido principal. La sección activa y el contexto de establecimiento deberán poder identificarse también mediante tecnologías de asistencia.
+
+Los enlaces se utilizarán para navegar y los botones para ejecutar acciones. Controles e iconos interactivos tendrán nombres accesibles que expliquen su función; la iconografía no sustituirá una identificación comprensible. La organización semántica y el orden de lectura se conservarán al reorganizar columnas o compactar tablas.
+
+#### 9.2.3. Teclado y foco
+
+Todas las funciones interactivas deberán ser utilizables mediante teclado, con orden de tabulación lógico y foco visible y claramente distinguible. El componente enfocado no deberá quedar totalmente oculto por contenido de la aplicación, conforme a 2.4.11. Se evitarán trampas de teclado.
+
+Los desplegables permitirán apertura, recorrido y cierre accesibles, con indicación de su estado y retorno del foco al control que los abre cuando corresponda. En los diálogos se establecerá un foco inicial adecuado, recorrido de sus controles y salida mediante cierre; al cerrarlos se devolverá el foco al activador o a un destino lógico si este ya no existe. El tratamiento selectivo de confirmaciones se concreta en 10.4. Al cambiar de vista o comunicar errores se mantendrá una orientación comprensible, sin desplazamientos de foco inesperados.
+
+#### 9.2.4. Formularios y comunicación de resultados
+
+Cada campo tendrá etiqueta asociada, identificación de obligatoriedad e instrucciones cuando sean necesarias. Los errores se vincularán al campo o grupo correspondiente, explicarán el problema y permitirán corregirlo; no dependerán exclusivamente del color. El placeholder no sustituirá a la etiqueta.
+
+Tras errores de validación se conservarán razonablemente los valores que sea adecuado y seguro mantener en el mismo contexto autorizado. No se persistirán credenciales ni datos privados para facilitar esa recuperación. Los resultados, cambios relevantes y operaciones en curso se comunicarán de forma visible y accesible, con mecanismos de anuncio adecuados a su importancia, sin robar el foco innecesariamente ni anunciar cada actualización menor. Estos criterios se aplican a los estados de EI-01.
+
+#### 9.2.5. Imágenes, objetivos de interacción y reorganización
+
+- Las imágenes informativas dispondrán de alternativas textuales adecuadas a su función. Las puramente decorativas se excluirán del árbol de accesibilidad, evitando información redundante o irrelevante.
+- Los objetivos táctiles tendrán tamaño y separación suficientes. Se utilizarán habitualmente **40–44 px CSS como orientación de comodidad** cuando proceda, sin fijar dimensiones finales de componentes. Esta orientación no es el mínimo normativo AA: 2.5.8 establece 24 × 24 px CSS o el cumplimiento de sus alternativas y excepciones, incluida la separación admitida.
+- Se permitirá ampliar el texto al 200 % sin pérdida de contenido o funcionalidad, conforme a 1.4.4. El zoom y los cambios de anchura deberán reorganizar el contenido adecuadamente, conservando datos y controles; las excepciones de contenido bidimensional se aplicarán conforme a 1.4.10.
+- Se respetarán las preferencias de movimiento reducido, evitando animaciones innecesarias o sustituyéndolas por una presentación más sencilla sin perder información de progreso o resultado.
+
+### 9.3. Comprobación prevista de RD-01 y AC-01
+
+**Estado de todas las comprobaciones siguientes:** PENDIENTES DE EJECUCIÓN EN LA IMPLEMENTACIÓN.
+
+| Método previsto | Aspectos que deberá comprobar |
+| --- | --- |
+| Herramientas automáticas | Problemas detectables de semántica, nombres, formularios y otras barreras; complementar sus resultados con revisión manual. No se seleccionan nuevas dependencias en esta fase. |
+| Recorrido manual con teclado | Acceso a navegación principal y secundaria, secciones activas, formularios, acciones, tablas con desplazamiento y diálogos; foco visible, orden y salida sin trampas. |
+| Medición de contraste | Combinaciones reales de texto, superficies, imágenes, iconos, controles, bordes necesarios, foco y estados, aplicando AC-01. |
+| Zoom y cambios de anchura | Texto al 200 %, reorganización, lectura y controles en superficies reducidas e intermedias; ausencia de recortes y desbordamientos generales. |
+| Formularios y mensajes | Etiquetas, ayudas, errores asociados, recuperación segura de valores y comunicación de carga, procesamiento, rechazo y resultado. |
+| Tecnologías de asistencia | Lectura y operación representativas de regiones, navegación, controles, formularios, tablas, mensajes y diálogos cuando corresponda. |
+
+La verificación deberá abarcar las familias de 8.1–8.8 y sus componentes compartidos, incluidos dashboards y estados de acceso, con cuentas y ámbitos autorizados de prueba. Se registrarán entorno, procedimiento, resultado real e incidencias cuando se ejecuten las comprobaciones, conforme a las pruebas previstas del proyecto y a AT-17. La revisión documental actual no equivale a ejecutar estos métodos ni permite declarar accesibilidad o responsive verificados.
 
 ## 10. Estados de interfaz e interacción
 
-[PENDIENTE DE DISEÑO]
+**Estado:** EI-01 CONFIRMADA — TRATAMIENTO GENERAL DOCUMENTADO — PRESENTACIÓN FINAL, IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
-Definir el comportamiento visual y funcional ante:
+### 10.1. EI-01 · Criterios comunes y responsabilidades
 
-- Carga y actualización de datos.
-- Ausencia de resultados.
-- Validaciones y errores de formularios.
-- Confirmación o rechazo de operaciones.
-- Errores de comunicación y respuestas del servidor.
-- Sesión expirada o cuenta desactivada.
-- Acceso no autorizado o recurso inexistente.
-- Restricciones de membresía, disponibilidad, reservas y créditos.
+**Estado:** CONFIRMADO.
 
-Distinguir las respuestas de interfaz de las reglas de negocio y garantías de seguridad que deberá ejecutar el backend.
+Se utilizará un sistema coherente de estados en las interfaces públicas, personales, de gestión local y de administración general. El usuario deberá poder comprender qué está ocurriendo, cuál es el resultado conocido y qué opciones autorizadas tiene para continuar. Se aplican V-01–V-05, P-01–P-04 y AC-01, sin crear páginas independientes para cada mensaje ni nuevos estados persistidos de negocio. Por ejemplo, «operación en curso» describe la interfaz y no añade un estado pendiente a las reservas de R10.
+
+| Responsabilidad | Alcance |
+| --- | --- |
+| Interfaz React | Estado local de controles y formularios, presentación de progreso, mensajes, confirmaciones y orientación del usuario, con comportamiento accesible. |
+| Datos del servidor | Consultas, caché temporal, actualización e invalidación mediante TanStack Query y `fetch`, conforme a AT-14. La caché no es autoridad de permisos ni de resultados definitivos. |
+| Backend y persistencia | Validación, autenticación, autorización, reglas de negocio y consistencia en Express y PostgreSQL; errores de AT-08, sesiones de AT-09, protección de AT-19 y garantías de AT-21. |
+
+La respuesta de interfaz no sustituye ninguna comprobación del servidor. Los mensajes comunicarán información comprensible y segura, sin consultas SQL, trazas internas, credenciales, tokens ni datos privados ajenos. Se respeta el formato RFC 9457 confirmado en [AT-08](06_arquitectura.md#43-at-08--validación-de-entradas-y-gestión-centralizada-de-errores); esta sección no define endpoints, códigos internos, tipos de problema, nuevos códigos HTTP ni contratos técnicos pendientes.
+
+### 10.2. Consulta y ejecución de operaciones
+
+| Situación | Presentación y continuación previstas |
+| --- | --- |
+| Carga inicial | Indicar que se obtienen datos, mediante un indicador o skeleton cuando sea apropiado. No mostrar información inventada ni sustituir datos todavía desconocidos por saldo, disponibilidad o recuentos cero confirmados. |
+| Actualización de datos | Conservar contenido anterior cuando sea adecuado y seguro e indicar discretamente que se actualiza. Distinguir información en actualización de un resultado confirmado; no usar una disponibilidad o saldo anterior como garantía de una nueva operación. |
+| Ausencia de resultados | Mensaje contextual tras una consulta correcta, distinto de un error. Ofrecer una acción útil ya existente: cambiar filtros confirmados, regresar o crear un recurso si el perfil está autorizado. No añadir funcionalidades para llenar el estado vacío. |
+| Errores de validación | Identificar el campo o grupo, explicar el problema y permitir corregir y reenviar. Conservar valores solo cuando sea apropiado y seguro en el mismo contexto; acompañar la señal cromática con texto y asociación accesible. |
+| Operación en curso | Identificar el procesamiento y evitar activaciones repetidas accidentales del control afectado, manteniendo orientación y mensaje accesible. No anunciar éxito ni dar por cambiados saldos, reservas o estados antes de la confirmación del servidor. |
+| Operación correcta | Mostrar confirmación visible y accesible tras recibir el resultado efectivo del servidor; actualizar o invalidar las consultas relacionadas según AT-14 y permitir continuar en el contexto de trabajo. No exigir una página independiente de confirmación. |
+| Rechazo por reglas de negocio | Diferenciarlo del fallo técnico. Comunicar el motivo seguro y las opciones permitidas, sin presentar la operación como realizada ni el rechazo como un resultado vacío. La validación efectiva pertenece al backend. |
+| Error de comunicación o fallo técnico | Informar de que no ha sido posible completar o verificar la operación según lo que se conozca. No atribuir éxito o ausencia de efectos a un resultado desconocido. Distinguir este caso de un rechazo funcional recibido y aplicar la recuperación segura de 10.5. |
+
+Los rechazos funcionales incluyen capacidad agotada, plazo vencido, saldo insuficiente, reserva duplicada, recurso no disponible, falta de membresía activa y edición o gestión restringida por reservas existentes. Se mantienen las reglas de CU-11–CU-14, CU-17–CU-27 y sus referencias RFTP, sin modificarlas desde los controles. Un motivo solo se explicará si puede comunicarse sin revelar información protegida.
+
+En IF-13, IF-33 e IF-34, un indicador sin cargar, una consulta fallida y un cero obtenido correctamente deberán ser distinguibles. Si falla la actualización posterior a una operación ya confirmada, se conservará la distinción entre ese éxito conocido y los datos pendientes de refrescar: el fallo de consulta no convierte la operación en fallida ni autoriza a repetirla.
+
+### 10.3. Autenticación, autorización y recursos no disponibles
+
+Se mantienen [4.6](#46-navegación-contextual-y-transiciones), [4.7](#47-acceso-protegido-y-estados-especiales), R02F01–R02F06 y las restricciones de [actores y permisos](02_actores_y_permisos.md#1-modelo-general-de-acceso). Los estados se diferencian funcionalmente, sin que sus mensajes revelen datos que el usuario no está autorizado a conocer.
+
+| Situación | Tratamiento común |
+| --- | --- |
+| Sesión pendiente de comprobación | Mostrar comprobación en curso; no anticipar acceso autorizado ni presentar contenido privado antes de validarlo. Un fallo de consulta no equivale a confirmar ausencia de sesión. |
+| Ausencia de autenticación | Solicitar inicio de sesión para funciones privadas, con posible retorno interno seguro y autorizado. Mantener disponible la consulta pública. |
+| Sesión expirada | Comunicar la pérdida de sesión, requerir nueva autenticación y gestionar peticiones y datos privados temporales según AT-09 y AT-14. No reanudar automáticamente reservas, transferencias o ajustes tras autenticarse. |
+| Cuenta desactivada | Impedir las funciones privadas incluso con sesión previa. Conservar los efectos de CU-24 sobre reservas futuras y créditos, ejecutados por el backend; no crear un flujo nuevo de reactivación personal. |
+| Permisos administrativos insuficientes | Presentar acceso restringido sin datos de las operaciones centrales o locales no autorizadas, ofreciendo retorno a un área permitida cuando corresponda. |
+| Establecimiento ajeno | Rechazar el acceso o la operación del gestor fuera de su asignación, también ante una URL modificada, sin mostrar recursos o participantes ajenos. |
+| Membresía insuficiente | Distinguir de la falta de sesión y explicar la condición de acceso cuando sea pública. Conservar fichas públicas, servicios generales autorizados y reservas exclusivas ya confirmadas conforme a REC-07. No exigir membresía al acceso general a «Mi cuenta» o al aparcamiento. |
+| Recurso inexistente o no disponible públicamente | Presentar un estado de recurso no disponible sin revelar contenido protegido, retirado o no publicado. La explicación pública no debe permitir conocer datos restringidos. |
+| URL inexistente | Presentar página no encontrada conforme a 4.7, diferenciada de la autenticación y sin crear una nueva ruta funcional. |
+
+Los cambios de identidad o sesión deberán limpiar los datos privados temporales y controlar las respuestas tardías para evitar que se reponga información de una identidad anterior, conforme a AT-14. Un cambio de rol, asignación o estado de cuenta deberá reflejarse en los accesos y datos visibles; el backend seguirá comprobándolos en cada operación. Conservar contenido durante una actualización no permite conservarlo visible fuera de su contexto autorizado.
+
+### 10.4. Diálogos de confirmación de uso selectivo
+
+**Estado:** CONFIRMADO — CONFIRMACIÓN EXPLÍCITA CUANDO CORRESPONDA.
+
+Se utilizarán confirmaciones para operaciones con consecuencias relevantes, respetando las exigencias de cada caso de uso. No se añadirán diálogos redundantes a todas las ediciones ordinarias ni una pantalla independiente por operación. Las reservas, solicitudes y confirmaciones de membresía mantendrán también sus pasos expresos, sin añadir confirmaciones duplicadas por aplicar este patrón.
+
+| Operación representativa | Consecuencias conocidas que deben quedar claras |
+| --- | --- |
+| Cancelación de una reserva propia o administrativa | Reserva y recurso afectados, cambio de estado y devolución de los créditos efectivamente consumidos cuando corresponda, conservando historial y límites temporales (CU-14 y CU-21). |
+| Cancelación completa de actividad o bloque | Recurso afectado, cancelación de sus reservas confirmadas y devolución del consumo original cuando proceda; distinguirla de la retirada de publicación (CU-17, CU-18 y CU-20). |
+| Desactivación de cuenta | Pérdida de acceso privado y cancelación de reservas futuras confirmadas con devolución de sus consumos, conservando historial (CU-24). |
+| Desactivación de establecimiento | Retirada de la disponibilidad pública; solo permitida sin reservas futuras confirmadas, sin cancelarlas automáticamente (CU-23). |
+| Transferencia promocional | Establecimiento de origen, beneficiario, cantidad y motivo; descuento promocional y abono personal coordinados, sujetos a fondos y autorización (CU-22). |
+| Ajuste administrativo de créditos | Destinatario, incremento o reducción, cantidad positiva, motivo y comentario; confirmación expresa y saldo no negativo según CU-26, sin editar movimientos previos. |
+
+Cada diálogo identificará la operación, el recurso o destinatario y las consecuencias relevantes conocidas. Ofrecerá una acción explícita de confirmación y otra para cancelar antes del envío sin ejecutar la operación. Los datos y permisos se revalidan en el backend: aceptar el diálogo no garantiza por sí solo que la operación sea válida.
+
+Los diálogos deberán tener nombre comprensible, foco inicial adecuado, recorrido por teclado y controles de cierre accesibles. Si son modales, el foco recorrerá su contenido mientras estén abiertos y deberá poder salir al cerrarlos, sin una trampa de teclado. Al cerrar se recuperará el activador o un destino lógico, conforme a AC-01. El resultado se comunicará únicamente tras la respuesta efectiva del servidor. Cerrar la interfaz no revierte una petición ya enviada; si su resultado es incierto se aplica 10.5.
+
+### 10.5. Recuperación segura ante fallos y resultados inciertos
+
+Una consulta fallida podrá ofrecer reintento cuando sea seguro, sin convertirlo en reenvío de una operación de negocio. Las mutaciones sensibles no se reintentarán automáticamente sin garantías adecuadas de idempotencia, conforme a AT-14 y [AT-21](06_arquitectura.md#54-at-21--transacciones-concurrencia-e-idempotencia).
+
+Si se pierde la respuesta de una reserva, transferencia, ajuste o confirmación, no se asumirá que no hubo efectos. Se consultará el estado persistido autorizado antes de decidir si puede repetirse con seguridad. Una consulta de historial o un nuevo identificador de transferencia no garantizan por sí solos reconocer una operación anterior; los contratos concretos para duplicados y resultados ambiguos siguen pendientes según AT-21, sin añadir endpoints o mecanismos nuevos en este documento.
+
+La recuperación de sesión o de protección CSRF respetará AT-09 y AT-19, sin exponer tokens ni repetir indiscriminadamente operaciones sensibles. Se informará del estado conocido y de la continuación segura disponible. Mientras no pueda determinarse el resultado, no se presentará una confirmación de éxito ni se promoverá un reenvío que pueda duplicar efectos.
+
+### 10.6. Reutilización, trazabilidad y concreciones pendientes
+
+Los patrones se presentarán mediante mensajes de formulario, avisos contextuales, indicadores de progreso, estados vacíos, etiquetas, diálogos, controles deshabilitados o en procesamiento y mensajes de acceso restringido o recurso inexistente. Reutilizarán el catálogo conceptual de 7.6, el tema oscuro y los tokens semánticos de V-05, manteniendo nombre, estado y resultado accesibles según AC-01. No se fija una estructura definitiva de componentes ni se añaden bibliotecas.
+
+EI-01 conecta los patrones de P-01–P-04 y los recorridos del apartado 5 con las condiciones de R02, R03, R04 y R07–R12 y sus casos de uso ya inventariados. El bloqueo de un botón o un mensaje de confirmación no sustituye validación, autorización, capacidad, saldo, protección de reservas, devolución única ni consistencia transaccional en el backend.
+
+Quedan definidos documentalmente el tratamiento general de estados, las confirmaciones selectivas y los criterios de continuación. Permanecen pendientes composición visual final, textos concretos, valores de tokens, detalles de implementación de foco y anuncios accesibles, contratos de errores y recuperación de la API, integración de sesiones y caché y ejecución de pruebas. Completar EI-01 no acredita componentes implementados ni resultados funcionales, responsive o de accesibilidad.
 
 ## 11. Diagramas, wireframes y seguimiento
 
@@ -961,7 +1116,29 @@ N-01–N-05 se registran como decisiones confirmadas en [4.1](#41-criterios-y-ar
 
 V-01–V-05 se documentan en 7: dirección de garaje urbano, esquema cromático inicial, tema oscuro sin selector, criterio tipográfico y estrategia de tokens y componentes. P-01–P-04 se registran en 8: aceptación inicial de ocho familias, fichas compartidas, dos dashboards y filtro de tipo en Agenda. Sus referencias y estados no acreditan implementación ni validación visual.
 
-Permanecen pendientes los apartados 9 y 10, familias tipográficas y valores finales de tokens, composición detallada, recursos gráficos e iconografía, rutas secundarias no cerradas, wireframes, adaptación y aprobación gráfica de mapas, contratos de API, implementación y pruebas de aplicación.
+Los apartados 9 y 10 quedan definidos documentalmente mediante RD-01, AC-01 y EI-01. El estado general se distingue de sus concreciones y verificaciones:
+
+| Bloque | Referencia | Estado documental |
+| --- | --- | --- |
+| Inventario | IF-01–IF-34 · apartado 3 | Definido, con trazabilidad a CU y RFTP. |
+| Navegación | N-01–N-05 · apartado 4 | Definida, incluidas las revisiones de P-03; mapas pendientes de adaptación y aprobación. |
+| Recorridos | REC-01–REC-10 · apartado 5 | Definidos como resultados previstos, sin ejecución. |
+| Layouts | L-01–L-06 · apartado 6 | Estructuras compartidas definidas. |
+| Identidad | V-01–V-05 · apartado 7 | Dirección y criterios definidos, con valores y recursos finales pendientes. |
+| Familias y patrones | P-01–P-04 · apartado 8 | Ocho familias con aceptación inicial y P-02–P-04 confirmadas. |
+| Responsive | [RD-01](#91-rd-01--diseño-responsive) | Enfoque y criterios de adaptación definidos. |
+| Accesibilidad | [AC-01](#92-ac-01--accesibilidad) | WCAG 2.2 AA como objetivo y comprobación prevista, sin conformidad acreditada. |
+| Estados | [EI-01](#101-ei-01--criterios-comunes-y-responsabilidades) | Tratamiento común y confirmaciones selectivas definidos. |
+
+Permanecen pendientes:
+
+- Familias tipográficas, determinados valores finales de tokens, recursos gráficos e iconografía, composición visual detallada y wireframes representativos.
+- Breakpoints, dimensiones y concreciones visuales y responsive que deban ajustarse y comprobarse durante el desarrollo.
+- Adaptación y aprobación gráfica definitiva de los mapas de navegación por el autor.
+- Rutas secundarias todavía no cerradas, contratos de API y errores, recuperación de resultados inciertos, integración de sesiones y caché y otros detalles expresamente abiertos en la documentación estable.
+- Implementación y ejecución de pruebas funcionales, de seguridad, responsive y de accesibilidad, combinando los métodos previstos en 9.3; no se registran como realizadas.
+
+Este avance completa el diseño documental general de responsive, accesibilidad y estados, sin declarar terminado todo `07`, conformidad WCAG acreditada ni funcionalidades implementadas o verificadas.
 
 Registrar las relaciones con los requisitos, casos de uso y decisiones técnicas afectadas cuando corresponda.
 
