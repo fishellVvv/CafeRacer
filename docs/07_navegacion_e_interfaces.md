@@ -277,7 +277,7 @@ Permanecen pendientes:
 - La composición visual detallada de layouts, componentes, pantallas y formularios; familias tipográficas, iconografía y valores finales de tokens. La identidad y los patrones se documentan en 7 y 8; P-04 ya confirma el filtro de tipo de Agenda, sin cerrar su control visual ni añadir otros filtros.
 - Los valores finales de breakpoints, dimensiones y presentación de controles, mensajes y estados, y su comprobación en componentes reales. RD-01, AC-01 y EI-01 ya definen los criterios generales de los apartados 9 y 10 a partir de L-06.
 - Los wireframes y las demás representaciones de interfaz todavía no elaboradas; los mapas de navegación se recogen en 4.8 y 11.1.
-- La adaptación de los mapas a IF-33, IF-34 y las entradas revisadas por P-03 y su revisión y aprobación gráfica definitiva por el autor, diferenciadas de su elaboración y verificación técnica anteriores.
+- La aprobación gráfica definitiva del mapa general revisado; la adaptación de la segunda página y `management.svg` a IF-33, IF-34 y P-03 y su posterior revisión y aprobación por el autor. Las comprobaciones técnicas no sustituyen esa aprobación.
 - La presentación concreta de la consulta común de reservas y participantes y los parámetros de sus filtros contextuales, sin reabrir la ubicación funcional confirmada en N-05.
 - La implementación y las pruebas de navegación, incluido el tratamiento de identificadores `BIGINT` en JavaScript sin pérdida de precisión, sin fijar ahora una solución concreta.
 - Las demás decisiones expresamente abiertas en los documentos de referencia, sin considerarlas resueltas por completar el inventario.
@@ -421,7 +421,9 @@ Las reservas de salidas y eventos exclusivos y las descargas GPX requieren membr
 
 Se han elaborado dos vistas complementarias en una [fuente editable de Draw.io con dos páginas](diagrams/navigation/navigation.drawio). Representan áreas y conexiones principales, no cada formulario, confirmación o error. Los colores distinguen condiciones de acceso del diagrama técnico y no fijan la identidad visual de la aplicación.
 
-El mapa general muestra la entrada pública, catálogos y fichas, registro e inicio de sesión, «Mi cuenta», aparcamiento y accesos sujetos a rol. Los parámetros de las fichas se muestran bajo el prefijo del catálogo y las secciones personales bajo `/cuenta`; las tablas anteriores conservan las rutas completas.
+El mapa general revisado conserva las agrupaciones públicas, de acceso, autenticadas y restringidas por rol. Incluye IF-33 como dashboard del establecimiento autorizado desde `/gestion` e IF-34 como dashboard general en `/admin`, sin desarrollar los ámbitos del segundo mapa. Los parámetros de las fichas son relativos al prefijo de su catálogo y las secciones personales, a `/cuenta`; las tablas anteriores conservan las rutas completas y los identificadores numéricos.
+
+En este esquema, la flecha continua representa navegación o acceso según permisos y la discontinua, un enlace contextual. Las conexiones entre agrupaciones no obligan a recorrer cada pantalla. Se conservan el retorno seguro y la ausencia de ejecución automática de operaciones de 4.6 y las restricciones de membresía de 4.7, sin repetir esas explicaciones dentro del gráfico.
 
 ![Mapa general de navegación de CafeRacer](diagrams/navigation/general.svg)
 
@@ -431,7 +433,7 @@ El mapa de gestión publicado representa la versión anterior de `/gestion`, el 
 
 Ambos mapas están elaborados y publicados, con composición vertical prevista para A4 y SVG independientes con fondo transparente. La verificación técnica de la fuente y las exportaciones está realizada según las comprobaciones documentadas en 11.1. **La revisión y aprobación gráfica definitiva por el autor del TFG está PENDIENTE**: comprende composición, legibilidad, distribución, conexiones y acabado gráfico. La elaboración y las comprobaciones técnicas no equivalen a esa aprobación ni acreditan navegación implementada o pruebas ejecutadas.
 
-Las rutas y permisos vigentes de este documento prevalecen para la revisión gráfica. Los archivos conservan anotaciones anteriores sobre identificadores y entradas; deberán adaptarse a los identificadores numéricos y a P-03: gestor asignado y administrador con establecimiento seleccionado acceden a IF-33 en la base contextual; `/admin` presenta IF-34. `informacion` y `/admin/establecimientos` continúan como secciones de edición. La adaptación y aprobación gráfica quedan pendientes, sin modificar ni regenerar ahora archivos `.drawio` o `.svg`.
+Las rutas y permisos vigentes prevalecen para la revisión gráfica. La primera página y `general.svg` ya reflejan P-03 y se presentan como propuesta revisada: se han retirado título, subtítulo y notas externas, conservando encabezados funcionales, nombres, IF y rutas. La segunda página y `management.svg` permanecen intactos y pendientes de adaptación. `informacion` y `/admin/establecimientos` mantienen sus funciones de edición; la aprobación gráfica definitiva de ambos mapas sigue pendiente del autor.
 
 ## 5. Recorridos principales por actor
 
@@ -634,7 +636,7 @@ Las estructuras anteriores organizan áreas y navegación; los componentes funci
 
 Los datos procedentes del servidor seguirán gestionándose según AT-14, separados del estado local o compartido de interfaz; React Context se utilizará cuando sea necesario, sin replicar la autoridad del backend. El contexto de usuario y la caché privada respetarán AT-09 y AT-14, incluida la limpieza de datos al cerrar sesión o cambiar de identidad. Esta estructura no resuelve la configuración concreta de consultas, caché, mutaciones o sesiones.
 
-L-01–L-06 concretan estructura y responsabilidades y se complementan con la base visual de 7, las familias de 8 y los criterios generales RD-01, AC-01 y EI-01 de 9 y 10. L-04 y L-05 conservan los dashboards confirmados por P-03. Permanecen pendientes composición visual final, valores de adaptación, wireframes, implementación y pruebas. Los mapas se conservan sin cambios, pendientes de adaptación a P-03 y aprobación gráfica del autor.
+L-01–L-06 concretan estructura y responsabilidades y se complementan con la base visual de 7, las familias de 8 y los criterios generales RD-01, AC-01 y EI-01 de 9 y 10. L-04 y L-05 conservan los dashboards confirmados por P-03. Permanecen pendientes composición visual final, valores de adaptación, wireframes, implementación y pruebas. El mapa general incorpora P-03 como propuesta revisada; el segundo mapa permanece sin cambios y pendiente de adaptación. La aprobación gráfica definitiva de ambos sigue pendiente del autor.
 
 ## 7. Identidad visual y componentes
 
@@ -1079,24 +1081,26 @@ La necesidad de un diagrama de clases para la memoria académica permanece pendi
 
 ### 11.1. Diagrama de navegación
 
-**Estado:** ELABORACIÓN Y VERIFICACIÓN TÉCNICA REALIZADAS — REVISIÓN Y APROBACIÓN GRÁFICA DEFINITIVA PENDIENTES.
+**Estado:** MAPA GENERAL ACTUALIZADO Y VERIFICADO TÉCNICAMENTE — SEGUNDO MAPA PENDIENTE DE REVISIÓN — APROBACIÓN GRÁFICA DEFINITIVA PENDIENTE.
 
 | Recurso | Archivo | Contenido |
 | --- | --- | --- |
 | Fuente editable | [navigation.drawio](diagrams/navigation/navigation.drawio) | Dos páginas: «01 - Navegación general» y «02 - Gestión y administración». |
-| Mapa general | [general.svg](diagrams/navigation/general.svg) | Parte pública, autenticación, cuenta, aparcamiento y accesos por rol. |
+| Mapa general | [general.svg](diagrams/navigation/general.svg) | Parte pública, autenticación, cuenta, aparcamiento y entradas a IF-33 e IF-34 según rol; propuesta revisada. |
 | Mapa de gestión | [management.svg](diagrams/navigation/management.svg) | Contexto de establecimiento, siete ámbitos locales y administración central independiente. |
 
 | Etapa | Estado |
 | --- | --- |
 | Elaboración y publicación | REALIZADAS. |
-| Verificación técnica | REALIZADA según las comprobaciones documentadas de generación y exportación. |
+| Verificación técnica | REALIZADA para el mapa general actualizado; el segundo mapa conserva su verificación histórica, sin revisión nueva en esta intervención. |
 | Revisión y aprobación gráfica definitiva | PENDIENTES por el autor del TFG: composición, legibilidad, distribución, conexiones y acabado gráfico. |
 | Implementación y pruebas de navegación | PENDIENTES. |
 
 Los mapas se presentan en [4.8](#48-diagramas-de-navegación). Durante su elaboración se comprobaron la estructura XML, las dos páginas y sus elementos editables, la correspondencia con IF y las rutas entonces documentadas, la apertura mediante el motor mxGraph de Draw.io instalado y el renderizado de los SVG en un navegador local. Las capturas a escala de página y los límites de texto y geometría se utilizaron como comprobación técnica preliminar de renderizado, desbordamientos y recortes; no constituyen aprobación gráfica definitiva del autor. No se instalaron dependencias ni se ejecutaron pruebas de aplicación.
 
-La revisión gráfica posterior tomará como referencia las rutas y permisos vigentes, incluidas N-01, N-03 y N-04 y las nuevas entradas IF-33 e IF-34 de P-03 descritas en 4.8. Los archivos publicados todavía reflejan decisiones anteriores y se conservan sin cambios en esta intervención; la verificación técnica histórica no acredita su adaptación a los dashboards.
+En la revisión del mapa general se ha validado el XML y la conservación de las dos páginas, los elementos editables individualmente, IF, rutas, permisos y ausencia de los textos externos retirados. Se ha regenerado `general.svg` desde la primera página mediante el motor mxGraph local de Draw.io y se han renderizado el modelo y el SVG en Chrome: sus capturas coinciden byte a byte. La geometría y las cajas de texto no presentan solapamientos de tarjetas, conectores atravesando textos ni desbordamientos detectados; la revisión visual del render no aprecia recortes. La composición utiliza proporción A4 vertical (840 × 1188 unidades), estilo técnico y fondo SVG transparente.
+
+La segunda página se conserva byte a byte como fragmento XML y `management.svg` mantiene su huella SHA-256. Su adaptación y revisión quedan para otra intervención. La propuesta general debe ser inspeccionada y aprobada gráficamente por el autor; las comprobaciones anteriores no acreditan esa aprobación, revisión del segundo mapa ni pruebas de navegación de la aplicación.
 
 ### 11.2. Wireframes e interfaces representativas
 
@@ -1121,7 +1125,7 @@ Los apartados 9 y 10 quedan definidos documentalmente mediante RD-01, AC-01 y EI
 | Bloque | Referencia | Estado documental |
 | --- | --- | --- |
 | Inventario | IF-01–IF-34 · apartado 3 | Definido, con trazabilidad a CU y RFTP. |
-| Navegación | N-01–N-05 · apartado 4 | Definida, incluidas las revisiones de P-03; mapas pendientes de adaptación y aprobación. |
+| Navegación | N-01–N-05 · apartado 4 | Definida con P-03; mapa general actualizado como propuesta, segundo mapa pendiente de adaptación y aprobación gráfica de ambos pendiente. |
 | Recorridos | REC-01–REC-10 · apartado 5 | Definidos como resultados previstos, sin ejecución. |
 | Layouts | L-01–L-06 · apartado 6 | Estructuras compartidas definidas. |
 | Identidad | V-01–V-05 · apartado 7 | Dirección y criterios definidos, con valores y recursos finales pendientes. |
@@ -1134,7 +1138,7 @@ Permanecen pendientes:
 
 - Familias tipográficas, determinados valores finales de tokens, recursos gráficos e iconografía, composición visual detallada y wireframes representativos.
 - Breakpoints, dimensiones y concreciones visuales y responsive que deban ajustarse y comprobarse durante el desarrollo.
-- Adaptación y aprobación gráfica definitiva de los mapas de navegación por el autor.
+- Adaptación y revisión del segundo mapa y aprobación gráfica definitiva de ambos mapas de navegación por el autor.
 - Rutas secundarias todavía no cerradas, contratos de API y errores, recuperación de resultados inciertos, integración de sesiones y caché y otros detalles expresamente abiertos en la documentación estable.
 - Implementación y ejecución de pruebas funcionales, de seguridad, responsive y de accesibilidad, combinando los métodos previstos en 9.3; no se registran como realizadas.
 
