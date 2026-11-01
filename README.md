@@ -5,7 +5,7 @@
 **Alumno:** Víctor García Vigil  
 **Tutor:** José Manuel Prieto Gordo  
 **Curso:** 2026  
-**Estado:** Definición funcional consolidada · Diseños de datos y arquitectura cerrados documentalmente · Navegación e interfaces iniciadas documentalmente · Implementación y pruebas pendientes
+**Estado:** Definición funcional consolidada · Diseños de datos y arquitectura cerrados documentalmente · Diseño previo de interfaces elaborado y revisado · Implementación y pruebas pendientes
 
 ## Descripción
 
@@ -97,7 +97,7 @@ Actualmente la documentación principal incluye:
 - [`04_casos_de_uso.md`](./docs/04_casos_de_uso.md) — 29 casos de uso documentados y sus diagramas UML
 - [`05_modelo_de_datos.md`](./docs/05_modelo_de_datos.md) — diseño documental cerrado de los modelos conceptual, lógico-relacional y físico, revisión de normalización e integridad y diagramas
 - [`06_arquitectura.md`](./docs/06_arquitectura.md) — diseño documental de arquitectura cerrado y revisado, con AT-01–AT-21; implementación y pruebas pendientes
-- [`07_navegacion_e_interfaces.md`](./docs/07_navegacion_e_interfaces.md) — estructura inicial de navegación e interfaces creada; diseño pendiente de completar
+- [`07_navegacion_e_interfaces.md`](./docs/07_navegacion_e_interfaces.md) — inventario de 34 interfaces, navegación y diseño representativo en Figma; 12 maquetas de escritorio, cuatro móviles y 41 componentes de diseño
 - [`08_planificacion_y_seguimiento.md`](./docs/08_planificacion_y_seguimiento.md) — calendario académico comunicado, capacidad disponible, horas estimadas por bloque, hitos históricos y seguimiento cronológico; planificación provisional, con seguimiento activo
 
 Los diagramas y sus fuentes editables se almacenan en [`docs/diagrams/`](./docs/diagrams/). La arquitectura incluye el [diagrama UML de componentes](./docs/diagrams/architecture/components.svg) ([fuente editable](./docs/diagrams/architecture/components.drawio)) y el [diagrama UML de despliegue y comunicaciones](./docs/diagrams/architecture/deployment.svg) ([fuente editable](./docs/diagrams/architecture/deployment.drawio)), ambos elaborados y revisados documentalmente.
@@ -135,14 +135,16 @@ Actualmente se han completado:
 - diagramas conceptual E/R y lógico-relacional, con fuentes Draw.io y exportaciones SVG
 - diseño documental de arquitectura cerrado y revisado, con 21 decisiones técnicas confirmadas
 - diagramas UML de componentes y despliegue, con fuentes Draw.io y exportaciones SVG
+- diseño general de navegación y 34 interfaces funcionales, con mapas editables y SVG
+- diseño visual representativo en [Figma](./design/figma/CafeRacer.fig), con [12 maquetas de escritorio](./design/interfaces/desktop/), [cuatro adaptaciones móviles](./design/interfaces/mobile/) y biblioteca de 41 componentes reutilizables y variantes
 
 La revisión integral cierra la fase de **diseño documental de arquitectura**. Los detalles pendientes se clasifican por fase en el apartado 12 de `docs/06_arquitectura.md`.
 
 La implementación de la aplicación todavía no ha comenzado.
 
-La fase de **diseño de navegación e interfaces** se ha iniciado documentalmente mediante la [estructura inicial de `07`](./docs/07_navegacion_e_interfaces.md). Sus apartados de diseño, diagrama de navegación y wireframes permanecen pendientes; no se considera completada la fase. El trabajo continuará con:
+El **diseño previo de interfaces** está elaborado y revisado y se integra documentalmente el 01/11/2026 en [navegación e interfaces](./docs/07_navegacion_e_interfaces.md). Las 16 maquetas representan 12 interfaces distintas y las ocho familias funcionales; no sustituyen el inventario de 34 interfaces. No se prevén mockups adicionales ni wireframes de baja fidelidad. Tipografías y tokens de Figma son referencias de diseño, sujetas a comprobación y ajustes al implementar. La aprobación gráfica definitiva de los mapas, los recursos gráficos definitivos y las pruebas siguen pendientes. El trabajo continuará con:
 
-- diseño de navegación e interfaces
+- actualización proporcionada de la memoria y la planificación
 - contratos y diseño detallado de la API
 - implementación de las funcionalidades mediante incrementos acotados y comprobables
 - ejecución y documentación de las pruebas
