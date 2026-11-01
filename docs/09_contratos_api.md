@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** ESTRUCTURA INICIAL — DISEÑO DE CONTRATOS PENDIENTE.
+**Estado:** API-01–API-04 CONFIRMADAS — PRIMER INCREMENTO SELECCIONADO Y DISEÑADO A NIVEL DE ALCANCE — CONTRATOS DETALLADOS, IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -107,13 +107,31 @@ La implementación de cada incremento podrá revelar necesidades de concreción.
 
 ## 4. Convenciones generales de la API
 
-**Estado:** PENDIENTE DE DEFINICIÓN DETALLADA.
+**Estado:** API-01–API-04 CONFIRMADAS — RESTO DE CONVENCIONES Y CONTRATOS PENDIENTES.
 
-Este apartado establecerá las convenciones transversales aplicables a las operaciones de CafeRacer.
+Este apartado recoge las convenciones transversales confirmadas y los aspectos pendientes de definición para las operaciones de CafeRacer.
 
 ### 4.1. Organización de rutas y métodos HTTP
 
-**PENDIENTE:** nomenclatura de recursos, prefijos, versionado, parámetros y correspondencia entre operaciones y métodos HTTP.
+#### 4.1.1. API-01 · Versionado de rutas
+
+Las rutas de la API utilizarán el prefijo `/api/v1`. Este versionado es independiente de la versión de la aplicación y de sus rutas de navegación.
+
+Una nueva versión solo se planteará cuando existan cambios incompatibles que justifiquen mantener contratos diferentes.
+
+#### 4.1.2. API-02 · Idioma de los recursos
+
+Los nombres técnicos de los recursos de la API estarán en inglés. Las rutas de navegación para el usuario y la documentación explicativa se mantendrán en español.
+
+El idioma de la API será independiente de una eventual internacionalización de la aplicación.
+
+#### 4.1.3. API-03 · Recursos en plural
+
+Los nombres de las colecciones de recursos utilizarán sustantivos en plural. Se mantendrá la coherencia semántica con el modelo de datos existente cuando corresponda.
+
+**Ejemplo ilustrativo:** `/api/v1/establishments` muestra la aplicación conjunta de API-01–API-03; no constituye todavía un contrato formal de consulta.
+
+**PENDIENTE:** inventario de rutas concretas, nombres definitivos de parámetros y correspondencia entre operaciones y métodos HTTP.
 
 ### 4.2. Identificadores y tipos de datos intercambiados
 
@@ -121,7 +139,17 @@ Este apartado establecerá las convenciones transversales aplicables a las opera
 
 ### 4.3. Solicitudes y respuestas JSON
 
-**PENDIENTE:** nomenclatura de propiedades, estructuras de recursos y colecciones, campos opcionales y tratamiento de valores ausentes.
+#### 4.3.1. API-04 · Nomenclatura de propiedades JSON
+
+Las propiedades de los objetos JSON intercambiados mediante la API utilizarán `camelCase` y nombres en inglés.
+
+El modelo de datos PostgreSQL conservará los nombres `snake_case` y los prefijos de columnas ya definidos. La transformación entre nombres de base de datos y propiedades del contrato se resolverá en el backend.
+
+El código JavaScript/JSX seguirá las convenciones habituales de `camelCase` para variables y propiedades.
+
+**Ejemplo ilustrativo:** la columna `est_trade_name` podrá exponerse como `tradeName`; este ejemplo no fija un esquema JSON ni los campos definitivos de una respuesta.
+
+**PENDIENTE:** esquemas JSON, estructuras de recursos y colecciones, campos opcionales y tratamiento de valores ausentes.
 
 ### 4.4. Validación de entradas
 
@@ -147,22 +175,40 @@ Este apartado establecerá las convenciones transversales aplicables a las opera
 
 ## 5. Primer incremento funcional vertical
 
-**Estado:** PENDIENTE DE SELECCIÓN Y APROBACIÓN.
+**Estado:** SELECCIONADO Y DISEÑADO A NIVEL DE ALCANCE — NO IMPLEMENTADO NI PROBADO.
 
-El primer incremento deberá conectar una interfaz React, operaciones del backend Express y persistencia PostgreSQL, incorporando las pruebas correspondientes.
+El primer incremento funcional vertical será la **consulta pública de establecimientos**.
 
-Su selección considerará:
+Referencias principales:
 
-- Cobertura de requisitos RFTP y casos de uso existentes.
-- Dependencias técnicas y funcionales.
-- Complejidad y riesgos de implementación.
-- Posibilidad de obtener un resultado funcional verificable.
-- Reutilización de la infraestructura en incrementos posteriores.
-- Calendario y competencias de DAW que deben acreditarse.
+- Requisito: [R05F02 · Consulta pública de establecimientos](03_requisitos_rftp.md#r05f02--consulta-pública-de-establecimientos).
+- Caso de uso: [CU-01 · Consultar información de la franquicia y establecimientos](04_casos_de_uso.md#cu-01--consultar-información-de-la-franquicia-y-establecimientos).
+- Interfaces: IF-02 e IF-03 del [inventario del área pública](07_navegacion_e_interfaces.md#32-inventario-del-área-pública--cu-01cu-06).
 
-Una vez seleccionado, se documentarán su alcance, las operaciones necesarias y la secuencia de implementación.
+### 5.1. Alcance inicial confirmado
 
-La finalización de un incremento parcial no implicará que todos los requisitos relacionados estén completamente implementados o probados.
+- Consulta del listado de establecimientos activos.
+- Consulta de la ficha individual de un establecimiento activo.
+- Integración real entre React, Express y PostgreSQL.
+- Uso de datos persistidos, con preparación reproducible de los datos de prueba.
+- Pruebas correspondientes al recorrido implementado.
+
+La consulta será pública, sin requerir autenticación ni membresía, y respetará la exclusión de establecimientos inactivos del listado y de las fichas disponibles, conforme a R05F02 y CU-01.
+
+### 5.2. Exclusiones del primer incremento
+
+- Geolocalización y búsqueda del establecimiento más cercano.
+- Gestión administrativa de establecimientos.
+- Integración de imágenes con Vercel Blob.
+- Registro, autenticación y funcionalidades privadas.
+
+### 5.3. Cobertura parcial y aspectos pendientes
+
+Este alcance no equivale a la cobertura completa de R05F02, CU-01 ni de IF-02 e IF-03. R05F02 incluye información y recursos cuya implementación completa no queda acreditada por este incremento; IF-02 e IF-03 también relacionan geolocalización y accesos privados que permanecen fuera de su alcance inicial. Las exclusiones no eliminan esos contenidos ni funcionalidades del proyecto.
+
+Los contratos completos, esquemas JSON, nombres definitivos de parámetros, códigos de respuesta, estructuras de errores y convenciones de paginación siguen pendientes. También permanece pendiente la representación de identificadores PostgreSQL `BIGINT` en JavaScript y JSON, según 4.2.
+
+La selección y el diseño a nivel de alcance no acreditan código implementado ni pruebas ejecutadas. La finalización posterior de este incremento parcial tampoco implicará que todos los requisitos e interfaces relacionados estén completamente implementados o probados.
 
 ---
 
@@ -220,7 +266,18 @@ Se distinguirán las pruebas previstas, diseñadas, implementadas y efectivament
 
 ## 8. Registro de decisiones y aspectos pendientes
 
-Este apartado recogerá las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto.
+**Estado:** API-01–API-04 CONFIRMADAS — PRIMER INCREMENTO SELECCIONADO A NIVEL DE ALCANCE — CONTRATOS DE OPERACIONES PENDIENTES.
+
+Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El contenido de cada acuerdo se desarrolla en el apartado 4.
+
+| Identificador | Decisión | Desarrollo | Condicionantes relacionados | Estado |
+| --- | --- | --- | --- | --- |
+| API-01 | Versionado de rutas | [4.1.1](#411-api-01--versionado-de-rutas) | AT-07 y AT-13 | CONFIRMADO |
+| API-02 | Idioma de los recursos | [4.1.2](#412-api-02--idioma-de-los-recursos) | AT-07 y N-01 | CONFIRMADO |
+| API-03 | Recursos en plural | [4.1.3](#413-api-03--recursos-en-plural) | AT-07 y convenciones del modelo de datos | CONFIRMADO |
+| API-04 | Nomenclatura de propiedades JSON | [4.3.1](#431-api-04--nomenclatura-de-propiedades-json) | AT-06, AT-07 y convenciones del modelo de datos | CONFIRMADO |
+
+La selección y el alcance parcial del primer incremento se recogen en el [apartado 5](#5-primer-incremento-funcional-vertical), con su trazabilidad a R05F02, CU-01 e IF-02/IF-03.
 
 Cada decisión deberá identificar su alcance, justificación y relación con los condicionantes existentes cuando corresponda.
 
@@ -228,7 +285,7 @@ Las propuestas pendientes no se presentarán como acuerdos confirmados.
 
 Los cambios posteriores deberán conservar la coherencia con los documentos de requisitos, permisos, modelo de datos, arquitectura y navegación.
 
-**Estado inicial:** no se han aprobado todavía convenciones adicionales ni contratos de operaciones en esta fase.
+**PENDIENTE:** completar las convenciones todavía abiertas del apartado 4 y definir progresivamente los contratos del apartado 6. API-01–API-04 no cierran el diseño de contratos ni resuelven el tratamiento de `BIGINT` en JSON.
 
 ---
 
@@ -244,4 +301,4 @@ La planificación y las desviaciones temporales se mantendrán en [08 · Planifi
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 
-**Siguiente trabajo:** seleccionar el primer incremento funcional vertical y resolver, una a una, las convenciones transversales necesarias para sus operaciones.
+**Siguiente trabajo:** resolver, una a una, las convenciones transversales pendientes y definir los contratos necesarios para el incremento de consulta pública de establecimientos antes de implementar sus operaciones.

@@ -20,7 +20,7 @@ La documentación contenida en `docs/` constituye la referencia interna estable 
 | [`06_arquitectura.md`](06_arquitectura.md)                               | Arquitectura técnica, AT-01–AT-21 y diagramas UML de componentes y despliegue                | Diseño documental cerrado y revisado; implementación y pruebas pendientes   |
 | [`07_navegacion_e_interfaces.md`](07_navegacion_e_interfaces.md)         | Inventario y diseño general de navegación, interfaces y accesibilidad                        | Diseño previo cerrado y aprobado; implementación y pruebas pendientes       |
 | [`08_planificacion_y_seguimiento.md`](08_planificacion_y_seguimiento.md) | Calendario, capacidad disponible, horas estimadas por bloque, hitos y controles cronológicos | Planificación inicial provisional; seguimiento activo                       |
-| [`09_contratos_api.md`](09_contratos_api.md)                             | Estructura para convenciones HTTP, contratos por incremento y trazabilidad de pruebas        | Estructura inicial en elaboración; contratos pendientes de definición       |
+| [`09_contratos_api.md`](09_contratos_api.md)                             | Convenciones HTTP, alcance de incrementos y contratos con trazabilidad de pruebas            | Convenciones iniciales confirmadas; contratos en elaboración                |
 
 ---
 
@@ -53,7 +53,7 @@ Cada nuevo conjunto de diagramas deberá conservar, siempre que sea posible:
 
 La documentación se desarrolla de forma progresiva y relacionada.
 
-El flujo principal actual es: **Contexto y alcance → Actores y permisos → RFTP → Casos de uso → Modelo de datos → Arquitectura técnica → Navegación e interfaces → Contratos de API (estructura inicial en elaboración)**
+El flujo principal actual es: **Contexto y alcance → Actores y permisos → RFTP → Casos de uso → Modelo de datos → Arquitectura técnica → Navegación e interfaces → Contratos de API (en elaboración)**
 
 Cada documento debe apoyarse en las decisiones ya consolidadas en los anteriores sin duplicarlas innecesariamente.
 
@@ -111,6 +111,6 @@ El cierre documental del 01/11/2026 incorpora 12 maquetas de escritorio y cuatro
 
 La implementación de la aplicación todavía no ha comenzado y los servicios no se consideran configurados ni desplegados. La [planificación inicial](08_planificacion_y_seguimiento.md) es provisional y su seguimiento permanece activo. El diseño previo de navegación e interfaces está cerrado y aprobado; su cierre documental no acredita implementación, infraestructura ni pruebas ejecutadas. IF-05 conserva la descarga GPX con orientación mediante popup para usuarios sin autorización y comprobación efectiva de cuenta y membresía activas en el backend; sus enlaces de mapas y GPS son salidas externas, sin navegación GPS ofrecida por CafeRacer.
 
-La fase de [contratos de API](09_contratos_api.md) dispone de una estructura inicial en elaboración desde el 01/11/2026. Recoge los condicionantes heredados y organiza los apartados pendientes; todavía no se han aprobado convenciones adicionales ni contratos de operaciones. El siguiente trabajo es seleccionar y aprobar el primer incremento funcional vertical y definir las convenciones transversales y los contratos necesarios antes de implementar sus operaciones, conforme al seguimiento de `08`. Esta incorporación no acredita API implementada ni pruebas ejecutadas.
+La fase de [contratos de API](09_contratos_api.md), iniciada documentalmente el 01/11/2026, recoge API-01–API-04 confirmadas sobre versionado, idioma de recursos, colecciones en plural y propiedades JSON. El primer incremento está seleccionado y diseñado a nivel de alcance: consulta pública del listado y la ficha de establecimientos activos, con cobertura parcial de R05F02, CU-01 e IF-02/IF-03. El siguiente trabajo es resolver las convenciones transversales pendientes y definir los contratos necesarios antes de implementar sus operaciones, conforme al seguimiento de `08`. El diseño detallado de contratos, el tratamiento de `BIGINT` en JSON, la implementación y las pruebas siguen pendientes.
 
 Los documentos posteriores se incorporarán a este índice a medida que se definan y creen, evitando registrar como estable documentación que todavía no exista o no haya sido validada.
