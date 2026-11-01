@@ -99,6 +99,7 @@ Actualmente la documentación principal incluye:
 - [`06_arquitectura.md`](./docs/06_arquitectura.md) — diseño documental de arquitectura cerrado y revisado, con AT-01–AT-21; implementación y pruebas pendientes
 - [`07_navegacion_e_interfaces.md`](./docs/07_navegacion_e_interfaces.md) — inventario de 34 interfaces, navegación y diseño representativo en Figma; 12 maquetas de escritorio, cuatro móviles y 41 componentes de diseño
 - [`08_planificacion_y_seguimiento.md`](./docs/08_planificacion_y_seguimiento.md) — calendario académico comunicado, capacidad disponible, horas estimadas por bloque, hitos históricos y seguimiento cronológico; planificación provisional, con seguimiento activo
+- [`09_contratos_api.md`](./docs/09_contratos_api.md) — estructura inicial en elaboración para convenciones HTTP y contratos por incremento funcional; contratos pendientes de definición
 
 Los diagramas y sus fuentes editables se almacenan en [`docs/diagrams/`](./docs/diagrams/). La arquitectura incluye el [diagrama UML de componentes](./docs/diagrams/architecture/components.svg) ([fuente editable](./docs/diagrams/architecture/components.drawio)) y el [diagrama UML de despliegue y comunicaciones](./docs/diagrams/architecture/deployment.svg) ([fuente editable](./docs/diagrams/architecture/deployment.drawio)), ambos elaborados y revisados documentalmente.
 
@@ -145,7 +146,7 @@ La implementación de la aplicación todavía no ha comenzado.
 El **diseño previo de navegación e interfaces** está cerrado y aprobado por el autor el 01/11/2026 en [navegación e interfaces](./docs/07_navegacion_e_interfaces.md). Las 16 maquetas representan 12 interfaces distintas y las ocho familias funcionales; no sustituyen el inventario de 34 interfaces. Tipografías y tokens de Figma son referencias de diseño, sujetas a comprobación y ajustes al implementar. Ambos mapas están aprobados definitivamente en su composición y contenido actuales. Los recursos gráficos definitivos, las concreciones de implementación y las pruebas siguen pendientes. El trabajo continuará con:
 
 - actualización proporcionada de la memoria y la planificación
-- contratos y diseño detallado de la API
+- definición progresiva de convenciones y contratos en [contratos de API](./docs/09_contratos_api.md), cuya estructura inicial ya está creada
 - implementación de las funcionalidades mediante incrementos acotados y comprobables
 - ejecución y documentación de las pruebas
 - despliegue
