@@ -5,7 +5,7 @@
 **Alumno:** Víctor García Vigil  
 **Tutor:** José Manuel Prieto Gordo  
 **Curso:** 2026  
-**Estado:** Definición funcional consolidada · Diseños de datos y arquitectura cerrados documentalmente · Diseño previo de interfaces elaborado y revisado · Implementación y pruebas pendientes
+**Estado:** Definición funcional consolidada · Diseños de datos y arquitectura cerrados documentalmente · Diseño previo de navegación e interfaces cerrado y aprobado · Implementación y pruebas pendientes
 
 ## Descripción
 
@@ -142,7 +142,7 @@ La revisión integral cierra la fase de **diseño documental de arquitectura**. 
 
 La implementación de la aplicación todavía no ha comenzado.
 
-El **diseño previo de interfaces** está elaborado y revisado y se integra documentalmente el 01/11/2026 en [navegación e interfaces](./docs/07_navegacion_e_interfaces.md). Las 16 maquetas representan 12 interfaces distintas y las ocho familias funcionales; no sustituyen el inventario de 34 interfaces. No se prevén mockups adicionales ni wireframes de baja fidelidad. Tipografías y tokens de Figma son referencias de diseño, sujetas a comprobación y ajustes al implementar. La aprobación gráfica definitiva de los mapas, los recursos gráficos definitivos y las pruebas siguen pendientes. El trabajo continuará con:
+El **diseño previo de navegación e interfaces** está cerrado y aprobado por el autor el 01/11/2026 en [navegación e interfaces](./docs/07_navegacion_e_interfaces.md). Las 16 maquetas representan 12 interfaces distintas y las ocho familias funcionales; no sustituyen el inventario de 34 interfaces. Tipografías y tokens de Figma son referencias de diseño, sujetas a comprobación y ajustes al implementar. Ambos mapas están aprobados definitivamente en su composición y contenido actuales. Los recursos gráficos definitivos, las concreciones de implementación y las pruebas siguen pendientes. El trabajo continuará con:
 
 - actualización proporcionada de la memoria y la planificación
 - contratos y diseño detallado de la API

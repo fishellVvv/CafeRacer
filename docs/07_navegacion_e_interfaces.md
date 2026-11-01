@@ -2,13 +2,13 @@
 
 ## Estado del documento
 
-**Estado:** DISEÑO PREVIO DE INTERFACES ELABORADO Y REVISADO — INVENTARIO IF-01–IF-34 Y DISEÑO GENERAL DOCUMENTADOS — 12 MAQUETAS DE ESCRITORIO, 4 ADAPTACIONES MÓVILES Y BIBLIOTECA FIGMA DE 41 COMPONENTES — APROBACIÓN GRÁFICA DE MAPAS, CONCRECIONES DE IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** DISEÑO PREVIO DE NAVEGACIÓN E INTERFACES CERRADO Y APROBADO — INVENTARIO IF-01–IF-34, MAPAS DE NAVEGACIÓN Y DISEÑO VISUAL REPRESENTATIVO DOCUMENTADOS — CONCRECIONES DE IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 Este documento define progresivamente la navegación, organización funcional, interfaces y sistema visual de CafeRacer.
 
 Su objetivo es proporcionar una referencia estable para implementar el frontend y elaborar los apartados correspondientes de la memoria académica del TFG.
 
-El cierre documental del 01/11/2026 incorpora el diseño representativo realizado en Figma. Se distinguen las decisiones funcionales confirmadas, los valores utilizados en las maquetas, los recursos gráficos provisionales y las concreciones técnicas y verificaciones todavía pendientes. Las maquetas actuales completan la representación visual previa; no se prevén mockups adicionales ni wireframes de baja fidelidad.
+El cierre documental del 01/11/2026 registra la aprobación definitiva por el autor de ambos mapas de navegación y del diseño visual representativo realizado en Figma. Se distinguen las decisiones funcionales confirmadas, los valores utilizados en las maquetas, los recursos gráficos provisionales y las concreciones técnicas y verificaciones todavía pendientes. Las maquetas actuales constituyen la referencia visual previa a la implementación.
 
 La existencia de este documento no acredita interfaces implementadas, pruebas ejecutadas ni funcionalidades verificadas.
 
@@ -195,7 +195,7 @@ CU-11, CU-12 y CU-15 reutilizan las fichas públicas según 3.4; no se crean ver
 | Cancelar una reserva propia | Desde IF-17, dentro de las condiciones de CU-14, conservando el historial y devolviendo los créditos consumidos cuando corresponda. | CU-14 | R10F04, R04F07 |
 | Descargar un GPX | Desde IF-05 o IF-08, cuando exista archivo y el contexto esté autorizado; exige cuenta y membresía activas. Una ruta no publicada puede ofrecer el GPX desde una salida accesible sin incorporarse al catálogo público. | CU-15 | R06F05 |
 
-Las reservas de eventos, salidas y aparcamiento conservan todas las comprobaciones de acceso, plazo, capacidad, duplicidad y créditos de sus casos de uso. Las confirmaciones, rechazos, errores y resultados se asociarán a la interfaz de origen según EI-01, con diálogos de uso selectivo conforme a 10.4. Su composición visual final sigue pendiente y no originan automáticamente nuevas páginas.
+Las reservas de eventos, salidas y aparcamiento conservan todas las comprobaciones de acceso, plazo, capacidad, duplicidad y créditos de sus casos de uso. Las confirmaciones, rechazos, errores y resultados se asociarán a la interfaz de origen según EI-01, con diálogos de uso selectivo conforme a 10.4. Su materialización en componentes reales y su verificación corresponden a implementación y pruebas, sin originar automáticamente nuevas páginas.
 
 ### 3.5. Inventario de gestión de establecimientos — CU-16–CU-22
 
@@ -276,19 +276,18 @@ Las 16 maquetas de 11.2 representan 12 interfaces distintas y los patrones de la
 - Las rutas secundarias de detalle, creación y edición cuya separación en páginas todavía no se ha cerrado; la composición visual detallada de menús y los mecanismos concretos de cambio entre espacios.
 - La traducción a componentes reales de los layouts y patrones diseñados, la selección técnica final de tipografías y tokens y los recursos gráficos definitivos. El filtro visual de Agenda está representado conforme a P-04, sin añadir otros filtros.
 - Los valores finales de breakpoints, dimensiones y presentación de controles, mensajes y estados, y su comprobación en componentes reales. RD-01, AC-01 y EI-01 ya definen los criterios generales de los apartados 9 y 10 a partir de L-06.
-- La materialización de estados e interacciones no acreditados por las maquetas estáticas. La colección representativa de 11.2 está completada; no se prevén mockups adicionales ni wireframes de baja fidelidad. Los mapas se recogen en 4.8 y 11.1.
-- La inspección y aprobación gráfica definitiva de ambos mapas por el autor, diferenciadas de la revisión de contenidos visibles y de las comprobaciones técnicas realizadas.
+- La materialización de estados e interacciones no acreditados por las maquetas estáticas. La colección representativa de 11.2 está completada y aprobada. Los mapas se recogen en 4.8 y 11.1.
 - La presentación concreta de la consulta común de reservas y participantes y los parámetros de sus filtros contextuales, sin reabrir la ubicación funcional confirmada en N-05.
 - La implementación y las pruebas de navegación, incluido el tratamiento de identificadores `BIGINT` en JavaScript sin pérdida de precisión, sin fijar ahora una solución concreta.
 - Las demás decisiones expresamente abiertas en los documentos de referencia, sin considerarlas resueltas por completar el inventario.
 
 La recuperación de contraseña continúa pendiente de decisión funcional y no se incorpora al inventario confirmado. Se conservan «Agenda» y «Mi cuenta» como entradas de navegación acordadas, sin introducir terminología de marca adicional.
 
-El inventario y el diseño documental funcional y técnico de navegación están definidos, con N-03 y N-04 revisadas por P-03. Los apartados 5–10 documentan REC-01–REC-10, L-01–L-06, V-01–V-05, P-01–P-04, RD-01, AC-01 y EI-01. El diseño general no finaliza todo este documento ni acredita implementación o pruebas: permanecen pendientes las concreciones visuales y técnicas, wireframes, aprobación gráfica de los mapas y verificaciones asignadas a sus fases posteriores.
+El inventario y el diseño documental funcional y técnico de navegación están definidos, con N-03 y N-04 revisadas por P-03. Los apartados 5–10 documentan REC-01–REC-10, L-01–L-06, V-01–V-05, P-01–P-04, RD-01, AC-01 y EI-01. El diseño previo queda cerrado y aprobado; permanecen pendientes su materialización, los ajustes técnicos y las verificaciones asignadas a implementación y pruebas. El cierre no acredita funcionalidades implementadas ni pruebas ejecutadas.
 
 ## 4. Áreas, rutas y mapa de navegación
 
-**Estado:** DISEÑO DOCUMENTAL FUNCIONAL Y TÉCNICO DE NAVEGACIÓN CERRADO — APROBACIÓN GRÁFICA, IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** DISEÑO DOCUMENTAL FUNCIONAL Y TÉCNICO DE NAVEGACIÓN CERRADO — MAPAS APROBADOS DEFINITIVAMENTE — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 ### 4.1. Criterios y arquitectura de navegación
 
@@ -415,7 +414,7 @@ Se mantienen R02F01–R02F06, las restricciones de titularidad y ámbito de [act
 | Recurso inexistente o no disponible públicamente | No mostrar como contenido público recursos inexistentes, inactivos cuando corresponda, retirados o no publicados; no revelar información protegida. |
 | URL inexistente | Presentar un tratamiento de página no encontrada, sin confundirlo con falta de sesión o de permisos. |
 
-Las reservas de salidas y eventos exclusivos y las descargas GPX requieren membresía activa según sus propias reglas; no es un requisito general de las fichas públicas ni del aparcamiento privado. La expiración posterior de membresía conserva las reservas exclusivas ya confirmadas conforme a CU-14. EI-01 define el tratamiento común de estos estados en 10.3, con mensajes y composición final pendientes, sin añadir endpoints, códigos HTTP ni implementación de guards.
+Las reservas de salidas y eventos exclusivos y las descargas GPX requieren membresía activa según sus propias reglas; no es un requisito general de las fichas públicas ni del aparcamiento privado. La expiración posterior de membresía conserva las reservas exclusivas ya confirmadas conforme a CU-14. EI-01 define el tratamiento común de estos estados en 10.3, con mensajes y materialización en componentes reales pendientes de implementación, sin añadir endpoints, códigos HTTP ni implementación de guards.
 
 ### 4.8. Diagramas de navegación
 
@@ -431,9 +430,9 @@ El mapa de gestión revisado conserva el acceso contextual por `/gestion`, la as
 
 ![Mapa de navegación de gestión y administración de CafeRacer](diagrams/navigation/management.svg)
 
-Ambos mapas están elaborados y publicados, con lienzos ajustados al contenido, aproximadamente 20 px de margen exterior y SVG independientes con fondo transparente, sin proporción A4 obligatoria. La verificación técnica de la fuente y las exportaciones está realizada según las comprobaciones documentadas en 11.1. **La revisión y aprobación gráfica definitiva por el autor del TFG está PENDIENTE**: comprende composición, legibilidad, distribución, conexiones y acabado gráfico. La elaboración y las comprobaciones técnicas no equivalen a esa aprobación ni acreditan navegación implementada o pruebas ejecutadas.
+Ambos mapas están elaborados y publicados, con lienzos ajustados al contenido, aproximadamente 20 px de margen exterior y SVG independientes con fondo transparente, sin proporción A4 obligatoria. La verificación técnica de la fuente y las exportaciones está realizada según las comprobaciones documentadas en 11.1. **Ambos mapas han sido revisados y aprobados definitivamente por el autor del TFG el 01/11/2026**, en su composición y contenido actuales. La aprobación y las comprobaciones técnicas no acreditan navegación implementada ni pruebas ejecutadas.
 
-Las rutas y permisos vigentes prevalecen para la revisión gráfica. Ambas páginas y sus SVG se presentan como propuestas con los contenidos visibles revisados, sin títulos, subtítulos ni notas externas. Se conservan encabezados funcionales, nodos, relaciones, nombres, IF y rutas; la corrección de los rótulos de entrada del segundo mapa refleja P-03 sin añadir nodos ni operaciones. Los rellenos pastel se armonizan con los diagramas consolidados de arquitectura y modelo de datos, manteniendo el reparto semántico y los colores de texto, bordes y conectores. `informacion` y `/admin/establecimientos` conservan sus funciones de edición. La aprobación gráfica definitiva de ambos mapas sigue pendiente del autor.
+Ambas páginas y sus SVG están aprobados como representación de las rutas y permisos vigentes, sin títulos, subtítulos ni notas externas. Se conservan encabezados funcionales, nodos, relaciones, nombres, IF y rutas; la corrección de los rótulos de entrada del segundo mapa refleja P-03 sin añadir nodos ni operaciones. Los rellenos pastel se armonizan con los diagramas consolidados de arquitectura y modelo de datos, manteniendo el reparto semántico y los colores de texto, bordes y conectores. `informacion` y `/admin/establecimientos` conservan sus funciones de edición.
 
 ## 5. Recorridos principales por actor
 
@@ -585,13 +584,13 @@ Se define la estructura común de las áreas, coherente con las interfaces y rut
 
 La cabecera global reúne la identidad de CafeRacer con enlace a Inicio y los accesos principales de 4.2: Establecimientos, Rutas, Agenda, Merchandising y Aparcamiento. Este último conduce a un servicio privado, sin hacer pública su disponibilidad. Ofrece registro e inicio de sesión cuando corresponda; para usuarios autenticados, «Mi cuenta» y la acción de cierre de sesión. Gestión se ofrece a gestores y administradores, y Administración general solo al administrador general. Un gestor sin asignación conserva el acceso informativo de `/gestion` definido en N-03, sin operaciones locales.
 
-Las opciones reflejan el estado autenticado y los permisos vigentes, sin sustituir la comprobación del backend. El cierre de sesión aplica REC-02 y AT-09; no añade una pantalla. Los criterios cromáticos se concretan en V-02; altura, posición exacta de controles y composición gráfica detallada siguen pendientes.
+Las opciones reflejan el estado autenticado y los permisos vigentes, sin sustituir la comprobación del backend. El cierre de sesión aplica REC-02 y AT-09; no añade una pantalla. Los criterios cromáticos se concretan en V-02 y la composición representativa en 11.2; la adaptación y las dimensiones de los controles reales se comprobarán al implementar.
 
 ### 6.2. L-02 · Layout público
 
 Inicio, establecimientos, rutas, Agenda y merchandising comparten cabecera, navegación principal, contenedor de contenido adaptable y pie público. No tendrán menú lateral permanente. El contenido conserva la relación entre cada listado y sus fichas y utiliza las mismas fichas para visitantes y usuarios autenticados, adaptando las acciones disponibles a sus permisos.
 
-Registro e inicio de sesión emplean la estructura general de la aplicación con sus formularios funcionales, sin crear una aplicación o navegación pública duplicada. Los patrones funcionales de listados, fichas y formularios se concretan en 8; su composición visual detallada y wireframes siguen pendientes.
+Registro e inicio de sesión emplean la estructura general de la aplicación con sus formularios funcionales, sin crear una aplicación o navegación pública duplicada. Los patrones funcionales de listados, fichas y formularios se concretan en 8 y su diseño visual representativo aprobado se recoge en 11.2. Su materialización y verificación corresponden a implementación y pruebas.
 
 ### 6.3. L-03 · Layout de «Mi cuenta»
 
@@ -609,7 +608,7 @@ El gestor asignado entra en IF-33 en la base de su establecimiento; sin asignaci
 
 `/admin` muestra IF-34 como entrada habitual. El área combina cabecera global, acceso al dashboard, navegación propia para las siete secciones IF-26–IF-32 y contenido compartido de listados, detalles y formularios. P-03 revisa expresamente la anterior redirección y exclusión del dashboard en N-04; su estructura funcional se documenta en 8.8.
 
-La reutilización de elementos de gestión, como la edición de rutas o la información operativa local, conserva sus reglas y evita duplicar interfaces por rol. El cambio al contexto de un establecimiento utiliza L-04; no convierte sus funciones locales en ámbitos centrales nuevos. Las opciones y acciones de cada sección respetan su autorización y las consultas de solo lectura. IF-34 reutiliza información existente sin funciones analíticas nuevas; la composición gráfica detallada de la navegación sigue pendiente.
+La reutilización de elementos de gestión, como la edición de rutas o la información operativa local, conserva sus reglas y evita duplicar interfaces por rol. El cambio al contexto de un establecimiento utiliza L-04; no convierte sus funciones locales en ámbitos centrales nuevos. Las opciones y acciones de cada sección respetan su autorización y las consultas de solo lectura. IF-34 reutiliza información existente sin funciones analíticas nuevas; la navegación toma como referencia el diseño aprobado de 11.2; su materialización e interacción se comprobarán al implementar.
 
 ### 6.6. L-06 · Navegación responsive
 
@@ -636,13 +635,13 @@ Las estructuras anteriores organizan áreas y navegación; los componentes funci
 
 Los datos procedentes del servidor seguirán gestionándose según AT-14, separados del estado local o compartido de interfaz; React Context se utilizará cuando sea necesario, sin replicar la autoridad del backend. El contexto de usuario y la caché privada respetarán AT-09 y AT-14, incluida la limpieza de datos al cerrar sesión o cambiar de identidad. Esta estructura no resuelve la configuración concreta de consultas, caché, mutaciones o sesiones.
 
-L-01–L-06 concretan estructura y responsabilidades y se complementan con la base visual de 7, las familias de 8 y los criterios generales RD-01, AC-01 y EI-01 de 9 y 10. L-04 y L-05 conservan los dashboards confirmados por P-03. La composición representativa está elaborada según 11.2; permanecen pendientes los ajustes de adaptación en componentes reales, la implementación y las pruebas. Ambos mapas incorporan P-03 como propuestas con contenidos visibles revisados y exportaciones regeneradas. La aprobación gráfica definitiva de ambos sigue pendiente del autor.
+L-01–L-06 concretan estructura y responsabilidades y se complementan con la base visual de 7, las familias de 8 y los criterios generales RD-01, AC-01 y EI-01 de 9 y 10. L-04 y L-05 conservan los dashboards confirmados por P-03. La composición representativa está elaborada según 11.2; permanecen pendientes los ajustes de adaptación en componentes reales, la implementación y las pruebas. Ambos mapas incorporan P-03, cuentan con exportaciones regeneradas y están aprobados definitivamente por el autor.
 
 ## 7. Identidad visual y componentes
 
 **Estado:** V-01–V-05 DOCUMENTADAS — SISTEMA VISUAL Y COMPONENTES DEFINIDOS EN FIGMA — TRADUCCIÓN A CSS Y VALIDACIÓN EN COMPONENTES REALES PENDIENTES.
 
-La imagen facilitada inicialmente por el autor orientó la atmósfera, el color y la jerarquía. La referencia actual es el diseño editable de Figma y sus exportaciones, localizados en 11.2. La página «00 · Guía visual» reúne fundamentos y biblioteca; la imagen conceptual y la página de mockups independientes se han eliminado del archivo según confirma el autor. Las decisiones siguientes concretan AT-15 para la parte pública, «Mi cuenta», gestión y administración, sin acreditar CSS ni componentes implementados. Los valores de las maquetas podrán ajustarse justificadamente al desarrollar.
+La referencia visual aprobada es el diseño editable de Figma y sus exportaciones, localizados en 11.2. La página «00 · Guía visual» reúne fundamentos y biblioteca. Las decisiones siguientes concretan AT-15 para la parte pública, «Mi cuenta», gestión y administración, sin acreditar CSS ni componentes implementados. Los valores de las maquetas podrán ajustarse justificadamente al desarrollar.
 
 ### 7.1. V-01 · Dirección estética
 
@@ -654,7 +653,7 @@ Ladrillo rojo visto, maderas cálidas, cuero, acero, motocicletas clásicas y ne
 
 La fotografía podrá tener protagonismo en la portada y acompañar tarjetas y fichas cuando haya imágenes. Su encuadre y tratamiento deben preservar la lectura de los textos. Texturas, iconos y motivos industriales serán apoyos puntuales, sin recargar los controles ni sustituir etiquetas comprensibles.
 
-La referencia no aprueba su logotipo concreto, eslóganes, textos publicitarios, fotografías definitivas, contenidos de ejemplo ni funciones adicionales. En particular, no incorpora búsqueda global, funciones sociales, aportaciones de usuarios, directorios de negocios externos ni acciones de comunidad ajenas al alcance. Los accesos de la portada remiten a las secciones existentes.
+Los recursos gráficos y contenidos de ejemplo de las maquetas no se consideran recursos definitivos de producción ni añaden funcionalidades. El alcance no incluye búsqueda global, funciones sociales, aportaciones de usuarios, directorios de negocios externos ni acciones de comunidad ajenas al proyecto. Los accesos de la portada remiten a las secciones existentes.
 
 ### 7.2. V-02 · Esquema cromático
 
@@ -748,19 +747,19 @@ El catálogo siguiente resume esas responsabilidades y complementa L-01–L-06, 
 | Listados y tablas | Encabezados y valores comparables, con densidad adecuada al trabajo | Consultar colecciones y estados; ofrecer únicamente las acciones y filtros confirmados para cada ámbito. |
 | Etiquetas de estado | Texto y apoyo visual coherentes, sin depender solo del color | Identificar estado de cuenta, solicitud, publicación, cancelación o reserva según su dominio. |
 | Mensajes de validación | Asociación reconocible con el campo o la operación, lectura accesible | Explicar el problema y orientar su corrección sin exponer datos protegidos. |
-| Diálogos de confirmación | Operación, destinatario o recurso e impacto claramente diferenciados | Obtener confirmación expresa cuando corresponda y permitir desistir sin ejecutar la operación. Tratamiento común en 10.4 y composición visual final pendiente. |
+| Diálogos de confirmación | Operación, destinatario o recurso e impacto claramente diferenciados | Obtener confirmación expresa cuando corresponda y permitir desistir sin ejecutar la operación. Tratamiento común en 10.4, pendiente de materialización y verificación en componentes reales. |
 | Navegación contextual | Jerarquía y ubicación actual comprensibles | Mantener área, establecimiento o recurso seleccionado y respetar permisos. |
 | Contenedores y encabezados de sección | Separaciones y tipografía compartidas | Agrupar contenido relacionado y orientar su lectura, sin añadir ámbitos funcionales. |
 | Indicadores de resumen | Valor y denominación legibles; presentación sobria | Mostrar datos o recuentos existentes de IF-13, IF-33 e IF-34, sin analítica avanzada. |
 | Presentación de imágenes | Encuadre coherente y lectura de contenido adyacente | Respetar principal y orden disponibles; prever ausencia de imagen y alternativas textuales según su función. |
 
-La distinción visual de un control no modifica autorizaciones, validaciones ni garantías transaccionales. Los diálogos y estados asociados no crean por sí solos nuevas páginas. La iconografía definitiva y los recursos gráficos concretos se seleccionarán posteriormente; no se incorpora una biblioteca por influencia de la imagen conceptual.
+La distinción visual de un control no modifica autorizaciones, validaciones ni garantías transaccionales. Los diálogos y estados asociados no crean por sí solos nuevas páginas. La iconografía definitiva y los recursos gráficos concretos se seleccionarán durante la implementación, sin incorporar bibliotecas no confirmadas.
 
 ### 7.7. Estados visuales y concreciones pendientes
 
 La identidad deberá admitir carga, listados vacíos, errores de validación, confirmación, rechazo por reglas de negocio, sesión expirada y restricciones de autorización o membresía. Las etiquetas no confundirán carga con cero resultados ni una operación solicitada con una operación confirmada por el servidor.
 
-Se mantiene como objetivo una legibilidad y contraste compatibles con [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/), con texto legible sobre imágenes y comunicación que no dependa solo del color. La [referencia de contraste de W3C](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum) orientará la comprobación de las combinaciones reales. No se afirma conformidad ni pruebas superadas a partir de la paleta o la referencia conceptual.
+Se mantiene como objetivo una legibilidad y contraste compatibles con [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/), con texto legible sobre imágenes y comunicación que no dependa solo del color. La [referencia de contraste de W3C](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum) orientará la comprobación de las combinaciones reales. No se afirma conformidad ni pruebas superadas a partir de la paleta o las maquetas.
 
 El diseño visual representativo, las familias utilizadas y las escalas de Figma están elaborados. Permanecen pendientes la selección técnica final y traducción de fuentes y tokens a CSS, recursos gráficos e iconografía definitivos y los ajustes de composición que exija la implementación. RD-01 y AC-01 definen adaptación, accesibilidad y comprobación prevista en 9; EI-01 define estados y confirmaciones en 10, con criterios de foco y comunicación accesible. La materialización de estados e interacciones, su implementación y pruebas siguen pendientes. Los apartados 7 y 8 conservan la base visual y funcional de ese trabajo.
 
@@ -772,7 +771,7 @@ Las familias agrupan patrones reutilizables para IF-01–IF-34; no equivalen a o
 
 | ID | Decisión y estado | Aplicación |
 | --- | --- | --- |
-| P-01 | ACEPTACIÓN INICIAL · organización en ocho familias | Base de 8.1–8.8, con cobertura de las 34 interfaces y reutilización de patrones. Las maquetas de 11.2 representan sus patrones; no se prevén wireframes adicionales. |
+| P-01 | ACEPTACIÓN INICIAL · organización en ocho familias | Base de 8.1–8.8, con cobertura de las 34 interfaces y reutilización de patrones. Las maquetas aprobadas de 11.2 representan sus patrones. |
 | P-02 | CONFIRMADO · fichas públicas compartidas con acciones adaptadas | Una misma ficha según sesión, membresía y permisos, manteniendo la autorización del backend. |
 | P-03 | CONFIRMADO · dos dashboards sencillos como entradas habituales | IF-33 en la base del establecimiento e IF-34 en `/admin`; revisa expresamente las entradas anteriores de N-03, N-04, L-04 y L-05. |
 | P-04 | CONFIRMADO · filtro sencillo de tipo en Agenda | Todos, eventos y salidas; próximas actividades como presentación inicial, sin calendario avanzado. |
@@ -785,7 +784,7 @@ Los campos y relaciones proceden del [modelo lógico-relacional](05_modelo_de_da
 
 **Estructura de información:** presentación estática de CafeRacer con una jerarquía editorial clara y accesos destacados a Establecimientos, Rutas, Agenda y Merchandising. Puede utilizar fotografía de alto impacto con texto legible y la identidad de V-01–V-04. El contenido corporativo no requiere un gestor de contenidos nuevo.
 
-**Controles y relaciones:** enlaces a los listados públicos y acceso a registro, autenticación y espacios autorizados mediante L-01. Los textos de los accesos deben corresponder a sus destinos reales; la imagen conceptual no incorpora una sección social o de comunidad independiente.
+**Controles y relaciones:** enlaces a los listados públicos y acceso a registro, autenticación y espacios autorizados mediante L-01. Los textos de los accesos deben corresponder a sus destinos reales; el alcance no incluye una sección social o de comunidad independiente.
 
 **Reutilización, estados y restricciones:** contenedores, encabezados, enlaces, botones de navegación y presentación de imágenes de 7.6. La composición admite recursos gráficos pendientes y diferencia el contenido editorial de cualquier dato dinámico autorizado. No introduce publicaciones de usuarios ni servicios adicionales. Referencias: CU-01 y R05F01.
 
@@ -932,7 +931,7 @@ Se utilizará un enfoque **mobile-first** con CSS estándar, CSS Modules, CSS Gr
 | Tablet | Distribución ajustada al contenido; la navegación secundaria podrá ser más compacta, manteniendo su jerarquía y el acceso a todas las secciones autorizadas. |
 | Móvil | Cabecera compacta y mecanismo desplegable accesible para la navegación principal. Cada área privada conserva navegación secundaria propia adaptada al espacio, sin que ambas navegaciones ocupen innecesariamente una parte permanente de la pantalla. |
 
-Los cambios de formato no eliminarán opciones autorizadas ni modificarán el destino de `/gestion`, el dashboard local IF-33 o `/admin` con IF-34. El establecimiento gestionado y la sección activa seguirán siendo reconocibles. Los desplegables deberán poder abrirse, recorrerse y cerrarse mediante teclado y comunicar su estado, conforme a AC-01. La presentación exacta de los controles queda pendiente de composición visual y verificación.
+Los cambios de formato no eliminarán opciones autorizadas ni modificarán el destino de `/gestion`, el dashboard local IF-33 o `/admin` con IF-34. El establecimiento gestionado y la sección activa seguirán siendo reconocibles. Los desplegables deberán poder abrirse, recorrerse y cerrarse mediante teclado y comunicar su estado, conforme a AC-01. La materialización y el comportamiento de los controles se ajustarán y verificarán durante la implementación.
 
 #### 9.1.2. Adaptación del contenido y los controles
 
@@ -1094,32 +1093,32 @@ EI-01 conecta los patrones de P-01–P-04 y los recorridos del apartado 5 con la
 
 Quedan definidos documentalmente el tratamiento general de estados, las confirmaciones selectivas y los criterios de continuación. Las maquetas y la biblioteca aportan referencias visuales; permanecen pendientes los estados no representados, textos concretos, ajustes técnicos de tokens, implementación de foco y anuncios accesibles, contratos de errores y recuperación de la API, integración de sesiones y caché y ejecución de pruebas. Completar EI-01 no acredita componentes implementados ni resultados funcionales, responsive o de accesibilidad.
 
-## 11. Diagramas, wireframes y seguimiento
+## 11. Diagramas, diseño visual y seguimiento
 
 Los recursos existentes se consultan en sus documentos de origen: los cuatro [diagramas UML de casos de uso](04_casos_de_uso.md#6-diagramas-de-casos-de-uso), el [modelo conceptual E/R](05_modelo_de_datos.md#313-diagrama-entidad-relación), el [modelo lógico-relacional](05_modelo_de_datos.md#46-diagrama-de-la-base-de-datos) y los [diagramas UML de componentes y despliegue](06_arquitectura.md#10-diagramas-de-arquitectura). No se duplican en esta fase.
 
-Los dos mapas de navegación están elaborados y publicados y su verificación técnica está realizada. La aprobación gráfica definitiva de los mapas por el autor sigue pendiente; las maquetas representativas están elaboradas y revisadas según 11.2. Se utiliza Draw.io para sus fuentes `.drawio` y exportaciones SVG en `docs/diagrams/`, según el [índice documental](00_indice.md#2-diagramas-y-recursos-técnicos).
+Los dos mapas de navegación están elaborados y publicados y su verificación técnica está realizada. Los mapas y las maquetas representativas de 11.2 están revisados y aprobados definitivamente por el autor como referencias del diseño previo. Se utiliza Draw.io para sus fuentes `.drawio` y exportaciones SVG en `docs/diagrams/`, según el [índice documental](00_indice.md#2-diagramas-y-recursos-técnicos).
 
 La necesidad de un diagrama de clases para la memoria académica permanece pendiente de valoración; esta revisión no decide su elaboración ni su contenido.
 
 ### 11.1. Diagrama de navegación
 
-**Estado:** CONTENIDOS VISIBLES DE AMBOS MAPAS REVISADOS — SVG REGENERADOS Y VERIFICADOS TÉCNICAMENTE — APROBACIÓN GRÁFICA DEFINITIVA PENDIENTE.
+**Estado:** AMBOS MAPAS REVISADOS Y APROBADOS DEFINITIVAMENTE POR EL AUTOR EL 01/11/2026 — SVG VERIFICADOS TÉCNICAMENTE — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 | Recurso | Archivo | Contenido |
 | --- | --- | --- |
 | Fuente editable | [navigation.drawio](diagrams/navigation/navigation.drawio) | Dos páginas: «01 - Navegación general» y «02 - Gestión y administración». |
-| Mapa general | [general.svg](diagrams/navigation/general.svg) | Parte pública, autenticación, cuenta, aparcamiento y entradas a IF-33 e IF-34 según rol; propuesta revisada. |
-| Mapa de gestión | [management.svg](diagrams/navigation/management.svg) | Dashboard local IF-33, siete ámbitos locales y acceso independiente a IF-34 y los siete ámbitos centrales; propuesta revisada. |
+| Mapa general | [general.svg](diagrams/navigation/general.svg) | Parte pública, autenticación, cuenta, aparcamiento y entradas a IF-33 e IF-34 según rol; versión aprobada. |
+| Mapa de gestión | [management.svg](diagrams/navigation/management.svg) | Dashboard local IF-33, siete ámbitos locales y acceso independiente a IF-34 y los siete ámbitos centrales; versión aprobada. |
 
 | Etapa | Estado |
 | --- | --- |
 | Elaboración y publicación | REALIZADAS. |
 | Verificación técnica | REALIZADA para ambas páginas y sus SVG regenerados, según las comprobaciones documentadas. |
-| Revisión y aprobación gráfica definitiva | PENDIENTES por el autor del TFG: composición, legibilidad, distribución, conexiones y acabado gráfico. |
+| Revisión y aprobación gráfica definitiva | REALIZADAS por el autor del TFG el 01/11/2026, para la composición y el contenido actuales de ambos mapas. |
 | Implementación y pruebas de navegación | PENDIENTES. |
 
-Los mapas se presentan en [4.8](#48-diagramas-de-navegación). Durante su elaboración se comprobaron la estructura XML, las dos páginas y sus elementos editables, la correspondencia con IF y las rutas entonces documentadas, la apertura mediante el motor mxGraph de Draw.io instalado y el renderizado de los SVG en un navegador local. Las capturas a escala de página y los límites de texto y geometría se utilizaron como comprobación técnica preliminar de renderizado, desbordamientos y recortes; no constituyen aprobación gráfica definitiva del autor. No se instalaron dependencias ni se ejecutaron pruebas de aplicación.
+Los mapas se presentan en [4.8](#48-diagramas-de-navegación). Durante su elaboración se comprobaron la estructura XML, las dos páginas y sus elementos editables, la correspondencia con IF y las rutas entonces documentadas, la apertura mediante el motor mxGraph de Draw.io instalado y el renderizado de los SVG en un navegador local. Las capturas a escala de página y los límites de texto y geometría se utilizaron como comprobación técnica de renderizado, desbordamientos y recortes, diferenciada de la aprobación gráfica del autor. No se instalaron dependencias ni se ejecutaron pruebas de aplicación.
 
 En la revisión de ambos mapas se han comprobado la integridad XML, conservación de las dos páginas, editabilidad individual, correspondencia con IF, rutas y permisos y ausencia de los textos externos retirados. Los rótulos de gestión incorporan IF-33 e IF-34 en los nodos existentes. Se conservan geometrías, relaciones y demás estilos; los únicos cambios cromáticos son los rellenos equivalentes: azul `#EAF2FA`, verde `#E8F3ED`, crema `#FFF3DA` y gris `#F1F1F1`, comunes a las exportaciones consolidadas de arquitectura y modelo de datos. Se mantienen blanco, transparencias y todos los colores de texto, bordes y conectores.
 
@@ -1127,15 +1126,15 @@ Tras la última revisión del autor de tamaños y posiciones del mapa de gestió
 
 El ajuste posterior de lienzos y exportaciones está registrado en el commit `506d757` del 01/11/2026: `general.svg` mide 783 × 893 px y `management.svg`, 703 × 883 px, con aproximadamente 20 px de margen exterior y sin proporción A4 obligatoria. Las páginas embebidas coinciden con la fuente actual. Los tres archivos ya versionados se conservan intactos durante este cierre documental.
 
-Las dos propuestas deben ser inspeccionadas y aprobadas gráficamente por el autor. La revisión de contenidos visibles, armonización de rellenos y comprobaciones técnicas no equivalen a esa aprobación ni acreditan navegación implementada o pruebas de aplicación ejecutadas.
+La aprobación definitiva del autor comprende la composición y el contenido actuales de ambos mapas. Se distingue de las comprobaciones técnicas y no acredita navegación implementada ni pruebas de aplicación ejecutadas.
 
-### 11.2. Wireframes e interfaces representativas
+### 11.2. Diseño visual de interfaces representativas
 
-**Estado:** DISEÑO REPRESENTATIVO ELABORADO Y REVISADO — 16 MAQUETAS DE 12 INTERFACES DISTINTAS.
+**Estado:** DISEÑO VISUAL REPRESENTATIVO TERMINADO, REVISADO Y APROBADO — 16 MAQUETAS DE 12 INTERFACES DISTINTAS.
 
-La colección constituye el diseño visual previo a la implementación: 12 maquetas de escritorio y cuatro adaptaciones móviles, seleccionadas para representar los patrones de las ocho familias funcionales, las áreas públicas y privadas y los dos dashboards. No son 16 interfaces funcionales adicionales ni una reducción del inventario IF-01–IF-34. No se realizarán mockups adicionales ni wireframes de baja fidelidad para cerrar esta fase; las interfaces restantes se desarrollarán reutilizando los patrones y reglas documentados.
+La colección constituye el diseño visual previo a la implementación: 12 maquetas de escritorio y cuatro adaptaciones móviles, seleccionadas para representar los patrones de las ocho familias funcionales, las áreas públicas y privadas y los dos dashboards. No son 16 interfaces funcionales adicionales ni una reducción del inventario IF-01–IF-34. Las interfaces restantes se desarrollarán reutilizando los patrones y reglas documentados.
 
-La fuente se conserva en [CafeRacer.fig](../design/figma/CafeRacer.fig). El [archivo original conectado de Figma](https://www.figma.com/design/j5ZOtK31ZRnd1DoxBc5oIR/CafeRacer) contiene «00 · Guía visual», «01 · Escritorio · 12 interfaces» y «02 · Móvil · 4 adaptaciones». La guía reúne variables, estilos y biblioteca. Se han eliminado la página de mockups independientes y la imagen conceptual de referencia; no se mantienen como entregables adicionales.
+La fuente se conserva en [CafeRacer.fig](../design/figma/CafeRacer.fig). El [archivo original conectado de Figma](https://www.figma.com/design/j5ZOtK31ZRnd1DoxBc5oIR/CafeRacer) contiene «00 · Guía visual», «01 · Escritorio · 12 interfaces» y «02 · Móvil · 4 adaptaciones». La guía reúne variables, estilos y biblioteca.
 
 | Interfaz y patrón representado | Familia de 8 | Escritorio | Adaptación móvil |
 | --- | --- | --- | --- |
@@ -1168,31 +1167,30 @@ La memoria académica podrá incorporar una selección legible de estas maquetas
 
 N-01–N-05 se registran como decisiones confirmadas en [4.1](#41-criterios-y-arquitectura-de-navegación). Se mantienen los identificadores numéricos basados en PK `BIGINT`. P-03 revisa N-03 y L-04 para entrar a IF-33 en la base del establecimiento y N-04 y L-05 para mostrar IF-34 en `/admin`, conservando las secciones `informacion` y `/admin/establecimientos` y actualizando REC-08–REC-10. La exclusión anterior de dashboards y las entradas que fijaba quedan sustituidas por esta decisión expresa, sin nuevos requisitos, casos de uso ni entidades.
 
-V-01–V-05 se documentan en 7: dirección de garaje urbano, esquema cromático actual de Figma, tema oscuro sin selector, tipografías y sistema de tokens y componentes de diseño. P-01–P-04 se registran en 8: aceptación inicial de ocho familias, fichas compartidas, dos dashboards y filtro de tipo en Agenda. La colección de 11.2 acredita diseño visual elaborado y revisado; sus referencias y estados no acreditan implementación ni pruebas de interacción.
+V-01–V-05 se documentan en 7: dirección de garaje urbano, esquema cromático actual de Figma, tema oscuro sin selector, tipografías y sistema de tokens y componentes de diseño. P-01–P-04 se registran en 8: aceptación inicial de ocho familias, fichas compartidas, dos dashboards y filtro de tipo en Agenda. La colección de 11.2 acredita diseño visual elaborado, revisado y aprobado; sus referencias y estados no acreditan implementación ni pruebas de interacción.
 
 Los apartados 9 y 10 quedan definidos documentalmente mediante RD-01, AC-01 y EI-01. El estado general se distingue de sus concreciones y verificaciones:
 
 | Bloque | Referencia | Estado documental |
 | --- | --- | --- |
 | Inventario | IF-01–IF-34 · apartado 3 | Definido, con trazabilidad a CU y RFTP. |
-| Navegación | N-01–N-05 · apartado 4 | Definida con P-03; contenidos visibles de ambos mapas revisados y SVG regenerados; aprobación gráfica definitiva pendiente. |
+| Navegación | N-01–N-05 · apartado 4 | Definida con P-03; ambos mapas aprobados definitivamente por el autor y SVG verificados técnicamente. |
 | Recorridos | REC-01–REC-10 · apartado 5 | Definidos como resultados previstos, sin ejecución. |
 | Layouts | L-01–L-06 · apartado 6 | Estructuras compartidas definidas. |
 | Identidad | V-01–V-05 · apartado 7 | Sistema visual y biblioteca de 41 componentes definidos en Figma; traducción técnica y recursos definitivos pendientes. |
-| Familias y patrones | P-01–P-04 · apartados 8 y 11.2 | Ocho familias con diseño representativo revisado: 12 interfaces distintas y cuatro adaptaciones móviles. |
+| Familias y patrones | P-01–P-04 · apartados 8 y 11.2 | Ocho familias con diseño representativo aprobado: 12 interfaces distintas y cuatro adaptaciones móviles. |
 | Responsive | [RD-01](#91-rd-01--diseño-responsive) | Enfoque y criterios de adaptación definidos. |
 | Accesibilidad | [AC-01](#92-ac-01--accesibilidad) | WCAG 2.2 AA como objetivo y comprobación prevista, sin conformidad acreditada. |
 | Estados | [EI-01](#101-ei-01--criterios-comunes-y-responsabilidades) | Tratamiento común y confirmaciones selectivas definidos. |
 
 Permanecen pendientes:
 
-- Selección técnica final de las fuentes utilizadas, traducción y ajustes justificados de tokens a CSS, recursos gráficos e iconografía definitivos y estados no representados; no quedan mockups adicionales ni wireframes de baja fidelidad planificados.
+- Selección técnica final de las fuentes utilizadas, traducción y ajustes justificados de tokens a CSS, recursos gráficos e iconografía definitivos y estados no representados.
 - Breakpoints, dimensiones y concreciones visuales y responsive que deban ajustarse y comprobarse durante el desarrollo.
-- Inspección y aprobación gráfica definitiva de ambos mapas de navegación por el autor.
 - Rutas secundarias todavía no cerradas, contratos de API y errores, recuperación de resultados inciertos, integración de sesiones y caché y otros detalles expresamente abiertos en la documentación estable.
 - Implementación y ejecución de pruebas funcionales, de seguridad, responsive y de accesibilidad, combinando los métodos previstos en 9.3; no se registran como realizadas.
 
-El cierre del 01/11/2026 integra el diseño previo representativo elaborado y revisado, manteniendo separados la aprobación gráfica definitiva de los mapas y los pendientes de implementación y comprobación. No declara conformidad WCAG ni funcionalidades implementadas o verificadas.
+El 01/11/2026 queda cerrado el diseño previo de navegación e interfaces, con ambos mapas y el diseño visual representativo revisados y aprobados por el autor. Los pendientes anteriores corresponden a su implementación y comprobación. No declara conformidad WCAG ni funcionalidades implementadas o verificadas.
 
 Registrar las relaciones con los requisitos, casos de uso y decisiones técnicas afectadas cuando corresponda.
 

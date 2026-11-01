@@ -84,8 +84,8 @@ El histórico recoge los resultados principales revisados y aprobados del proyec
 | 18–24/10/2026 | Modelo de datos | Consolidación y cierre documental del modelo conceptual, lógico-relacional y físico; 23 tablas, 206 columnas y 51 relaciones | [Modelo de datos](05_modelo_de_datos.md); `dee3d6a`, `1e004e6` y `73668c4` | DISEÑO DOCUMENTAL CERRADO Y REVISADO |
 | 24–29/10/2026 | Arquitectura técnica | Decisiones AT-01–AT-21, diagramas UML de componentes y despliegue y cierre documental de arquitectura | [Arquitectura](06_arquitectura.md); `e3dd429`, `bee280e`, `396150a`, `7ade852` y `d9c8719` | DISEÑO DOCUMENTAL CERRADO Y REVISADO |
 | 29/10/2026 | Planificación y seguimiento | Incorporación de la planificación, la línea base y la estructura de seguimiento histórico y cronológico | Este documento; `c6b5ad1` y `f0b908d` | DOCUMENTADO; planificación provisional y seguimiento activo |
-| 29/10–01/11/2026 | Navegación y diseño previo de interfaces | Inventario IF-01–IF-34, rutas, recorridos, layouts, criterios visuales, responsive, accesibilidad y estados; mapas y ajuste posterior de lienzos | [Navegación e interfaces](07_navegacion_e_interfaces.md); `41c316a`, `c1f5a6f`, `d06b2a3`, `a0b6dff`, `c08ed5b` y `506d757` | DISEÑO GENERAL DOCUMENTADO; aprobación gráfica definitiva de mapas pendiente |
-| 01/11/2026 · cierre comunicado | Maquetas y sistema visual en Figma | 12 maquetas de escritorio, cuatro adaptaciones móviles y biblioteca de 41 componentes reutilizables y variantes; integración documental | [Colección y fuente editable](07_navegacion_e_interfaces.md#112-wireframes-e-interfaces-representativas); archivos de `design/`, pendientes de incorporar al siguiente commit | DISEÑO REPRESENTATIVO ELABORADO Y REVISADO; implementación y pruebas pendientes |
+| 29/10–01/11/2026 | Navegación y diseño previo de interfaces | Inventario IF-01–IF-34, rutas, recorridos, layouts, criterios visuales, responsive, accesibilidad y estados; mapas y ajuste posterior de lienzos | [Navegación e interfaces](07_navegacion_e_interfaces.md); `41c316a`, `c1f5a6f`, `d06b2a3`, `a0b6dff`, `c08ed5b` y `506d757` | DISEÑO PREVIO CERRADO; mapas aprobados definitivamente el 01/11/2026 |
+| 01/11/2026 · cierre comunicado | Maquetas y sistema visual en Figma | 12 maquetas de escritorio, cuatro adaptaciones móviles y biblioteca de 41 componentes reutilizables y variantes; integración documental | [Colección y fuente editable](07_navegacion_e_interfaces.md#112-diseño-visual-de-interfaces-representativas); 17 archivos de `design/` y cinco documentos incorporados en `f1726cc` | DISEÑO REPRESENTATIVO TERMINADO, REVISADO Y APROBADO; implementación y pruebas pendientes |
 
 La primera entrega se mantiene conforme al calendario académico comunicado. Los commits citados respaldan el versionado de los documentos correspondientes. Estos resultados no acreditan funcionalidades implementadas, pruebas de aplicación ejecutadas ni infraestructura desplegada; la implementación de CafeRacer todavía no ha comenzado.
 
@@ -93,7 +93,7 @@ Los hitos posteriores se incorporarán con su fecha o periodo, ámbito, resultad
 
 ## 5. Estimación de dedicación por bloques de trabajo
 
-**Estado:** B01–B06 CONFIRMADOS — ESTIMACIONES DE NAVEGACIÓN Y DISEÑO FIGMA PENDIENTES DE APORTAR POR EL AUTOR.
+**Estado:** B01–B08 CONFIRMADOS — 125 HORAS ESTIMADAS POR BLOQUE DE TRABAJO; ESTIMACIÓN DEL 01/11 REVISABLE.
 
 Todas las horas del proyecto se documentarán como **horas estimadas por bloque de trabajo**, aplicando el mismo criterio a los bloques actuales y futuros.
 
@@ -106,10 +106,15 @@ Todas las horas del proyecto se documentarán como **horas estimadas por bloque 
 | B05 | 24–29/10/2026 | Diseño y cierre de arquitectura técnica | 24 |
 | B06 | 29/10/2026 | Planificación y seguimiento | 4 |
 | **Subtotal B01–B06** | | | **102** |
+| B07 | 29/10/2026 | Navegación, recorridos y diagramas | 3 |
+| B08 | 30/10–01/11/2026 | Diseño Figma, guía visual, componentes, interfaces, revisión, exportaciones y cierre documental | 20 |
+| **Total acumulado B01–B08** | | | **125** |
 
 Los periodos pueden compartir fechas porque corresponden a trabajos diferentes. Cada tarea y sus horas se asignarán a un único bloque, sin duplicarlas. Los bloques posteriores podrán incorporarse conforme avance el desarrollo, actualizando el total.
 
-Las horas estimadas del diseño de navegación y de las maquetas, guía visual, biblioteca y revisión de Figma están pendientes de aportar por el autor, con sus periodos y reparto entre bloques para evitar duplicaciones. No se asignan cifras arbitrarias ni se convierte el subtotal de 102 h en un total actualizado del proyecto.
+B07 y B08 se incorporan el 01/11/2026 con las estimaciones confirmadas por el autor tras revisar sus registros de actividades de Notion. B08 comprende 6 h del 30/10, 6 h del 31/10 y 8 h estimadas provisionalmente para el 01/11; estas últimas son revisables y no representan un registro definitivo de duración efectiva. Se conserva el criterio uniforme de horas estimadas por bloque de trabajo.
+
+De las cinco horas totales anotadas en Notion para el 29/10, que comprendían varios tipos de trabajo, solo tres se asignan expresamente a B07. Las otras dos no se suman como un bloque adicional ni se redistribuyen entre bloques anteriores. Se mantienen las cifras confirmadas de B01–B06 y su subtotal de 102 h, evitando contabilizar tareas dos veces.
 
 Las estimaciones por bloque expresan la dedicación al trabajo descrito. La capacidad del apartado 3 expresa el tiempo disponible para cumplir los plazos académicos; ambas magnitudes se mantienen separadas.
 
@@ -159,7 +164,7 @@ La tabla conserva los objetivos intermedios y su estado a la fecha de referencia
 | 10/11/2026     | Primeros flujos funcionales comprobados                           | PENDIENTE |
 | 16/11/2026     | Revisión de cobertura y ajuste de prioridades                     | PENDIENTE |
 
-Las fechas intermedias son objetivos internos propuestos, sujetos a revisión. No son compromisos académicos adicionales. El estado **PENDIENTE** indica que el hito no está completado; no confirma la viabilidad ni convierte su fecha objetivo en definitiva.
+Las fechas intermedias son objetivos internos propuestos, sujetos a revisión. No son compromisos académicos adicionales. El estado **PENDIENTE** refleja la situación inicial del 29/10/2026; no confirma la viabilidad ni convierte la fecha objetivo en definitiva. Los resultados posteriores, incluido el cierre del diseño del 01/11, se registran en 8.1 sin sobrescribir esta línea base.
 
 ### 7.2. Riesgos identificados
 
@@ -202,19 +207,21 @@ Los controles anteriores se conservarán. Las correcciones posteriores identific
 
 ### 8.1. Punto de control · 01/11/2026
 
-**Referencia Git revisada:** `506d757` (`docs(navigation): adjust diagram canvas margins`). Primer control: periodo examinado desde la línea base del 29/10 hasta el 01/11/2026; la fecha de cierre de Figma se registra según lo confirmado por el autor, sin inferir su dedicación a partir de los archivos.
+**Actualización de este control — 01/11/2026:** se incorporan la aprobación definitiva del autor, las estimaciones B07 y B08 y el versionado de los recursos de Figma, completando la revisión inicial de esta misma fecha.
 
-**Resultados y evidencias:** se ha desarrollado el diseño general de `07` y se integra la colección representativa de [11.2](07_navegacion_e_interfaces.md#112-wireframes-e-interfaces-representativas): 12 maquetas de escritorio y cuatro adaptaciones móviles, correspondientes a 12 de las 34 interfaces funcionales y a patrones de las ocho familias. La fuente `.fig` y 16 WebP existen; la consulta del conector confirma tres páginas, 16 frames con dimensiones coincidentes con las exportaciones, 21 estilos tipográficos y biblioteca de 41 componentes, contando cada conjunto de variantes una sola vez. Los ajustes de navegación ya están en el commit de referencia; no se atribuyen a la incorporación de Figma ni se modifican en este cierre.
+**Referencias Git revisadas:** `506d757` (`docs(navigation): adjust diagram canvas margins`) y `f1726cc` (`docs(interfaces): document and archive visual designs`). Primer control: periodo examinado desde la línea base del 29/10 hasta el 01/11/2026; la fecha de cierre de Figma se registra según lo confirmado por el autor, sin inferir su dedicación a partir de los archivos.
 
-**Estado diferenciado:** diseño previo representativo elaborado y revisado e integración documental realizada; recursos gráficos provisionales y selección técnica final de fuentes y tokens sujetos a desarrollo. La aprobación gráfica definitiva de ambos mapas sigue pendiente y se distingue de la revisión de las maquetas. La implementación no ha comenzado; API, autenticación, infraestructura, despliegue y pruebas de aplicación no se presentan como ejecutados. La memoria no se ha modificado en este control.
+**Resultados y evidencias:** se ha desarrollado el diseño general de `07` y se integra la colección representativa de [11.2](07_navegacion_e_interfaces.md#112-diseño-visual-de-interfaces-representativas): 12 maquetas de escritorio y cuatro adaptaciones móviles, correspondientes a 12 de las 34 interfaces funcionales y a patrones de las ocho familias. La fuente `.fig` y 16 WebP existen; la consulta del conector confirma tres páginas, 16 frames con dimensiones coincidentes con las exportaciones, 21 estilos tipográficos y biblioteca de 41 componentes, contando cada conjunto de variantes una sola vez. Los ajustes de navegación están en `506d757`; la fuente Figma, sus 16 exportaciones y la integración documental están en `f1726cc`. Los archivos gráficos se conservan intactos en este ajuste documental.
 
-**Decisiones de cierre:** no se realizarán mockups adicionales ni wireframes de baja fidelidad. IF-05 mantiene «Descargar GPX» con popup orientativo para usuarios sin autorización y comprobación efectiva del backend; Google Maps y aplicaciones GPS son salidas externas, sin navegación GPS ofrecida por CafeRacer. Las reglas, CU, requisitos, entidades y AT confirmadas se conservan. Los valores de Figma son referencias de diseño ajustables justificadamente al traducirlos a CSS.
+**Estado diferenciado:** diseño previo de navegación e interfaces cerrado el 01/11/2026, con ambos mapas y el diseño visual representativo terminados, revisados y aprobados por el autor en sus versiones actuales. Se alcanza el hito de diseño previsto para esa fecha. Los recursos gráficos provisionales y la selección técnica final de fuentes y tokens se concretarán al desarrollar. La implementación no ha comenzado; API, autenticación, infraestructura, despliegue y pruebas de aplicación no se presentan como ejecutados. La memoria no se ha modificado en este control.
 
-**Dedicación y desviaciones:** B01–B06 conservan el subtotal de 102 h. Las estimaciones de navegación y Figma están pendientes de aportar por el autor según 5; no se cuantifica una desviación de esfuerzo sin esos datos. Frente al inicio documental de la línea base, el objetivo del 01/11 cuenta ahora con diseño general y maquetas representativas elaborados; no se declara cerrada la aprobación gráfica de mapas ni todas las concreciones técnicas. Se conserva la tabla histórica de 7.1 con su estado a la fecha de referencia.
+**Decisiones de cierre:** IF-05 mantiene «Descargar GPX» con popup orientativo para usuarios sin autorización y comprobación efectiva del backend; Google Maps y aplicaciones GPS son salidas externas, sin navegación GPS ofrecida por CafeRacer. Las reglas, CU, requisitos, entidades y AT confirmadas se conservan. Los valores de Figma son referencias de diseño ajustables justificadamente al traducirlos a CSS.
+
+**Dedicación y desviaciones:** B01–B06 conservan el subtotal de 102 h; B07 añade 3 h y B08, 20 h, para un total acumulado de 125 horas estimadas por bloque de trabajo según 5. Las 8 h del 01/11 incluidas en B08 siguen siendo provisionales. El hito de diseño del 01/11 está alcanzado; las concreciones técnicas y pruebas continúan en sus fases correspondientes. Se conserva la tabla histórica de 7.1 con su estado inicial. La capacidad temporal de la línea base no se sustituye por estas estimaciones de dedicación ni se presenta una desviación cuantificada sin una estimación previa comparable de B07 y B08.
 
 **Riesgos:** prolongar el diseño previo reduciría el margen de programación; también permanecen los riesgos de autorización, reservas, créditos, concurrencia e infraestructura de 7.2. Disponer de maquetas no demuestra avance funcional del 85 % ni garantiza finalizar el proyecto el 20/11.
 
-**Siguiente objetivo:** completar de forma proporcionada los contratos esenciales de API, revisar planificación, estimaciones y presupuesto y actualizar la memoria con los diseños consolidados, conservando el objetivo interno del 04/11. La propuesta de comenzar implementación el 05/11 queda sujeta a confirmación y a los mínimos previos del primer incremento; no sustituye por sí sola la línea base ni acredita viabilidad. Se mantienen como referencias el primer incremento técnico del 08/11, primeros flujos comprobados del 10/11 y revisión de cobertura del 16/11. Los detalles necesarios para cada operación se concretarán antes de implementarla, sin ampliar la colección de maquetas.
+**Siguiente objetivo:** completar de forma proporcionada los contratos esenciales de API, revisar planificación, estimaciones y presupuesto y actualizar la memoria con los diseños consolidados, conservando el objetivo interno del 04/11. La propuesta de comenzar implementación el 05/11 queda sujeta a confirmación y a los mínimos previos del primer incremento; no sustituye por sí sola la línea base ni acredita viabilidad. Se mantienen como referencias el primer incremento técnico del 08/11, primeros flujos comprobados del 10/11 y revisión de cobertura del 16/11. Los detalles necesarios para cada operación se concretarán antes de implementarla.
 
 ## 9. Cierre y valoración final
 
