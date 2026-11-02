@@ -20,7 +20,7 @@ La documentación contenida en `docs/` constituye la referencia interna estable 
 | [`06_arquitectura.md`](06_arquitectura.md)                               | Arquitectura técnica, AT-01–AT-21 y diagramas UML de componentes y despliegue                | Diseño documental cerrado y revisado; implementación y pruebas pendientes   |
 | [`07_navegacion_e_interfaces.md`](07_navegacion_e_interfaces.md)         | Inventario y diseño general de navegación, interfaces y accesibilidad                        | Diseño previo cerrado y aprobado; implementación y pruebas pendientes       |
 | [`08_planificacion_y_seguimiento.md`](08_planificacion_y_seguimiento.md) | Calendario, capacidad disponible, horas estimadas por bloque, hitos y controles cronológicos | Planificación inicial provisional; seguimiento activo                       |
-| [`09_contratos_api.md`](09_contratos_api.md)                             | Convenciones HTTP, alcance de incrementos y contratos con trazabilidad de pruebas            | Convenciones iniciales confirmadas; contratos en elaboración                |
+| [`09_contratos_api.md`](09_contratos_api.md)                             | Plan de 13 bloques de contratos API, seguimiento interno y decisiones confirmadas            | API-B01 en definición; API-B02–API-B13 pendientes                           |
 
 ---
 
@@ -53,7 +53,7 @@ Cada nuevo conjunto de diagramas deberá conservar, siempre que sea posible:
 
 La documentación se desarrolla de forma progresiva y relacionada.
 
-El flujo principal actual es: **Contexto y alcance → Actores y permisos → RFTP → Casos de uso → Modelo de datos → Arquitectura técnica → Navegación e interfaces → Contratos de API (en elaboración)**
+El flujo principal actual es: **Contexto y alcance → Actores y permisos → RFTP → Casos de uso → Modelo de datos → Arquitectura técnica → Navegación e interfaces → Contratos de API (13 bloques; API-B01 en definición)**
 
 Cada documento debe apoyarse en las decisiones ya consolidadas en los anteriores sin duplicarlas innecesariamente.
 
@@ -111,6 +111,6 @@ El cierre documental del 01/11/2026 incorpora 12 maquetas de escritorio y cuatro
 
 La implementación de la aplicación todavía no ha comenzado y los servicios no se consideran configurados ni desplegados. La [planificación inicial](08_planificacion_y_seguimiento.md) es provisional y su seguimiento permanece activo. El diseño previo de navegación e interfaces está cerrado y aprobado; su cierre documental no acredita implementación, infraestructura ni pruebas ejecutadas. IF-05 conserva la descarga GPX con orientación mediante popup para usuarios sin autorización y comprobación efectiva de cuenta y membresía activas en el backend; sus enlaces de mapas y GPS son salidas externas, sin navegación GPS ofrecida por CafeRacer.
 
-La fase de [contratos de API](09_contratos_api.md), iniciada documentalmente el 01/11/2026, recoge API-01–API-23 confirmadas. El primer incremento de consulta pública del listado y la ficha de establecimientos activos conserva su cobertura parcial de R05F02, CU-01 e IF-02/IF-03. Sus contratos documentan representaciones, coordenadas como números JSON, inclusión de servicios disponibles o no, respuestas correctas `200`, errores `400`/`404` y validación del identificador sin pérdida de precisión; se concretan también el formato común de errores RFC 9457 y la distinción general entre `400`, `422` y `409`. El siguiente trabajo comprende las concreciones pendientes aplicables al incremento, conforme al seguimiento de `08`: ordenación, filtros y paginación de establecimientos y detalles de validación y errores. El catálogo definitivo de códigos de validación, los campos anidados, las URI específicas de problema y la política completa de errores técnicos inesperados permanecen pendientes. La implementación y las pruebas no han comenzado.
+La fase de [contratos de API](09_contratos_api.md), iniciada documentalmente el 01/11/2026, se organiza mediante un [mapa de 13 bloques temáticos](09_contratos_api.md#42-mapa-general-de-bloques): API-B01 está EN DEFINICIÓN y API-B02–API-B13 permanecen PENDIENTES. El [seguimiento interno de API-B01](09_contratos_api.md#43-seguimiento-interno-de-api-b01) distingue siete apartados: identidad y nomenclatura está DEFINIDO DOCUMENTALMENTE; consultas de colecciones, PENDIENTE; los otros cinco, EN DEFINICIÓN. API-01–API-23 se conservan confirmadas y el primer incremento de consulta pública de establecimientos mantiene su cobertura parcial de R05F02, CU-01 e IF-02/IF-03. El siguiente trabajo es concretar o delimitar justificadamente los pendientes de API-B01 y realizar su revisión de coherencia antes de declarar su cierre. Los bloques API-B son planificación documental de contratos y no modifican B01–B08 ni las horas de `08`. La implementación y las pruebas no han comenzado.
 
 Los documentos posteriores se incorporarán a este índice a medida que se definan y creen, evitando registrar como estable documentación que todavía no exista o no haya sido validada.
