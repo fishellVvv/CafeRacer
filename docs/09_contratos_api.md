@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 EN DEFINICIÓN — API-B02–API-B13 PENDIENTES — API-01–API-37 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 EN DEFINICIÓN — API-B02–API-B13 PENDIENTES — API-01–API-43 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -132,7 +132,7 @@ La organización confirmada distribuye los contratos en 13 bloques temáticos. E
 
 ### 4.1. Identificadores y estados documentales
 
-`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7` identifican los apartados del primero. Son independientes de las decisiones `API-01`–`API-37` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
+`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7` identifican los apartados del primero. Son independientes de las decisiones `API-01`–`API-43` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
 
 Este mapa es planificación documental de contratos: no añade estimaciones temporales ni modifica los bloques históricos o las horas de `08`.
 
@@ -176,9 +176,9 @@ API-B02 conserva como pendientes los contratos HTTP de sesión, entrega y envío
 | API-B01.2 | Tipos y formatos JSON | DEFINIDO DOCUMENTALMENTE | API-05, API-07, API-11, API-14 y API-24–API-28 | Convenciones generales cerradas; detalles particulares de cada módulo en su bloque | [API-B01.2](#api-b012--tipos-y-formatos-json) |
 | API-B01.3 | Semántica HTTP | DEFINIDO DOCUMENTALMENTE | API-29–API-31; referencias a API-06, API-18 y API-20 | Convenciones generales cerradas; usos específicos por contrato y cabeceras por mecanismo | [API-B01.3](#api-b013--semántica-http) |
 | API-B01.4 | Validación y errores | DEFINIDO DOCUMENTALMENTE | API-19–API-23 y API-32–API-37; relación con API-16–API-18 | Dominio estable pendiente; errores particulares, tipos específicos e implementación en sus bloques | [API-B01.4](#api-b014--validación-y-errores) |
-| API-B01.5 | Consultas de colecciones | PENDIENTE | Sin decisiones específicas de ordenación, filtrado o paginación | Ordenación, filtros, paginación y parámetros; mecanismos y valores por defecto sin definir | [API-B01.5](#api-b015--consultas-de-colecciones) |
-| API-B01.6 | Contratos de establecimientos | EN DEFINICIÓN | API-06, API-08–API-10, API-12, API-13 y API-15–API-18 | Detalles específicos por contrato; consultas de API-B01.5 y verificación en API-B01.7 | [API-B01.6](#api-b016--contratos-de-establecimientos) |
-| API-B01.7 | Trazabilidad y verificación | EN DEFINICIÓN | Referencias a API-01–API-37 y AT-17 | Cobertura de pruebas del incremento, ejemplos definitivos y revisión de cierre | [API-B01.7](#api-b017--trazabilidad-y-verificación) |
+| API-B01.5 | Consultas de colecciones | DEFINIDO DOCUMENTALMENTE | API-38–API-43; ampliación de API-07 | Convenciones generales y listado inicial definidos; detalles de colecciones futuras en sus bloques | [API-B01.5](#api-b015--consultas-de-colecciones) |
+| API-B01.6 | Contratos de establecimientos | EN DEFINICIÓN | API-06, API-08–API-10, API-12, API-13 y API-15–API-18; referencia a API-43 | Detalles específicos por contrato, ejemplos y verificación en API-B01.7 | [API-B01.6](#api-b016--contratos-de-establecimientos) |
+| API-B01.7 | Trazabilidad y verificación | EN DEFINICIÓN | Referencias a API-01–API-43 y AT-17 | Cobertura de pruebas del incremento, ejemplos definitivos y revisión de cierre | [API-B01.7](#api-b017--trazabilidad-y-verificación) |
 
 API-B01 permanece **EN DEFINICIÓN**. Solo podrá declararse su cierre cuando estén resueltos o delimitados justificadamente todos sus apartados y se haya realizado su revisión de coherencia. El estado de cada apartado se actualizará con los acuerdos y comprobaciones documentales correspondientes, conservando por separado las evidencias de implementación y de pruebas.
 
@@ -188,7 +188,7 @@ API-B01 permanece **EN DEFINICIÓN**. Solo podrá declararse su cierre cuando es
 
 **Estado documental:** EN DEFINICIÓN.
 
-API-01–API-37 permanecen CONFIRMADAS. El bloque reúne sus desarrollos principales y los pendientes transversales y del primer incremento; no acredita implementación ni pruebas ejecutadas.
+API-01–API-43 permanecen CONFIRMADAS. El bloque reúne sus desarrollos principales y los pendientes transversales y del primer incremento; no acredita implementación ni pruebas ejecutadas.
 
 ### API-B01.1 · Identidad y nomenclatura
 
@@ -244,7 +244,7 @@ Las respuestas correctas de colecciones utilizarán un objeto contenedor con la 
 
 Las consultas individuales devolverán directamente el objeto del recurso, sin contenedor adicional.
 
-Los errores conservarán el formato RFC 9457 establecido en AT-08, independiente de estas estructuras. No se incorporan todavía propiedades de paginación, recuentos ni metadatos adicionales.
+Los errores conservarán el formato RFC 9457 establecido en AT-08, independiente de estas estructuras. La estructura base de API-07 no incorpora propiedades de paginación, recuentos ni metadatos adicionales. Su ampliación para respuestas paginadas se desarrolla en [API-42](#api-42--respuestas-paginadas); las colecciones no paginadas conservan esta estructura base.
 
 #### API-11 · Datos opcionales ausentes
 
@@ -475,9 +475,75 @@ Estos detalles se resolverán en los bloques funcionales y en su implementación
 
 ### API-B01.5 · Consultas de colecciones
 
-**Estado documental:** PENDIENTE.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-**PENDIENTE:** convenciones de ordenación, filtrado, paginación y parámetros de consulta, que se aplicarán cuando correspondan a las consultas funcionales previstas. No se han definido mecanismos ni valores por defecto.
+Las convenciones generales de consulta y el comportamiento inicial del listado público de establecimientos quedan definidos mediante API-38–API-43. Los detalles específicos de colecciones futuras se resolverán en sus bloques funcionales, sin añadir filtros, ordenaciones o parámetros ajenos a los requisitos confirmados.
+
+#### API-38 · Parámetros de consulta
+
+Los parámetros de consulta utilizarán nombres técnicos en inglés y `camelCase`. Cada endpoint aceptará únicamente los parámetros definidos expresamente en su contrato.
+
+Los parámetros desconocidos, repetidos indebidamente o con valores inválidos devolverán `400 Bad Request`. Zod validará los parámetros antes de ejecutar la consulta.
+
+No se permitirán filtros ni ordenaciones arbitrarias.
+
+#### API-39 · Ordenación
+
+Toda colección tendrá un orden predeterminado y determinista. Cuando admita ordenación configurable, se utilizará `sort`.
+
+`sort=field` indicará orden ascendente; `sort=-field`, descendente. Solo podrán utilizarse campos autorizados por el contrato.
+
+Se utilizará el identificador como criterio final de desempate.
+
+#### API-40 · Filtros y búsqueda
+
+Los filtros utilizarán parámetros de consulta explícitos, definidos por operación. Los diferentes filtros se combinarán mediante AND por defecto.
+
+Las colecciones con búsqueda textual utilizarán `search`. Cada contrato definirá los campos consultados y las reglas de coincidencia.
+
+No se incorporarán filtros ajenos a los requisitos confirmados.
+
+#### API-41 · Paginación
+
+Cuando una colección necesite paginación, se utilizará paginación por número de página, mediante los parámetros `page` y `pageSize`.
+
+| Parámetro | Convención |
+| --- | --- |
+| `page` | Primera página: `1`; valor predeterminado: `1` |
+| `pageSize` | Valor predeterminado: `20`; tamaño máximo: `100` |
+
+Ambos parámetros deberán ser enteros positivos válidos; los valores incorrectos producirán `400 Bad Request`.
+
+No se aplicará paginación obligatoriamente a todas las colecciones.
+
+#### API-42 · Respuestas paginadas
+
+Las respuestas paginadas conservarán `items` y añadirán `pagination`, que contendrá `page`, `pageSize` y `hasNextPage`. No será obligatorio calcular el total de registros o páginas.
+
+Una página válida sin resultados devolverá `200 OK` e `items: []`. Las colecciones no paginadas conservarán la estructura definida en [API-07](#api-07--estructura-de-respuestas-json), sin `pagination`.
+
+Esta decisión amplía la estructura base de API-07 para los contratos que utilicen paginación, sin alterar su significado original ni imponerla a las demás colecciones.
+
+**Ejemplo ilustrativo:**
+
+```json
+{
+  "items": [],
+  "pagination": {
+    "page": 2,
+    "pageSize": 20,
+    "hasNextPage": false
+  }
+}
+```
+
+#### API-43 · Listado público de establecimientos
+
+`GET /api/v1/establishments` devolverá todos los establecimientos activos. La ordenación predeterminada será alfabética por `tradeName`, sin distinguir mayúsculas y minúsculas, con `id` como criterio final de desempate.
+
+No se admitirán inicialmente filtros, búsqueda, ordenación configurable ni paginación. Se conservará `{"items": [...]}`.
+
+La búsqueda por proximidad permanece fuera del primer incremento y se tratará en API-B05. Se conserva la trazabilidad con R05F02, CU-01 e IF-02/IF-03 y el alcance parcial de [API-B01.6](#api-b016--contratos-de-establecimientos).
 
 ### API-B01.6 · Contratos de establecimientos
 
@@ -516,11 +582,11 @@ La consulta será pública, sin requerir autenticación ni membresía, y respeta
 
 Este alcance no equivale a la cobertura completa de R05F02, CU-01 ni de IF-02 e IF-03. R05F02 incluye información y recursos cuya implementación completa no queda acreditada por este incremento; IF-02 e IF-03 también relacionan geolocalización y accesos privados que permanecen fuera de su alcance inicial. Las exclusiones no eliminan esos contenidos ni funcionalidades del proyecto.
 
-Las operaciones y representaciones acordadas se desarrollan en este apartado, aplicando API-05 y API-14–API-23 para identificadores, coordenadas, disponibilidad de servicios, respuestas HTTP, validación y errores. Las cuestiones pendientes se relacionan a continuación; no se han definido ordenación, filtros ni paginación de establecimientos.
+Las operaciones y representaciones acordadas se desarrollan en este apartado, aplicando API-05 y API-14–API-23 para identificadores, coordenadas, disponibilidad de servicios, respuestas HTTP, validación y errores. El comportamiento inicial del listado se concreta en [API-43](#api-43--listado-público-de-establecimientos), dentro de las convenciones de consultas de colecciones ya definidas en API-B01.5. Las cuestiones pendientes del incremento se relacionan a continuación.
 
 La selección y el diseño a nivel de alcance no acreditan código implementado ni pruebas ejecutadas. La finalización posterior de este incremento parcial tampoco implicará que todos los requisitos e interfaces relacionados estén completamente implementados o probados.
 
-Las convenciones generales de validación y errores están definidas en [API-B01.4](#api-b014--validación-y-errores); los detalles específicos se concretarán por contrato. Las consultas de colecciones permanecen pendientes en [API-B01.5](#api-b015--consultas-de-colecciones); la cobertura de pruebas, los ejemplos y la revisión de cierre, en [API-B01.7](#api-b017--trazabilidad-y-verificación).
+Las convenciones generales de validación y errores están definidas en [API-B01.4](#api-b014--validación-y-errores) y las de consultas de colecciones, en [API-B01.5](#api-b015--consultas-de-colecciones); los detalles específicos se concretarán por contrato. La cobertura de pruebas, los ejemplos y la revisión de cierre permanecen pendientes en [API-B01.7](#api-b017--trazabilidad-y-verificación).
 
 Los acuerdos API-14–API-23 resuelven la representación de coordenadas, la inclusión de servicios, las respuestas correctas y los errores de identificador o recurso no disponible de estas consultas. Las concreciones pendientes de validación y errores no se sustituyen por catálogos o contratos de otros módulos.
 
@@ -534,6 +600,8 @@ Se confirman las siguientes operaciones del primer incremento:
 | --- | --- | --- | --- |
 | `GET /api/v1/establishments` | Listado público de establecimientos activos | Colección de `EstablishmentSummary` bajo `items`, conforme a API-07 | IF-02 |
 | `GET /api/v1/establishments/{id}` | Información pública de un establecimiento activo | Objeto `EstablishmentDetail` directo, conforme a API-07 | IF-03 |
+
+La ordenación y las condiciones de consulta del listado se concretan en [API-43](#api-43--listado-público-de-establecimientos).
 
 Ambas operaciones son accesibles sin autenticación, no modifican datos y excluyen los establecimientos inactivos.
 
@@ -669,7 +737,7 @@ Para el primer incremento, la referencia de partida son las tareas y pruebas de 
 
 ## 6. Registro general de decisiones y aspectos pendientes
 
-**Estado:** API-01–API-37 CONFIRMADAS — CONTRATOS DEL PRIMER INCREMENTO DOCUMENTADOS CON PENDIENTES — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** API-01–API-43 CONFIRMADAS — CONTRATOS DEL PRIMER INCREMENTO DOCUMENTADOS CON PENDIENTES — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El desarrollo principal de cada acuerdo figura una sola vez en los apartados de API-B01. Las referencias del registro remiten a ese desarrollo.
 
@@ -712,6 +780,12 @@ Este apartado registra las decisiones aprobadas durante el diseño de contratos 
 | API-35 | Identificación de campos anidados | [API-35](#api-35--identificación-de-campos-anidados) | API-21 y RFC 6901 | CONFIRMADO |
 | API-36 | Errores técnicos inesperados | [API-36](#api-36--errores-técnicos-inesperados) | AT-08, AT-20, AT-21 y RFC 9457 | CONFIRMADO |
 | API-37 | Estructura de URI para tipos de problema | [API-37](#api-37--estructura-de-uri-para-tipos-de-problema) | AT-07, API-20, API-23 y RFC 9457 | CONFIRMADO |
+| API-38 | Parámetros de consulta | [API-38](#api-38--parámetros-de-consulta) | AT-07, AT-08, API-22 y API-33 | CONFIRMADO |
+| API-39 | Ordenación | [API-39](#api-39--ordenación) | AT-07 y criterios de consulta por contrato | CONFIRMADO |
+| API-40 | Filtros y búsqueda | [API-40](#api-40--filtros-y-búsqueda) | AT-07 y requisitos de consulta de cada operación | CONFIRMADO |
+| API-41 | Paginación | [API-41](#api-41--paginación) | AT-07, AT-08 y API-38 | CONFIRMADO |
+| API-42 | Respuestas paginadas | [API-42](#api-42--respuestas-paginadas) | API-07, API-18, API-30 y API-41 | CONFIRMADO |
+| API-43 | Listado público de establecimientos | [API-43](#api-43--listado-público-de-establecimientos) | API-06, API-39, R05F02, CU-01 e IF-02/IF-03 | CONFIRMADO |
 
 La selección y el alcance parcial del primer incremento se recogen en el apartado [API-B01.6](#api-b016--contratos-de-establecimientos), con su trazabilidad a R05F02, CU-01 e IF-02/IF-03.
 
@@ -721,7 +795,7 @@ Las propuestas pendientes no se presentarán como acuerdos confirmados.
 
 Los cambios posteriores deberán conservar la coherencia con los documentos de requisitos, permisos, modelo de datos, arquitectura y navegación.
 
-**PENDIENTE:** completar las convenciones todavía abiertas de API-B01 y las concreciones de [Cobertura parcial y aspectos pendientes](#cobertura-parcial-y-aspectos-pendientes) que afecten al recorrido antes de implementarlo. API-01–API-37 no cierran el diseño completo de contratos ni acreditan implementación o pruebas.
+**PENDIENTE:** completar las convenciones todavía abiertas de API-B01 y las concreciones de [Cobertura parcial y aspectos pendientes](#cobertura-parcial-y-aspectos-pendientes) que afecten al recorrido antes de implementarlo. API-01–API-43 no cierran el diseño completo de contratos ni acreditan implementación o pruebas.
 
 ---
 
@@ -737,4 +811,4 @@ La planificación y las desviaciones temporales se mantendrán en [08 · Planifi
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 
-**Siguiente trabajo:** continuar la definición de API-B01 según su [seguimiento interno](#43-seguimiento-interno-de-api-b01), concretando o delimitando justificadamente los pendientes de API-B01.5–API-B01.7 y preparando su revisión de coherencia. API-B01.1–API-B01.4 están definidos documentalmente; API-B02–API-B13 permanecen pendientes. El dominio concreto de las URI de problema permanece pendiente según API-37.
+**Siguiente trabajo:** continuar la definición de API-B01 según su [seguimiento interno](#43-seguimiento-interno-de-api-b01), concretando o delimitando justificadamente los pendientes de API-B01.6 y API-B01.7 y preparando su revisión de coherencia. API-B01.1–API-B01.5 están definidos documentalmente; API-B02–API-B13 permanecen pendientes. El dominio concreto de las URI de problema permanece pendiente según API-37.
