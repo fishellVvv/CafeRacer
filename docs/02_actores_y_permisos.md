@@ -760,7 +760,7 @@ La activación o desactivación de una cuenta será una operación administrativ
 
 La administración de cuentas conservará siempre al menos un administrador general activo. Un administrador general no podrá desactivar su propia cuenta ni retirarse o sustituirse a sí mismo el rol `general_administrator`. La desactivación o retirada o sustitución de ese rol en una cuenta solo podrá realizarla otro administrador general activo, distinto del afectado, respetando la conservación del mínimo incluso ante operaciones concurrentes.
 
-El backend aplicará esta protección de forma transaccional. Un rechazo no producirá cambios parciales, invalidaciones indebidas de sesión ni registros funcionales de operación completada. Los procedimientos personales autorizados de perfil y contraseña siguen disponibles; no se eliminan cuentas ni históricos. El contrato de rechazo `409 Conflict` se concreta en [API-87](09_contratos_api.md#api-87--protección-de-administradores-generales).
+El backend aplicará esta protección de forma transaccional. Un rechazo no producirá cambios parciales, invalidaciones indebidas de sesión ni registros funcionales de operación completada. Los procedimientos personales autorizados de perfil y contraseña siguen disponibles; no se eliminan cuentas ni históricos. El contrato de rechazo `409 Conflict` se concreta en [API-87](api/b02_usuarios_autenticacion_y_seguridad.md#api-87--protección-de-administradores-generales).
 
 La preparación del primer administrador general queda pendiente de un procedimiento inicial seguro. El registro público no permitirá asignar roles administrativos.
 
@@ -791,7 +791,7 @@ El administrador general podrá:
 
 Los incrementos y reducciones serán operaciones diferenciadas.
 
-El administrador general autenticado y activo podrá realizar estos ajustes también sobre cuentas de titulares desactivados, según [API-130](09_contratos_api.md#api-130--validación-permisos-e-integridad-de-ajustes). Esta intervención no reactiva al titular ni le permite utilizar funcionalidades privadas; conserva los datos e históricos existentes.
+El administrador general autenticado y activo podrá realizar estos ajustes también sobre cuentas de titulares desactivados, según [API-130](api/b04_sistema_de_creditos.md#api-130--validación-permisos-e-integridad-de-ajustes). Esta intervención no reactiva al titular ni le permite utilizar funcionalidades privadas; conserva los datos e históricos existentes.
 
 Cada ajuste requerirá una cantidad positiva, un tipo de motivo seleccionado de una lista predefinida y un comentario obligatorio.
 
