@@ -2706,6 +2706,7 @@ Cada ajuste constituye una operación independiente que debe justificarse, confi
 
 - El administrador debe estar autenticado y disponer de permisos de administración general.
 - La cuenta de usuario o establecimiento seleccionado debe existir.
+- El titular seleccionado puede estar desactivado: API-130 permite el ajuste por el administrador general autenticado y activo, sin reactivar al titular ni habilitar su acceso privado.
 - La operación debe disponer de una cantidad positiva, un tipo de motivo válido y un comentario obligatorio.
 
 #### CU-26 · Flujo principal

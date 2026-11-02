@@ -791,6 +791,8 @@ El administrador general podrá:
 
 Los incrementos y reducciones serán operaciones diferenciadas.
 
+El administrador general autenticado y activo podrá realizar estos ajustes también sobre cuentas de titulares desactivados, según [API-130](09_contratos_api.md#api-130--validación-permisos-e-integridad-de-ajustes). Esta intervención no reactiva al titular ni le permite utilizar funcionalidades privadas; conserva los datos e históricos existentes.
+
 Cada ajuste requerirá una cantidad positiva, un tipo de motivo seleccionado de una lista predefinida y un comentario obligatorio.
 
 Antes de ejecutarlo, el administrador deberá confirmar expresamente la operación.

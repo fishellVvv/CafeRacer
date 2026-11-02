@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01, API-B02 Y API-B03 DEFINIDOS DOCUMENTALMENTE — API-B04–API-B13 PENDIENTES — API-01–API-121 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01, API-B02 Y API-B03 DEFINIDOS DOCUMENTALMENTE — API-B04 EN DEFINICIÓN — API-B05–API-B13 PENDIENTES — API-01–API-135 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -128,11 +128,11 @@ No se incorporarán endpoints sin una necesidad funcional identificada en la doc
 
 ## 4. Planificación y seguimiento documental
 
-La organización confirmada distribuye los contratos en 13 bloques temáticos. El mapa permite consultar el progreso general; los seguimientos internos conservan los siete apartados de API-B01, los ocho de API-B02 y los siete de API-B03.
+La organización confirmada distribuye los contratos en 13 bloques temáticos. El mapa permite consultar el progreso general; los seguimientos internos conservan los siete apartados de API-B01, los ocho de API-B02, los siete de API-B03 y los seis de API-B04.
 
 ### 4.1. Identificadores y estados documentales
 
-`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7`, `API-B02.1`–`API-B02.8` y `API-B03.1`–`API-B03.7` identifican los apartados de los tres primeros. Son independientes de las decisiones `API-01`–`API-121` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
+`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7`, `API-B02.1`–`API-B02.8`, `API-B03.1`–`API-B03.7` y `API-B04.1`–`API-B04.6` identifican los apartados de los cuatro primeros. Son independientes de las decisiones `API-01`–`API-135` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
 
 Este mapa es planificación documental de contratos: no añade estimaciones temporales ni modifica los bloques históricos o las horas de `08`.
 
@@ -155,7 +155,7 @@ El mapa refleja el progreso actual. Las revisiones fechadas de cierre de API-B01
 | API-B01 | Convenciones generales y consulta pública de establecimientos | Convenciones transversales y primer incremento de listado y ficha pública | R05F02; CU-01; IF-02/IF-03; AT-06–AT-08 y AT-17 | DEFINIDO DOCUMENTALMENTE | [API-B01](#5-api-b01--convenciones-generales-y-consulta-pública-de-establecimientos) |
 | API-B02 | Usuarios, autenticación y seguridad | Cuentas, perfiles, sesiones, permisos y protección CSRF | R01 y R02; CU-06–CU-08 y CU-24; AT-08, AT-09 y AT-19 | DEFINIDO DOCUMENTALMENTE | [API-B02](#api-b02--usuarios-autenticación-y-seguridad); ocho apartados definidos y revisión en API-86 |
 | API-B03 | Membresías | Solicitudes, confirmación y vigencia de membresías | R03; CU-09 y CU-25; AT-09 y AT-21 | DEFINIDO DOCUMENTALMENTE | [API-B03](#api-b03--membresías); siete apartados definidos y [revisión integral](#resultado-de-la-revisión-integral-de-api-b03) |
-| API-B04 | Créditos | Saldos, movimientos, transferencias y ajustes previstos | R04; CU-10, CU-22 y CU-26; AT-04 y AT-21 | PENDIENTE | Sin sección de desarrollo |
+| API-B04 | Sistema de créditos | Saldos, movimientos, ajustes y transferencias promocionales | R04; CU-10, CU-22 y CU-26; AT-04 y AT-21 | EN DEFINICIÓN | [API-B04](#api-b04--sistema-de-créditos); B04.1 definido, B04.2/B04.3 en definición y B04.4–B04.6 pendientes |
 | API-B05 | Gestión y localización de establecimientos | Información operativa, administración de locales y proximidad | R05F03–R05F06; CU-02, CU-16 y CU-23; AT-07 y AT-08 | PENDIENTE | Sin sección de desarrollo |
 | API-B06 | Rutas y archivos GPX | Consulta, gestión, publicación y descarga protegida de rutas | R06; CU-03, CU-15, CU-19 y CU-27; AT-10 y AT-21 | PENDIENTE | Sin sección de desarrollo |
 | API-B07 | Eventos y salidas organizadas | Consulta y gestión de actividades, publicación y cancelación | R07 y R08; CU-04, CU-17 y CU-18; AT-07 y AT-21 | PENDIENTE | Sin sección de desarrollo |
@@ -212,6 +212,21 @@ API-B02 queda **DEFINIDO DOCUMENTALMENTE** junto con sus ocho apartados tras la 
 | API-B03.7 | Ejemplos HTTP, trazabilidad, verificación y cierre | DEFINIDO DOCUMENTALMENTE | Revisión de API-88–API-121; R03, CU-09/CU-25 y AT-17 | Implementación y ejecución de las pruebas previstas; dependencias de API-B04/API-B09/API-B12 | [API-B03.7](#api-b037--ejemplos-http-trazabilidad-verificación-y-cierre) |
 
 API-B03 queda **DEFINIDO DOCUMENTALMENTE** junto con sus siete apartados tras la [revisión integral del 02/11/2026](#resultado-de-la-revisión-integral-de-api-b03). Se conservan API-88–API-121 sin decisiones adicionales. API-95 concreta el cálculo informativo, API-99 la solicitud pendiente y API-108/API-109 la representación de membresía y periodos. Los estados documentales no acreditan implementación ni pruebas ejecutadas.
+
+---
+
+### 4.6. Seguimiento interno de API-B04
+
+| ID | Apartado | Estado documental | Decisiones confirmadas relacionadas | Cuestiones pendientes | Desarrollo |
+| --- | --- | --- | --- | --- | --- |
+| API-B04.1 | Cuentas, saldos e historial | DEFINIDO DOCUMENTALMENTE | API-122–API-126; R04F01 y CU-10/CU-22/CU-26 | Implementación y pruebas de contratos, autorización y privacidad | [API-B04.1](#api-b041--cuentas-saldos-e-historial) |
+| API-B04.2 | Ajustes administrativos | EN DEFINICIÓN | API-127–API-130; R04F03/R04F04 y CU-26 | Aclarar la expresión de confirmación exigida al backend en API-129; implementación y pruebas | [API-B04.2](#api-b042--ajustes-administrativos) |
+| API-B04.3 | Transferencias promocionales | EN DEFINICIÓN | API-131–API-135; R04F05 y CU-22 | Aprobar nombre y ubicación HTTP del UUID; resumen de resultado y respuesta de reintento reconocido; concreciones contra abuso y validación concurrente | [API-B04.3](#api-b043--transferencias-promocionales) |
+| API-B04.4 | Asignación por membresía | PENDIENTE | R04F02; API-118/API-119 | Desarrollo en otro lote | [API-B04.4](#api-b044--asignación-por-membresía) |
+| API-B04.5 | Consumos y devoluciones | PENDIENTE | R04F06/R04F07; API-B09 | Desarrollo en otro lote | [API-B04.5](#api-b045--consumos-y-devoluciones) |
+| API-B04.6 | Integridad, trazabilidad y cierre | PENDIENTE | R04F08, R12, AT-17 y AT-21 | Revisión conjunta, trazabilidad, ejemplos de cierre y verificación en otro lote | [API-B04.6](#api-b046--integridad-trazabilidad-y-cierre) |
+
+API-B04 permanece **EN DEFINICIÓN**. La confirmación de API-122–API-135 no resuelve las concreciones expresamente pendientes ni acredita implementación, configuración o pruebas ejecutadas. API-B01–API-B03 conservan sus cierres documentales.
 
 ---
 
@@ -4213,11 +4228,239 @@ Se mantienen exclusivamente `pending` y `confirmed` como estados de solicitud de
 
 ---
 
+## API-B04 · Sistema de créditos
+
+**Estado documental:** EN DEFINICIÓN.
+
+Este bloque desarrolla R04F01–R04F08 y sus relaciones con R02 y R12, [CU-10](04_casos_de_uso.md#cu-10--consultar-saldo-e-historial-de-créditos), [CU-22](04_casos_de_uso.md#cu-22--gestionar-créditos-promocionales-del-establecimiento) y [CU-26](04_casos_de_uso.md#cu-26--realizar-ajustes-administrativos-de-créditos). Mantiene las cuentas y movimientos de [4.1.8/4.1.9 del modelo](05_modelo_de_datos.md#418-credit_accounts), las convenciones de API-B01, las sesiones y CSRF de API-B02 y la coordinación con membresías de API-B03. IF-16, IF-25 e IF-29 y los resúmenes IF-13/IF-33 reutilizan estas operaciones.
+
+API-122–API-135 están confirmadas con las concreciones pendientes expresamente delimitadas. API-B04.1 queda definido documentalmente; API-B04.2 y API-B04.3 permanecen EN DEFINICIÓN por las cuestiones identificadas en API-129 y API-132/API-133/API-135. API-B04.4–API-B04.6 siguen PENDIENTES. No se implementan ni prueban las operaciones documentadas.
+
+### API-B04.1 · Cuentas, saldos e historial
+
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
+
+#### API-122 · Operaciones de consulta
+
+Se separan saldo e historial para permitir consultas ligeras desde los resúmenes. Las seis operaciones correctas devolverán `200 OK`:
+
+| Operación | Cuenta y ámbito autorizado |
+| --- | --- |
+| `GET /api/v1/credits/me` | Saldo personal de la identidad autenticada |
+| `GET /api/v1/credits/me/movements` | Historial de esa cuenta personal |
+| `GET /api/v1/establishments/{id}/credits` | Saldo promocional del establecimiento autorizado |
+| `GET /api/v1/establishments/{id}/credits/movements` | Historial de esa cuenta promocional |
+| `GET /api/v1/admin/users/{id}/credits` | Saldo personal del usuario identificado, para administración general |
+| `GET /api/v1/admin/users/{id}/credits/movements` | Historial de ese usuario, para administración general |
+
+Las rutas de establecimiento se reutilizan para gestor y administrador general conforme a sus permisos; no se duplican por rol. El backend resuelve la cuenta desde el titular de la ruta o la sesión, sin aceptar otra cuenta impuesta por el cliente. Las consultas de saldo no añaden parámetros; las de movimientos se limitan a API-125.
+
+#### API-123 · Representación del saldo
+
+La respuesta contendrá únicamente `balance`, entero JSON no negativo según API-27:
+
+```json
+{
+  "balance": 1250
+}
+```
+
+El ejemplo es ilustrativo, no una respuesta ejecutada. Una cuenta recién creada tiene saldo cero y se crea junto con su titular según [5.4.2 del modelo](05_modelo_de_datos.md#542-creación-de-titulares-establecimientos-y-servicios). La consulta no crea cuentas ni movimientos ficticios. No se incorporan equivalencias monetarias, caducidad ni valoraciones.
+
+#### API-124 · Representación de movimientos
+
+`CreditMovement` será la representación común de un movimiento confirmado. Todas sus propiedades estarán presentes; los datos opcionales ausentes se representarán con `null` según API-11:
+
+| Propiedad | Tipo y origen o significado |
+| --- | --- |
+| `id` | string decimal BIGINT de `cmv_id`, según API-05 |
+| `occurredAt` | Instante de `cmv_occurred_at`, RFC 3339 normalizado a UTC según API-25 |
+| `operationType` | Código de `cmv_operation_type` confirmado en el modelo |
+| `direction` | `credit` o `debit`, de `cmv_direction` |
+| `amount` | Entero JSON estrictamente positivo de `cmv_amount` |
+| `balanceAfter` | Entero JSON no negativo de `cmv_balance_after`; saldo de la cuenta consultada tras ese movimiento |
+| `concept` | Texto obligatorio no blanco de `cmv_concept` |
+| `origin` | `human` o `system`, de `cmv_origin` |
+| `reasonType` | `correction`, `promotion` u `other` de `cmv_reason_type`, o `null` cuando no esté informado |
+| `comment` | Texto de `cmv_comment`, o `null` cuando no esté informado |
+| `details` | Objeto común de referencias pertinentes que se concreta a continuación, o `null` si no corresponde ninguna |
+
+Se conservan los códigos y sentidos de [5.3.7 del modelo](05_modelo_de_datos.md#537-operaciones-origen-y-referencias-de-movimientos):
+
+| `operationType` | `direction` |
+| --- | --- |
+| `membership_allocation` | `credit` |
+| `admin_increase` | `credit` |
+| `admin_decrease` | `debit` |
+| `promotional_transfer` | `debit` o `credit`, uno en cada cuenta |
+| `reservation_consumption` | `debit` |
+| `reservation_refund` | `credit` |
+
+`reasonType` y `comment` serán obligatorios y no blancos en los ajustes administrativos; en los demás tipos conservarán la nulabilidad y los valores existentes del modelo. Los ajustes y transferencias tendrán origen `human`; las demás operaciones conservarán el origen efectivo, sin convertir toda devolución en humana.
+
+Cuando `details` no sea `null`, contendrá las siguientes propiedades, usando `null` en las no aplicables. Esta concreción de nombres representa referencias existentes, sin añadir datos persistentes ni modelos independientes por clase de movimiento:
+
+| Propiedad de `details` | Fuente y aplicación |
+| --- | --- |
+| `membershipPeriodId` | string decimal de `cmv_mpe_id`, obligatorio en asignaciones por membresía |
+| `allocationMonth` | Fecha `YYYY-MM-DD` del primer día del mes de `cmv_allocation_month`, obligatoria en asignaciones; no se deduce del instante del movimiento |
+| `reservationId` | string decimal de `cmv_rsv_id`, obligatorio en consumos y devoluciones de reserva |
+| `originalConsumptionId` | string decimal de `cmv_cmv_original_consumption_id`, obligatorio en devoluciones |
+| `transferOperationId` | string UUID v4 de `cmv_transfer_operation_id`, obligatorio en transferencias |
+| `establishmentId` | string decimal del establecimiento de origen de una transferencia, derivado de la titularidad de su cuenta promocional |
+| `recipientId` | string decimal del beneficiario de una transferencia, derivado de la titularidad de su cuenta personal |
+
+En ajustes administrativos `details` será `null`; en los otros tipos se informarán solo sus referencias aplicables, dejando las restantes propiedades a `null`. Las referencias de una transferencia se obtienen de sus dos movimientos y cuentas coordinados. No se expondrán indiscriminadamente columnas internas, responsables, correos ni datos personales adicionales. Consultar el historial promocional no permite obtener el saldo personal del beneficiario: `balanceAfter` siempre corresponde al movimiento de la cuenta cuyo historial se está consultando, nunca al movimiento contrapuesto ajeno.
+
+Esta representación permite consultar movimientos ya existentes; no define aquí contratos de asignación periódica, consumos ni devoluciones.
+
+#### API-125 · Historial paginado
+
+Las tres consultas de movimientos admitirán únicamente `page` y `pageSize`, con `page=1` y `pageSize=20` por defecto, máximo `100`, y validación de enteros positivos de API-41. El orden será `occurredAt` descendente, con `id` descendente como desempate, coherente con el índice de historial del modelo.
+
+La respuesta utilizará `items` con `CreditMovement` y `pagination` con `page`, `pageSize` y `hasNextPage`, según API-42. Una página válida sin movimientos devolverá `200 OK` y `items: []`. No habrá filtros, búsqueda, exportaciones ni ordenación configurable.
+
+#### API-126 · Autorización y errores
+
+Todas estas consultas requieren autenticación y cuenta activa del actor, sin exigir membresía activa:
+
+| Actor | Consultas permitidas |
+| --- | --- |
+| Usuario registrado | Exclusivamente su cuenta personal mediante `me` |
+| Gestor | Su cuenta personal y la cuenta promocional del establecimiento realmente asignado |
+| Administrador general | Su cuenta personal, las cuentas promocionales de cualquier establecimiento y las cuentas personales por las rutas administrativas autorizadas |
+
+Se aplican `401 Unauthorized` sin autenticación válida, `403 Forbidden` por autorización insuficiente, `404 Not Found` por recurso inexistente y `400 Bad Request` por identificadores o parámetros incorrectos, mediante RFC 9457. Los identificadores siguen API-19 y se rechazan parámetros desconocidos o repetidos indebidamente según API-38. Las respuestas privadas utilizarán `Cache-Control: no-store`. Las consultas son de solo lectura y no conceden facultades de ajuste o transferencia.
+
+### API-B04.2 · Ajustes administrativos
+
+**Estado documental:** EN DEFINICIÓN.
+
+#### API-127 · Operaciones de ajuste administrativo
+
+Las cuatro operaciones serán exclusivas del administrador general autenticado y activo:
+
+- `POST /api/v1/admin/users/{id}/credits/increases`
+- `POST /api/v1/admin/users/{id}/credits/decreases`
+- `POST /api/v1/admin/establishments/{id}/credits/increases`
+- `POST /api/v1/admin/establishments/{id}/credits/decreases`
+
+Incremento y reducción son operaciones diferenciadas. El backend resuelve la cuenta desde el usuario o establecimiento identificado en la ruta; el cliente no escoge directamente una cuenta interna.
+
+#### API-128 · Datos de entrada de ajustes
+
+El cuerpo JSON común será estricto, con exactamente `amount`, `reasonType` y `comment`:
+
+```json
+{
+  "amount": 250,
+  "reasonType": "correction",
+  "comment": "Rectificación de una asignación incorrecta."
+}
+```
+
+El ejemplo es ilustrativo. `amount` será entero JSON estrictamente positivo; `reasonType` admitirá únicamente `correction`, `promotion` u `other`; y `comment` será texto obligatorio no blanco. No se aceptarán campos para imponer saldo, responsable, sentido ni edición de un movimiento histórico. El backend determina el responsable desde la sesión, el sentido según la operación y el saldo resultante, conservando el concepto obligatorio del modelo.
+
+#### API-129 · Confirmación y respuesta de ajustes
+
+IF-29 pedirá confirmación explícita antes del POST definitivo, mostrando destinatario, operación, cantidad, motivo y comentario. Cancelarla no enviará ninguna petición de ajuste. Un ajuste completado devolverá `201 Created` con `CreditMovement`, incluido `balanceAfter`, y tipo `admin_increase`/`credit` o `admin_decrease`/`debit` según corresponda.
+
+**Cuestión imprescindible pendiente:** [5.3.7 del modelo](05_modelo_de_datos.md#537-operaciones-origen-y-referencias-de-movimientos) exige «confirmación explícita del backend antes de ejecutarlos»; CU-26 incluye confirmación expresa como entrada. El contrato aprobado de API-128 contiene tres propiedades y API-129 concreta la confirmación previa en interfaz, sin definir cómo acredita o interpreta esa confirmación el backend. Debe aclararse si el POST definitivo constituye la expresión suficiente de la confirmación o qué concreción se aprueba para satisfacer aquella exigencia. No se añade un segundo endpoint, una propiedad de confirmación ni un protocolo alternativo, y no se elimina la exigencia del modelo. Por ello API-B04.2 permanece EN DEFINICIÓN.
+
+#### API-130 · Validación, permisos e integridad de ajustes
+
+Se requieren sesión válida, cuenta activa del administrador, rol general y CSRF según API-55. **El administrador general puede ajustar cuentas de titulares desactivados**: la desactivación del titular no impide la intervención administrativa ni elimina sus datos o movimientos. Esta facultad no permite al titular desactivado utilizar funcionalidades privadas.
+
+| Situación | Respuesta |
+| --- | --- |
+| Sin sesión válida | `401 Unauthorized` |
+| Sin rol general autorizado o rechazo CSRF | `403 Forbidden` |
+| Identificador inválido | `400 Bad Request` |
+| Titular inexistente | `404 Not Found` |
+| Cuerpo JSON interpretable que incumple el esquema | `422 Unprocessable Content` |
+| Saldo insuficiente en una reducción | `409 Conflict` |
+
+Se conserva el `400` de API-22 para JSON malformado y el formato RFC 9457. La operación autoriza, bloquea la cuenta, relee el saldo vigente, revalida, actualiza saldo y registra movimiento y auditoría obligatoria atómicamente según [5.4.3 del modelo](05_modelo_de_datos.md#543-saldo-movimiento-y-concurrencia-en-una-cuenta). Un fallo revierte todo y ninguna reducción genera saldo negativo. Los movimientos confirmados son inmutables; una corrección requiere otro movimiento compensatorio autorizado.
+
+Las respuestas privadas utilizarán `Cache-Control: no-store`. No se reintentarán automáticamente ajustes de resultado incierto. AT-21 mantiene la conexión `pg` compartida, el aislamiento inicial `READ COMMITTED`, revalidación bajo bloqueo y reintentos técnicos controlados; la materialización, el protocolo global, los límites y esperas y las pruebas reales siguen pendientes conforme a AT-17.
+
+### API-B04.3 · Transferencias promocionales
+
+**Estado documental:** EN DEFINICIÓN.
+
+#### API-131 · Identificación del beneficiario
+
+`GET /api/v1/establishments/{id}/credits/recipients?email=...` identificará por correo electrónico exacto a un usuario registrado. El correo sigue las convenciones de identidad de API-B02; no se ofrece coincidencia parcial, búsqueda general, listado ni paginación de usuarios. La respuesta correcta contendrá únicamente `id` como string decimal BIGINT, `name` y `lastName` como textos.
+
+La consulta solo corresponde al gestor autenticado y activo autorizado sobre ese establecimiento. Se aplicarán minimización de datos y medidas de limitación contra enumeración y uso abusivo; sus umbrales y configuración deben concretarse y verificarse, sin incorporar infraestructura adicional ni acceso a las consultas administrativas de usuarios. Es una consulta privada sin efectos y con `Cache-Control: no-store`.
+
+#### API-132 · Creación de transferencias
+
+`POST /api/v1/establishments/{id}/credits/transfers` tendrá este contenido funcional confirmado:
+
+```json
+{
+  "recipientId": "25",
+  "amount": 150,
+  "concept": "Recompensa por participación en una actividad"
+}
+```
+
+Es un ejemplo parcial ilustrativo, no un cuerpo HTTP completo: también es obligatorio enviar el UUID v4 de intención de API-135, cuya ubicación y nombre están pendientes de aprobación. `recipientId` seguirá el formato decimal de API-19, `amount` será entero JSON positivo y no superior al saldo promocional disponible y `concept` será texto obligatorio no blanco.
+
+El establecimiento de la ruta determina el origen sujeto a autorización; el gestor solo puede usar el asignado y el beneficiario debe ser un usuario registrado válido, sin exigir membresía activa. No se permiten transferencias entre usuarios o entre establecimientos, ni crear créditos mediante esta operación. El backend determina cuentas, permisos, saldos y movimientos.
+
+#### API-133 · Resultado y privacidad de transferencias
+
+Una transferencia nueva completada devolverá `201 Created`. El resumen identificará UUID de transferencia, usuario beneficiario, cantidad, instante de fecha y hora y saldo promocional resultante. Los identificadores BIGINT seguirán API-05, el instante API-25 y los créditos API-27. No expondrá al gestor el saldo personal del beneficiario.
+
+Se generan dos movimientos `promotional_transfer`: cargo promocional y abono personal, de igual cantidad y con el mismo UUID. Cada uno se consultará después solo mediante su historial autorizado. **Pendiente de concreción contractual:** nombres y estructura JSON del resumen y representación mínima del beneficiario, además del código y cuerpo de respuesta de un reintento reconocido. El `201` de una transferencia nueva no fija por sí solo la respuesta de una repetida y no se promete reproducir una respuesta anterior.
+
+#### API-134 · Permisos e integridad de transferencias
+
+La operación corresponde al gestor autorizado sobre el establecimiento asignado, con sesión válida, cuenta activa y CSRF. El administrador general conserva consultas globales y ajustes de API-B04.1/API-B04.2; su rol no concede una facultad adicional de transferencia.
+
+La transacción comprobará autorización, bloqueará las dos cuentas por `cac_id` ascendente y revalidará permisos y saldo tras adquirir ambos bloqueos. Descontará del establecimiento y abonará al usuario exactamente la misma cantidad; registrará ambos movimientos con sus respectivos saldos, el UUID común y exactamente un registro obligatorio de auditoría, cuyo principal será el cargo promocional según [5.4.4 del modelo](05_modelo_de_datos.md#544-transferencias-promocionales). Todo se confirma o revierte conjuntamente.
+
+Se conservan XOR de titulares, FK, cantidades positivas, saldos no negativos y el índice identificador–sentido de [5.3.8](05_modelo_de_datos.md#538-identificador-de-transferencia-e-índices-de-movimientos). El índice impide duplicar cada sentido, pero no sustituye la autorización, la igualdad de cantidades ni la existencia y confirmación de la pareja completa.
+
+Los errores seguirán RFC 9457 y las convenciones existentes: `401` sin autenticación válida, `403` por autorización insuficiente o CSRF, `400` por identificadores o parámetros inválidos o JSON malformado, `404` por recurso o beneficiario inexistente, `422` por cuerpo interpretable inválido y `409` por saldo insuficiente o conflicto de operación. Las respuestas privadas utilizarán `Cache-Control: no-store`. Estas garantías requieren implementación y validación real de concurrencia conforme a AT-17/AT-21.
+
+#### API-135 · Idempotencia mediante UUID v4 reutilizable
+
+Se confirma el UUID v4 generado por el cliente para cada intención nueva de transferencia, enviado con la solicitud y validado por el backend, que lo utilizará como `cmv_transfer_operation_id` de ambos movimientos. Esta decisión sustituye puntualmente la generación interna anterior mediante `gen_random_uuid()`; no cambia el tipo nativo UUID, la versión, índices, pareja de movimientos ni auditoría única del modelo.
+
+Ante el mismo UUID, el backend contrastará establecimiento, beneficiario, cantidad y concepto, preservando los permisos actuales. Si todos coinciden con una transferencia confirmada, la reconocerá sin otro cargo, abono ni auditoría de una transferencia adicional. Si los datos difieren responderá `409 Conflict`; detectar la mera existencia del UUID no basta. Las peticiones concurrentes con igual UUID no podrán confirmar dos transferencias, utilizando restricciones y transacciones existentes y consultando el estado persistido cuando corresponda.
+
+El frontend conserva el mismo UUID al recuperar o reintentar una intención de resultado incierto. Dos UUID distintos representan intenciones distintas; no hay garantía universal de ejecución exactamente una vez. El cliente solo propone la identidad: nunca fija permisos, saldos ni efectos confirmados. No se añaden tablas ni columnas de idempotencia.
+
+**Propuesta de concreción HTTP pendiente de aprobación:** incorporar `transferOperationId` como string UUID v4 en la raíz del cuerpo JSON de API-132, junto a `recipientId`, `amount` y `concept`. Esta propuesta es coherente con el nombre de la referencia en `CreditMovement`, pero no se presenta como parte ya aprobada del contrato de entrada. También requiere decisión el código y cuerpo de un reintento reconocido de API-133. La regla de reconocimiento está confirmada; estas concreciones y su verificación concurrente mantienen API-B04.3 EN DEFINICIÓN.
+
+### API-B04.4 · Asignación por membresía
+
+**Estado documental:** PENDIENTE.
+
+Desarrollo reservado a otro lote; se mantienen las dependencias de R04F02 y API-118/API-119 sin desarrollar aquí el proceso periódico.
+
+### API-B04.5 · Consumos y devoluciones
+
+**Estado documental:** PENDIENTE.
+
+Desarrollo reservado a otro lote, coordinado con las reservas de API-B09; no se añaden endpoints independientes de consumo o devolución.
+
+### API-B04.6 · Integridad, trazabilidad y cierre
+
+**Estado documental:** PENDIENTE.
+
+La revisión conjunta, ejemplos de cierre, trazabilidad detallada y verificación integral se desarrollarán en otro lote, con dependencia de API-B12 y de AT-17/AT-21. No se declaran resueltas las concreciones de API-B04.2/API-B04.3 ni implementadas o ejecutadas pruebas.
+
+---
+
 ## 6. Registro general de decisiones y aspectos pendientes
 
-**Estado:** API-01–API-121 CONFIRMADAS — API-B01, API-B02 Y API-B03 DEFINIDOS DOCUMENTALMENTE — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** API-01–API-135 CONFIRMADAS — API-B01, API-B02 Y API-B03 DEFINIDOS DOCUMENTALMENTE — API-B04 EN DEFINICIÓN — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
-Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El desarrollo principal de cada acuerdo figura una sola vez en los apartados de API-B01, API-B02 o API-B03. Las referencias del registro remiten a ese desarrollo.
+Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El desarrollo principal de cada acuerdo figura una sola vez en los apartados de API-B01, API-B02, API-B03 o API-B04. Las referencias del registro remiten a ese desarrollo.
 
 | Identificador | Decisión | Desarrollo | Condicionantes relacionados | Estado |
 | --- | --- | --- | --- | --- |
@@ -4342,6 +4585,20 @@ Este apartado registra las decisiones aprobadas durante el diseño de contratos 
 | API-119 | Asignaciones durante la confirmación | [API-119](#api-119--asignaciones-durante-la-confirmación) | API-105, API-111–API-113 y R04F02 | CONFIRMADO |
 | API-120 | Atomicidad de créditos y auditoría | [API-120](#api-120--atomicidad-de-créditos-y-auditoría) | API-106, R12F04 y AT-20/AT-21 | CONFIRMADO |
 | API-121 | Reintentos, duplicados y resultados ambiguos | [API-121](#api-121--reintentos-duplicados-y-resultados-ambiguos) | API-100, API-106 y AT-21 | CONFIRMADO |
+| API-122 | Operaciones de consulta | [API-122](#api-122--operaciones-de-consulta) | R04F01; CU-10/CU-22/CU-26 | CONFIRMADO |
+| API-123 | Representación del saldo | [API-123](#api-123--representación-del-saldo) | API-27 y modelo de datos 4.1.8/5.4.2 | CONFIRMADO |
+| API-124 | Representación de movimientos | [API-124](#api-124--representación-de-movimientos) | API-05/API-11/API-25/API-27; modelo 4.1.9/5.3.7 | CONFIRMADO |
+| API-125 | Historial paginado | [API-125](#api-125--historial-paginado) | API-41/API-42 y modelo de datos 5.3.8 | CONFIRMADO |
+| API-126 | Autorización y errores | [API-126](#api-126--autorización-y-errores) | R02, R04F01 y actores y permisos | CONFIRMADO |
+| API-127 | Operaciones de ajuste administrativo | [API-127](#api-127--operaciones-de-ajuste-administrativo) | R04F03/R04F04 y CU-26 | CONFIRMADO |
+| API-128 | Datos de entrada de ajustes | [API-128](#api-128--datos-de-entrada-de-ajustes) | R04F03/R04F04 y modelo de datos 5.3.7 | CONFIRMADO |
+| API-129 | Confirmación y respuesta de ajustes | [API-129](#api-129--confirmación-y-respuesta-de-ajustes) | CU-26, IF-29 y modelo 5.3.7; concreción de confirmación pendiente | CONFIRMADO |
+| API-130 | Validación, permisos e integridad de ajustes | [API-130](#api-130--validación-permisos-e-integridad-de-ajustes) | R02/R04, CU-26 y AT-21 | CONFIRMADO |
+| API-131 | Identificación del beneficiario | [API-131](#api-131--identificación-del-beneficiario) | R04F05, CU-22 e IF-25 | CONFIRMADO |
+| API-132 | Creación de transferencias | [API-132](#api-132--creación-de-transferencias) | R04F05 y API-135; concreción HTTP del UUID pendiente | CONFIRMADO |
+| API-133 | Resultado y privacidad de transferencias | [API-133](#api-133--resultado-y-privacidad-de-transferencias) | CU-22 y modelo de datos 4.3.2; resumen y respuesta de repetición pendientes | CONFIRMADO |
+| API-134 | Permisos e integridad de transferencias | [API-134](#api-134--permisos-e-integridad-de-transferencias) | R04F05, R12 y modelo de datos 5.4.4 | CONFIRMADO |
+| API-135 | Idempotencia mediante UUID v4 reutilizable | [API-135](#api-135--idempotencia-mediante-uuid-v4-reutilizable) | Modelo de datos 5.3.8/5.4.4 y AT-21; concreciones HTTP pendientes | CONFIRMADO |
 
 La selección y el alcance parcial del primer incremento se recogen en el apartado [API-B01.6](#api-b016--contratos-de-establecimientos), con su trazabilidad a R05F02, CU-01 e IF-02/IF-03.
 
@@ -4351,7 +4608,7 @@ Las propuestas pendientes no se presentarán como acuerdos confirmados.
 
 Los cambios posteriores deberán conservar la coherencia con los documentos de requisitos, permisos, modelo de datos, arquitectura y navegación.
 
-**Pendientes posteriores delimitados:** los recogidos en la [revisión integral de cierre de API-B01](#revisión-integral-y-cierre-documental-de-api-b01), en API-86, en el [seguimiento de API-B03](#45-seguimiento-interno-de-api-b03) y en API-B04–API-B13, además de implementación y ejecución de pruebas. API-B03 y sus siete apartados quedan definidos documentalmente; las representaciones y el protocolo administrativo están concretados, mientras la coordinación transaccional requiere implementación y validación del protocolo global de bloqueos y de los reintentos. La protección de administradores está confirmada en API-87; su mecanismo concurrente y la preparación inicial segura siguen pendientes de concreción y verificación. La recuperación de contraseñas olvidadas continúa pendiente de decisión funcional. No se declaran completos todos los contratos del proyecto ni evidencias de implementación o pruebas.
+**Pendientes posteriores delimitados:** los recogidos en la [revisión integral de cierre de API-B01](#revisión-integral-y-cierre-documental-de-api-b01), en API-86, en los seguimientos de [API-B03](#45-seguimiento-interno-de-api-b03) y [API-B04](#46-seguimiento-interno-de-api-b04) y en API-B05–API-B13, además de implementación y ejecución de pruebas. API-B03 y sus siete apartados quedan definidos documentalmente; las representaciones y el protocolo administrativo están concretados, mientras la coordinación transaccional requiere implementación y validación del protocolo global de bloqueos y de los reintentos. La protección de administradores está confirmada en API-87; su mecanismo concurrente y la preparación inicial segura siguen pendientes de concreción y verificación. La recuperación de contraseñas olvidadas continúa pendiente de decisión funcional. No se declaran completos todos los contratos del proyecto ni evidencias de implementación o pruebas.
 
 ---
 
@@ -4367,4 +4624,4 @@ La planificación y las desviaciones temporales se mantendrán en [08 · Planifi
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 
-**Siguiente trabajo documental:** continuar con API-B04, manteniendo API-B04–API-B13 PENDIENTES. API-B01, API-B02 y API-B03 conservan sus cierres documentales. Las garantías de coordinación de membresías se recogen en API-115–API-121; el protocolo global de bloqueos y los límites de reintentos requieren validación posterior. El dominio concreto de API-37, la preparación inicial segura del primer administrador, las concreciones de configuración e implementación, las dependencias con créditos, reservas y trazabilidad y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.
+**Siguiente trabajo documental:** resolver las concreciones pendientes de API-129 y API-132/API-133/API-135 y continuar API-B04.4–API-B04.6 en sus lotes. API-B04 permanece EN DEFINICIÓN y API-B05–API-B13 PENDIENTES. API-B01, API-B02 y API-B03 conservan sus cierres documentales. Las garantías de coordinación de membresías se recogen en API-115–API-121; el protocolo global de bloqueos y los límites de reintentos requieren validación posterior. El dominio concreto de API-37, la preparación inicial segura del primer administrador, las concreciones de configuración e implementación, las dependencias con créditos, reservas y trazabilidad y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.
