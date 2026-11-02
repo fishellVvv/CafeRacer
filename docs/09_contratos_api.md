@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 Y API-B02 DEFINIDOS DOCUMENTALMENTE — API-B03 EN DEFINICIÓN — API-B04–API-B13 PENDIENTES — API-01–API-121 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01, API-B02 Y API-B03 DEFINIDOS DOCUMENTALMENTE — API-B04–API-B13 PENDIENTES — API-01–API-121 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -148,13 +148,13 @@ Estos estados son distintos del estado CONFIRMADO de una decisión y del estado 
 
 Las referencias principales remiten al [resumen de requisitos del RFTP](03_requisitos_rftp.md#2-resumen-de-requisitos), al [inventario de casos de uso](04_casos_de_uso.md#4-inventario-general-de-casos-de-uso), al [registro de arquitectura](06_arquitectura.md#11-registro-de-decisiones-técnicas) y, cuando corresponda, al [inventario de interfaces](07_navegacion_e_interfaces.md#3-inventario-de-interfaces-y-trazabilidad). Los bloques comparten referencias transversales sin crear nuevos requisitos, permisos o funcionalidades.
 
-El mapa refleja el progreso actual. Las revisiones fechadas de cierre de API-B01 y API-B02 conservan el contexto de su revisión; el avance posterior de otros bloques se consulta aquí.
+El mapa refleja el progreso actual. Las revisiones fechadas de cierre de API-B01, API-B02 y API-B03 conservan el contexto de su revisión; el avance posterior de otros bloques se consulta aquí.
 
 | ID | Bloque | Alcance resumido | Referencias principales | Estado documental | Desarrollo |
 | --- | --- | --- | --- | --- | --- |
 | API-B01 | Convenciones generales y consulta pública de establecimientos | Convenciones transversales y primer incremento de listado y ficha pública | R05F02; CU-01; IF-02/IF-03; AT-06–AT-08 y AT-17 | DEFINIDO DOCUMENTALMENTE | [API-B01](#5-api-b01--convenciones-generales-y-consulta-pública-de-establecimientos) |
 | API-B02 | Usuarios, autenticación y seguridad | Cuentas, perfiles, sesiones, permisos y protección CSRF | R01 y R02; CU-06–CU-08 y CU-24; AT-08, AT-09 y AT-19 | DEFINIDO DOCUMENTALMENTE | [API-B02](#api-b02--usuarios-autenticación-y-seguridad); ocho apartados definidos y revisión en API-86 |
-| API-B03 | Membresías | Solicitudes, confirmación y vigencia de membresías | R03; CU-09 y CU-25; AT-09 y AT-21 | EN DEFINICIÓN | [API-B03](#api-b03--membresías); API-B03.1–API-B03.6 definidos y API-B03.7 pendiente |
+| API-B03 | Membresías | Solicitudes, confirmación y vigencia de membresías | R03; CU-09 y CU-25; AT-09 y AT-21 | DEFINIDO DOCUMENTALMENTE | [API-B03](#api-b03--membresías); siete apartados definidos y [revisión integral](#resultado-de-la-revisión-integral-de-api-b03) |
 | API-B04 | Créditos | Saldos, movimientos, transferencias y ajustes previstos | R04; CU-10, CU-22 y CU-26; AT-04 y AT-21 | PENDIENTE | Sin sección de desarrollo |
 | API-B05 | Gestión y localización de establecimientos | Información operativa, administración de locales y proximidad | R05F03–R05F06; CU-02, CU-16 y CU-23; AT-07 y AT-08 | PENDIENTE | Sin sección de desarrollo |
 | API-B06 | Rutas y archivos GPX | Consulta, gestión, publicación y descarga protegida de rutas | R06; CU-03, CU-15, CU-19 y CU-27; AT-10 y AT-21 | PENDIENTE | Sin sección de desarrollo |
@@ -207,11 +207,11 @@ API-B02 queda **DEFINIDO DOCUMENTALMENTE** junto con sus ocho apartados tras la 
 | API-B03.2 | Consulta de membresía propia y cálculo informativo | DEFINIDO DOCUMENTALMENTE | API-90–API-93; concreciones de API-95/API-99 | Representación completada en API-108/API-109; implementación y pruebas | [API-B03.2](#api-b032--consulta-de-membresía-propia-y-cálculo-informativo) |
 | API-B03.3 | Creación, modificación y nueva aceptación de solicitudes | DEFINIDO DOCUMENTALMENTE | API-94–API-100; R03F01–R03F04 y CU-09/CU-25 | Validación del protocolo global de bloqueos; implementación y verificación | [API-B03.3](#api-b033--creación-modificación-y-nueva-aceptación-de-solicitudes) |
 | API-B03.4 | Consulta administrativa y confirmación | DEFINIDO DOCUMENTALMENTE | API-101–API-107; R03F02/R03F03; CU-25 e IF-28 | Créditos y trazabilidad en API-B04/API-B12; validación transaccional, implementación y verificación | [API-B03.4](#api-b034--consulta-administrativa-y-confirmación) |
-| API-B03.5 | Cálculo de periodos, renovaciones y caducidad | DEFINIDO DOCUMENTALMENTE | API-108–API-114; R03F03–R03F05 y API-91/API-92 | Verificación en API-B03.7 y créditos en API-B04; validación transaccional, implementación y pruebas | [API-B03.5](#api-b035--cálculo-de-periodos-renovaciones-y-caducidad) |
+| API-B03.5 | Cálculo de periodos, renovaciones y caducidad | DEFINIDO DOCUMENTALMENTE | API-108–API-114; R03F03–R03F05 y API-91/API-92 | Créditos en API-B04; validación transaccional, implementación y pruebas | [API-B03.5](#api-b035--cálculo-de-periodos-renovaciones-y-caducidad) |
 | API-B03.6 | Integridad, concurrencia y coordinación con créditos | DEFINIDO DOCUMENTALMENTE | API-115–API-121; modelo de datos, AT-21 y R04 | Protocolo global y reintentos por validar; contratos de API-B04/API-B12; implementación y pruebas | [API-B03.6](#api-b036--integridad-concurrencia-y-coordinación-con-créditos) |
-| API-B03.7 | Ejemplos HTTP, trazabilidad, verificación y cierre | PENDIENTE | R03, CU-09/CU-25 y AT-17 | Ejemplos, trazabilidad detallada, verificaciones previstas y revisión conjunta | [API-B03.7](#api-b037--ejemplos-http-trazabilidad-verificación-y-cierre) |
+| API-B03.7 | Ejemplos HTTP, trazabilidad, verificación y cierre | DEFINIDO DOCUMENTALMENTE | Revisión de API-88–API-121; R03, CU-09/CU-25 y AT-17 | Implementación y ejecución de las pruebas previstas; dependencias de API-B04/API-B09/API-B12 | [API-B03.7](#api-b037--ejemplos-http-trazabilidad-verificación-y-cierre) |
 
-API-B03 permanece **EN DEFINICIÓN**. Sus seis primeros apartados recogen API-88–API-121; solo API-B03.7 continúa pendiente. API-95 concreta el cálculo informativo, API-99 la solicitud pendiente y API-108/API-109 la representación de membresía y periodos. Los estados documentales no acreditan implementación ni pruebas ejecutadas.
+API-B03 queda **DEFINIDO DOCUMENTALMENTE** junto con sus siete apartados tras la [revisión integral del 02/11/2026](#resultado-de-la-revisión-integral-de-api-b03). Se conservan API-88–API-121 sin decisiones adicionales. API-95 concreta el cálculo informativo, API-99 la solicitud pendiente y API-108/API-109 la representación de membresía y periodos. Los estados documentales no acreditan implementación ni pruebas ejecutadas.
 
 ---
 
@@ -2730,7 +2730,7 @@ Se han comprobado documentalmente sintaxis JSON, correspondencia de operaciones,
 
 ## API-B03 · Membresías
 
-**Estado documental:** EN DEFINICIÓN.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
 El bloque parte de [1.3 de contexto y alcance](01_contexto_y_alcance.md#13-registro-y-membresía-caferacer), [R03](03_requisitos_rftp.md#r03--membresía-caferacer), [CU-09](04_casos_de_uso.md#cu-09--solicitar-o-renovar-una-membresía) y [CU-25](04_casos_de_uso.md#cu-25--confirmar-activaciones-y-renovaciones-de-membresía). Mantiene la separación entre cuenta, membresía y rol de [actores y permisos](02_actores_y_permisos.md#12-membresía), las tablas `memberships`, `membership_requests` y `membership_periods` y las reglas de aceptación y confirmación del modelo.
 
@@ -2770,7 +2770,7 @@ Cada elemento contendrá las siguientes propiedades:
 
 Los códigos y duraciones coinciden con los dominios de [5.3.2 del modelo](05_modelo_de_datos.md#532-membresías-y-solicitudes); las tarifas conservan exactamente las de `01`. No se añadirán identificadores numéricos a las modalidades. La nomenclatura respeta API-B01.
 
-Los importes son informativos y no representan cobros ni pagos reales. El backend determinará los importes aplicables; un precio enviado por el cliente al crear o modificar solicitudes no será autoridad de cálculo. Los contratos de esas mutaciones permanecen pendientes en API-B03.3.
+Los importes son informativos y no representan cobros ni pagos reales. El backend determinará los importes aplicables; un precio enviado por el cliente al crear o modificar solicitudes no será autoridad de cálculo. Los contratos de esas mutaciones se concretan en API-96 y API-97.
 
 ### API-B03.2 · Consulta de membresía propia y cálculo informativo
 
@@ -2832,7 +2832,7 @@ El cálculo distinguirá primera activación, renovación de una membresía toda
 
 Esta consulta no creará ni modificará solicitudes, no constituirá aceptación de condiciones, no concederá beneficios ni modificará la vigencia. El cálculo mostrado no es un importe definitivo de una confirmación futura: esta dependerá de las condiciones aceptadas y de la situación real al confirmar.
 
-El versionado, la aceptación y el recálculo de solicitudes pendientes se concretarán en API-B03.3, respetando los campos ya definidos en `membership_requests`. Un cambio de mes conserva la solicitud y exige recálculo y nueva aceptación antes de confirmar, sin convertir este GET en esa actualización o aceptación. **Concreción pendiente de API-B03.2:** nombres y estructura JSON de las condiciones estimadas, en coordinación con API-B03.3; no se presenta un esquema adicional como previamente confirmado.
+El versionado, la aceptación y el recálculo de solicitudes pendientes se concretan en API-97/API-98, respetando los campos definidos en `membership_requests`. Un cambio de mes conserva la solicitud y exige recálculo y nueva aceptación antes de confirmar, sin convertir este GET en esa actualización o aceptación. API-95 define los nombres y la estructura JSON de las condiciones estimadas.
 
 #### API-93 · Seguridad y límites de las consultas
 
@@ -2985,7 +2985,7 @@ Se conserva la semántica existente de [5.1.3](05_modelo_de_datos.md#513-members
 
 La versión y el instante de aceptación estarán ambos presentes o ambos ausentes según el modelo. Durante la espera pueden quedar temporalmente desactualizados: conservarlos no habilita para confirmar condiciones distintas. Se exige aceptación vigente del mes local de confirmación; compartir un número de versión no basta si cambió el mes o se alteraron las condiciones por la expiración descrita.
 
-API-B03.4 concretará el protocolo final de comprobación administrativa y confirmación transaccional. API-B03.6 mantendrá las concreciones de coordinación concurrente y créditos. No se añaden columnas, tablas ni estados para representar estas circunstancias.
+API-103–API-106 concretan la comprobación administrativa y confirmación transaccional; API-115–API-121, las garantías de coordinación concurrente y créditos, con implementación y validación técnica pendientes. No se añaden columnas, tablas ni estados para representar estas circunstancias.
 
 #### API-99 · Representación de una solicitud
 
@@ -3062,11 +3062,11 @@ Todas las mutaciones exigirán sesión válida, cuenta activa y protección CSRF
 
 Se conserva el `400` de API-22 para JSON malformado, distinto de un cuerpo interpretable que incumple el esquema. Para recursos ajenos se aplica el `404` específico de la tabla; la regla general de `403` no permite revelar su existencia.
 
-La operación transaccional revalidará identidad, titularidad, estado, versión y condiciones relevantes. El control previo de una solicitud pendiente se complementará con el índice único parcial de [5.3.2 del modelo](05_modelo_de_datos.md#532-membresías-y-solicitudes): dos creaciones simultáneas no podrán generar dos solicitudes pendientes. Las modificaciones y confirmaciones de una misma solicitud deberán coordinarse conforme a AT-21 y [5.4.1 del modelo](05_modelo_de_datos.md#541-confirmación-de-membresías), sin resultados contradictorios ni sobrescritura de una aceptación más reciente por una versión obsoleta. La concreción de bloqueos se verificará en API-B03.6; no se confirma aquí un protocolo SQL adicional.
+La operación transaccional revalidará identidad, titularidad, estado, versión y condiciones relevantes. El control previo de una solicitud pendiente se complementará con el índice único parcial de [5.3.2 del modelo](05_modelo_de_datos.md#532-membresías-y-solicitudes): dos creaciones simultáneas no podrán generar dos solicitudes pendientes. Las modificaciones y confirmaciones de una misma solicitud deberán coordinarse conforme a AT-21 y [5.4.1 del modelo](05_modelo_de_datos.md#541-confirmación-de-membresías), sin resultados contradictorios ni sobrescritura de una aceptación más reciente por una versión obsoleta. Las garantías de coordinación se concretan en API-116/API-117; el protocolo global y los bloqueos concretos requieren implementación y validación según AT-21, sin confirmar un protocolo SQL adicional.
 
 Un conflicto no aplicará parcialmente la mutación ni registrará una aceptación que no corresponda. El frontend podrá recuperar la solicitud y su versión mediante la consulta propia ya definida de API-90, consultar condiciones actualizadas con API-92/API-95 y ofrecer una nueva acción expresa. No se añade un GET individual de solicitudes para esa recuperación ni se repetirán automáticamente mutaciones sensibles de resultado incierto, conforme a AT-14, AT-19 y AT-21.
 
-El protocolo final de confirmación administrativa permanece pendiente en API-B03.4. Se conservan las dependencias con API-B04 y los límites funcionales: sin pagos, estados nuevos, cancelación de solicitudes ni cambios en el modelo relacional.
+El protocolo de confirmación administrativa se define en API-103–API-106. Se conservan las dependencias con API-B04 y los límites funcionales: sin pagos, estados nuevos, cancelación de solicitudes ni cambios en el modelo relacional.
 
 ### API-B03.4 · Consulta administrativa y confirmación
 
@@ -3143,7 +3143,7 @@ La respuesta `200 OK` contendrá un objeto JSON mínimo correspondiente a la ope
 
 La confirmación coordinará en una transacción la actualización de `membership_requests` a `confirmed`, la creación de `memberships` en la primera activación, la inserción de `membership_periods`, las asignaciones inmediatas de créditos y, cuando proceda, saldo y movimientos, junto con el registro funcional obligatorio de R12. Todos los efectos se confirmarán conjuntamente o se revertirán por completo.
 
-Se respetarán una membresía como máximo por usuario; una solicitud confirmada por periodo y un único periodo por solicitud confirmada; titularidad coincidente; periodos sin solapamiento; asignaciones sin duplicados; conservación histórica de tarifas, versiones, aceptación e importes; y ausencia de membresías o periodos incompletos tras confirmar. Dos confirmaciones simultáneas de la misma solicitud no podrán generar dos periodos ni repetir créditos. Si un PATCH modifica la solicitud durante la revisión, la versión anterior no servirá para confirmarla. Las comprobaciones y bloqueos deberán conservar su validez frente a operaciones concurrentes; el mecanismo SQL y el protocolo global de bloqueos quedan para API-B03.6 y la validación de AT-21.
+Se respetarán una membresía como máximo por usuario; una solicitud confirmada por periodo y un único periodo por solicitud confirmada; titularidad coincidente; periodos sin solapamiento; asignaciones sin duplicados; conservación histórica de tarifas, versiones, aceptación e importes; y ausencia de membresías o periodos incompletos tras confirmar. Dos confirmaciones simultáneas de la misma solicitud no podrán generar dos periodos ni repetir créditos. Si un PATCH modifica la solicitud durante la revisión, la versión anterior no servirá para confirmarla. Las comprobaciones y bloqueos deberán conservar su validez frente a operaciones concurrentes; API-116 conserva el orden global propuesto y la validación pendiente del mecanismo SQL y de los bloqueos concretos conforme a AT-21.
 
 Los errores seguirán API-B01 y RFC 9457:
 
@@ -3160,7 +3160,7 @@ El rechazo por condiciones desactualizadas conservará la solicitud pendiente y 
 
 #### API-107 · Límites y dependencias del apartado
 
-Estas decisiones definen las operaciones administrativas, su autorización, representación y comportamiento funcional. API-B03.5 concreta periodos, renovaciones, vigencia y caducidad. Permanecen pendientes API-B03.6 para integridad, coordinación concurrente y garantías transaccionales; API-B04 para cálculo y asignación de créditos, saldos y movimientos; y API-B12 para trazabilidad funcional. Sus contratos completos no se desarrollan aquí.
+Estas decisiones definen las operaciones administrativas, su autorización, representación y comportamiento funcional. API-B03.5 concreta periodos, renovaciones, vigencia y caducidad. API-115–API-121 concretan integridad, coordinación concurrente y garantías transaccionales. Permanecen pendientes API-B04 para los contratos completos de créditos, saldos y movimientos, y API-B12 para trazabilidad funcional. Sus contratos completos no se desarrollan aquí.
 
 No se incorporan pagos, renovaciones automáticas, rechazo, cancelación o eliminación de solicitudes, estados distintos de `pending` y `confirmed`, detalle administrativo independiente, cambio de modalidad al confirmar ni nuevas tablas o columnas.
 
@@ -3245,7 +3245,7 @@ Se conservan las reglas de contratación de los días 1–15 y desde el 16 y los
 
 Si al confirmar continúa activa la membresía, se conservará esta y se añadirá un nuevo periodo desde el vencimiento de la cobertura previamente confirmada, incluso cuando ya existan varios periodos consecutivos. Se incorporarán los meses completos de la modalidad seleccionada, por su precio total y sin tramo proporcional adicional; no se perderán días pendientes ni se solaparán periodos.
 
-Los periodos históricos y su modalidad no se modifican ni se amplían físicamente y no se crea otra membresía. El nuevo inicio puede ser futuro: entonces `currentPeriod` seguirá siendo el vigente y `latestPeriod` el nuevo periodo confirmado. No se asignarán automáticamente créditos de meses futuros antes de que corresponda según R04; su coordinación se concretará en API-B03.6 y API-B04.
+Los periodos históricos y su modalidad no se modifican ni se amplían físicamente y no se crea otra membresía. El nuevo inicio puede ser futuro: entonces `currentPeriod` seguirá siendo el vigente y `latestPeriod` el nuevo periodo confirmado. No se asignarán automáticamente créditos de meses futuros antes de que corresponda según R04; sus garantías de coordinación se concretan en API-118/API-119 y los contratos completos de créditos quedan en API-B04.
 
 #### API-113 · Renovación de membresía expirada
 
@@ -3270,7 +3270,7 @@ La expiración no elimina datos. El backend aplicará API-110 junto con R02 y R0
 | Días 29, 30 y 31, febrero bisiesto y no bisiesto, y cambios de horario | R03F02T01P11/P12 y R03F04T01P05 |
 | Conservación de cuenta, datos, saldo y reservas tras expirar | R03F05T02P01–P05 |
 
-Son relaciones documentales con pruebas previstas, no pruebas de aplicación ejecutadas. La concreción de ejemplos y verificación conjunta permanece en API-B03.7.
+Son relaciones documentales con pruebas previstas, no pruebas de aplicación ejecutadas. Los ejemplos y la revisión documental conjunta se recogen en API-B03.7; las pruebas de aplicación permanecen pendientes.
 
 ### API-B03.6 · Integridad, concurrencia y coordinación con créditos
 
@@ -3372,9 +3372,842 @@ El cliente no repetirá automáticamente una mutación sensible de resultado inc
 
 ### API-B03.7 · Ejemplos HTTP, trazabilidad, verificación y cierre
 
-**Estado documental:** PENDIENTE.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-Pendientes los ejemplos HTTP, la trazabilidad detallada a tareas y pruebas existentes y la revisión de cierre. No se declaran pruebas implementadas, ejecutadas ni respuestas HTTP observadas.
+Este apartado revisa API-88–API-121 sin crear decisiones adicionales. Todos los ejemplos siguientes son ilustrativos: datos ficticios y respuestas construidas documentalmente, sin API ejecutada ni información persistida. `example.com`, las cookies y los tokens son referencias ficticias; no son credenciales válidas ni fijan el dominio pendiente de API-37. Se reutilizan `about:blank` y los errores existentes, sin nuevos tipos de problema.
+
+#### Ejemplos HTTP de membresías
+
+Los ejemplos B03-01–B03-13 describen hitos ficticios de Nora Vega (usuario 60) y Bruno Lago (61), con sus propias sesiones y un administrador general activo. Las variantes B03-14–B03-18 señalan su contexto temporal. Las consultas privadas exigen cuenta activa; las mutaciones añaden CSRF. La obtención de sesión y token corresponde a API-B02. No se incluyen secretos, cabeceras Location sin recurso individual definido ni operaciones de detalle o historial adicionales.
+
+##### Ejemplo B03-01 · Modalidades públicas
+
+Consulta pública conforme a API-88/API-89; no requiere sesión.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/membership-plans HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "code": "monthly",
+      "months": 1,
+      "totalPriceEur": "10.00",
+      "monthlyPriceEur": "10.00"
+    },
+    {
+      "code": "quarterly",
+      "months": 3,
+      "totalPriceEur": "27.00",
+      "monthlyPriceEur": "9.00"
+    },
+    {
+      "code": "semiannual",
+      "months": 6,
+      "totalPriceEur": "48.00",
+      "monthlyPriceEur": "8.00"
+    },
+    {
+      "code": "annual",
+      "months": 12,
+      "totalPriceEur": "84.00",
+      "monthlyPriceEur": "7.00"
+    }
+  ]
+}
+```
+
+##### Ejemplo B03-02 · Usuario sin membresía
+
+Nora consulta antes de su primera solicitud, el 15/10/2026; las ausencias son una respuesta correcta de API-108.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/memberships/me HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-nora-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "membership": null,
+  "pendingRequest": null
+}
+```
+
+##### Ejemplo B03-03 · Condiciones informativas
+
+El 15/10/2026 Nora consulta una primera activación semestral: 17/31 × 8 + 5 × 8 = 44,39 €. El GET no persiste versiones ni aceptación (API-95).
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/memberships/me/quote?plan=semiannual HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-nora-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "plan": "semiannual",
+  "months": 6,
+  "totalPriceEur": "48.00",
+  "monthlyPriceEur": "8.00",
+  "referenceDate": "2026-10-15",
+  "endDate": "2027-04-01",
+  "estimatedAmountEur": "44.39"
+}
+```
+
+##### Ejemplo B03-04 · Creación con aceptación expresa
+
+Nora acepta las condiciones anteriores el 15/10/2026. El servidor crea la solicitud 80, sin membresía ni beneficios (API-96/API-99). No se añade Location porque no hay una consulta individual de solicitudes definida.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/membership-requests HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-nora-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-nora-ilustrativo
+Content-Type: application/json
+
+{
+  "plan": "semiannual",
+  "acceptedConditions": {
+    "months": 6,
+    "totalPriceEur": "48.00",
+    "monthlyPriceEur": "8.00",
+    "referenceDate": "2026-10-15",
+    "endDate": "2027-04-01",
+    "estimatedAmountEur": "44.39"
+  }
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "80",
+  "plan": "semiannual",
+  "status": "pending",
+  "requestedAt": "2026-10-15T08:00:00Z",
+  "conditionsVersion": 1,
+  "acceptedVersion": 1,
+  "conditionsUpdatedAt": null,
+  "acceptedAt": "2026-10-15T08:00:00Z",
+  "conditions": {
+    "months": 6,
+    "totalPriceEur": "48.00",
+    "monthlyPriceEur": "8.00",
+    "referenceDate": "2026-10-15",
+    "endDate": "2027-04-01",
+    "estimatedAmountEur": "44.39"
+  },
+  "requiresAcceptance": false
+}
+```
+
+##### Ejemplo B03-05 · Consulta con solicitud pendiente
+
+Después de la creación, la solicitud 80 permanece pendiente; todavía no existe membresía (API-99/API-108).
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/memberships/me HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-nora-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "membership": null,
+  "pendingRequest": {
+    "id": "80",
+    "plan": "semiannual",
+    "status": "pending",
+    "requestedAt": "2026-10-15T08:00:00Z",
+    "conditionsVersion": 1,
+    "acceptedVersion": 1,
+    "conditionsUpdatedAt": null,
+    "acceptedAt": "2026-10-15T08:00:00Z",
+    "conditions": {
+      "months": 6,
+      "totalPriceEur": "48.00",
+      "monthlyPriceEur": "8.00",
+      "referenceDate": "2026-10-15",
+      "endDate": "2027-04-01",
+      "estimatedAmountEur": "44.39"
+    },
+    "requiresAcceptance": false
+  }
+}
+```
+
+##### Ejemplo B03-06 · Primera confirmación y créditos
+
+El administrador confirma la solicitud 80 el 16/10/2026 a las 08:00:00Z. No cambió el mes ni las condiciones ofrecidas: la variación ordinaria reduce el importe a 16/31 × 8 + 5 × 8 = 44,13 €, sin nueva aceptación. Se crean membresía 20 y periodo 70; 1200 × 16/31 redondeado corresponde a 619 créditos (API-103–API-106 y API-118/API-119).
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/membership-requests/80/confirm HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-admin-ilustrativo
+Content-Type: application/json
+
+{
+  "conditionsVersion": 1
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "requestId": "80",
+  "membershipId": "20",
+  "periodId": "70",
+  "plan": "semiannual",
+  "startDate": "2026-10-16",
+  "endDate": "2027-04-01",
+  "confirmedAmountEur": "44.13",
+  "creditsAssigned": 619
+}
+```
+
+##### Ejemplo B03-07 · Modificación de modalidad pendiente
+
+El 20/11/2026 Nora ya tiene otra solicitud, 81, de renovación mensual pendiente y versión 1. Mediante PATCH elige la semestral y acepta las condiciones calculadas desde el vencimiento confirmado, 01/04/2027. La misma solicitud avanza a versión 2 (API-97); no se altera el periodo 70.
+
+Solicitud ilustrativa:
+
+```http
+PATCH /api/v1/membership-requests/81 HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-nora-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-nora-ilustrativo
+Content-Type: application/json
+
+{
+  "plan": "semiannual",
+  "conditionsVersion": 1,
+  "acceptedConditions": {
+    "months": 6,
+    "totalPriceEur": "48.00",
+    "monthlyPriceEur": "8.00",
+    "referenceDate": "2026-11-20",
+    "endDate": "2027-10-01",
+    "estimatedAmountEur": "48.00"
+  }
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "81",
+  "plan": "semiannual",
+  "status": "pending",
+  "requestedAt": "2026-11-20T09:00:00Z",
+  "conditionsVersion": 2,
+  "acceptedVersion": 2,
+  "conditionsUpdatedAt": "2026-11-20T09:05:00Z",
+  "acceptedAt": "2026-11-20T09:05:00Z",
+  "conditions": {
+    "months": 6,
+    "totalPriceEur": "48.00",
+    "monthlyPriceEur": "8.00",
+    "referenceDate": "2026-11-20",
+    "endDate": "2027-10-01",
+    "estimatedAmountEur": "48.00"
+  },
+  "requiresAcceptance": false
+}
+```
+
+##### Ejemplo B03-08 · Listado administrativo y aceptación desactualizada
+
+El 20/11/2026, antes de las siguientes actuaciones, se listan dos solicitudes pending por fecha ascendente. La 82 de Bruno conserva sus condiciones de octubre y requiere nueva aceptación por cambio de mes; el GET no las sustituye ni incrementa versiones. La 81 de Nora tiene aceptación vigente. Los datos applicant son exclusivos de la administración autorizada (API-101/API-102).
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/admin/membership-requests?page=1&pageSize=20 HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "items": [
+    {
+      "id": "82",
+      "plan": "monthly",
+      "status": "pending",
+      "requestedAt": "2026-10-15T09:00:00Z",
+      "conditionsVersion": 1,
+      "acceptedVersion": 1,
+      "conditionsUpdatedAt": null,
+      "acceptedAt": "2026-10-15T09:00:00Z",
+      "conditions": {
+        "months": 1,
+        "totalPriceEur": "10.00",
+        "monthlyPriceEur": "10.00",
+        "referenceDate": "2026-10-15",
+        "endDate": "2026-11-01",
+        "estimatedAmountEur": "5.48"
+      },
+      "requiresAcceptance": true,
+      "applicant": {
+        "id": "61",
+        "name": "Bruno",
+        "lastName": "Lago",
+        "email": "bruno@example.com"
+      }
+    },
+    {
+      "id": "81",
+      "plan": "semiannual",
+      "status": "pending",
+      "requestedAt": "2026-11-20T09:00:00Z",
+      "conditionsVersion": 2,
+      "acceptedVersion": 2,
+      "conditionsUpdatedAt": "2026-11-20T09:05:00Z",
+      "acceptedAt": "2026-11-20T09:05:00Z",
+      "conditions": {
+        "months": 6,
+        "totalPriceEur": "48.00",
+        "monthlyPriceEur": "8.00",
+        "referenceDate": "2026-11-20",
+        "endDate": "2027-10-01",
+        "estimatedAmountEur": "48.00"
+      },
+      "requiresAcceptance": false,
+      "applicant": {
+        "id": "60",
+        "name": "Nora",
+        "lastName": "Vega",
+        "email": "nora@example.com"
+      }
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "pageSize": 20,
+    "hasNextPage": false
+  }
+}
+```
+
+##### Ejemplo B03-09 · Aceptación desactualizada: 409
+
+Variante del 20/11/2026 anterior a la nueva aceptación de Bruno: la versión recibida coincide con la persistida, pero su aceptación pertenece a octubre. Se rechaza confirmar 82 y se conserva pending, sin efectos parciales (API-98/API-104/API-106).
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/membership-requests/82/confirm HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-admin-ilustrativo
+Content-Type: application/json
+
+{
+  "conditionsVersion": 1
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Conflicto",
+  "status": 409,
+  "detail": "La solicitud requiere una nueva aceptación de las condiciones vigentes."
+}
+```
+
+##### Ejemplo B03-10 · Nueva aceptación de la misma solicitud
+
+Bruno consulta sus condiciones actualizadas y las acepta el 20/11/2026 a las 10:00:00Z. Conserva modalidad mensual e identificador 82; el servidor avanza la versión a 2. Desde el día 20 se incluyen 11 días de noviembre más diciembre completo: 11/30 × 10 + 10 = 13,67 €, con fin exclusivo 01/01/2027. Este PATCH no confirma la membresía (API-97/API-98).
+
+Solicitud ilustrativa:
+
+```http
+PATCH /api/v1/membership-requests/82 HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-bruno-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-bruno-ilustrativo
+Content-Type: application/json
+
+{
+  "plan": "monthly",
+  "conditionsVersion": 1,
+  "acceptedConditions": {
+    "months": 1,
+    "totalPriceEur": "10.00",
+    "monthlyPriceEur": "10.00",
+    "referenceDate": "2026-11-20",
+    "endDate": "2027-01-01",
+    "estimatedAmountEur": "13.67"
+  }
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "82",
+  "plan": "monthly",
+  "status": "pending",
+  "requestedAt": "2026-10-15T09:00:00Z",
+  "conditionsVersion": 2,
+  "acceptedVersion": 2,
+  "conditionsUpdatedAt": "2026-11-20T10:00:00Z",
+  "acceptedAt": "2026-11-20T10:00:00Z",
+  "conditions": {
+    "months": 1,
+    "totalPriceEur": "10.00",
+    "monthlyPriceEur": "10.00",
+    "referenceDate": "2026-11-20",
+    "endDate": "2027-01-01",
+    "estimatedAmountEur": "13.67"
+  },
+  "requiresAcceptance": false
+}
+```
+
+##### Ejemplo B03-11 · Versión administrativa obsoleta: 409
+
+Antes de confirmar 81, un administrador intenta usar la versión 1 revisada antes del PATCH de Nora. La versión actual es 2; se rechaza sin cambiar la solicitud (API-103/API-117).
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/membership-requests/81/confirm HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-admin-ilustrativo
+Content-Type: application/json
+
+{
+  "conditionsVersion": 1
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Conflicto",
+  "status": 409,
+  "detail": "La versión revisada ya no coincide con la versión actual de la solicitud."
+}
+```
+
+##### Ejemplo B03-12 · Confirmación anticipada sin adelantar créditos
+
+El 20/11/2026, tras revisar la versión 2, el administrador confirma 81. Añade seis meses desde el 01/04/2027; conserva membresía 20 y periodo 70 y crea el 71. La tarifa es 48,00 € y no amplía cobertura del mes actual: creditsAssigned es cero sin movimiento ficticio de cero (API-105/API-112/API-119).
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/membership-requests/81/confirm HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-admin-ilustrativo
+Content-Type: application/json
+
+{
+  "conditionsVersion": 2
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "requestId": "81",
+  "membershipId": "20",
+  "periodId": "71",
+  "plan": "semiannual",
+  "startDate": "2027-04-01",
+  "endDate": "2027-10-01",
+  "confirmedAmountEur": "48.00",
+  "creditsAssigned": 0
+}
+```
+
+##### Ejemplo B03-13 · Periodo vigente y último periodo confirmado
+
+Después de confirmar 81 y aún en noviembre de 2026, Nora tiene cobertura actual en el periodo 70 y una renovación futura en el 71. No tiene solicitud pendiente. latestPeriod no equivale a currentPeriod (API-108/API-109).
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/memberships/me HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-nora-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "membership": {
+    "id": "20",
+    "active": true,
+    "currentPeriod": {
+      "id": "70",
+      "plan": "semiannual",
+      "startDate": "2026-10-16",
+      "endDate": "2027-04-01"
+    },
+    "latestPeriod": {
+      "id": "71",
+      "plan": "semiannual",
+      "startDate": "2027-04-01",
+      "endDate": "2027-10-01"
+    }
+  },
+  "pendingRequest": null
+}
+```
+
+##### Ejemplo B03-14 · Consulta privada sin autenticación: 401
+
+Petición sin sesión autenticada; no revela información personal (API-93).
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/memberships/me HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "No autorizado",
+  "status": 401,
+  "detail": "Es necesario iniciar sesión para acceder a este recurso."
+}
+```
+
+##### Ejemplo B03-15 · Listado sin rol administrativo: 403
+
+Nora está autenticada y activa, pero carece de rol general_administrator (API-101/API-106).
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/admin/membership-requests HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-nora-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Acceso denegado",
+  "status": 403,
+  "detail": "No dispone de autorización para esta operación."
+}
+```
+
+##### Ejemplo B03-16 · Confirmación sin token CSRF: 403
+
+Variante independiente, situada antes del ejemplo B03-12: administrador autenticado y activo, pero sin X-CSRF-Token. Se rechaza antes de efectos funcionales, sin revelar el token esperado (API-55/API-106).
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/membership-requests/81/confirm HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+Origin: https://example.com
+Content-Type: application/json
+
+{
+  "conditionsVersion": 2
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Verificación de seguridad rechazada",
+  "status": 403,
+  "detail": "La comprobación CSRF ha fallado. Recupere el contexto de seguridad antes de solicitar de nuevo la operación."
+}
+```
+
+##### Ejemplo B03-17 · Tipo de versión inválido: 422
+
+Variante independiente anterior a B03-12, con sesión administrativa y token válidos. El JSON es interpretable, pero conditionsVersion es una cadena; no se convierte automáticamente a entero (API-21/API-33/API-103/API-106).
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/membership-requests/81/confirm HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-admin-ilustrativo
+Content-Type: application/json
+
+{
+  "conditionsVersion": "2"
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 422 Unprocessable Content
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Datos no válidos",
+  "status": 422,
+  "detail": "Los datos enviados no cumplen el contrato.",
+  "errors": [
+    {
+      "source": "body",
+      "field": "/conditionsVersion",
+      "code": "invalid_type",
+      "detail": "La versión debe ser un entero JSON positivo."
+    }
+  ]
+}
+```
+
+##### Ejemplo B03-18 · Solicitud ya confirmada: 409
+
+Variante posterior a B03-12: una petición repetida sobre 81 reconoce que ya está confirmed y no crea otro periodo, créditos ni auditoría adicional de una nueva confirmación. No devuelve automáticamente la respuesta anterior. Esto ilustra el rechazo contractual y no prescribe reintentos del cliente ante respuestas perdidas (API-106/API-121).
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/membership-requests/81/confirm HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-admin-ilustrativo
+Content-Type: application/json
+
+{
+  "conditionsVersion": 2
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Conflicto",
+  "status": 409,
+  "detail": "La solicitud ya ha sido confirmada."
+}
+```
+
+#### Matriz de trazabilidad de API-B03
+
+La matriz relaciona contratos con trabajo y pruebas **previstos** en [RFTP](03_requisitos_rftp.md). No acredita implementación ni ejecución. Las referencias a tareas de interfaz o cálculo dan cobertura funcional a la operación; no equivalen por sí solas a pruebas HTTP completas. Las consultas y solicitudes propias corresponden a [CU-09](04_casos_de_uso.md#cu-09--solicitar-o-renovar-una-membresía); la confirmación administrativa, a [CU-25](04_casos_de_uso.md#cu-25--confirmar-activaciones-y-renovaciones-de-membresía). Se conservan los permisos de [02](02_actores_y_permisos.md) y [REC-03](07_navegacion_e_interfaces.md#53-rec-03--solicitud-y-renovación-de-membresía).
+
+| Operación | Decisiones | Funciones RFTP | Caso de uso | Actor y permiso | Interfaces | Tareas y pruebas existentes relacionadas |
+| --- | --- | --- | --- | --- | --- | --- |
+| `GET /api/v1/membership-plans` | API-88/API-89 | R03F01 | CU-09 | Acceso público; solicitar requiere cuenta activa | IF-15 como consumidor; no crea pantalla pública | R03F01T04; R03F01T04P04 para modalidades y tarifas; cobertura HTTP específica por verificar |
+| `GET /api/v1/memberships/me` | API-90/API-91, API-93, API-99, API-108–API-110 y API-114 | R03F04/R03F05; R02F06 | CU-09 | Usuario autenticado, cuenta activa, identidad propia | IF-13/IF-15 | R03F04T01, R03F04T02, R03F04T03; R03F04T02P01, R03F04T02P02, R03F04T02P03, R03F04T02P04 |
+| `GET /api/v1/memberships/me/quote?plan=semiannual` | API-92/API-93 y API-95 | R03F01/R03F02/R03F03 | CU-09; reglas de CU-25 | Usuario autenticado y cuenta activa; cálculo propio sin efectos | IF-15 | R03F01T04 y R03F02T01; R03F01T04P04, R03F02T01P06, R03F02T01P07, R03F02T01P08 como base de cálculo; verificar además el contrato HTTP sin persistencia |
+| `POST /api/v1/membership-requests` | API-94, API-96, API-98–API-100 y API-115–API-117 | R03F01/R03F03; R02F06 | CU-09 | Usuario autenticado y activo; identidad de sesión y CSRF | IF-15 | R03F01T02 y R03F01T04; R03F01T02P01, R03F01T02P04, R03F01T02P05, R03F01T02P06, R03F01T02P07; R03F03T01P01 y R03F03T01P02 para renovaciones |
+| `PATCH /api/v1/membership-requests/{id}` | API-97–API-100 y API-115–API-117 | R03F01/R03F03; R02F06 | CU-09 | Titular autenticado y activo; solicitud pendiente, versión y CSRF | IF-15 | R03F01T03, R03F01T04 y R03F03T01; R03F01T03P01, R03F01T03P03, R03F01T03P04, R03F01T04P05, R03F03T01P04 |
+| `GET /api/v1/admin/membership-requests` | API-101/API-102 | R03F02; R02F05 | CU-25 | Administrador general autenticado y activo | IF-28 | R03F02T02 y R03F02T03; R03F02T02P01, R03F02T02P02, R03F02T03P01; paginación y representación por verificar mediante HTTP |
+| `POST /api/v1/admin/membership-requests/{id}/confirm` | API-103–API-106 y API-111–API-121 | R03F02/R03F03; integración parcial R04F02, R12F02/R12F04 | CU-25 | Administrador general autenticado y activo; versión vigente, aceptación y CSRF | IF-28; resultado en IF-15, créditos en IF-16 | R03F02T01, R03F03T02, R03F03T03, R04F02T02, R12F04T01; R03F02T01P08, R03F02T01P10, R03F03T02P05, R03F03T03P03, R04F02T02P04, R12F02T01P03, R12F04T01P02, R12F04T01P03, R12F04T01P07 |
+
+Las operaciones privadas comparten R02F01T02, R02F03T01 y R02F06T02: R02F01T02P02, R02F01T02P03, R02F03T01P02 y R02F06T02P01 comprueban autenticación, identidad y cuenta activa; las administrativas añaden R02F05T01 y R02F05T01P01, R02F05T01P02 y R02F05T01P03. La titularidad de PATCH se relaciona con R02F06T01P03. CSRF y los contratos HTTP requieren las verificaciones previstas de AT-17/AT-19, sin atribuirles identificadores de prueba RFTP nuevos.
+
+La integración de créditos y auditoría es parcial respecto a sus requisitos completos: API-B04 desarrollará saldos, movimientos y asignación periódica; API-B09, reservas y efectos relacionados; API-B12, auditoría funcional y consultas. La matriz no declara cerrados esos bloques ni los requisitos completos R04 o R12.
+
+#### Escenarios de verificación previstos de API-B03
+
+Todos los escenarios siguientes están **PENDIENTES DE IMPLEMENTACIÓN Y EJECUCIÓN**. Se reutilizan las pruebas existentes; cuando una referencia funcional no cubre por sí sola la forma HTTP o una carrera concurrente, se indica la comprobación adicional prevista por AT-17/AT-21, sin crear identificadores ni presentar resultados superados.
+
+| Escenario y resultado esperado | Referencias existentes y alcance previsto |
+| --- | --- |
+| Primera activación entre los días 1–15: fecha de confirmación como inicio y calendario de la referencia aceptada | R03F02T01P01, R03F02T01P02 y R03F02T01P06; API-104/API-111 |
+| Contratación desde el día 16: tramo proporcional más meses completos | R03F02T01P03 y R03F02T01P07; reglas y ejemplos de 1.3 de contexto |
+| Diferencia ordinaria entre estimación y confirmación posterior del mismo mes, sin exigir otra aceptación | R03F02T01P08 y R03F02T01P11; ejemplos B03-03/B03-06 y API-98 |
+| Cambio de mes: conservar solicitud, recalcular y aceptar de nuevo antes de confirmar | R03F01T02P07, R03F01T04P05, R03F02T01P09 y R03F02T01P10; ejemplos B03-08–B03-10 |
+| Renovación anticipada, incluso con modalidad diferente, desde el final de toda la cobertura confirmada | R03F03T02P01, R03F03T02P02, R03F03T02P04 y R03F03T02P05; API-112 y ejemplos B03-07/B03-12 |
+| Renovación expirada sin recuperar días anteriores ni crear otra membresía | R03F03T03P01 y R03F03T03P02; API-113 |
+| Expiración durante solicitud pendiente: nueva aceptación si altera condiciones o periodo, incluso dentro del mismo mes | R03F03T03P03 como escenario base, con las precisiones funcionales de CU-09 FA-07 y CU-25 FA-08; completar verificación de API-98/API-113 conforme a AT-17 |
+| Periodos consecutivos sin interrupción; currentPeriod vigente y latestPeriod futuro o histórico según corresponda | R03F03T02P01, R03F04T01P01, R03F04T01P02 y R03F04T01P05 como base; completar representación HTTP de API-108/API-109, sin inventar prueba RFTP específica |
+| Inicio inclusivo y fin exclusivo, sin beneficios antes del instante efectivo de primera confirmación | R03F04T01P05 y R03F02T01P11; API-110 |
+| Días 29, 30 y 31, febrero bisiesto y no bisiesto y cambios de horario en Europe/Madrid | R03F02T01P12 y R03F04T01P05; conservar fechas civiles e importe con redondeo final |
+| Solicitud pendiente sin beneficios y máximo de una pendiente por usuario | R03F01T02P04, R03F01T02P05 y R03F04T01P03; comprobar también dos POST simultáneos con PostgreSQL real conforme a AT-21 |
+| Dos PATCH o PATCH y confirmación concurrentes: versión anterior sin sobrescrituras ni confirmación indebida | R03F01T03P03, R03F01T03P04 y R03F03T01P04 como base funcional; ejecución solapada y precondiciones de API-117 pendientes según AT-17/AT-21 |
+| Dos confirmaciones simultáneas: un periodo por solicitud y ausencia de efectos repetidos | R03F02T01P04, R12F04T01P06 y R04F08T03P01 como base; carrera concreta de API-117 por verificar con conexiones independientes |
+| Mes natural completo o parcial: 1.200 créditos o proporcional, incluidos los 619 créditos de octubre de 2026 | R04F02T01P01, R04F02T01P03, R04F02T01P05 y R04F02T02P02; API-118/API-119 |
+| Ampliación, reactivación y reintentos: solo diferencia positiva del total mensual redondeado, sin duplicados | R04F02T04P01, R04F02T04P05, R04F02T04P06, R04F02T05P02, R04F02T05P03 y R04F08T03P01; integración parcial con API-B04 |
+| Renovación solo de meses futuros: creditsAssigned cero, sin adelantar asignaciones ni crear movimiento de cero | R04F02T04P02 y R04F02T03P01 como base; completar verificación HTTP y transaccional de API-119; proceso periódico pendiente en API-B04 |
+| Fallo en periodo, movimiento, saldo o auditoría: reversión completa sin operación funcional falsamente completada | R04F08T02P03, R12F04T01P02, R12F04T01P03 y R12F04T01P07; probar fallos reales e invariantes de API-120 en PostgreSQL |
+| Expiración: cuenta, datos, historial, saldo y reservas conservados; sin cancelación o devolución por mera expiración | R03F05T02P01, R03F05T02P02, R03F05T02P03, R03F05T02P04 y R03F05T02P05; reservas exclusivas según 02 y API-114, con dependencia de API-B09 |
+| Sesión, cuenta activa, rol y titularidad efectivos en backend; consulta pública sin sesión | R02F01T02P02, R02F03T01P02, R02F05T01P01, R02F05T01P02, R02F05T01P03 y R02F06T01P03; contratos y ejemplos públicos/privados por verificar con HTTP |
+| CSRF válido, ausente, incorrecto o de otra sesión; rechazo antes de efectos | Verificaciones de AT-19/AT-17 y autorización de R02F06T02; no existe un identificador RFTP dedicado a cada variante CSRF |
+| Cuerpos estrictos, tipos, identificadores y parámetros: 400/422/409 y RFC 9457 coherentes | R02F06T02P04 como base de igualdad entre interfaz y API; completar validación HTTP de API-B01/API-100/API-106 con AT-17; no se atribuye a esa prueba toda la validación de esquemas |
+| Respuesta perdida frente a transacción revertida: consultar estado persistido y no repetir automáticamente efectos | R12F04T01P06 y R04F08T03P01 como base contra duplicados; tratamiento técnico de API-121 por verificar según AT-21, sin suponer que el listado pendiente demuestra todo el historial |
+
+Las referencias funcionales anteriores no sustituyen las pruebas de integración con PostgreSQL 18 ni demuestran bloqueos, visibilidad tras esperas, restricciones físicas o ausencia de interbloqueos. Tampoco una comprobación sintáctica de ejemplos JSON demuestra que la aplicación responda como ellos.
+
+#### Dependencias y concreciones posteriores de API-B03
+
+| Ámbito | Responsabilidad pendiente |
+| --- | --- |
+| API-B04 | Contratos completos de créditos, consultas de saldo y movimientos, asignaciones periódicas y su ejecución técnica |
+| API-B09 | Contratos de reservas y efectos coordinados sobre créditos y membresía |
+| API-B12 | Contratos y consultas de auditoría funcional, manteniendo el registro obligatorio en la transacción de confirmación |
+| AT-17/AT-21 y modelo de datos | Materializar y validar restricciones, incluida la propuesta GiST y btree_gist; validar el protocolo global de bloqueos, lecturas, reintentos controlados, límites y esperas y recuperación de resultados ambiguos; ejecutar pruebas reales con PostgreSQL y operaciones concurrentes |
+| Configuración e implementación | Preparar esquema mediante Dbmate, servicios con conexión pg compartida, sesiones, autorización, CSRF, seguridad y errores; no se consideran configurados ni ejecutados |
+
+El cierre de B03 cubre sus contratos y garantías documentadas. La propuesta de orden global de bloqueos conserva su estado pendiente de validación. No se asumen ejecuciones exactamente una vez, reintentos sensibles automáticos ni una consulta histórica adicional para resolver resultados inciertos.
+
+#### Resultado de la revisión integral de API-B03
+
+**Fecha de revisión documental:** 02/11/2026.
+
+**Resultado de la revisión documental:** DEFINIDO DOCUMENTALMENTE para API-B03 y sus siete apartados. El contraste de API-88–API-121 con contexto, permisos, RFTP, CU-09/CU-25, modelo, arquitectura e interfaces no identifica contradicciones materiales ni decisiones funcionales esenciales sin resolver dentro del alcance confirmado. Se conservan las 121 decisiones existentes; las actividades de cierre no se numeran como decisiones nuevas.
+
+Se han corregido remisiones documentales que todavía presentaban como pendientes las mutaciones, representaciones y coordinación ya desarrolladas en apartados posteriores. No cambian las reglas ni los contratos aprobados. Se mantienen las diferencias entre estimación aceptada e importe confirmado, entre solicitud pendiente y periodo confirmado y entre periodo vigente y último periodo confirmado. El fin es exclusivo y siempre el día 1; no se anticipan beneficios a la confirmación efectiva. La auditoría funcional comparte la transacción y se distingue del diagnóstico técnico.
+
+Se han revisado documentalmente los 18 ejemplos HTTP, propiedades y tipos JSON, códigos de respuesta, cabeceras, fechas, tarifas, importes, versiones, aceptación, permisos, cardinalidades, créditos acumulados y ausencia de duplicados, además de enlaces, referencias y estados de seguimiento. La matriz de siete operaciones y los 22 escenarios utilizan tareas y pruebas existentes o indican expresamente su cobertura parcial y verificaciones previstas de AT-17/AT-19/AT-21. No se han implementado ni ejecutado pruebas de aplicación, PostgreSQL, seguridad o concurrencia, ni observado respuestas HTTP reales.
+
+API-B01 y API-B02 conservan sus cierres; API-B04–API-B13 siguen pendientes. Las dependencias y verificaciones técnicas anteriores corresponden a otros bloques, configuración, implementación y pruebas; no se declaran satisfechas por este cierre.
 
 Se mantienen exclusivamente `pending` y `confirmed` como estados de solicitud del modelo. No se incorporan cancelación o rechazo administrativo de solicitudes, pagos reales, pasarelas, renovaciones automáticas ni nuevas entidades o columnas.
 
@@ -3382,7 +4215,7 @@ Se mantienen exclusivamente `pending` y `confirmed` como estados de solicitud de
 
 ## 6. Registro general de decisiones y aspectos pendientes
 
-**Estado:** API-01–API-121 CONFIRMADAS — API-B01 Y API-B02 DEFINIDOS DOCUMENTALMENTE — API-B03 EN DEFINICIÓN — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** API-01–API-121 CONFIRMADAS — API-B01, API-B02 Y API-B03 DEFINIDOS DOCUMENTALMENTE — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El desarrollo principal de cada acuerdo figura una sola vez en los apartados de API-B01, API-B02 o API-B03. Las referencias del registro remiten a ese desarrollo.
 
@@ -3518,7 +4351,7 @@ Las propuestas pendientes no se presentarán como acuerdos confirmados.
 
 Los cambios posteriores deberán conservar la coherencia con los documentos de requisitos, permisos, modelo de datos, arquitectura y navegación.
 
-**Pendientes posteriores delimitados:** los recogidos en la [revisión integral de cierre de API-B01](#revisión-integral-y-cierre-documental-de-api-b01), en API-86, en el [seguimiento de API-B03](#45-seguimiento-interno-de-api-b03) y en API-B04–API-B13, además de implementación y ejecución de pruebas. Se conservan la representación completa de membresía y periodos y los cuatro apartados pendientes de B03, incluido el protocolo administrativo y la coordinación transaccional. La protección de administradores está confirmada en API-87; su mecanismo concurrente y la preparación inicial segura siguen pendientes de concreción y verificación. La recuperación de contraseñas olvidadas continúa pendiente de decisión funcional. No se declaran completos todos los contratos del proyecto ni evidencias de implementación o pruebas.
+**Pendientes posteriores delimitados:** los recogidos en la [revisión integral de cierre de API-B01](#revisión-integral-y-cierre-documental-de-api-b01), en API-86, en el [seguimiento de API-B03](#45-seguimiento-interno-de-api-b03) y en API-B04–API-B13, además de implementación y ejecución de pruebas. API-B03 y sus siete apartados quedan definidos documentalmente; las representaciones y el protocolo administrativo están concretados, mientras la coordinación transaccional requiere implementación y validación del protocolo global de bloqueos y de los reintentos. La protección de administradores está confirmada en API-87; su mecanismo concurrente y la preparación inicial segura siguen pendientes de concreción y verificación. La recuperación de contraseñas olvidadas continúa pendiente de decisión funcional. No se declaran completos todos los contratos del proyecto ni evidencias de implementación o pruebas.
 
 ---
 
@@ -3534,4 +4367,4 @@ La planificación y las desviaciones temporales se mantendrán en [08 · Planifi
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 
-**Siguiente trabajo documental:** continuar con API-B03.7 para ejemplos HTTP, trazabilidad, verificación conjunta y cierre documental. Las garantías de coordinación se recogen en API-115–API-121; el protocolo global de bloqueos y los límites de reintentos requieren validación posterior. API-B03 permanece EN DEFINICIÓN, API-B04–API-B13 PENDIENTES y API-B01/API-B02 conservan sus cierres documentales. El dominio concreto de API-37, la preparación inicial segura del primer administrador, las concreciones de configuración e implementación, las dependencias con créditos, reservas y trazabilidad y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.
+**Siguiente trabajo documental:** continuar con API-B04, manteniendo API-B04–API-B13 PENDIENTES. API-B01, API-B02 y API-B03 conservan sus cierres documentales. Las garantías de coordinación de membresías se recogen en API-115–API-121; el protocolo global de bloqueos y los límites de reintentos requieren validación posterior. El dominio concreto de API-37, la preparación inicial segura del primer administrador, las concreciones de configuración e implementación, las dependencias con créditos, reservas y trazabilidad y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.
