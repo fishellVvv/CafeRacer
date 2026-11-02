@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 DEFINIDO DOCUMENTALMENTE — API-B02 EN DEFINICIÓN — API-B03–API-B13 PENDIENTES — API-01–API-61 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 DEFINIDO DOCUMENTALMENTE — API-B02 EN DEFINICIÓN — API-B03–API-B13 PENDIENTES — API-01–API-81 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -132,7 +132,7 @@ La organización confirmada distribuye los contratos en 13 bloques temáticos. E
 
 ### 4.1. Identificadores y estados documentales
 
-`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7` y `API-B02.1`–`API-B02.8` identifican los apartados de los dos primeros. Son independientes de las decisiones `API-01`–`API-61` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
+`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7` y `API-B02.1`–`API-B02.8` identifican los apartados de los dos primeros. Son independientes de las decisiones `API-01`–`API-81` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
 
 Este mapa es planificación documental de contratos: no añade estimaciones temporales ni modifica los bloques históricos o las horas de `08`.
 
@@ -151,7 +151,7 @@ Las referencias principales remiten al [resumen de requisitos del RFTP](03_requi
 | ID | Bloque | Alcance resumido | Referencias principales | Estado documental | Desarrollo |
 | --- | --- | --- | --- | --- | --- |
 | API-B01 | Convenciones generales y consulta pública de establecimientos | Convenciones transversales y primer incremento de listado y ficha pública | R05F02; CU-01; IF-02/IF-03; AT-06–AT-08 y AT-17 | DEFINIDO DOCUMENTALMENTE | [API-B01](#5-api-b01--convenciones-generales-y-consulta-pública-de-establecimientos) |
-| API-B02 | Usuarios, autenticación y seguridad | Cuentas, perfiles, sesiones, permisos y protección CSRF | R01 y R02; CU-06–CU-08 y CU-24; AT-08, AT-09 y AT-19 | EN DEFINICIÓN | [API-B02](#api-b02--usuarios-autenticación-y-seguridad) |
+| API-B02 | Usuarios, autenticación y seguridad | Cuentas, perfiles, sesiones, permisos y protección CSRF | R01 y R02; CU-06–CU-08 y CU-24; AT-08, AT-09 y AT-19 | EN DEFINICIÓN | [API-B02](#api-b02--usuarios-autenticación-y-seguridad); API-B02.1–API-B02.7 definidos y API-B02.8 pendiente |
 | API-B03 | Membresías | Solicitudes, confirmación y vigencia de membresías | R03; CU-09 y CU-25; AT-09 y AT-21 | PENDIENTE | Sin sección de desarrollo |
 | API-B04 | Créditos | Saldos, movimientos, transferencias y ajustes previstos | R04; CU-10, CU-22 y CU-26; AT-04 y AT-21 | PENDIENTE | Sin sección de desarrollo |
 | API-B05 | Gestión y localización de establecimientos | Información operativa, administración de locales y proximidad | R05F03–R05F06; CU-02, CU-16 y CU-23; AT-07 y AT-08 | PENDIENTE | Sin sección de desarrollo |
@@ -166,7 +166,7 @@ Las referencias principales remiten al [resumen de requisitos del RFTP](03_requi
 
 API-B03–API-B13 permanecen pendientes y no disponen todavía de secciones de contratos. Su apertura posterior conservará el alcance y las decisiones existentes, sin anticipar endpoints.
 
-API-B02 inicia su desarrollo con identidad y representaciones, sesiones y CSRF y registro y autenticación mediante API-49–API-61. Los pendientes restantes se delimitan en su [seguimiento interno](#44-seguimiento-interno-de-api-b02), conforme a AT-09 y AT-19.
+API-B02 reúne API-49–API-81 en sus siete primeros apartados definidos documentalmente. Su [seguimiento interno](#44-seguimiento-interno-de-api-b02) conserva API-B02.8 pendiente y delimita las concreciones técnicas posteriores, conforme a la arquitectura.
 
 ### 4.3. Seguimiento interno de API-B01
 
@@ -186,16 +186,16 @@ API-B01 queda **DEFINIDO DOCUMENTALMENTE** tras resolver o delimitar justificada
 
 | ID | Apartado | Estado documental | Decisiones confirmadas relacionadas | Cuestiones pendientes | Desarrollo |
 | --- | --- | --- | --- | --- | --- |
-| API-B02.1 | Identidad y representaciones | DEFINIDO DOCUMENTALMENTE | API-49–API-52 | Concreciones justificadas de validación y parámetros de Argon2id; detalle de AdminUser en API-B02.6 | [API-B02.1](#api-b021--identidad-y-representaciones) |
-| API-B02.2 | Sesiones y CSRF | DEFINIDO DOCUMENTALMENTE | API-53–API-57 | Configuración e implementación; duración, invalidación y recuperación en API-B02.7 | [API-B02.2](#api-b022--sesiones-y-csrf) |
-| API-B02.3 | Registro y autenticación | DEFINIDO DOCUMENTALMENTE | API-58–API-61 | Mitigaciones de abuso, sesiones caducadas y recuperación en API-B02.7; implementación y pruebas | [API-B02.3](#api-b023--registro-y-autenticación) |
-| API-B02.4 | Perfil propio | PENDIENTE | Referencia a API-52 y R01F02–R01F03 | Contratos de consulta y edición de los datos propios autorizados | [API-B02.4](#api-b024--perfil-propio) |
-| API-B02.5 | Cambio de correo y contraseña | PENDIENTE | Referencias a API-50, API-51 y R01F03–R01F04 | Contratos de los procedimientos con contraseña actual de CU-08 | [API-B02.5](#api-b025--cambio-de-correo-y-contraseña) |
-| API-B02.6 | Administración de cuentas y roles | PENDIENTE | Referencia a API-52, R01F05, R02F03–R02F04 y CU-24 | Campos detallados de AdminUser y contratos de administración autorizados | [API-B02.6](#api-b026--administración-de-cuentas-y-roles) |
-| API-B02.7 | Ciclo de vida, seguridad y recuperación | PENDIENTE | Referencias a API-56, API-60 y API-61; AT-09, AT-19 y AT-20 | Duración, invalidación, expiración, recuperación ante fallos y mitigaciones frente a abusos y enumeración | [API-B02.7](#api-b027--ciclo-de-vida-seguridad-y-recuperación) |
+| API-B02.1 | Identidad y representaciones | DEFINIDO DOCUMENTALMENTE | API-49–API-52; concreción de AdminUser en API-68 | Concreciones justificadas de validación y parámetros de Argon2id; implementación y pruebas | [API-B02.1](#api-b021--identidad-y-representaciones) |
+| API-B02.2 | Sesiones y CSRF | DEFINIDO DOCUMENTALMENTE | API-53–API-57; concreciones de ciclo de vida en API-75–API-79 | Configuración, integración efectiva y verificación de sesiones y CSRF | [API-B02.2](#api-b022--sesiones-y-csrf) |
+| API-B02.3 | Registro y autenticación | DEFINIDO DOCUMENTALMENTE | API-58–API-61; mitigaciones y recuperación en API-79–API-81 | Umbrales y mecanismo compartido de limitación; implementación y pruebas | [API-B02.3](#api-b023--registro-y-autenticación) |
+| API-B02.4 | Perfil propio | DEFINIDO DOCUMENTALMENTE | API-62–API-64; API-52 y R01F02–R01F03 | Concreciones de validación, implementación y pruebas | [API-B02.4](#api-b024--perfil-propio) |
+| API-B02.5 | Cambio de correo y contraseña | DEFINIDO DOCUMENTALMENTE | API-65–API-67 y API-76; R01F03–R01F04 | Integración con la invalidación compartida de sesiones; implementación y verificación | [API-B02.5](#api-b025--cambio-de-correo-y-contraseña) |
+| API-B02.6 | Administración de cuentas y roles | DEFINIDO DOCUMENTALMENTE | API-68–API-74; D04, CU-24 y R10F05 | Coordinación transaccional con API-B04/API-B09/API-B12; protección del último administrador pendiente de decisión | [API-B02.6](#api-b026--administración-de-cuentas-y-roles) |
+| API-B02.7 | Ciclo de vida, seguridad y recuperación | DEFINIDO DOCUMENTALMENTE | API-75–API-81; AT-09, AT-14, AT-19–AT-21 | Coordinación de plazos, actividad, invalidación, recuperación, limitación y protección de datos por implementar y verificar | [API-B02.7](#api-b027--ciclo-de-vida-seguridad-y-recuperación) |
 | API-B02.8 | Trazabilidad y verificación | PENDIENTE | R01, R02 y AT-17 | Trazabilidad detallada, ejemplos y comprobaciones previstas del bloque | [API-B02.8](#api-b028--trazabilidad-y-verificación) |
 
-API-B02 permanece **EN DEFINICIÓN**. Los tres primeros apartados están definidos documentalmente dentro de sus acuerdos confirmados; los cinco restantes son estructura de seguimiento pendiente, sin nuevos contratos ni decisiones anticipadas. Ningún estado acredita implementación o pruebas ejecutadas.
+API-B02 permanece **EN DEFINICIÓN**. API-B02.1–API-B02.7 están definidos documentalmente dentro de sus acuerdos confirmados; API-B02.8 sigue PENDIENTE. Las concreciones técnicas y las cuestiones funcionales expresamente no aprobadas no se presentan como resueltas. Ningún estado acredita implementación o pruebas ejecutadas.
 
 ---
 
@@ -1317,6 +1317,8 @@ El bloque desarrolla los contratos de cuentas, sesiones y seguridad dentro del a
 
 Se conservan la separación entre cuenta, membresía y rol de [actores y permisos](02_actores_y_permisos.md#1-modelo-general-de-acceso), la tabla `users` y las convenciones de API-B01. AT-07, AT-08, AT-09, AT-14, AT-19 y AT-20 condicionan los contratos; la [arquitectura](06_arquitectura.md) mantiene sus concreciones de configuración, implementación y verificación pendientes. Este desarrollo no incorpora recuperación de contraseñas olvidadas ni modifica los efectos de CU-24.
 
+API-62–API-81 concretan perfil propio, cambios de credenciales, administración y ciclo de vida y seguridad. Las remisiones anteriores de API-52 a API-B02.6 y de API-56, API-60 y API-61 a API-B02.7 quedan desarrolladas en API-68 y API-75–API-81, conservando sus decisiones. La trazabilidad y verificación detalladas del bloque permanecen pendientes en API-B02.8; las garantías transaccionales y su futura comprobación respetarán AT-21 y AT-17.
+
 ### API-B02.1 · Identidad y representaciones
 
 **Estado documental:** DEFINIDO DOCUMENTALMENTE.
@@ -1469,27 +1471,246 @@ Esta decisión concreta la presentación de [IF-12 en 8.4 de navegación e inter
 
 ### API-B02.4 · Perfil propio
 
-**Estado documental:** PENDIENTE.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-Pendiente de definir los contratos de consulta y edición de los datos propios autorizados por R01F02–R01F03 y CU-08, utilizando AccountProfile de API-52.
+La referencia funcional es R01F02–R01F03, CU-08 e IF-14. Se conserva `AccountProfile` de API-52.
+
+#### API-62 · Consulta del perfil propio
+
+`GET /api/v1/users/me` requerirá sesión autenticada y cuenta activa. Devolverá `200 OK` con `AccountProfile`.
+
+El usuario se identificará mediante la sesión del servidor, no mediante un identificador de usuario enviado por el cliente. La ausencia de autenticación válida producirá `401 Unauthorized`; no se expondrá información privada de otros usuarios.
+
+#### API-63 · Edición del perfil propio
+
+`PATCH /api/v1/users/me` permitirá modificar exclusivamente `name`, `lastName` y `phone`. Admitirá actualizaciones parciales con al menos una propiedad, aplicando un esquema estricto y las convenciones de API-B01.
+
+Una modificación correcta devolverá `200 OK` con el `AccountProfile` actualizado. Esta operación no permitirá modificar correo, contraseña, rol, estado administrativo, asignación, membresía ni créditos.
+
+#### API-64 · Validación y protección del perfil
+
+Los campos editables cumplirán API-50 y no admitirán valores `null`. Las propiedades desconocidas o no autorizadas serán rechazadas. Los datos JSON inválidos según el contrato producirán `422 Unprocessable Content`, conservando la distinción de API-22 para JSON malformado.
+
+Las mutaciones exigirán sesión válida y protección CSRF conforme a API-55. Las respuestas personales no se conservarán en cachés compartidas; API-81 concreta la cabecera aplicable. Se utilizarán las convenciones de errores RFC 9457.
 
 ### API-B02.5 · Cambio de correo y contraseña
 
-**Estado documental:** PENDIENTE.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-Pendiente de definir los contratos de los procedimientos de R01F03–R01F04 y CU-08 con contraseña actual. La recuperación de una contraseña olvidada continúa fuera del alcance confirmado.
+Las operaciones específicas de credenciales se separan de la edición ordinaria de perfil. Su trazabilidad corresponde a R01F03–R01F04, CU-08 e IF-14. La recuperación de una contraseña olvidada mantiene su situación pendiente de decisión según R01 y no forma parte de estas operaciones.
+
+#### API-65 · Cambio de correo electrónico
+
+`POST /api/v1/users/me/email-change` recibirá un cuerpo JSON con:
+
+| Propiedad | Contenido |
+| --- | --- |
+| `currentPassword` | Contraseña actual |
+| `newEmail` | Nuevo correo electrónico |
+
+Exigirá autenticación y CSRF, comprobará la contraseña actual y validará el nuevo correo conforme a API-50. Su unicidad se garantizará mediante las restricciones reales de PostgreSQL, además de las comprobaciones de aplicación, conforme a [5.3.1 del modelo](05_modelo_de_datos.md#531-identidad-correo-y-asignación-administrativa). No requerirá confirmación mediante correo electrónico.
+
+Devolverá `200 OK` con el `AccountProfile` actualizado. Tras completar correctamente el cambio se aplicará la invalidación de sesiones de API-76, incluida la sesión actual; devolver el perfil actualizado no mantendrá autenticada esa sesión.
+
+#### API-66 · Cambio de contraseña
+
+`POST /api/v1/users/me/password-change` recibirá un cuerpo JSON con:
+
+| Propiedad | Contenido |
+| --- | --- |
+| `currentPassword` | Contraseña actual |
+| `newPassword` | Nueva contraseña |
+
+Exigirá autenticación y CSRF, verificará la contraseña actual y validará la nueva conforme a API-51. Almacenará el nuevo hash Argon2id sin conservar la contraseña original.
+
+Una modificación correcta devolverá `204 No Content`, sin cuerpo, y aplicará API-76 tras completar correctamente el cambio.
+
+#### API-67 · Errores y garantías de cambio de credenciales
+
+| Situación | Respuesta |
+| --- | --- |
+| Contraseña actual incorrecta | `403 Forbidden` |
+| Datos de entrada inválidos según el contrato | `422 Unprocessable Content` |
+| Correo duplicado | `409 Conflict` |
+| Ausencia de autenticación válida | `401 Unauthorized` |
+| Token CSRF inválido | `403 Forbidden`, con tratamiento específico y seguro conforme a API-55 y API-79 |
+
+Se conserva API-22 para distinguir JSON malformado de datos inválidos. Las respuestas seguirán RFC 9457 y no expondrán contraseñas, hashes ni secretos.
+
+Estas operaciones no se reintentarán automáticamente ante resultados inciertos, conforme a AT-14 y AT-21; la recuperación controlada se desarrolla en API-79.
 
 ### API-B02.6 · Administración de cuentas y roles
 
-**Estado documental:** PENDIENTE.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-Pendiente de concretar AdminUser y los contratos administrativos de R01F05, R02F03–R02F04 y CU-24, conservando permisos, efectos funcionales y trazabilidad existentes.
+La referencia funcional es R01F05, R02F03–R02F04, CU-24 e IF-27, con los efectos de [R10F05T02](03_requisitos_rftp.md#r10f05t02--gestionar-las-reservas-al-desactivar-una-cuenta). API-74 recoge las condiciones comunes de autorización y errores de estas operaciones.
+
+#### API-68 · Representación administrativa de usuario
+
+`AdminUser` contendrá exclusivamente las siguientes propiedades:
+
+| Propiedad | Tipo JSON |
+| --- | --- |
+| `id` | string decimal, conforme a API-05 |
+| `name` | string |
+| `lastName` | string |
+| `phone` | string |
+| `email` | string |
+| `active` | boolean |
+| `administrativeRole` | `establishment_manager`, `general_administrator` o null |
+| `managedEstablishmentId` | string decimal, conforme a API-05, o null |
+
+Las dos últimas propiedades admitirán `null` conforme al modelo de datos y conservarán su presencia según API-11. Se respetan los roles y asignaciones de [D04 y 5.3.1 del modelo](05_modelo_de_datos.md#531-identidad-correo-y-asignación-administrativa).
+
+No incluirá contraseñas, hashes, tokens ni información de membresía o créditos ajena a este contrato.
+
+#### API-69 · Listado administrativo de usuarios
+
+`GET /api/v1/admin/users` será exclusivo del administrador general y devolverá una colección paginada de `AdminUser`, con `items` y `pagination` conforme a API-42.
+
+Admitirá `page` y `pageSize` según API-41: página inicial `1`, valores predeterminados `page=1` y `pageSize=20`, y tamaño máximo `pageSize=100`. Se mantienen sus validaciones de enteros positivos. El orden será determinista por `id` ascendente.
+
+Este contrato inicial no admitirá filtros ni búsqueda configurable adicionales. La ordenación queda fijada por el contrato, sin añadir parámetros arbitrarios de consulta.
+
+#### API-70 · Detalle administrativo de usuario
+
+`GET /api/v1/admin/users/{id}` será exclusivo del administrador general. Devolverá `200 OK` con `AdminUser`.
+
+Los identificadores seguirán API-19. Un usuario inexistente producirá `404 Not Found`.
+
+#### API-71 · Activación y desactivación
+
+Se definen estas operaciones exclusivas del administrador general:
+
+- `POST /api/v1/admin/users/{id}/activate`
+- `POST /api/v1/admin/users/{id}/deactivate`
+
+Una operación correcta devolverá `200 OK` con `AdminUser`. Solicitar el estado que ya tiene la cuenta producirá `409 Conflict`, sin repetir efectos.
+
+No se eliminarán físicamente cuentas ni históricos. La desactivación deberá ejecutar los efectos completos de API-73.
+
+#### API-72 · Rol y asignación administrativa
+
+`PATCH /api/v1/admin/users/{id}/administration` será exclusivo del administrador general. Recibirá conjuntamente `administrativeRole` y `managedEstablishmentId`, admitiendo los valores `null` autorizados.
+
+El cambio de rol y asignación será atómico y respetará D04: un único rol administrativo y, como máximo, un establecimiento asignado al gestor. El rol utilizará los valores de API-68; un administrador general no tendrá asignación de establecimiento y una cuenta sin rol tampoco podrá tenerla, conforme a [5.3.1 del modelo](05_modelo_de_datos.md#531-identidad-correo-y-asignación-administrativa). Un gestor podrá quedar temporalmente sin asignación, pero no ejercerá gestión local mientras carezca de ella. Se mantiene que un establecimiento admite varios gestores.
+
+Devolverá `200 OK` con `AdminUser` actualizado. Los permisos posteriores se basarán en los valores actuales del servidor y el cambio de rol o asignación aplicará API-77.
+
+#### API-73 · Efectos de la desactivación
+
+La desactivación de una cuenta:
+
+- Impedirá inmediatamente sus operaciones privadas.
+- Conservará la cuenta, sus datos y sus históricos.
+- Cancelará sus reservas futuras confirmadas.
+- Devolverá los créditos efectivamente consumidos por esas reservas.
+- Aplicará las operaciones implicadas de manera transaccional: confirmación o reversión conjunta.
+- Conservará la trazabilidad funcional obligatoria de R12.
+- Invalidará las sesiones conforme a API-77.
+
+La reactivación no restaurará automáticamente reservas canceladas. Se conservan las garantías de [5.4.10 del modelo](05_modelo_de_datos.md#5410-cancelación-completa-y-desactivaciones) y AT-21: no se simplifica la desactivación a cambiar un indicador ni se permiten efectos funcionales parciales.
+
+Esta operación depende de API-B04 para créditos y devoluciones, API-B09 para reservas y cancelaciones y API-B12 para la trazabilidad funcional. Esos bloques permanecen pendientes de sus contratos completos; estas dependencias no los desarrollan ni anticipan sus endpoints. La coordinación con nuevas reservas y la auditoría obligatoria mantendrá las garantías del modelo, incluida la confirmación o reversión conjunta y la prevención de devoluciones duplicadas.
+
+#### API-74 · Autorización y errores administrativos
+
+Todas las operaciones administrativas de cuentas y roles exigirán cuenta activa y rol `general_administrator`. Las mutaciones mantendrán la protección CSRF de API-55.
+
+| Situación | Respuesta |
+| --- | --- |
+| Sin autenticación válida | `401 Unauthorized` |
+| Rol insuficiente | `403 Forbidden` |
+| Usuario inexistente | `404 Not Found` |
+| Datos incorrectos según el contrato | `422 Unprocessable Content`, según API-22 |
+| Conflicto con la regla concreta | `409 Conflict`, según API-22; incluye el estado ya aplicado de API-71 |
+
+Se aplicará validación estricta con Zod y autorización efectiva en el backend, sin confiar en identificadores, roles o permisos proporcionados por el cliente como autoridad. Se mantienen API-19 para identificadores de ruta y API-38/API-41 para parámetros de consulta; sus errores `400` no se convierten en errores de cuerpo `422`.
+
+Las respuestas de error seguirán RFC 9457. Los errores de acceso y recuperación se aplicarán según API-78 y API-79.
+
+**Pendiente de decisión funcional:** la posible protección específica del último administrador general activo. No se incorpora como regla confirmada ni se añade una restricción por iniciativa técnica.
 
 ### API-B02.7 · Ciclo de vida, seguridad y recuperación
 
-**Estado documental:** PENDIENTE.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-Pendientes los aspectos remitidos por API-56, API-60 y API-61: duración de sesiones, invalidación por cambios de credenciales o administración, sesiones caducadas, recuperación ante fallos y mitigaciones frente a abusos y enumeración. Este seguimiento no incorpora recuperación de contraseñas olvidadas ni una política técnica todavía no confirmada.
+Este apartado concreta las remisiones de API-56, API-60 y API-61 sin alterar sus decisiones ni incorporar recuperación de contraseñas olvidadas.
+
+#### API-75 · Duración y persistencia de sesión
+
+| Límite | Política confirmada |
+| --- | --- |
+| Inactividad máxima | **14 días** |
+| Duración absoluta máxima | **30 días desde la autenticación** |
+
+La actividad real del usuario autenticado podrá renovar el plazo de inactividad. Las peticiones automáticas de React en segundo plano no prolongarán por sí solas ese plazo. Alcanzar cualquiera de los límites exigirá autenticarse nuevamente.
+
+La sesión será persistente al cerrar y reabrir el navegador mientras no haya expirado ni sido invalidada. Los límites se comprobarán del lado servidor, sin depender únicamente de la cookie o de React. La duración absoluta no se reiniciará mediante una simple renovación técnica de la sesión.
+
+La implementación distinguirá la duración de la cookie, el plazo de inactividad y el límite absoluto. Su coordinación efectiva deberá ser verificable, con una solución proporcionada al proyecto; la concreción técnica no acredita mecanismos configurados ni ejecutados.
+
+#### API-76 · Invalidación por cambios de credenciales
+
+Tras un cambio correcto de correo o contraseña se invalidarán las sesiones autenticadas de esa cuenta, incluida la sesión actual. Se requerirá un nuevo inicio de sesión.
+
+La invalidación se aplicará sobre almacenamiento compartido del servidor, no únicamente sobre el estado de React. La integración concreta con `connect-pg-simple` deberá verificarse antes de implementar.
+
+#### API-77 · Invalidación por cambios administrativos
+
+Desactivar una cuenta o cambiar su rol o establecimiento asignado invalidará sus sesiones. Se requerirá nueva autenticación para obtener un nuevo contexto.
+
+El backend seguirá comprobando estado y permisos actuales en cada petición protegida, incluso antes de que concluya cualquier limpieza técnica de sesiones. No se considerará suficiente ocultar acciones en React.
+
+#### API-78 · Errores de acceso y autorización
+
+| Código | Aplicación |
+| --- | --- |
+| `401 Unauthorized` | Ausencia, expiración o pérdida de autenticación válida |
+| `403 Forbidden` | Usuario autenticado sin autorización suficiente o rechazo CSRF |
+| `404 Not Found` | Podrá utilizarse cuando corresponda para no revelar la existencia de recursos protegidos |
+
+Los mensajes serán seguros según el contexto y seguirán RFC 9457. El login conservará la respuesta genérica de API-61: el estado funcional de cuenta desactivada no obliga a revelar ese motivo al iniciar sesión.
+
+La consulta informativa de estado de autenticación conserva las respuestas `200 OK` de API-57; no se convierte en una operación privada que exija una sesión previa.
+
+#### API-79 · Recuperación controlada
+
+Ante expiración de sesión o rechazo CSRF, React descartará los datos privados que ya no deban conservarse y recuperará de manera controlada el contexto de sesión o el token cuando corresponda.
+
+No repetirá automáticamente mutaciones sensibles cuyo resultado sea incierto. Las operaciones sensibles deberán solicitarse de nuevo expresamente. Una respuesta de error no implicará por sí sola que una operación anterior no haya producido efectos.
+
+Se mantendrán AT-14, AT-19 y AT-21, diferenciando la recuperación del contexto de la repetición de una operación funcional.
+
+#### API-80 · Limitación de solicitudes
+
+Registro e inicio de sesión tendrán controles de limitación de solicitudes. Se considerarán criterios independientes por origen y por cuenta o correo de destino cuando corresponda.
+
+Los excesos producirán `429 Too Many Requests`. Los mensajes no permitirán descubrir si una cuenta existe o está desactivada; el rechazo de autenticación mantiene API-61 y el conflicto por correo duplicado del registro sigue confirmado.
+
+Los umbrales concretos, ventanas temporales y mecanismo compartido se definirán y verificarán al implementar. No se incorpora CAPTCHA como requisito inicial ni se presume un proveedor externo adicional.
+
+#### API-81 · Caché y protección de datos sensibles
+
+Las respuestas con información de sesión, token CSRF, perfiles y datos administrativos utilizarán `Cache-Control: no-store`.
+
+Se prohíbe registrar en logs técnicos o auditoría funcional:
+
+- Contraseñas originales.
+- Hashes de contraseña.
+- Identificadores o cookies de sesión.
+- Tokens CSRF.
+- Secretos de autenticación.
+
+El diagnóstico técnico seguirá AT-20, con minimización de información sensible, manteniendo su separación de la auditoría funcional.
+
+#### Concreciones técnicas pendientes de implementación
+
+- Configurar y comprobar la persistencia de la cookie y del almacenamiento de sesiones, la coordinación de los dos límites temporales y la identificación de actividad real frente a peticiones automáticas, sin fijar aquí un protocolo adicional.
+- Verificar la integración compartida de invalidación por credenciales y cambios administrativos con `connect-pg-simple`, y materializar la recuperación y limpieza segura en React.
+- Concretar umbrales, ventanas y mecanismo compartido de limitación de solicitudes, además de configurar y comprobar cabeceras de caché y exclusión de secretos en logs y auditoría.
+- Implementar y verificar la coordinación transaccional de cuentas, reservas, créditos y trazabilidad según el modelo y AT-21. El orden global de bloqueos conserva su estado de propuesta pendiente de validación.
+- Preparar las herramientas y entornos y ejecutar las pruebas pertinentes según AT-17, con PostgreSQL 18 aislado cuando corresponda. API-B02.8 mantiene pendiente su desarrollo documental detallado; no existen aquí evidencias de implementación ni resultados de pruebas ejecutadas.
 
 ### API-B02.8 · Trazabilidad y verificación
 
@@ -1501,7 +1722,7 @@ Pendientes la trazabilidad detallada, los ejemplos y las comprobaciones prevista
 
 ## 6. Registro general de decisiones y aspectos pendientes
 
-**Estado:** API-01–API-61 CONFIRMADAS — API-B01 DEFINIDO DOCUMENTALMENTE — API-B02 EN DEFINICIÓN — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** API-01–API-81 CONFIRMADAS — API-B01 DEFINIDO DOCUMENTALMENTE — API-B02 EN DEFINICIÓN — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El desarrollo principal de cada acuerdo figura una sola vez en los apartados de API-B01 o API-B02. Las referencias del registro remiten a ese desarrollo.
 
@@ -1568,6 +1789,26 @@ Este apartado registra las decisiones aprobadas durante el diseño de contratos 
 | API-59 | Inicio de sesión | [API-59](#api-59--inicio-de-sesión) | R02F01, R02F03, CU-07, IF-12 y API-56 | CONFIRMADO |
 | API-60 | Cierre de sesión | [API-60](#api-60--cierre-de-sesión) | R02F02, CU-07, AT-09, AT-14 y API-55 | CONFIRMADO |
 | API-61 | Errores de registro y autenticación | [API-61](#api-61--errores-de-registro-y-autenticación) | API-20–API-23, R01F01, R02F01/R02F03, IF-12 y AT-20 | CONFIRMADO |
+| API-62 | Consulta del perfil propio | [API-62](#api-62--consulta-del-perfil-propio) | API-52, R01F02, CU-08 e IF-14 | CONFIRMADO |
+| API-63 | Edición del perfil propio | [API-63](#api-63--edición-del-perfil-propio) | API-52, R01F03, CU-08 e IF-14 | CONFIRMADO |
+| API-64 | Validación y protección del perfil | [API-64](#api-64--validación-y-protección-del-perfil) | API-22, API-50, API-55, API-81 y AT-08 | CONFIRMADO |
+| API-65 | Cambio de correo electrónico | [API-65](#api-65--cambio-de-correo-electrónico) | API-50, API-76, R01F03, CU-08 y 5.3.1 del modelo | CONFIRMADO |
+| API-66 | Cambio de contraseña | [API-66](#api-66--cambio-de-contraseña) | API-51, API-76, R01F04, CU-08 y AT-09 | CONFIRMADO |
+| API-67 | Errores y garantías de cambio de credenciales | [API-67](#api-67--errores-y-garantías-de-cambio-de-credenciales) | API-20–API-22, API-55, API-79, AT-14 y AT-21 | CONFIRMADO |
+| API-68 | Representación administrativa de usuario | [API-68](#api-68--representación-administrativa-de-usuario) | API-05, API-11, API-52, D04 y CU-24 | CONFIRMADO |
+| API-69 | Listado administrativo de usuarios | [API-69](#api-69--listado-administrativo-de-usuarios) | API-41, API-42, R01F05, CU-24 e IF-27 | CONFIRMADO |
+| API-70 | Detalle administrativo de usuario | [API-70](#api-70--detalle-administrativo-de-usuario) | API-19, API-68, R01F05 y CU-24 | CONFIRMADO |
+| API-71 | Activación y desactivación | [API-71](#api-71--activación-y-desactivación) | API-73, R01F05, R02F03, CU-24 e IF-27 | CONFIRMADO |
+| API-72 | Rol y asignación administrativa | [API-72](#api-72--rol-y-asignación-administrativa) | API-68, API-77, D04, R02F04 y CU-24 | CONFIRMADO |
+| API-73 | Efectos de la desactivación | [API-73](#api-73--efectos-de-la-desactivación) | API-77, R10F05, R12, CU-24 y AT-21; API-B04/API-B09/API-B12 | CONFIRMADO |
+| API-74 | Autorización y errores administrativos | [API-74](#api-74--autorización-y-errores-administrativos) | API-19, API-22, API-55, API-78, R02 y AT-08 | CONFIRMADO |
+| API-75 | Duración y persistencia de sesión | [API-75](#api-75--duración-y-persistencia-de-sesión) | API-53, R02F01, CU-07, AT-09 y AT-14 | CONFIRMADO |
+| API-76 | Invalidación por cambios de credenciales | [API-76](#api-76--invalidación-por-cambios-de-credenciales) | API-65, API-66, CU-08 y AT-09 | CONFIRMADO |
+| API-77 | Invalidación por cambios administrativos | [API-77](#api-77--invalidación-por-cambios-administrativos) | API-72, API-73, R02F03–R02F04, CU-24 y AT-09 | CONFIRMADO |
+| API-78 | Errores de acceso y autorización | [API-78](#api-78--errores-de-acceso-y-autorización) | API-20, API-55, API-57, API-61, R02 y AT-08 | CONFIRMADO |
+| API-79 | Recuperación controlada | [API-79](#api-79--recuperación-controlada) | API-55, API-67, AT-14, AT-19 y AT-21 | CONFIRMADO |
+| API-80 | Limitación de solicitudes | [API-80](#api-80--limitación-de-solicitudes) | API-58, API-59, API-61, R01F01, R02F01 y AT-09 | CONFIRMADO |
+| API-81 | Caché y protección de datos sensibles | [API-81](#api-81--caché-y-protección-de-datos-sensibles) | API-52, API-54, API-57, API-68, AT-14 y AT-20 | CONFIRMADO |
 
 La selección y el alcance parcial del primer incremento se recogen en el apartado [API-B01.6](#api-b016--contratos-de-establecimientos), con su trazabilidad a R05F02, CU-01 e IF-02/IF-03.
 
@@ -1577,7 +1818,7 @@ Las propuestas pendientes no se presentarán como acuerdos confirmados.
 
 Los cambios posteriores deberán conservar la coherencia con los documentos de requisitos, permisos, modelo de datos, arquitectura y navegación.
 
-**Pendientes posteriores delimitados:** los recogidos en la [revisión integral de cierre](#revisión-integral-y-cierre-documental-de-api-b01), en el [seguimiento de API-B02](#44-seguimiento-interno-de-api-b02), en API-B03–API-B13 y en la implementación y ejecución de pruebas. API-01–API-48 cierran el alcance documental de API-B01; API-49–API-61 definen los tres primeros apartados de API-B02, cuyo bloque continúa abierto. No se declaran completos todos los contratos del proyecto ni evidencias de implementación o pruebas.
+**Pendientes posteriores delimitados:** los recogidos en la [revisión integral de cierre](#revisión-integral-y-cierre-documental-de-api-b01), en el [seguimiento de API-B02](#44-seguimiento-interno-de-api-b02), en API-B03–API-B13 y en la implementación y ejecución de pruebas. API-01–API-48 cierran el alcance documental de API-B01; API-49–API-81 definen los siete primeros apartados de API-B02, cuyo bloque continúa abierto con API-B02.8 PENDIENTE. La protección del último administrador general activo y la recuperación de contraseñas olvidadas siguen pendientes de decisión funcional. No se declaran completos todos los contratos del proyecto ni evidencias de implementación o pruebas.
 
 ---
 
@@ -1593,4 +1834,4 @@ La planificación y las desviaciones temporales se mantendrán en [08 · Planifi
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 
-**Siguiente trabajo documental:** continuar con API-B02.4–API-B02.8 según su seguimiento, manteniendo API-B02 EN DEFINICIÓN y API-B03–API-B13 PENDIENTES. API-B01 y sus siete apartados conservan el cierre documental. El dominio concreto de API-37, las concreciones de configuración e implementación y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.
+**Siguiente trabajo documental:** desarrollar API-B02.8 y revisar conjuntamente el bloque, manteniendo API-B02 EN DEFINICIÓN y API-B03–API-B13 PENDIENTES. API-B01 y sus siete apartados conservan el cierre documental. El dominio concreto de API-37, las concreciones de configuración e implementación, las dependencias con créditos, reservas y trazabilidad y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.
