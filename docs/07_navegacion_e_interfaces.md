@@ -251,6 +251,8 @@ IF-26 mantiene diferenciadas la configuración estructural y la edición operati
 
 En IF-27, cada cuenta conserva cero o un rol administrativo y cada gestor como máximo un establecimiento asignado. La desactivación de una cuenta impide sus operaciones privadas, cancela sus reservas futuras confirmadas y devuelve los créditos consumidos, conservando los datos e históricos. No se incorpora eliminación física de usuarios ni un sistema de múltiples roles simultáneos.
 
+IF-27 respetará la [protección de administradores generales de CU-24](04_casos_de_uso.md#cu-24--administrar-cuentas-y-roles-de-usuario). Sus rechazos se comunicarán mediante los estados de error ya previstos, conservando el estado confirmado; el backend deberá garantizar la restricción, incluida la concurrencia. Esta precisión no añade pantallas, diálogos ni cambios en las maquetas.
+
 IF-28 se relaciona con las solicitudes personales de IF-15, sin sustituir la aceptación del usuario. La confirmación respeta condiciones aceptadas vigentes, modalidades, fechas y asignaciones de créditos; si cambia el mes pendiente, requiere recálculo y nueva aceptación. No incorpora pagos online ni renovación automática.
 
 IF-29 distingue los ajustes de las transferencias promocionales de IF-25. Cada ajuste requiere una cantidad entera positiva, motivo predefinido, comentario y confirmación expresa; ninguna reducción puede producir saldo negativo. Los movimientos históricos no se editan ni eliminan: las correcciones generan nuevos movimientos compensatorios.

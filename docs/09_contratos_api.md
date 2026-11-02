@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 DEFINIDO DOCUMENTALMENTE — API-B02 EN DEFINICIÓN — API-B03–API-B13 PENDIENTES — API-01–API-81 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 Y API-B02 DEFINIDOS DOCUMENTALMENTE — API-B03–API-B13 PENDIENTES — API-01–API-87 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -132,7 +132,7 @@ La organización confirmada distribuye los contratos en 13 bloques temáticos. E
 
 ### 4.1. Identificadores y estados documentales
 
-`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7` y `API-B02.1`–`API-B02.8` identifican los apartados de los dos primeros. Son independientes de las decisiones `API-01`–`API-81` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
+`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7` y `API-B02.1`–`API-B02.8` identifican los apartados de los dos primeros. Son independientes de las decisiones `API-01`–`API-87` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
 
 Este mapa es planificación documental de contratos: no añade estimaciones temporales ni modifica los bloques históricos o las horas de `08`.
 
@@ -151,7 +151,7 @@ Las referencias principales remiten al [resumen de requisitos del RFTP](03_requi
 | ID | Bloque | Alcance resumido | Referencias principales | Estado documental | Desarrollo |
 | --- | --- | --- | --- | --- | --- |
 | API-B01 | Convenciones generales y consulta pública de establecimientos | Convenciones transversales y primer incremento de listado y ficha pública | R05F02; CU-01; IF-02/IF-03; AT-06–AT-08 y AT-17 | DEFINIDO DOCUMENTALMENTE | [API-B01](#5-api-b01--convenciones-generales-y-consulta-pública-de-establecimientos) |
-| API-B02 | Usuarios, autenticación y seguridad | Cuentas, perfiles, sesiones, permisos y protección CSRF | R01 y R02; CU-06–CU-08 y CU-24; AT-08, AT-09 y AT-19 | EN DEFINICIÓN | [API-B02](#api-b02--usuarios-autenticación-y-seguridad); API-B02.1–API-B02.7 definidos y API-B02.8 pendiente |
+| API-B02 | Usuarios, autenticación y seguridad | Cuentas, perfiles, sesiones, permisos y protección CSRF | R01 y R02; CU-06–CU-08 y CU-24; AT-08, AT-09 y AT-19 | DEFINIDO DOCUMENTALMENTE | [API-B02](#api-b02--usuarios-autenticación-y-seguridad); ocho apartados definidos y revisión en API-86 |
 | API-B03 | Membresías | Solicitudes, confirmación y vigencia de membresías | R03; CU-09 y CU-25; AT-09 y AT-21 | PENDIENTE | Sin sección de desarrollo |
 | API-B04 | Créditos | Saldos, movimientos, transferencias y ajustes previstos | R04; CU-10, CU-22 y CU-26; AT-04 y AT-21 | PENDIENTE | Sin sección de desarrollo |
 | API-B05 | Gestión y localización de establecimientos | Información operativa, administración de locales y proximidad | R05F03–R05F06; CU-02, CU-16 y CU-23; AT-07 y AT-08 | PENDIENTE | Sin sección de desarrollo |
@@ -166,7 +166,7 @@ Las referencias principales remiten al [resumen de requisitos del RFTP](03_requi
 
 API-B03–API-B13 permanecen pendientes y no disponen todavía de secciones de contratos. Su apertura posterior conservará el alcance y las decisiones existentes, sin anticipar endpoints.
 
-API-B02 reúne API-49–API-81 en sus siete primeros apartados definidos documentalmente. Su [seguimiento interno](#44-seguimiento-interno-de-api-b02) conserva API-B02.8 pendiente y delimita las concreciones técnicas posteriores, conforme a la arquitectura.
+API-B02 reúne API-49–API-87 en sus ocho apartados definidos documentalmente. Su [seguimiento interno](#44-seguimiento-interno-de-api-b02) y API-86 conservan las concreciones técnicas, dependencias y evidencias pendientes, conforme a la arquitectura.
 
 ### 4.3. Seguimiento interno de API-B01
 
@@ -186,16 +186,16 @@ API-B01 queda **DEFINIDO DOCUMENTALMENTE** tras resolver o delimitar justificada
 
 | ID | Apartado | Estado documental | Decisiones confirmadas relacionadas | Cuestiones pendientes | Desarrollo |
 | --- | --- | --- | --- | --- | --- |
-| API-B02.1 | Identidad y representaciones | DEFINIDO DOCUMENTALMENTE | API-49–API-52; concreción de AdminUser en API-68 | Concreciones justificadas de validación y parámetros de Argon2id; implementación y pruebas | [API-B02.1](#api-b021--identidad-y-representaciones) |
+| API-B02.1 | Identidad y representaciones | DEFINIDO DOCUMENTALMENTE | API-49–API-52; concreciones de AdminUser en API-68 y SessionUser en API-82 | Concreciones justificadas de validación y parámetros de Argon2id; implementación y pruebas | [API-B02.1](#api-b021--identidad-y-representaciones) |
 | API-B02.2 | Sesiones y CSRF | DEFINIDO DOCUMENTALMENTE | API-53–API-57; concreciones de ciclo de vida en API-75–API-79 | Configuración, integración efectiva y verificación de sesiones y CSRF | [API-B02.2](#api-b022--sesiones-y-csrf) |
 | API-B02.3 | Registro y autenticación | DEFINIDO DOCUMENTALMENTE | API-58–API-61; mitigaciones y recuperación en API-79–API-81 | Umbrales y mecanismo compartido de limitación; implementación y pruebas | [API-B02.3](#api-b023--registro-y-autenticación) |
 | API-B02.4 | Perfil propio | DEFINIDO DOCUMENTALMENTE | API-62–API-64; API-52 y R01F02–R01F03 | Concreciones de validación, implementación y pruebas | [API-B02.4](#api-b024--perfil-propio) |
 | API-B02.5 | Cambio de correo y contraseña | DEFINIDO DOCUMENTALMENTE | API-65–API-67 y API-76; R01F03–R01F04 | Integración con la invalidación compartida de sesiones; implementación y verificación | [API-B02.5](#api-b025--cambio-de-correo-y-contraseña) |
-| API-B02.6 | Administración de cuentas y roles | DEFINIDO DOCUMENTALMENTE | API-68–API-74; D04, CU-24 y R10F05 | Coordinación transaccional con API-B04/API-B09/API-B12; protección del último administrador pendiente de decisión | [API-B02.6](#api-b026--administración-de-cuentas-y-roles) |
+| API-B02.6 | Administración de cuentas y roles | DEFINIDO DOCUMENTALMENTE | API-68–API-74 y API-87; D04, CU-24 y R10F05 | Coordinación transaccional con API-B04/API-B09/API-B12; mecanismo concurrente y preparación inicial segura por concretar y verificar | [API-B02.6](#api-b026--administración-de-cuentas-y-roles) |
 | API-B02.7 | Ciclo de vida, seguridad y recuperación | DEFINIDO DOCUMENTALMENTE | API-75–API-81; AT-09, AT-14, AT-19–AT-21 | Coordinación de plazos, actividad, invalidación, recuperación, limitación y protección de datos por implementar y verificar | [API-B02.7](#api-b027--ciclo-de-vida-seguridad-y-recuperación) |
-| API-B02.8 | Trazabilidad y verificación | PENDIENTE | R01, R02 y AT-17 | Trazabilidad detallada, ejemplos y comprobaciones previstas del bloque | [API-B02.8](#api-b028--trazabilidad-y-verificación) |
+| API-B02.8 | Trazabilidad y verificación | DEFINIDO DOCUMENTALMENTE | API-82–API-86; R01, R02, R10, R12 y AT-17 | Revisión documental realizada; preparación efectiva, implementación, ejecución y evidencias pendientes | [API-B02.8](#api-b028--trazabilidad-y-verificación) |
 
-API-B02 permanece **EN DEFINICIÓN**. API-B02.1–API-B02.7 están definidos documentalmente dentro de sus acuerdos confirmados; API-B02.8 sigue PENDIENTE. Las concreciones técnicas y las cuestiones funcionales expresamente no aprobadas no se presentan como resueltas. Ningún estado acredita implementación o pruebas ejecutadas.
+API-B02 queda **DEFINIDO DOCUMENTALMENTE** junto con sus ocho apartados tras la [revisión integral de API-86](#resultado-de-la-revisión-integral-de-api-b02). Se conservan las dependencias y concreciones posteriores, sin atribuir implementación ni pruebas ejecutadas al cierre.
 
 ---
 
@@ -1311,13 +1311,13 @@ CU-01 conserva menciones previas de diseño de interfaces pendiente. El diseño 
 
 ## API-B02 · Usuarios, autenticación y seguridad
 
-**Estado documental:** EN DEFINICIÓN.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
 El bloque desarrolla los contratos de cuentas, sesiones y seguridad dentro del alcance confirmado de [R01 y R02](03_requisitos_rftp.md#2-resumen-de-requisitos), [CU-06](04_casos_de_uso.md#cu-06--registrarse-en-caferacer), [CU-07](04_casos_de_uso.md#cu-07--gestionar-la-sesión-de-usuario), [CU-08](04_casos_de_uso.md#cu-08--consultar-y-modificar-el-perfil-propio) y [CU-24](04_casos_de_uso.md#cu-24--administrar-cuentas-y-roles-de-usuario). Sus interfaces relacionadas son IF-11, IF-12, IF-14 e IF-27 de `07` y el recorrido REC-02.
 
 Se conservan la separación entre cuenta, membresía y rol de [actores y permisos](02_actores_y_permisos.md#1-modelo-general-de-acceso), la tabla `users` y las convenciones de API-B01. AT-07, AT-08, AT-09, AT-14, AT-19 y AT-20 condicionan los contratos; la [arquitectura](06_arquitectura.md) mantiene sus concreciones de configuración, implementación y verificación pendientes. Este desarrollo no incorpora recuperación de contraseñas olvidadas ni modifica los efectos de CU-24.
 
-API-62–API-81 concretan perfil propio, cambios de credenciales, administración y ciclo de vida y seguridad. Las remisiones anteriores de API-52 a API-B02.6 y de API-56, API-60 y API-61 a API-B02.7 quedan desarrolladas en API-68 y API-75–API-81, conservando sus decisiones. La trazabilidad y verificación detalladas del bloque permanecen pendientes en API-B02.8; las garantías transaccionales y su futura comprobación respetarán AT-21 y AT-17.
+API-62–API-81 concretan perfil propio, cambios de credenciales, administración y ciclo de vida y seguridad. Las remisiones anteriores de API-52 a API-B02.6 y de API-56, API-60 y API-61 a API-B02.7 quedan desarrolladas en API-68 y API-75–API-81, conservando sus decisiones. API-87 incorpora la protección funcional aprobada de administradores generales. API-B02.8 reúne las concreciones JSON, ejemplos, matriz y escenarios de API-82–API-86; su revisión diferencia definición documental y futuras comprobaciones de AT-21 y AT-17.
 
 ### API-B02.1 · Identidad y representaciones
 
@@ -1629,7 +1629,26 @@ Se aplicará validación estricta con Zod y autorización efectiva en el backend
 
 Las respuestas de error seguirán RFC 9457. Los errores de acceso y recuperación se aplicarán según API-78 y API-79.
 
-**Pendiente de decisión funcional:** la posible protección específica del último administrador general activo. No se incorpora como regla confirmada ni se añade una restricción por iniciativa técnica.
+La protección de administradores generales queda confirmada en [API-87](#api-87--protección-de-administradores-generales), que completa estas operaciones sin alterar sus restantes condiciones.
+
+#### API-87 · Protección de administradores generales
+
+Esta decisión funcional confirmada completa los contratos de API-B02.6 y la [administración general de cuentas](02_actores_y_permisos.md#62-usuarios):
+
+1. Un administrador general no podrá desactivar su propia cuenta mediante una operación administrativa.
+2. Tampoco podrá retirarse o sustituirse a sí mismo el rol `general_administrator`.
+3. Estas operaciones sobre una cuenta con rol de administrador general únicamente podrán realizarlas otro administrador general activo, distinto del usuario afectado.
+4. CafeRacer deberá conservar siempre al menos un administrador general activo tras cualquier operación administrativa.
+5. Las comprobaciones garantizarán ese resultado incluso ante operaciones concurrentes, con protección transaccional adecuada según AT-21.
+6. El rechazo por incumplir esta protección producirá `409 Conflict`, con respuesta RFC 9457.
+7. No se eliminarán físicamente cuentas ni históricos.
+8. La restricción no impedirá actualizar el perfil ordinario ni cambiar la contraseña mediante los procedimientos personales autorizados.
+
+Con un único administrador A, se rechazan su desactivación propia y la retirada propia del rol. Con dos administradores activos A y B, A puede desactivar o retirar el rol de B conservando su propio estado y rol. Si intentan desactivarse mutuamente de forma concurrente, no podrán finalizar ambas operaciones dejando cero administradores activos; no se fija cuál debe prevalecer.
+
+Una modificación rechazada no producirá efectos parciales, invalidaciones indebidas de sesión ni registros de operación completada. La protección se vincula a R01F05T02 y R02F04T02 y a CU-24, sin nuevos identificadores RFTP ni cambios en el modelo relacional. El mecanismo transaccional concreto sigue pendiente de implementación y verificación.
+
+La preparación del primer administrador general queda pendiente de concretar mediante un procedimiento inicial seguro; el registro público no permitirá asignar roles administrativos.
 
 ### API-B02.7 · Ciclo de vida, seguridad y recuperación
 
@@ -1710,19 +1729,992 @@ El diagnóstico técnico seguirá AT-20, con minimización de información sensi
 - Verificar la integración compartida de invalidación por credenciales y cambios administrativos con `connect-pg-simple`, y materializar la recuperación y limpieza segura en React.
 - Concretar umbrales, ventanas y mecanismo compartido de limitación de solicitudes, además de configurar y comprobar cabeceras de caché y exclusión de secretos en logs y auditoría.
 - Implementar y verificar la coordinación transaccional de cuentas, reservas, créditos y trazabilidad según el modelo y AT-21. El orden global de bloqueos conserva su estado de propuesta pendiente de validación.
-- Preparar las herramientas y entornos y ejecutar las pruebas pertinentes según AT-17, con PostgreSQL 18 aislado cuando corresponda. API-B02.8 mantiene pendiente su desarrollo documental detallado; no existen aquí evidencias de implementación ni resultados de pruebas ejecutadas.
+- Preparar las herramientas y entornos y ejecutar las pruebas pertinentes según AT-17, con PostgreSQL 18 aislado cuando corresponda. API-B02.8 recoge la definición documental de trazabilidad y verificación; no existen aquí evidencias de implementación ni resultados de pruebas ejecutadas.
 
 ### API-B02.8 · Trazabilidad y verificación
 
-**Estado documental:** PENDIENTE.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-Pendientes la trazabilidad detallada, los ejemplos y las comprobaciones previstas de API-B02, de acuerdo con las pruebas existentes de R01 y R02 y AT-17. No se declaran pruebas implementadas, ejecutadas ni superadas.
+Este apartado completa representaciones, ejemplos, trazabilidad y criterios de revisión de B02. Solo documenta contratos y verificaciones previstas; no acredita código ni pruebas ejecutadas.
+
+#### API-82 · Representaciones JSON definitivas
+
+`SessionUser` contendrá exactamente estas propiedades, presentes también cuando su valor sea `null`:
+
+| Propiedad | Tipo JSON |
+| --- | --- |
+| `id` | string decimal BIGINT, conforme a API-05 |
+| `name` | string con el nombre del usuario |
+| `administrativeRole` | `establishment_manager`, `general_administrator` o null |
+| `managedEstablishmentId` | string decimal BIGINT o null |
+
+La ausencia de rol o asignación se representará expresamente mediante `null`, respetando D04 y las restricciones del modelo. Se conservan sin campos adicionales `AccountProfile` de API-52 y `AdminUser` de API-68.
+
+La creación correcta de `POST /api/v1/users` devolverá `201 Created` con un objeto que contiene únicamente `id`; `{"id":"25"}` es un ejemplo ilustrativo. No presupone login automático ni un endpoint público de consulta de cuentas. El login conserva el objeto con `user: SessionUser`; el estado de sesión conserva `authenticated` y `user` de API-57.
+
+No se expondrán credenciales, hashes, identificadores de sesión, tokens ni datos administrativos adicionales en estas representaciones. La entrega del token CSRF y la cookie conservan sus canales específicos de API-53 y API-54.
+
+#### API-83 · Ejemplos HTTP completos
+
+Todos los datos, contraseñas, cookies y tokens siguientes son **ficticios e ilustrativos**; no son secretos reales, registros cargados ni respuestas obtenidas mediante ejecución. `example.com` no fija un dominio real de despliegue ni el dominio de problemas de API-37. Los valores de sesión se muestran solo para explicar el intercambio por cookie, no como campos de las representaciones JSON.
+
+Los ejemplos iniciales enlazan CSRF anónimo, registro y login de Eva. Los demás declaran variantes independientes: no se reutiliza como válida una sesión invalidada por cambio de credenciales o administración. Los contextos autenticados de cada variante deberán prepararse de nuevo. Las cookies de producción son HttpOnly, Secure, SameSite=Lax, Path=/ y sin Domain; Expires ilustra persistencia sin cerrar su configuración técnica ni reiniciar el límite absoluto. No se fijan otras cabeceras de transporte.
+
+##### Ejemplo B02-01 · CSRF inicial
+
+Inicio del escenario público: la sesión técnica anónima no autentica ni concede permisos. La fecha Expires solo ilustra una cookie persistente; no fija su coordinación definitiva con los límites de API-75.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/auth/csrf HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+Set-Cookie: __Host-caferacer.sid=sid-anonima-ilustrativa; Path=/; HttpOnly; Secure; SameSite=Lax; Expires=Mon, 16 Nov 2026 12:00:00 GMT
+
+{
+  "csrfToken": "csrf-anonimo-ilustrativo"
+}
+```
+
+##### Ejemplo B02-02 · Estado de sesión anónima
+
+La cookie técnica del ejemplo anterior no representa una identidad autenticada.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/auth/session HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-anonima-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "authenticated": false,
+  "user": null
+}
+```
+
+##### Ejemplo B02-03 · Registro público
+
+Escenario de alta: el correo está disponible y la cuenta ficticia recibe el identificador 25. La sesión sigue sin autenticar; no se inventa una URI pública de cuenta ni una cabecera Location.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/users HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-anonima-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-anonimo-ilustrativo
+Content-Type: application/json
+
+{
+  "name": "Eva",
+  "lastName": "Ríos",
+  "phone": "+34910000025",
+  "email": "eva@example.com",
+  "password": "Clave ficticia de ejemplo 2026"
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "25"
+}
+```
+
+##### Ejemplo B02-04 · Inicio de sesión y regeneración
+
+Tras el alta, las credenciales válidas de Eva establecen una sesión autenticada con identificador distinto. El token anónimo deja de ser válido. La respuesta de login contiene únicamente user; el token nuevo se obtiene en el ejemplo siguiente.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/auth/login HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-anonima-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-anonimo-ilustrativo
+Content-Type: application/json
+
+{
+  "email": "eva@example.com",
+  "password": "Clave ficticia de ejemplo 2026"
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+Set-Cookie: __Host-caferacer.sid=sid-eva-regenerada-ilustrativa; Path=/; HttpOnly; Secure; SameSite=Lax; Expires=Mon, 16 Nov 2026 12:05:00 GMT
+
+{
+  "user": {
+    "id": "25",
+    "name": "Eva",
+    "administrativeRole": null,
+    "managedEstablishmentId": null
+  }
+}
+```
+
+##### Ejemplo B02-05 · CSRF tras autenticarse
+
+Petición posterior al login, usando la cookie regenerada. React sustituye el token anterior por este valor antes de otra mutación. No se añade un token a SessionUser.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/auth/csrf HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-eva-regenerada-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "csrfToken": "csrf-eva-nuevo-ilustrativo"
+}
+```
+
+##### Ejemplo B02-06 · Estado de sesión autenticada
+
+El servidor confirma identidad y cuenta activa; esta respuesta no concede permisos administrativos ni membresía.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/auth/session HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-eva-regenerada-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "authenticated": true,
+  "user": {
+    "id": "25",
+    "name": "Eva",
+    "administrativeRole": null,
+    "managedEstablishmentId": null
+  }
+}
+```
+
+##### Ejemplo B02-07 · Consulta del perfil propio
+
+Escenario autenticado de Eva; la identidad procede de su sesión, sin identificador de otro usuario en la solicitud.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/users/me HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-eva-regenerada-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "25",
+  "name": "Eva",
+  "lastName": "Ríos",
+  "phone": "+34910000025",
+  "email": "eva@example.com"
+}
+```
+
+##### Ejemplo B02-08 · Edición parcial del perfil
+
+Variante independiente del perfil base: solo cambia phone y se devuelve AccountProfile completo.
+
+Solicitud ilustrativa:
+
+```http
+PATCH /api/v1/users/me HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-eva-regenerada-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-eva-nuevo-ilustrativo
+Content-Type: application/json
+
+{
+  "phone": "+34910000055"
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "25",
+  "name": "Eva",
+  "lastName": "Ríos",
+  "phone": "+34910000055",
+  "email": "eva@example.com"
+}
+```
+
+##### Ejemplo B02-09 · Cambio de correo
+
+Variante independiente con contraseña actual válida y correo disponible. Tras el éxito se invalidan todas las sesiones de Eva, incluida la actual; devolver el perfil no mantiene la autenticación.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/users/me/email-change HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-eva-regenerada-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-eva-nuevo-ilustrativo
+Content-Type: application/json
+
+{
+  "currentPassword": "Clave ficticia de ejemplo 2026",
+  "newEmail": "eva.nuevo@example.com"
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "25",
+  "name": "Eva",
+  "lastName": "Ríos",
+  "phone": "+34910000025",
+  "email": "eva.nuevo@example.com"
+}
+```
+
+##### Ejemplo B02-10 · Cambio de contraseña
+
+Otra variante autenticada del perfil base, no continuación con la sesión invalidada del ejemplo anterior. Tras el éxito se invalidan todas sus sesiones y se requiere nuevo login.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/users/me/password-change HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-eva-regenerada-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-eva-nuevo-ilustrativo
+Content-Type: application/json
+
+{
+  "currentPassword": "Clave ficticia de ejemplo 2026",
+  "newPassword": "Otra clave ficticia de ejemplo 2026"
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 204 No Content
+Cache-Control: no-store
+```
+
+##### Ejemplo B02-11 · Listado administrativo paginado
+
+Escenario administrativo independiente: Ana (1) y Bruno (2) son administradores generales activos; Eva (25) está activa y Noa (26) inactiva. Noa no tiene reservas futuras en esta variante. El orden numérico por id es ascendente, con pageSize solicitado 20 y sin siguiente página.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/admin/users?page=1&pageSize=20 HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-ana-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "items": [
+    {
+      "id": "1",
+      "name": "Ana",
+      "lastName": "Vega",
+      "phone": "+34910000001",
+      "email": "ana@example.com",
+      "active": true,
+      "administrativeRole": "general_administrator",
+      "managedEstablishmentId": null
+    },
+    {
+      "id": "2",
+      "name": "Bruno",
+      "lastName": "Lago",
+      "phone": "+34910000002",
+      "email": "bruno@example.com",
+      "active": true,
+      "administrativeRole": "general_administrator",
+      "managedEstablishmentId": null
+    },
+    {
+      "id": "25",
+      "name": "Eva",
+      "lastName": "Ríos",
+      "phone": "+34910000025",
+      "email": "eva@example.com",
+      "active": true,
+      "administrativeRole": null,
+      "managedEstablishmentId": null
+    },
+    {
+      "id": "26",
+      "name": "Noa",
+      "lastName": "Soto",
+      "phone": "+34910000026",
+      "email": "noa@example.com",
+      "active": false,
+      "administrativeRole": null,
+      "managedEstablishmentId": null
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "pageSize": 20,
+    "hasNextPage": false
+  }
+}
+```
+
+##### Ejemplo B02-12 · Detalle administrativo
+
+Ana consulta la misma cuenta 26 inactiva del escenario administrativo.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/admin/users/26 HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-ana-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "26",
+  "name": "Noa",
+  "lastName": "Soto",
+  "phone": "+34910000026",
+  "email": "noa@example.com",
+  "active": false,
+  "administrativeRole": null,
+  "managedEstablishmentId": null
+}
+```
+
+##### Ejemplo B02-13 · Activación de cuenta
+
+Variante administrativa que parte de Noa inactiva. Se devuelve el nuevo estado sin restaurar reservas canceladas.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/users/26/activate HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-ana-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-ana-ilustrativo
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "26",
+  "name": "Noa",
+  "lastName": "Soto",
+  "phone": "+34910000026",
+  "email": "noa@example.com",
+  "active": true,
+  "administrativeRole": null,
+  "managedEstablishmentId": null
+}
+```
+
+##### Ejemplo B02-14 · Desactivación de cuenta
+
+Variante que parte de Noa activa y sin reservas futuras. La respuesta solo representa la cuenta; si existiesen reservas futuras, el éxito exigiría también todos los efectos de API-73, no demostrados por este ejemplo.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/users/26/deactivate HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-ana-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-ana-ilustrativo
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "26",
+  "name": "Noa",
+  "lastName": "Soto",
+  "phone": "+34910000026",
+  "email": "noa@example.com",
+  "active": false,
+  "administrativeRole": null,
+  "managedEstablishmentId": null
+}
+```
+
+##### Ejemplo B02-15 · Cambio de rol y asignación
+
+Variante que parte de Noa activa y sin rol. Ana la asigna como gestora del establecimiento ficticio 10, que existe. Se envían ambas propiedades, el cambio es atómico y se invalidan las sesiones afectadas según API-77.
+
+Solicitud ilustrativa:
+
+```http
+PATCH /api/v1/admin/users/26/administration HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-ana-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-ana-ilustrativo
+Content-Type: application/json
+
+{
+  "administrativeRole": "establishment_manager",
+  "managedEstablishmentId": "10"
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "26",
+  "name": "Noa",
+  "lastName": "Soto",
+  "phone": "+34910000026",
+  "email": "noa@example.com",
+  "active": true,
+  "administrativeRole": "establishment_manager",
+  "managedEstablishmentId": "10"
+}
+```
+
+##### Ejemplo B02-16 · Cierre de sesión
+
+Escenario autenticado de Eva independiente de los cambios de credenciales. La sesión se invalida en el servidor; React descarta identidad, token y datos privados. La respuesta termina en las cabeceras, sin JSON ni cuerpo.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/auth/logout HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-eva-regenerada-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-eva-nuevo-ilustrativo
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 204 No Content
+Cache-Control: no-store
+Set-Cookie: __Host-caferacer.sid=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0
+```
+
+##### Ejemplo B02-17 · Validación del cuerpo: 422
+
+Se rechaza null en un campo editable. La sesión y el token son válidos; no se modifica el perfil.
+
+Solicitud ilustrativa:
+
+```http
+PATCH /api/v1/users/me HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-eva-regenerada-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-eva-nuevo-ilustrativo
+Content-Type: application/json
+
+{
+  "name": null
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 422 Unprocessable Content
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Datos no válidos",
+  "status": 422,
+  "detail": "Los datos enviados no cumplen el contrato.",
+  "errors": [
+    {
+      "source": "body",
+      "field": "/name",
+      "code": "invalid_type",
+      "detail": "El nombre debe ser una cadena y no admite null."
+    }
+  ]
+}
+```
+
+##### Ejemplo B02-18 · Correo duplicado: 409
+
+Escenario alternativo de registro: `eva@example.com` ya pertenece a una cuenta. El conflicto explícito de API-61 permanece confirmado, con mitigaciones de API-80.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/users HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-anonima-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-anonimo-ilustrativo
+Content-Type: application/json
+
+{
+  "name": "Eva",
+  "lastName": "Ríos",
+  "phone": "+34910000025",
+  "email": "eva@example.com",
+  "password": "Clave ficticia de ejemplo 2026"
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Conflicto",
+  "status": 409,
+  "detail": "No se puede registrar una cuenta con el correo facilitado."
+}
+```
+
+##### Ejemplo B02-19 · Login rechazado: 401 genérico
+
+Esta petición representa una contraseña incorrecta. Las variantes con correo inexistente o cuenta desactivada devolverán exactamente el mismo código, cabeceras y cuerpo público; los motivos solo se diferencian internamente de forma segura.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/auth/login HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-anonima-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-anonimo-ilustrativo
+Content-Type: application/json
+
+{
+  "email": "eva@example.com",
+  "password": "Contraseña ficticia incorrecta"
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "No autorizado",
+  "status": 401,
+  "detail": "No se ha podido iniciar sesión con los datos facilitados."
+}
+```
+
+##### Ejemplo B02-20 · Acceso privado sin autenticación: 401
+
+No se envía una cookie autenticada. El mensaje no expone información privada.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/users/me HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "No autorizado",
+  "status": 401,
+  "detail": "Es necesario iniciar sesión para acceder a este recurso."
+}
+```
+
+##### Ejemplo B02-21 · Permisos insuficientes: 403
+
+Eva está autenticada y activa, pero no tiene rol administrativo.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/admin/users HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-eva-regenerada-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Acceso denegado",
+  "status": 403,
+  "detail": "No dispone de autorización para esta operación."
+}
+```
+
+##### Ejemplo B02-22 · Rechazo CSRF: 403
+
+Se aporta un token ficticio incorrecto; la variante con token ausente o de otra sesión también se rechaza antes de efectos funcionales. El problema identifica con seguridad el contexto CSRF sin revelar el valor esperado. No se fija un código técnico nuevo ni una URI de problema definitiva.
+
+Solicitud ilustrativa:
+
+```http
+PATCH /api/v1/users/me HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-eva-regenerada-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-incorrecto-ilustrativo
+Content-Type: application/json
+
+{
+  "phone": "+34910000055"
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Verificación de seguridad rechazada",
+  "status": 403,
+  "detail": "La comprobación CSRF ha fallado. Recupere el contexto de seguridad antes de solicitar de nuevo la operación."
+}
+```
+
+##### Ejemplo B02-23 · Cuenta inexistente: 404
+
+Ana está autorizada y el identificador 999 es válido, pero no existe en este escenario.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/admin/users/999 HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-ana-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "No encontrado",
+  "status": 404,
+  "detail": "No se ha encontrado la cuenta solicitada."
+}
+```
+
+##### Ejemplo B02-24 · Limitación de solicitudes: 429
+
+Variante de login con límites superados. No se fija un umbral, ventana o espera Retry-After ni se revela si el correo existe.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/auth/login HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-anonima-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-anonimo-ilustrativo
+Content-Type: application/json
+
+{
+  "email": "eva@example.com",
+  "password": "Clave ficticia de ejemplo 2026"
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 429 Too Many Requests
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Demasiadas solicitudes",
+  "status": 429,
+  "detail": "Se ha superado el límite de solicitudes. Inténtelo de nuevo más tarde."
+}
+```
+
+##### Ejemplo B02-25 · Protección de administradores: 409
+
+Ana intenta desactivar su propia cuenta. Se rechaza tanto si es la única administradora como si hay otros. No cambian cuenta, reservas, créditos ni sesiones y no se registra una operación completada. Retirarse o sustituirse el rol genera el mismo tipo de conflicto de API-87, no un éxito parcial.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/users/1/deactivate HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-ana-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-ana-ilustrativo
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Conflicto",
+  "status": 409,
+  "detail": "La operación incumple la protección de administradores generales."
+}
+```
+
+#### API-84 · Matriz de trazabilidad
+
+La matriz relaciona contenido del contrato con **cobertura prevista**, no resultados. `Completa` significa que el contenido de las pruebas citadas está dentro de B02; no declara completa toda la tarea, requisito o aplicación. `Parcial` delimita componentes pendientes o responsabilidades compartidas; `Fuera del alcance` no atribuye cobertura funcional al bloque. Los rangos P01–P04, por ejemplo, remiten exclusivamente a las pruebas existentes de la misma tarea.
+
+| Operación o responsabilidad | Requisito / función / tarea RFTP | Pruebas previstas existentes | Caso de uso / interfaz | Entidades y arquitectura | Cobertura prevista | Límites |
+| --- | --- | --- | --- | --- | --- | --- |
+| Persistencia de identidad y hash; registro | R01 / R01F01 / [R01F01T01](03_requisitos_rftp.md#r01f01t01--definir-la-persistencia-de-las-cuentas-de-usuario) | R01F01T01P01–P04 | CU-06 / IF-11 | users; AT-08/AT-09 | Completa | Datos obligatorios, estado activo, unicidad real y contraseña segura; no equivale a consultar el perfil. |
+| POST users: validación y alta | R01 / R01F01 / [R01F01T02](03_requisitos_rftp.md#r01f01t02--implementar-la-lógica-de-registro) | R01F01T02P01–P04 | CU-06 / IF-11 | users; AT-07–AT-09 | Completa | Alta, ausencias, formato y duplicados; no acepta propiedades administrativas. |
+| Formulario de registro | R01 / R01F01 / [R01F01T03](03_requisitos_rftp.md#r01f01t03--implementar-la-interfaz-de-registro) | R01F01T03P01–P03 | CU-06 / IF-11 | users; AT-14 | Completa | Campos, resultado y validación; sin login automático. |
+| GET users/me y perfil visible | R01 / R01F02 / [R01F02T01](03_requisitos_rftp.md#r01f02t01--implementar-la-consulta-de-los-datos-del-perfil) | R01F02T01P01–P02 | CU-08 / IF-14 | users; AT-09/AT-14 | Completa | Identidad del servidor y minimización de datos. |
+| Consulta del perfil en React | R01 / R01F02 / [R01F02T02](03_requisitos_rftp.md#r01f02t02--implementar-la-interfaz-del-perfil) | R01F02T02P01–P02 | CU-08 / IF-14 | users; AT-14 | Completa | Datos propios coincidentes con persistencia. |
+| PATCH users/me | R01 / R01F03 / [R01F03T01](03_requisitos_rftp.md#r01f03t01--implementar-la-modificación-de-los-datos-generales-del-perfil) | R01F03T01P01–P03 | CU-08 / IF-14 | users; AT-08/AT-19 | Completa | Nombre, apellidos y teléfono; rechazo de campos ajenos. |
+| Cambio específico de correo | R01 / R01F03 / [R01F03T02](03_requisitos_rftp.md#r01f03t02--implementar-el-cambio-de-correo-electrónico) | R01F03T02P01–P04 | CU-08 / IF-14 | users; AT-09/AT-19/AT-21 | Completa | Contraseña actual, formato y unicidad; sin verificación externa del buzón. |
+| Edición de perfil y correo en React | R01 / R01F03 / [R01F03T03](03_requisitos_rftp.md#r01f03t03--implementar-la-interfaz-de-edición-del-perfil) | R01F03T03P01–P03 | CU-08 / IF-14 | users; AT-14 | Completa | Cambios autorizados y errores sin actualizaciones incorrectas. |
+| Cambio específico de contraseña | R01 / R01F04 / [R01F04T01](03_requisitos_rftp.md#r01f04t01--implementar-la-modificación-segura-de-la-contraseña) | R01F04T01P01–P04 | CU-08 / IF-14 | users; AT-09 | Completa | Contraseña actual, nueva credencial y almacenamiento seguro. |
+| Formulario de cambio de contraseña | R01 / R01F04 / [R01F04T02](03_requisitos_rftp.md#r01f04t02--implementar-la-interfaz-de-cambio-de-contraseña) | R01F04T02P01–P02 | CU-08 / IF-14 | users; AT-14 | Completa | Resultado y rechazo de contraseña actual incorrecta. |
+| Listado y detalle administrativos | R01 / R01F05 / [R01F05T01](03_requisitos_rftp.md#r01f05t01--implementar-la-consulta-administrativa-de-cuentas) | R01F05T01P01–P02 | CU-24 / IF-27 | users; AT-08/AT-09 | Completa | AdminUser con acceso exclusivo, sin exposición pública de cuentas. |
+| Activación/desactivación administrativa | R01 / R01F05 / [R01F05T02](03_requisitos_rftp.md#r01f05t02--implementar-la-activación-y-desactivación-de-cuentas) | R01F05T02P01–P04 | CU-24 / IF-27 | users, reservas, créditos, operation_records; AT-21 | Parcial | Estado y conservación documentados; efectos completos de desactivación dependen de API-B04/B09/B12 sin implementar ni probar. |
+| Interfaz de estado de cuentas | R01 / R01F05 / [R01F05T03](03_requisitos_rftp.md#r01f05t03--implementar-la-interfaz-administrativa-de-cuentas) | R01F05T03P01–P03 | CU-24 / IF-27 | users; AT-14/AT-21 | Parcial | Presentación de resultado; no acredita la desactivación completa mientras falten sus dependencias. |
+| Autenticación de credenciales | R02 / R02F01 / [R02F01T01](03_requisitos_rftp.md#r02f01t01--implementar-la-autenticación-de-credenciales) | R02F01T01P01–P04 | CU-07 / IF-12 | users, sesiones técnicas; AT-09 | Completa | Cuenta activa y credenciales válidas; rechazos públicos indistinguibles. |
+| Contexto autenticado de servidor | R02 / R02F01 / [R02F01T02](03_requisitos_rftp.md#r02f01t02--crear-el-contexto-de-usuario-autenticado) | R02F01T02P01–P03 | CU-07 / IF-12 | users, sesiones técnicas; AT-09/AT-19 | Completa | Identidad fiable, sesión válida y control de acceso; no permisos universales. |
+| Inicio de sesión en React | R02 / R02F01 / [R02F01T03](03_requisitos_rftp.md#r02f01t03--implementar-la-interfaz-de-inicio-de-sesión) | R02F01T03P01–P03 | CU-07 / IF-12 | users; AT-14 | Completa | Acceso autorizado y rechazo seguro sin revelar cuenta desactivada. |
+| Invalidación y logout | R02 / R02F02 / [R02F02T01](03_requisitos_rftp.md#r02f02t01--implementar-el-cierre-de-la-sesión-autenticada) | R02F02T01P01–P02 | CU-07 / acción compartida | sesiones técnicas; AT-09/AT-19 | Completa | Invalidación efectiva y nuevas peticiones privadas sin autenticar. |
+| Acción de cierre y limpieza en React | R02 / R02F02 / [R02F02T02](03_requisitos_rftp.md#r02f02t02--implementar-la-acción-de-cierre-de-sesión-en-la-interfaz) | R02F02T02P01–P02 | CU-07 / cabecera compartida | sesiones técnicas; AT-14 | Completa | Dejar de presentar el contexto privado y sus acciones. |
+| Cuenta activa en operaciones protegidas | R02 / R02F03 / [R02F03T01](03_requisitos_rftp.md#r02f03t01--incorporar-la-comprobación-de-cuenta-activa-a-las-operaciones-protegidas) | R02F03T01P01–P03 | CU-07/CU-24 / IF-12/IF-27 | users; AT-09 | Completa | Control posterior incluso con sesión previa; fixture inactiva no demuestra el flujo completo de desactivación. |
+| Representación de rol y asignación | R02 / R02F04 / [R02F04T01](03_requisitos_rftp.md#r02f04t01--representar-los-roles-y-asignaciones-administrativas) | R02F04T01P01–P04 | CU-24 / IF-27 | users, establishments; AT-08 | Completa | D04: cero o un rol, cero o un local por gestor y varios gestores por local; membresía independiente, sin implementar su ciclo. |
+| Cambio y retirada de rol | R02 / R02F04 / [R02F04T02](03_requisitos_rftp.md#r02f04t02--implementar-la-asignación-y-retirada-de-roles) | R02F04T02P01–P03 | CU-24 / IF-27 | users; AT-09/AT-21 | Completa | Contenido de las pruebas de rol; criterios complementarios de API-87 vinculados a esta tarea sin nuevos IDs. Auditoría tratada aparte. |
+| Asignación y autorización de gestores | R02 / R02F04 / [R02F04T03](03_requisitos_rftp.md#r02f04t03--implementar-la-asignación-de-gestores-a-establecimientos) | R02F04T03P01–P03 | CU-24 / IF-27 | users, establishments; AT-09/AT-21 | Parcial | Asignación incluida; comprobar todo el ámbito sobre recursos del local anterior y nuevo exige sus bloques funcionales. |
+| Interfaz administrativa de roles | R02 / R02F04 / [R02F04T04](03_requisitos_rftp.md#r02f04t04--implementar-la-interfaz-administrativa-de-roles-y-gestores) | R02F04T04P01–P03 | CU-24 / IF-27 | users; AT-14 | Completa | Asignación, retirada y opciones autorizadas del ámbito de cuentas. |
+| Autorización por rol | R02 / R02F05 / [R02F05T01](03_requisitos_rftp.md#r02f05t01--implementar-el-control-de-acceso-por-rol) | R02F05T01P01–P03 | CU-24 / IF-27 | users; AT-09 | Parcial | Operaciones administrativas B02 incluidas; el conjunto de operaciones de otros módulos queda fuera. |
+| Acceso por membresía | R02 / R02F05 / [R02F05T02](03_requisitos_rftp.md#r02f05t02--implementar-el-control-de-acceso-por-membresía) | R02F05T02P01–P04 | Casos privados correspondientes / fuera de IF-27 | memberships y recursos; AT-09 | Fuera del alcance | No se obtiene membresía por autenticarse o tener rol; contratos y ventajas en sus bloques. |
+| Propiedad de recursos del establecimiento | R02 / R02F05 / [R02F05T03](03_requisitos_rftp.md#r02f05t03--implementar-la-restricción-de-los-gestores-por-establecimiento) | R02F05T03P01–P03 | Casos de gestión local / fuera de IF-27 | establishments y recursos; AT-09 | Fuera del alcance | B02 define la asignación, no las operaciones sobre recursos locales ni su pertenencia histórica. |
+| Opciones visibles y autorización efectiva | R02 / R02F05 / [R02F05T04](03_requisitos_rftp.md#r02f05t04--adaptar-la-interfaz-a-los-permisos-del-usuario) | R02F05T04P01–P04 | CU-07/CU-24 / IF-12/IF-27 | users; AT-09/AT-14 | Parcial | Opciones de cuenta y administración; herramientas y datos del resto de módulos pendientes. |
+| Recursos privados propios | R02 / R02F06 / [R02F06T01](03_requisitos_rftp.md#r02f06t01--comprobar-la-propiedad-de-los-recursos-privados-de-usuario) | R02F06T01P01–P03 | CU-08 / IF-14 | users y otros recursos; AT-09 | Parcial | Perfil propio por sesión incluido; reservas y demás recursos privados en sus bloques. |
+| Peticiones directas y manipulación | R02 / R02F06 / [R02F06T02](03_requisitos_rftp.md#r02f06t02--proteger-las-operaciones-frente-a-manipulación-del-cliente) | R02F06T02P01–P04 | CU-08/CU-24 / IF-14/IF-27 | users; AT-08/AT-09/AT-19 | Parcial | Mismas garantías de B02 en web y API; no acredita todos los recursos privados del proyecto. |
+| Efectos completos de desactivación | R10 / R10F05 / [R10F05T02](03_requisitos_rftp.md#r10f05t02--gestionar-las-reservas-al-desactivar-una-cuenta) | R10F05T02P01–P06 | CU-24 / IF-27 | users, reservations, credit_accounts, credit_movements; AT-21 | Parcial | API-73 define el contrato; API-B04/B09/B12 deben implementarse y probarse para acreditar cancelación, reintegros y reversión conjunta. |
+| Minimización en auditoría de cuentas | R12 / R12F01 / [R12F01T02](03_requisitos_rftp.md#r12f01t02--limitar-la-información-registrada-a-los-datos-necesarios) | R12F01T02P02–P03 | CU-24 / IF-27 (origen) | operation_records; AT-20 | Parcial | Prohibición de secretos documentada; auditoría funcional de API-B12 pendiente. |
+| Auditoría de desactivaciones y roles | R12 / R12F02 / [R12F02T01](03_requisitos_rftp.md#r12f02t01--registrar-las-operaciones-administrativas-relevantes) | R12F02T01P01–P02 | CU-24 / IF-27 (origen) | operation_records; AT-20/AT-21 | Parcial | Dependencia obligatoria API-B12; no completa las demás operaciones auditadas del RFTP. |
+| Rechazos y diagnóstico seguro | R12 / R12F02 / [R12F02T03](03_requisitos_rftp.md#r12f02t03--identificar-las-operaciones-automáticas-y-separar-los-errores-técnicos) | R12F02T03P03–P05 | CU-24 / IF-27 (origen) | operation_records y logs técnicos; AT-20 | Parcial | No registrar rechazo como éxito; diagnóstico seguro y auditoría real todavía pendientes. |
+| Consistencia de operación y auditoría | R12 / R12F04 / [R12F04T01](03_requisitos_rftp.md#r12f04t01--mantener-la-consistencia-entre-la-operación-y-su-registro) | R12F04T01P01–P07 | CU-24 / IF-27 (origen) | users, reservas, créditos, operation_records; AT-21 | Parcial | Atomicidad, rechazo, reintegros y registro único exigen integración de API-B04/B09/B12. |
+
+La identidad persistida y la consulta del perfil son responsabilidades distintas; una sesión válida no sustituye la cuenta activa ni la autorización. El rol administrativo no es membresía y asignar un gestor no transfiere la propiedad de recursos. La desactivación no se reduce al estado de cuenta: su cobertura permanece parcial mientras API-B04, API-B09 y API-B12 sigan sin implementar y probar. Las filas de R12 no duplican una implementación del registro común.
+
+Los criterios complementarios de protección administrativa se vinculan a R01F05T02 y R02F04T02, sin inventar IDs de prueba. Las comprobaciones técnicas de contratos, CSRF, plazos, caché, limitación y concurrencia complementan esas referencias, sin presentarse como pruebas ejecutadas.
+
+Se conserva **Requisito → Función → Tarea → Prueba → Código → Commit**. Código, commits de implementación y resultados de pruebas ejecutadas: **PENDIENTES** en todas las filas. Un commit documental no acredita implementación.
+
+#### API-85 · Escenarios de verificación
+
+Los datos se prepararán y restablecerán de forma reproducible en los entornos de AT-17, sin utilizar datos personales reales. Los escenarios describen lo necesario y no acreditan fixtures cargadas, simulaciones implementadas ni resultados obtenidos.
+
+| Área | Escenarios mínimos y criterio previsto |
+| --- | --- |
+| Identidad y persistencia | Registro válido; ausencia individual de los cinco datos, formatos incorrectos y propiedades administrativas rechazadas. Correo duplicado con espacios exteriores o distinto uso de mayúsculas y dos altas concurrentes: la unicidad real de PostgreSQL conserva una sola cuenta y el conflicto correcto. Argon2id sin contraseña original ni hash en respuestas, logs o auditoría. |
+| Autenticación | Credenciales válidas y cuenta activa; contraseña incorrecta, correo inexistente y cuenta desactivada con exactamente el mismo rechazo público. Contexto anónimo CSRF sin autenticación ni permisos; estado de sesión anónimo y autenticado con los campos de API-82. |
+| Regeneración y cierre | Tras login, identificador regenerado y token sustituido; el anterior no autoriza mutaciones. Logout invalida en servidor, retira cookie y limpia contexto y datos privados; respuestas 204 sin cuerpo. |
+| Plazos y persistencia | Instantes anteriores, iguales y posteriores a 14 días de inactividad y 30 días desde autenticación, con control del tiempo verificable. Actividad real puede renovar inactividad, consultas automáticas no; renovación técnica no reinicia límite absoluto. Cerrar y reabrir navegador conserva una sesión válida y nunca revive una expirada o invalidada. |
+| Invalidación compartida | Varias sesiones de una cuenta: cambio de correo o contraseña invalida todas, incluida la actual; cambio de rol, asignación o desactivación invalida las afectadas. Comprobar permisos actuales incluso antes de limpiar almacenamiento. Verificar la integración real con connect-pg-simple. |
+| CSRF y origen | Token válido, ausente, incorrecto y de otra sesión en las mutaciones aprobadas; comprobación de origen y defensas de AT-19. Rechazar antes de efectos funcionales sin revelar el token esperado; no excluir registro, login o logout. |
+| Recuperación | Expiración o rechazo CSRF: limpiar datos no autorizados, recuperar contexto o token de forma controlada y exigir nueva solicitud expresa. Una respuesta perdida no permite asumir ausencia de efectos ni repetir automáticamente una mutación sensible. |
+| Perfil y credenciales | Consultar y editar solo datos propios; PATCH parcial no vacío, sin null ni campos ajenos. Cambio de correo y contraseña verifica contraseña actual, formato, unicidad o política correspondiente e invalida sesiones; sin recuperación de contraseña olvidada confirmada. |
+| Administración | Administrador activo autorizado; visitante, usuario o gestor rechazados. AdminUser exacto, paginación y orden numérico por id, valores inválidos y recurso inexistente. Roles y asignaciones D04; un gestor sin local no ejerce gestión y la asignación no cambia la pertenencia de recursos. |
+| Desactivación y dependencias | Cuenta sin reservas y cuenta con reservas futuras confirmadas, incluidas gratuitas y con créditos. Conservar históricos, devolver consumos reales sin duplicarlos y coordinar nuevas reservas. Fallo en cancelación, reintegro o auditoría: reversión conjunta. Se verificará con API-B04/B09/B12 implementados; no se atribuye cobertura completa ahora. |
+| Protección administrativa | Único administrador A: desactivación propia y retirada o sustitución propia del rol rechazadas. A y B activos: actuación válida de A sobre B conserva al menos A. Desactivaciones mutuas o retirada de roles concurrentes, también combinadas: nunca cero administradores activos. Un rechazo no produce cambios parciales, invalidación indebida ni auditoría de éxito. Perfil ordinario y contraseña personales siguen autorizados. |
+| Limitación y datos sensibles | Límites de registro y login por origen y destino conforme al mecanismo futuro; 429 seguro sin enumeración. Cache-Control: no-store en sesión, CSRF, perfil y administración. Ausencia de credenciales, hashes, cookies o IDs de sesión, tokens y secretos en logs y auditoría; respuestas tardías no reponen datos de otra identidad. |
+
+**Niveles de verificación previstos, diferenciados según AT-17:**
+
+- Unitarias con Vitest: validaciones y decisiones aislables, sin atribuirles garantías de persistencia o concurrencia.
+- Integración HTTP con Vitest y Supertest: solicitudes, respuestas, cookies, CSRF y autorización de Express; cuando intervenga persistencia, utilizar PostgreSQL 18 real y aislado, esquema Dbmate y datos restablecibles.
+- Persistencia, transacciones y concurrencia PostgreSQL: conexiones y operaciones realmente solapadas para unicidad, protección de administradores, reservas, créditos y auditoría. Las consultas simuladas no acreditan estas garantías; el mecanismo y el orden global de bloqueos siguen pendientes de concreción y validación.
+- Componentes React con Vitest y React Testing Library: formularios y estados observables de IF-11/IF-12/IF-14/IF-27, mensajes seguros y limpieza de contexto; no sustituyen la integración de servidor y base de datos.
+- E2E con Playwright: recorridos reales de registro, login, perfil, cierre y administración, incluida persistencia al reabrir navegador según configuración futura. No sustituyen pruebas HTTP ni de concurrencia.
+
+La preparación del primer administrador requiere un procedimiento inicial seguro todavía pendiente. Podrán prepararse administradores ficticios en pruebas controladas sin habilitar asignación de roles en el registro público. Configuración, comandos, código de pruebas, ejecución y evidencias siguen pendientes.
+
+#### API-86 · Revisión integral y cierre documental
+
+El cierre exige revisar API-49–API-85 y API-87 conjuntamente con las convenciones API-01–API-48, conservar las decisiones anteriores y comprobar representaciones, operaciones, validación, errores, cookies, CSRF, plazos, invalidación, administración y protección concurrente. Deben concordar ejemplos, matriz RFTP, escenarios y fuentes funcionales, con cobertura parcial de las dependencias expresamente delimitada.
+
+| Apartado o criterio | Comprobación documental |
+| --- | --- |
+| API-B02.1 · Identidad y representaciones | Cinco datos públicos, validación y política acordadas; AccountProfile y AdminUser conservados y SessionUser concretado sin campos adicionales |
+| API-B02.2 · Sesiones y CSRF | Cookie segura, sesión técnica sin permisos, token sincronizado y mutaciones protegidas; identidad no equivale a autorización |
+| API-B02.3 · Registro y autenticación | Registro sin login automático; login regenera y conserva rechazo genérico; logout invalida y responde sin cuerpo |
+| API-B02.4 · Perfil propio | Identidad del servidor, datos propios y edición estricta sin campos administrativos |
+| API-B02.5 · Credenciales | Operaciones específicas con contraseña actual, unicidad o política de contraseña e invalidación de todas las sesiones |
+| API-B02.6 · Administración | Roles y cardinalidades D04, errores, protección de API-87 y desactivación transaccional con dependencias conservadas |
+| API-B02.7 · Ciclo de vida y seguridad | Solo 14 días de inactividad y 30 días absolutos; persistencia, invalidación, recuperación sin repetición automática, limitación y minimización |
+| API-B02.8 · Trazabilidad y verificación | Ejemplos de todas las operaciones y errores solicitados, referencias RFTP existentes, cobertura prevista y niveles de prueba diferenciados |
+| Alcance y evidencias | Sin código, migraciones o pruebas de aplicación realizados por este cierre; documentación no acredita configuración ni ejecución |
+
+**Pendientes posteriores delimitados:** dominio estable de URI de problemas de API-37; biblioteca y parámetros de Argon2id; configuración de infraestructura, cookies y sesiones; mecanismo de identificación de actividad, invalidación compartida, limitación y sus umbrales; coordinación transaccional y validación del orden de bloqueos; preparación inicial segura del primer administrador; implementación, pruebas y evidencias. La recuperación de contraseñas olvidadas sigue pendiente de decisión funcional. API-B03–API-B13 mantienen sus contratos pendientes, incluidos API-B04/B09/B12 para los efectos completos de desactivación.
+
+##### Resultado de la revisión integral de API-B02
+
+**Fecha de revisión documental:** 02/11/2026.
+
+**Resultado de la revisión documental:** DEFINIDO DOCUMENTALMENTE para API-B02 y sus ocho apartados. No se detectan contradicciones sustanciales ni pendientes imprescindibles de definición dentro del alcance confirmado tras contrastar las decisiones, fuentes funcionales, D04, arquitectura, representaciones, ejemplos, referencias RFTP y escenarios. API-87 está integrada en permisos, R01F05T02/R02F04T02, CU-24 e IF-27, manteniendo los identificadores y pruebas RFTP existentes.
+
+Se han comprobado documentalmente sintaxis JSON, correspondencia de operaciones, campos, cabeceras, errores, referencias, enlaces y estados de seguimiento. Estas comprobaciones no son ejecución de los contratos ni pruebas de seguridad, base de datos, componentes o E2E. Las filas parciales de desactivación y auditoría no pasan a completas por este cierre. Los pendientes anteriores corresponden a concreciones técnicas, preparación inicial, otros bloques o evidencias futuras; se registrarán por separado y no se declaran resueltos.
 
 ---
 
 ## 6. Registro general de decisiones y aspectos pendientes
 
-**Estado:** API-01–API-81 CONFIRMADAS — API-B01 DEFINIDO DOCUMENTALMENTE — API-B02 EN DEFINICIÓN — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** API-01–API-87 CONFIRMADAS — API-B01 Y API-B02 DEFINIDOS DOCUMENTALMENTE — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El desarrollo principal de cada acuerdo figura una sola vez en los apartados de API-B01 o API-B02. Las referencias del registro remiten a ese desarrollo.
 
@@ -1809,6 +2801,12 @@ Este apartado registra las decisiones aprobadas durante el diseño de contratos 
 | API-79 | Recuperación controlada | [API-79](#api-79--recuperación-controlada) | API-55, API-67, AT-14, AT-19 y AT-21 | CONFIRMADO |
 | API-80 | Limitación de solicitudes | [API-80](#api-80--limitación-de-solicitudes) | API-58, API-59, API-61, R01F01, R02F01 y AT-09 | CONFIRMADO |
 | API-81 | Caché y protección de datos sensibles | [API-81](#api-81--caché-y-protección-de-datos-sensibles) | API-52, API-54, API-57, API-68, AT-14 y AT-20 | CONFIRMADO |
+| API-82 | Representaciones JSON definitivas | [API-82](#api-82--representaciones-json-definitivas) | API-05, API-52, API-57–API-59, API-68 y D04 | CONFIRMADO |
+| API-83 | Ejemplos HTTP completos | [API-83](#api-83--ejemplos-http-completos) | API-01–API-82 y API-87 | CONFIRMADO |
+| API-84 | Matriz de trazabilidad | [API-84](#api-84--matriz-de-trazabilidad) | R01, R02, R10, R12; CU-06–CU-08 y CU-24; IF-11/IF-12/IF-14/IF-27 | CONFIRMADO |
+| API-85 | Escenarios de verificación | [API-85](#api-85--escenarios-de-verificación) | RFTP, API-75, API-87, AT-17, AT-19–AT-21 | CONFIRMADO |
+| API-86 | Revisión integral y cierre documental | [API-86](#api-86--revisión-integral-y-cierre-documental) | API-01–API-85 y API-87; alcance y dependencias de API-B02 | CONFIRMADO |
+| API-87 | Protección de administradores generales | [API-87](#api-87--protección-de-administradores-generales) | R01F05T02, R02F04T02, CU-24, IF-27 y AT-21 | CONFIRMADO |
 
 La selección y el alcance parcial del primer incremento se recogen en el apartado [API-B01.6](#api-b016--contratos-de-establecimientos), con su trazabilidad a R05F02, CU-01 e IF-02/IF-03.
 
@@ -1818,7 +2816,7 @@ Las propuestas pendientes no se presentarán como acuerdos confirmados.
 
 Los cambios posteriores deberán conservar la coherencia con los documentos de requisitos, permisos, modelo de datos, arquitectura y navegación.
 
-**Pendientes posteriores delimitados:** los recogidos en la [revisión integral de cierre](#revisión-integral-y-cierre-documental-de-api-b01), en el [seguimiento de API-B02](#44-seguimiento-interno-de-api-b02), en API-B03–API-B13 y en la implementación y ejecución de pruebas. API-01–API-48 cierran el alcance documental de API-B01; API-49–API-81 definen los siete primeros apartados de API-B02, cuyo bloque continúa abierto con API-B02.8 PENDIENTE. La protección del último administrador general activo y la recuperación de contraseñas olvidadas siguen pendientes de decisión funcional. No se declaran completos todos los contratos del proyecto ni evidencias de implementación o pruebas.
+**Pendientes posteriores delimitados:** los recogidos en la [revisión integral de cierre de API-B01](#revisión-integral-y-cierre-documental-de-api-b01), en API-86 y en API-B03–API-B13, además de implementación y ejecución de pruebas. La protección de administradores está confirmada en API-87; su mecanismo concurrente y la preparación inicial segura siguen pendientes de concreción y verificación. La recuperación de contraseñas olvidadas continúa pendiente de decisión funcional. No se declaran completos todos los contratos del proyecto ni evidencias de implementación o pruebas.
 
 ---
 
@@ -1834,4 +2832,4 @@ La planificación y las desviaciones temporales se mantendrán en [08 · Planifi
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 
-**Siguiente trabajo documental:** desarrollar API-B02.8 y revisar conjuntamente el bloque, manteniendo API-B02 EN DEFINICIÓN y API-B03–API-B13 PENDIENTES. API-B01 y sus siete apartados conservan el cierre documental. El dominio concreto de API-37, las concreciones de configuración e implementación, las dependencias con créditos, reservas y trazabilidad y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.
+**Siguiente trabajo documental:** continuar con API-B03 según el mapa, manteniendo API-B03–API-B13 PENDIENTES hasta iniciar su definición. API-B01 y API-B02 conservan sus cierres documentales. El dominio concreto de API-37, la preparación inicial segura del primer administrador, las concreciones de configuración e implementación, las dependencias con créditos, reservas y trazabilidad y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.

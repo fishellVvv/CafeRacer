@@ -758,6 +758,12 @@ El administrador podrá:
 
 La activación o desactivación de una cuenta será una operación administrativa y no equivaldrá a la eliminación definitiva de sus datos.
 
+La administración de cuentas conservará siempre al menos un administrador general activo. Un administrador general no podrá desactivar su propia cuenta ni retirarse o sustituirse a sí mismo el rol `general_administrator`. La desactivación o retirada o sustitución de ese rol en una cuenta solo podrá realizarla otro administrador general activo, distinto del afectado, respetando la conservación del mínimo incluso ante operaciones concurrentes.
+
+El backend aplicará esta protección de forma transaccional. Un rechazo no producirá cambios parciales, invalidaciones indebidas de sesión ni registros funcionales de operación completada. Los procedimientos personales autorizados de perfil y contraseña siguen disponibles; no se eliminan cuentas ni históricos. El contrato de rechazo `409 Conflict` se concreta en [API-87](09_contratos_api.md#api-87--protección-de-administradores-generales).
+
+La preparación del primer administrador general queda pendiente de un procedimiento inicial seguro. El registro público no permitirá asignar roles administrativos.
+
 ### 6.3 Membresías
 
 El administrador podrá gestionar el estado de las membresías. Solo podrá confirmar condiciones aceptadas y vigentes en el mes de confirmación; un cambio de mes obliga a recalcular y obtener nueva aceptación del usuario.

@@ -266,6 +266,10 @@ Implementar en el backend las operaciones necesarias para que el administrador g
 
 Implementar las operaciones administrativas que permitan modificar el estado de una cuenta entre activa y desactivada sin eliminar sus datos.
 
+La operación respetará la [protección de administradores generales](02_actores_y_permisos.md#62-usuarios): no permitirá la desactivación propia de un administrador general y, sobre otra cuenta con ese rol, exigirá otro administrador general activo distinto del afectado. Tras cualquier operación administrativa deberá conservarse al menos un administrador general activo, también ante concurrencia.
+
+**Criterios de aceptación complementarios de esta tarea, sin nuevos identificadores de prueba:** rechazar la autodesactivación; permitir la actuación válida sobre otro administrador conservando el mínimo; impedir que dos desactivaciones mutuas concurrentes dejen cero administradores activos; y comprobar que un rechazo no modifica parcialmente datos, invalida indebidamente sesiones ni registra una operación funcional completada. Son comprobaciones previstas, no resultados ejecutados.
+
 - **R01F05T02P01:** desactivar una cuenta activa y comprobar que su estado cambia correctamente
 - **R01F05T02P02:** comprobar que la desactivación conserva los datos de la cuenta
 - **R01F05T02P03:** reactivar una cuenta desactivada y comprobar que vuelve al estado activo
@@ -418,6 +422,10 @@ La representación relacional está definida en el apartado 4 del [modelo de dat
 Implementar las operaciones administrativas que permitan al administrador general asignar, modificar o retirar el rol administrativo de una cuenta, sin acumular más de un rol.
 
 Estas operaciones deberán estar protegidas para impedir que otros perfiles modifiquen roles administrativos.
+
+Se aplicará la misma [protección de administradores generales](02_actores_y_permisos.md#62-usuarios): el actor no podrá retirarse ni sustituirse su propio rol `general_administrator`; sobre otra cuenta con ese rol deberá actuar un administrador general activo distinto del afectado, conservando siempre al menos uno activo mediante protección transaccional.
+
+**Criterios de aceptación complementarios de esta tarea, sin nuevos identificadores de prueba:** comprobar el rechazo de la retirada o sustitución propia del rol, los cambios autorizados sobre otro administrador y la conservación del mínimo ante cambios de rol concurrentes o combinados con desactivaciones de R01F05T02. Un rechazo no tendrá efectos parciales, invalidaciones indebidas de sesión ni registro de operación completada. Se conservan los procedimientos personales de perfil y contraseña; estas comprobaciones permanecen previstas.
 
 - **R02F04T02P01:** asignar o cambiar el rol administrativo como administrador general y comprobar que queda registrado sin acumular más de un rol
 - **R02F04T02P02:** retirar un rol administrativo como administrador general y comprobar que deja de estar disponible

@@ -2496,7 +2496,7 @@ Incluye la asignación, modificación y retirada del rol administrativo de cada 
 
 #### CU-24 · Precondiciones
 
-- El actor debe estar autenticado y disponer del rol de administrador general.
+- El actor debe estar autenticado, tener la cuenta activa y disponer del rol de administrador general.
 - La cuenta que se desea administrar debe existir.
 - Para asignar un gestor a un establecimiento, este debe existir.
 
@@ -2520,6 +2520,7 @@ Incluye la asignación, modificación y retirada del rol administrativo de cada 
 - **FA-05 · Asignación, cambio o retirada de establecimiento:** el administrador asigna un establecimiento a un gestor, sustituye la asignación anterior o la retira. La reasignación cambia su ámbito de autorización sin modificar la pertenencia histórica de los recursos.
 - **FA-06 · Datos o asignación no válidos:** el sistema rechaza la modificación y conserva la configuración anterior.
 - **FA-07 · Operación no autorizada:** se impide que un usuario sin permisos de administración general modifique estados de cuentas, roles o asignaciones.
+- **FA-08 · Protección de administradores generales:** se rechaza la desactivación propia o la retirada o sustitución propia del rol `general_administrator`. Esas operaciones sobre una cuenta con dicho rol requieren otro administrador general activo distinto del afectado. El sistema conservará siempre al menos uno activo, también ante operaciones concurrentes, conforme a [actores y permisos](02_actores_y_permisos.md#62-usuarios) y [API-87](09_contratos_api.md#api-87--protección-de-administradores-generales); el rechazo no producirá cambios parciales, invalidaciones indebidas de sesión ni registro funcional de operación completada.
 
 #### CU-24 · Postcondiciones
 
@@ -2577,6 +2578,7 @@ La desactivación de cuentas deberá coordinarse con las operaciones de reservas
 - Los gestores no podrán administrar las cuentas de otros usuarios.
 - Solo el administrador general podrá gestionar roles y asignaciones. Los cambios relevantes se conservarán mediante la trazabilidad de R12, sin un historial independiente de asignaciones ni un sistema de múltiples roles.
 - La recuperación de credenciales y la eliminación definitiva de cuentas no se incorporan mediante este caso.
+- La protección de administradores no impide actualizar el perfil ordinario ni cambiar la contraseña mediante CU-08. La preparación segura del primer administrador general sigue pendiente y no se habilita mediante el registro público.
 
 ---
 
