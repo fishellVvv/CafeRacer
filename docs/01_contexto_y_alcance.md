@@ -143,6 +143,8 @@ Cuando se solicite una renovación:
 - si la membresía continúa activa en el momento de la confirmación, se añaden los meses completos de la modalidad a partir de la fecha de finalización vigente, por su precio total y sin un tramo proporcional adicional
 - si la membresía ya ha expirado, se aplican las reglas de activación inicial, con inicio efectivo en la confirmación
 
+Si una renovación se solicitó con la membresía activa y esta expira antes de confirmar, se conserva la solicitud pendiente. Cuando el cambio altere las condiciones económicas o el periodo ofrecidos y aceptados, el usuario deberá aceptar de nuevo las condiciones recalculadas antes de la confirmación administrativa, aunque ocurra dentro del mismo mes. Esto se distingue de la reducción ordinaria de días facturables por confirmar más tarde dentro del mismo mes, ya contemplada en los ejemplos: esa variación no exige por sí sola nueva aceptación.
+
 El usuario podrá seleccionar una modalidad diferente al renovar.
 
 Cada usuario podrá disponer como máximo de una solicitud de membresía pendiente y podrá modificar su modalidad mientras no haya sido confirmada.

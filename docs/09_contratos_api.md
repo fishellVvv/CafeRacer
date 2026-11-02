@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 Y API-B02 DEFINIDOS DOCUMENTALMENTE — API-B03 EN DEFINICIÓN — API-B04–API-B13 PENDIENTES — API-01–API-93 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 Y API-B02 DEFINIDOS DOCUMENTALMENTE — API-B03 EN DEFINICIÓN — API-B04–API-B13 PENDIENTES — API-01–API-100 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -132,7 +132,7 @@ La organización confirmada distribuye los contratos en 13 bloques temáticos. E
 
 ### 4.1. Identificadores y estados documentales
 
-`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7`, `API-B02.1`–`API-B02.8` y `API-B03.1`–`API-B03.7` identifican los apartados de los tres primeros. Son independientes de las decisiones `API-01`–`API-93` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
+`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7`, `API-B02.1`–`API-B02.8` y `API-B03.1`–`API-B03.7` identifican los apartados de los tres primeros. Son independientes de las decisiones `API-01`–`API-100` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
 
 Este mapa es planificación documental de contratos: no añade estimaciones temporales ni modifica los bloques históricos o las horas de `08`.
 
@@ -154,7 +154,7 @@ El mapa refleja el progreso actual. Las revisiones fechadas de cierre de API-B01
 | --- | --- | --- | --- | --- | --- |
 | API-B01 | Convenciones generales y consulta pública de establecimientos | Convenciones transversales y primer incremento de listado y ficha pública | R05F02; CU-01; IF-02/IF-03; AT-06–AT-08 y AT-17 | DEFINIDO DOCUMENTALMENTE | [API-B01](#5-api-b01--convenciones-generales-y-consulta-pública-de-establecimientos) |
 | API-B02 | Usuarios, autenticación y seguridad | Cuentas, perfiles, sesiones, permisos y protección CSRF | R01 y R02; CU-06–CU-08 y CU-24; AT-08, AT-09 y AT-19 | DEFINIDO DOCUMENTALMENTE | [API-B02](#api-b02--usuarios-autenticación-y-seguridad); ocho apartados definidos y revisión en API-86 |
-| API-B03 | Membresías | Solicitudes, confirmación y vigencia de membresías | R03; CU-09 y CU-25; AT-09 y AT-21 | EN DEFINICIÓN | [API-B03](#api-b03--membresías); API-B03.1–API-B03.2 definidos y API-B03.3–API-B03.7 pendientes |
+| API-B03 | Membresías | Solicitudes, confirmación y vigencia de membresías | R03; CU-09 y CU-25; AT-09 y AT-21 | EN DEFINICIÓN | [API-B03](#api-b03--membresías); API-B03.1–API-B03.3 definidos y API-B03.4–API-B03.7 pendientes |
 | API-B04 | Créditos | Saldos, movimientos, transferencias y ajustes previstos | R04; CU-10, CU-22 y CU-26; AT-04 y AT-21 | PENDIENTE | Sin sección de desarrollo |
 | API-B05 | Gestión y localización de establecimientos | Información operativa, administración de locales y proximidad | R05F03–R05F06; CU-02, CU-16 y CU-23; AT-07 y AT-08 | PENDIENTE | Sin sección de desarrollo |
 | API-B06 | Rutas y archivos GPX | Consulta, gestión, publicación y descarga protegida de rutas | R06; CU-03, CU-15, CU-19 y CU-27; AT-10 y AT-21 | PENDIENTE | Sin sección de desarrollo |
@@ -204,14 +204,14 @@ API-B02 queda **DEFINIDO DOCUMENTALMENTE** junto con sus ocho apartados tras la 
 | ID | Apartado | Estado documental | Decisiones confirmadas relacionadas | Cuestiones pendientes | Desarrollo |
 | --- | --- | --- | --- | --- | --- |
 | API-B03.1 | Modalidades, precios y representaciones | DEFINIDO DOCUMENTALMENTE | API-88 y API-89 | Configuración de tarifas en el backend, implementación y verificación; sin nuevas entidades | [API-B03.1](#api-b031--modalidades-precios-y-representaciones) |
-| API-B03.2 | Consulta de membresía propia y cálculo informativo | DEFINIDO DOCUMENTALMENTE | API-90–API-93 | Nombres de propiedades y estructura JSON de estado y cálculo; concreciones de aceptación en API-B03.3; implementación y pruebas | [API-B03.2](#api-b032--consulta-de-membresía-propia-y-cálculo-informativo) |
-| API-B03.3 | Creación, modificación y nueva aceptación de solicitudes | PENDIENTE | R03F01/R03F03; remisión de API-92 | Contratos, versionado y aceptación de condiciones conforme al modelo | [API-B03.3](#api-b033--creación-modificación-y-nueva-aceptación-de-solicitudes) |
+| API-B03.2 | Consulta de membresía propia y cálculo informativo | DEFINIDO DOCUMENTALMENTE | API-90–API-93; concreciones de API-95/API-99 | Representación completa de membresía y periodos en API-B03.5; implementación y pruebas | [API-B03.2](#api-b032--consulta-de-membresía-propia-y-cálculo-informativo) |
+| API-B03.3 | Creación, modificación y nueva aceptación de solicitudes | DEFINIDO DOCUMENTALMENTE | API-94–API-100; R03F01–R03F04 y CU-09/CU-25 | Protocolo final de confirmación en API-B03.4 y coordinación en API-B03.6; implementación y verificación | [API-B03.3](#api-b033--creación-modificación-y-nueva-aceptación-de-solicitudes) |
 | API-B03.4 | Consulta administrativa y confirmación | PENDIENTE | R03F02/R03F03; CU-25 e IF-28 | Contratos administrativos y condiciones de confirmación | [API-B03.4](#api-b034--consulta-administrativa-y-confirmación) |
 | API-B03.5 | Cálculo de periodos, renovaciones y caducidad | PENDIENTE | R03F03–R03F05; reglas temporales de API-91/API-92 | Concreción contractual de las reglas ya confirmadas, sin modificarlas | [API-B03.5](#api-b035--cálculo-de-periodos-renovaciones-y-caducidad) |
 | API-B03.6 | Integridad, concurrencia y coordinación con créditos | PENDIENTE | Modelo de datos, AT-21, R04 y API-B04 | Coordinación transaccional, concurrencia y asignaciones de créditos | [API-B03.6](#api-b036--integridad-concurrencia-y-coordinación-con-créditos) |
 | API-B03.7 | Ejemplos HTTP, trazabilidad, verificación y cierre | PENDIENTE | R03, CU-09/CU-25 y AT-17 | Ejemplos, trazabilidad detallada, verificaciones previstas y revisión conjunta | [API-B03.7](#api-b037--ejemplos-http-trazabilidad-verificación-y-cierre) |
 
-API-B03 permanece **EN DEFINICIÓN**. Sus dos primeros apartados recogen los acuerdos confirmados de API-88–API-93; los cinco restantes organizan el trabajo pendiente, sin anticipar operaciones. Las concreciones JSON expresamente abiertas de API-B03.2 se resolverán antes de implementar las respuestas afectadas. Los estados documentales no acreditan implementación ni pruebas ejecutadas.
+API-B03 permanece **EN DEFINICIÓN**. Sus tres primeros apartados recogen API-88–API-100; los cuatro restantes continúan pendientes. API-95 concreta el cálculo informativo y API-99 la solicitud pendiente; la representación completa de membresía y periodos se delimita para API-B03.5 antes de implementar las respuestas afectadas. Los estados documentales no acreditan implementación ni pruebas ejecutadas.
 
 ---
 
@@ -2738,6 +2738,8 @@ La consulta y solicitud propias corresponden a IF-15 y la etapa administrativa a
 
 Se conserva expresamente la dependencia con API-B04 para créditos y la coordinación transaccional de [5.4.1 del modelo](05_modelo_de_datos.md#541-confirmación-de-membresías) y AT-21: la confirmación deberá coordinar solicitud, membresía, periodo, saldo, movimientos y auditoría, con confirmación o reversión conjunta. Esta intervención no define los contratos completos de esos efectos ni acredita su implementación.
 
+Las concreciones JSON remitidas por API-91/API-92 se desarrollan en API-95 y API-99 para condiciones y solicitud pendiente, sin modificar sus decisiones. Permanecen abiertos la representación completa de membresía y periodos en API-B03.5 y el protocolo administrativo final de API-B03.4.
+
 ### API-B03.1 · Modalidades, precios y representaciones
 
 **Estado documental:** DEFINIDO DOCUMENTALMENTE.
@@ -2842,9 +2844,229 @@ Las respuestas privadas utilizarán `Cache-Control: no-store`, manteniendo la pr
 
 ### API-B03.3 · Creación, modificación y nueva aceptación de solicitudes
 
-**Estado documental:** PENDIENTE.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-Pendientes los contratos de creación, modificación y nueva aceptación, junto con el versionado y recálculo de condiciones ya previstos en el modelo. No se definen aquí sus endpoints.
+Este apartado concreta las condiciones informativas de API-92 y la solicitud pendiente de API-90/API-91. Se mantienen R03F01–R03F04, CU-09/CU-25, IF-15/IF-28 y los campos existentes de [4.1.3 del modelo](05_modelo_de_datos.md#413-membership_requests). La envoltura completa de la membresía y sus periodos sigue pendiente en API-B03.5; no se anticipa un historial adicional.
+
+#### API-94 · Recurso de solicitudes de membresía
+
+Se confirma el recurso `/api/v1/membership-requests`, distinto de las consultas de membresía propia y cálculo informativo de API-90 y API-92. Cada solicitud representa una petición de activación o renovación que requiere confirmación administrativa.
+
+La identidad del solicitante procederá de la sesión autenticada y cada solicitud pertenecerá a un único usuario. Podrán conservarse varias solicitudes `confirmed` históricas, pero como máximo una `pending` por usuario. Las confirmadas no podrán modificarse.
+
+Crear o modificar una solicitud no creará una membresía, no modificará periodos confirmados ni concederá beneficios. No se incorporan eliminación, cancelación, rechazo administrativo ni estados adicionales. Las operaciones confirmadas de este apartado son POST de creación y PATCH de modificación o nueva aceptación; el recurso no implica nuevos endpoints de consulta individual.
+
+#### API-95 · Representación de las condiciones informativas
+
+La respuesta `200 OK` de `GET /api/v1/memberships/me/quote?plan=semiannual`, definida en API-92, será un objeto directo con estas propiedades obligatorias y no nulas:
+
+| Propiedad | Tipo y significado |
+| --- | --- |
+| `plan` | string con uno de los cuatro códigos de API-89 |
+| `months` | entero JSON con la duración de esa modalidad |
+| `totalPriceEur` | string decimal de dos posiciones con su tarifa total |
+| `monthlyPriceEur` | string decimal de dos posiciones con su equivalente mensual |
+| `referenceDate` | fecha local de referencia del cálculo, `YYYY-MM-DD` |
+| `endDate` | fecha exclusiva de finalización estimada, `YYYY-MM-DD` |
+| `estimatedAmountEur` | string decimal de dos posiciones con el importe informativo estimado |
+
+Se aplican API-24, API-26 y los dominios de modalidad y duración del modelo. Las fechas y cantidades son resultados calculados por el servidor, no parámetros de autoridad elegidos por React. El cálculo distingue los tres contextos de API-92 sin añadir un estado persistente ni un campo de contexto adicional.
+
+**Ejemplo JSON ilustrativo**, conforme a las condiciones semestrales del 15/10/2026 de `01`; no es una respuesta obtenida por ejecución:
+
+```json
+{
+  "plan": "semiannual",
+  "months": 6,
+  "totalPriceEur": "48.00",
+  "monthlyPriceEur": "8.00",
+  "referenceDate": "2026-10-15",
+  "endDate": "2027-04-01",
+  "estimatedAmountEur": "44.39"
+}
+```
+
+Este GET no crea solicitudes ni versiones persistidas, no registra aceptación, no modifica periodos ni concede beneficios. Tampoco fija un importe contractual definitivo. Una confirmación posterior dentro del mismo mes puede reducir los días facturables: se conserva el caso de solicitud el 15/10/2026 y confirmación el 16/10/2026 de [1.3 de contexto](01_contexto_y_alcance.md#13-registro-y-membresía-caferacer), sin exigir nueva aceptación por esa diferencia ordinaria. La estimación mostrada y el importe posteriormente confirmado son hechos distintos.
+
+#### API-96 · Creación de una solicitud
+
+`POST /api/v1/membership-requests` estará disponible para usuarios autenticados con cuenta activa y aplicará CSRF conforme a API-55.
+
+El cuerpo JSON será estricto y contendrá exactamente:
+
+| Propiedad | Contenido obligatorio |
+| --- | --- |
+| `plan` | Código de modalidad de API-89 |
+| `acceptedConditions` | Objeto estricto con `months`, `totalPriceEur`, `monthlyPriceEur`, `referenceDate`, `endDate` y `estimatedAmountEur` mostrados al usuario, con los tipos y valores no nulos de API-95 |
+
+`plan` se envía una sola vez; junto con las seis propiedades de `acceptedConditions` identifica las condiciones mostradas. El envío representa la solicitud y la aceptación expresa de esas condiciones, no una mera selección de modalidad. No se permite una solicitud inicial sin aceptación ni se añade un indicador que permita omitirla.
+
+**Ejemplo ilustrativo del cuerpo**, correspondiente al cálculo anterior:
+
+```json
+{
+  "plan": "semiannual",
+  "acceptedConditions": {
+    "months": 6,
+    "totalPriceEur": "48.00",
+    "monthlyPriceEur": "8.00",
+    "referenceDate": "2026-10-15",
+    "endDate": "2027-04-01",
+    "estimatedAmountEur": "44.39"
+  }
+}
+```
+
+El frontend transmite los valores que el usuario ha visto y aceptado únicamente como evidencia que debe comprobar el servidor. No fija precios, fechas o estados por autoridad propia; se conserva API-89. No se introducen tokens de contratación, identificadores temporales persistidos ni servicios externos.
+
+El backend realizará la operación transaccionalmente:
+
+1. Identificar al usuario mediante la sesión y comprobar la cuenta activa.
+2. Comprobar que no exista otra solicitud pendiente, conservando además la garantía concurrente del índice único parcial del modelo.
+3. Validar la modalidad y la estructura y tipos de las condiciones recibidas.
+4. Recalcular las condiciones aplicables con los datos y el calendario del servidor.
+5. Comprobar que las condiciones aceptadas coinciden con las que corresponde ofrecer en ese momento; una discrepancia producirá `409 Conflict`, sin crear la solicitud.
+6. Registrar la misma información calculada por el servidor: solicitud `pending`, modalidad, tarifas históricas, versión positiva de condiciones, versión aceptada coincidente, aceptación y fechas pertinentes. El servidor asignará `mrq_requested_at`, `mrq_accepted_at` y la referencia local correspondiente; no aceptará esos hechos como instantes impuestos por el cliente.
+7. Devolver `201 Created` con `PendingMembershipRequest` de API-99.
+
+La creación no añade autenticación adicional ni ejecuta confirmación administrativa automática, cobro o asignación de beneficios. `Location` solo se utilizará cuando exista una URI individual de consulta realmente definida; este apartado no define otra operación para justificar esa cabecera.
+
+#### API-97 · Modificación de una solicitud pendiente
+
+`PATCH /api/v1/membership-requests/{id}` permitirá al titular cambiar la modalidad o aceptar nuevamente las condiciones de su solicitud mientras continúe `pending`. Exigirá sesión autenticada, cuenta activa y CSRF; el identificador seguirá API-19 y se comprobarán titularidad y estado desde el backend.
+
+El cuerpo será estricto y exigirá conjuntamente `plan`, `acceptedConditions` con el mismo esquema de API-96 y `conditionsVersion`, entero JSON positivo con la versión actual que el cliente leyó en la solicitud. Este último valor es una precondición de actualización, no una versión aceptada ni un contador que el cliente pueda asignar al registro.
+
+**Ejemplo ilustrativo independiente:** el titular de una solicitud cuya versión actual es 2 elige la modalidad semestral y acepta las condiciones mostradas el 15/10/2026. No representa la ejecución posterior del POST anterior.
+
+```json
+{
+  "plan": "semiannual",
+  "conditionsVersion": 2,
+  "acceptedConditions": {
+    "months": 6,
+    "totalPriceEur": "48.00",
+    "monthlyPriceEur": "8.00",
+    "referenceDate": "2026-10-15",
+    "endDate": "2027-04-01",
+    "estimatedAmountEur": "44.39"
+  }
+}
+```
+
+Se reutilizará la misma fila e identificador de `membership_requests`, sin crear otra solicitud. Dentro de la operación transaccional se comprobará la versión recibida, se recalcularán y compararán las condiciones ofrecidas y aceptadas y se actualizarán los datos pertinentes del modelo. Cada PATCH aceptado recalcula condiciones y avanza su versión a un valor posterior; el servidor registra la aceptación de esa nueva versión, su instante y la referencia de la nueva aceptación. `mrq_conditions_updated_at` no será posterior a la aceptación de la versión vigente. Esto permite que una petición con la versión anterior no sobrescriba otra aceptación más reciente, también al aceptar nuevamente la misma modalidad.
+
+El resultado correcto será `200 OK` con la representación actualizada de API-99. Al completar correctamente el POST o PATCH, la versión aceptada coincidirá con la vigente y las condiciones recién aceptadas no requerirán nueva aceptación en ese momento; un cambio posterior podrá invalidarlas conforme a API-98.
+
+No se permitirá modificar directamente identificadores de usuario, estado, confirmador, fecha de confirmación, importe definitivo o periodos de membresía. Las propiedades desconocidas se rechazarán también dentro de `acceptedConditions`. Las solicitudes confirmadas conservarán sus condiciones históricas y no serán editables.
+
+#### API-98 · Nueva aceptación de condiciones
+
+Se utilizará el mismo PATCH de API-97 y se conservará siempre el identificador de la solicitud pendiente. La lectura informativa de API-92 seguirá sin alterar el estado persistido; el versionado y la aceptación se gestionarán al actualizar la solicitud y se validarán después al confirmar administrativamente.
+
+| Situación | Tratamiento confirmado |
+| --- | --- |
+| Cambio de mes natural en `Europe/Madrid` desde la solicitud o última aceptación | Las condiciones anteriores dejan de ser confirmables. El servidor calcula las del nuevo mes, el usuario las ve y acepta expresamente mediante PATCH y esa aceptación establece la nueva referencia local. Otro cambio de mes exige repetir el procedimiento. |
+| Membresía activa al solicitar renovación que expira antes de confirmar | Se aplican las reglas existentes de renovación expirada. Si cambian las condiciones económicas o el periodo ofrecidos y aceptados, la misma solicitud continúa pendiente y requiere nuevas condiciones y aceptación antes de confirmar, aunque sea dentro del mismo mes. |
+| Reducción ordinaria de días facturables por confirmar más tarde dentro del mismo mes | No exige por sí sola nueva aceptación ni sustituye la referencia aceptada. Se conservan las reglas y los ejemplos de `01`, incluido el paso del 15/10/2026 al 16/10/2026. |
+
+La expiración indicada no introduce otro estado de solicitud ni cambia la regla funcional de renovación expirada de R03F03. La administración no podrá confirmar condiciones económicas o periodos distintos de los ofrecidos y aceptados; se distingue esa alteración de la variación ordinaria prevista del importe al confirmar.
+
+Se conserva la semántica existente de [5.1.3](05_modelo_de_datos.md#513-membership_requests) y [5.3.2 del modelo](05_modelo_de_datos.md#532-membresías-y-solicitudes):
+
+| Campo persistido existente | Uso en esta definición |
+| --- | --- |
+| `mrq_conditions_version` | Versión positiva de las condiciones vigentes, avanzando al recalcular mediante una actualización aceptada |
+| `mrq_accepted_version` | Versión aceptada; no puede superar la vigente y debe corresponder a las condiciones vigentes al confirmar |
+| `mrq_conditions_updated_at` | Instante del recálculo persistido, no de una lectura GET |
+| `mrq_accepted_at` | Instante servidor de aceptación expresa, vinculado a la versión aceptada |
+| `mrq_reference_date` | Referencia local de solicitud inicial o nueva aceptación, conforme al calendario funcional |
+| `mrq_estimated_amount_eur` | Importe informativo estimado mostrado y aceptado; no tiene que coincidir con el importe posteriormente confirmado |
+
+La versión y el instante de aceptación estarán ambos presentes o ambos ausentes según el modelo. Durante la espera pueden quedar temporalmente desactualizados: conservarlos no habilita para confirmar condiciones distintas. Se exige aceptación vigente del mes local de confirmación; compartir un número de versión no basta si cambió el mes o se alteraron las condiciones por la expiración descrita.
+
+API-B03.4 concretará el protocolo final de comprobación administrativa y confirmación transaccional. API-B03.6 mantendrá las concreciones de coordinación concurrente y créditos. No se añaden columnas, tablas ni estados para representar estas circunstancias.
+
+#### API-99 · Representación de una solicitud
+
+`PendingMembershipRequest` será el objeto común de las respuestas correctas de POST y PATCH. Todas sus propiedades estarán presentes; las ausencias expresamente admitidas utilizarán `null` conforme a API-11.
+
+| Propiedad | Tipo y origen o significado |
+| --- | --- |
+| `id` | string decimal BIGINT de `mrq_id`, según API-05 |
+| `plan` | Código de `mrq_plan`, según API-89 |
+| `status` | `"pending"`, de `mrq_status`; esta representación no amplía el dominio persistido |
+| `requestedAt` | Instante de `mrq_requested_at`, según API-25 |
+| `conditionsVersion` | Entero JSON positivo de `mrq_conditions_version` |
+| `acceptedVersion` | Entero JSON positivo de `mrq_accepted_version` o null |
+| `conditionsUpdatedAt` | Instante de `mrq_conditions_updated_at` o null |
+| `acceptedAt` | Instante de `mrq_accepted_at` o null |
+| `conditions` | Objeto con los seis datos de condiciones persistidos que se detallan a continuación |
+| `requiresAcceptance` | boolean derivado de versiones, aceptación, calendario y situación de membresía; no es una columna nueva |
+
+El objeto `conditions` contendrá exactamente:
+
+| Propiedad | Origen y tipo |
+| --- | --- |
+| `months` | Entero JSON de `mrq_plan_months` |
+| `totalPriceEur` | string decimal de dos posiciones de `mrq_plan_price_eur` |
+| `monthlyPriceEur` | string decimal de dos posiciones de `mrq_monthly_price_eur` |
+| `referenceDate` | Fecha `YYYY-MM-DD` de `mrq_reference_date` o null |
+| `endDate` | Fecha `YYYY-MM-DD` de `mrq_end_date` o null |
+| `estimatedAmountEur` | string decimal de dos posiciones de `mrq_estimated_amount_eur` o null |
+
+Las tarifas y duración se corresponden con la modalidad; fechas e instantes respetan API-24/API-25 y los importes API-26. Se preserva la nulabilidad del modelo para solicitudes pendientes. Las respuestas de una creación o actualización aceptada llevan sus condiciones y aceptación completas; la nulabilidad permite representar las ausencias admitidas por el modelo, no crear solicitudes iniciales sin aceptación.
+
+**Ejemplo JSON ilustrativo de creación**, con datos ficticios, no persistidos ni obtenidos mediante ejecución:
+
+```json
+{
+  "id": "40",
+  "plan": "semiannual",
+  "status": "pending",
+  "requestedAt": "2026-10-15T08:00:00Z",
+  "conditionsVersion": 1,
+  "acceptedVersion": 1,
+  "conditionsUpdatedAt": null,
+  "acceptedAt": "2026-10-15T08:00:00Z",
+  "conditions": {
+    "months": 6,
+    "totalPriceEur": "48.00",
+    "monthlyPriceEur": "8.00",
+    "referenceDate": "2026-10-15",
+    "endDate": "2027-04-01",
+    "estimatedAmountEur": "44.39"
+  },
+  "requiresAcceptance": false
+}
+```
+
+`requiresAcceptance` será verdadero si falta aceptación vigente, si la versión aceptada no corresponde a las condiciones vigentes, si cambió el mes local o si la expiración durante una renovación pendiente altera las condiciones económicas o el periodo aceptados. No se determinará por la mera diferencia entre la estimación persistida y el importe resultante de confirmar días después dentro del mismo mes: esa variación ordinaria no exige nueva aceptación.
+
+Esta representación se reutilizará bajo la propiedad `pendingRequest` de la consulta propia de API-90/API-91; si no existe solicitud pendiente, esa propiedad será `null`. Los datos de `conditions` son los persistidos de la solicitud, que pueden estar desactualizados y acompañados de `requiresAcceptance: true`; no se sustituyen silenciosamente por una nueva estimación durante GET. API-95 proporciona las condiciones que se podrán mostrar para una nueva aceptación, sin persistirlas. La representación completa de la membresía y los periodos queda pendiente en API-B03.5, sin inventar una envoltura o historial adicional.
+
+No se expondrán datos personales innecesarios, contraseñas, tokens ni identificadores de sesión, ni el confirmador o importes definitivos ajenos a esta representación pendiente.
+
+#### API-100 · Errores, autorización y concurrencia
+
+Todas las mutaciones exigirán sesión válida, cuenta activa y protección CSRF de API-55. Se mantienen validación estricta con Zod, RFC 9457, `Cache-Control: no-store` para estas respuestas privadas y las convenciones de API-B01.
+
+| Situación | Respuesta |
+| --- | --- |
+| Sin autenticación válida | `401 Unauthorized` |
+| Rechazo CSRF u otro acceso no autorizado | `403 Forbidden`, con tratamiento seguro y sin revelar secretos |
+| Solicitud inexistente o no accesible para el titular | `404 Not Found`, sin revelar datos de otros usuarios |
+| Identificador de ruta o parámetros de consulta inválidos | `400 Bad Request`, según API-19/API-38 |
+| Cuerpo JSON interpretable pero inválido | `422 Unprocessable Content`; incluye propiedades desconocidas y tipos incorrectos |
+| Segunda solicitud pendiente, solicitud ya confirmada, versión obsoleta o condiciones aceptadas distintas de las aplicables | `409 Conflict` |
+
+Se conserva el `400` de API-22 para JSON malformado, distinto de un cuerpo interpretable que incumple el esquema. Para recursos ajenos se aplica el `404` específico de la tabla; la regla general de `403` no permite revelar su existencia.
+
+La operación transaccional revalidará identidad, titularidad, estado, versión y condiciones relevantes. El control previo de una solicitud pendiente se complementará con el índice único parcial de [5.3.2 del modelo](05_modelo_de_datos.md#532-membresías-y-solicitudes): dos creaciones simultáneas no podrán generar dos solicitudes pendientes. Las modificaciones y confirmaciones de una misma solicitud deberán coordinarse conforme a AT-21 y [5.4.1 del modelo](05_modelo_de_datos.md#541-confirmación-de-membresías), sin resultados contradictorios ni sobrescritura de una aceptación más reciente por una versión obsoleta. La concreción de bloqueos se verificará en API-B03.6; no se confirma aquí un protocolo SQL adicional.
+
+Un conflicto no aplicará parcialmente la mutación ni registrará una aceptación que no corresponda. El frontend podrá recuperar la solicitud y su versión mediante la consulta propia ya definida de API-90, consultar condiciones actualizadas con API-92/API-95 y ofrecer una nueva acción expresa. No se añade un GET individual de solicitudes para esa recuperación ni se repetirán automáticamente mutaciones sensibles de resultado incierto, conforme a AT-14, AT-19 y AT-21.
+
+El protocolo final de confirmación administrativa permanece pendiente en API-B03.4. Se conservan las dependencias con API-B04 y los límites funcionales: sin pagos, estados nuevos, cancelación de solicitudes ni cambios en el modelo relacional.
 
 ### API-B03.4 · Consulta administrativa y confirmación
 
@@ -2876,7 +3098,7 @@ Se mantienen exclusivamente `pending` y `confirmed` como estados de solicitud de
 
 ## 6. Registro general de decisiones y aspectos pendientes
 
-**Estado:** API-01–API-93 CONFIRMADAS — API-B01 Y API-B02 DEFINIDOS DOCUMENTALMENTE — API-B03 EN DEFINICIÓN — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** API-01–API-100 CONFIRMADAS — API-B01 Y API-B02 DEFINIDOS DOCUMENTALMENTE — API-B03 EN DEFINICIÓN — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El desarrollo principal de cada acuerdo figura una sola vez en los apartados de API-B01, API-B02 o API-B03. Las referencias del registro remiten a ese desarrollo.
 
@@ -2975,6 +3197,13 @@ Este apartado registra las decisiones aprobadas durante el diseño de contratos 
 | API-91 | Representación del estado y periodos | [API-91](#api-91--representación-del-estado-y-periodos) | R03, CU-09, D03 y memberships/membership_requests/membership_periods | CONFIRMADO |
 | API-92 | Consulta informativa de condiciones | [API-92](#api-92--consulta-informativa-de-condiciones) | R03F01–R03F03, CU-09/CU-25, API-26 y 1.3 de contexto | CONFIRMADO |
 | API-93 | Seguridad y límites de las consultas | [API-93](#api-93--seguridad-y-límites-de-las-consultas) | API-38, API-81, R02, AT-08, AT-09 y AT-14 | CONFIRMADO |
+| API-94 | Recurso de solicitudes de membresía | [API-94](#api-94--recurso-de-solicitudes-de-membresía) | R03F01/R03F03, CU-09 y membership_requests | CONFIRMADO |
+| API-95 | Representación de las condiciones informativas | [API-95](#api-95--representación-de-las-condiciones-informativas) | API-24, API-26, API-89/API-92 y 1.3 de contexto | CONFIRMADO |
+| API-96 | Creación de una solicitud | [API-96](#api-96--creación-de-una-solicitud) | R03F01, CU-09, API-55, API-95 y API-99 | CONFIRMADO |
+| API-97 | Modificación de una solicitud pendiente | [API-97](#api-97--modificación-de-una-solicitud-pendiente) | R03F01/R03F03, CU-09, API-19, API-55 y API-96 | CONFIRMADO |
+| API-98 | Nueva aceptación de condiciones | [API-98](#api-98--nueva-aceptación-de-condiciones) | R03F01–R03F03, CU-09/CU-25, 1.3 de contexto y modelo de datos | CONFIRMADO |
+| API-99 | Representación de una solicitud | [API-99](#api-99--representación-de-una-solicitud) | API-05, API-11, API-24–API-26, API-90/API-91 y membership_requests | CONFIRMADO |
+| API-100 | Errores, autorización y concurrencia | [API-100](#api-100--errores-autorización-y-concurrencia) | API-19, API-22, API-38, API-55, AT-14, AT-19 y AT-21 | CONFIRMADO |
 
 La selección y el alcance parcial del primer incremento se recogen en el apartado [API-B01.6](#api-b016--contratos-de-establecimientos), con su trazabilidad a R05F02, CU-01 e IF-02/IF-03.
 
@@ -2984,7 +3213,7 @@ Las propuestas pendientes no se presentarán como acuerdos confirmados.
 
 Los cambios posteriores deberán conservar la coherencia con los documentos de requisitos, permisos, modelo de datos, arquitectura y navegación.
 
-**Pendientes posteriores delimitados:** los recogidos en la [revisión integral de cierre de API-B01](#revisión-integral-y-cierre-documental-de-api-b01), en API-86, en el [seguimiento de API-B03](#45-seguimiento-interno-de-api-b03) y en API-B04–API-B13, además de implementación y ejecución de pruebas. Se conservan las concreciones JSON abiertas de API-B03.2 y los cinco apartados pendientes del bloque. La protección de administradores está confirmada en API-87; su mecanismo concurrente y la preparación inicial segura siguen pendientes de concreción y verificación. La recuperación de contraseñas olvidadas continúa pendiente de decisión funcional. No se declaran completos todos los contratos del proyecto ni evidencias de implementación o pruebas.
+**Pendientes posteriores delimitados:** los recogidos en la [revisión integral de cierre de API-B01](#revisión-integral-y-cierre-documental-de-api-b01), en API-86, en el [seguimiento de API-B03](#45-seguimiento-interno-de-api-b03) y en API-B04–API-B13, además de implementación y ejecución de pruebas. Se conservan la representación completa de membresía y periodos y los cuatro apartados pendientes de B03, incluido el protocolo administrativo y la coordinación transaccional. La protección de administradores está confirmada en API-87; su mecanismo concurrente y la preparación inicial segura siguen pendientes de concreción y verificación. La recuperación de contraseñas olvidadas continúa pendiente de decisión funcional. No se declaran completos todos los contratos del proyecto ni evidencias de implementación o pruebas.
 
 ---
 
@@ -3000,4 +3229,4 @@ La planificación y las desviaciones temporales se mantendrán en [08 · Planifi
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 
-**Siguiente trabajo documental:** continuar con API-B03.3–API-B03.7 y resolver las concreciones JSON abiertas de API-B03.2 antes de implementar las respuestas afectadas. API-B03 permanece EN DEFINICIÓN, API-B04–API-B13 PENDIENTES y API-B01/API-B02 conservan sus cierres documentales. El dominio concreto de API-37, la preparación inicial segura del primer administrador, las concreciones de configuración e implementación, las dependencias con créditos, reservas y trazabilidad y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.
+**Siguiente trabajo documental:** continuar con API-B03.4–API-B03.7, incluido el protocolo administrativo final y la representación de membresía y periodos pendiente en API-B03.5. API-B03 permanece EN DEFINICIÓN, API-B04–API-B13 PENDIENTES y API-B01/API-B02 conservan sus cierres documentales. El dominio concreto de API-37, la preparación inicial segura del primer administrador, las concreciones de configuración e implementación, las dependencias con créditos, reservas y trazabilidad y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.

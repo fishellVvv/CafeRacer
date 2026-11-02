@@ -1080,6 +1080,7 @@ Las solicitudes requieren confirmación administrativa y no conceden inmediatame
 - **FA-04 · Consulta de vigencia:** el usuario consulta la modalidad activa, fechas de inicio y finalización y estado de su membresía.
 - **FA-05 · Membresía expirada:** el sistema muestra que no está vigente, conservando la cuenta y su información histórica.
 - **FA-06 · Cambio de mes pendiente:** se conserva la solicitud original, se recalculan las condiciones y el usuario las acepta nuevamente. La fecha de nueva aceptación determina el tramo del día 15 y el vencimiento; otro cambio de mes exige repetir el proceso.
+- **FA-07 · Expiración durante una renovación pendiente:** si la solicitud se presentó con la membresía activa y esta expira antes de confirmar, se conserva la misma solicitud. Si cambian las condiciones económicas o el periodo ofrecidos y aceptados, se muestran las nuevas condiciones y se exige su aceptación expresa, incluso dentro del mismo mes; no podrán confirmarse las anteriores. La reducción ordinaria del importe por confirmar más tarde dentro del mismo mes no exige por sí sola nueva aceptación.
 
 #### CU-09 · Postcondiciones
 
@@ -2626,7 +2627,7 @@ La confirmación establece o amplía el periodo de vigencia de la membresía y d
 - **FA-05 · Solicitud inexistente o ya confirmada:** se rechaza la operación sin generar un nuevo periodo ni asignaciones duplicadas.
 - **FA-06 · Error de confirmación:** la operación no debe dejar una membresía activada con asignaciones de créditos inconsistentes.
 - **FA-07 · Acceso no autorizado:** se impide confirmar solicitudes desde perfiles distintos del administrador general.
-- **FA-08 · Condiciones desactualizadas:** se impide confirmar si cambió el mes desde la solicitud o última aceptación; se requiere recálculo y nueva aceptación del usuario.
+- **FA-08 · Condiciones desactualizadas:** se impide confirmar si cambió el mes desde la solicitud o última aceptación; se requiere recálculo y nueva aceptación del usuario. También se exige si la membresía activa al solicitar una renovación expira y cambia las condiciones económicas o el periodo ofrecidos y aceptados, aunque sea dentro del mismo mes. Se conserva la solicitud y se rechaza confirmar las condiciones anteriores. Esto no incluye la reducción ordinaria de días facturables por confirmar más tarde dentro del mismo mes, que no exige por sí sola nueva aceptación.
 
 #### CU-25 · Postcondiciones
 

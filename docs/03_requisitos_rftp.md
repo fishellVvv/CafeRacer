@@ -708,6 +708,8 @@ Cuando la renovación se confirme:
 - si la membresía continúa activa, se añaden los meses completos de la modalidad a partir de su fecha de finalización actual
 - si la membresía ya ha expirado, se aplican las reglas de activación inicial, con inicio efectivo en la confirmación administrativa
 
+Si una renovación pendiente se presentó con membresía activa y esta expira antes de confirmar, se conservará la misma solicitud y se exigirá nueva aceptación cuando cambien las condiciones económicas o el periodo ofrecidos, incluso dentro del mismo mes. La administración no podrá confirmar las condiciones anteriores. La reducción ordinaria de días facturables por una confirmación posterior dentro del mismo mes no exige por sí sola nueva aceptación, conforme a [1.3 de contexto](01_contexto_y_alcance.md#13-registro-y-membresía-caferacer). Esta concreción se integra en las tareas existentes de solicitud, renovación activa y renovación expirada, sin nuevos estados ni identificadores de prueba.
+
 ##### R03F03T01 · Implementar la solicitud de renovación
 
 Implementar en el backend la operación que permita solicitar una renovación y seleccionar la modalidad correspondiente.
