@@ -416,6 +416,8 @@ Se mantienen R02F01–R02F06, las restricciones de titularidad y ámbito de [act
 
 Las reservas de salidas y eventos exclusivos y las descargas GPX requieren membresía activa según sus propias reglas; no es un requisito general de las fichas públicas ni del aparcamiento privado. La expiración posterior de membresía conserva las reservas exclusivas ya confirmadas conforme a CU-14. EI-01 define el tratamiento común de estos estados en 10.3, con mensajes y materialización en componentes reales pendientes de implementación, sin añadir endpoints, códigos HTTP ni implementación de guards.
 
+La diferenciación funcional de cuenta desactivada en operaciones privadas no implica revelar ese motivo en un intento público de inicio de sesión. IF-12 aplica el rechazo genérico definido en [8.4](#84-familia-4--registro-y-autenticación) y API-61; el backend mantiene las comprobaciones y los efectos de CU-24.
+
 ### 4.8. Diagramas de navegación
 
 Se han elaborado dos vistas complementarias en una [fuente editable de Draw.io con dos páginas](diagrams/navigation/navigation.drawio). Representan áreas y conexiones principales, no cada formulario, confirmación o error. Los colores distinguen condiciones de acceso del diagrama técnico y no fijan la identidad visual de la aplicación.
@@ -462,7 +464,7 @@ La comprobación de sesión, su ausencia o expiración, la cuenta desactivada, e
 
 **Secuencia:** `/registro` (IF-11) → presentación del resultado del registro → `/iniciar-sesion` (IF-12) → `/cuenta` (IF-13), o retorno interno autorizado conforme a 4.6. Desde el resumen accede a `/cuenta/perfil` (IF-14) para consultar o modificar los datos propios permitidos y a `/cuenta/creditos` (IF-16) para consultar saldo e historial. El cierre de sesión es una acción integrada de la cabecera, sin página propia.
 
-**Alternativas y restricciones:** una cuenta existente pasa directamente a IF-12. Registro y autenticación son operaciones distintas: el registro no presupone inicio automático de sesión. Un acceso privado sin sesión requiere autenticarse; las credenciales incorrectas o la cuenta desactivada impiden completarlo. El retorno no admite destinos externos ni concede permisos; la acción sensible se solicita de nuevo expresamente. El cambio de correo o contraseña mantiene sus validaciones y exige la contraseña actual. Al cerrar sesión se invalida la sesión del servidor y se limpiarán los datos privados temporales según AT-09 y AT-14; su mecanismo concreto sigue pendiente.
+**Alternativas y restricciones:** una cuenta existente pasa directamente a IF-12. Registro y autenticación son operaciones distintas: el registro no presupone inicio automático de sesión. Un acceso privado sin sesión requiere autenticarse; las credenciales incorrectas, el correo inexistente o la cuenta desactivada impiden completarlo y comparten el rechazo público genérico de 8.4. El retorno no admite destinos externos ni concede permisos; la acción sensible se solicita de nuevo expresamente. El cambio de correo o contraseña mantiene sus validaciones y exige la contraseña actual. Al cerrar sesión se invalida la sesión del servidor y se limpiarán los datos privados temporales según AT-09 y AT-14; su mecanismo concreto sigue pendiente.
 
 **Trazabilidad:** CU-06–CU-08 y CU-10; R01F01–R01F04, R02F01–R02F03 y R04F01.
 
@@ -835,7 +837,7 @@ Los enlaces de IF-05 a Google Maps y aplicaciones GPS son salidas hacia servicio
 
 **Controles y relaciones:** envío expreso del formulario y enlaces entre registro e inicio de sesión. El resultado del registro pertenece a IF-11 y no presupone autenticación automática. El acceso válido conduce a «Mi cuenta» o al destino interno autorizado de REC-02 y 4.6. El cierre de sesión permanece como acción de L-01, sin nueva pantalla.
 
-**Reutilización, estados y restricciones:** campos, ayudas, mensajes y botones compartidos con otros formularios. Se deben distinguir datos no válidos, credenciales incorrectas, cuenta desactivada, envío en curso y resultado confirmado, sin conservar credenciales en la caché. La sesión expirada exige autenticación y nunca repite operaciones sensibles. EI-01 define el tratamiento común en 10; no se incorpora recuperación de contraseña. Referencias: CU-06 y CU-07; R01F01 y R02F01–R02F03.
+**Reutilización, estados y restricciones:** campos, ayudas, mensajes y botones compartidos con otros formularios. Se deben distinguir errores de formato o validación, autenticación rechazada, envío en curso y resultado confirmado, sin conservar credenciales en la caché. Dentro de autenticación rechazada, IF-12 presentará el mismo mensaje público genérico ante credenciales incorrectas, correo inexistente o cuenta desactivada, conforme a [API-61](09_contratos_api.md#api-61--errores-de-registro-y-autenticación); no revelará si el correo existe ni si la cuenta está desactivada. El backend seguirá diferenciando internamente los motivos y bloqueando efectivamente las cuentas desactivadas. Se conservan los estados de sesión expirada y acceso privado denegado de 4.7 y 10.3, diferenciados del rechazo de una nueva petición de login. La sesión expirada exige autenticación y nunca repite operaciones sensibles. EI-01 define el tratamiento común en 10; no se incorpora recuperación de contraseña. Referencias: CU-06 y CU-07; R01F01 y R02F01–R02F03.
 
 ### 8.5. Familia 5 · «Mi cuenta»
 
@@ -1043,6 +1045,8 @@ En IF-13, IF-33 e IF-34, un indicador sin cargar, una consulta fallida y un cero
 ### 10.3. Autenticación, autorización y recursos no disponibles
 
 Se mantienen [4.6](#46-navegación-contextual-y-transiciones), [4.7](#47-acceso-protegido-y-estados-especiales), R02F01–R02F06 y las restricciones de [actores y permisos](02_actores_y_permisos.md#1-modelo-general-de-acceso). Los estados se diferencian funcionalmente, sin que sus mensajes revelen datos que el usuario no está autorizado a conocer.
+
+Estos estados de sesión y acceso privado no obligan a distinguir los motivos del rechazo de una nueva petición pública de login. Para ese rechazo se aplica el mensaje genérico de [8.4](#84-familia-4--registro-y-autenticación), sin eliminar el control de cuenta activa ni los efectos de CU-24.
 
 | Situación | Tratamiento común |
 | --- | --- |
