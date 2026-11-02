@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01, API-B02 Y API-B03 DEFINIDOS DOCUMENTALMENTE — API-B04 EN DEFINICIÓN — API-B05–API-B13 PENDIENTES — API-01–API-135 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01, API-B02, API-B03 Y API-B04 DEFINIDOS DOCUMENTALMENTE — API-B05–API-B13 PENDIENTES — API-01–API-144 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -132,7 +132,7 @@ La organización confirmada distribuye los contratos en 13 bloques temáticos. E
 
 ### 4.1. Identificadores y estados documentales
 
-`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7`, `API-B02.1`–`API-B02.8`, `API-B03.1`–`API-B03.7` y `API-B04.1`–`API-B04.6` identifican los apartados de los cuatro primeros. Son independientes de las decisiones `API-01`–`API-135` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
+`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7`, `API-B02.1`–`API-B02.8`, `API-B03.1`–`API-B03.7` y `API-B04.1`–`API-B04.6` identifican los apartados de los cuatro primeros. Son independientes de las decisiones `API-01`–`API-144` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
 
 Este mapa es planificación documental de contratos: no añade estimaciones temporales ni modifica los bloques históricos o las horas de `08`.
 
@@ -148,14 +148,14 @@ Estos estados son distintos del estado CONFIRMADO de una decisión y del estado 
 
 Las referencias principales remiten al [resumen de requisitos del RFTP](03_requisitos_rftp.md#2-resumen-de-requisitos), al [inventario de casos de uso](04_casos_de_uso.md#4-inventario-general-de-casos-de-uso), al [registro de arquitectura](06_arquitectura.md#11-registro-de-decisiones-técnicas) y, cuando corresponda, al [inventario de interfaces](07_navegacion_e_interfaces.md#3-inventario-de-interfaces-y-trazabilidad). Los bloques comparten referencias transversales sin crear nuevos requisitos, permisos o funcionalidades.
 
-El mapa refleja el progreso actual. Las revisiones fechadas de cierre de API-B01, API-B02 y API-B03 conservan el contexto de su revisión; el avance posterior de otros bloques se consulta aquí.
+El mapa refleja el progreso actual. Las revisiones fechadas de cierre de API-B01, API-B02, API-B03 y API-B04 conservan el contexto de su revisión; el avance posterior de otros bloques se consulta aquí.
 
 | ID | Bloque | Alcance resumido | Referencias principales | Estado documental | Desarrollo |
 | --- | --- | --- | --- | --- | --- |
 | API-B01 | Convenciones generales y consulta pública de establecimientos | Convenciones transversales y primer incremento de listado y ficha pública | R05F02; CU-01; IF-02/IF-03; AT-06–AT-08 y AT-17 | DEFINIDO DOCUMENTALMENTE | [API-B01](#5-api-b01--convenciones-generales-y-consulta-pública-de-establecimientos) |
 | API-B02 | Usuarios, autenticación y seguridad | Cuentas, perfiles, sesiones, permisos y protección CSRF | R01 y R02; CU-06–CU-08 y CU-24; AT-08, AT-09 y AT-19 | DEFINIDO DOCUMENTALMENTE | [API-B02](#api-b02--usuarios-autenticación-y-seguridad); ocho apartados definidos y revisión en API-86 |
 | API-B03 | Membresías | Solicitudes, confirmación y vigencia de membresías | R03; CU-09 y CU-25; AT-09 y AT-21 | DEFINIDO DOCUMENTALMENTE | [API-B03](#api-b03--membresías); siete apartados definidos y [revisión integral](#resultado-de-la-revisión-integral-de-api-b03) |
-| API-B04 | Sistema de créditos | Saldos, movimientos, ajustes y transferencias promocionales | R04; CU-10, CU-22 y CU-26; AT-04 y AT-21 | EN DEFINICIÓN | [API-B04](#api-b04--sistema-de-créditos); B04.1–B04.3 definidos y B04.4–B04.6 pendientes |
+| API-B04 | Sistema de créditos | Consultas, ajustes, transferencias, asignaciones y coordinación con reservas | R04; CU-10, CU-22 y CU-26; AT-04 y AT-21 | DEFINIDO DOCUMENTALMENTE | [API-B04](#api-b04--sistema-de-créditos); seis apartados definidos y [revisión integral](#resultado-de-la-revisión-integral-de-api-b04) |
 | API-B05 | Gestión y localización de establecimientos | Información operativa, administración de locales y proximidad | R05F03–R05F06; CU-02, CU-16 y CU-23; AT-07 y AT-08 | PENDIENTE | Sin sección de desarrollo |
 | API-B06 | Rutas y archivos GPX | Consulta, gestión, publicación y descarga protegida de rutas | R06; CU-03, CU-15, CU-19 y CU-27; AT-10 y AT-21 | PENDIENTE | Sin sección de desarrollo |
 | API-B07 | Eventos y salidas organizadas | Consulta y gestión de actividades, publicación y cancelación | R07 y R08; CU-04, CU-17 y CU-18; AT-07 y AT-21 | PENDIENTE | Sin sección de desarrollo |
@@ -166,7 +166,7 @@ El mapa refleja el progreso actual. Las revisiones fechadas de cierre de API-B01
 | API-B12 | Trazabilidad y consultas de resumen | Registro común y resúmenes existentes de IF-33/IF-34 con sus permisos | R12 y funciones de IF-33/IF-34; CU-29; AT-06 y AT-20 | PENDIENTE | Sin sección de desarrollo |
 | API-B13 | Revisión y cierre documental | Revisión conjunta de contratos, trazabilidad y coherencia | Transversal a R01–R12 y CU-01–CU-29; AT-07, AT-08 y AT-17 | PENDIENTE | Sin sección de desarrollo |
 
-API-B04 dispone de desarrollo de contratos y permanece EN DEFINICIÓN; su seguimiento se recoge en 4.6. API-B05–API-B13 siguen pendientes y todavía no disponen de secciones de contratos. Su apertura posterior conservará el alcance y las decisiones existentes, sin anticipar endpoints.
+API-B04 y sus seis apartados están definidos documentalmente; su seguimiento se recoge en 4.6. API-B05–API-B13 siguen pendientes y todavía no disponen de secciones de contratos. Su apertura posterior conservará el alcance y las decisiones existentes, sin anticipar endpoints.
 
 API-B02 reúne API-49–API-87 en sus ocho apartados definidos documentalmente. Su [seguimiento interno](#44-seguimiento-interno-de-api-b02) y API-86 conservan las concreciones técnicas, dependencias y evidencias pendientes, conforme a la arquitectura.
 
@@ -222,11 +222,11 @@ API-B03 queda **DEFINIDO DOCUMENTALMENTE** junto con sus siete apartados tras la
 | API-B04.1 | Cuentas, saldos e historial | DEFINIDO DOCUMENTALMENTE | API-122–API-126; R04F01 y CU-10/CU-22/CU-26 | Implementación y pruebas de contratos, autorización y privacidad | [API-B04.1](#api-b041--cuentas-saldos-e-historial) |
 | API-B04.2 | Ajustes administrativos | DEFINIDO DOCUMENTALMENTE | API-127–API-130; R04F03/R04F04 y CU-26 | Implementación y pruebas de confirmación, permisos y atomicidad | [API-B04.2](#api-b042--ajustes-administrativos) |
 | API-B04.3 | Transferencias promocionales | DEFINIDO DOCUMENTALMENTE | API-131–API-135; R04F05 y CU-22 | Concreciones contra abuso, implementación y validación concurrente, incluida recuperación de resultados históricos | [API-B04.3](#api-b043--transferencias-promocionales) |
-| API-B04.4 | Asignación por membresía | PENDIENTE | R04F02; API-118/API-119 | Desarrollo en otro lote | [API-B04.4](#api-b044--asignación-por-membresía) |
-| API-B04.5 | Consumos y devoluciones | PENDIENTE | R04F06/R04F07; API-B09 | Desarrollo en otro lote | [API-B04.5](#api-b045--consumos-y-devoluciones) |
-| API-B04.6 | Integridad, trazabilidad y cierre | PENDIENTE | R04F08, R12, AT-17 y AT-21 | Revisión conjunta, trazabilidad, ejemplos de cierre y verificación en otro lote | [API-B04.6](#api-b046--integridad-trazabilidad-y-cierre) |
+| API-B04.4 | Asignación por membresía | DEFINIDO DOCUMENTALMENTE | API-136–API-139; R04F02 y API-118/API-119 | Configuración de cron, seguridad, cuotas, recuperación e implementación y pruebas | [API-B04.4](#api-b044--asignación-por-membresía) |
+| API-B04.5 | Consumos y devoluciones | DEFINIDO DOCUMENTALMENTE | API-140–API-142; R04F06/R04F07 y API-B09 | Contratos HTTP de reservas en API-B09; implementación y pruebas transaccionales | [API-B04.5](#api-b045--consumos-y-devoluciones) |
+| API-B04.6 | Integridad, trazabilidad y cierre | DEFINIDO DOCUMENTALMENTE | API-143/API-144; revisión de API-122–API-144; R04F08 y R12 | API-B09/API-B12; configuración, implementación y verificación real de AT-17/AT-21 | [API-B04.6](#api-b046--integridad-trazabilidad-y-cierre) |
 
-API-B04 permanece **EN DEFINICIÓN**. API-B04.1–API-B04.3 están definidos documentalmente mediante API-122–API-135; API-B04.4–API-B04.6 siguen pendientes. Este estado no acredita implementación, configuración ni pruebas ejecutadas. API-B01–API-B03 conservan sus cierres documentales.
+API-B04 queda **DEFINIDO DOCUMENTALMENTE** junto con sus seis apartados tras la [revisión integral del 02/11/2026](#resultado-de-la-revisión-integral-de-api-b04), conservando API-122–API-144. Este estado no acredita implementación, configuración ni pruebas ejecutadas. API-B01–API-B03 conservan sus cierres documentales.
 
 ---
 
@@ -4230,11 +4230,11 @@ Se mantienen exclusivamente `pending` y `confirmed` como estados de solicitud de
 
 ## API-B04 · Sistema de créditos
 
-**Estado documental:** EN DEFINICIÓN.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
 Este bloque desarrolla R04F01–R04F08 y sus relaciones con R02 y R12, [CU-10](04_casos_de_uso.md#cu-10--consultar-saldo-e-historial-de-créditos), [CU-22](04_casos_de_uso.md#cu-22--gestionar-créditos-promocionales-del-establecimiento) y [CU-26](04_casos_de_uso.md#cu-26--realizar-ajustes-administrativos-de-créditos). Mantiene las cuentas y movimientos de [4.1.8/4.1.9 del modelo](05_modelo_de_datos.md#418-credit_accounts), las convenciones de API-B01, las sesiones y CSRF de API-B02 y la coordinación con membresías de API-B03. IF-16, IF-25 e IF-29 y los resúmenes IF-13/IF-33 reutilizan estas operaciones.
 
-API-122–API-135 y las concreciones de API-129/API-132/API-133/API-135 están confirmadas. API-B04.1–API-B04.3 quedan definidos documentalmente. API-B04.4–API-B04.6 siguen PENDIENTES. No se implementan ni prueban las operaciones documentadas.
+API-122–API-144 están confirmadas y API-B04.1–API-B04.6 quedan definidos documentalmente. El cierre incluye los contratos, garantías y verificaciones previstas, manteniendo configuración, implementación y pruebas reales pendientes.
 
 ### API-B04.1 · Cuentas, saldos e historial
 
@@ -4451,27 +4451,1130 @@ El frontend conserva el mismo UUID al recuperar o reintentar una intención de r
 
 ### API-B04.4 · Asignación por membresía
 
-**Estado documental:** PENDIENTE.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-Desarrollo reservado a otro lote; se mantienen las dependencias de R04F02 y API-118/API-119 sin desarrollar aquí el proceso periódico.
+#### API-136 · Ejecución automática
+
+Se confirma una tarea diaria mediante Vercel Cron Jobs con programación `0 1 * * *`, a las 01:00 UTC. Según los [límites de Hobby](https://vercel.com/docs/cron-jobs/usage-and-pricing), la invocación puede producirse dentro de la hora 01:00–01:59 UTC, sin precisión al segundo; corresponde a 02:00–02:59 en invierno y 03:00–03:59 en verano en `Europe/Madrid`, después del comienzo del día local.
+
+La tarea procesará asignaciones mensuales, detectará pendientes y recuperará ejecuciones anteriores fallidas sin depender de que el usuario acceda a CafeRacer. Vercel no reintenta automáticamente una invocación fallida; la siguiente ejecución diaria será el mecanismo ordinario de recuperación. La [gestión de Cron Jobs](https://vercel.com/docs/cron-jobs/manage-cron-jobs) también exige contemplar invocaciones omitidas, repetidas o solapadas. No se incorporan colas, Redis, tablas de ejecuciones ni otros servicios de programación.
+
+#### API-137 · Asignación de créditos
+
+El proceso diario y la confirmación administrativa reutilizarán la misma lógica de negocio y persistencia de API-118/API-119, [R04F02](03_requisitos_rftp.md#r04f02--asignación-de-créditos-por-membresía) y [4.3.3 del modelo](05_modelo_de_datos.md#433-asignaciones-por-membresía). Se conserva la base de 1.200 créditos por mes completo, la unión de días de cobertura confirmada en `Europe/Madrid` con inicio inclusivo y fin exclusivo, el redondeo único al entero más cercano con medios hacia arriba y el descuento de los abonos ya registrados para ese usuario y mes. Solo una diferencia positiva genera movimiento; nunca un movimiento de cero ni asignaciones anticipadas de meses futuros.
+
+La asignación inmediata procedente de primera activación, renovación o reactivación seguirá dentro de la confirmación administrativa de API-B03, sin esperar al cron. Cada abono conserva `membership_allocation`, periodo asociado por el criterio determinista del modelo, mes natural cubierto, cantidad y saldo resultante. No se crea un segundo cálculo ni se confunde el mes de cobertura de `cmv_allocation_month` con el instante de registro de `cmv_occurred_at`.
+
+#### API-138 · Recuperación y concurrencia de asignaciones
+
+Cada ejecución comprobará el mes local actual y los meses anteriores con cobertura confirmada y créditos pendientes. La cobertura del mes histórico determina lo que corresponde recuperar; una membresía hoy expirada no elimina una asignación legítima pendiente de aquel mes. No se fija un corte que haga perder definitivamente los créditos de una ejecución omitida o interrumpida, ni se anticipan meses futuros.
+
+Conforme a AT-21 y [5.4.5 del modelo](05_modelo_de_datos.md#545-asignaciones-mensuales-y-coordinación-con-reservas), cada abono adquiere el bloqueo de la cuenta personal antes de consultar cobertura y acumulados, relee y revalida tras adquirirlo, calcula la diferencia positiva y confirma conjuntamente movimiento y saldo, o revierte el abono completo. Se coordina con confirmaciones administrativas y otras operaciones sobre la cuenta. Se mantienen la conexión `pg` compartida y el aislamiento inicial `READ COMMITTED`; el protocolo global de bloqueos sigue propuesto y pendiente de validación.
+
+Repetir una asignación completa no genera otro movimiento. Una interrupción conserva los abonos ya confirmados y la siguiente ejecución reconoce sus acumulados y recupera únicamente lo que reste; no se presenta el conjunto de usuarios como una sola transacción ya demostrada. Se permiten varios abonos legítimos por usuario y mes al ampliarse cobertura, sin unicidad usuario–mes, cuenta–mes o periodo–mes ni nuevas entidades de control. La ausencia de duplicados ante ejecuciones repetidas o solapadas deberá probarse con PostgreSQL real.
+
+#### API-139 · Acceso protegido del proceso
+
+Se concreta la ruta técnica `GET /api/internal/cron/membership-credits`, separada de los recursos públicos `/api/v1`. Vercel invoca el cron mediante GET sobre producción según su [mecanismo de invocación](https://vercel.com/docs/cron-jobs#how-cron-jobs-work). Esta es una excepción expresa y limitada a la semántica ordinaria de consultas GET de API-B01: desencadena el proceso técnico, no una lectura funcional de usuario.
+
+La [documentación de Express en Vercel](https://vercel.com/docs/frameworks/backend/express#run-scheduled-tasks) admite programar una ruta de Express. La ruta propuesta puede atenderse en el backend ya previsto por AT-03/AT-11, conservando AT-04 y AT-12 para persistencia y AT-13 para el mismo origen y la exclusión de `/api/*` del fallback de React. Esta compatibilidad documental no acredita el enrutamiento real; debe verificarse que la petición llega a Express sin redirección, caché ni sustitución por la SPA. No se requiere otro framework o servicio.
+
+La autorización usará el secreto de entorno `CRON_SECRET` y `Authorization: Bearer ...`, conforme a la [protección de Cron Jobs](https://vercel.com/docs/cron-jobs/manage-cron-jobs#securing-cron-jobs). Se validará antes de cualquier efecto. Una cabecera ausente o incorrecta se rechazará; la ausencia de configuración del secreto también impedirá ejecutar. No bastan una sesión de usuario, un rol administrativo ni el User-Agent. No hay dependencia de sesiones ni token CSRF: esta excepción no se extiende a mutaciones de la API de usuarios.
+
+| Resultado técnico | Respuesta |
+| --- | --- |
+| Revisión y procesamiento terminados sin fallo detectado, incluso sin abonos pendientes | `204 No Content`, sin cuerpo ni Content-Type |
+| Autorización ausente o inválida | `401 Unauthorized` |
+| Proceso no disponible, incluido secreto no configurado | `503 Service Unavailable`, sin revelar la causa interna |
+| Fallo inesperado durante el procesamiento | `500 Internal Server Error` |
+
+Los errores seguirán RFC 9457 y API-36, con mensajes genéricos; no se publican saldos, usuarios, secretos, trazas ni detalles de configuración. Las respuestas tendrán `Cache-Control: no-store`; el diagnóstico se registrará conforme a AT-20, separado de los movimientos y la auditoría funcional. No se responderá éxito ante un fallo conocido, aunque ya hubiera abonos confirmados que la siguiente ejecución deba reconocer.
+
+Se compartirá la lógica transaccional de API-137/API-138. Configuración real, despliegue, `CRON_SECRET`, cuotas, duración máxima, capacidad de recuperar el trabajo pendiente y pruebas de seguridad y ejecución permanecen pendientes. No se crean `vercel.json`, variables ni archivos ejecutables en este cierre documental.
 
 ### API-B04.5 · Consumos y devoluciones
 
-**Estado documental:** PENDIENTE.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-Desarrollo reservado a otro lote, coordinado con las reservas de API-B09; no se añaden endpoints independientes de consumo o devolución.
+#### API-140 · Consumo de créditos
+
+El consumo es un efecto interno de la confirmación válida de una reserva con coste positivo de evento, salida organizada o aparcamiento. El backend comprobará autorización, condiciones de acceso, disponibilidad, coste y saldo personal suficiente; disponer de créditos no sustituye las condiciones de membresía o acceso del recurso.
+
+La reserva, su `reservation_consumption`, el descuento del saldo y la trazabilidad exigida formarán una operación atómica según [5.4.8 del modelo](05_modelo_de_datos.md#548-confirmación-de-una-reserva-y-créditos). Una reserva gratuita no genera consumo. Los contratos HTTP de creación corresponden a API-B09; no se crea un endpoint independiente para consumir créditos.
+
+#### API-141 · Devolución de créditos
+
+Una cancelación válida con derecho a reintegro generará `reservation_refund` por exactamente la cantidad del consumo original, en la misma cuenta que soportó el cargo y con referencias a la reserva y al movimiento original. Un consumo ya devuelto no podrá devolverse otra vez. La devolución y la cancelación correspondiente se confirmarán o revertirán en la misma transacción.
+
+No se alteran consumos históricos ni se recalculan con precios actuales. Las gratuitas no generan devolución. Se conservan los permisos y plazos de R10 y [5.4.9/5.4.10 del modelo](05_modelo_de_datos.md#549-cancelación-individual-y-plazos), sin añadir endpoints independientes de devolución ni anticipar contratos de cancelación de API-B09.
+
+#### API-142 · Integridad y coordinación con reservas
+
+Se mantienen `cmv_rsv_id` para identificar la reserva y `cmv_cmv_original_consumption_id` para identificar el consumo original de una devolución. Los índices parciales de [5.3.8](05_modelo_de_datos.md#538-identificador-de-transferencia-e-índices-de-movimientos) limitan a un consumo y una devolución ordinarios por reserva y como máximo una devolución por consumo original.
+
+Las referencias, el precio histórico y la cuenta deben coincidir con la reserva y el cargo original; FK e índices no sustituyen las comprobaciones entre filas. Cambiar posteriormente un precio no altera movimientos anteriores. AT-21 exige bloqueos, lecturas actuales y revalidación para impedir efectos inconsistentes o duplicados. Las respuestas, errores y reglas HTTP específicos de reservas siguen en API-B09.
 
 ### API-B04.6 · Integridad, trazabilidad y cierre
 
-**Estado documental:** PENDIENTE.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-La revisión conjunta, ejemplos de cierre, trazabilidad detallada y verificación integral se desarrollarán en otro lote, con dependencia de API-B12 y de AT-17/AT-21. API-B04.1–API-B04.3 están definidos documentalmente; este cierre parcial no resuelve los apartados posteriores ni acredita pruebas implementadas o ejecutadas.
+#### API-143 · Integridad global de créditos
+
+Se consolidan las invariantes de R04F08, `credit_accounts`, `credit_movements` y [5.4.3–5.4.5 del modelo](05_modelo_de_datos.md#543-saldo-movimiento-y-concurrencia-en-una-cuenta): ningún saldo confirmado negativo; cada cambio de saldo con sus movimientos; históricos inmutables y correcciones mediante movimientos compensatorios; transferencias con dos movimientos contrapuestos de igual cantidad; asignaciones sin duplicados indebidos; y consumos y devoluciones coherentes con sus reservas originales.
+
+La concurrencia no podrá vulnerarlas. Se reutilizan restricciones de PostgreSQL y coordinación de AT-21, sin un libro mayor paralelo, tablas, tipos de movimientos o mecanismos alternativos de saldo. Materialización de restricciones, visibilidad tras esperas, reintentos y validación del protocolo global de bloqueos permanecen pendientes de implementación y pruebas reales.
+
+#### API-144 · Auditoría y trazabilidad de créditos
+
+`credit_movements` es el historial funcional de cargos y abonos de cada cuenta, consultable según API-126. `operation_records` es la trazabilidad común exigida por R12 y solo el administrador general puede consultarla; sus endpoints pertenecen a API-B12. Ambos se distinguen del diagnóstico técnico de fallos de AT-20.
+
+Una actuación administrativa compuesta generará un único registro común cuando R12 lo exija, conforme a [5.4.13 del modelo](05_modelo_de_datos.md#5413-auditoría-única-permisos-e-inmutabilidad): una transferencia tiene dos movimientos y una auditoría; una confirmación de membresía con asignación coordina sus efectos y la auditoría de esa actuación, sin duplicarla por cada efecto interno; y una cancelación con devolución coordina la cancelación, los movimientos y la auditoría exigida.
+
+Si falla el registro común obligatorio se revierte la operación, y una operación revertida no queda auditada como completada. Las asignaciones automáticas conservan su origen `system` y su historial sin crear copias innecesarias ni otra obligación de auditoría administrativa por cada efecto interno. No se añaden tipos de registro ni consultas de auditoría en API-B04.
+
+#### Ejemplos HTTP de API-B04
+
+Todos los ejemplos B04-01–B04-27 son ilustrativos, con datos ficticios, sin API ejecutada ni persistencia real. Forman un contexto independiente de los ejemplos de B02/B03. Eva es el usuario 25, el gestor está autenticado y asignado al establecimiento 7 y el administrador general mantiene cuenta activa y rol autorizado. Las variantes de error explicitan su contexto. `example.com`, cookies, tokens CSRF y el valor Bearer son referencias ficticias; no son secretos válidos ni fijan configuraciones de producción.
+
+Las rutas personales utilizan la identidad de sesión y las administrativas requieren su permiso específico. Solo la ruta técnica usa Bearer y prescinde de sesión y CSRF; esa excepción no se aplica a los POST de ajustes o transferencias. No se incluyen cabeceras Location para recursos sin consulta individual definida.
+
+##### Ejemplo B04-01 · Saldo personal
+
+Eva (usuario 25), autenticada y activa, consulta su saldo el 02/11/2026 antes de los ajustes siguientes. No necesita membresía activa.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/credits/me HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-eva-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "balance": 1250
+}
+```
+
+##### Ejemplo B04-02 · Historial personal paginado
+
+En ese momento solo consta el abono inicial 1000, con saldo resultante 1250. reasonType y comment son obligatorios por tratarse de un ajuste; details es null.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/credits/me/movements?page=1&pageSize=20 HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-eva-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "items": [
+    {
+      "id": "1000",
+      "occurredAt": "2026-11-01T08:00:00Z",
+      "operationType": "admin_increase",
+      "direction": "credit",
+      "amount": 1250,
+      "balanceAfter": 1250,
+      "concept": "Incremento administrativo",
+      "origin": "human",
+      "reasonType": "promotion",
+      "comment": "Campaña de bienvenida.",
+      "details": null
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "pageSize": 20,
+    "hasNextPage": false
+  }
+}
+```
+
+##### Ejemplo B04-03 · Saldo promocional del establecimiento
+
+Un gestor autenticado y activo con establecimiento 7 asignado consulta su saldo promocional.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments/7/credits HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-gestor-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "balance": 1000
+}
+```
+
+##### Ejemplo B04-04 · Historial promocional
+
+Antes de los ajustes de este día, el historial del establecimiento 7 contiene el abono inicial 2000. El administrador general puede reutilizar esta misma ruta para consultas autorizadas.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments/7/credits/movements?page=1&pageSize=20 HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-gestor-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "items": [
+    {
+      "id": "2000",
+      "occurredAt": "2026-11-01T08:05:00Z",
+      "operationType": "admin_increase",
+      "direction": "credit",
+      "amount": 1000,
+      "balanceAfter": 1000,
+      "concept": "Incremento administrativo",
+      "origin": "human",
+      "reasonType": "promotion",
+      "comment": "Dotación promocional inicial.",
+      "details": null
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "pageSize": 20,
+    "hasNextPage": false
+  }
+}
+```
+
+##### Ejemplo B04-05 · Consulta administrativa de saldo personal
+
+El administrador general consulta la cuenta de Eva, sin que el gestor obtenga esta facultad.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/admin/users/25/credits HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "balance": 1250
+}
+```
+
+##### Ejemplo B04-06 · Consulta administrativa de movimientos personales
+
+La representación coincide con el historial personal autorizado, conservando sus permisos y privacidad.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/admin/users/25/credits/movements?page=1&pageSize=20 HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "items": [
+    {
+      "id": "1000",
+      "occurredAt": "2026-11-01T08:00:00Z",
+      "operationType": "admin_increase",
+      "direction": "credit",
+      "amount": 1250,
+      "balanceAfter": 1250,
+      "concept": "Incremento administrativo",
+      "origin": "human",
+      "reasonType": "promotion",
+      "comment": "Campaña de bienvenida.",
+      "details": null
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "pageSize": 20,
+    "hasNextPage": false
+  }
+}
+```
+
+##### Ejemplo B04-07 · Incremento personal
+
+El administrador revisa y confirma en IF-29 y envía el POST definitivo: 1250 + 250 = 1500. No hay otra propiedad de confirmación.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/users/25/credits/increases HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-admin-ilustrativo
+Content-Type: application/json
+
+{
+  "amount": 250,
+  "reasonType": "correction",
+  "comment": "Rectificación de una asignación incorrecta."
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "1001",
+  "occurredAt": "2026-11-02T09:00:00Z",
+  "operationType": "admin_increase",
+  "direction": "credit",
+  "amount": 250,
+  "balanceAfter": 1500,
+  "concept": "Incremento administrativo",
+  "origin": "human",
+  "reasonType": "correction",
+  "comment": "Rectificación de una asignación incorrecta.",
+  "details": null
+}
+```
+
+##### Ejemplo B04-08 · Reducción personal
+
+Nuevo ajuste expresamente confirmado: 1500 − 100 = 1400. Los movimientos anteriores permanecen inmutables.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/users/25/credits/decreases HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-admin-ilustrativo
+Content-Type: application/json
+
+{
+  "amount": 100,
+  "reasonType": "correction",
+  "comment": "Corrección de un abono anterior."
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "1002",
+  "occurredAt": "2026-11-02T09:10:00Z",
+  "operationType": "admin_decrease",
+  "direction": "debit",
+  "amount": 100,
+  "balanceAfter": 1400,
+  "concept": "Reducción administrativa",
+  "origin": "human",
+  "reasonType": "correction",
+  "comment": "Corrección de un abono anterior.",
+  "details": null
+}
+```
+
+##### Ejemplo B04-09 · Incremento promocional
+
+Ajuste exclusivo del administrador general: 1000 + 500 = 1500. El gestor no crea estos fondos.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/establishments/7/credits/increases HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-admin-ilustrativo
+Content-Type: application/json
+
+{
+  "amount": 500,
+  "reasonType": "promotion",
+  "comment": "Ampliación de la campaña."
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "2001",
+  "occurredAt": "2026-11-02T09:20:00Z",
+  "operationType": "admin_increase",
+  "direction": "credit",
+  "amount": 500,
+  "balanceAfter": 1500,
+  "concept": "Incremento administrativo",
+  "origin": "human",
+  "reasonType": "promotion",
+  "comment": "Ampliación de la campaña.",
+  "details": null
+}
+```
+
+##### Ejemplo B04-10 · Reducción promocional
+
+Ajuste confirmado independiente: 1500 − 200 = 1300.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/establishments/7/credits/decreases HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-admin-ilustrativo
+Content-Type: application/json
+
+{
+  "amount": 200,
+  "reasonType": "other",
+  "comment": "Regularización del saldo promocional."
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "2002",
+  "occurredAt": "2026-11-02T09:30:00Z",
+  "operationType": "admin_decrease",
+  "direction": "debit",
+  "amount": 200,
+  "balanceAfter": 1300,
+  "concept": "Reducción administrativa",
+  "origin": "human",
+  "reasonType": "other",
+  "comment": "Regularización del saldo promocional.",
+  "details": null
+}
+```
+
+##### Ejemplo B04-11 · Beneficiario por correo exacto
+
+El gestor del establecimiento 7 identifica a Eva por el correo exacto normalizado. Solo se devuelven id, name y lastName, sin saldo personal.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments/7/credits/recipients?email=eva%40example.com HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-gestor-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "id": "25",
+  "name": "Eva",
+  "lastName": "Ramos"
+}
+```
+
+##### Ejemplo B04-12 · Transferencia nueva
+
+El gestor envía una intención nueva. Se cargan 150 al establecimiento (1300 → 1150) y se abonan a Eva (1400 → 1550), con dos movimientos y una auditoría común. No se devuelve el saldo personal.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/establishments/7/credits/transfers HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-gestor-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-gestor-ilustrativo
+Content-Type: application/json
+
+{
+  "transferOperationId": "550e8400-e29b-41d4-a716-446655440000",
+  "recipientId": "25",
+  "amount": 150,
+  "concept": "Recompensa por participación en una actividad"
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "transferOperationId": "550e8400-e29b-41d4-a716-446655440000",
+  "recipientId": "25",
+  "amount": 150,
+  "occurredAt": "2026-11-02T10:00:00Z",
+  "balanceAfter": 1150
+}
+```
+
+##### Ejemplo B04-13 · Transferencia repetida reconocida
+
+Variante posterior: un ajuste independiente y autorizado de 40 deja el saldo actual promocional en 1190. Reenviar el UUID y los datos originales devuelve 200 con el instante y saldo histórico 1150 del cargo identificado; no genera otra pareja, saldo ni auditoría adicional.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/establishments/7/credits/transfers HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-gestor-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-gestor-ilustrativo
+Content-Type: application/json
+
+{
+  "transferOperationId": "550e8400-e29b-41d4-a716-446655440000",
+  "recipientId": "25",
+  "amount": 150,
+  "concept": "Recompensa por participación en una actividad"
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "transferOperationId": "550e8400-e29b-41d4-a716-446655440000",
+  "recipientId": "25",
+  "amount": 150,
+  "occurredAt": "2026-11-02T10:00:00Z",
+  "balanceAfter": 1150
+}
+```
+
+##### Ejemplo B04-14 · Saldo actual tras otras operaciones
+
+La consulta de saldo actual devuelve 1190, diferenciándolo del balanceAfter histórico 1150 de B04-13.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments/7/credits HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-gestor-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "balance": 1190
+}
+```
+
+##### Ejemplo B04-15 · UUID reutilizado con datos distintos: 409
+
+Variante posterior: el mismo UUID intenta ahora transferir 151. La identidad existente no basta para aceptar datos diferentes; no se aplica ningún efecto.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/establishments/7/credits/transfers HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-gestor-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-gestor-ilustrativo
+Content-Type: application/json
+
+{
+  "transferOperationId": "550e8400-e29b-41d4-a716-446655440000",
+  "recipientId": "25",
+  "amount": 151,
+  "concept": "Recompensa por participación en una actividad"
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Conflicto",
+  "status": 409,
+  "detail": "El identificador de transferencia ya corresponde a otros datos de operación."
+}
+```
+
+##### Ejemplo B04-16 · Reducción sin saldo suficiente: 409
+
+Eva tiene 1550 y el administrador intenta reducir 2000 tras confirmar la intención en interfaz. El rechazo no altera saldo, movimientos ni auditoría de una operación completada.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/users/25/credits/decreases HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-admin-ilustrativo
+Content-Type: application/json
+
+{
+  "amount": 2000,
+  "reasonType": "correction",
+  "comment": "Corrección solicitada."
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Conflicto",
+  "status": 409,
+  "detail": "El saldo disponible es insuficiente para la reducción."
+}
+```
+
+##### Ejemplo B04-17 · Consulta sin autenticación: 401
+
+Petición sin sesión válida; no revela datos de ninguna cuenta.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/credits/me HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "No autorizado",
+  "status": 401,
+  "detail": "Es necesario iniciar sesión para acceder a este recurso."
+}
+```
+
+##### Ejemplo B04-18 · Establecimiento ajeno: 403
+
+El gestor tiene asignado el establecimiento 7, no el 8. La ruta recibida no concede autorización.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments/8/credits HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-gestor-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Acceso denegado",
+  "status": 403,
+  "detail": "No dispone de autorización para esta operación."
+}
+```
+
+##### Ejemplo B04-19 · Ajuste sin CSRF: 403
+
+Variante de seguridad con administrador autenticado y activo pero sin token: se rechaza antes de modificar datos.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/admin/users/25/credits/increases HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+Origin: https://example.com
+Content-Type: application/json
+
+{
+  "amount": 250,
+  "reasonType": "correction",
+  "comment": "Rectificación solicitada."
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Verificación de seguridad rechazada",
+  "status": 403,
+  "detail": "La comprobación CSRF ha fallado."
+}
+```
+
+##### Ejemplo B04-20 · UUID que no es v4: 422
+
+La versión del UUID incumple el cuerpo estricto de API-132. Sesión, ámbito y CSRF son válidos; el JSON es interpretable y no se ejecuta la transferencia.
+
+Solicitud ilustrativa:
+
+```http
+POST /api/v1/establishments/7/credits/transfers HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-gestor-ilustrativa
+Origin: https://example.com
+X-CSRF-Token: csrf-gestor-ilustrativo
+Content-Type: application/json
+
+{
+  "transferOperationId": "550e8400-e29b-11d4-a716-446655440000",
+  "recipientId": "25",
+  "amount": 150,
+  "concept": "Recompensa por participación en una actividad"
+}
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 422 Unprocessable Content
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Datos no válidos",
+  "status": 422,
+  "detail": "Los datos enviados no cumplen el contrato.",
+  "errors": [
+    {
+      "source": "body",
+      "field": "/transferOperationId",
+      "code": "invalid_format",
+      "detail": "El identificador debe tener formato UUID v4 válido."
+    }
+  ]
+}
+```
+
+##### Ejemplo B04-21 · Beneficiario inexistente: 404
+
+Consulta exacta restringida al gestor autorizado, con resultado vacío de identidad. No se devuelve un listado ni se amplían los campos del beneficiario.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments/7/credits/recipients?email=ausente%40example.com HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-gestor-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "No encontrado",
+  "status": 404,
+  "detail": "No se encuentra un beneficiario válido para esta operación."
+}
+```
+
+##### Ejemplo B04-22 · Proceso diario autorizado: 204
+
+CRON_SECRET está configurado y el secreto técnico ficticio de la cabecera coincide. El proceso concluye sin fallo detectado, incluso si no hay diferencias pendientes; no devuelve datos de usuarios.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/internal/cron/membership-credits HTTP/1.1
+Host: example.com
+Accept: application/json
+Authorization: Bearer secreto-cron-ilustrativo
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 204 No Content
+Cache-Control: no-store
+```
+
+##### Ejemplo B04-23 · Proceso sin autorización: 401
+
+Variante con secreto de entorno configurado y sin cabecera válida. Una cookie de usuario tampoco sustituiría la autorización técnica. No se ejecutan asignaciones.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/internal/cron/membership-credits HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "No autorizado",
+  "status": 401,
+  "detail": "La petición no está autorizada."
+}
+```
+
+##### Ejemplo B04-24 · Proceso no disponible: 503
+
+Variante con CRON_SECRET no configurado: se rechaza de forma segura antes de efectos. El mensaje HTTP no revela esa causa ni el valor del secreto.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/internal/cron/membership-credits HTTP/1.1
+Host: example.com
+Accept: application/json
+Authorization: Bearer secreto-cron-ilustrativo
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 503 Service Unavailable
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Servicio no disponible",
+  "status": 503,
+  "detail": "El proceso no está disponible temporalmente."
+}
+```
+
+##### Ejemplo B04-25 · Interrupción técnica: 500
+
+Variante de ejecución autorizada con fallo inesperado: se revierte el abono en curso, sin deshacer abonos anteriores ya confirmados. Se registra diagnóstico técnico y la siguiente ejecución reconoce acumulados para recuperar lo pendiente. No se presume un reintento automático de Vercel.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/internal/cron/membership-credits HTTP/1.1
+Host: example.com
+Accept: application/json
+Authorization: Bearer secreto-cron-ilustrativo
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 500 Internal Server Error
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Error interno",
+  "status": 500,
+  "detail": "No se ha podido completar el proceso."
+}
+```
+
+##### Ejemplo B04-26 · Paginación incorrecta: 400
+
+page=0 incumple API-41/API-125. La validación del parámetro de consulta se diferencia del 422 del cuerpo JSON.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/credits/me/movements?page=0 HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-eva-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+Cache-Control: no-store
+
+{
+  "type": "about:blank",
+  "title": "Petición no válida",
+  "status": 400,
+  "detail": "El parámetro page debe ser un entero positivo.",
+  "errors": [
+    {
+      "source": "query",
+      "field": "page",
+      "code": "out_of_range",
+      "detail": "La primera página es 1."
+    }
+  ]
+}
+```
+
+##### Ejemplo B04-27 · Consumo y devolución como efectos internos
+
+Estado ilustrativo posterior: una reserva válida consumió 40 del saldo personal 1550 y una cancelación con derecho a devolución reintegró exactamente esos 40. El historial muestra ambos efectos, aunque el precio actual del recurso cambie. Se consulta la página con dos elementos más recientes; hay movimientos anteriores. No se documentan ni invocan aquí las peticiones de reserva o cancelación de API-B09.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/credits/me/movements?page=1&pageSize=2 HTTP/1.1
+Host: example.com
+Accept: application/json
+Cookie: __Host-caferacer.sid=sid-eva-ilustrativa
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "items": [
+    {
+      "id": "1005",
+      "occurredAt": "2026-11-02T12:00:00Z",
+      "operationType": "reservation_refund",
+      "direction": "credit",
+      "amount": 40,
+      "balanceAfter": 1550,
+      "concept": "Devolución de reserva",
+      "origin": "human",
+      "reasonType": null,
+      "comment": null,
+      "details": {
+        "membershipPeriodId": null,
+        "allocationMonth": null,
+        "reservationId": "300",
+        "originalConsumptionId": "1004",
+        "transferOperationId": null,
+        "establishmentId": null,
+        "recipientId": null
+      }
+    },
+    {
+      "id": "1004",
+      "occurredAt": "2026-11-02T11:00:00Z",
+      "operationType": "reservation_consumption",
+      "direction": "debit",
+      "amount": 40,
+      "balanceAfter": 1510,
+      "concept": "Consumo de reserva",
+      "origin": "human",
+      "reasonType": null,
+      "comment": null,
+      "details": {
+        "membershipPeriodId": null,
+        "allocationMonth": null,
+        "reservationId": "300",
+        "originalConsumptionId": null,
+        "transferOperationId": null,
+        "establishmentId": null,
+        "recipientId": null
+      }
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "pageSize": 2,
+    "hasNextPage": true
+  }
+}
+```
+
+#### Matriz de trazabilidad de API-B04
+
+La matriz relaciona operaciones o garantías con [R04 y R12 del RFTP](03_requisitos_rftp.md), [casos de uso](04_casos_de_uso.md) e [interfaces](07_navegacion_e_interfaces.md). Todas las tareas y pruebas citadas son existentes y están previstas; las referencias funcionales no acreditan por sí solas los contratos HTTP, Cron Jobs ni la concurrencia. Las verificaciones técnicas complementarias corresponden a AT-17/AT-19/AT-21 y se describen sin inventar identificadores RFTP.
+
+| Operación o garantía | Decisiones | Requisitos y funciones | Casos de uso | Actor y permiso | Interfaces | Tareas y pruebas existentes relacionadas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Saldo e historial personales mediante `credits/me` | API-122–API-126 | R04F01; R02F06 | CU-10 | Usuario autenticado y activo, identidad propia | IF-13/IF-16 | R04F01T02, R04F01T03; R04F01T02P01, R04F01T02P02, R04F01T02P03 |
+| Saldo e historial promocionales por establecimiento | API-122–API-126 | R04F01/R04F04; R02F05 | CU-22/CU-26 | Gestor del establecimiento asignado o administrador general activo | IF-25/IF-29/IF-33 | R04F04T04; R04F04T04P01, R04F04T04P02, R04F04T04P03 |
+| Saldo e historial personales por ruta administrativa | API-122/API-126 | R04F01/R04F03; R02F05 | CU-26 | Administrador general activo | IF-29 | R04F01T01 y R02F05T01; R02F05T01P01, R02F05T01P02, R02F05T01P03; representación HTTP por verificar con AT-17 |
+| Incremento administrativo personal | API-127–API-130 | R04F03; R12F04 | CU-26 | Administrador general activo, confirmación expresa y CSRF | IF-29 | R04F03T01, R04F03T03; R04F03T01P01, R04F03T01P02, R04F03T03P03, R04F03T03P04 |
+| Reducción administrativa personal | API-127–API-130 | R04F03; R12F04 | CU-26 | Administrador general activo, confirmación expresa, CSRF y saldo suficiente | IF-29 | R04F03T02; R04F03T02P01, R04F03T02P02, R04F03T02P03, R04F03T02P05 |
+| Incremento promocional | API-127–API-130 | R04F04 | CU-26 | Administrador general activo; no es facultad del gestor | IF-29 | R04F04T01, R04F04T03; R04F04T01P01, R04F04T01P04, R04F04T03P03 |
+| Reducción promocional | API-127–API-130 | R04F04 | CU-26 | Administrador general activo y saldo suficiente | IF-29 | R04F04T02, R04F04T03; R04F04T02P01, R04F04T02P02, R04F04T02P03 |
+| Identificación exacta del beneficiario | API-131 | R04F05; R02F05 | CU-22 | Gestor activo autorizado sobre el establecimiento | IF-25 | R04F05T03; R04F05T03P01, R04F05T03P03; correo exacto y protección contra abuso por verificar con AT-17 |
+| Transferencia nueva y reconocimiento de repetida | API-132–API-135 | R04F05; R12F04 | CU-22 | Gestor activo, ámbito real y CSRF; sin acceso al saldo personal ajeno | IF-25 | R04F05T01, R04F05T02; R04F05T01P01, R04F05T01P02, R04F05T01P06, R04F05T02P03; idempotencia HTTP y carreras complementarias según AT-21 |
+| Asignación inmediata en confirmación de membresía | API-118/API-119, API-137/API-138 | R03F02/R03F03; R04F02 | CU-09/CU-25; consulta en CU-10 | Confirmación por administrador general; efecto transaccional interno | IF-15/IF-28/IF-16 | R04F02T02; R04F02T02P01, R04F02T02P02, R04F02T02P03, R04F02T02P04 |
+| Asignación diaria y recuperación | API-136–API-139 | R04F02/R04F08 | Soporte de CU-09/CU-25; resultado consultable por CU-10 | Proceso automático con secreto técnico; sin sesión o CSRF de usuario | Sin pantalla de ejecución; resultado en IF-16 | R04F02T03, R04F02T04; R04F02T03P01, R04F02T03P04, R04F02T04P05, R04F02T04P06; cron y recuperación histórica requieren verificación complementaria de AT-17/AT-21 |
+| Consumo interno al confirmar reservas | API-140/API-142 | R04F06; R10 | CU-11/CU-12/CU-13 | Usuario autorizado, cuenta activa y membresía cuando proceda | IF-07/IF-08/IF-18; historial IF-16 | R04F06T01, R04F06T02; R04F06T01P01, R04F06T01P03, R04F06T02P01, R04F06T02P02; contrato de reservas pendiente en API-B09 |
+| Devolución interna al cancelar válidamente | API-141/API-142 | R04F07; R10 | CU-14/CU-21; cancelaciones de recursos relacionadas | Titular o administrador/gestor en su ámbito y plazo autorizado | IF-17/IF-24; historial IF-16 | R04F07T01, R04F07T02, R04F07T03; R04F07T01P01, R04F07T01P04, R04F07T02P02, R04F07T03P01; contratos HTTP pendientes en API-B09 |
+| Integridad, historial y auditoría común | API-143/API-144 | R04F08; R12F02/R12F03/R12F04 | CU-10/CU-22/CU-25/CU-26 y operaciones de reservas relacionadas | Historial por cuenta autorizada; registro común solo para administrador general | IF-16/IF-25/IF-29; auditoría en API-B12 | R04F08T01, R04F08T02, R12F04T01; R04F08T01P01, R04F08T02P03, R12F04T01P02, R12F04T01P07, R12F03T01P04, R12F03T01P05 |
+
+La protección de autenticación, cuenta activa, rol y titularidad mantiene R02F01T02, R02F03T01, R02F05T01 y R02F06T01. La ruta de cron tiene autorización técnica distinta y no utiliza esos permisos de usuario. API-B09 conserva los contratos de reservas y API-B12 las consultas de auditoría; citar sus dependencias no declara cerrados esos bloques ni todos los requisitos R10/R12.
+
+#### Escenarios de verificación previstos de API-B04
+
+Todos los escenarios siguientes están **PENDIENTES DE IMPLEMENTACIÓN Y EJECUCIÓN**. Las pruebas RFTP dan la base funcional; las formas HTTP, programación, seguridad, fallos y concurrencia se comprobarán además según AT-17/AT-19/AT-21, con PostgreSQL real cuando corresponda.
+
+| Escenario y resultado esperado | Referencias existentes y comprobaciones complementarias previstas |
+| --- | --- |
+| Consultar saldo e historial propios, con cuenta activa y sin exigir membresía | R04F01T02P01, R04F01T02P02 y R02F03T01P02; verificar rutas, paginación y ausencia de efectos GET ordinarios |
+| Rechazar consultas privadas ajenas o sin rol suficiente | R04F01T02P03, R04F04T04P03 y R02F05T01P03; completar comprobación HTTP de 401/403/404 y privacidad |
+| Ajustar también titulares desactivados sin habilitar su acceso privado | R04F03T01P01 y R02F03T01P02 como base; concreción aprobada de API-130, sin identificador RFTP nuevo |
+| Cancelar la confirmación del ajuste sin enviar POST; POST definitivo como confirmación | R04F03T03P03, R04F03T03P04 y R04F04T03P03; verificar interfaz y contrato de API-129 |
+| Incrementos y reducciones válidos con entero positivo, motivo, comentario y movimiento coherente | R04F03T01P01, R04F03T01P05, R04F03T02P01, R04F04T01P01 y R04F04T02P01; comprobar rechazo de propiedades desconocidas y tipos inválidos |
+| Reducción o transferencia con saldo insuficiente, sin negativos ni efectos parciales | R04F03T02P02, R04F04T02P02, R04F05T01P03 y R04F08T02P01 |
+| Transferencia correcta, incluidos beneficiarios sin membresía, con dos movimientos iguales y una auditoría | R04F05T01P01, R04F05T01P02, R04F05T01P06 y R12F04T01P07 |
+| Repetir UUID y datos iguales: 200 sin efectos, con instante y saldo promocional históricos | R04F05T01P06 y R12F04T01P06 como base; comprobar específicamente API-133/API-135 tras otros movimientos que cambien el saldo actual |
+| Reutilizar UUID con establecimiento, beneficiario, cantidad o concepto distintos: 409 | R04F05T01P06 como base de identidad común; casos HTTP de API-135 pendientes de verificar con AT-17/AT-21 |
+| Dos transferencias concurrentes con igual UUID: una sola pareja confirmada y permisos revalidados | R04F05T01P06 y R04F08T02P02 como base; ejecutar transacciones independientes y realmente solapadas según AT-21 |
+| Asignación completa y proporcional: 1200 créditos por mes y 619 del 16 al 31 de octubre de 2026 | R04F02T01P01, R04F02T01P03, R04F02T01P05 y R04F02T02P02 |
+| Mes actual cubierto, fin exclusivo y ausencia de anticipos de meses futuros | R04F02T03P01, R04F02T03P02, R04F02T03P03 y R04F02T04P02; verificar calendario local y fecha de cobertura, no mes del registro |
+| Ampliaciones y reactivaciones: varios abonos legítimos, total redondeado una sola vez y solo diferencia positiva | R04F02T04P01, R04F02T04P05, R04F02T05P02 y R04F02T05P03; sin unicidad que impida ampliaciones ni movimiento de cero |
+| Proceso diario repetido o interrumpido: recuperar mes actual e históricos pendientes sin duplicar abonos confirmados | R04F02T03P04 y R04F08T03P01 como base; recuperación histórica y fallos entre abonos requieren comprobación complementaria de API-138 según AT-17/AT-21 |
+| Proceso diario concurrente con confirmación de membresía u otra asignación | R04F02T04P06 y R04F08T02P03; probar bloqueo de cuenta anterior a lecturas, acumulado tras espera y reversión del abono fallido |
+| Cron sin secreto configurado, cabecera ausente o incorrecta; sin dependencia de sesión y CSRF | API-139 y criterios técnicos de AT-17/AT-18/AT-20; no existe prueba RFTP dedicada al secreto de cron; rechazar antes de efectos y excluir secretos de respuestas y logs |
+| Horario de cron, cambios de horario local, rutas reales y límites de Vercel Hobby | API-136/API-139 y AT-11/AT-12/AT-17; comprobar franja UTC y calendario Europe/Madrid, producción, enrutamiento sin fallback y capacidad de completar recuperación sin perder deudas por duración |
+| Consumo positivo atómico con reserva; reserva gratuita sin movimiento | R04F06T01P01, R04F06T02P01, R04F06T02P02 y modelo 5.4.8; forma HTTP de creación pendiente en API-B09 |
+| Devolución en la cuenta original y por el coste histórico, aunque cambie el precio actual | R04F07T01P01, R04F07T01P02, R04F07T01P04 y R04F07T03P01; respetar condiciones de R10 sin rediseñarlas |
+| Intentos de duplicar consumo o devolución ordinarios | R04F07T02P02, R04F08T03P02 y R04F08T03P03; verificar índices y servicio transaccional con PostgreSQL |
+| Fallos intermedios en saldo, movimiento, reserva o auditoría: reversión completa de la operación afectada | R04F05T01P06, R04F06T02P01, R04F06T02P02, R12F04T01P02 y R12F04T01P03 |
+| Historial inmutable, compensaciones nuevas y acceso al registro común restringido | R04F08T01P01, R04F08T01P02, R04F08T01P03, R12F03T01P04 y R12F03T01P05; consultas de auditoría pendientes en API-B12 |
+| Auditoría única por actuación compuesta, sin duplicarla por efectos internos ni mezclar diagnóstico técnico | R12F04T01P06, R12F04T01P07 y R12F02T03P03; comprobar principales del modelo y ausencia de auditoría funcional de operaciones revertidas |
+
+Los escenarios funcionales no sustituyen pruebas del protocolo global de bloqueos, visibilidad tras esperas, interbloqueos, reintentos o límites de ejecución. La validación documental no demuestra las garantías reales de PostgreSQL, de Vercel ni de la aplicación.
+
+#### Resultado de la revisión integral de API-B04
+
+**Fecha de revisión documental:** 02/11/2026.
+
+**Resultado documental:** DEFINIDO DOCUMENTALMENTE para API-B04 y sus seis apartados. El contraste de API-122–API-144 con permisos, R04/R12, CU-09/CU-10/CU-22/CU-25/CU-26 y reservas, modelo, arquitectura e interfaces no identifica contradicciones materiales ni decisiones esenciales sin resolver dentro del alcance confirmado. API-01–API-135 se conservan; las nuevas decisiones se limitan a API-136–API-144.
+
+Se mantienen las 12 operaciones REST de B04.1–B04.3 y se concreta una única ruta técnica de cron compatible documentalmente con Express en Vercel. La excepción a GET y al contexto de sesión/CSRF está delimitada en API-139; no cambia las operaciones de usuario. El proceso diario comparte cálculo y transacciones con membresías y recupera créditos históricos pendientes sin nuevas tablas. Consumos y devoluciones permanecen efectos internos de reservas, sin nuevos endpoints de API-B09. Se preservan los seis tipos de movimiento, los enteros, BIGINT como cadenas, UTC para instantes, calendario local, UUID v4, nulabilidad, permisos y privacidad. La repetición de transferencias conserva 200 y su resultado histórico, sin cambios de saldo ni auditoría adicional.
+
+Los 27 ejemplos HTTP, la matriz de 14 relaciones y los 23 escenarios se han revisado documentalmente: cuerpos JSON, rutas, cabeceras, respuestas, secuencias de saldos, identificadores y referencias existentes. Las comprobaciones de formato, enlaces y trazabilidad no son respuestas HTTP observadas ni pruebas de aplicación, seguridad, PostgreSQL o cron ejecutadas.
+
+**Pendientes posteriores delimitados:** configuración y despliegue efectivos de cron y CRON_SECRET, cuotas y límites de duración, capacidad real de recuperación, concreciones de seguridad y limitación contra abuso, materialización de restricciones y verificación de transacciones, reintentos y concurrencia conforme a AT-17/AT-21, incluido el protocolo global de bloqueos que continúa propuesto. API-B09 conserva contratos y efectos completos de reservas y API-B12 las consultas de auditoría. API-B05–API-B13 siguen pendientes. No se han creado configuraciones, secretos, servicios, migraciones, código ni pruebas de aplicación.
 
 ---
 
 ## 6. Registro general de decisiones y aspectos pendientes
 
-**Estado:** API-01–API-135 CONFIRMADAS — API-B01, API-B02 Y API-B03 DEFINIDOS DOCUMENTALMENTE — API-B04 EN DEFINICIÓN — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** API-01–API-144 CONFIRMADAS — API-B01, API-B02, API-B03 Y API-B04 DEFINIDOS DOCUMENTALMENTE — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El desarrollo principal de cada acuerdo figura una sola vez en los apartados de API-B01, API-B02, API-B03 o API-B04. Las referencias del registro remiten a ese desarrollo.
 
@@ -4612,6 +5715,15 @@ Este apartado registra las decisiones aprobadas durante el diseño de contratos 
 | API-133 | Resultado y privacidad de transferencias | [API-133](#api-133--resultado-y-privacidad-de-transferencias) | CU-22 y modelo de datos 4.3.2; creación 201, repetición 200 y saldo histórico | CONFIRMADO |
 | API-134 | Permisos e integridad de transferencias | [API-134](#api-134--permisos-e-integridad-de-transferencias) | R04F05, R12 y modelo de datos 5.4.4 | CONFIRMADO |
 | API-135 | Idempotencia mediante UUID v4 reutilizable | [API-135](#api-135--idempotencia-mediante-uuid-v4-reutilizable) | Modelo de datos 5.3.8/5.4.4 y AT-21; UUID reutilizable, reconocimiento y conflicto | CONFIRMADO |
+| API-136 | Ejecución automática | [API-136](#api-136--ejecución-automática) | R04F02, Vercel Cron Jobs y AT-11 | CONFIRMADO |
+| API-137 | Asignación de créditos | [API-137](#api-137--asignación-de-créditos) | API-118/API-119, R04F02 y modelo 4.3.3 | CONFIRMADO |
+| API-138 | Recuperación y concurrencia de asignaciones | [API-138](#api-138--recuperación-y-concurrencia-de-asignaciones) | R04F02/R04F08, modelo 5.4.5 y AT-21 | CONFIRMADO |
+| API-139 | Acceso protegido del proceso | [API-139](#api-139--acceso-protegido-del-proceso) | AT-04, AT-11/AT-12, AT-18 y AT-20 | CONFIRMADO |
+| API-140 | Consumo de créditos | [API-140](#api-140--consumo-de-créditos) | R04F06, R10 y modelo 5.4.8 | CONFIRMADO |
+| API-141 | Devolución de créditos | [API-141](#api-141--devolución-de-créditos) | R04F07, R10 y modelo 5.4.9/5.4.10 | CONFIRMADO |
+| API-142 | Integridad y coordinación con reservas | [API-142](#api-142--integridad-y-coordinación-con-reservas) | Modelo 5.3.8/5.4, AT-21 y API-B09 | CONFIRMADO |
+| API-143 | Integridad global de créditos | [API-143](#api-143--integridad-global-de-créditos) | R04F08, modelo 5.4.3–5.4.5 y AT-21 | CONFIRMADO |
+| API-144 | Auditoría y trazabilidad de créditos | [API-144](#api-144--auditoría-y-trazabilidad-de-créditos) | R12, modelo 5.4.13 y API-B12 | CONFIRMADO |
 
 La selección y el alcance parcial del primer incremento se recogen en el apartado [API-B01.6](#api-b016--contratos-de-establecimientos), con su trazabilidad a R05F02, CU-01 e IF-02/IF-03.
 
@@ -4637,4 +5749,4 @@ La planificación y las desviaciones temporales se mantendrán en [08 · Planifi
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 
-**Siguiente trabajo documental:** continuar API-B04.4–API-B04.6 en sus lotes, conservando el cierre documental de API-B04.1–API-B04.3 y las verificaciones de implementación pendientes. API-B04 permanece EN DEFINICIÓN y API-B05–API-B13 PENDIENTES. API-B01, API-B02 y API-B03 conservan sus cierres documentales. Las garantías de coordinación de membresías se recogen en API-115–API-121; el protocolo global de bloqueos y los límites de reintentos requieren validación posterior. El dominio concreto de API-37, la preparación inicial segura del primer administrador, las concreciones de configuración e implementación, las dependencias con créditos, reservas y trazabilidad y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.
+**Siguiente trabajo documental:** continuar con API-B05, manteniendo API-B05–API-B13 PENDIENTES y los cierres documentales de API-B01–API-B04. La ejecución efectiva de cron, las garantías transaccionales y las verificaciones de implementación permanecen pendientes. Las garantías de coordinación de membresías se recogen en API-115–API-121; el protocolo global de bloqueos y los límites de reintentos requieren validación posterior. El dominio concreto de API-37, la preparación inicial segura del primer administrador, las concreciones de configuración e implementación, las dependencias con créditos, reservas y trazabilidad y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.
