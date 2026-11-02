@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** API-01–API-04 CONFIRMADAS — PRIMER INCREMENTO SELECCIONADO Y DISEÑADO A NIVEL DE ALCANCE — CONTRATOS DETALLADOS, IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** API-01–API-13 CONFIRMADAS — CONTRATOS DE CONSULTA PÚBLICA DE ESTABLECIMIENTOS PARCIALMENTE DEFINIDOS — DETALLES DE CONTRATO, IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -107,7 +107,7 @@ La implementación de cada incremento podrá revelar necesidades de concreción.
 
 ## 4. Convenciones generales de la API
 
-**Estado:** API-01–API-04 CONFIRMADAS — RESTO DE CONVENCIONES Y CONTRATOS PENDIENTES.
+**Estado:** API-01–API-05, API-07 Y API-11 CONFIRMADAS — RESTO DE CONVENCIONES Y DETALLES DE CONTRATO PENDIENTES.
 
 Este apartado recoge las convenciones transversales confirmadas y los aspectos pendientes de definición para las operaciones de CafeRacer.
 
@@ -129,13 +129,21 @@ El idioma de la API será independiente de una eventual internacionalización de
 
 Los nombres de las colecciones de recursos utilizarán sustantivos en plural. Se mantendrá la coherencia semántica con el modelo de datos existente cuando corresponda.
 
-**Ejemplo ilustrativo:** `/api/v1/establishments` muestra la aplicación conjunta de API-01–API-03; no constituye todavía un contrato formal de consulta.
+**Ejemplo ilustrativo:** `/api/v1/establishments` muestra la aplicación conjunta de API-01–API-03. Las operaciones de consulta confirmadas se desarrollan en [6.1](#61-api-06--operaciones-de-consulta-pública-de-establecimientos).
 
-**PENDIENTE:** inventario de rutas concretas, nombres definitivos de parámetros y correspondencia entre operaciones y métodos HTTP.
+**PENDIENTE:** completar el inventario de rutas y métodos de los incrementos posteriores y la validación detallada de parámetros. Las dos operaciones del primer incremento quedan confirmadas mediante API-06.
 
 ### 4.2. Identificadores y tipos de datos intercambiados
 
-**PENDIENTE:** representación segura de identificadores PostgreSQL `BIGINT` en JavaScript y JSON, y convenciones de intercambio para fechas, importes, créditos y demás tipos pertinentes.
+#### 4.2.1. API-05 · Representación de identificadores BIGINT
+
+Los identificadores PostgreSQL `BIGINT` se intercambiarán en JSON como cadenas de texto decimales. Esta convención se aplica también a los identificadores de entidades relacionadas o anidadas.
+
+Se conservará su precisión en el backend y el frontend, evitando conversiones a `Number` que puedan perder información. No se modifica el tipo `BIGINT` del modelo de datos.
+
+**Ejemplo ilustrativo:** `{"id": "12"}`.
+
+**PENDIENTE:** validación detallada de identificadores recibidos por URL u otros medios y convenciones de intercambio para fechas, importes, créditos y demás tipos pertinentes. La representación JSON exacta de los valores decimales de las coordenadas tampoco está aprobada.
 
 ### 4.3. Solicitudes y respuestas JSON
 
@@ -149,7 +157,23 @@ El código JavaScript/JSX seguirá las convenciones habituales de `camelCase` pa
 
 **Ejemplo ilustrativo:** la columna `est_trade_name` podrá exponerse como `tradeName`; este ejemplo no fija un esquema JSON ni los campos definitivos de una respuesta.
 
-**PENDIENTE:** esquemas JSON, estructuras de recursos y colecciones, campos opcionales y tratamiento de valores ausentes.
+#### 4.3.2. API-07 · Estructura de respuestas JSON
+
+Las respuestas correctas de colecciones utilizarán un objeto contenedor con la propiedad `items`, cuyo valor será un array. Una colección vacía se representará mediante `{"items": []}`.
+
+Las consultas individuales devolverán directamente el objeto del recurso, sin contenedor adicional.
+
+Los errores conservarán el formato RFC 9457 establecido en AT-08, independiente de estas estructuras. No se incorporan todavía propiedades de paginación, recuentos ni metadatos adicionales.
+
+#### 4.3.3. API-11 · Datos opcionales ausentes
+
+Las propiedades opcionales definidas en un contrato JSON deberán estar presentes. Cuando no exista un valor, se representará mediante `null`.
+
+Esta regla no implica añadir propiedades ajenas al contrato público. Las colecciones vacías utilizan arrays vacíos, no `null`.
+
+**Ejemplo ilustrativo:** `"contactPhone": null`.
+
+Las representaciones acordadas para el primer incremento se desarrollan en el apartado 6. Sus detalles todavía abiertos y los esquemas de operaciones posteriores permanecen pendientes.
 
 ### 4.4. Validación de entradas
 
@@ -188,7 +212,7 @@ Referencias principales:
 ### 5.1. Alcance inicial confirmado
 
 - Consulta del listado de establecimientos activos.
-- Consulta de la ficha individual de un establecimiento activo.
+- Consulta de la ficha individual de un establecimiento activo, con sus servicios integrados en la misma respuesta.
 - Integración real entre React, Express y PostgreSQL.
 - Uso de datos persistidos, con preparación reproducible de los datos de prueba.
 - Pruebas correspondientes al recorrido implementado.
@@ -206,7 +230,7 @@ La consulta será pública, sin requerir autenticación ni membresía, y respeta
 
 Este alcance no equivale a la cobertura completa de R05F02, CU-01 ni de IF-02 e IF-03. R05F02 incluye información y recursos cuya implementación completa no queda acreditada por este incremento; IF-02 e IF-03 también relacionan geolocalización y accesos privados que permanecen fuera de su alcance inicial. Las exclusiones no eliminan esos contenidos ni funcionalidades del proyecto.
 
-Los contratos completos, esquemas JSON, nombres definitivos de parámetros, códigos de respuesta, estructuras de errores y convenciones de paginación siguen pendientes. También permanece pendiente la representación de identificadores PostgreSQL `BIGINT` en JavaScript y JSON, según 4.2.
+Las operaciones y representaciones acordadas se desarrollan en el apartado 6, aplicando la representación de identificadores de API-05. Los contratos siguen parcialmente definidos: permanecen pendientes los códigos HTTP y contratos de error concretos, la validación detallada de parámetros, la representación JSON de coordenadas decimales y los criterios de inclusión o filtrado de servicios según su disponibilidad. Tampoco se han definido paginación, filtros ni ordenación.
 
 La selección y el diseño a nivel de alcance no acreditan código implementado ni pruebas ejecutadas. La finalización posterior de este incremento parcial tampoco implicará que todos los requisitos e interfaces relacionados estén completamente implementados o probados.
 
@@ -214,7 +238,7 @@ La selección y el diseño a nivel de alcance no acreditan código implementado 
 
 ## 6. Contratos de operaciones por incremento funcional
 
-**Estado:** PENDIENTE DE DESARROLLO PROGRESIVO.
+**Estado:** API-06, API-08–API-10, API-12 Y API-13 CONFIRMADAS — CONTRATOS DEL PRIMER INCREMENTO PARCIALMENTE DEFINIDOS — NO IMPLEMENTADOS NI PROBADOS.
 
 Cada conjunto de contratos se incorporará cuando se haya confirmado su alcance y antes de implementar las operaciones correspondientes.
 
@@ -234,6 +258,99 @@ Para cada operación se documentará, en la medida necesaria:
 Las operaciones relacionadas podrán compartir esquemas y convenciones, evitando duplicar definiciones comunes.
 
 No se incorporarán endpoints sin una necesidad funcional identificada en la documentación existente.
+
+### 6.1. API-06 · Operaciones de consulta pública de establecimientos
+
+Se confirman las siguientes operaciones del primer incremento:
+
+| Operación | Finalidad | Representación de respuesta correcta | Interfaz |
+| --- | --- | --- | --- |
+| `GET /api/v1/establishments` | Listado público de establecimientos activos | Colección de `EstablishmentSummary` bajo `items`, conforme a API-07 | IF-02 |
+| `GET /api/v1/establishments/{id}` | Información pública de un establecimiento activo | Objeto `EstablishmentDetail` directo, conforme a API-07 | IF-03 |
+
+Ambas operaciones son accesibles sin autenticación, no modifican datos y excluyen los establecimientos inactivos.
+
+Su trazabilidad principal corresponde a R05F02, CU-01 e IF-02/IF-03, con las referencias y el alcance parcial del [apartado 5](#5-primer-incremento-funcional-vertical). Se aplican las convenciones generales de API-01–API-05, API-07 y API-11.
+
+**PENDIENTE:** códigos HTTP concretos, validaciones de parámetros y contratos de error. La notación `{id}` identifica el recurso seleccionado, sin cerrar la validación detallada de su valor.
+
+### 6.2. API-08 · Representaciones de establecimientos
+
+Se establecen dos representaciones públicas:
+
+- `EstablishmentSummary`: información común necesaria para tarjetas y listados.
+- `EstablishmentDetail`: reutiliza conceptualmente los campos de `EstablishmentSummary` y añade información pública para la ficha individual.
+
+La representación pública no equivale a exponer todas las columnas de PostgreSQL. La reutilización es conceptual: no es necesario introducir una infraestructura compleja de serialización ni se decide todavía la organización concreta de módulos o archivos de código, conforme a AT-06.
+
+### 6.3. API-09 · Campos de EstablishmentSummary
+
+Las tres propiedades siguientes son obligatorias:
+
+| Propiedad | Tipo JSON | Origen |
+| --- | --- | --- |
+| `id` | string decimal, conforme a API-05 | `establishments.est_id` |
+| `tradeName` | string | `establishments.est_trade_name` |
+| `address` | string | `establishments.est_address` |
+
+No se incorporarán otros campos al resumen sin una decisión posterior.
+
+### 6.4. API-10 · Campos de EstablishmentDetail
+
+Además de los tres campos de `EstablishmentSummary`, incluirá los siguientes datos de `establishments`:
+
+| Propiedad | Origen | Condición |
+| --- | --- | --- |
+| `description` | `est_description` | Opcional |
+| `latitude` | `est_latitude` | Obligatoria en establecimientos activos |
+| `longitude` | `est_longitude` | Obligatoria en establecimientos activos |
+| `openingHours` | `est_opening_hours` | Opcional |
+| `contactPhone` | `est_contact_phone` | Opcional |
+| `contactEmail` | `est_contact_email` | Opcional |
+| `operationalNotices` | `est_operational_notices` | Opcional |
+
+Las propiedades opcionales estarán presentes y utilizarán `null` cuando no exista un valor, conforme a API-11. La obligación de ambas coordenadas en establecimientos activos conserva la regla de [5.3.5 del modelo de datos](05_modelo_de_datos.md#535-establecimientos-y-servicios); su representación JSON exacta como valores decimales permanece pendiente de aprobación.
+
+La propiedad `services` se incorpora mediante API-12 y API-13. No se incluirán automáticamente `active` ni campos administrativos en este contrato público.
+
+### 6.5. API-12 · Servicios integrados en EstablishmentDetail
+
+`EstablishmentDetail` incluirá la propiedad `services`, cuyo valor será un array de servicios concretos asociados al establecimiento. Si no existen servicios, se devolverá `"services": []`.
+
+La ficha obtendrá los servicios en la misma respuesta, sin requerir una segunda petición. No se crearán endpoints independientes de servicios para este primer incremento.
+
+### 6.6. API-13 · Representación de servicios y tipos
+
+Cada elemento de `services` tendrá las siguientes propiedades:
+
+| Propiedad | Tipo o estructura | Origen |
+| --- | --- | --- |
+| `id` | string decimal, conforme a API-05 | `establishment_services.esv_id` |
+| `type` | objeto | Relación con `service_types` |
+| `name` | string o null | `establishment_services.esv_name` |
+| `description` | string o null | `establishment_services.esv_description` |
+| `available` | boolean | `establishment_services.esv_available` |
+
+El objeto `type` contendrá:
+
+| Propiedad | Tipo JSON | Origen |
+| --- | --- | --- |
+| `id` | string decimal, conforme a API-05 | `service_types.stp_id` |
+| `name` | string | `service_types.stp_name` |
+
+Se mantiene la diferencia entre el tipo común del servicio y el servicio concreto de cada establecimiento. Las propiedades `name` y `description` del servicio concreto conservarán su presencia con `null` cuando no tengan valor, conforme a API-11.
+
+No se introducen restricciones de unicidad adicionales: el modelo no exige un único servicio por tipo ni por nombre dentro de un establecimiento. El campo `available` está confirmado, pero los criterios de inclusión o filtrado de servicios según su disponibilidad deberán concretarse posteriormente si resulta necesario.
+
+### 6.7. Aspectos pendientes de los contratos del primer incremento
+
+- Códigos HTTP y respuestas de error concretas, respetando RFC 9457 y AT-08.
+- Validación detallada de identificadores y demás parámetros mediante Zod.
+- Conversión y formato JSON de las coordenadas decimales.
+- Criterios de inclusión o filtrado de servicios según su disponibilidad, si resultan necesarios.
+- Paginación, filtros y ordenación, todavía no definidos.
+
+La integración de imágenes con Vercel Blob conserva la exclusión del primer incremento indicada en 5.2. Los acuerdos anteriores no acreditan endpoints, persistencia ni interfaces implementados, ni pruebas ejecutadas.
 
 ---
 
@@ -266,9 +383,9 @@ Se distinguirán las pruebas previstas, diseñadas, implementadas y efectivament
 
 ## 8. Registro de decisiones y aspectos pendientes
 
-**Estado:** API-01–API-04 CONFIRMADAS — PRIMER INCREMENTO SELECCIONADO A NIVEL DE ALCANCE — CONTRATOS DE OPERACIONES PENDIENTES.
+**Estado:** API-01–API-13 CONFIRMADAS — CONTRATOS DEL PRIMER INCREMENTO PARCIALMENTE DEFINIDOS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
-Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El contenido de cada acuerdo se desarrolla en el apartado 4.
+Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El contenido de cada acuerdo se desarrolla en los apartados 4 y 6.
 
 | Identificador | Decisión | Desarrollo | Condicionantes relacionados | Estado |
 | --- | --- | --- | --- | --- |
@@ -276,6 +393,15 @@ Este apartado registra las decisiones aprobadas durante el diseño de contratos 
 | API-02 | Idioma de los recursos | [4.1.2](#412-api-02--idioma-de-los-recursos) | AT-07 y N-01 | CONFIRMADO |
 | API-03 | Recursos en plural | [4.1.3](#413-api-03--recursos-en-plural) | AT-07 y convenciones del modelo de datos | CONFIRMADO |
 | API-04 | Nomenclatura de propiedades JSON | [4.3.1](#431-api-04--nomenclatura-de-propiedades-json) | AT-06, AT-07 y convenciones del modelo de datos | CONFIRMADO |
+| API-05 | Representación de identificadores BIGINT | [4.2.1](#421-api-05--representación-de-identificadores-bigint) | PK y FK del modelo de datos; N-01 | CONFIRMADO |
+| API-06 | Operaciones de consulta pública de establecimientos | [6.1](#61-api-06--operaciones-de-consulta-pública-de-establecimientos) | R05F02, CU-01, IF-02/IF-03 y AT-07 | CONFIRMADO |
+| API-07 | Estructura de respuestas JSON | [4.3.2](#432-api-07--estructura-de-respuestas-json) | AT-07 y AT-08 | CONFIRMADO |
+| API-08 | Representaciones de establecimientos | [6.2](#62-api-08--representaciones-de-establecimientos) | AT-06, R05F02 e IF-02/IF-03 | CONFIRMADO |
+| API-09 | Campos de EstablishmentSummary | [6.3](#63-api-09--campos-de-establishmentsummary) | `establishments`, API-04, API-05 e IF-02 | CONFIRMADO |
+| API-10 | Campos de EstablishmentDetail | [6.4](#64-api-10--campos-de-establishmentdetail) | `establishments`, API-08, API-09 e IF-03 | CONFIRMADO |
+| API-11 | Datos opcionales ausentes | [4.3.3](#433-api-11--datos-opcionales-ausentes) | AT-07 y datos opcionales del modelo | CONFIRMADO |
+| API-12 | Servicios integrados en EstablishmentDetail | [6.5](#65-api-12--servicios-integrados-en-establishmentdetail) | R05F02, CU-01 e IF-03 | CONFIRMADO |
+| API-13 | Representación de servicios y tipos | [6.6](#66-api-13--representación-de-servicios-y-tipos) | `establishment_services`, `service_types`, API-05 y API-11 | CONFIRMADO |
 
 La selección y el alcance parcial del primer incremento se recogen en el [apartado 5](#5-primer-incremento-funcional-vertical), con su trazabilidad a R05F02, CU-01 e IF-02/IF-03.
 
@@ -285,7 +411,7 @@ Las propuestas pendientes no se presentarán como acuerdos confirmados.
 
 Los cambios posteriores deberán conservar la coherencia con los documentos de requisitos, permisos, modelo de datos, arquitectura y navegación.
 
-**PENDIENTE:** completar las convenciones todavía abiertas del apartado 4 y definir progresivamente los contratos del apartado 6. API-01–API-04 no cierran el diseño de contratos ni resuelven el tratamiento de `BIGINT` en JSON.
+**PENDIENTE:** completar las convenciones todavía abiertas del apartado 4 y los detalles de contrato de [6.7](#67-aspectos-pendientes-de-los-contratos-del-primer-incremento), antes de implementar las operaciones afectadas. API-01–API-13 no cierran el diseño completo de contratos ni acreditan implementación o pruebas.
 
 ---
 
@@ -301,4 +427,4 @@ La planificación y las desviaciones temporales se mantendrán en [08 · Planifi
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 
-**Siguiente trabajo:** resolver, una a una, las convenciones transversales pendientes y definir los contratos necesarios para el incremento de consulta pública de establecimientos antes de implementar sus operaciones.
+**Siguiente trabajo:** completar los detalles pendientes de los contratos de consulta pública de establecimientos, incluidos códigos HTTP, errores, validación de parámetros y representación JSON de coordenadas, y concretar la inclusión o filtrado de servicios según su disponibilidad si resulta necesario, antes de implementar las operaciones afectadas.
