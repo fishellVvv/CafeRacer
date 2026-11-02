@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 Y API-B02 DEFINIDOS DOCUMENTALMENTE — API-B03 EN DEFINICIÓN — API-B04–API-B13 PENDIENTES — API-01–API-114 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 Y API-B02 DEFINIDOS DOCUMENTALMENTE — API-B03 EN DEFINICIÓN — API-B04–API-B13 PENDIENTES — API-01–API-121 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -132,7 +132,7 @@ La organización confirmada distribuye los contratos en 13 bloques temáticos. E
 
 ### 4.1. Identificadores y estados documentales
 
-`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7`, `API-B02.1`–`API-B02.8` y `API-B03.1`–`API-B03.7` identifican los apartados de los tres primeros. Son independientes de las decisiones `API-01`–`API-114` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
+`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7`, `API-B02.1`–`API-B02.8` y `API-B03.1`–`API-B03.7` identifican los apartados de los tres primeros. Son independientes de las decisiones `API-01`–`API-121` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
 
 Este mapa es planificación documental de contratos: no añade estimaciones temporales ni modifica los bloques históricos o las horas de `08`.
 
@@ -154,7 +154,7 @@ El mapa refleja el progreso actual. Las revisiones fechadas de cierre de API-B01
 | --- | --- | --- | --- | --- | --- |
 | API-B01 | Convenciones generales y consulta pública de establecimientos | Convenciones transversales y primer incremento de listado y ficha pública | R05F02; CU-01; IF-02/IF-03; AT-06–AT-08 y AT-17 | DEFINIDO DOCUMENTALMENTE | [API-B01](#5-api-b01--convenciones-generales-y-consulta-pública-de-establecimientos) |
 | API-B02 | Usuarios, autenticación y seguridad | Cuentas, perfiles, sesiones, permisos y protección CSRF | R01 y R02; CU-06–CU-08 y CU-24; AT-08, AT-09 y AT-19 | DEFINIDO DOCUMENTALMENTE | [API-B02](#api-b02--usuarios-autenticación-y-seguridad); ocho apartados definidos y revisión en API-86 |
-| API-B03 | Membresías | Solicitudes, confirmación y vigencia de membresías | R03; CU-09 y CU-25; AT-09 y AT-21 | EN DEFINICIÓN | [API-B03](#api-b03--membresías); API-B03.1–API-B03.5 definidos y API-B03.6–API-B03.7 pendientes |
+| API-B03 | Membresías | Solicitudes, confirmación y vigencia de membresías | R03; CU-09 y CU-25; AT-09 y AT-21 | EN DEFINICIÓN | [API-B03](#api-b03--membresías); API-B03.1–API-B03.6 definidos y API-B03.7 pendiente |
 | API-B04 | Créditos | Saldos, movimientos, transferencias y ajustes previstos | R04; CU-10, CU-22 y CU-26; AT-04 y AT-21 | PENDIENTE | Sin sección de desarrollo |
 | API-B05 | Gestión y localización de establecimientos | Información operativa, administración de locales y proximidad | R05F03–R05F06; CU-02, CU-16 y CU-23; AT-07 y AT-08 | PENDIENTE | Sin sección de desarrollo |
 | API-B06 | Rutas y archivos GPX | Consulta, gestión, publicación y descarga protegida de rutas | R06; CU-03, CU-15, CU-19 y CU-27; AT-10 y AT-21 | PENDIENTE | Sin sección de desarrollo |
@@ -205,13 +205,13 @@ API-B02 queda **DEFINIDO DOCUMENTALMENTE** junto con sus ocho apartados tras la 
 | --- | --- | --- | --- | --- | --- |
 | API-B03.1 | Modalidades, precios y representaciones | DEFINIDO DOCUMENTALMENTE | API-88 y API-89 | Configuración de tarifas en el backend, implementación y verificación; sin nuevas entidades | [API-B03.1](#api-b031--modalidades-precios-y-representaciones) |
 | API-B03.2 | Consulta de membresía propia y cálculo informativo | DEFINIDO DOCUMENTALMENTE | API-90–API-93; concreciones de API-95/API-99 | Representación completada en API-108/API-109; implementación y pruebas | [API-B03.2](#api-b032--consulta-de-membresía-propia-y-cálculo-informativo) |
-| API-B03.3 | Creación, modificación y nueva aceptación de solicitudes | DEFINIDO DOCUMENTALMENTE | API-94–API-100; R03F01–R03F04 y CU-09/CU-25 | Coordinación en API-B03.6; implementación y verificación | [API-B03.3](#api-b033--creación-modificación-y-nueva-aceptación-de-solicitudes) |
-| API-B03.4 | Consulta administrativa y confirmación | DEFINIDO DOCUMENTALMENTE | API-101–API-107; R03F02/R03F03; CU-25 e IF-28 | Coordinación en API-B03.6; créditos y trazabilidad en API-B04/API-B12; implementación y verificación | [API-B03.4](#api-b034--consulta-administrativa-y-confirmación) |
-| API-B03.5 | Cálculo de periodos, renovaciones y caducidad | DEFINIDO DOCUMENTALMENTE | API-108–API-114; R03F03–R03F05 y API-91/API-92 | Coordinación en API-B03.6, verificación en API-B03.7 y créditos en API-B04; implementación y pruebas | [API-B03.5](#api-b035--cálculo-de-periodos-renovaciones-y-caducidad) |
-| API-B03.6 | Integridad, concurrencia y coordinación con créditos | PENDIENTE | Modelo de datos, AT-21, R04 y API-B04 | Coordinación transaccional, concurrencia y asignaciones de créditos | [API-B03.6](#api-b036--integridad-concurrencia-y-coordinación-con-créditos) |
+| API-B03.3 | Creación, modificación y nueva aceptación de solicitudes | DEFINIDO DOCUMENTALMENTE | API-94–API-100; R03F01–R03F04 y CU-09/CU-25 | Validación del protocolo global de bloqueos; implementación y verificación | [API-B03.3](#api-b033--creación-modificación-y-nueva-aceptación-de-solicitudes) |
+| API-B03.4 | Consulta administrativa y confirmación | DEFINIDO DOCUMENTALMENTE | API-101–API-107; R03F02/R03F03; CU-25 e IF-28 | Créditos y trazabilidad en API-B04/API-B12; validación transaccional, implementación y verificación | [API-B03.4](#api-b034--consulta-administrativa-y-confirmación) |
+| API-B03.5 | Cálculo de periodos, renovaciones y caducidad | DEFINIDO DOCUMENTALMENTE | API-108–API-114; R03F03–R03F05 y API-91/API-92 | Verificación en API-B03.7 y créditos en API-B04; validación transaccional, implementación y pruebas | [API-B03.5](#api-b035--cálculo-de-periodos-renovaciones-y-caducidad) |
+| API-B03.6 | Integridad, concurrencia y coordinación con créditos | DEFINIDO DOCUMENTALMENTE | API-115–API-121; modelo de datos, AT-21 y R04 | Protocolo global y reintentos por validar; contratos de API-B04/API-B12; implementación y pruebas | [API-B03.6](#api-b036--integridad-concurrencia-y-coordinación-con-créditos) |
 | API-B03.7 | Ejemplos HTTP, trazabilidad, verificación y cierre | PENDIENTE | R03, CU-09/CU-25 y AT-17 | Ejemplos, trazabilidad detallada, verificaciones previstas y revisión conjunta | [API-B03.7](#api-b037--ejemplos-http-trazabilidad-verificación-y-cierre) |
 
-API-B03 permanece **EN DEFINICIÓN**. Sus cinco primeros apartados recogen API-88–API-114; los dos restantes continúan pendientes. API-95 concreta el cálculo informativo, API-99 la solicitud pendiente y API-108/API-109 la representación de membresía y periodos. Los estados documentales no acreditan implementación ni pruebas ejecutadas.
+API-B03 permanece **EN DEFINICIÓN**. Sus seis primeros apartados recogen API-88–API-121; solo API-B03.7 continúa pendiente. API-95 concreta el cálculo informativo, API-99 la solicitud pendiente y API-108/API-109 la representación de membresía y periodos. Los estados documentales no acreditan implementación ni pruebas ejecutadas.
 
 ---
 
@@ -3274,9 +3274,101 @@ Son relaciones documentales con pruebas previstas, no pruebas de aplicación eje
 
 ### API-B03.6 · Integridad, concurrencia y coordinación con créditos
 
-**Estado documental:** PENDIENTE.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-Pendientes las concreciones de integridad y concurrencia del bloque, con dependencia de API-B04 y coordinación transaccional según AT-21 y el modelo. No se desarrollan contratos completos de créditos.
+API-115–API-121 concretan las garantías de API-B03.3–API-B03.5 conforme a D03, R03, R04F02, R12 y [AT-21](06_arquitectura.md#54-at-21--transacciones-concurrencia-e-idempotencia). Atienden las remisiones anteriores a este apartado, conservando la validación pendiente del protocolo global de bloqueos y de su implementación. No añaden operaciones HTTP ni desarrollan los contratos completos de créditos o auditoría.
+
+#### API-115 · Integridad de solicitudes, membresías y periodos
+
+Tras cada operación confirmada se mantendrán las invariantes de [4.3.1](05_modelo_de_datos.md#431-membresías-y-confirmación-de-solicitudes), [5.3.2](05_modelo_de_datos.md#532-membresías-y-solicitudes) y [5.3.3 del modelo](05_modelo_de_datos.md#533-periodos-y-propuesta-de-exclusión-temporal):
+
+| Invariante | Responsabilidad documentada |
+| --- | --- |
+| Como máximo una membresía por usuario y una solicitud `pending` por usuario | Unicidad de `memberships.mbr_usr_id` e índice único parcial de solicitudes pendientes |
+| Cada solicitud confirmada origina exactamente un periodo y cada periodo procede de una única solicitud confirmada | FK obligatoria y unicidad de `membership_periods.mpe_mrq_id` limitan las referencias y duplicados; el servicio transaccional comprueba el estado y la existencia del periodo requerido |
+| Una solicitud pendiente no tiene periodo confirmado; solicitud, membresía y periodo corresponden al mismo usuario | Comprobaciones coordinadas entre tablas del servicio transaccional; las FK por sí solas no acreditan estas condiciones |
+| Toda membresía creada tiene al menos un periodo confirmado | Creación conjunta de membresía y primer periodo; una unicidad no garantiza su existencia |
+| Periodos sin solapamientos; se admiten periodos consecutivos con fin exclusivo e inicio inclusivo coincidentes | Restricciones de fechas y propuesta de exclusión temporal GiST con `btree_gist`; comprobación coordinada del servicio |
+| Modalidades y estados válidos, fechas coherentes y condiciones históricas conservadas | Dominios y comprobaciones de fila del modelo, junto con selección de tarifas, validación de aceptación y protección de históricos por el servicio |
+
+Se conservan esas restricciones documentadas sin añadir otras. La disponibilidad de `btree_gist`, la materialización de la exclusión temporal y sus pruebas siguen pendientes; no se atribuye a la propuesta una garantía ya ejecutada.
+
+#### API-116 · Coordinación transaccional de membresías
+
+Se aplicará el aislamiento inicial `READ COMMITTED`, con una única conexión `pg` adquirida y compartida durante toda la transacción funcional, bloqueos explícitos de filas cuando corresponda y revalidación de identidad, titularidad, permisos, estados, versiones y condiciones después de adquirir los bloqueos necesarios. Los cambios obligatorios se confirmarán o revertirán conjuntamente, conforme a AT-21 y [5.4.1 del modelo](05_modelo_de_datos.md#541-confirmación-de-membresías).
+
+La confirmación coordinará solicitud pendiente, membresía existente o su creación, nuevo periodo, cuenta personal de créditos, movimientos y saldos correspondientes y registro funcional obligatorio. Esta enumeración de efectos no establece un orden de bloqueo.
+
+Se conserva expresamente la [propuesta común de 5.4.11](05_modelo_de_datos.md#5411-propuesta-común-de-orden-de-bloqueos-y-dependencias): establecimientos y usuarios; rutas y productos; solicitudes y membresías; eventos, salidas, bloques y reservas; cuentas de créditos; y archivos. Dentro de cada nivel, la propuesta ordena por tabla y PK ascendente, y las cuentas por `cac_id` ascendente. Solo afecta a las filas necesarias; los periodos se modifican tras coordinar su raíz y el registro común se inserta al final, antes de confirmar. El orden global sigue siendo una **propuesta técnica pendiente de validación**, no un protocolo adoptado definitivamente ni demostrado.
+
+Se mantiene la garantía ya acordada de [4.3.3 del modelo](05_modelo_de_datos.md#433-asignaciones-por-membresía): adquirir el bloqueo de la cuenta personal antes de consultar cobertura y acumulado de créditos, y mantenerlo hasta confirmar o revertir. Coordinar antes la raíz de membresía no autoriza a anticipar esas lecturas. El saldo también se releerá bajo bloqueo según [5.4.3](05_modelo_de_datos.md#543-saldo-movimiento-y-concurrencia-en-una-cuenta). No se fijan instrucciones SQL ni niveles de bloqueo o aislamiento adicionales.
+
+#### API-117 · Conflictos entre operaciones simultáneas
+
+Las operaciones volverán a comprobar el estado persistido bajo la coordinación correspondiente:
+
+| Operaciones concurrentes | Garantía requerida |
+| --- | --- |
+| Dos creaciones de solicitudes pendientes del mismo usuario | No se crean dos solicitudes pendientes; la comprobación previa se complementa con el índice único parcial |
+| Dos modificaciones de una solicitud | Una versión anterior no sobrescribe una aceptación posterior |
+| Modificación y confirmación | No se confirman una versión obsoleta ni condiciones sin aceptación vigente |
+| Dos confirmaciones administrativas | La solicitud solo origina un periodo y los créditos correspondientes una vez |
+| Confirmación y operaciones de créditos relacionadas | Bloqueo de cuenta, lecturas actualizadas y coordinación de saldo, movimientos y acumulado impiden abonos duplicados o resultados inconsistentes |
+
+Los conflictos funcionales se comunicarán mediante `409 Conflict`, según API-B01, API-100 y API-106. Por ejemplo, ante dos confirmaciones simultáneas de una misma solicitud, solo una podrá completarse válidamente; la otra reconocerá el estado ya confirmado y no generará nuevos efectos, sin presuponer cuál prevalece. Una operación revertida no quedará registrada como completada en la auditoría funcional. No se añaden mecanismos de idempotencia ni estados intermedios.
+
+#### API-118 · Coordinación de créditos por mes natural
+
+Se conservan R04F02, [4.3.3](05_modelo_de_datos.md#433-asignaciones-por-membresía) y [5.4.5 del modelo](05_modelo_de_datos.md#545-asignaciones-mensuales-y-coordinación-con-reservas). Bajo el bloqueo de cuenta exigido por API-116, para cada usuario y mes natural se procederá a:
+
+1. Identificar todos los periodos confirmados que aporten cobertura al mes.
+2. Obtener la unión de sus días cubiertos dentro del mes, respetando inicio inclusivo y fin exclusivo y contando cada día una sola vez.
+3. Calcular `1200 × días cubiertos / días naturales del mes`.
+4. Redondear el total una sola vez al entero más cercano, con los medios hacia arriba.
+5. Consultar los abonos por membresía ya registrados para ese usuario y mes, con independencia del periodo asociado a cada movimiento y del saldo disponible.
+6. Restar esos abonos del total calculado y generar únicamente un abono adicional si la diferencia es positiva.
+
+La base es de **1.200 créditos enteros por mes completamente cubierto**. Se conserva el ejemplo de octubre de 2026: del 16 al 31, ambos incluidos, corresponden 619 créditos. Consumos, ajustes y transferencias de otros tipos no forman parte del acumulado de asignaciones por membresía; tampoco se sumarán prorrateos redondeados de forma independiente.
+
+La cobertura no se limita al periodo asociado a un movimiento. Ese periodo se elegirá entre los que aportan cobertura al mes, por mayor `mpe_start_date` y, a igualdad, menor `mpe_id`, según el criterio confirmado del modelo. No habrá unicidad por usuario–mes ni periodo–mes que impida varios abonos legítimos por ampliación. La prevención de duplicados corresponde al bloqueo de cuenta, la lectura actualizada del acumulado y la transacción, sin desarrollar aquí la consulta completa de movimientos de API-B04.
+
+#### API-119 · Asignaciones durante la confirmación
+
+Se distinguen los efectos inmediatos de la confirmación:
+
+| Situación | Tratamiento de créditos |
+| --- | --- |
+| Primera activación | Calcular la cobertura del mes local de confirmación y conceder inmediatamente el proporcional correspondiente, contando completo ese día y sin acreditar días anteriores |
+| Renovación anticipada | Incorporar el nuevo periodo; si solo amplía meses futuros, no adelantar sus créditos y permitir `creditsAssigned: 0` |
+| Renovación tras expirar | Calcular la nueva cobertura desde la confirmación, considerando lo ya asignado por membresía en ese mes y abonando solo la diferencia positiva |
+
+Ampliar la cobertura de un mes ya acreditado no generará un segundo abono completo ni perderá la diferencia adicional procedente. No se registrarán movimientos ficticios de cero créditos. `creditsAssigned` conserva el significado de API-105: cantidad asignada inmediatamente por esta operación, sin representar el saldo total ni asignaciones futuras.
+
+Los créditos de meses posteriores se asignarán cuando corresponda según R04. El proceso periódico y sus contratos quedan en API-B04; no se fija otro mecanismo técnico de ejecución.
+
+#### API-120 · Atomicidad de créditos y auditoría
+
+Solicitud confirmada, membresía, periodo, cuenta personal, movimientos necesarios, saldo resultante y registro funcional obligatorio formarán parte de la misma transacción PostgreSQL. Si falla cualquier efecto obligatorio se revertirá la operación completa, conforme a API-106 y [R12F04](03_requisitos_rftp.md#r12f04--integridad-y-protección-de-la-trazabilidad).
+
+No podrán quedar confirmadas una solicitud sin periodo, una membresía nueva sin primer periodo, un periodo con asignación inmediata obligatoria omitida, un incremento de saldo sin su movimiento, un movimiento sin saldo consistente ni una operación sin su auditoría requerida. Tampoco persistirá una auditoría de operación completada si se revierte la transacción funcional.
+
+La auditoría funcional persistida se distingue de los registros técnicos de diagnóstico de AT-20. Se reutilizan las definiciones del modelo sin duplicar tipos de operación ni movimientos; sus representaciones y endpoints completos corresponden a API-B04 y API-B12. Estas garantías siguen pendientes de implementación y pruebas reales.
+
+#### API-121 · Reintentos, duplicados y resultados ambiguos
+
+Se mantiene la estrategia de AT-21:
+
+| Situación | Tratamiento |
+| --- | --- |
+| Conflicto técnico transitorio | Podrá justificar reintentos controlados y limitados desde el backend, repitiendo la transacción completa con nuevas lecturas y validaciones; se contemplan `40001` y `40P01`, con límites y esperas concretos pendientes |
+| Error de negocio | Devolver el error HTTP previsto, sin efectos parciales ni reintentos automáticos indiscriminados |
+| Petición repetida o confirmación incierta | Consultar el estado persistido antes de repetir; utilizar identificador estable, estado y versiones de la solicitud cuando permitan reconocer con seguridad el resultado |
+
+Una transacción revertida no tiene los efectos de una operación completada cuya respuesta HTTP se perdió. En este último caso, una solicitud ya confirmada no generará otro periodo ni créditos; intentar confirmarla de nuevo mantiene el `409 Conflict` acordado. No se promete recuperar automáticamente una respuesta anterior idéntica ni una garantía universal de ejecución exactamente una vez, ni se añaden tablas o tokens de idempotencia.
+
+El cliente no repetirá automáticamente una mutación sensible de resultado incierto. El listado de solicitudes pendientes, por sí solo, no demuestra todos los resultados históricos de confirmación ni basta para decidir una repetición segura; no se añade un endpoint de recuperación.
+
+**Límites y dependencias:** API-B04 conserva los contratos completos de créditos y la asignación periódica; API-B09, las reservas relacionadas; API-B12, la auditoría y sus consultas; y API-B03.7, los ejemplos HTTP, trazabilidad, escenarios y cierre documental. La validación del orden global, límites de reintentos y mecanismos concretos por operación, junto con implementación y pruebas reales de integridad y concurrencia, continúa pendiente conforme a AT-17 y AT-21. No se añaden infraestructura, bibliotecas, entidades, columnas, estados o endpoints ni se alteran calendarios o tarifas.
 
 ### API-B03.7 · Ejemplos HTTP, trazabilidad, verificación y cierre
 
@@ -3290,7 +3382,7 @@ Se mantienen exclusivamente `pending` y `confirmed` como estados de solicitud de
 
 ## 6. Registro general de decisiones y aspectos pendientes
 
-**Estado:** API-01–API-114 CONFIRMADAS — API-B01 Y API-B02 DEFINIDOS DOCUMENTALMENTE — API-B03 EN DEFINICIÓN — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** API-01–API-121 CONFIRMADAS — API-B01 Y API-B02 DEFINIDOS DOCUMENTALMENTE — API-B03 EN DEFINICIÓN — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El desarrollo principal de cada acuerdo figura una sola vez en los apartados de API-B01, API-B02 o API-B03. Las referencias del registro remiten a ese desarrollo.
 
@@ -3410,6 +3502,13 @@ Este apartado registra las decisiones aprobadas durante el diseño de contratos 
 | API-112 | Renovación anticipada | [API-112](#api-112--renovación-anticipada) | R03F03, R04F02 y CU-25 | CONFIRMADO |
 | API-113 | Renovación de membresía expirada | [API-113](#api-113--renovación-de-membresía-expirada) | API-98, R03F03 y CU-25 | CONFIRMADO |
 | API-114 | Caducidad y conservación de derechos | [API-114](#api-114--caducidad-y-conservación-de-derechos) | R02, R03F05 y API-110 | CONFIRMADO |
+| API-115 | Integridad de solicitudes, membresías y periodos | [API-115](#api-115--integridad-de-solicitudes-membresías-y-periodos) | D03 y modelo de datos 4.3.1, 5.3.2 y 5.3.3 | CONFIRMADO |
+| API-116 | Coordinación transaccional de membresías | [API-116](#api-116--coordinación-transaccional-de-membresías) | AT-21 y modelo de datos 4.3.3, 5.4.1 y 5.4.11 | CONFIRMADO |
+| API-117 | Conflictos entre operaciones simultáneas | [API-117](#api-117--conflictos-entre-operaciones-simultáneas) | API-100, API-106 y AT-21 | CONFIRMADO |
+| API-118 | Coordinación de créditos por mes natural | [API-118](#api-118--coordinación-de-créditos-por-mes-natural) | R04F02 y modelo de datos 4.3.3/5.4.5 | CONFIRMADO |
+| API-119 | Asignaciones durante la confirmación | [API-119](#api-119--asignaciones-durante-la-confirmación) | API-105, API-111–API-113 y R04F02 | CONFIRMADO |
+| API-120 | Atomicidad de créditos y auditoría | [API-120](#api-120--atomicidad-de-créditos-y-auditoría) | API-106, R12F04 y AT-20/AT-21 | CONFIRMADO |
+| API-121 | Reintentos, duplicados y resultados ambiguos | [API-121](#api-121--reintentos-duplicados-y-resultados-ambiguos) | API-100, API-106 y AT-21 | CONFIRMADO |
 
 La selección y el alcance parcial del primer incremento se recogen en el apartado [API-B01.6](#api-b016--contratos-de-establecimientos), con su trazabilidad a R05F02, CU-01 e IF-02/IF-03.
 
@@ -3435,4 +3534,4 @@ La planificación y las desviaciones temporales se mantendrán en [08 · Planifi
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 
-**Siguiente trabajo documental:** continuar con API-B03.6–API-B03.7, incluida la coordinación transaccional y la verificación conjunta. API-B03 permanece EN DEFINICIÓN, API-B04–API-B13 PENDIENTES y API-B01/API-B02 conservan sus cierres documentales. El dominio concreto de API-37, la preparación inicial segura del primer administrador, las concreciones de configuración e implementación, las dependencias con créditos, reservas y trazabilidad y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.
+**Siguiente trabajo documental:** continuar con API-B03.7 para ejemplos HTTP, trazabilidad, verificación conjunta y cierre documental. Las garantías de coordinación se recogen en API-115–API-121; el protocolo global de bloqueos y los límites de reintentos requieren validación posterior. API-B03 permanece EN DEFINICIÓN, API-B04–API-B13 PENDIENTES y API-B01/API-B02 conservan sus cierres documentales. El dominio concreto de API-37, la preparación inicial segura del primer administrador, las concreciones de configuración e implementación, las dependencias con créditos, reservas y trazabilidad y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.
