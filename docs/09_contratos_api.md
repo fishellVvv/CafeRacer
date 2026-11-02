@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 EN DEFINICIÓN — API-B02–API-B13 PENDIENTES — API-01–API-43 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 DEFINIDO DOCUMENTALMENTE — API-B02–API-B13 PENDIENTES — API-01–API-48 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -128,11 +128,11 @@ No se incorporarán endpoints sin una necesidad funcional identificada en la doc
 
 ## 4. Planificación y seguimiento documental
 
-La organización confirmada distribuye los contratos en 13 bloques temáticos. El mapa permite consultar el progreso general; el seguimiento de API-B01 muestra el avance interno del bloque en curso.
+La organización confirmada distribuye los contratos en 13 bloques temáticos. El mapa permite consultar el progreso general; el seguimiento de API-B01 conserva el estado documental de sus siete apartados.
 
 ### 4.1. Identificadores y estados documentales
 
-`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7` identifican los apartados del primero. Son independientes de las decisiones `API-01`–`API-43` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
+`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7` identifican los apartados del primero. Son independientes de las decisiones `API-01`–`API-48` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
 
 Este mapa es planificación documental de contratos: no añade estimaciones temporales ni modifica los bloques históricos o las horas de `08`.
 
@@ -150,7 +150,7 @@ Las referencias principales remiten al [resumen de requisitos del RFTP](03_requi
 
 | ID | Bloque | Alcance resumido | Referencias principales | Estado documental | Desarrollo |
 | --- | --- | --- | --- | --- | --- |
-| API-B01 | Convenciones generales y consulta pública de establecimientos | Convenciones transversales y primer incremento de listado y ficha pública | R05F02; CU-01; IF-02/IF-03; AT-06–AT-08 y AT-17 | EN DEFINICIÓN | [API-B01](#5-api-b01--convenciones-generales-y-consulta-pública-de-establecimientos) |
+| API-B01 | Convenciones generales y consulta pública de establecimientos | Convenciones transversales y primer incremento de listado y ficha pública | R05F02; CU-01; IF-02/IF-03; AT-06–AT-08 y AT-17 | DEFINIDO DOCUMENTALMENTE | [API-B01](#5-api-b01--convenciones-generales-y-consulta-pública-de-establecimientos) |
 | API-B02 | Usuarios, autenticación y seguridad | Cuentas, perfiles, sesiones, permisos y protección CSRF | R01 y R02; CU-06–CU-08 y CU-24; AT-08, AT-09 y AT-19 | PENDIENTE | Sin sección de desarrollo |
 | API-B03 | Membresías | Solicitudes, confirmación y vigencia de membresías | R03; CU-09 y CU-25; AT-09 y AT-21 | PENDIENTE | Sin sección de desarrollo |
 | API-B04 | Créditos | Saldos, movimientos, transferencias y ajustes previstos | R04; CU-10, CU-22 y CU-26; AT-04 y AT-21 | PENDIENTE | Sin sección de desarrollo |
@@ -177,18 +177,18 @@ API-B02 conserva como pendientes los contratos HTTP de sesión, entrega y envío
 | API-B01.3 | Semántica HTTP | DEFINIDO DOCUMENTALMENTE | API-29–API-31; referencias a API-06, API-18 y API-20 | Convenciones generales cerradas; usos específicos por contrato y cabeceras por mecanismo | [API-B01.3](#api-b013--semántica-http) |
 | API-B01.4 | Validación y errores | DEFINIDO DOCUMENTALMENTE | API-19–API-23 y API-32–API-37; relación con API-16–API-18 | Dominio estable pendiente; errores particulares, tipos específicos e implementación en sus bloques | [API-B01.4](#api-b014--validación-y-errores) |
 | API-B01.5 | Consultas de colecciones | DEFINIDO DOCUMENTALMENTE | API-38–API-43; ampliación de API-07 | Convenciones generales y listado inicial definidos; detalles de colecciones futuras en sus bloques | [API-B01.5](#api-b015--consultas-de-colecciones) |
-| API-B01.6 | Contratos de establecimientos | EN DEFINICIÓN | API-06, API-08–API-10, API-12, API-13 y API-15–API-18; referencia a API-43 | Detalles específicos por contrato, ejemplos y verificación en API-B01.7 | [API-B01.6](#api-b016--contratos-de-establecimientos) |
-| API-B01.7 | Trazabilidad y verificación | EN DEFINICIÓN | Referencias a API-01–API-43 y AT-17 | Cobertura de pruebas del incremento, ejemplos definitivos y revisión de cierre | [API-B01.7](#api-b017--trazabilidad-y-verificación) |
+| API-B01.6 | Contratos de establecimientos | DEFINIDO DOCUMENTALMENTE | API-06, API-08–API-10, API-12, API-13, API-15–API-18 y API-44/API-45; referencia a API-43 | Sin pendientes internos del alcance documentado; implementación y pruebas pendientes | [API-B01.6](#api-b016--contratos-de-establecimientos) |
+| API-B01.7 | Trazabilidad y verificación | DEFINIDO DOCUMENTALMENTE | API-46–API-48; referencias a API-01–API-48 y AT-17 | Revisión documental realizada; preparación efectiva, código, ejecución y evidencias pendientes | [API-B01.7](#api-b017--trazabilidad-y-verificación) |
 
-API-B01 permanece **EN DEFINICIÓN**. Solo podrá declararse su cierre cuando estén resueltos o delimitados justificadamente todos sus apartados y se haya realizado su revisión de coherencia. El estado de cada apartado se actualizará con los acuerdos y comprobaciones documentales correspondientes, conservando por separado las evidencias de implementación y de pruebas.
+API-B01 queda **DEFINIDO DOCUMENTALMENTE** tras resolver o delimitar justificadamente sus apartados y completar la [revisión integral de coherencia](#revisión-integral-y-cierre-documental-de-api-b01). El cierre corresponde al alcance documental confirmado, no a toda la función R05F02 ni a funcionalidades implementadas. Las evidencias futuras de implementación y de pruebas se registrarán por separado.
 
 ---
 
 ## 5. API-B01 · Convenciones generales y consulta pública de establecimientos
 
-**Estado documental:** EN DEFINICIÓN.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-API-01–API-43 permanecen CONFIRMADAS. El bloque reúne sus desarrollos principales y los pendientes transversales y del primer incremento; no acredita implementación ni pruebas ejecutadas.
+API-01–API-48 permanecen CONFIRMADAS. El bloque reúne sus desarrollos principales, el alcance del primer incremento y los pendientes externos o de implementación expresamente delimitados; no acredita implementación ni pruebas ejecutadas.
 
 ### API-B01.1 · Identidad y nomenclatura
 
@@ -254,7 +254,7 @@ Esta regla no implica añadir propiedades ajenas al contrato público. Las colec
 
 **Ejemplo ilustrativo:** `"contactPhone": null`.
 
-Las representaciones acordadas para el primer incremento se desarrollan en [API-B01.6](#api-b016--contratos-de-establecimientos). Sus detalles todavía abiertos y los esquemas de operaciones posteriores permanecen pendientes.
+Las representaciones acordadas para el primer incremento se desarrollan en [API-B01.6](#api-b016--contratos-de-establecimientos). Sus concreciones de implementación y los esquemas de operaciones posteriores permanecen pendientes.
 
 #### API-14 · Representación de coordenadas geográficas
 
@@ -547,7 +547,9 @@ La búsqueda por proximidad permanece fuera del primer incremento y se tratará 
 
 ### API-B01.6 · Contratos de establecimientos
 
-**Estado documental:** EN DEFINICIÓN.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
+
+Las decisiones técnicas de las dos consultas quedan concretadas con API-44 y API-45 y revisadas conjuntamente en API-B01.7. No se acredita implementación ni ejecución de pruebas.
 
 #### Alcance del primer incremento funcional vertical
 
@@ -582,13 +584,13 @@ La consulta será pública, sin requerir autenticación ni membresía, y respeta
 
 Este alcance no equivale a la cobertura completa de R05F02, CU-01 ni de IF-02 e IF-03. R05F02 incluye información y recursos cuya implementación completa no queda acreditada por este incremento; IF-02 e IF-03 también relacionan geolocalización y accesos privados que permanecen fuera de su alcance inicial. Las exclusiones no eliminan esos contenidos ni funcionalidades del proyecto.
 
-Las operaciones y representaciones acordadas se desarrollan en este apartado, aplicando API-05 y API-14–API-23 para identificadores, coordenadas, disponibilidad de servicios, respuestas HTTP, validación y errores. El comportamiento inicial del listado se concreta en [API-43](#api-43--listado-público-de-establecimientos), dentro de las convenciones de consultas de colecciones ya definidas en API-B01.5. Las cuestiones pendientes del incremento se relacionan a continuación.
+Las operaciones y representaciones acordadas se desarrollan en este apartado, aplicando API-05 y API-14–API-23 para identificadores, coordenadas, disponibilidad de servicios, respuestas HTTP, validación y errores. El comportamiento inicial del listado se concreta en [API-43](#api-43--listado-público-de-establecimientos); la ordenación de servicios y los errores de estas consultas, en API-44 y API-45. Se conservan las exclusiones del incremento.
 
 La selección y el diseño a nivel de alcance no acreditan código implementado ni pruebas ejecutadas. La finalización posterior de este incremento parcial tampoco implicará que todos los requisitos e interfaces relacionados estén completamente implementados o probados.
 
-Las convenciones generales de validación y errores están definidas en [API-B01.4](#api-b014--validación-y-errores) y las de consultas de colecciones, en [API-B01.5](#api-b015--consultas-de-colecciones); los detalles específicos se concretarán por contrato. La cobertura de pruebas, los ejemplos y la revisión de cierre permanecen pendientes en [API-B01.7](#api-b017--trazabilidad-y-verificación).
+Las convenciones generales de validación y errores están definidas en [API-B01.4](#api-b014--validación-y-errores) y las de consultas de colecciones, en [API-B01.5](#api-b015--consultas-de-colecciones). Los ejemplos, la cobertura prevista, los escenarios y la revisión de coherencia se recogen en [API-B01.7](#api-b017--trazabilidad-y-verificación); su implementación y ejecución permanecen pendientes.
 
-Los acuerdos API-14–API-23 resuelven la representación de coordenadas, la inclusión de servicios, las respuestas correctas y los errores de identificador o recurso no disponible de estas consultas. Las concreciones pendientes de validación y errores no se sustituyen por catálogos o contratos de otros módulos.
+Los acuerdos API-14–API-23 resuelven la representación de coordenadas, la inclusión de servicios, las respuestas correctas y los errores de identificador o recurso no disponible de estas consultas; API-45 concreta sus errores específicos. Las concreciones de implementación y los contratos de otros módulos conservan sus propios pendientes.
 
 La integración de imágenes con Vercel Blob conserva la exclusión indicada en las [exclusiones del primer incremento](#exclusiones-del-primer-incremento). Los acuerdos anteriores no acreditan endpoints, persistencia ni interfaces implementados, ni pruebas ejecutadas.
 
@@ -700,9 +702,45 @@ La validación se realizará con Zod antes de consultar PostgreSQL.
 
 No se utilizará `204 No Content` para estas consultas.
 
+#### API-44 · Ordenación de servicios
+
+La propiedad `EstablishmentDetail.services` tendrá un orden determinista:
+
+1. Nombre del tipo de servicio (`type.name`), alfabéticamente, sin distinguir mayúsculas y minúsculas.
+2. Nombre propio del servicio (`name`), dentro de cada tipo.
+3. Los servicios cuyo `name` sea `null` aparecerán al final de su tipo.
+4. Identificador del servicio (`id`) como criterio final de desempate.
+
+Se conservará un único array `services`, sin agrupaciones adicionales. La disponibilidad operativa (`available`) no modificará el orden ni excluirá servicios, conforme a API-15.
+
+No se introducirán restricciones de unicidad ajenas al modelo de datos.
+
+#### API-45 · Errores específicos de las consultas públicas
+
+Las convenciones generales se aplicarán a `GET /api/v1/establishments` y `GET /api/v1/establishments/{id}` con el siguiente comportamiento:
+
+| Situación | Respuesta |
+| --- | --- |
+| Identificador mal formado | `400 Bad Request` |
+| Identificador fuera del rango permitido | `400 Bad Request`, código `out_of_range` |
+| Parámetro de consulta no admitido | `400 Bad Request` |
+| Establecimiento inexistente | `404 Not Found` |
+| Establecimiento inactivo | `404 Not Found`, sin diferenciar públicamente ambos supuestos |
+| Fallo técnico inesperado | `500 Internal Server Error` |
+| Indisponibilidad temporal identificada | `503 Service Unavailable` |
+
+Los errores de validación utilizarán, cuando corresponda, la extensión `errors` de API-21:
+
+- `source: "path"` y `field: "id"` para identificadores de ruta.
+- `source: "query"` y el nombre del parámetro para errores de consulta.
+- Códigos técnicos del catálogo de API-34.
+- Mensajes legibles en español.
+
+Todas las respuestas de error respetarán RFC 9457 y API-20–API-23 y API-32–API-37. No revelarán el estado interno de los establecimientos inactivos ni información técnica sensible. Se conservan los códigos de validación y la semántica HTTP ya acordados, sin crear códigos particulares adicionales.
+
 ### API-B01.7 · Trazabilidad y verificación
 
-**Estado documental:** EN DEFINICIÓN.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
 Este apartado organiza la relación con tareas y pruebas del RFTP, criterios de aceptación, ejemplos completos, comprobaciones previstas y revisión de coherencia documental. Las disposiciones transversales siguientes se aplicarán según el alcance de cada incremento.
 
@@ -729,15 +767,536 @@ Los contratos actuarán como referencia técnica intermedia entre las funcionali
 
 Se distinguirán las pruebas previstas, diseñadas, implementadas y efectivamente ejecutadas.
 
-Para el primer incremento, la referencia de partida son las tareas y pruebas de [R05F02](03_requisitos_rftp.md#r05f02--consulta-pública-de-establecimientos), incluidas R05F02T01–R05F02T03. La cobertura concreta debe delimitarse según el alcance parcial de API-B01.6; estas referencias no atribuyen cobertura completa ni ejecución.
+Para el primer incremento, la referencia de partida son las tareas y pruebas de [R05F02](03_requisitos_rftp.md#r05f02--consulta-pública-de-establecimientos), incluidas R05F02T01–R05F02T03. API-47 delimita la cobertura prevista según el alcance parcial de API-B01.6; estas referencias no atribuyen cobertura completa de la función ni ejecución.
 
-**PENDIENTE:** concretar la cobertura de pruebas del primer incremento, sus criterios de aceptación y ejemplos definitivos, y realizar la revisión de cierre y coherencia documental. Los ejemplos ilustrativos existentes no sustituyen ese trabajo.
+Los ejemplos, la cobertura prevista y los escenarios de verificación documental se concretan en API-46–API-48. Su definición no acredita pruebas implementadas, ejecutadas ni superadas.
+
+#### API-46 · Ejemplos completos de contratos
+
+Todos los datos siguientes son **ficticios e ilustrativos**. No se atribuyen registros a una base de datos existente ni se presentan respuestas obtenidas mediante ejecución. El escenario base contiene tres establecimientos activos con identificadores `"1"`, `"2"` y `"3"`; los casos de colección vacía y fallos son escenarios alternativos reproducibles. Los tipos de servicio ilustran el modelo, sin fijar el catálogo inicial definitivo.
+
+`example.com` se utiliza únicamente como host y dominio de correo ilustrativos; no selecciona el dominio de despliegue ni el de los tipos de problema de API-37. Se muestran las peticiones y las cabeceras y cuerpos relevantes para el contrato, sin fijar otras cabeceras de transporte.
+
+La ficha completa reúne también servicios disponibles y no disponibles, varios servicios del mismo tipo, tipos diferentes, nombres repetidos y nombres ausentes. Los demás ejemplos distinguen expresamente ausencia de datos, validación, recurso no disponible y fallos técnicos.
+
+##### Ejemplo 1 · Listado con establecimientos activos
+
+Escenario base. Solo se representan los tres campos de EstablishmentSummary; el orden sigue API-43.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "id": "1",
+      "tradeName": "Garaje Central",
+      "address": "Calle del Motor, 12, Madrid"
+    },
+    {
+      "id": "2",
+      "tradeName": "Motor Sur",
+      "address": "Avenida del Taller, 8, Sevilla"
+    },
+    {
+      "id": "3",
+      "tradeName": "Rueda Norte",
+      "address": "Calle de la Ruta, 3, A Coruña"
+    }
+  ]
+}
+```
+
+##### Ejemplo 2 · Listado vacío
+
+Escenario alternativo sin establecimientos activos. No se presupone que el escenario base esté vacío.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "items": []
+}
+```
+
+##### Ejemplo 3 · Ficha completa con servicios disponibles y no disponibles
+
+Cubre la ficha completa y la combinación de disponibilidades. Los servicios comparten un único array: tipo sin distinguir mayúsculas, nombre, nombres null al final de su tipo e identificador como desempate. Los dos servicios Barra comparten tipo y nombre sin imponer unicidad; available no altera su posición.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments/1 HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "1",
+  "tradeName": "Garaje Central",
+  "address": "Calle del Motor, 12, Madrid",
+  "description": "Establecimiento ficticio de demostración.",
+  "latitude": 40.416775,
+  "longitude": -3.70379,
+  "openingHours": "Lunes a sábado, de 09:00 a 20:00",
+  "contactPhone": "+34910000001",
+  "contactEmail": "central@example.com",
+  "operationalNotices": "Acceso por la entrada principal.",
+  "services": [
+    {
+      "id": "11",
+      "type": {
+        "id": "1",
+        "name": "cafetería"
+      },
+      "name": "Barra",
+      "description": "Servicio de barra.",
+      "available": true
+    },
+    {
+      "id": "12",
+      "type": {
+        "id": "1",
+        "name": "cafetería"
+      },
+      "name": "Barra",
+      "description": "Servicio temporalmente no disponible.",
+      "available": false
+    },
+    {
+      "id": "13",
+      "type": {
+        "id": "1",
+        "name": "cafetería"
+      },
+      "name": "Terraza",
+      "description": "Servicio en terraza.",
+      "available": true
+    },
+    {
+      "id": "14",
+      "type": {
+        "id": "1",
+        "name": "cafetería"
+      },
+      "name": null,
+      "description": null,
+      "available": false
+    },
+    {
+      "id": "15",
+      "type": {
+        "id": "2",
+        "name": "Librería"
+      },
+      "name": "Lecturas",
+      "description": "Selección informativa de libros.",
+      "available": true
+    }
+  ]
+}
+```
+
+##### Ejemplo 4 · Ficha con propiedades opcionales null
+
+Los campos opcionales declarados siguen presentes con null. El servicio concreto también conserva name y description con null.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments/2 HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "2",
+  "tradeName": "Motor Sur",
+  "address": "Avenida del Taller, 8, Sevilla",
+  "description": null,
+  "latitude": 37.389092,
+  "longitude": -5.984459,
+  "openingHours": null,
+  "contactPhone": null,
+  "contactEmail": null,
+  "operationalNotices": null,
+  "services": [
+    {
+      "id": "21",
+      "type": {
+        "id": "1",
+        "name": "cafetería"
+      },
+      "name": null,
+      "description": null,
+      "available": false
+    }
+  ]
+}
+```
+
+##### Ejemplo 5 · Ficha sin servicios
+
+El array services está presente y vacío; el resto de la ficha conserva sus campos declarados.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments/3 HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "3",
+  "tradeName": "Rueda Norte",
+  "address": "Calle de la Ruta, 3, A Coruña",
+  "description": "Establecimiento ficticio sin servicios asociados.",
+  "latitude": 43.362344,
+  "longitude": -8.41154,
+  "openingHours": null,
+  "contactPhone": null,
+  "contactEmail": "norte@example.com",
+  "operationalNotices": null,
+  "services": []
+}
+```
+
+##### Ejemplo 6 · Identificador con formato incorrecto
+
+El rechazo se produce por validación del identificador antes de consultar PostgreSQL.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments/abc HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+
+{
+  "type": "about:blank",
+  "title": "Solicitud incorrecta",
+  "status": 400,
+  "detail": "El identificador no tiene un formato válido.",
+  "errors": [
+    {
+      "source": "path",
+      "field": "id",
+      "code": "invalid_format",
+      "detail": "El identificador debe respetar el formato decimal positivo del contrato."
+    }
+  ]
+}
+```
+
+##### Ejemplo 7 · Identificador fuera de rango
+
+La cadena decimal positiva supera el máximo de API-19 y utiliza el código out_of_range de API-45, sin convertir el identificador a Number.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments/9223372036854775808 HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+
+{
+  "type": "about:blank",
+  "title": "Solicitud incorrecta",
+  "status": 400,
+  "detail": "El identificador está fuera del rango permitido.",
+  "errors": [
+    {
+      "source": "path",
+      "field": "id",
+      "code": "out_of_range",
+      "detail": "El identificador debe estar entre 1 y 9223372036854775807."
+    }
+  ]
+}
+```
+
+##### Ejemplo 8 · Parámetro de consulta no admitido
+
+page es un parámetro conocido de la convención general, pero API-43 no lo admite en este listado. El ejemplo no introduce paginación en establecimientos.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments?page=1 HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+
+{
+  "type": "about:blank",
+  "title": "Solicitud incorrecta",
+  "status": 400,
+  "detail": "La consulta contiene un parámetro no admitido.",
+  "errors": [
+    {
+      "source": "query",
+      "field": "page",
+      "code": "unknown_field",
+      "detail": "El parámetro page no está admitido en este listado."
+    }
+  ]
+}
+```
+
+##### Ejemplo 9 · Establecimiento inexistente o inactivo: respuesta indistinguible
+
+En los datos ficticios del escenario de verificación, 90 corresponde al caso inactivo y 99 al inexistente. Son alternativas de preparación de datos: ambas peticiones tienen exactamente la misma respuesta pública siguiente, sin informar del estado interno.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments/90 HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Solicitud alternativa con idéntica respuesta pública:
+
+```http
+GET /api/v1/establishments/99 HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+
+{
+  "type": "about:blank",
+  "title": "No encontrado",
+  "status": 404,
+  "detail": "No se ha encontrado el establecimiento solicitado."
+}
+```
+
+##### Ejemplo 10 · Fallo técnico inesperado
+
+Escenario alternativo de fallo, no un resultado vacío. El diagnóstico interno se tratará conforme a AT-20 y no se incluye en la respuesta.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 500 Internal Server Error
+Content-Type: application/problem+json
+
+{
+  "type": "about:blank",
+  "title": "Error interno del servidor",
+  "status": 500,
+  "detail": "No ha sido posible completar la consulta por un fallo inesperado."
+}
+```
+
+##### Ejemplo 11 · Indisponibilidad temporal identificada
+
+Escenario alternativo de indisponibilidad temporal identificada. Retry-After conserva su carácter opcional de API-36; este ejemplo no fija una espera ni una política de reintentos.
+
+Solicitud ilustrativa:
+
+```http
+GET /api/v1/establishments/1 HTTP/1.1
+Host: example.com
+Accept: application/json
+```
+
+Respuesta ilustrativa:
+
+```http
+HTTP/1.1 503 Service Unavailable
+Content-Type: application/problem+json
+
+{
+  "type": "about:blank",
+  "title": "Servicio no disponible",
+  "status": 503,
+  "detail": "El servicio no está disponible temporalmente."
+}
+```
+
+#### API-47 · Matriz de trazabilidad y cobertura
+
+La matriz recoge **cobertura prevista**, no implementación ni resultados ejecutados. `Completa` significa que el contenido de la prueba indicada está incluido en el alcance previsto; no declara completa la tarea, el requisito R05F02, CU-01 o las interfaces. `Parcial` identifica contenido excluido o una responsabilidad que el incremento no implementa; `Fuera del incremento` no atribuye cobertura.
+
+La referencia funcional es [R05F02](03_requisitos_rftp.md#r05f02--consulta-pública-de-establecimientos), [CU-01](04_casos_de_uso.md#cu-01--consultar-información-de-la-franquicia-y-establecimientos) y el [inventario de IF-02/IF-03](07_navegacion_e_interfaces.md#32-inventario-del-área-pública--cu-01cu-06). La preparación y persistencia de datos son soporte del recorrido y se distinguen de las dos operaciones públicas de solo consulta.
+
+| Operación o responsabilidad técnica | Requisito / función RFTP | Caso de uso | Interfaz | Tarea RFTP | Pruebas previstas existentes | Cobertura prevista | Observaciones |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Preparación reproducible y persistencia de datos | R05 / R05F02 | CU-01 (soporte) | Sin interfaz; soporte de IF-02/IF-03 | R05F02T01 | R05F02T01P01 | Completa | Almacenar y recuperar los datos principales del establecimiento; responsabilidad de persistencia, no un endpoint administrativo. |
+| Preparación de horarios y servicios concretos | R05 / R05F02 | CU-01 (soporte) | Sin interfaz; soporte de IF-03 | R05F02T01 | R05F02T01P02 | Parcial | Horarios descriptivos distintos y servicios del mismo tipo con nombre, descripción y disponibilidad están incluidos; imágenes fuera del incremento. |
+| Persistencia del estado activo/inactivo | R05 / R05F02 | CU-01 (soporte) | Sin interfaz; soporte de IF-02/IF-03 | R05F02T01 | R05F02T01P03 | Completa | Distinguir ambos estados en datos preparados; no acredita una operación administrativa de desactivación. |
+| Persistencia de coordenadas asociadas | R05 / R05F02 | CU-01 (soporte) | Sin interfaz; soporte de IF-03 | R05F02T01 | R05F02T01P04 | Completa | Coordenadas válidas y asociadas al establecimiento; no incluye obtención de la ubicación del visitante ni cálculo de proximidad. |
+| GET /api/v1/establishments | R05 / R05F02 | CU-01 | IF-02 | R05F02T02 | R05F02T02P01 | Completa | Devolver todos los activos; orden y representación según API-43. |
+| GET /api/v1/establishments/{id} | R05 / R05F02 | CU-01 | IF-03 | R05F02T02 | R05F02T02P02 | Parcial | Recuperar la información pública del contrato actual; la información completa de R05F02 incluye imágenes excluidas. |
+| GET del listado tras cambiar el estado de los datos de prueba | R05 / R05F02 | CU-01 | IF-02 | R05F02T02 | R05F02T02P03 | Parcial | Verificar que el inactivo desaparece usando preparación controlada de datos; el flujo administrativo de desactivación queda fuera. |
+| GET de ficha de establecimiento inactivo | R05 / R05F02 | CU-01 | IF-03 | R05F02T02 | R05F02T02P04 | Completa | No ofrecerlo como disponible; 404 indistinguible del inexistente según API-16 y API-45. |
+| Listado público React conectado a la API | R05 / R05F02 | CU-01 | IF-02 | R05F02T03 | R05F02T03P01 | Completa | Mostrar establecimientos activos de los datos persistidos. |
+| Selección en listado y presentación de ficha | R05 / R05F02 | CU-01 | IF-02/IF-03 | R05F02T03 | R05F02T03P02 | Parcial | Recorrido de IF-02 a IF-03 y campos del contrato; no acredita toda la información de la ficha de R05F02, incluidas sus imágenes. |
+| Presentación de horarios, contacto y servicios integrados | R05 / R05F02 | CU-01 | IF-03 | R05F02T03 | R05F02T03P03 | Parcial | Incluye servicios, sus nombres, descripciones y disponibilidades; no incluye imágenes ni crea fichas independientes por servicio. |
+| Navegación pública frente a un establecimiento inactivo | R05 / R05F02 | CU-01 | IF-02/IF-03 | R05F02T03 | R05F02T03P04 | Completa | Excluirlo del listado y no presentarlo como disponible al acceder directamente a la ficha. |
+| Integración de imágenes: componente de pruebas con cobertura parcial | R05 / R05F02 | CU-01 | IF-02/IF-03 | R05F02T01 y R05F02T03 | Componente de R05F02T01P02 y R05F02T03P03 | Fuera del incremento | La exclusión de imágenes impide atribuir cobertura completa a esas pruebas. |
+| Geolocalización y proximidad | R05 / R05F06 | CU-02 | IF-02/IF-03 | R05F06T01–R05F06T04 | Pruebas existentes de R05F06 no asumidas | Fuera del incremento | Consulta manual incluida; localización, distancias y tratamiento de ubicación se reservan a API-B05. |
+| Registro, autenticación y funciones privadas | R01/R02 y requisitos del flujo privado | Casos privados según operación | No aplicable a la consulta pública | Tareas de los flujos privados no incluidas | Sin cobertura asignada en este incremento | Fuera del incremento | Las consultas públicas no requieren sesión; no se atribuye cobertura a registro, membresías, créditos, reservas o gestión privada. |
+
+R05F02T02P02 y R05F02T03P02 se clasifican conservadoramente como parciales: recuperar o presentar la información del contrato actual no acredita toda la información pública de R05F02, que también contempla imágenes. R05F02T02P03 distingue el efecto consultable de cambiar el estado en los datos de prueba del flujo administrativo que lo modifica. La fila de imágenes delimita únicamente el componente excluido de las pruebas parciales; no crea una prueba adicional.
+
+Las comprobaciones técnicas complementarias abarcarán estructuras y tipos JSON, cabeceras, validación previa a la consulta, ordenación y desempates, campos null, colecciones vacías, disponibilidad de servicios, códigos de error y ausencia de información sensible. Se relacionan con los contratos y las tareas existentes; no reciben identificadores RFTP nuevos ni se presentan como ejecutadas.
+
+El recorrido de interfaz distinguirá carga, resultados, vacío, validación, recurso no disponible y fallo técnico conforme a [EI-01](07_navegacion_e_interfaces.md#101-ei-01--criterios-comunes-y-responsabilidades) y los estados de consulta del apartado 10 de `07`. Las funciones privadas y la proximidad conservan sus propias condiciones y quedan fuera de este incremento.
+
+Se mantiene **Requisito → Función → Tarea → Prueba → Código → Commit**. **Código y commits de implementación: PENDIENTES** en todas las filas mientras no existan evidencias; los commits de documentación no acreditan implementación ni pruebas de aplicación.
+
+#### API-48 · Datos de prueba y criterios de cierre
+
+Los escenarios mínimos deberán poder prepararse y restablecerse de forma reproducible durante la implementación y las pruebas. Describen características necesarias, sin fijar todos los registros ficticios definitivos ni afirmar que ya estén cargados:
+
+| Escenario mínimo | Comprobación prevista |
+| --- | --- |
+| Establecimientos activos e inactivos | El listado solo devuelve activos; la ficha inactiva y la inexistente comparten respuesta pública |
+| Estado alternativo sin establecimientos activos | `200 OK` y `{"items": []}`; estado vacío de IF-02, distinto de un fallo |
+| Campos opcionales informados y ausentes | Todas las propiedades acordadas están presentes; ausencia con `null` |
+| Coordenadas válidas asociadas | Ambas coordenadas de los activos son números JSON válidos para los límites del modelo, sin geolocalizar al visitante |
+| Varios servicios y tipos diferentes | Un único array `services` con objetos de API-13 y tipos comunes coherentes |
+| Varios servicios del mismo tipo, con y sin nombre propio | No imponer unicidad adicional; situar los nombres `null` al final de su tipo |
+| Servicios disponibles y no disponibles | Incluir ambos y comunicar el estado; disponibilidad sin efecto sobre orden o inclusión |
+| Establecimientos con nombres que difieran por mayúsculas y empates | Comprobar orden por `tradeName` sin distinguir mayúsculas y desempate por `id`, según API-43 |
+| Tipos y servicios que permitan comprobar el orden y sus empates | Comprobar API-44, incluidos nombres repetidos y desempate por identificador; no inventar unicidades |
+| Identificadores válidos, inexistentes, mal formados y fuera de rango | Comprobar API-19 y API-45 sin conversiones inseguras a `Number` |
+| Parámetros de consulta no admitidos | `400` con incidencias de consulta cuando corresponda, sin activar filtros ni paginación |
+| Respuestas correctas y errores previstos | Comprobar `200`, `400`, `404`, `500` y `503`, tipos de contenido y cuerpos acordados |
+
+El escenario ilustrativo de API-46 permite preparar tres activos, un caso inactivo y otro inexistente; la colección vacía utiliza un estado alternativo. Se completará con variantes de nombres y empates y con situaciones controladas de fallo durante la verificación futura. No se fija un procedimiento técnico de simulación de fallos ni se ejecutan operaciones administrativas o servicios externos en este documento.
+
+**Criterios de aceptación previstos del recorrido:**
+
+1. React, Express y PostgreSQL intercambian datos realmente persistidos con preparación reproducible; IF-02 permite seleccionar una ficha IF-03 sin requerir autenticación.
+2. El listado y el detalle respetan exactamente sus campos, tipos, null, estructuras, servicios, disponibilidad y órdenes confirmados; las colecciones vacías conservan sus arrays y respuestas correctas.
+3. La validación y los rechazos de identificadores y consultas respetan API-19 y API-45; la respuesta pública de inexistente e inactivo es indistinguible y no se exponen datos internos sensibles.
+4. Los fallos técnicos usan las respuestas y el diagnóstico seguro acordados, sin convertirlos en resultados vacíos ni asumir reintentos seguros de operaciones sensibles.
+5. La interfaz diferencia los estados ya definidos en `07` y conserva las exclusiones de imágenes, proximidad, administración y funciones privadas. La cobertura se registra conforme a API-47, sin declarar completo R05F02.
+
+**Preparación y niveles de verificación pendientes de ejecución:**
+
+- Integración HTTP, persistencia y preparación de datos: PostgreSQL 18 real, independiente y aislado de producción, conforme a [AT-17](06_arquitectura.md#92-at-17--estrategia-de-pruebas); Vitest y Supertest según sus responsabilidades. Las consultas simuladas no acreditan persistencia ni restricciones SQL.
+- Componentes React: Vitest y React Testing Library comprobarán la presentación y las interacciones observables; estas comprobaciones no sustituyen la integración con PostgreSQL.
+- Recorrido E2E: Playwright comprobará el recorrido seleccionado en navegador real; se diferenciará de las pruebas HTTP y de componentes.
+- Quedan pendientes configuración, comandos, preparación efectiva de datos, código de aplicación y de pruebas, ejecución, resultados y sus referencias a código y commits. La concreción técnica del cotejamiento y las consultas deberá respetar los órdenes documentados.
+
+**Criterio de cierre documental:** revisar conjuntamente los siete apartados, conservar las decisiones confirmadas, disponer de ejemplos coherentes y de la matriz de cobertura prevista y resolver o delimitar justificadamente los pendientes. El dominio de API-37, los contratos de otros bloques y la configuración o ejecución de implementación y pruebas no equivalen a un pendiente de definición del alcance documental de API-B01.
+
+**Criterio posterior de finalización del incremento implementado:** acreditar los contratos y criterios de aceptación aplicables mediante código y resultados de las pruebas correspondientes, con trazabilidad verificable. El cierre de este documento no declara esas evidencias existentes.
+
+##### Revisión integral y cierre documental de API-B01
+
+**Fecha de revisión documental:** 02/11/2026.
+
+**Resultado:** DEFINIDO DOCUMENTALMENTE para API-B01 y sus siete apartados. La revisión de esta versión contrasta los acuerdos con permisos, R05F02, CU-01, el modelo de establecimientos y servicios, AT-07, AT-08, AT-17 y los estados de IF-02/IF-03. Se han comprobado documentalmente los siguientes puntos:
+
+| Apartado o criterio | Resultado de la revisión |
+| --- | --- |
+| API-B01.1 · Identidad y nomenclatura | Prefijo, idioma, recursos y propiedades coherentes; identificadores de decisiones conservados |
+| API-B01.2 · Tipos y formatos JSON | Identificadores como cadenas decimales, coordenadas numéricas, opcionales presentes y arrays coherentes; no se añaden campos administrativos ni imágenes |
+| API-B01.3 · Semántica HTTP | Solo las dos operaciones GET aprobadas en el incremento; códigos, cabeceras y cuerpos de ejemplo correspondientes |
+| API-B01.4 · Validación y errores | Códigos del catálogo existente, incidencias path/query, rango sin pérdida de precisión y errores genéricos sin detalles sensibles; dominio de problemas delimitado como pendiente externo |
+| API-B01.5 · Consultas de colecciones | Listado con items, sin pagination ni parámetros configurables; orden de establecimientos según API-43 |
+| API-B01.6 · Contratos de establecimientos | Resumen y detalle concordantes, un único array services, disponibilidad conservada y orden de servicios según API-44; errores concretados en API-45 |
+| API-B01.7 · Trazabilidad y verificación | Ejemplos ilustrativos coherentes y JSON válido; matriz enlazada a las doce pruebas existentes de R05F02T01–T03, con exclusiones y cobertura parcial justificadas |
+| Coherencia y alcance | Sin contradicciones sustanciales detectadas con los permisos, datos y comportamiento confirmados; no se declara completa R05F02 ni se incorporan endpoints nuevos |
+| Estado de ejecución | Solo se han realizado comprobaciones documentales, de enlaces, formato y contenido de ejemplos; no se acredita aplicación, base de datos, datos de prueba ni pruebas ejecutables implementados o probados |
+
+La distinción de cobertura de API-47 conserva expresamente las partes excluidas de las pruebas: las imágenes y el flujo administrativo no pasan a estar implementados por preparar datos ni por consultar su efecto. Los casos de prueba y criterios de aceptación siguen previstos hasta que exista evidencia real.
+
+| Categoría de pendiente | Delimitación posterior al cierre |
+| --- | --- |
+| Internos de definición de API-B01 | No se detectan pendientes imprescindibles de definición dentro del alcance confirmado tras esta revisión |
+| Otros bloques documentales | API-B02–API-B13 permanecen PENDIENTES; autenticación y funciones privadas, proximidad, archivos e imágenes y revisión conjunta del resto de contratos se resolverán en sus bloques |
+| Dominio de URI de problemas | Sigue pendiente en API-37 seleccionar una referencia estable; el patrón y las reglas ya están confirmados y no impiden este cierre |
+| Configuración e implementación | Frontend y backend, DDL y migraciones, preparación efectiva de datos, consultas y cotejamiento compatibles con los órdenes aprobados y demás concreciones de herramientas e infraestructura permanecen pendientes |
+| Ejecución y evidencias | Código de pruebas, PostgreSQL 18 aislado efectivamente preparado, pruebas HTTP, componentes y E2E, resultados y referencias a código y commits de implementación permanecen pendientes |
+
+CU-01 conserva menciones previas de diseño de interfaces pendiente. El diseño posterior de `07` y los contratos de `09` concretan esos aspectos sin cambiar su definición funcional; no se interpretan como un pendiente interno de API-B01 ni se altera el caso de uso en esta revisión.
 
 ---
 
 ## 6. Registro general de decisiones y aspectos pendientes
 
-**Estado:** API-01–API-43 CONFIRMADAS — CONTRATOS DEL PRIMER INCREMENTO DOCUMENTADOS CON PENDIENTES — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** API-01–API-48 CONFIRMADAS — API-B01 DEFINIDO DOCUMENTALMENTE — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El desarrollo principal de cada acuerdo figura una sola vez en los apartados de API-B01. Las referencias del registro remiten a ese desarrollo.
 
@@ -786,6 +1345,11 @@ Este apartado registra las decisiones aprobadas durante el diseño de contratos 
 | API-41 | Paginación | [API-41](#api-41--paginación) | AT-07, AT-08 y API-38 | CONFIRMADO |
 | API-42 | Respuestas paginadas | [API-42](#api-42--respuestas-paginadas) | API-07, API-18, API-30 y API-41 | CONFIRMADO |
 | API-43 | Listado público de establecimientos | [API-43](#api-43--listado-público-de-establecimientos) | API-06, API-39, R05F02, CU-01 e IF-02/IF-03 | CONFIRMADO |
+| API-44 | Ordenación de servicios | [API-44](#api-44--ordenación-de-servicios) | API-13, API-15 y modelo de servicios | CONFIRMADO |
+| API-45 | Errores específicos de las consultas públicas | [API-45](#api-45--errores-específicos-de-las-consultas-públicas) | API-06, API-19–API-23 y API-32–API-37 | CONFIRMADO |
+| API-46 | Ejemplos completos de contratos | [API-46](#api-46--ejemplos-completos-de-contratos) | API-05–API-18 y API-43–API-45 | CONFIRMADO |
+| API-47 | Matriz de trazabilidad y cobertura | [API-47](#api-47--matriz-de-trazabilidad-y-cobertura) | R05F02T01–T03, CU-01, IF-02/IF-03 y AT-17 | CONFIRMADO |
+| API-48 | Datos de prueba y criterios de cierre | [API-48](#api-48--datos-de-prueba-y-criterios-de-cierre) | R05F02, AT-17 y alcance parcial de API-B01.6 | CONFIRMADO |
 
 La selección y el alcance parcial del primer incremento se recogen en el apartado [API-B01.6](#api-b016--contratos-de-establecimientos), con su trazabilidad a R05F02, CU-01 e IF-02/IF-03.
 
@@ -795,7 +1359,7 @@ Las propuestas pendientes no se presentarán como acuerdos confirmados.
 
 Los cambios posteriores deberán conservar la coherencia con los documentos de requisitos, permisos, modelo de datos, arquitectura y navegación.
 
-**PENDIENTE:** completar las convenciones todavía abiertas de API-B01 y las concreciones de [Cobertura parcial y aspectos pendientes](#cobertura-parcial-y-aspectos-pendientes) que afecten al recorrido antes de implementarlo. API-01–API-43 no cierran el diseño completo de contratos ni acreditan implementación o pruebas.
+**Pendientes posteriores delimitados:** los recogidos en la [revisión integral de cierre](#revisión-integral-y-cierre-documental-de-api-b01), en los bloques API-B02–API-B13 y en la implementación y ejecución de pruebas del incremento. API-01–API-48 cierran el alcance documental de API-B01, no todos los contratos del proyecto ni las evidencias de implementación o pruebas.
 
 ---
 
@@ -811,4 +1375,4 @@ La planificación y las desviaciones temporales se mantendrán en [08 · Planifi
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 
-**Siguiente trabajo:** continuar la definición de API-B01 según su [seguimiento interno](#43-seguimiento-interno-de-api-b01), concretando o delimitando justificadamente los pendientes de API-B01.6 y API-B01.7 y preparando su revisión de coherencia. API-B01.1–API-B01.5 están definidos documentalmente; API-B02–API-B13 permanecen pendientes. El dominio concreto de las URI de problema permanece pendiente según API-37.
+**Siguiente trabajo documental:** continuar con API-B02 según el mapa, manteniendo API-B02–API-B13 como PENDIENTES hasta iniciar su definición. API-B01 y sus siete apartados están definidos documentalmente. El dominio concreto de API-37, las concreciones de implementación del primer incremento y la preparación y ejecución de sus pruebas permanecen pendientes y diferenciados de este cierre.
