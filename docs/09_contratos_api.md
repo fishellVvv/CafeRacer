@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 EN DEFINICIÓN — API-B02–API-B13 PENDIENTES — API-01–API-23 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 EN DEFINICIÓN — API-B02–API-B13 PENDIENTES — API-01–API-31 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -132,7 +132,7 @@ La organización confirmada distribuye los contratos en 13 bloques temáticos. E
 
 ### 4.1. Identificadores y estados documentales
 
-`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7` identifican los apartados del primero. Son independientes de las decisiones `API-01`–`API-23` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
+`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7` identifican los apartados del primero. Son independientes de las decisiones `API-01`–`API-31` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
 
 Este mapa es planificación documental de contratos: no añade estimaciones temporales ni modifica los bloques históricos o las horas de `08`.
 
@@ -173,12 +173,12 @@ API-B02 conserva como pendientes los contratos HTTP de sesión, entrega y envío
 | ID | Apartado | Estado documental | Decisiones confirmadas relacionadas | Cuestiones pendientes | Desarrollo |
 | --- | --- | --- | --- | --- | --- |
 | API-B01.1 | Identidad y nomenclatura | DEFINIDO DOCUMENTALMENTE | API-01–API-04 | Ninguna dentro del alcance de identidad y nomenclatura | [API-B01.1](#api-b011--identidad-y-nomenclatura) |
-| API-B01.2 | Tipos y formatos JSON | EN DEFINICIÓN | API-05, API-07, API-11 y API-14 | Fechas, horas, importes y cantidades; particularidades de otros módulos en sus bloques | [API-B01.2](#api-b012--tipos-y-formatos-json) |
-| API-B01.3 | Semántica HTTP | EN DEFINICIÓN | Referencias a API-06, API-18 y API-20 | Completar convenciones generales de métodos, cabeceras y respuestas según AT-07 y RFC 9110 | [API-B01.3](#api-b013--semántica-http) |
+| API-B01.2 | Tipos y formatos JSON | DEFINIDO DOCUMENTALMENTE | API-05, API-07, API-11, API-14 y API-24–API-28 | Convenciones generales cerradas; detalles particulares de cada módulo en su bloque | [API-B01.2](#api-b012--tipos-y-formatos-json) |
+| API-B01.3 | Semántica HTTP | DEFINIDO DOCUMENTALMENTE | API-29–API-31; referencias a API-06, API-18 y API-20 | Convenciones generales cerradas; usos específicos por contrato y cabeceras por mecanismo | [API-B01.3](#api-b013--semántica-http) |
 | API-B01.4 | Validación y errores | EN DEFINICIÓN | API-19–API-23; relación con API-16–API-18 | Códigos de validación, campos anidados, URI específicas, errores inesperados y demás detalles abiertos | [API-B01.4](#api-b014--validación-y-errores) |
 | API-B01.5 | Consultas de colecciones | PENDIENTE | Sin decisiones específicas de ordenación, filtrado o paginación | Ordenación, filtros, paginación y parámetros; mecanismos y valores por defecto sin definir | [API-B01.5](#api-b015--consultas-de-colecciones) |
 | API-B01.6 | Contratos de establecimientos | EN DEFINICIÓN | API-06, API-08–API-10, API-12, API-13 y API-15–API-18 | Concreciones compartidas de API-B01.4/API-B01.5 y verificación en API-B01.7 | [API-B01.6](#api-b016--contratos-de-establecimientos) |
-| API-B01.7 | Trazabilidad y verificación | EN DEFINICIÓN | Referencias a API-01–API-23 y AT-17 | Cobertura de pruebas del incremento, ejemplos definitivos y revisión de cierre | [API-B01.7](#api-b017--trazabilidad-y-verificación) |
+| API-B01.7 | Trazabilidad y verificación | EN DEFINICIÓN | Referencias a API-01–API-31 y AT-17 | Cobertura de pruebas del incremento, ejemplos definitivos y revisión de cierre | [API-B01.7](#api-b017--trazabilidad-y-verificación) |
 
 API-B01 permanece **EN DEFINICIÓN**. Solo podrá declararse su cierre cuando estén resueltos o delimitados justificadamente todos sus apartados y se haya realizado su revisión de coherencia. El estado de cada apartado se actualizará con los acuerdos y comprobaciones documentales correspondientes, conservando por separado las evidencias de implementación y de pruebas.
 
@@ -188,7 +188,7 @@ API-B01 permanece **EN DEFINICIÓN**. Solo podrá declararse su cierre cuando es
 
 **Estado documental:** EN DEFINICIÓN.
 
-API-01–API-23 permanecen CONFIRMADAS. El bloque reúne sus desarrollos principales y los pendientes transversales y del primer incremento; no acredita implementación ni pruebas ejecutadas.
+API-01–API-31 permanecen CONFIRMADAS. El bloque reúne sus desarrollos principales y los pendientes transversales y del primer incremento; no acredita implementación ni pruebas ejecutadas.
 
 ### API-B01.1 · Identidad y nomenclatura
 
@@ -224,9 +224,9 @@ El código JavaScript/JSX seguirá las convenciones habituales de `camelCase` pa
 
 ### API-B01.2 · Tipos y formatos JSON
 
-**Estado documental:** EN DEFINICIÓN.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-Este apartado reúne identificadores BIGINT, representación de colecciones, datos opcionales y coordenadas. Permanecen pendientes las convenciones de fechas, horas, importes y cantidades, incluidos los créditos; los detalles particulares de otros módulos se resolverán en sus bloques.
+Este apartado define las convenciones generales para identificadores BIGINT, colecciones, datos opcionales, coordenadas, fechas, instantes, importes y cantidades. Los detalles particulares de cada módulo se resolverán en su bloque, sin reabrir estas convenciones ni presentar su cierre documental como implementación o pruebas.
 
 #### API-05 · Representación de identificadores BIGINT
 
@@ -262,13 +262,91 @@ Las representaciones acordadas para el primer incremento se desarrollan en [API-
 
 PostgreSQL conservará `NUMERIC(9,6)` y sus restricciones. Los establecimientos activos deberán conservar ambas coordenadas válidas, conforme a [5.3.5 del modelo de datos](05_modelo_de_datos.md#535-establecimientos-y-servicios).
 
+#### API-24 · Fechas de calendario
+
+Las columnas `DATE` se intercambiarán como cadenas JSON `YYYY-MM-DD`. Representan fechas de calendario sin hora ni zona horaria y se validarán fechas reales.
+
+Se conserva la interpretación de calendario del [modelo de datos](05_modelo_de_datos.md#52-tipos-de-datos-y-convenciones-generales).
+
+#### API-25 · Instantes de fecha y hora
+
+Las columnas `TIMESTAMPTZ` se intercambiarán como cadenas RFC 3339. Las respuestas se normalizarán a UTC, con sufijo `Z`.
+
+Las peticiones aceptarán una indicación explícita de zona mediante `Z` o desplazamiento UTC. No se admitirán marcas temporales sin zona horaria explícita.
+
+Se incluirán los segundos; podrán existir fracciones de segundo, sin fijar todavía una precisión universal.
+
+Se conservará `Europe/Madrid` para las reglas de calendario y presentación definidas en el modelo. Los casos ambiguos de cambios de horario se concretarán en los módulos correspondientes.
+
+`openingHours` seguirá siendo texto descriptivo; no se crea un modelo de horarios.
+
+#### API-26 · Importes monetarios
+
+Los importes en euros se intercambiarán como cadenas decimales con exactamente dos posiciones, por ejemplo `"49.90"`. Se utilizará punto decimal, sin separadores de miles ni símbolo de moneda.
+
+Se conservará la representación exacta correspondiente a `NUMERIC(12,2)`. No se utilizarán cálculos monetarios con coma flotante binaria como mecanismo de precisión.
+
+Las restricciones particulares de precios e importes seguirán en sus respectivos módulos, conforme al modelo de datos.
+
+#### API-27 · Créditos y cantidades enteras
+
+Los créditos, capacidades, unidades, posiciones y duraciones expresadas en minutos se intercambiarán como números JSON enteros.
+
+Se conservarán las restricciones de los campos PostgreSQL `INTEGER`. Las condiciones de positividad, admisión de cero y nulabilidad dependerán del modelo y de cada contrato.
+
+#### API-28 · Magnitudes decimales no monetarias
+
+Las distancias, porcentajes, coordenadas y demás magnitudes no monetarias utilizarán números JSON cuando su rango y precisión permitan una representación segura.
+
+Se conservarán las unidades, los límites y las precisiones establecidas en PostgreSQL. Se mantiene [API-14 sobre coordenadas](#api-14--representación-de-coordenadas-geográficas), sin modificarla.
+
+No se incorporarán conversiones implícitas ni restricciones funcionales nuevas.
+
 ### API-B01.3 · Semántica HTTP
 
-**Estado documental:** EN DEFINICIÓN.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
 Este apartado agrupa la semántica de métodos HTTP, cabeceras, respuestas correctas y convenciones generales. Los acuerdos existentes sobre GET se conservan en [API-06](#api-06--operaciones-de-consulta-pública-de-establecimientos) y los de respuestas correctas en [API-18](#api-18--respuestas-correctas-de-consultas-públicas), dentro de API-B01.6, sin duplicar su desarrollo. La cabecera de los errores se conserva en [API-20](#api-20--estructura-común-de-errores-http).
 
-**PENDIENTE:** completar las convenciones generales aplicables, respetando AT-07, RFC 9110 y las decisiones ya tomadas. Completar el inventario de rutas y métodos de los incrementos posteriores y la validación de parámetros no cubierta por API-B01.4 corresponde a sus bloques y operaciones.
+Las convenciones generales quedan definidas mediante API-29–API-31, respetando AT-07, RFC 9110 y las decisiones ya tomadas. El inventario de rutas de futuros módulos, los usos específicos por contrato y las cabeceras vinculadas a mecanismos concretos se resolverán en sus bloques; no son convenciones generales nuevamente pendientes.
+
+#### API-29 · Métodos HTTP
+
+| Método | Uso |
+| --- | --- |
+| `GET` | Consultar recursos sin modificarlos |
+| `POST` | Crear recursos o ejecutar acciones de negocio |
+| `PATCH` | Aplicar modificaciones parciales |
+| `PUT` | Reemplazar completamente una representación cuando corresponda |
+| `DELETE` | Eliminar recursos solamente cuando esté permitido |
+
+Se admiten acciones explícitas con `POST` para operaciones complejas de negocio. El uso de `DELETE` no autoriza la eliminación de registros históricos protegidos.
+
+#### API-30 · Códigos HTTP de éxito
+
+| Código HTTP | Significado |
+| --- | --- |
+| `200 OK` | Operación completada que devuelve contenido |
+| `201 Created` | Creación correcta de un recurso |
+| `204 No Content` | Operación completada sin cuerpo de respuesta |
+
+Las creaciones utilizarán `Location` cuando exista una URI identificable para el recurso creado. El uso específico de `200` o `204` en modificaciones y acciones de negocio se decidirá por contrato.
+
+Las consultas de establecimientos conservan el `200` ya confirmado en [API-18](#api-18--respuestas-correctas-de-consultas-públicas).
+
+#### API-31 · Tipos de contenido y cabeceras básicas
+
+| Intercambio | Tipo de contenido |
+| --- | --- |
+| Cuerpos JSON de petición | `application/json` |
+| Respuestas correctas JSON | `application/json` |
+| Errores RFC 9457 | `application/problem+json` |
+
+Las respuestas `204` no tendrán cuerpo ni `Content-Type`.
+
+El frontend utilizará `Accept: application/json` en solicitudes habituales, conservando la capacidad de interpretar respuestas de error `application/problem+json`.
+
+GPX, imágenes y operaciones especiales utilizarán sus tipos correspondientes, definidos en bloques posteriores. Las cabeceras específicas de autenticación, CSRF, caché y seguridad se concretarán con sus mecanismos correspondientes.
 
 ### API-B01.4 · Validación y errores
 
@@ -523,7 +601,7 @@ Para el primer incremento, la referencia de partida son las tareas y pruebas de 
 
 ## 6. Registro general de decisiones y aspectos pendientes
 
-**Estado:** API-01–API-23 CONFIRMADAS — CONTRATOS DEL PRIMER INCREMENTO DOCUMENTADOS CON PENDIENTES — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** API-01–API-31 CONFIRMADAS — CONTRATOS DEL PRIMER INCREMENTO DOCUMENTADOS CON PENDIENTES — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El desarrollo principal de cada acuerdo figura una sola vez en los apartados de API-B01. Las referencias del registro remiten a ese desarrollo.
 
@@ -552,6 +630,14 @@ Este apartado registra las decisiones aprobadas durante el diseño de contratos 
 | API-21 | Errores de validación estructurados | [API-21](#api-21--errores-de-validación-estructurados) | API-20 y AT-08 | CONFIRMADO |
 | API-22 | Diferenciación entre 400, 422 y 409 | [API-22](#api-22--diferenciación-entre-400-422-y-409) | API-20, API-21, AT-07 y AT-08 | CONFIRMADO |
 | API-23 | Identificación de tipos de problema | [API-23](#api-23--identificación-de-tipos-de-problema) | API-20, AT-08 y RFC 9457 | CONFIRMADO |
+| API-24 | Fechas de calendario | [API-24](#api-24--fechas-de-calendario) | `DATE` y calendario del modelo de datos | CONFIRMADO |
+| API-25 | Instantes de fecha y hora | [API-25](#api-25--instantes-de-fecha-y-hora) | `TIMESTAMPTZ`, `Europe/Madrid` y horarios descriptivos del modelo | CONFIRMADO |
+| API-26 | Importes monetarios | [API-26](#api-26--importes-monetarios) | `NUMERIC(12,2)` y aritmética decimal del modelo | CONFIRMADO |
+| API-27 | Créditos y cantidades enteras | [API-27](#api-27--créditos-y-cantidades-enteras) | Campos `INTEGER` y restricciones del modelo | CONFIRMADO |
+| API-28 | Magnitudes decimales no monetarias | [API-28](#api-28--magnitudes-decimales-no-monetarias) | Tipos, unidades y precisiones del modelo; API-14 | CONFIRMADO |
+| API-29 | Métodos HTTP | [API-29](#api-29--métodos-http) | AT-07 y conservación de históricos del modelo | CONFIRMADO |
+| API-30 | Códigos HTTP de éxito | [API-30](#api-30--códigos-http-de-éxito) | AT-07 y API-18 | CONFIRMADO |
+| API-31 | Tipos de contenido y cabeceras básicas | [API-31](#api-31--tipos-de-contenido-y-cabeceras-básicas) | AT-07, AT-08, API-20 y API-30 | CONFIRMADO |
 
 La selección y el alcance parcial del primer incremento se recogen en el apartado [API-B01.6](#api-b016--contratos-de-establecimientos), con su trazabilidad a R05F02, CU-01 e IF-02/IF-03.
 
@@ -561,7 +647,7 @@ Las propuestas pendientes no se presentarán como acuerdos confirmados.
 
 Los cambios posteriores deberán conservar la coherencia con los documentos de requisitos, permisos, modelo de datos, arquitectura y navegación.
 
-**PENDIENTE:** completar las convenciones todavía abiertas de API-B01 y las concreciones de [Cobertura parcial y aspectos pendientes](#cobertura-parcial-y-aspectos-pendientes) que afecten al recorrido antes de implementarlo. API-01–API-23 no cierran el diseño completo de contratos ni acreditan implementación o pruebas.
+**PENDIENTE:** completar las convenciones todavía abiertas de API-B01 y las concreciones de [Cobertura parcial y aspectos pendientes](#cobertura-parcial-y-aspectos-pendientes) que afecten al recorrido antes de implementarlo. API-01–API-31 no cierran el diseño completo de contratos ni acreditan implementación o pruebas.
 
 ---
 
@@ -577,4 +663,4 @@ La planificación y las desviaciones temporales se mantendrán en [08 · Planifi
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 
-**Siguiente trabajo:** continuar la definición de API-B01 según su [seguimiento interno](#43-seguimiento-interno-de-api-b01), concretando o delimitando justificadamente los pendientes de sus siete apartados y preparando su revisión de coherencia, sin modificar API-01–API-23. API-B02–API-B13 permanecen pendientes.
+**Siguiente trabajo:** continuar la definición de API-B01 según su [seguimiento interno](#43-seguimiento-interno-de-api-b01), concretando o delimitando justificadamente los pendientes de API-B01.4–API-B01.7 y preparando su revisión de coherencia. API-B01.1–API-B01.3 están definidos documentalmente; API-B02–API-B13 permanecen pendientes.
