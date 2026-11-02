@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 EN DEFINICIÓN — API-B02–API-B13 PENDIENTES — API-01–API-31 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01 EN DEFINICIÓN — API-B02–API-B13 PENDIENTES — API-01–API-37 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -132,7 +132,7 @@ La organización confirmada distribuye los contratos en 13 bloques temáticos. E
 
 ### 4.1. Identificadores y estados documentales
 
-`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7` identifican los apartados del primero. Son independientes de las decisiones `API-01`–`API-31` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
+`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7` identifican los apartados del primero. Son independientes de las decisiones `API-01`–`API-37` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
 
 Este mapa es planificación documental de contratos: no añade estimaciones temporales ni modifica los bloques históricos o las horas de `08`.
 
@@ -175,10 +175,10 @@ API-B02 conserva como pendientes los contratos HTTP de sesión, entrega y envío
 | API-B01.1 | Identidad y nomenclatura | DEFINIDO DOCUMENTALMENTE | API-01–API-04 | Ninguna dentro del alcance de identidad y nomenclatura | [API-B01.1](#api-b011--identidad-y-nomenclatura) |
 | API-B01.2 | Tipos y formatos JSON | DEFINIDO DOCUMENTALMENTE | API-05, API-07, API-11, API-14 y API-24–API-28 | Convenciones generales cerradas; detalles particulares de cada módulo en su bloque | [API-B01.2](#api-b012--tipos-y-formatos-json) |
 | API-B01.3 | Semántica HTTP | DEFINIDO DOCUMENTALMENTE | API-29–API-31; referencias a API-06, API-18 y API-20 | Convenciones generales cerradas; usos específicos por contrato y cabeceras por mecanismo | [API-B01.3](#api-b013--semántica-http) |
-| API-B01.4 | Validación y errores | EN DEFINICIÓN | API-19–API-23; relación con API-16–API-18 | Códigos de validación, campos anidados, URI específicas, errores inesperados y demás detalles abiertos | [API-B01.4](#api-b014--validación-y-errores) |
+| API-B01.4 | Validación y errores | DEFINIDO DOCUMENTALMENTE | API-19–API-23 y API-32–API-37; relación con API-16–API-18 | Dominio estable pendiente; errores particulares, tipos específicos e implementación en sus bloques | [API-B01.4](#api-b014--validación-y-errores) |
 | API-B01.5 | Consultas de colecciones | PENDIENTE | Sin decisiones específicas de ordenación, filtrado o paginación | Ordenación, filtros, paginación y parámetros; mecanismos y valores por defecto sin definir | [API-B01.5](#api-b015--consultas-de-colecciones) |
-| API-B01.6 | Contratos de establecimientos | EN DEFINICIÓN | API-06, API-08–API-10, API-12, API-13 y API-15–API-18 | Concreciones compartidas de API-B01.4/API-B01.5 y verificación en API-B01.7 | [API-B01.6](#api-b016--contratos-de-establecimientos) |
-| API-B01.7 | Trazabilidad y verificación | EN DEFINICIÓN | Referencias a API-01–API-31 y AT-17 | Cobertura de pruebas del incremento, ejemplos definitivos y revisión de cierre | [API-B01.7](#api-b017--trazabilidad-y-verificación) |
+| API-B01.6 | Contratos de establecimientos | EN DEFINICIÓN | API-06, API-08–API-10, API-12, API-13 y API-15–API-18 | Detalles específicos por contrato; consultas de API-B01.5 y verificación en API-B01.7 | [API-B01.6](#api-b016--contratos-de-establecimientos) |
+| API-B01.7 | Trazabilidad y verificación | EN DEFINICIÓN | Referencias a API-01–API-37 y AT-17 | Cobertura de pruebas del incremento, ejemplos definitivos y revisión de cierre | [API-B01.7](#api-b017--trazabilidad-y-verificación) |
 
 API-B01 permanece **EN DEFINICIÓN**. Solo podrá declararse su cierre cuando estén resueltos o delimitados justificadamente todos sus apartados y se haya realizado su revisión de coherencia. El estado de cada apartado se actualizará con los acuerdos y comprobaciones documentales correspondientes, conservando por separado las evidencias de implementación y de pruebas.
 
@@ -188,7 +188,7 @@ API-B01 permanece **EN DEFINICIÓN**. Solo podrá declararse su cierre cuando es
 
 **Estado documental:** EN DEFINICIÓN.
 
-API-01–API-31 permanecen CONFIRMADAS. El bloque reúne sus desarrollos principales y los pendientes transversales y del primer incremento; no acredita implementación ni pruebas ejecutadas.
+API-01–API-37 permanecen CONFIRMADAS. El bloque reúne sus desarrollos principales y los pendientes transversales y del primer incremento; no acredita implementación ni pruebas ejecutadas.
 
 ### API-B01.1 · Identidad y nomenclatura
 
@@ -350,9 +350,11 @@ GPX, imágenes y operaciones especiales utilizarán sus tipos correspondientes, 
 
 ### API-B01.4 · Validación y errores
 
-**Estado documental:** EN DEFINICIÓN.
+**Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
 Este apartado reúne Zod, validación de identificadores, RFC 9457, códigos HTTP, tipos de problema, errores estructurados y fallos técnicos. Sus convenciones se relacionan con [API-16](#api-16--establecimientos-inexistentes-o-inactivos), [API-17](#api-17--identificadores-inválidos) y [API-18](#api-18--respuestas-correctas-de-consultas-públicas), que concretan las respuestas de establecimientos en API-B01.6.
+
+El cierre corresponde a las convenciones generales. Los errores particulares de cada operación, sus tipos específicos y las concreciones de implementación se mantendrán pendientes en los bloques funcionales correspondientes. El dominio concreto de los tipos de problema sigue pendiente según API-37.
 
 #### API-19 · Formato y rango de identificadores
 
@@ -381,7 +383,7 @@ Los errores de validación podrán incluir la extensión `errors`, como array de
 
 El backend transformará los errores de Zod a esta representación común, dentro del formato de [API-20](#api-20--estructura-común-de-errores-http).
 
-**PENDIENTE:** catálogo definitivo de códigos de validación y representación detallada de campos anidados. También permanecen pendientes los esquemas concretos de entradas todavía no documentadas, la política de campos desconocidos y las conversiones de tipos no resueltas por los acuerdos existentes.
+El catálogo inicial de códigos y la identificación de campos se concretan en [API-34](#api-34--catálogo-inicial-de-códigos-de-validación) y [API-35](#api-35--identificación-de-campos-anidados). Los esquemas estrictos y las conversiones de tipos se concretan en [API-32](#api-32--propiedades-desconocidas) y [API-33](#api-33--conversiones-de-tipos); los esquemas particulares de entradas se documentarán en su contrato.
 
 #### API-22 · Diferenciación entre 400, 422 y 409
 
@@ -399,11 +401,77 @@ Se utilizará `about:blank` para errores HTTP genéricos. Los errores específic
 
 Sus identificadores técnicos estarán en inglés y no dependerán del idioma de los mensajes.
 
-**PENDIENTE:** dominio y estructura definitiva de esas URI, sin fijar URI concretas ni elaborar un catálogo exhaustivo de errores de negocio o contratos de módulos posteriores. La política completa de errores técnicos inesperados también permanece pendiente.
+La estructura de URI y el dominio pendiente se recogen en [API-37](#api-37--estructura-de-uri-para-tipos-de-problema). El tratamiento general de errores técnicos inesperados se concreta en [API-36](#api-36--errores-técnicos-inesperados). Los tipos específicos de negocio se definirán por operación cuando sean necesarios.
 
-#### Otros detalles transversales pendientes
+#### API-32 · Propiedades desconocidas
+
+Los cuerpos JSON se validarán mediante esquemas estrictos. Se rechazarán las propiedades desconocidas, incluidos los objetos anidados, salvo excepciones expresamente documentadas.
+
+Los errores correspondientes utilizarán `422 Unprocessable Content` y podrán identificarse mediante la extensión `errors` de API-21.
+
+Se utilizarán las capacidades de Zod para esta validación, sin añadir mecanismos innecesarios.
+
+#### API-33 · Conversiones de tipos
+
+No se realizarán conversiones automáticas indiscriminadas de tipos en los cuerpos JSON. Los valores recibidos deberán respetar el tipo establecido en el contrato.
+
+Las conversiones necesarias para parámetros de ruta y consulta, recibidos como texto, serán explícitas y validadas. Se respetarán los formatos acordados en API-05, API-19 y API-24–API-28.
+
+Las excepciones deberán definirse expresamente en el contrato correspondiente.
+
+#### API-34 · Catálogo inicial de códigos de validación
+
+Se confirman estos identificadores técnicos estables:
+
+| Código | Significado |
+| --- | --- |
+| `required` | Dato obligatorio ausente |
+| `invalid_type` | Tipo incorrecto |
+| `invalid_format` | Formato inválido |
+| `invalid_value` | Valor no permitido |
+| `out_of_range` | Número o fecha fuera de límites |
+| `too_short` | Texto o colección demasiado corta |
+| `too_long` | Texto o colección demasiado larga |
+| `unknown_field` | Propiedad desconocida |
+
+El contrato público no dependerá directamente de los códigos internos de Zod. Los identificadores serán independientes del idioma de los mensajes y el catálogo podrá ampliarse justificadamente para nuevas necesidades.
+
+#### API-35 · Identificación de campos anidados
+
+Para errores originados en el cuerpo JSON, `errors[].field` utilizará JSON Pointer, conforme a [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html).
+
+**Ejemplos ilustrativos:** `/email`, `/profile/name` y `/participants/1/email`. La cadena vacía `""` identificará el documento JSON completo cuando corresponda.
+
+Los errores de parámetros `path` y `query` utilizarán el nombre del parámetro, como `id` o `page`. Estos ejemplos no definen parámetros nuevos de ningún contrato.
+
+Se mantiene la estructura de incidencias de API-21: `source`, `field`, `code` y `detail`.
+
+#### API-36 · Errores técnicos inesperados
+
+| Código HTTP | Situación |
+| --- | --- |
+| `500 Internal Server Error` | Fallos inesperados del servidor |
+| `503 Service Unavailable` | Indisponibilidad temporal del servicio identificada |
+
+Se conservarán [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) y `about:blank` para estos errores HTTP genéricos. No se expondrán consultas SQL, trazas, secretos ni detalles internos de infraestructura.
+
+El diagnóstico se registrará internamente conforme a [AT-20 y Pino](06_arquitectura.md#44-at-20--registros-técnicos-y-diagnóstico-de-errores), separado de la auditoría funcional. `503` podrá incorporar `Retry-After` cuando corresponda.
+
+No se supondrá que las operaciones sensibles pueden repetirse automáticamente tras un fallo: se respetarán las garantías de [AT-21](06_arquitectura.md#54-at-21--transacciones-concurrencia-e-idempotencia) sobre efectos confirmados y resultados inciertos.
+
+#### API-37 · Estructura de URI para tipos de problema
+
+Los tipos específicos de problemas de negocio utilizarán el patrón `https://{dominio-estable}/problems/{problem-slug}`. Los identificadores serán estables, en inglés y `kebab-case`.
+
+Las URI serán absolutas y utilizarán HTTPS. Se favorecerán URI consultables que permitan acceder a documentación del problema. Los errores HTTP genéricos conservarán `about:blank`.
+
+**PENDIENTE:** el dominio concreto, hasta seleccionar una referencia estable. `example.com` solo podrá utilizarse en ejemplos ilustrativos. No se creará todavía un catálogo exhaustivo de errores de los módulos futuros.
+
+#### Concreciones por operación e implementación
 
 **PENDIENTE:** tratamiento HTTP específico por operación de conflictos de negocio, peticiones duplicadas, reintentos y respuestas inciertas, respetando API-22, AT-21 y las reglas transaccionales del modelo de datos.
+
+Estos detalles se resolverán en los bloques funcionales y en su implementación, sin reabrir las convenciones generales definidas en API-B01.4.
 
 ### API-B01.5 · Consultas de colecciones
 
@@ -452,7 +520,7 @@ Las operaciones y representaciones acordadas se desarrollan en este apartado, ap
 
 La selección y el diseño a nivel de alcance no acreditan código implementado ni pruebas ejecutadas. La finalización posterior de este incremento parcial tampoco implicará que todos los requisitos e interfaces relacionados estén completamente implementados o probados.
 
-Las concreciones generales de validación y errores se mantienen pendientes en [API-B01.4](#api-b014--validación-y-errores); las consultas de colecciones, en [API-B01.5](#api-b015--consultas-de-colecciones); la cobertura de pruebas, los ejemplos y la revisión de cierre, en [API-B01.7](#api-b017--trazabilidad-y-verificación).
+Las convenciones generales de validación y errores están definidas en [API-B01.4](#api-b014--validación-y-errores); los detalles específicos se concretarán por contrato. Las consultas de colecciones permanecen pendientes en [API-B01.5](#api-b015--consultas-de-colecciones); la cobertura de pruebas, los ejemplos y la revisión de cierre, en [API-B01.7](#api-b017--trazabilidad-y-verificación).
 
 Los acuerdos API-14–API-23 resuelven la representación de coordenadas, la inclusión de servicios, las respuestas correctas y los errores de identificador o recurso no disponible de estas consultas. Las concreciones pendientes de validación y errores no se sustituyen por catálogos o contratos de otros módulos.
 
@@ -601,7 +669,7 @@ Para el primer incremento, la referencia de partida son las tareas y pruebas de 
 
 ## 6. Registro general de decisiones y aspectos pendientes
 
-**Estado:** API-01–API-31 CONFIRMADAS — CONTRATOS DEL PRIMER INCREMENTO DOCUMENTADOS CON PENDIENTES — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** API-01–API-37 CONFIRMADAS — CONTRATOS DEL PRIMER INCREMENTO DOCUMENTADOS CON PENDIENTES — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El desarrollo principal de cada acuerdo figura una sola vez en los apartados de API-B01. Las referencias del registro remiten a ese desarrollo.
 
@@ -638,6 +706,12 @@ Este apartado registra las decisiones aprobadas durante el diseño de contratos 
 | API-29 | Métodos HTTP | [API-29](#api-29--métodos-http) | AT-07 y conservación de históricos del modelo | CONFIRMADO |
 | API-30 | Códigos HTTP de éxito | [API-30](#api-30--códigos-http-de-éxito) | AT-07 y API-18 | CONFIRMADO |
 | API-31 | Tipos de contenido y cabeceras básicas | [API-31](#api-31--tipos-de-contenido-y-cabeceras-básicas) | AT-07, AT-08, API-20 y API-30 | CONFIRMADO |
+| API-32 | Propiedades desconocidas | [API-32](#api-32--propiedades-desconocidas) | AT-08, API-21 y API-22 | CONFIRMADO |
+| API-33 | Conversiones de tipos | [API-33](#api-33--conversiones-de-tipos) | AT-08, API-05, API-19 y API-24–API-28 | CONFIRMADO |
+| API-34 | Catálogo inicial de códigos de validación | [API-34](#api-34--catálogo-inicial-de-códigos-de-validación) | AT-08, API-20 y API-21 | CONFIRMADO |
+| API-35 | Identificación de campos anidados | [API-35](#api-35--identificación-de-campos-anidados) | API-21 y RFC 6901 | CONFIRMADO |
+| API-36 | Errores técnicos inesperados | [API-36](#api-36--errores-técnicos-inesperados) | AT-08, AT-20, AT-21 y RFC 9457 | CONFIRMADO |
+| API-37 | Estructura de URI para tipos de problema | [API-37](#api-37--estructura-de-uri-para-tipos-de-problema) | AT-07, API-20, API-23 y RFC 9457 | CONFIRMADO |
 
 La selección y el alcance parcial del primer incremento se recogen en el apartado [API-B01.6](#api-b016--contratos-de-establecimientos), con su trazabilidad a R05F02, CU-01 e IF-02/IF-03.
 
@@ -647,7 +721,7 @@ Las propuestas pendientes no se presentarán como acuerdos confirmados.
 
 Los cambios posteriores deberán conservar la coherencia con los documentos de requisitos, permisos, modelo de datos, arquitectura y navegación.
 
-**PENDIENTE:** completar las convenciones todavía abiertas de API-B01 y las concreciones de [Cobertura parcial y aspectos pendientes](#cobertura-parcial-y-aspectos-pendientes) que afecten al recorrido antes de implementarlo. API-01–API-31 no cierran el diseño completo de contratos ni acreditan implementación o pruebas.
+**PENDIENTE:** completar las convenciones todavía abiertas de API-B01 y las concreciones de [Cobertura parcial y aspectos pendientes](#cobertura-parcial-y-aspectos-pendientes) que afecten al recorrido antes de implementarlo. API-01–API-37 no cierran el diseño completo de contratos ni acreditan implementación o pruebas.
 
 ---
 
@@ -663,4 +737,4 @@ La planificación y las desviaciones temporales se mantendrán en [08 · Planifi
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 
-**Siguiente trabajo:** continuar la definición de API-B01 según su [seguimiento interno](#43-seguimiento-interno-de-api-b01), concretando o delimitando justificadamente los pendientes de API-B01.4–API-B01.7 y preparando su revisión de coherencia. API-B01.1–API-B01.3 están definidos documentalmente; API-B02–API-B13 permanecen pendientes.
+**Siguiente trabajo:** continuar la definición de API-B01 según su [seguimiento interno](#43-seguimiento-interno-de-api-b01), concretando o delimitando justificadamente los pendientes de API-B01.5–API-B01.7 y preparando su revisión de coherencia. API-B01.1–API-B01.4 están definidos documentalmente; API-B02–API-B13 permanecen pendientes. El dominio concreto de las URI de problema permanece pendiente según API-37.
