@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** API-01–API-13 CONFIRMADAS — CONTRATOS DE CONSULTA PÚBLICA DE ESTABLECIMIENTOS PARCIALMENTE DEFINIDOS — DETALLES DE CONTRATO, IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** API-01–API-23 CONFIRMADAS — CONTRATOS DE CONSULTA PÚBLICA DE ESTABLECIMIENTOS DOCUMENTADOS CON PENDIENTES — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -107,7 +107,7 @@ La implementación de cada incremento podrá revelar necesidades de concreción.
 
 ## 4. Convenciones generales de la API
 
-**Estado:** API-01–API-05, API-07 Y API-11 CONFIRMADAS — RESTO DE CONVENCIONES Y DETALLES DE CONTRATO PENDIENTES.
+**Estado:** API-01–API-05, API-07, API-11, API-14 Y API-19–API-23 CONFIRMADAS — RESTO DE CONVENCIONES Y DETALLES DE CONTRATO PENDIENTES.
 
 Este apartado recoge las convenciones transversales confirmadas y los aspectos pendientes de definición para las operaciones de CafeRacer.
 
@@ -131,7 +131,7 @@ Los nombres de las colecciones de recursos utilizarán sustantivos en plural. Se
 
 **Ejemplo ilustrativo:** `/api/v1/establishments` muestra la aplicación conjunta de API-01–API-03. Las operaciones de consulta confirmadas se desarrollan en [6.1](#61-api-06--operaciones-de-consulta-pública-de-establecimientos).
 
-**PENDIENTE:** completar el inventario de rutas y métodos de los incrementos posteriores y la validación detallada de parámetros. Las dos operaciones del primer incremento quedan confirmadas mediante API-06.
+**PENDIENTE:** completar el inventario de rutas y métodos de los incrementos posteriores y la validación de parámetros no cubierta por los acuerdos de 4.4. Las dos operaciones del primer incremento quedan confirmadas mediante API-06.
 
 ### 4.2. Identificadores y tipos de datos intercambiados
 
@@ -143,7 +143,15 @@ Se conservará su precisión en el backend y el frontend, evitando conversiones 
 
 **Ejemplo ilustrativo:** `{"id": "12"}`.
 
-**PENDIENTE:** validación detallada de identificadores recibidos por URL u otros medios y convenciones de intercambio para fechas, importes, créditos y demás tipos pertinentes. La representación JSON exacta de los valores decimales de las coordenadas tampoco está aprobada.
+El formato y rango de los identificadores aceptados se concretan en [API-19](#441-api-19--formato-y-rango-de-identificadores).
+
+**PENDIENTE:** convenciones de intercambio para fechas, importes, créditos y demás tipos no concretados todavía.
+
+#### 4.2.2. API-14 · Representación de coordenadas geográficas
+
+`latitude` y `longitude` se representarán como números JSON. El backend realizará la conversión necesaria.
+
+PostgreSQL conservará `NUMERIC(9,6)` y sus restricciones. Los establecimientos activos deberán conservar ambas coordenadas válidas, conforme a [5.3.5 del modelo de datos](05_modelo_de_datos.md#535-establecimientos-y-servicios).
 
 ### 4.3. Solicitudes y respuestas JSON
 
@@ -177,11 +185,54 @@ Las representaciones acordadas para el primer incremento se desarrollan en el ap
 
 ### 4.4. Validación de entradas
 
-**PENDIENTE:** criterios comunes para los esquemas Zod, parámetros, cuerpos de solicitud, conversiones de tipos, campos desconocidos y presentación de errores de validación.
+#### 4.4.1. API-19 · Formato y rango de identificadores
+
+Se aceptarán enteros decimales positivos entre `1` y `9223372036854775807`, ambos incluidos. No se admitirán signos, ceros iniciales, decimales ni caracteres no numéricos.
+
+La validación utilizará Zod sin conversiones inseguras a `Number`. La representación conservará los acuerdos de API-05. Su aplicación a la consulta individual y la distinción entre identificadores inválidos y recursos no disponibles se recogen en [API-17](#612-api-17--identificadores-inválidos).
+
+#### 4.4.2. API-21 · Errores de validación estructurados
+
+Los errores de validación podrán incluir la extensión `errors`, como array de incidencias. Cada incidencia tendrá las siguientes propiedades:
+
+| Propiedad | Finalidad |
+| --- | --- |
+| `source` | Origen de la incidencia: `body`, `path` o `query` |
+| `field` | Campo afectado |
+| `code` | Identificador técnico de la incidencia |
+| `detail` | Explicación legible de la incidencia |
+
+El backend transformará los errores de Zod a esta representación común, dentro del formato de [API-20](#451-api-20--estructura-común-de-errores-http).
+
+**PENDIENTE:** catálogo definitivo de códigos de validación y representación detallada de campos anidados. También permanecen pendientes los esquemas concretos de entradas todavía no documentadas, la política de campos desconocidos y las conversiones de tipos no resueltas por los acuerdos existentes.
 
 ### 4.5. Errores y códigos HTTP
 
-**PENDIENTE:** catálogo de errores, tipos de problema, extensiones y correspondencia entre situaciones funcionales y códigos HTTP, respetando RFC 9457 y AT-08.
+#### 4.5.1. API-20 · Estructura común de errores HTTP
+
+Las respuestas de error utilizarán `Content-Type: application/problem+json`, conforme a RFC 9457 y AT-08. Incluirán `type`, `title`, `status` y `detail`; `status` será coherente con el código HTTP real.
+
+La identificación de `type`, incluido `about:blank` para errores HTTP genéricos, se desarrolla en [API-23](#453-api-23--identificación-de-tipos-de-problema). `instance`, extensiones y tipos específicos se utilizarán cuando aporten valor.
+
+Los mensajes legibles estarán inicialmente en español; los identificadores técnicos serán estables e independientes del idioma. No se expondrán consultas SQL, trazas, secretos ni información interna sensible.
+
+#### 4.5.2. API-22 · Diferenciación entre 400, 422 y 409
+
+| Código HTTP | Situación |
+| --- | --- |
+| `400 Bad Request` | Peticiones mal formadas, identificadores de URL inválidos y parámetros de consulta incorrectos |
+| `422 Unprocessable Content` | Cuerpos JSON sintácticamente correctos cuyos datos incumplan reglas de validación |
+| `409 Conflict` | Conflictos con el estado actual de los recursos, cuando corresponda |
+
+La asignación específica de conflictos de negocio se definirá por operación. Se mantiene el formato de error de API-20 y API-21 cuando corresponda.
+
+#### 4.5.3. API-23 · Identificación de tipos de problema
+
+Se utilizará `about:blank` para errores HTTP genéricos. Los errores específicos de negocio que requieran tratamiento diferenciado podrán tener URI de tipo propias y estables.
+
+Sus identificadores técnicos estarán en inglés y no dependerán del idioma de los mensajes.
+
+**PENDIENTE:** dominio y estructura definitiva de esas URI, sin fijar URI concretas ni elaborar un catálogo exhaustivo de errores de negocio o contratos de módulos posteriores. La política completa de errores técnicos inesperados también permanece pendiente.
 
 ### 4.6. Autenticación, autorización y CSRF
 
@@ -193,7 +244,7 @@ Las representaciones acordadas para el primer incremento se desarrollan en el ap
 
 ### 4.8. Conflictos, concurrencia y operaciones repetidas
 
-**PENDIENTE:** tratamiento HTTP de conflictos de negocio, peticiones duplicadas, reintentos y respuestas inciertas, respetando AT-21 y las reglas transaccionales del modelo de datos.
+**PENDIENTE:** tratamiento HTTP específico por operación de conflictos de negocio, peticiones duplicadas, reintentos y respuestas inciertas, respetando API-22, AT-21 y las reglas transaccionales del modelo de datos.
 
 ---
 
@@ -230,7 +281,7 @@ La consulta será pública, sin requerir autenticación ni membresía, y respeta
 
 Este alcance no equivale a la cobertura completa de R05F02, CU-01 ni de IF-02 e IF-03. R05F02 incluye información y recursos cuya implementación completa no queda acreditada por este incremento; IF-02 e IF-03 también relacionan geolocalización y accesos privados que permanecen fuera de su alcance inicial. Las exclusiones no eliminan esos contenidos ni funcionalidades del proyecto.
 
-Las operaciones y representaciones acordadas se desarrollan en el apartado 6, aplicando la representación de identificadores de API-05. Los contratos siguen parcialmente definidos: permanecen pendientes los códigos HTTP y contratos de error concretos, la validación detallada de parámetros, la representación JSON de coordenadas decimales y los criterios de inclusión o filtrado de servicios según su disponibilidad. Tampoco se han definido paginación, filtros ni ordenación.
+Las operaciones y representaciones acordadas se desarrollan en el apartado 6, aplicando API-05 y API-14–API-23 para identificadores, coordenadas, disponibilidad de servicios, respuestas HTTP, validación y errores. Los contratos conservan las cuestiones pendientes de [6.7](#67-aspectos-pendientes-de-los-contratos-del-primer-incremento); no se han definido ordenación, filtros ni paginación de establecimientos.
 
 La selección y el diseño a nivel de alcance no acreditan código implementado ni pruebas ejecutadas. La finalización posterior de este incremento parcial tampoco implicará que todos los requisitos e interfaces relacionados estén completamente implementados o probados.
 
@@ -238,7 +289,7 @@ La selección y el diseño a nivel de alcance no acreditan código implementado 
 
 ## 6. Contratos de operaciones por incremento funcional
 
-**Estado:** API-06, API-08–API-10, API-12 Y API-13 CONFIRMADAS — CONTRATOS DEL PRIMER INCREMENTO PARCIALMENTE DEFINIDOS — NO IMPLEMENTADOS NI PROBADOS.
+**Estado:** API-06, API-08–API-10, API-12, API-13 Y API-15–API-18 CONFIRMADAS — CONTRATOS DEL PRIMER INCREMENTO DOCUMENTADOS CON PENDIENTES — NO IMPLEMENTADOS NI PROBADOS.
 
 Cada conjunto de contratos se incorporará cuando se haya confirmado su alcance y antes de implementar las operaciones correspondientes.
 
@@ -272,7 +323,24 @@ Ambas operaciones son accesibles sin autenticación, no modifican datos y excluy
 
 Su trazabilidad principal corresponde a R05F02, CU-01 e IF-02/IF-03, con las referencias y el alcance parcial del [apartado 5](#5-primer-incremento-funcional-vertical). Se aplican las convenciones generales de API-01–API-05, API-07 y API-11.
 
-**PENDIENTE:** códigos HTTP concretos, validaciones de parámetros y contratos de error. La notación `{id}` identifica el recurso seleccionado, sin cerrar la validación detallada de su valor.
+La notación `{id}` identifica el recurso seleccionado. Su formato y rango se validarán conforme a [API-19](#441-api-19--formato-y-rango-de-identificadores). Las respuestas de error aplicarán API-20 y API-21 cuando corresponda.
+
+#### 6.1.1. API-16 · Establecimientos inexistentes o inactivos
+
+`GET /api/v1/establishments/{id}` devolverá `404 Not Found` cuando el establecimiento no exista o esté inactivo. La respuesta pública no permitirá distinguir ambos supuestos y el error respetará RFC 9457, conforme a API-20.
+
+#### 6.1.2. API-17 · Identificadores inválidos
+
+Los identificadores inválidos según API-19 producirán `400 Bad Request`. Los identificadores válidos que no correspondan a un establecimiento público disponible producirán `404 Not Found`, conforme a API-16.
+
+La validación se realizará con Zod antes de consultar PostgreSQL.
+
+#### 6.1.3. API-18 · Respuestas correctas de consultas públicas
+
+- `GET /api/v1/establishments` devolverá `200 OK`, tanto con resultados como sin ellos. Las colecciones vacías conservarán `{"items": []}`, conforme a API-07.
+- `GET /api/v1/establishments/{id}` devolverá `200 OK` y `EstablishmentDetail` cuando encuentre un establecimiento activo.
+
+No se utilizará `204 No Content` para estas consultas.
 
 ### 6.2. API-08 · Representaciones de establecimientos
 
@@ -309,7 +377,7 @@ Además de los tres campos de `EstablishmentSummary`, incluirá los siguientes d
 | `contactEmail` | `est_contact_email` | Opcional |
 | `operationalNotices` | `est_operational_notices` | Opcional |
 
-Las propiedades opcionales estarán presentes y utilizarán `null` cuando no exista un valor, conforme a API-11. La obligación de ambas coordenadas en establecimientos activos conserva la regla de [5.3.5 del modelo de datos](05_modelo_de_datos.md#535-establecimientos-y-servicios); su representación JSON exacta como valores decimales permanece pendiente de aprobación.
+Las propiedades opcionales estarán presentes y utilizarán `null` cuando no exista un valor, conforme a API-11. La obligación de ambas coordenadas en establecimientos activos conserva la regla de [5.3.5 del modelo de datos](05_modelo_de_datos.md#535-establecimientos-y-servicios); su representación como números JSON se concreta en [API-14](#422-api-14--representación-de-coordenadas-geográficas).
 
 La propiedad `services` se incorpora mediante API-12 y API-13. No se incluirán automáticamente `active` ni campos administrativos en este contrato público.
 
@@ -318,6 +386,12 @@ La propiedad `services` se incorpora mediante API-12 y API-13. No se incluirán 
 `EstablishmentDetail` incluirá la propiedad `services`, cuyo valor será un array de servicios concretos asociados al establecimiento. Si no existen servicios, se devolverá `"services": []`.
 
 La ficha obtendrá los servicios en la misma respuesta, sin requerir una segunda petición. No se crearán endpoints independientes de servicios para este primer incremento.
+
+#### 6.5.1. API-15 · Inclusión de servicios según disponibilidad
+
+`EstablishmentDetail.services` incluirá todos los servicios asociados, disponibles o no. `available: true` significa disponible y `available: false`, no disponible.
+
+La interfaz mostrará su estado. No se filtrarán los servicios por disponibilidad en la consulta pública de la ficha.
 
 ### 6.6. API-13 · Representación de servicios y tipos
 
@@ -340,15 +414,16 @@ El objeto `type` contendrá:
 
 Se mantiene la diferencia entre el tipo común del servicio y el servicio concreto de cada establecimiento. Las propiedades `name` y `description` del servicio concreto conservarán su presencia con `null` cuando no tengan valor, conforme a API-11.
 
-No se introducen restricciones de unicidad adicionales: el modelo no exige un único servicio por tipo ni por nombre dentro de un establecimiento. El campo `available` está confirmado, pero los criterios de inclusión o filtrado de servicios según su disponibilidad deberán concretarse posteriormente si resulta necesario.
+No se introducen restricciones de unicidad adicionales: el modelo no exige un único servicio por tipo ni por nombre dentro de un establecimiento. El significado de `available` y la inclusión de servicios disponibles o no se concretan en [API-15](#651-api-15--inclusión-de-servicios-según-disponibilidad).
 
 ### 6.7. Aspectos pendientes de los contratos del primer incremento
 
-- Códigos HTTP y respuestas de error concretas, respetando RFC 9457 y AT-08.
-- Validación detallada de identificadores y demás parámetros mediante Zod.
-- Conversión y formato JSON de las coordenadas decimales.
-- Criterios de inclusión o filtrado de servicios según su disponibilidad, si resultan necesarios.
-- Paginación, filtros y ordenación, todavía no definidos.
+- Ordenación, filtros y paginación de establecimientos, todavía no definidos.
+- Catálogo definitivo de códigos de validación y representación detallada de campos anidados, según API-21.
+- URI concretas para tipos de problema específicos, con dominio y estructura pendientes según API-23.
+- Política completa de errores técnicos inesperados, pendiente en 4.5.
+
+Los acuerdos API-14–API-23 resuelven la representación de coordenadas, la inclusión de servicios, las respuestas correctas y los errores de identificador o recurso no disponible de estas consultas. Las concreciones pendientes de validación y errores no se sustituyen por catálogos o contratos de otros módulos.
 
 La integración de imágenes con Vercel Blob conserva la exclusión del primer incremento indicada en 5.2. Los acuerdos anteriores no acreditan endpoints, persistencia ni interfaces implementados, ni pruebas ejecutadas.
 
@@ -383,7 +458,7 @@ Se distinguirán las pruebas previstas, diseñadas, implementadas y efectivament
 
 ## 8. Registro de decisiones y aspectos pendientes
 
-**Estado:** API-01–API-13 CONFIRMADAS — CONTRATOS DEL PRIMER INCREMENTO PARCIALMENTE DEFINIDOS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** API-01–API-23 CONFIRMADAS — CONTRATOS DEL PRIMER INCREMENTO DOCUMENTADOS CON PENDIENTES — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El contenido de cada acuerdo se desarrolla en los apartados 4 y 6.
 
@@ -402,6 +477,16 @@ Este apartado registra las decisiones aprobadas durante el diseño de contratos 
 | API-11 | Datos opcionales ausentes | [4.3.3](#433-api-11--datos-opcionales-ausentes) | AT-07 y datos opcionales del modelo | CONFIRMADO |
 | API-12 | Servicios integrados en EstablishmentDetail | [6.5](#65-api-12--servicios-integrados-en-establishmentdetail) | R05F02, CU-01 e IF-03 | CONFIRMADO |
 | API-13 | Representación de servicios y tipos | [6.6](#66-api-13--representación-de-servicios-y-tipos) | `establishment_services`, `service_types`, API-05 y API-11 | CONFIRMADO |
+| API-14 | Representación de coordenadas geográficas | [4.2.2](#422-api-14--representación-de-coordenadas-geográficas) | `establishments` y restricciones de 5.3.5 del modelo | CONFIRMADO |
+| API-15 | Inclusión de servicios según disponibilidad | [6.5.1](#651-api-15--inclusión-de-servicios-según-disponibilidad) | API-12, API-13, R05F02 e IF-03 | CONFIRMADO |
+| API-16 | Establecimientos inexistentes o inactivos | [6.1.1](#611-api-16--establecimientos-inexistentes-o-inactivos) | API-06, CU-01 y AT-08 | CONFIRMADO |
+| API-17 | Identificadores inválidos | [6.1.2](#612-api-17--identificadores-inválidos) | API-16, API-19 y AT-08 | CONFIRMADO |
+| API-18 | Respuestas correctas de consultas públicas | [6.1.3](#613-api-18--respuestas-correctas-de-consultas-públicas) | API-06, API-07, R05F02 e IF-02/IF-03 | CONFIRMADO |
+| API-19 | Formato y rango de identificadores | [4.4.1](#441-api-19--formato-y-rango-de-identificadores) | API-05, AT-08 y PK `BIGINT` del modelo | CONFIRMADO |
+| API-20 | Estructura común de errores HTTP | [4.5.1](#451-api-20--estructura-común-de-errores-http) | AT-08 y RFC 9457 | CONFIRMADO |
+| API-21 | Errores de validación estructurados | [4.4.2](#442-api-21--errores-de-validación-estructurados) | API-20 y AT-08 | CONFIRMADO |
+| API-22 | Diferenciación entre 400, 422 y 409 | [4.5.2](#452-api-22--diferenciación-entre-400-422-y-409) | API-20, API-21, AT-07 y AT-08 | CONFIRMADO |
+| API-23 | Identificación de tipos de problema | [4.5.3](#453-api-23--identificación-de-tipos-de-problema) | API-20, AT-08 y RFC 9457 | CONFIRMADO |
 
 La selección y el alcance parcial del primer incremento se recogen en el [apartado 5](#5-primer-incremento-funcional-vertical), con su trazabilidad a R05F02, CU-01 e IF-02/IF-03.
 
@@ -411,7 +496,7 @@ Las propuestas pendientes no se presentarán como acuerdos confirmados.
 
 Los cambios posteriores deberán conservar la coherencia con los documentos de requisitos, permisos, modelo de datos, arquitectura y navegación.
 
-**PENDIENTE:** completar las convenciones todavía abiertas del apartado 4 y los detalles de contrato de [6.7](#67-aspectos-pendientes-de-los-contratos-del-primer-incremento), antes de implementar las operaciones afectadas. API-01–API-13 no cierran el diseño completo de contratos ni acreditan implementación o pruebas.
+**PENDIENTE:** completar las convenciones todavía abiertas del apartado 4 y las concreciones de [6.7](#67-aspectos-pendientes-de-los-contratos-del-primer-incremento) que afecten al recorrido antes de implementarlo. API-01–API-23 no cierran el diseño completo de contratos ni acreditan implementación o pruebas.
 
 ---
 
@@ -427,4 +512,4 @@ La planificación y las desviaciones temporales se mantendrán en [08 · Planifi
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 
-**Siguiente trabajo:** completar los detalles pendientes de los contratos de consulta pública de establecimientos, incluidos códigos HTTP, errores, validación de parámetros y representación JSON de coordenadas, y concretar la inclusión o filtrado de servicios según su disponibilidad si resulta necesario, antes de implementar las operaciones afectadas.
+**Siguiente trabajo:** concretar las cuestiones pendientes aplicables al primer incremento, especialmente ordenación, filtros o paginación y los detalles de validación y errores de 6.7, conservando los acuerdos API-01–API-23 antes de implementar el recorrido.
