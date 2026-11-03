@@ -56,6 +56,9 @@ Actualmente se dispone de:
 - [diagrama UML de componentes](diagrams/architecture/components.svg) y [fuente editable](diagrams/architecture/components.drawio)
 - [diagrama UML de despliegue y comunicaciones](diagrams/architecture/deployment.svg) y [fuente editable](diagrams/architecture/deployment.drawio)
 - [mapa general de navegación](diagrams/navigation/general.svg), [mapa de gestión y administración](diagrams/navigation/management.svg) y [fuente editable de dos páginas](diagrams/navigation/navigation.drawio)
+- [Diagrama de Gantt del proyecto](diagrams/planning/gantt.svg) y
+  [fuente editable](diagrams/planning/gantt.drawio): escala mensual orientativa
+  y estimaciones de esfuerzo
 - fuentes editables en Draw.io y exportaciones SVG destinadas a documentación y memoria
 - [fuente editable Figma](../design/figma/CafeRacer.fig), [12 maquetas de escritorio](../design/interfaces/desktop/) y [cuatro adaptaciones móviles](../design/interfaces/mobile/), relacionadas con IF y familias en [11.2 de navegación e interfaces](07_navegacion_e_interfaces.md#112-diseño-visual-de-interfaces-representativas); biblioteca Figma de 41 componentes y variantes
 

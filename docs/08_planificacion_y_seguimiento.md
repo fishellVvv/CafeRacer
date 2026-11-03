@@ -335,28 +335,27 @@ apropiado, conforme a la arquitectura, sin reservarse íntegramente al cierre.
 
 ## 6. Representación gráfica de la planificación
 
-El **Gantt es el siguiente trabajo documental** y todavía no se ha creado.
-Se preparará principalmente sobre tiempo relativo de trabajo o esfuerzo
-acumulado, mostrando fases, bloques y dependencias.
+El [Gantt del proyecto](diagrams/planning/gantt.svg) muestra la secuencia
+general desde septiembre de 2026 hasta el depósito del 07/12, con escala
+mensual y fracciones orientativas dentro del mes.
 
-La representación deberá distinguir el esfuerzo de los bloques de su orden
-de ejecución y de los servicios transversales. La suma de estimaciones no
-se convertirá automáticamente en duración de calendario. Los hitos académicos
-oficiales podrán aparecer separados de la escala de trabajo.
+![CafeRacer · Diagrama de Gantt del proyecto](diagrams/planning/gantt.svg)
 
-El diagrama deberá poder contrastarse con Git, el RFTP, los casos de uso y
-los resultados acreditados, sin describir jornadas personales ni imponer
-fechas artificiales de inicio o finalización.
+[Fuente Draw.io editable](diagrams/planning/gantt.drawio).
 
-**Validación académica pendiente:** antes de afirmar que una escala relativa
-satisface formalmente los requisitos del centro, deberá comprobarse esa
-interpretación con la plantilla oficial. No hay una plantilla oficial
-versionada en el repositorio y no se ha verificado una exigencia explícita
-de calendario. Si existe tal exigencia, su interpretación o adaptación queda
-pendiente de resolver, sin inventar fechas.
+Las filas se agrupan en diseño y documentación, implementación y cierre
+académico, sin codificar visualmente estados de ejecución. Las barras permiten
+distinguir el orden de I0–I6 y sus solapamientos, con I6 transversal.
+Su longitud no deriva automáticamente de las horas estimadas ni fija fechas
+diarias o semanales. Memoria no tiene estimación horaria documentada.
 
-Después de incorporar y revisar el Gantt se actualizará la memoria académica
-con la plantilla oficial.
+Las entregas del 09/10 y 20/11 y el depósito del 07/12 aparecen como líneas
+verticales con etiquetas inferiores. La defensa se mantiene en 1.1, fuera
+del cronograma principal. El estado del proyecto se recoge en 2 y la
+referencia del 85 % corresponde únicamente a la segunda entrega.
+
+El diagrama se incorporará a la memoria conforme a la plantilla oficial,
+después de su revisión.
 
 ## 7. Seguimiento de resultados y desviaciones
 
