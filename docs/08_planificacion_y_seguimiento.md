@@ -3,7 +3,7 @@
 **Proyecto:** CafeRacer — TFG de Desarrollo de Aplicaciones Web  
 **Fecha de referencia de la línea base:** 29/10/2026
 
-**Último punto de control:** 01/11/2026
+**Último punto de control:** 03/11/2026
 
 **Estado:** PLANIFICACIÓN INICIAL PROVISIONAL — SEGUIMIENTO ACTIVO
 
@@ -86,6 +86,14 @@ El histórico recoge los resultados principales revisados y aprobados del proyec
 | 29/10/2026 | Planificación y seguimiento | Incorporación de la planificación, la línea base y la estructura de seguimiento histórico y cronológico | Este documento; `c6b5ad1` y `f0b908d` | DOCUMENTADO; planificación provisional y seguimiento activo |
 | 29/10–01/11/2026 | Navegación y diseño previo de interfaces | Inventario IF-01–IF-34, rutas, recorridos, layouts, criterios visuales, responsive, accesibilidad y estados; mapas y ajuste posterior de lienzos | [Navegación e interfaces](07_navegacion_e_interfaces.md); `41c316a`, `c1f5a6f`, `d06b2a3`, `a0b6dff`, `c08ed5b` y `506d757` | DISEÑO PREVIO CERRADO; mapas aprobados definitivamente el 01/11/2026 |
 | 01/11/2026 · cierre comunicado | Maquetas y sistema visual en Figma | 12 maquetas de escritorio, cuatro adaptaciones móviles y biblioteca de 41 componentes reutilizables y variantes; integración documental | [Colección y fuente editable](07_navegacion_e_interfaces.md#112-diseño-visual-de-interfaces-representativas); 17 archivos de `design/` y cinco documentos incorporados en `f1726cc` | DISEÑO REPRESENTATIVO TERMINADO, REVISADO Y APROBADO; implementación y pruebas pendientes |
+| 03/11/2026 | Contratos API | Cierre documental | Nota siguiente | CERRADO |
+
+**Hito de contratos API — 03/11/2026:** los doce bloques funcionales de
+[contratos API](09_contratos_api.md) quedan definidos documentalmente, con
+API-01–API-290 confirmadas y la revisión transversal de
+[API-B13](api/b13_revision_y_cierre.md) cerrada. El trabajo de diseño y cierre
+corresponde al periodo 02–03/11/2026 de B09. Este hito no acredita código,
+pruebas de aplicación ejecutadas ni despliegue.
 
 La primera entrega se mantiene conforme al calendario académico comunicado. Los commits citados respaldan el versionado de los documentos correspondientes. Estos resultados no acreditan funcionalidades implementadas, pruebas de aplicación ejecutadas ni infraestructura desplegada; la implementación de CafeRacer todavía no ha comenzado.
 
@@ -93,7 +101,9 @@ Los hitos posteriores se incorporarán con su fecha o periodo, ámbito, resultad
 
 ## 5. Estimación de dedicación por bloques de trabajo
 
-**Estado:** B01–B08 CONFIRMADOS — 125 HORAS ESTIMADAS POR BLOQUE DE TRABAJO; ESTIMACIÓN DEL 01/11 REVISABLE.
+**Estado:** B01–B09 CONFIRMADOS — 141 HORAS ESTIMADAS POR BLOQUE DE TRABAJO.
+
+**Actualización:** 03/11/2026; se conserva el subtotal histórico B01–B08.
 
 Todas las horas del proyecto se documentarán como **horas estimadas por bloque de trabajo**, aplicando el mismo criterio a los bloques actuales y futuros.
 
@@ -109,10 +119,23 @@ Todas las horas del proyecto se documentarán como **horas estimadas por bloque 
 | B07 | 29/10/2026 | Navegación, recorridos y diagramas | 3 |
 | B08 | 30/10–01/11/2026 | Diseño Figma, guía visual, componentes, interfaces, revisión, exportaciones y cierre documental | 20 |
 | **Total acumulado B01–B08** | | | **125** |
+| B09 | 02–03/11/2026 | Diseño y cierre documental de contratos API | 16 |
+| **Total acumulado B01–B09** | | | **141** |
 
 Los periodos pueden compartir fechas porque corresponden a trabajos diferentes. Cada tarea y sus horas se asignarán a un único bloque, sin duplicarlas. Los bloques posteriores podrán incorporarse conforme avance el desarrollo, actualizando el total.
 
-B07 y B08 se incorporan el 01/11/2026 con las estimaciones confirmadas por el autor tras revisar sus registros de actividades de Notion. B08 comprende 6 h del 30/10, 6 h del 31/10 y 8 h estimadas provisionalmente para el 01/11; estas últimas son revisables y no representan un registro definitivo de duración efectiva. Se conserva el criterio uniforme de horas estimadas por bloque de trabajo.
+**Referencia del control del 01/11/2026:** B07 y B08 se incorporan el 01/11/2026 con las estimaciones confirmadas por el autor tras revisar sus registros de actividades de Notion. B08 comprende 6 h del 30/10, 6 h del 31/10 y 8 h estimadas provisionalmente para el 01/11; estas últimas son revisables y no representan un registro definitivo de duración efectiva. Se conserva el criterio uniforme de horas estimadas por bloque de trabajo.
+
+**Actualización de dedicación — 03/11/2026:** las ocho horas del 01/11 incluidas
+en B08 quedan confirmadas por el autor como horas estimadas por bloque de
+trabajo y dejan de ser provisionales. Ya forman parte de las 20 de B08 y de
+las 125 de B01–B08; no se suman de nuevo.
+
+B09 incorpora 16 horas estimadas por bloque de trabajo: ocho del 02/11 y
+ocho del 03/11. Las del 02/11 figuran en VCore; las del 03/11 han sido
+comunicadas por el autor y todavía no constaban en el registro diario
+consultado. El acumulado B01–B09 es 125 + 16 = 141 horas estimadas por bloque
+de trabajo; no se presenta como una medición de horas ejecutadas.
 
 De las cinco horas totales anotadas en Notion para el 29/10, que comprendían varios tipos de trabajo, solo tres se asignan expresamente a B07. Las otras dos no se suman como un bloque adicional ni se redistribuyen entre bloques anteriores. Se mantienen las cifras confirmadas de B01–B06 y su subtotal de 102 h, evitando contabilizar tareas dos veces.
 
@@ -149,6 +172,86 @@ Las pruebas y la revisión acompañarán cada incremento conforme a AT-17, sin r
 En la situación de partida de la línea base, el siguiente trabajo previsto era diseñar y documentar la navegación y las interfaces; el número 07 estaba reservado para ese documento, todavía no creado. Después se preveía concretar los contratos esenciales de API, revisar esta planificación provisional y preparar el primer incremento de implementación.
 
 **Inicio documental de la fase — 29/10/2026:** se dispone de la [estructura inicial de navegación e interfaces](07_navegacion_e_interfaces.md), con objetivos, fuentes, condicionantes confirmados y apartados pendientes de diseño. Esta evidencia acredita únicamente el inicio documental: no completa el hito de cierre del 01/11/2026 ni modifica los objetivos, fechas, capacidad u horas estimadas de la línea base. No se incorporan horas de esta fase ni resultados de implementación o pruebas sin evidencia.
+
+### 6.3. Estrategia de implementación acordada · 03/11/2026
+
+Esta revisión posterior concreta la implementación sin sustituir la línea
+base del 29/10 ni el control del 01/11. Se acuerda un desarrollo incremental
+vertical, orientado a resultados verificables, con dependencias técnicas,
+pruebas progresivas y trazabilidad:
+
+**Requisito → Función → Tarea → Prueba → Código → Commit.**
+
+Los bloques previstos son I0–I6, descritos en 6.4. La prioridad del camino
+crítico es **I0 → I1 → I2 → I4 → I5**, incorporando las funcionalidades
+necesarias de I3 y los servicios transversales de I6 según sus dependencias.
+No constituye una secuencia estrictamente lineal.
+
+Las pruebas, la seguridad y la auditoría se incorporarán a los incrementos
+afectados, conforme al RFTP y a AT-17; no se aplazan en conjunto a I6.
+El despliegue comenzará cuando exista un primer recorrido funcional adecuado
+para ello, conforme a AT-11 y AT-18, sin reservarlo íntegramente para el final.
+Las decisiones técnicas y sus pendientes se mantienen en
+[arquitectura](06_arquitectura.md).
+
+### 6.4. Estimaciones iniciales de implementación · 03/11/2026
+
+Todas las cifras siguientes son **horas estimadas por bloque de trabajo**
+futuro. I0 dispone del desglose acordado; I1 es preliminar y está pendiente
+de desglose interno. I2–I6 son **estimaciones de trabajo provisionales
+pendientes de validación y desglose**.
+
+| Bloque | Ámbito | Horas estimadas por bloque de trabajo |
+| --- | --- | ---: |
+| I0 | Preparación técnica | 16 |
+| I1 | Primera consulta pública de establecimientos | 10 |
+| I2 | Identidad, sesiones y autorización | 24 |
+| I3 | Contenidos públicos y gestión | 42 |
+| I4 | Membresías y créditos | 31 |
+| I5 | Aparcamiento y reservas | 31 |
+| I6 | Servicios transversales, integración y cierre | 36 |
+| **Total provisional I0–I6** | | **190** |
+
+El conjunto suma provisionalmente 190 horas estimadas por bloque de trabajo,
+independientes de las 141 históricas de B01–B09. No expresa esfuerzo realizado,
+una planificación definitivamente validada ni capacidad temporal disponible.
+No se asignan fechas de finalización a estos bloques.
+
+#### I0 · Preparación técnica
+
+Desglose de las 16 horas estimadas por bloque de trabajo:
+
+- **I0.1 — 5 horas estimadas por bloque de trabajo:** estructura React/Vite,
+  Express 5, Node.js 24 LTS, comunicación entre frontend y backend,
+  configuración y herramientas.
+- **I0.2 — 6 horas estimadas por bloque de trabajo:** PostgreSQL 18, `pg`,
+  Dbmate, primeras migraciones y datos de prueba reproducibles.
+- **I0.3 — 5 horas estimadas por bloque de trabajo:** React Router,
+  TanStack Query, CSS Modules, estructura visual y configuración inicial
+  de pruebas.
+
+Se mantienen las tecnologías confirmadas en AT-01, AT-03–AT-05,
+AT-12–AT-17; esta planificación no acredita su configuración ni ejecución.
+
+#### I1 · Primera consulta pública de establecimientos
+
+Se asignan 10 horas estimadas por bloque de trabajo, preliminares y pendientes
+de desglose interno. El alcance coincide con
+[API-B01.6](api/b01_convenciones_generales_y_consulta_publica.md#api-b016--contratos-de-establecimientos):
+listado público de establecimientos activos y ficha individual con servicios
+integrados, persistencia real en PostgreSQL, integración React–Express y
+pruebas correspondientes. Se conservan sus exclusiones y cobertura parcial.
+
+Referencias principales:
+
+- [R05F02](03_requisitos_rftp.md#r05f02--consulta-pública-de-establecimientos).
+- [CU-01](04_casos_de_uso.md#cu-01--consultar-información-de-la-franquicia-y-establecimientos).
+- IF-02 e IF-03 del
+  [inventario público](07_navegacion_e_interfaces.md#32-inventario-del-área-pública--cu-01cu-06).
+
+La verificación y el cierre del incremento se regirán por API-47/API-48 de
+[API-B01.7](api/b01_convenciones_generales_y_consulta_publica.md#api-b017--trazabilidad-y-verificación),
+sin atribuir cobertura completa a R05F02, CU-01 ni a sus interfaces.
 
 ## 7. Hitos futuros, riesgos y desviaciones
 
@@ -188,7 +291,7 @@ Las decisiones de reorganización se registrarán en el punto de control corresp
 
 ## 8. Registro cronológico de puntos de control
 
-**Estado:** SEGUIMIENTO ACTIVO — PUNTO DE CONTROL DEL 01/11/2026 REGISTRADO.
+**Estado:** SEGUIMIENTO ACTIVO — PUNTO DE CONTROL DEL 03/11/2026 REGISTRADO.
 
 **SEGUIMIENTO ACTIVO** indica que este documento se mantendrá actualizado. Los hitos del apartado 4 y las horas estimadas por bloque del apartado 5 constituyen las referencias para los nuevos controles, sin presentar resultados de implementación o pruebas todavía inexistentes.
 
@@ -222,6 +325,47 @@ Los controles anteriores se conservarán. Las correcciones posteriores identific
 **Riesgos:** prolongar el diseño previo reduciría el margen de programación; también permanecen los riesgos de autorización, reservas, créditos, concurrencia e infraestructura de 7.2. Disponer de maquetas no demuestra avance funcional del 85 % ni garantiza finalizar el proyecto el 20/11.
 
 **Siguiente objetivo:** completar de forma proporcionada los contratos esenciales de API, revisar planificación, estimaciones y presupuesto y actualizar la memoria con los diseños consolidados, conservando el objetivo interno del 04/11. La propuesta de comenzar implementación el 05/11 queda sujeta a confirmación y a los mínimos previos del primer incremento; no sustituye por sí sola la línea base ni acredita viabilidad. Se mantienen como referencias el primer incremento técnico del 08/11, primeros flujos comprobados del 10/11 y revisión de cobertura del 16/11. Los detalles necesarios para cada operación se concretarán antes de implementarla.
+
+### 8.2. Punto de control · 03/11/2026
+
+**Referencia Git revisada:** `76817fe`
+(`docs(api): resolve audit findings and close api design`).
+Periodo examinado: desde el control del 01/11 hasta el 03/11/2026.
+
+**Resultados y evidencias:** se alcanza el hito de cierre documental de
+contratos API del apartado 4, con API-B01–API-B12 definidos y API-B13 revisado
+y cerrado documentalmente. La revisión transversal y sus resoluciones se
+recogen en el informe del bloque; no acreditan funcionamiento de aplicación.
+
+**Dedicación:** se confirma la estimación del 01/11 ya incluida en B08,
+sin volver a sumarla. B09 añade 16 horas estimadas por bloque de trabajo y
+el acumulado B01–B09 pasa a 141, con la distinción de fuentes del apartado 5:
+02/11 registrado en VCore y 03/11 comunicado por el autor, todavía ausente
+del registro diario consultado.
+
+**Decisiones de organización:** se adopta la estrategia vertical de 6.3 y las
+estimaciones de 6.4. I0 prepara las dependencias técnicas; I1 será el primer
+incremento funcional definido en API-B01.6. Las pruebas, seguridad, auditoría
+y despliegue se incorporarán según las dependencias de cada incremento.
+
+**Estado diferenciado:** el diseño de contratos está cerrado; no se acredita
+implementación, pruebas de aplicación ejecutadas ni despliegue. Las 190 horas
+estimadas por bloque de trabajo de I0–I6 son una previsión futura provisional,
+separada del acumulado histórico y de la capacidad temporal del apartado 3.
+
+**Desviaciones y riesgos:** se conserva la línea base del 29/10 y el control
+del 01/11, incluido el carácter entonces provisional de las ocho horas de
+ese día. El componente de contratos del objetivo interno del 04/11 queda
+alcanzado documentalmente; no se declara completado el objetivo conjunto de
+planificación y memoria ni acreditada la viabilidad de los plazos académicos.
+Las estimaciones futuras requieren contrastarse con la disponibilidad real;
+no sustituyen la capacidad de referencia ni confirman nuevas fechas de cierre.
+
+**Siguiente trabajo:** preparar I0 y desglosar I1, validar y desglosar las
+estimaciones restantes, elaborar el Gantt y actualizar posteriormente la
+memoria académica. El Gantt sigue pendiente y no se crea en este control.
+Se mantienen los objetivos académicos y las referencias del 29/10; cualquier
+revisión posterior se registrará explícitamente con sus evidencias.
 
 ## 9. Cierre y valoración final
 
