@@ -1616,7 +1616,7 @@ La implementación requerirá consultar reservas por titular, comprobar plazos d
 
 #### CU-15 · Descripción
 
-Permite descargar un archivo GPX existente asociado a una ruta, siempre que el usuario disponga de una membresía activa y se cumplan las condiciones de acceso al recurso.
+Permite la descarga ordinaria de un GPX asociado a una ruta, con membresía activa y las condiciones de acceso al recurso. La revisión administrativa directa, sin membresía, corresponde a CU-27 y API-183; no modifica el acceso desde salidas de este caso de uso.
 
 La descarga puede realizarse desde una ruta publicada o desde una salida organizada accesible que utilice una ruta no publicada.
 
@@ -1683,7 +1683,7 @@ Se requerirá una operación protegida que compruebe la identidad, vigencia de m
 
 #### CU-15 · Observaciones y límites
 
-- La descarga de GPX es exclusiva para usuarios con membresía activa.
+- La descarga ordinaria de este caso de uso requiere membresía activa; la revisión administrativa directa de CU-27 tiene la excepción aprobada de API-183.
 - La consulta pública de las rutas no concede por sí sola permiso de descarga.
 - Una ruta no publicada podrá proporcionar su GPX desde una salida organizada autorizada, sin pasar a formar parte del catálogo general.
 - La existencia de una dirección directa al archivo no permitirá eludir las restricciones aplicadas en el backend.
@@ -2820,7 +2820,7 @@ La primera publicación de una ruta creada por un establecimiento transferirá p
 1. El administrador accede a la gestión global de rutas.
 2. El sistema presenta las rutas registradas, distinguiendo las publicadas y no publicadas.
 3. El administrador selecciona una ruta pendiente de publicación.
-4. Consulta sus datos, características, puntos del recorrido, imágenes y archivo GPX, cuando exista.
+4. Consulta sus datos, características, puntos del recorrido e imágenes; cuando exista GPX, puede descargarlo para examinarlo antes de publicar, con cuenta activa y rol de administrador general, sin exigir membresía. Utiliza el GET directo de ruta de API-183, también disponible para rutas publicadas o retiradas, sin modificar la ruta.
 5. El administrador revisa la información y realiza las modificaciones permitidas que considere necesarias.
 6. Solicita la publicación oficial.
 7. El sistema valida los datos obligatorios y comprueba la autorización.
@@ -2871,7 +2871,7 @@ Entidades conceptuales: ruta, establecimiento de origen, puntos del recorrido, i
 - Panel de administración central de rutas.
 - Consulta, creación y edición de rutas.
 - Gestión de puntos e imágenes.
-- Gestión de archivos GPX.
+- Gestión de archivos GPX y descarga directa para revisión administrativa según API-183.
 - Acciones de publicación y retirada.
 
 **Diseño y componentes concretos:** PENDIENTES.

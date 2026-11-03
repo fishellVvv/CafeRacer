@@ -39,7 +39,7 @@ Se ordena por `tradeName` alfabéticamente sin distinguir mayúsculas, con `id` 
 | `active` | boolean de `est_active` |
 | `services` | Array de servicios concretos con la representación de API-13 y el orden de API-44; `[]` cuando no existan |
 
-Son los campos públicos de `EstablishmentDetail` más `active`, con nulabilidad de coordenadas adaptada al local inactivo. Las propiedades están presentes y las ausencias usan `null`. En cada servicio, `type.id` permite identificar el tipo para la edición, sin duplicarlo en otra propiedad de respuesta. No se exponen cuentas, saldos o datos personales ajenos ni se crea mantenimiento de tipos. Las relaciones de imágenes se conservan en el modelo, con contratos pendientes de API-B11, sin añadir campos de archivo a estas representaciones.
+Son los campos públicos de `EstablishmentDetail` más `active`, con nulabilidad de coordenadas adaptada al local inactivo. Las propiedades están presentes y las ausencias usan `null`. En cada servicio, `type.id` permite identificar el tipo para la edición, sin duplicarlo en otra propiedad de respuesta. No se exponen cuentas, saldos o datos personales ajenos ni se crea mantenimiento de tipos. Las relaciones de imágenes se conservan en el modelo, con contratos definidos en API-B11, sin añadir campos de archivo a estas representaciones.
 
 ## API-B05.2 · Creación y edición
 

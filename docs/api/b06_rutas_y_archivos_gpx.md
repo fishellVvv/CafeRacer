@@ -1090,11 +1090,18 @@ Se reutilizan Vercel Blob privado de AT-10, los metadatos existentes y la valida
 
 Una ruta tiene como máximo un GPX asociado. La sustitución utiliza un archivo entrante y cambia la asociación, sin sobrescribir bytes de archivos compartidos ni modificar el anterior bajo el mismo identificador. Se conservan las demás referencias al archivo anterior según [5.4.14 del modelo](../05_modelo_de_datos.md#5414-sustituciones-archivos-compartidos-y-borrado-físico). No se exponen `fil_storage_locator` ni URLs públicas permanentes.
 
-La carga, límites de tamaño, validación común, legitimidad de asociación de `fileId` y mecanismo seguro de vinculación se resolverán en API-B11. Conocer un identificador existente no autoriza a utilizar ese archivo. API-181 presupone un archivo utilizable por el contexto autorizado; no define una carga alternativa, bibliotecas, versiones admitidas, tablas o estados nuevos.
+La carga, límites de tamaño, validación común, legitimidad de asociación de `fileId` y mecanismo seguro de vinculación se definen en API-B11. Conocer un identificador existente no autoriza a utilizar ese archivo. API-181 presupone un archivo utilizable por el contexto autorizado; no define una carga alternativa, bibliotecas, versiones admitidas, tablas o estados nuevos.
 
 ### API-183 · Descarga desde ruta publicada
 
-`GET /api/v1/routes/{id}/gpx` exige autenticación válida, cuenta activa, membresía vigente, ruta publicada y GPX asociado. No exige reserva previa. Un rol de gestión no sustituye la membresía exigida a esta descarga. Como consulta protegida no requiere CSRF, pero sí la autorización efectiva en cada petición.
+`GET /api/v1/routes/{id}/gpx` admite los dos supuestos siguientes, sin parámetros ni endpoints adicionales:
+
+| Supuesto | Condiciones de autorización |
+| --- | --- |
+| Descarga ordinaria | Sesión y cuenta activas, membresía vigente, ruta publicada y GPX asociado; un rol de gestor no sustituye la membresía |
+| Revisión administrativa | Administrador general autenticado y con cuenta activa; cualquier ruta existente con GPX asociado, en estado `unpublished`, `published` o `withdrawn`, sin exigir membresía |
+
+**Revisión confirmada en API-B13, 03/11/2026:** la excepción sustituye la anterior exigencia de membresía también al administrador únicamente en este GET directo de ruta, para permitir revisar el archivo antes de publicar en CU-27/IF-30. No se extiende a gestores por administrar una ruta ni a API-184. La lectura no modifica, publica o transfiere la ruta ni altera la incorporación o sustitución del GPX. No exige reserva previa ni CSRF; el backend comprueba identidad, cuenta y el supuesto autorizado en cada petición.
 
 El backend autoriza antes de obtener los bytes del almacenamiento privado y entrega `200 OK` con el archivo descargable. No devuelve JSON, un identificador de archivo o un localizador público permanente. Se utilizan estas cabeceras:
 
@@ -1106,13 +1113,13 @@ El backend autoriza antes de obtener los bytes del almacenamiento privado y entr
 
 La petición puede anunciar `Accept: application/gpx+xml, application/problem+json`; los rechazos conservan RFC 9457. El tipo GPX/XML y su MIME se apoyan en la [documentación de GPX](https://www.topografix.com/GPX/1/1/) y en la [referencia de formato GPX de Foursquare](https://docs.foursquare.com/analytics-products/docs/data-formats-gpx). El ejemplo XML no fija una política de versiones aceptadas: su concreción y el mecanismo efectivo de entrega segura mantienen su dependencia de API-B11 y AT-10.
 
-La falta de autenticación produce `401` y la falta de autorización o membresía vigente, `403`. Una ruta inexistente, no publicada o sin GPX disponible en este contexto devuelve `404`, sin abrir acceso general a rutas privadas. No se incorporan condiciones de reserva ni exenciones por perfil administrativo.
+La falta de autenticación produce `401`; la falta de autorización o de membresía cuando sea exigible, `403`. Una ruta inexistente o sin GPX disponible devuelve `404`; en el acceso ordinario también se mantiene `404` para una ruta no publicada, sin revelar diferencias administrativas. El administrador autorizado puede consultar su GPX con independencia de publicación, sin convertir la ficha de la ruta en pública.
 
 ### API-184 · Descarga desde salida organizada
 
 `GET /api/v1/organized-rides/{rideId}/route/gpx` exige autenticación, cuenta activa, membresía vigente, salida accesible y GPX existente en la ruta vinculada. No exige reserva previa. Puede entregar el archivo de una ruta no publicada, exclusivamente por el contexto autorizado de esa salida.
 
-El backend resuelve la ruta asociada a la salida y aplica el mecanismo protegido y las cabeceras de API-183. No permite seleccionar libremente otra ruta no publicada ni la incorpora al catálogo. La existencia de `rideId` por sí sola no demuestra accesibilidad: el contrato de acceso a la salida se concretará en API-B07. Un recurso inexistente o no accesible en el contexto autorizado mantiene `404`; las denegaciones de autenticación o membresía mantienen API-186.
+El backend resuelve la ruta asociada a la salida y aplica el mecanismo protegido y las cabeceras de API-183, manteniendo la membresía obligatoria también para administradores y sin aplicar la excepción de revisión directa de ruta. No permite seleccionar libremente otra ruta no publicada ni la incorpora al catálogo. La existencia de `rideId` por sí sola no demuestra accesibilidad: el contrato de acceso a la salida se concreta en API-B07. Un recurso inexistente o no accesible en el contexto autorizado mantiene `404`; las denegaciones de autenticación o membresía mantienen API-186.
 
 ## API-B06.6 · Integridad, trazabilidad y cierre
 
@@ -1917,9 +1924,20 @@ Content-Disposition: attachment; filename="route-12.gpx"
 </gpx>
 ```
 
+**Variante de revisión administrativa aprobada en API-B13:** el administrador general tiene sesión y cuenta activas, sin membresía. La ruta 21 todavía está `unpublished` y ya tiene GPX asociado. Puede revisarlo antes de publicar:
+
+```http
+GET /api/v1/routes/21/gpx HTTP/1.1
+Host: example.com
+Accept: application/gpx+xml, application/problem+json
+Cookie: __Host-caferacer.sid=sid-admin-ilustrativa
+```
+
+Devuelve `200 OK` con los bytes GPX y las mismas cabeceras `application/gpx+xml`, `attachment` seguro y `no-store` del ejemplo anterior. La misma autorización administrativa se aplica a `published` y `withdrawn`; ruta inexistente o sin GPX produce `404`. Un gestor sin membresía recibe `403` y un miembro ordinario no obtiene esta ruta privada por el GET directo (`404`). El administrador sin membresía sigue recibiendo `403` si solicita el archivo mediante el endpoint de salida de API-184. Son resultados ilustrativos, no ejecutados.
+
 #### Ejemplo B06-C15 · Descarga contextual de una ruta no publicada
 
-La salida 40 es accesible al miembro según la precondición cuyo contrato se resolverá en B07; está vinculada a la ruta 21 no publicada con GPX. No se requiere reserva ni se publica la ruta.
+La salida 40 es accesible al miembro según el contexto autorizado definido en B07; está vinculada a la ruta 21 no publicada con GPX. No se requiere reserva ni se publica la ruta.
 
 Solicitud ilustrativa:
 
@@ -2151,7 +2169,7 @@ Cache-Control: no-store
 
 #### Ejemplo B06-C22 · Identificador existente sin legitimidad de asociación
 
-Escenario de denegación de autorización de API-B11: conocer el id 999 no concede permiso para utilizar ese archivo. El mecanismo seguro de vinculación sigue pendiente de B11.
+Escenario de denegación de autorización de API-B11: conocer el id 999 no concede permiso para utilizar ese archivo. El mecanismo seguro de vinculación está definido en B11 y pendiente de implementación y pruebas.
 
 Solicitud ilustrativa:
 
@@ -2213,7 +2231,7 @@ Cache-Control: no-store
 
 #### Ejemplo B06-C24 · Descarga sin membresía vigente
 
-La cuenta está autenticada y activa, pero no tiene membresía vigente. Un rol administrativo tampoco sustituiría este requisito de la descarga.
+La cuenta está autenticada y activa, pero no tiene membresía vigente y no es administrador general. Un gestor, aunque administre la ruta, mantiene este rechazo; la revisión administrativa directa de API-183 constituye la única excepción aprobada.
 
 Solicitud ilustrativa:
 
@@ -2241,7 +2259,7 @@ Cache-Control: no-store
 
 #### Ejemplo B06-C25 · Ruta no publicada fuera del contexto autorizado
 
-El miembro conoce la ruta 21 no publicada, pero intenta descargarla por la ruta general de GPX. El acceso contextual de la salida 40 no habilita esta URL.
+El miembro, sin rol de administrador general, conoce la ruta 21 no publicada, pero intenta descargarla por la ruta general de GPX. El acceso contextual de la salida 40 no habilita esta URL.
 
 Solicitud ilustrativa:
 
@@ -2316,7 +2334,7 @@ Las filas relacionan las dieciséis operaciones del bloque con [R06 del RFTP](..
 | `POST /api/v1/admin/routes/{id}/publish` | API-171/API-179/API-180 | R06F04; CU-27; IF-30 | Administrador y CSRF; datos y recorrido completos | R06F04T03P01–R06F04T03P06 y R06F04T04P05 |
 | `POST /api/v1/admin/routes/{id}/withdraw` | API-179/API-180 | R06F04/R06F06; CU-27; IF-30 | Administrador y CSRF; estado published | R06F04T04P01–R06F04T04P04 y R06F06T03P01–R06F06T03P03 |
 | `PUT /api/v1/routes/{id}/gpx` | API-172/API-181/API-182 | R06F05; CU-19/CU-27; IF-22/IF-30 | Gestor responsable o administrador; CSRF y archivo legítimamente asociable | R06F05T01P01–R06F05T01P06, R06F05T02P01–R06F05T02P04 y R06F05T05P01 |
-| `GET /api/v1/routes/{id}/gpx` | API-183/API-186 | R06F05; CU-15; IF-05 | Cuenta y membresía activas; ruta publicada con GPX; sin reserva previa | R06F05T03P01–R06F05T03P05 y R06F05T05P02–R06F05T05P05 |
+| `GET /api/v1/routes/{id}/gpx` | API-183/API-186 | R06F05; CU-15/CU-27; IF-05/IF-30 | Acceso ordinario con membresía y ruta publicada; revisión directa por administrador activo sin membresía y en cualquier publicación | R06F05T03P01–R06F05T03P05 y R06F05T05P02–R06F05T05P05; comprobar además la excepción administrativa aprobada en estas tareas existentes |
 | `GET /api/v1/organized-rides/{rideId}/route/gpx` | API-184/API-186 | R06F05/R06F06; CU-15; IF-08 | Cuenta y membresía activas; salida accesible con GPX; sin reserva previa | R06F05T04P01–R06F05T04P04 y R06F06T02P04 |
 
 R12F02T01P05 relaciona la modificación de rutas con su recurso y responsable; R12F04T01P02/R12F04T01P03/R12F04T01P07 sustentan reversión y auditoría única. La matriz no declara implementadas las pruebas ni completos los requisitos de otros bloques. Las imágenes de IF-04/IF-05 y de gestión conservan API-B11; el acceso y la asociación de salidas mantienen API-B07 y las reservas API-B09.
@@ -2342,10 +2360,10 @@ Todos están **PENDIENTES DE IMPLEMENTACIÓN Y EJECUCIÓN**. Se mantienen los es
 | Puntos, características esenciales y GPX se protegen para ambos roles ante salidas no finalizadas con reservas confirmadas; descripciones mantienen sus reglas | R06F03T02P05/R06F03T02P06, R06F04T02P05 y R06F05T01P06/R06F05T02P04; ejemplo B06-C20 |
 | Asociar GPX exige archivo válido y legitimidad de vinculación; un id existente o una extensión no bastan | R06F05T01P02 y API-182; ejemplos B06-C21/B06-C22; bytes, límites y mecanismo por verificar con B11 |
 | Sustituir GPX compartido cambia solo la asociación y conserva bytes y referencias anteriores, sin retirada específica ni sobrescritura | Modelo 5.4.14 y R06F05T02P01/R06F05T02P02; ejemplos B06-C12/B06-C13 |
-| Descargar exige sesión, cuenta activa, membresía vigente y contexto autorizado; un rol administrativo no sustituye la membresía | R06F05T03P01–R06F05T03P05; ejemplos B06-C14/B06-C23/B06-C24 |
+| Descarga ordinaria exige sesión, cuenta activa, membresía y contexto; revisión directa por administrador activo permite cualquier publicación sin membresía; API-184 conserva membresía para todos | R06F05T03P01–R06F05T03P05; ejemplos B06-C14/B06-C23/B06-C24 |
 | La descarga autorizada desde ruta publicada o salida accesible no exige una reserva | API-183/API-184 y CU-15; ejemplos B06-C14/B06-C15; comprobación funcional prevista, sin inventar una reserva obligatoria |
-| Ruta no publicada se descarga solo por la salida accesible a la que está vinculada, sin habilitar su URL general ni publicar la ruta | R06F05T04P01–R06F05T04P04 y R06F06T02P04; ejemplos B06-C15/B06-C25 |
-| Manipular rideId o usar salida inexistente/no accesible no revela el archivo de otra ruta; la elegibilidad exacta la define B07 | API-184; contexto autorizado y 404 por verificar con los contratos de salidas |
+| En acceso ordinario, una ruta no publicada se descarga solo por su salida accesible; la revisión administrativa directa conserva la excepción de API-183 | R06F05T04P01–R06F05T04P04 y R06F06T02P04; ejemplos B06-C15/B06-C25 |
+| Manipular rideId o usar salida inexistente/no accesible no revela el archivo de otra ruta; la elegibilidad exacta se define en B07 | API-184; contexto autorizado y 404 por verificar con los contratos de salidas |
 | Ruta publicada sin GPX mantiene su ficha consultable, hasGpx false y ausencia de descarga disponible | R06F05T05P04 y API-183; comprobar 404 de descarga sin convertirlo en error de ficha |
 | Entrega 200 de bytes GPX con tipo, attachment y no-store; errores RFC 9457 sin localizadores, URLs permanentes o credenciales | API-183/API-186; comprobar cabeceras y contenido reales con almacenamiento privado; el XML ilustrativo no valida seguridad del parser |
 | Sesión y cuenta activas, rol/asignación vigente, CSRF y origen se verifican antes de mutaciones; consultas GET no exigen CSRF | API-B02 y API-176/API-186; ejemplo B06-C26 y escenarios de cuenta desactivada o permisos cambiados |
@@ -2386,3 +2404,5 @@ Todos están **PENDIENTES DE IMPLEMENTACIÓN Y EJECUCIÓN**. Se mantienen los es
 No se detectan contradicciones funcionales que impidan el cierre documental del bloque. Los ejemplos JSON y GPX/XML son ilustrativos; su revisión sintáctica y de contratos no acredita respuestas reales, conformidad completa de archivos, autorización efectiva o pruebas ejecutadas. La elección técnica de bibliotecas, el protocolo global de bloqueos y el almacenamiento continúan sujetos a implementación y verificación.
 
 **Estado general tras el cierre:** API-B01–API-B06 DEFINIDOS DOCUMENTALMENTE; API-B07–API-B13 PENDIENTES; API-01–API-186 CONFIRMADAS. Implementación, despliegue y pruebas PENDIENTES.
+
+**Revisión posterior de API-B13 — 03/11/2026:** API-183 incorpora la revisión administrativa directa de GPX antes de publicar. Las condiciones ordinarias y API-184 se conservan; las comprobaciones documentales posteriores figuran en [el cierre transversal](b13_revision_y_cierre.md). El resultado de cierre anterior conserva su contexto histórico.

@@ -80,7 +80,7 @@ Esta regla no implica añadir propiedades ajenas al contrato público. Las colec
 
 **Ejemplo ilustrativo:** `"contactPhone": null`.
 
-Las representaciones acordadas para el primer incremento se desarrollan en [API-B01.6](#api-b016--contratos-de-establecimientos). Sus concreciones de implementación y los esquemas de operaciones posteriores permanecen pendientes.
+Las representaciones acordadas para el primer incremento se desarrollan en [API-B01.6](#api-b016--contratos-de-establecimientos). Su implementación permanece pendiente; los esquemas posteriores están definidos en sus bloques funcionales.
 
 ### API-14 · Representación de coordenadas geográficas
 
@@ -295,9 +295,9 @@ Las URI serán absolutas y utilizarán HTTPS. Se favorecerán URI consultables q
 
 ### Concreciones por operación e implementación
 
-**PENDIENTE:** tratamiento HTTP específico por operación de conflictos de negocio, peticiones duplicadas, reintentos y respuestas inciertas, respetando API-22, AT-21 y las reglas transaccionales del modelo de datos.
+El tratamiento HTTP específico de conflictos, duplicados, reintentos y respuestas inciertas se define por operación en los bloques funcionales, respetando API-22, AT-21 y el modelo; su materialización y verificación permanecen pendientes.
 
-Estos detalles se resolverán en los bloques funcionales y en su implementación, sin reabrir las convenciones generales definidas en API-B01.4.
+Estos detalles se recogen en los bloques funcionales y se verificarán durante su implementación, sin reabrir las convenciones generales definidas en API-B01.4.
 
 ## API-B01.5 · Consultas de colecciones
 

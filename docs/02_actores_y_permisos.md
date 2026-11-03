@@ -345,7 +345,7 @@ La participación en las salidas organizadas por CafeRacer requerirá una membre
 
 El socio podrá acceder a los recursos de rutas identificados como exclusivos para miembros.
 
-Dentro del alcance inicial, la principal funcionalidad exclusiva será la descarga de archivos GPX cuando estén disponibles.
+Dentro del alcance inicial, la principal funcionalidad exclusiva será la descarga ordinaria de archivos GPX cuando estén disponibles; la revisión administrativa de 6.5 mantiene su autorización específica.
 
 La descarga podrá realizarse desde:
 
@@ -816,6 +816,8 @@ La capacidad de gestión global del administrador general no permitirá eludir l
 
 Las modificaciones del recorrido y de sus archivos GPX estarán sometidas a las mismas restricciones que las operaciones realizadas por los gestores.
 
+El administrador general autenticado y con cuenta activa puede descargar directamente el GPX asociado a cualquier ruta existente para revisarlo, antes o después de publicar y sin membresía activa, según [API-183](api/b06_rutas_y_archivos_gpx.md#api-183--descarga-desde-ruta-publicada). La excepción no se concede al gestor por administrar una ruta ni se aplica a la descarga desde salidas organizadas.
+
 El administrador general será el único perfil autorizado para publicar rutas en el catálogo oficial.
 
 Antes de su publicación podrá revisar y modificar las rutas creadas por los gestores. Puede guardar borradores incompletos; publicar o asociar una ruta a una salida exige salida y llegada únicas y correctamente ordenadas.
@@ -1050,7 +1052,7 @@ La siguiente tabla resume los permisos principales definidos para cada actor.
 | Reservar evento general                  | No        | Sí                              | Sí                         | Sí como usuario                  | Sí como usuario                  |
 | Reservar evento exclusivo                | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
 | Reservar salida organizada               | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
-| Descargar GPX exclusivo                  | No        | No                              | Sí                         | Solo con membresía activa        | Solo con membresía activa        |
+| Descargar GPX exclusivo                  | No        | No                              | Sí                         | Solo con membresía activa        | Membresía o revisión de 6.5      |
 | Gestionar establecimiento                | No        | No                              | No                         | Solo el asignado                 | Todos                            |
 | Activar/desactivar establecimientos      | No        | No                              | No                         | No                               | Sí                               |
 | Gestionar eventos                        | No        | No                              | No                         | Solo los propios                 | Todos                            |

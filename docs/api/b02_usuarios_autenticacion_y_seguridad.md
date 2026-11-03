@@ -61,7 +61,7 @@ Se diferencian tres representaciones:
 | --- | --- |
 | `AccountProfile` | Perfil propio con `id`, `name`, `lastName`, `phone` y `email` |
 | `SessionUser` | Contexto mínimo de sesión con identificador, nombre, rol administrativo y establecimiento gestionado cuando corresponda |
-| `AdminUser` | Información necesaria para administrar cuentas; campos detallados pendientes en API-B02.6 |
+| `AdminUser` | Información necesaria para administrar cuentas; campos detallados definidos en API-B02.6 |
 
 Los identificadores seguirán API-05. El rol utilizará los valores técnicos del modelo: ausencia de rol administrativo, o `establishment_manager` o `general_administrator`, sin introducir roles adicionales. Un gestor puede no tener establecimiento asignado; las condiciones para ejercer gestión siguen en [5.3.1 del modelo](../05_modelo_de_datos.md#531-identidad-correo-y-asignación-administrativa) y R02.
 
@@ -148,7 +148,7 @@ Iniciar sesión no otorgará membresías ni roles. La trazabilidad corresponde a
 
 Devolverá `204 No Content`, sin cuerpo. React descartará el contexto de identidad, el token CSRF anterior y los datos privados temporales, conforme a AT-09 y AT-14.
 
-El tratamiento de sesiones ya caducadas y la recuperación ante errores se concretarán en API-B02.7. La trazabilidad funcional corresponde a R02F02, CU-07 y la acción integrada de cierre de sesión de `07`.
+El tratamiento de sesiones ya caducadas y la recuperación ante errores se concretan en API-B02.7. La trazabilidad funcional corresponde a R02F02, CU-07 y la acción integrada de cierre de sesión de `07`.
 
 ### API-61 · Errores de registro y autenticación
 
@@ -313,7 +313,7 @@ La desactivación de una cuenta:
 
 La reactivación no restaurará automáticamente reservas canceladas. Se conservan las garantías de [5.4.10 del modelo](../05_modelo_de_datos.md#5410-cancelación-completa-y-desactivaciones) y AT-21: no se simplifica la desactivación a cambiar un indicador ni se permiten efectos funcionales parciales.
 
-Esta operación depende de API-B04 para créditos y devoluciones, API-B09 para reservas y cancelaciones y API-B12 para la trazabilidad funcional. Esos bloques permanecen pendientes de sus contratos completos; estas dependencias no los desarrollan ni anticipan sus endpoints. La coordinación con nuevas reservas y la auditoría obligatoria mantendrá las garantías del modelo, incluida la confirmación o reversión conjunta y la prevención de devoluciones duplicadas.
+Esta operación depende de API-B04 para créditos y devoluciones, API-B09 para reservas y cancelaciones y API-B12 para la trazabilidad funcional. Esos bloques tienen sus contratos definidos documentalmente; su implementación y pruebas siguen pendientes. La coordinación con nuevas reservas y la auditoría obligatoria mantendrá las garantías del modelo, incluida la confirmación o reversión conjunta y la prevención de devoluciones duplicadas.
 
 ### API-74 · Autorización y errores administrativos
 
@@ -1346,7 +1346,7 @@ La matriz relaciona contenido del contrato con **cobertura prevista**, no result
 | Recursos privados propios | R02 / R02F06 / [R02F06T01](../03_requisitos_rftp.md#r02f06t01--comprobar-la-propiedad-de-los-recursos-privados-de-usuario) | R02F06T01P01–P03 | CU-08 / IF-14 | users y otros recursos; AT-09 | Parcial | Perfil propio por sesión incluido; reservas y demás recursos privados en sus bloques. |
 | Peticiones directas y manipulación | R02 / R02F06 / [R02F06T02](../03_requisitos_rftp.md#r02f06t02--proteger-las-operaciones-frente-a-manipulación-del-cliente) | R02F06T02P01–P04 | CU-08/CU-24 / IF-14/IF-27 | users; AT-08/AT-09/AT-19 | Parcial | Mismas garantías de B02 en web y API; no acredita todos los recursos privados del proyecto. |
 | Efectos completos de desactivación | R10 / R10F05 / [R10F05T02](../03_requisitos_rftp.md#r10f05t02--gestionar-las-reservas-al-desactivar-una-cuenta) | R10F05T02P01–P06 | CU-24 / IF-27 | users, reservations, credit_accounts, credit_movements; AT-21 | Parcial | API-73 define el contrato; API-B04/B09/B12 deben implementarse y probarse para acreditar cancelación, reintegros y reversión conjunta. |
-| Minimización en auditoría de cuentas | R12 / R12F01 / [R12F01T02](../03_requisitos_rftp.md#r12f01t02--limitar-la-información-registrada-a-los-datos-necesarios) | R12F01T02P02–P03 | CU-24 / IF-27 (origen) | operation_records; AT-20 | Parcial | Prohibición de secretos documentada; auditoría funcional de API-B12 pendiente. |
+| Minimización en auditoría de cuentas | R12 / R12F01 / [R12F01T02](../03_requisitos_rftp.md#r12f01t02--limitar-la-información-registrada-a-los-datos-necesarios) | R12F01T02P02–P03 | CU-24 / IF-27 (origen) | operation_records; AT-20 | Parcial | Prohibición de secretos documentada; auditoría funcional definida en API-B12, pendiente de implementación y pruebas. |
 | Auditoría de desactivaciones y roles | R12 / R12F02 / [R12F02T01](../03_requisitos_rftp.md#r12f02t01--registrar-las-operaciones-administrativas-relevantes) | R12F02T01P01–P02 | CU-24 / IF-27 (origen) | operation_records; AT-20/AT-21 | Parcial | Dependencia obligatoria API-B12; no completa las demás operaciones auditadas del RFTP. |
 | Rechazos y diagnóstico seguro | R12 / R12F02 / [R12F02T03](../03_requisitos_rftp.md#r12f02t03--identificar-las-operaciones-automáticas-y-separar-los-errores-técnicos) | R12F02T03P03–P05 | CU-24 / IF-27 (origen) | operation_records y logs técnicos; AT-20 | Parcial | No registrar rechazo como éxito; diagnóstico seguro y auditoría real todavía pendientes. |
 | Consistencia de operación y auditoría | R12 / R12F04 / [R12F04T01](../03_requisitos_rftp.md#r12f04t01--mantener-la-consistencia-entre-la-operación-y-su-registro) | R12F04T01P01–P07 | CU-24 / IF-27 (origen) | users, reservas, créditos, operation_records; AT-21 | Parcial | Atomicidad, rechazo, reintegros y registro único exigen integración de API-B04/B09/B12. |
@@ -1402,7 +1402,7 @@ El cierre exige revisar API-49–API-85 y API-87 conjuntamente con las convencio
 | API-B02.8 · Trazabilidad y verificación | Ejemplos de todas las operaciones y errores solicitados, referencias RFTP existentes, cobertura prevista y niveles de prueba diferenciados |
 | Alcance y evidencias | Sin código, migraciones o pruebas de aplicación realizados por este cierre; documentación no acredita configuración ni ejecución |
 
-**Pendientes posteriores delimitados:** dominio estable de URI de problemas de API-37; biblioteca y parámetros de Argon2id; configuración de infraestructura, cookies y sesiones; mecanismo de identificación de actividad, invalidación compartida, limitación y sus umbrales; coordinación transaccional y validación del orden de bloqueos; preparación inicial segura del primer administrador; implementación, pruebas y evidencias. La recuperación de contraseñas olvidadas sigue pendiente de decisión funcional. API-B03–API-B13 mantienen sus contratos pendientes, incluidos API-B04/B09/B12 para los efectos completos de desactivación.
+**Pendientes posteriores delimitados:** dominio estable de URI de problemas de API-37; biblioteca y parámetros de Argon2id; configuración de infraestructura, cookies y sesiones; mecanismo de identificación de actividad, invalidación compartida, limitación y sus umbrales; coordinación transaccional y validación del orden de bloqueos; preparación inicial segura del primer administrador; implementación, pruebas y evidencias. La recuperación de contraseñas olvidadas sigue pendiente de decisión funcional. Los contratos de API-B03–API-B12 están definidos; la implementación de API-B04/B09/B12 sigue siendo necesaria para verificar los efectos completos de desactivación. El cierre transversal se recoge en API-B13.
 
 #### Resultado de la revisión integral de API-B02
 

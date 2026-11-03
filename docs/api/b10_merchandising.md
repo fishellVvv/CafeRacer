@@ -196,7 +196,7 @@ Un archivo puede reutilizarse entre contenidos y no puede eliminarse físicament
 
 Una edición de imágenes no puede dejar publicado un producto sin principal válida: debe rechazarse o coordinarse con una retirada expresamente solicitada, sin retirada silenciosa. Se conservan las [reglas de 5.4.12](../05_modelo_de_datos.md#5412-productos-publicados-y-asociaciones-de-imágenes), incluidas unicidades inmediatas y reversión del conjunto.
 
-B11 concretará carga, asociación, desvinculación y entrega segura. B10 no define esos endpoints, límites o formatos nuevos, ni añade columnas, tablas, URLs públicas o referencias de imagen duplicadas.
+B11 concreta carga, asociación, desvinculación y entrega segura. B10 no define esos endpoints, límites o formatos nuevos, ni añade columnas, tablas, URLs públicas o referencias de imagen duplicadas.
 
 ### API-257 · Seguridad y errores
 
@@ -223,7 +223,7 @@ La revisión conjunta siguiente comprende ocho operaciones HTTP, las representac
 
 #### Ejemplos HTTP ilustrativos
 
-Escenarios ficticios, independientes salvo referencia expresa. Las peticiones administrativas presuponen sesión del administrador general y cuenta activa; sus mutaciones añaden origen y `X-CSRF-Token` válido. Los cuerpos JSON usan `Content-Type: application/json`; las respuestas administrativas llevan `Cache-Control: no-store`. Se omiten cabeceras repetidas. Las asociaciones de ejemplo se presuponen válidas y realizadas por los mecanismos que concretará B11; no son evidencia de cargas ni pruebas ejecutadas.
+Escenarios ficticios, independientes salvo referencia expresa. Las peticiones administrativas presuponen sesión del administrador general y cuenta activa; sus mutaciones añaden origen y `X-CSRF-Token` válido. Los cuerpos JSON usan `Content-Type: application/json`; las respuestas administrativas llevan `Cache-Control: no-store`. Se omiten cabeceras repetidas. Las asociaciones de ejemplo se presuponen válidas y realizadas por los mecanismos definidos en B11; no son evidencia de cargas ni pruebas ejecutadas.
 
 ##### Ejemplo B10-01 · Catálogo, búsqueda y categoría
 

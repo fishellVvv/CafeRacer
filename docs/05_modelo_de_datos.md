@@ -661,7 +661,7 @@ La representación general de los archivos y sus asociaciones se recoge en el ap
 
 Cada ruta podrá tener como máximo un archivo GPX asociado en un momento determinado.
 
-La descarga del GPX estará sujeta a los controles de membresía y autorización establecidos en R06.
+La descarga del GPX estará sujeta a los controles de R06: membresía y contexto en acceso ordinario, o revisión directa por administrador general autenticado y activo según API-183.
 
 La existencia de una ruta publicada no concederá por sí sola permiso para descargar su GPX.
 
@@ -1422,9 +1422,9 @@ No podrán incorporarse ni sustituirse archivos GPX cuando la ruta esté protegi
 
 #### 3.11.4. Protección de descargas GPX
 
-La descarga de archivos GPX estará reservada a los usuarios que dispongan de una membresía activa y cumplan las condiciones de acceso al recurso.
+La descarga ordinaria de archivos GPX requiere membresía activa y condiciones de acceso al recurso. El administrador general autenticado y con cuenta activa puede descargar directamente el GPX asociado a cualquier ruta existente para revisarlo, antes o después de publicar y sin membresía activa, según [API-183](api/b06_rutas_y_archivos_gpx.md#api-183--descarga-desde-ruta-publicada). La excepción no se concede al gestor por administrar una ruta ni se aplica a la descarga desde salidas organizadas.
 
-La descarga podrá realizarse desde:
+La descarga ordinaria podrá realizarse desde:
 
 - La ficha de una ruta publicada.
 - Una salida organizada accesible que utilice una ruta no publicada con un archivo GPX asociado.
@@ -2808,7 +2808,7 @@ El proveedor queda confirmado como Vercel Blob privado en [AT-10](06_arquitectur
 
 El backend registrará metadatos tras verificar los bytes: formato real mediante parser/decodificador, MIME coherente, tamaño y dimensiones cuando proceda. El nombre original será información de presentación, nunca una ruta ejecutable; se tratarán de forma segura nombres, rutas y salida HTML. La política de formatos y límites de carga y las bibliotecas dependen del entorno. Para GPX se validará el documento con un parser configurado de forma segura, sin resolución de entidades externas. Referencia: [validación y almacenamiento de cargas de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
 
-La descarga GPX se entregará mediante el backend desde una ruta o salida autorizada, comprobando identidad, cuenta activa, membresía vigente y permiso sobre ese contenido antes de acceder al objeto privado. Conocer `fil_id`, el localizador o una URL directa no permite omitir esas comprobaciones. La entrega concreta y su integración con el almacenamiento se probarán al implementar.
+La descarga GPX se entregará mediante el backend desde una ruta o salida autorizada, comprobando identidad, cuenta activa y permiso sobre ese contenido antes de acceder al objeto privado. Se exige membresía vigente en acceso ordinario y desde salidas; solo la revisión directa por administrador general de API-183 queda exenta. Conocer `fil_id`, el localizador o una URL directa no permite omitir esas comprobaciones. La entrega concreta y su integración con el almacenamiento se probarán al implementar.
 
 #### 5.3.16. Registro común: origen, recurso y cambios mínimos
 
@@ -2911,7 +2911,7 @@ Publicar o asociar una ruta a una salida exige exactamente un `departure` y un `
 
 Antes de cambiar puntos, orden, zona, distancia, duración, dificultad, tipo, offroad o incorporar/sustituir GPX, se comprobará si existe alguna salida asociada no finalizada con reservas confirmadas. Si existe, el cambio se rechaza, también para el administrador general y con cualquier publicación de la ruta. Las descripciones e imágenes podrán cambiar conforme a las reglas existentes. La comprobación participará en la misma coordinación que nuevas reservas, cambios de ruta de una salida y gestión de archivos, para que no pierda validez entre lectura y escritura. Publicar o retirar no elimina asociaciones ni publica automáticamente una ruta por aparecer en una salida.
 
-El GPX opcional debe corresponder a un archivo compatible. Su descarga comprueba en el backend cuenta activa, membresía y contenido autorizado, incluida una salida con ruta no publicada; una FK o URL directa no acredita permiso. La protección frente a sustituciones de archivos compartidos se concreta en 5.4.14 mediante nuevos archivos y cambios autorizados de asociaciones; su validación y materialización siguen pendientes.
+El GPX opcional debe corresponder a un archivo compatible. Su descarga comprueba en el backend cuenta activa y contenido autorizado, con membresía en acceso ordinario y desde salidas, y la excepción administrativa directa de API-183; una FK o URL directa no acredita permiso. La protección frente a sustituciones de archivos compartidos se concreta en 5.4.14 mediante nuevos archivos y cambios autorizados de asociaciones; su validación y materialización siguen pendientes.
 
 #### 5.4.7. Capacidad y modificación de recursos
 

@@ -364,7 +364,7 @@ La respuesta será `200 OK` con `items` y `pagination` según API-41 y API-42. S
 
 ### API-102 · Representación administrativa de solicitudes
 
-Cada elemento de `items` incluirá todas las propiedades y nulabilidad de `PendingMembershipRequest` de API-99, incluida `conditionsUpdatedAt`, y añadirá exactamente esta propiedad:
+Cada elemento de `items` incluirá todas las propiedades y nulabilidad de `PendingMembershipRequest` de API-99, incluida `conditionsUpdatedAt`, y añadirá exactamente `applicant` y `membership`:
 
 | Propiedad | Contenido |
 | --- | --- |
@@ -374,6 +374,10 @@ Cada elemento de `items` incluirá todas las propiedades y nulabilidad de `Pendi
 | `applicant.email` | Correo electrónico del solicitante |
 
 El objeto `applicant` contendrá únicamente esos cuatro campos y se expondrá solo en esta consulta administrativa autorizada. No se añadirá un detalle administrativo independiente ni se expondrán datos personales adicionales en consultas públicas.
+
+**Ampliación confirmada en API-B13, 03/11/2026:** `membership` será `null` si no existe ninguna membresía confirmada; en otro caso reutilizará exactamente el objeto interno de [API-108](#api-108--representación-de-la-membresía-propia): `id`, `active`, `currentPeriod` y `latestPeriod`, con los tipos y nulabilidad de API-108/API-109. No incluye `pendingRequest`, porque la solicitud es el recurso principal, ni el historial completo de periodos. `active` y el periodo actual se derivan según API-110 con los datos confirmados y el instante de consulta.
+
+Este contexto permite revisar en CU-25 e IF-28 una primera activación (`membership: null`), una renovación activa (`active: true`), una expirada (`active: false`, `currentPeriod: null`) o una cobertura con renovación futura confirmada (`latestPeriod` distinto del actual). Es informativo: API-103–API-106 revalidan condiciones, vigencia y permisos al confirmar. La ampliación se limita al listado administrativo autorizado; conserva API-99, las respuestas personales y sus permisos.
 
 `requiresAcceptance` se derivará del estado actual del servidor conforme a API-98 y API-99. Las solicitudes con aceptación desactualizada por cambio de mes o por expiración de una renovación que altere las condiciones seguirán en el listado como pendientes, pero no podrán confirmarse válidamente. IF-28 podrá mostrar la información y comunicar la disponibilidad o el rechazo de la confirmación sin nuevas pantallas.
 
@@ -442,7 +446,7 @@ El rechazo por condiciones desactualizadas conservará la solicitud pendiente y 
 
 ### API-107 · Límites y dependencias del apartado
 
-Estas decisiones definen las operaciones administrativas, su autorización, representación y comportamiento funcional. API-B03.5 concreta periodos, renovaciones, vigencia y caducidad. API-115–API-121 concretan integridad, coordinación concurrente y garantías transaccionales. Permanecen pendientes API-B04 para los contratos completos de créditos, saldos y movimientos, y API-B12 para trazabilidad funcional. Sus contratos completos no se desarrollan aquí.
+Estas decisiones definen las operaciones administrativas, su autorización, representación y comportamiento funcional. API-B03.5 concreta periodos, renovaciones, vigencia y caducidad. API-115–API-121 concretan integridad, coordinación concurrente y garantías transaccionales. API-B04 define créditos, saldos y movimientos y API-B12 las consultas de trazabilidad funcional; su implementación y pruebas permanecen pendientes.
 
 No se incorporan pagos, renovaciones automáticas, rechazo, cancelación o eliminación de solicitudes, estados distintos de `pending` y `confirmed`, detalle administrativo independiente, cambio de modalidad al confirmar ni nuevas tablas o columnas.
 
@@ -965,7 +969,7 @@ Cache-Control: no-store
 
 #### Ejemplo B03-08 · Listado administrativo y aceptación desactualizada
 
-El 20/11/2026, antes de las siguientes actuaciones, se listan dos solicitudes pending por fecha ascendente. La 82 de Bruno conserva sus condiciones de octubre y requiere nueva aceptación por cambio de mes; el GET no las sustituye ni incrementa versiones. La 81 de Nora tiene aceptación vigente. Los datos applicant son exclusivos de la administración autorizada (API-101/API-102).
+El 20/11/2026, antes de las siguientes actuaciones, se listan dos solicitudes pending por fecha ascendente. La 82 de Bruno conserva sus condiciones de octubre y requiere nueva aceptación por cambio de mes; el GET no las sustituye ni incrementa versiones. La 81 de Nora tiene aceptación vigente. Los datos applicant y el contexto membership son exclusivos de la administración autorizada (API-101/API-102). Bruno todavía no tiene membresía confirmada; Nora conserva la membresía 20 y el periodo 70 de B03-06.
 
 Solicitud ilustrativa:
 
@@ -1008,7 +1012,8 @@ Cache-Control: no-store
         "name": "Bruno",
         "lastName": "Lago",
         "email": "bruno@example.com"
-      }
+      },
+      "membership": null
     },
     {
       "id": "81",
@@ -1033,6 +1038,22 @@ Cache-Control: no-store
         "name": "Nora",
         "lastName": "Vega",
         "email": "nora@example.com"
+      },
+      "membership": {
+        "id": "20",
+        "active": true,
+        "currentPeriod": {
+          "id": "70",
+          "plan": "semiannual",
+          "startDate": "2026-10-16",
+          "endDate": "2027-04-01"
+        },
+        "latestPeriod": {
+          "id": "70",
+          "plan": "semiannual",
+          "startDate": "2026-10-16",
+          "endDate": "2027-04-01"
+        }
       }
     }
   ],
@@ -1040,6 +1061,45 @@ Cache-Control: no-store
     "page": 1,
     "pageSize": 20,
     "hasNextPage": false
+  }
+}
+```
+
+Variantes independientes de la consulta administrativa del 20/11/2026: los siguientes objetos ilustran únicamente `membership`. Las condiciones de la solicitud se calculan para cada escenario; no representan una secuencia de las solicitudes anteriores.
+
+Membresía expirada, con su último periodo conservado:
+
+```json
+{
+  "id": "30",
+  "active": false,
+  "currentPeriod": null,
+  "latestPeriod": {
+    "id": "90",
+    "plan": "monthly",
+    "startDate": "2026-10-01",
+    "endDate": "2026-11-01"
+  }
+}
+```
+
+Renovación futura ya confirmada: el periodo actual y el último son distintos, sin exponer otros periodos. En esta variante, una nueva solicitud semestral con membresía activa se ofrecería hasta el `2028-04-01`, desde la cobertura ya confirmada hasta el `2027-10-01`, conforme a API-112:
+
+```json
+{
+  "id": "20",
+  "active": true,
+  "currentPeriod": {
+    "id": "70",
+    "plan": "semiannual",
+    "startDate": "2026-10-16",
+    "endDate": "2027-04-01"
+  },
+  "latestPeriod": {
+    "id": "71",
+    "plan": "semiannual",
+    "startDate": "2027-04-01",
+    "endDate": "2027-10-01"
   }
 }
 ```
@@ -1429,12 +1489,14 @@ La matriz relaciona contratos con trabajo y pruebas **previstos** en [RFTP](../0
 | `GET /api/v1/memberships/me/quote?plan=semiannual` | API-92/API-93 y API-95 | R03F01/R03F02/R03F03 | CU-09; reglas de CU-25 | Usuario autenticado y cuenta activa; cálculo propio sin efectos | IF-15 | R03F01T04 y R03F02T01; R03F01T04P04, R03F02T01P06, R03F02T01P07, R03F02T01P08 como base de cálculo; verificar además el contrato HTTP sin persistencia |
 | `POST /api/v1/membership-requests` | API-94, API-96, API-98–API-100 y API-115–API-117 | R03F01/R03F03; R02F06 | CU-09 | Usuario autenticado y activo; identidad de sesión y CSRF | IF-15 | R03F01T02 y R03F01T04; R03F01T02P01, R03F01T02P04, R03F01T02P05, R03F01T02P06, R03F01T02P07; R03F03T01P01 y R03F03T01P02 para renovaciones |
 | `PATCH /api/v1/membership-requests/{id}` | API-97–API-100 y API-115–API-117 | R03F01/R03F03; R02F06 | CU-09 | Titular autenticado y activo; solicitud pendiente, versión y CSRF | IF-15 | R03F01T03, R03F01T04 y R03F03T01; R03F01T03P01, R03F01T03P03, R03F01T03P04, R03F01T04P05, R03F03T01P04 |
-| `GET /api/v1/admin/membership-requests` | API-101/API-102 | R03F02; R02F05 | CU-25 | Administrador general autenticado y activo | IF-28 | R03F02T02 y R03F02T03; R03F02T02P01, R03F02T02P02, R03F02T03P01; paginación y representación por verificar mediante HTTP |
+| `GET /api/v1/admin/membership-requests` | API-101/API-102; API-108–API-110 | R03F02/R03F03/R03F04; R02F05 | CU-25 | Administrador general autenticado y activo | IF-28 | R03F02T02 y R03F02T03; R03F02T02P01, R03F02T02P02, R03F02T03P01; R03F04T02P01–P04 como base de vigencia; verificar por HTTP la distinción entre primera activación, renovación activa, expirada y periodo futuro de CU-25/IF-28 |
 | `POST /api/v1/admin/membership-requests/{id}/confirm` | API-103–API-106 y API-111–API-121 | R03F02/R03F03; integración parcial R04F02, R12F02/R12F04 | CU-25 | Administrador general autenticado y activo; versión vigente, aceptación y CSRF | IF-28; resultado en IF-15, créditos en IF-16 | R03F02T01, R03F03T02, R03F03T03, R04F02T02, R12F04T01; R03F02T01P08, R03F02T01P10, R03F03T02P05, R03F03T03P03, R04F02T02P04, R12F02T01P03, R12F04T01P02, R12F04T01P03, R12F04T01P07 |
 
 Las operaciones privadas comparten R02F01T02, R02F03T01 y R02F06T02: R02F01T02P02, R02F01T02P03, R02F03T01P02 y R02F06T02P01 comprueban autenticación, identidad y cuenta activa; las administrativas añaden R02F05T01 y R02F05T01P01, R02F05T01P02 y R02F05T01P03. La titularidad de PATCH se relaciona con R02F06T01P03. CSRF y los contratos HTTP requieren las verificaciones previstas de AT-17/AT-19, sin atribuirles identificadores de prueba RFTP nuevos.
 
 La integración de créditos y auditoría es parcial respecto a sus requisitos completos: API-B04 desarrollará saldos, movimientos y asignación periódica; API-B09, reservas y efectos relacionados; API-B12, auditoría funcional y consultas. La matriz no declara cerrados esos bloques ni los requisitos completos R04 o R12.
+
+La revisión posterior de API-102 comprobará los cuatro contextos de membresía del listado administrativo, la ausencia de `pendingRequest` anidado y de periodos históricos adicionales, y que la información mostrada no sustituye la revalidación de API-104. Son verificaciones previstas, no ejecutadas.
 
 ### Escenarios de verificación previstos de API-B03
 
@@ -1457,7 +1519,7 @@ Todos los escenarios siguientes están **PENDIENTES DE IMPLEMENTACIÓN Y EJECUCI
 | Dos confirmaciones simultáneas: un periodo por solicitud y ausencia de efectos repetidos | R03F02T01P04, R12F04T01P06 y R04F08T03P01 como base; carrera concreta de API-117 por verificar con conexiones independientes |
 | Mes natural completo o parcial: 1.200 créditos o proporcional, incluidos los 619 créditos de octubre de 2026 | R04F02T01P01, R04F02T01P03, R04F02T01P05 y R04F02T02P02; API-118/API-119 |
 | Ampliación, reactivación y reintentos: solo diferencia positiva del total mensual redondeado, sin duplicados | R04F02T04P01, R04F02T04P05, R04F02T04P06, R04F02T05P02, R04F02T05P03 y R04F08T03P01; integración parcial con API-B04 |
-| Renovación solo de meses futuros: creditsAssigned cero, sin adelantar asignaciones ni crear movimiento de cero | R04F02T04P02 y R04F02T03P01 como base; completar verificación HTTP y transaccional de API-119; proceso periódico pendiente en API-B04 |
+| Renovación solo de meses futuros: creditsAssigned cero, sin adelantar asignaciones ni crear movimiento de cero | R04F02T04P02 y R04F02T03P01 como base; completar verificación HTTP y transaccional de API-119; proceso periódico definido en API-B04 y pendiente de implementar y probar |
 | Fallo en periodo, movimiento, saldo o auditoría: reversión completa sin operación funcional falsamente completada | R04F08T02P03, R12F04T01P02, R12F04T01P03 y R12F04T01P07; probar fallos reales e invariantes de API-120 en PostgreSQL |
 | Expiración: cuenta, datos, historial, saldo y reservas conservados; sin cancelación o devolución por mera expiración | R03F05T02P01, R03F05T02P02, R03F05T02P03, R03F05T02P04 y R03F05T02P05; reservas exclusivas según 02 y API-114, con dependencia de API-B09 |
 | Sesión, cuenta activa, rol y titularidad efectivos en backend; consulta pública sin sesión | R02F01T02P02, R02F03T01P02, R02F05T01P01, R02F05T01P02, R02F05T01P03 y R02F06T01P03; contratos y ejemplos públicos/privados por verificar con HTTP |

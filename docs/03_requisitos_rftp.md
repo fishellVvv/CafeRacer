@@ -1715,7 +1715,7 @@ No deberá generarse un historial de posiciones del usuario asociado a su cuenta
 - tipo de recorrido
 - porcentaje aproximado de recorrido offroad
 - archivo GPX cuando esté disponible
-- acceso exclusivo de los miembros activos a la descarga de GPX
+- descarga ordinaria de GPX exclusiva para miembros activos y revisión administrativa directa conforme a R06F05
 - creación y edición de rutas por perfiles autorizados
 - creación de rutas por gestores para las actividades de su establecimiento
 - utilización de rutas no publicadas en salidas organizadas
@@ -2029,7 +2029,7 @@ El sistema debe permitir asociar opcionalmente un archivo GPX a una ruta.
 
 Los gestores podrán incorporar o sustituir el archivo GPX de las rutas que todavía administren.
 
-El administrador general podrá gestionar los archivos GPX de cualquier ruta.
+El administrador general podrá gestionar los archivos GPX de cualquier ruta. El administrador general autenticado y con cuenta activa puede descargar directamente el GPX asociado a cualquier ruta existente para revisarlo, antes o después de publicar y sin membresía activa, según [API-183](api/b06_rutas_y_archivos_gpx.md#api-183--descarga-desde-ruta-publicada). La excepción no se concede al gestor por administrar una ruta ni se aplica a la descarga desde salidas organizadas.
 
 La incorporación o sustitución de un GPX estará bloqueada cuando la ruta se encuentre protegida por su asociación con alguna salida no finalizada que tenga reservas confirmadas.
 
@@ -2070,14 +2070,14 @@ La sustitución deberá respetar la responsabilidad actual sobre su gestión.
 
 ##### R06F05T03 · Implementar la descarga protegida para miembros
 
-Implementar en el backend una operación que permita descargar el archivo GPX cuando el usuario disponga de una membresía activa y se cumplan las condiciones de acceso al recurso.
+Implementar en el backend la descarga ordinaria de GPX con membresía activa y contexto autorizado, y la revisión administrativa directa de ruta de API-183, reservada al administrador general autenticado y activo sin exigir membresía. La excepción permite revisar cualquier publicación y no modifica la descarga desde salidas de R06F05T04.
 
 La consulta pública de la información de una ruta no concederá permiso para descargar su GPX.
 
 - **R06F05T03P01:** descargar el GPX de una ruta publicada con una membresía activa y comprobar que se obtiene correctamente
 - **R06F05T03P02:** intentar descargarlo sin autenticación y comprobar que se rechaza
-- **R06F05T03P03:** intentar descargarlo con una cuenta registrada sin membresía activa y comprobar que se rechaza
-- **R06F05T03P04:** intentar descargarlo con una membresía expirada y comprobar que se rechaza
+- **R06F05T03P03:** intentar la descarga ordinaria con una cuenta registrada sin membresía activa ni rol de administrador general y comprobar que se rechaza
+- **R06F05T03P04:** intentar la descarga ordinaria con una membresía expirada y sin rol de administrador general y comprobar que se rechaza
 - **R06F05T03P05:** intentar acceder directamente al recurso protegido mediante una petición manipulada y comprobar que no se eluden los permisos
 
 ##### R06F05T04 · Permitir el acceso al GPX desde salidas organizadas
@@ -2093,7 +2093,7 @@ Esta funcionalidad no supondrá que la ruta pase a estar publicada dentro del ca
 
 ##### R06F05T05 · Implementar las interfaces de gestión y descarga de GPX
 
-Incorporar las acciones necesarias para adjuntar o sustituir archivos GPX desde las interfaces de gestión de rutas.
+Incorporar las acciones necesarias para adjuntar o sustituir archivos GPX desde las interfaces de gestión de rutas, y la descarga de revisión administrativa de IF-30/CU-27. En las tareas existentes R06F05T03 y R06F05T05 se verificará la excepción directa en los tres estados de publicación, el rechazo a gestores sin membresía y la conservación de la membresía obligatoria en el endpoint de salida, sin nuevos identificadores de prueba.
 
 En las fichas públicas y salidas organizadas, mostrar la descarga únicamente cuando exista archivo y el usuario cumpla las condiciones correspondientes.
 

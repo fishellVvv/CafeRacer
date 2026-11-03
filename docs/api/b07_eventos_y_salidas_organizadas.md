@@ -563,7 +563,7 @@ Estos escenarios concretan la cobertura anterior y AT-17; no crean identificador
 | Actividad en curso, finalizada, cancelada publicada o retirada | Fin estricto para agenda; detalle histórico solo si publicada; cancelación visible |
 | Creación en las tres modalidades y salida gratuita | Datos coherentes, estados iniciales, membresía de salidas y ausencia de aprobación central |
 | Instantes con distinto desplazamiento que representan el mismo momento | Validación temporal por instante y representación UTC, sin conversiones implícitas de enteros |
-| Apertura exacta y cierre exacto de inscripción | Inclusión de apertura y exclusión de cierre; confirmación efectiva pendiente de B09 |
+| Apertura exacta y cierre exacto de inscripción | Inclusión de apertura y exclusión de cierre; confirmación efectiva definida en B09 y pendiente de implementación y pruebas |
 | Ruta privada local propia, ajena o incompleta; ruta no publicada bajo gestión central | Asociación local según organizador; la central es elegible para el administrador y no para el gestor; recorrido completo y exposición pública solo contextual |
 | Retirada posterior de ruta ya asociada | Conservación del vínculo y su contexto, sin publicar ficha independiente |
 | Reasignación por administrador frente a gestor y con reservas confirmadas | Destino y ruta final válidos, protección, ámbitos posteriores e históricos conservados |

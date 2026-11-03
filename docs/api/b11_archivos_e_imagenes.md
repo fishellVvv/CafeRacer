@@ -17,7 +17,7 @@
 
 Se reutilizan B01/B02: identificadores BIGINT como strings decimales válidos, JSON estricto con Zod, objetos directos, colecciones bajo `items` y errores RFC 9457. Los cuerpos se validan sin conversiones indiscriminadas; los errores de cuerpo utilizan códigos de API-34 y JSON Pointer. La carga usa multipart; las entregas devuelven bytes con MIME validado. No se añaden campos de imágenes a los DTO anteriores ni endpoints de descarga GPX por `fileId`.
 
-Cargar y modificar asociaciones exige sesión, cuenta activa, autorización vigente y CSRF con comprobación de origen. La gestión de archivos no requiere membresía; descargar GPX sí la exige incluso a administradores. Las respuestas privadas y las entregas de contenido usan `Cache-Control: no-store`; las consultas no requieren CSRF. Los comprobantes solo se entregan al actor autorizado y no se incluyen en galerías, respuestas públicas, logs o auditoría.
+Cargar y modificar asociaciones exige sesión, cuenta activa, autorización vigente y CSRF con comprobación de origen. La gestión de archivos no requiere membresía. La descarga ordinaria de GPX y toda descarga desde salidas la exigen; la revisión directa de ruta por administrador general activo mantiene la excepción de API-183/API-270. Las respuestas privadas y las entregas de contenido usan `Cache-Control: no-store`; las consultas no requieren CSRF. Los comprobantes solo se entregan al actor autorizado y no se incluyen en galerías, respuestas públicas, logs o auditoría.
 
 Se relacionan R05–R08/R11/R12, CU-15/CU-16/CU-17/CU-18/CU-19/CU-23/CU-27/CU-28 y sus interfaces. Se conservan los permisos y representaciones de B05/B06/B07/B10, AT-10/AT-11/AT-18 y los [metadatos de `files`](../05_modelo_de_datos.md#5117-files). La concreción del comprobante GPX figura en API-275, con el cuerpo de API-181 intacto.
 
@@ -160,12 +160,12 @@ No se incorporan optimización de tamaños, variantes generadas o caché complej
 
 ### API-270 · Entrega GPX
 
-Se conservan exactamente [API-183/API-184](b06_rutas_y_archivos_gpx.md#api-183--descarga-desde-ruta-publicada):
+Se aplican [API-183/API-184](b06_rutas_y_archivos_gpx.md#api-183--descarga-desde-ruta-publicada):
 
-- `GET /api/v1/routes/{id}/gpx`: ruta publicada y GPX asociado.
+- `GET /api/v1/routes/{id}/gpx`: acceso ordinario con membresía y ruta publicada, o revisión por administrador general autenticado y activo de cualquier ruta con GPX, sin membresía y con independencia de publicación.
 - `GET /api/v1/organized-rides/{rideId}/route/gpx`: salida accesible y GPX de su ruta vinculada, aunque esta no esté publicada por separado.
 
-Ambos exigen sesión válida, cuenta activa, membresía vigente y autorización sobre su contexto. No exigen reserva previa ni conceden exención por rol administrativo. Se devuelve `200 OK` con `Content-Type: application/gpx+xml`, `Content-Disposition: attachment` con nombre seguro y `Cache-Control: no-store`, reutilizando API-181–API-184 sin endpoint genérico por `fileId`.
+Ambos exigen sesión válida, cuenta activa y autorización sobre su contexto, sin reserva previa. **Revisión confirmada en API-B13, 03/11/2026:** solo el GET directo de ruta admite la revisión del administrador general sin membresía, conforme a API-183. Sustituye la anterior exigencia general al administrador; los gestores y otros usuarios conservan el acceso ordinario y API-184 sigue exigiendo membresía a todos los actores. Se devuelve `200 OK` con `Content-Type: application/gpx+xml`, `Content-Disposition: attachment` con nombre seguro y `Cache-Control: no-store`, reutilizando API-181–API-184 sin endpoint genérico por `fileId`.
 
 ## API-B11.5 · Sustitución, reutilización y limpieza
 
@@ -210,7 +210,7 @@ Un fallo de eliminación física después del commit puede dejar bytes huérfano
 | `415` | Formato no admitido |
 | `422` | Contenido, comprobante o datos del cuerpo inválidos o incompatibles |
 
-Carga y mutaciones mantienen sesión, cuenta activa, permisos y CSRF. La entrega de imagen depende de visibilidad; la de GPX conserva membresía y contexto. Una lectura genérica de imágenes no revela la existencia de contenido privado inaccesible.
+Carga y mutaciones mantienen sesión, cuenta activa, permisos y CSRF. La entrega de imagen depende de visibilidad; la de GPX aplica los dos supuestos de API-270 y conserva sin excepción la membresía en el contexto de salida. Una lectura genérica de imágenes no revela la existencia de contenido privado inaccesible.
 
 Se reutiliza RFC 9457 cuando la petición llega al backend. Una limitación directa de la plataforma puede devolver su propia respuesta. No se exponen credenciales, tokens de sesión o proveedor ni localizadores; los comprobantes temporales no se registran en logs o auditoría ni se incluyen en respuestas públicas.
 
@@ -407,7 +407,9 @@ Se reutilizan los ejemplos y representaciones de B06, sin repetir el XML. La pet
 | `/api/v1/routes/12/gpx` | Ruta publicada, GPX asociado, sesión, cuenta y membresía activas | `200`, GPX con MIME `application/gpx+xml`, `attachment` con nombre seguro y `no-store` |
 | `/api/v1/organized-rides/14/route/gpx` | Salida accesible, GPX en su ruta privada y las mismas condiciones personales | Misma entrega, sin exigir reserva ni publicar la ruta |
 | Cualquiera de las descargas | Sin sesión | `401` |
-| Cualquiera de las descargas | Cuenta sin membresía vigente, incluido administrador | `403` |
+| GET directo de ruta | Administrador general activo, sin membresía; ruta con GPX en cualquier publicación | `200`, revisión privada sin publicar ni modificar la ruta |
+| GET directo de ruta | Usuario o gestor sin membresía, incluso gestor de esa ruta | `403` |
+| GET desde salida | Cuenta sin membresía vigente, incluido administrador general | `403` |
 | Cualquiera de las descargas | Ruta privada sin contexto autorizado o ausencia de GPX | `404` |
 
 No se acepta un `fileId` libre para seleccionar otro GPX ni se usa el comprobante de carga para eludir permisos de descarga.
@@ -484,7 +486,7 @@ Referencias a tareas y pruebas existentes del [RFTP](../03_requisitos_rftp.md), 
 | API-265/API-266 | R11F02T02P04/P05/P09/P10; R07F04T04P02; R08F04T04P02 | CU-17/CU-18/CU-28; IF-20/IF-21/IF-31 | Galerías, orden, principal y modificaciones descriptivas permitidas |
 | API-267 | R05F04T02P01–P04; R06F05T01P04; R11F05T01P02/P03 | CU-16/CU-19/CU-28; interfaces de gestión | Permisos efectivos, responsabilidad y reutilización autorizada |
 | API-268/API-269 | R05F02/R06F02/R07F02/R08F02/R11F04; R11F05T02P01–P03 | Fichas IF-03/IF-05/IF-07/IF-08/IF-10 | Asociación contextual, entrega y revocación de visibilidad |
-| API-270 | R06F05T03P01–P05; R06F05T04P01–P04; R06F05T05P02/P03 | CU-15; IF-05/IF-08 | GPX protegido, contexto de salida y membresía sin reserva |
+| API-270 | R06F05T03P01–P05; R06F05T04P01–P04; R06F05T05P02/P03 | CU-15/CU-27; IF-05/IF-08/IF-30 | GPX ordinario con membresía y revisión administrativa directa; salida sin excepción |
 | API-271/API-272 | R06F05T02P01–P04; R11F02T02P09/P10; R11F03T02P06 | CU-19/CU-28; IF-22/IF-30/IF-31 | Sustitución, protección, compartición y conservación |
 | API-273 | R11F02T02P10; modelo 5.4.14 y AT-10/AT-20 | Mantenimiento técnico, sin interfaz de borrado | Antigüedad verificable, ausencia de referencias y recuperación de residuos |
 | API-274/API-275 | R02F01T02P01–P03; R11F05T01P01–P06; AT-18/AT-21 | Gestión y entrega autorizadas | CSRF, privacidad, comprobantes y coordinación concurrente |
@@ -513,7 +515,7 @@ AT-17 exigirá pruebas reales de integración, almacenamiento, seguridad y concu
 | Reutilización entre contenidos autorizados frente a privado de terceros | Conserva id y bytes, revalida origen/destino y no altera el origen |
 | Entrega pública y privada de imagen, asociación ajena o contexto retirado | Autorización en cada GET, `no-store`, `inline`, MIME validado y rechazo del contexto inaccesible |
 | Archivo compartido con otro contenido público | La otra asociación solo permite lectura por un contexto real autorizado; no reabre el retirado |
-| GPX sin sesión, sin membresía o con rol administrativo sin vigencia | Mantiene B06; no hay exención por rol ni descarga genérica por archivo |
+| GPX ordinario sin sesión o membresía; revisión administrativa directa; descarga desde salida | Mantiene API-183/API-184 revisadas: administrador activo sin membresía solo en el GET directo de ruta; nunca descarga genérica por archivo |
 | GPX desde salida accesible con ruta privada | Descarga contextual con membresía y sin reserva obligatoria, sin publicar la ruta |
 | Sustitución de archivo compartido o GPX de ruta protegida | Nuevo archivo e identidad; referencias anteriores conservadas; protección efectiva para ambos roles |
 | Archivo sin uso antes de 24 horas, a las 24 horas y referenciado | Nunca candidato antes; después requiere revalidar ausencia de todas las referencias |
@@ -539,3 +541,5 @@ AT-17 exigirá pruebas reales de integración, almacenamiento, seguridad y concu
 La concreción confirmada de transporte en API-275 resuelve la compatibilidad del comprobante GPX con el cuerpo estricto de API-181. No se modifica B06 ni se introduce una decisión numerada adicional.
 
 **Resultado:** API-B11 y sus seis apartados quedan DEFINIDOS DOCUMENTALMENTE, sin contradicciones funcionales pendientes que impidan el cierre. Se conservan API-01–API-258 y los cierres de B01–B10; B12–B13 siguen PENDIENTES. Configuración, materialización, implementación, despliegue y pruebas permanecen pendientes. Los ejemplos son ilustrativos y los escenarios previstos, sin cargas o resultados de aplicación ejecutados. La cuestión funcional previa de API-154 permanece intacta.
+
+**Revisión posterior de API-B13 — 03/11/2026:** API-270 integra la excepción administrativa aprobada de API-183, conservando API-184, el almacenamiento privado, los comprobantes y las mutaciones. El [cierre transversal](b13_revision_y_cierre.md) recoge su verificación documental; el resultado anterior conserva su contexto histórico.
