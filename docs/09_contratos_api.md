@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01–API-B06 DEFINIDOS DOCUMENTALMENTE — API-B07–API-B13 PENDIENTES — API-01–API-186 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01–API-B07 DEFINIDOS DOCUMENTALMENTE — API-B08–API-B13 PENDIENTES — API-01–API-204 CONFIRMADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -138,11 +138,11 @@ No se incorporarán endpoints sin una necesidad funcional identificada en la doc
 
 ## 4. Planificación y seguimiento documental
 
-La organización confirmada distribuye los contratos en 13 bloques temáticos. El mapa permite consultar el progreso general; los seguimientos internos conservan los siete apartados de API-B01, los ocho de API-B02, los siete de API-B03 y los seis de API-B04, API-B05 y API-B06.
+La organización confirmada distribuye los contratos en 13 bloques temáticos. El mapa permite consultar el progreso general; los seguimientos internos conservan los siete apartados de API-B01, los ocho de API-B02, los siete de API-B03 y los seis de API-B04, API-B05, API-B06 y API-B07.
 
 ### 4.1. Identificadores y estados documentales
 
-`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7`, `API-B02.1`–`API-B02.8`, `API-B03.1`–`API-B03.7`, `API-B04.1`–`API-B04.6`, `API-B05.1`–`API-B05.6` y `API-B06.1`–`API-B06.6` identifican los apartados de los seis primeros. Son independientes de las decisiones `API-01`–`API-186` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
+`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7`, `API-B02.1`–`API-B02.8`, `API-B03.1`–`API-B03.7`, `API-B04.1`–`API-B04.6`, `API-B05.1`–`API-B05.6`, `API-B06.1`–`API-B06.6` y `API-B07.1`–`API-B07.6` identifican los apartados de los siete primeros. Son independientes de las decisiones `API-01`–`API-204` y de los bloques de dedicación temporal `B01`–`B08` de [planificación y seguimiento](08_planificacion_y_seguimiento.md#5-estimación-de-dedicación-por-bloques-de-trabajo).
 
 Este mapa es planificación documental de contratos: no añade estimaciones temporales ni modifica los bloques históricos o las horas de `08`.
 
@@ -168,7 +168,7 @@ El mapa refleja el progreso actual. Las revisiones fechadas de cierre de API-B01
 | API-B04 | Sistema de créditos | Consultas, ajustes, transferencias, asignaciones y coordinación con reservas | R04; CU-10, CU-22 y CU-26; AT-04 y AT-21 | DEFINIDO DOCUMENTALMENTE | [API-B04](api/b04_sistema_de_creditos.md#api-b04--sistema-de-créditos); seis apartados definidos y [revisión integral](api/b04_sistema_de_creditos.md#resultado-de-la-revisión-integral-de-api-b04) |
 | API-B05 | Gestión y localización de establecimientos | Información operativa, administración de locales y proximidad | R05F03–R05F06; CU-02, CU-16 y CU-23; AT-07, AT-08 y AT-21 | DEFINIDO DOCUMENTALMENTE | [API-B05](api/b05_gestion_y_localizacion_de_establecimientos.md#api-b05--gestión-y-localización-de-establecimientos); seis apartados definidos y [revisión integral](api/b05_gestion_y_localizacion_de_establecimientos.md#resultado-de-la-revisión-integral-de-api-b05) |
 | API-B06 | Rutas y archivos GPX | Consulta, gestión, publicación y descarga protegida de rutas | R06; CU-03, CU-15, CU-19 y CU-27; AT-07, AT-08, AT-10 y AT-21 | DEFINIDO DOCUMENTALMENTE | [API-B06](api/b06_rutas_y_archivos_gpx.md); seis apartados definidos y [revisión integral](api/b06_rutas_y_archivos_gpx.md#resultado-de-la-revisión-integral-de-api-b06) |
-| API-B07 | Eventos y salidas organizadas | Consulta y gestión de actividades, publicación y cancelación | R07 y R08; CU-04, CU-17 y CU-18; AT-07 y AT-21 | PENDIENTE | Sin sección de desarrollo |
+| API-B07 | Eventos y salidas organizadas | Agenda, gestión de actividades, publicación, retirada y cancelación | R07 y R08; CU-04, CU-17 y CU-18; IF-06/IF-07/IF-08/IF-20/IF-21; AT-07, AT-08, AT-17 y AT-21 | DEFINIDO DOCUMENTALMENTE | [API-B07](api/b07_eventos_y_salidas_organizadas.md); seis apartados definidos y [revisión integral](api/b07_eventos_y_salidas_organizadas.md#resultado-de-la-revisión-integral-de-api-b07) |
 | API-B08 | Aparcamiento | Consulta de disponibilidad y gestión de bloques | R09; CU-13 y CU-20; AT-09 y AT-21 | PENDIENTE | Sin sección de desarrollo |
 | API-B09 | Reservas | Creación, consulta y cancelación de reservas y gestión de participantes | R10; CU-11–CU-14 y CU-21; AT-09 y AT-21 | PENDIENTE | Sin sección de desarrollo |
 | API-B10 | Merchandising | Catálogo informativo y gestión centralizada | R11; CU-05 y CU-28; AT-07 y AT-10 | PENDIENTE | Sin sección de desarrollo |
@@ -176,7 +176,7 @@ El mapa refleja el progreso actual. Las revisiones fechadas de cierre de API-B01
 | API-B12 | Trazabilidad y consultas de resumen | Registro común y resúmenes existentes de IF-33/IF-34 con sus permisos | R12 y funciones de IF-33/IF-34; CU-29; AT-06 y AT-20 | PENDIENTE | Sin sección de desarrollo |
 | API-B13 | Revisión y cierre documental | Revisión conjunta de contratos, trazabilidad y coherencia | Transversal a R01–R12 y CU-01–CU-29; AT-07, AT-08 y AT-17 | PENDIENTE | Sin sección de desarrollo |
 
-API-B04 y API-B05, con sus seis apartados respectivos, están definidos documentalmente; sus seguimientos se recogen en 4.6 y 4.7. API-B06 y sus seis apartados están definidos documentalmente; su seguimiento se recoge en 4.8. API-B07–API-B13 siguen pendientes y todavía no disponen de secciones de contratos. Su apertura posterior conservará el alcance y las decisiones existentes, sin anticipar endpoints.
+API-B04 y API-B05, con sus seis apartados respectivos, están definidos documentalmente; sus seguimientos se recogen en 4.6 y 4.7. API-B06 y sus seis apartados están definidos documentalmente; su seguimiento se recoge en 4.8. API-B07 y sus seis apartados están definidos documentalmente; su seguimiento se recoge en 4.9 y su desarrollo en el archivo del bloque. API-B08–API-B13 siguen pendientes y todavía no disponen de secciones de contratos. Su apertura posterior conservará el alcance y las decisiones existentes, sin anticipar endpoints.
 
 API-B02 reúne API-49–API-87 en sus ocho apartados definidos documentalmente. Su [seguimiento interno](#44-seguimiento-interno-de-api-b02) y API-86 conservan las concreciones técnicas, dependencias y evidencias pendientes, conforme a la arquitectura.
 
@@ -251,7 +251,7 @@ API-B04 queda **DEFINIDO DOCUMENTALMENTE** junto con sus seis apartados tras la 
 | API-B05.5 | Localización por proximidad | DEFINIDO DOCUMENTALMENTE | API-157–API-159 | Implementación y pruebas de geolocalización, cálculo, privacidad y alternativas manuales | [API-B05.5](api/b05_gestion_y_localizacion_de_establecimientos.md#api-b055--localización-por-proximidad) |
 | API-B05.6 | Integridad, trazabilidad y cierre | DEFINIDO DOCUMENTALMENTE | API-160–API-161 | Validación de AT-21, implementación y ejecución de escenarios previstos | [API-B05.6](api/b05_gestion_y_localizacion_de_establecimientos.md#api-b056--integridad-trazabilidad-y-cierre) |
 
-API-B05 queda **DEFINIDO DOCUMENTALMENTE** junto con sus seis apartados tras la [revisión integral del 03/11/2026](api/b05_gestion_y_localizacion_de_establecimientos.md#resultado-de-la-revisión-integral-de-api-b05). API-145–API-161 completan el alcance confirmado sin acreditar implementación o pruebas. API-157 amplía expresamente API-09 y los ejemplos públicos; se conserva el contexto histórico de la revisión original de B01. API-B01–API-B04 mantienen sus cierres; API-B06 queda DEFINIDO DOCUMENTALMENTE y API-B07–API-B13 siguen PENDIENTES.
+API-B05 queda **DEFINIDO DOCUMENTALMENTE** junto con sus seis apartados tras la [revisión integral del 03/11/2026](api/b05_gestion_y_localizacion_de_establecimientos.md#resultado-de-la-revisión-integral-de-api-b05). API-145–API-161 completan el alcance confirmado sin acreditar implementación o pruebas. API-157 amplía expresamente API-09 y los ejemplos públicos; se conserva el contexto histórico de la revisión original de B01. API-B01–API-B04 mantienen sus cierres; API-B06 y API-B07 conservan su cierre y API-B08–API-B13 siguen PENDIENTES.
 
 ---
 
@@ -270,6 +270,21 @@ API-B06 y sus seis apartados quedan **DEFINIDOS DOCUMENTALMENTE** tras la [revis
 
 ---
 
+### 4.9. Seguimiento interno de API-B07
+
+| ID | Apartado | Estado documental | Decisiones confirmadas relacionadas | Cuestiones pendientes | Desarrollo |
+| --- | --- | --- | --- | --- | --- |
+| API-B07.1 | Agenda y consultas públicas | DEFINIDO DOCUMENTALMENTE | API-187–API-189; R07F02/R08F02 y CU-04 | Implementación y pruebas de agenda, detalle histórico, disponibilidad y contexto de ruta | [API-B07.1](api/b07_eventos_y_salidas_organizadas.md#api-b071--agenda-y-consultas-públicas) |
+| API-B07.2 | Datos y validaciones | DEFINIDO DOCUMENTALMENTE | API-190–API-192; R07F01/R08F01 | Implementación y pruebas de modalidades, calendarios y cuerpos estrictos | [API-B07.2](api/b07_eventos_y_salidas_organizadas.md#api-b072--datos-y-validaciones) |
+| API-B07.3 | Gestión de eventos | DEFINIDO DOCUMENTALMENTE | API-193–API-195; R07F03/R07F04 y CU-17 | Implementación y verificación de permisos, conversión y protección concurrente | [API-B07.3](api/b07_eventos_y_salidas_organizadas.md#api-b073--gestión-de-eventos) |
+| API-B07.4 | Gestión de salidas | DEFINIDO DOCUMENTALMENTE | API-196–API-198; R08F03/R08F04 y CU-18 | Implementación y pruebas de elegibilidad, protección y reasignación administrativa | [API-B07.4](api/b07_eventos_y_salidas_organizadas.md#api-b074--gestión-de-salidas) |
+| API-B07.5 | Publicación, retirada y cancelación | DEFINIDO DOCUMENTALMENTE | API-199–API-202; R07F05/R08F05 | Implementación y pruebas de transiciones, fin estricto e históricos | [API-B07.5](api/b07_eventos_y_salidas_organizadas.md#api-b075--publicación-retirada-y-cancelación) |
+| API-B07.6 | Integridad, trazabilidad y cierre | DEFINIDO DOCUMENTALMENTE | API-203/API-204; revisión de API-187–API-204; R04/R10/R12 | API-B09/API-B11/API-B12, validación de AT-21 e implementación y pruebas | [API-B07.6](api/b07_eventos_y_salidas_organizadas.md#api-b076--integridad-trazabilidad-y-cierre) |
+
+API-B07 incorpora API-187–API-204, ejemplos HTTP compactos, trazabilidad y escenarios previstos en la [revisión integral del 03/11/2026](api/b07_eventos_y_salidas_organizadas.md#resultado-de-la-revisión-integral-de-api-b07). API-B07 y sus seis apartados quedan DEFINIDOS DOCUMENTALMENTE, incluida la elegibilidad de rutas aclarada en API-197. Se preservan API-01–API-186; B08–B13, implementación, despliegue y pruebas siguen pendientes.
+
+---
+
 ## 5. Bloques de contratos
 
 Los bloques con contenido definido se desarrollan en archivos independientes de `docs/api/`. Cada archivo conserva sus contratos, ejemplos HTTP, trazabilidad, escenarios y revisiones documentales; los seguimientos internos y el registro general permanecen en este documento.
@@ -280,16 +295,17 @@ Los bloques con contenido definido se desarrollan en archivos independientes de 
 - [API-B04 · Sistema de créditos](api/b04_sistema_de_creditos.md)
 - [API-B05 · Gestión y localización de establecimientos](api/b05_gestion_y_localizacion_de_establecimientos.md)
 - [API-B06 · Rutas y archivos GPX](api/b06_rutas_y_archivos_gpx.md): DEFINIDO DOCUMENTALMENTE; seis apartados definidos
+- [API-B07 · Eventos y salidas organizadas](api/b07_eventos_y_salidas_organizadas.md): DEFINIDO DOCUMENTALMENTE; seis apartados definidos
 
-API-B06 y sus seis apartados quedan DEFINIDOS DOCUMENTALMENTE. API-B07–API-B13 permanecen PENDIENTES en el mapa general y no tienen archivos de desarrollo. Esta distribución conserva los estados documentales, las decisiones y sus pendientes de implementación y pruebas.
+API-B01–API-B07 y sus apartados conservan su cierre documental. API-B08–API-B13 permanecen PENDIENTES en el mapa general y no tienen archivos de desarrollo. Esta distribución conserva los estados documentales, las decisiones y sus pendientes de implementación y pruebas.
 
 ---
 
 ## 6. Registro general de decisiones y aspectos pendientes
 
-**Estado:** API-01–API-186 CONFIRMADAS — API-B01–API-B06 DEFINIDOS DOCUMENTALMENTE — API-B07–API-B13 PENDIENTES — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** API-01–API-204 CONFIRMADAS — API-B01–API-B07 DEFINIDOS DOCUMENTALMENTE — API-B08–API-B13 PENDIENTES — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
 
-Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El desarrollo principal de cada acuerdo figura una sola vez en los apartados de API-B01–API-B06. Las referencias del registro remiten a ese desarrollo.
+Este apartado registra las decisiones aprobadas durante el diseño de contratos y los aspectos cuya resolución se haya pospuesto. El desarrollo principal de cada acuerdo figura una sola vez en los apartados de API-B01–API-B07. Las referencias del registro remiten a ese desarrollo.
 
 | Identificador | Decisión | Desarrollo | Condicionantes relacionados | Estado |
 | --- | --- | --- | --- | --- |
@@ -479,6 +495,24 @@ Este apartado registra las decisiones aprobadas durante el diseño de contratos 
 | API-184 | Descarga desde salida organizada | [API-184](api/b06_rutas_y_archivos_gpx.md#api-184--descarga-desde-salida-organizada) | R06F05/R06F06, CU-15 y acceso de salidas en API-B07 | CONFIRMADO |
 | API-185 | Integridad y coordinación de operaciones | [API-185](api/b06_rutas_y_archivos_gpx.md#api-185--integridad-y-coordinación-de-operaciones) | Modelo 5.4.6/5.4.14, AT-21 y API-B09/API-B11 | CONFIRMADO |
 | API-186 | Errores, auditoría y verificación | [API-186](api/b06_rutas_y_archivos_gpx.md#api-186--errores-auditoría-y-verificación) | API-B01/API-B02, R12, modelo 5.4.13 y AT-17/AT-20 | CONFIRMADO |
+| API-187 | Consulta de la agenda unificada | [API-187](api/b07_eventos_y_salidas_organizadas.md#api-187--consulta-de-la-agenda-unificada) | R07F02/R08F02, CU-04, IF-06 y P-04 | CONFIRMADO |
+| API-188 | Representación común | [API-188](api/b07_eventos_y_salidas_organizadas.md#api-188--representación-común) | R07/R08, modelo de actividades y API-05/API-25 | CONFIRMADO |
+| API-189 | Fichas y disponibilidad públicas | [API-189](api/b07_eventos_y_salidas_organizadas.md#api-189--fichas-y-disponibilidad-públicas) | R07F02/R08F02, CU-04, API-B06 y API-B09 | CONFIRMADO |
+| API-190 | Datos de entrada de eventos | [API-190](api/b07_eventos_y_salidas_organizadas.md#api-190--datos-de-entrada-de-eventos) | R07F01/R07F03 y modelo 5.3.10 | CONFIRMADO |
+| API-191 | Datos de entrada de salidas | [API-191](api/b07_eventos_y_salidas_organizadas.md#api-191--datos-de-entrada-de-salidas) | R08F01/R08F03 y API-B06 | CONFIRMADO |
+| API-192 | Reglas y validaciones comunes | [API-192](api/b07_eventos_y_salidas_organizadas.md#api-192--reglas-y-validaciones-comunes) | AT-08, API-B01 y modelo 5.3.10 | CONFIRMADO |
+| API-193 | Consultas privadas | [API-193](api/b07_eventos_y_salidas_organizadas.md#api-193--consultas-privadas) | R07F03, CU-17 e IF-20 | CONFIRMADO |
+| API-194 | Creación y edición | [API-194](api/b07_eventos_y_salidas_organizadas.md#api-194--creación-y-edición) | R07F03, CU-17, API-B02 y AT-08 | CONFIRMADO |
+| API-195 | Modalidades y protección | [API-195](api/b07_eventos_y_salidas_organizadas.md#api-195--modalidades-y-protección) | R07F03/R07F04 y modelo 5.4.7 | CONFIRMADO |
+| API-196 | Consultas privadas | [API-196](api/b07_eventos_y_salidas_organizadas.md#api-196--consultas-privadas) | R08F03, CU-18 e IF-21 | CONFIRMADO |
+| API-197 | Creación, edición y selección de rutas | [API-197](api/b07_eventos_y_salidas_organizadas.md#api-197--creación-edición-y-selección-de-rutas) | R06/R08, CU-18 y API-B06 | CONFIRMADO |
+| API-198 | Protección y reasignación administrativa | [API-198](api/b07_eventos_y_salidas_organizadas.md#api-198--protección-y-reasignación-administrativa) | R07F04/R08F04, permisos y modelo de reservas | CONFIRMADO |
+| API-199 | Operaciones de publicación y retirada | [API-199](api/b07_eventos_y_salidas_organizadas.md#api-199--operaciones-de-publicación-y-retirada) | R07F05/R08F05, CU-17/CU-18 y API-B02 | CONFIRMADO |
+| API-200 | Transiciones de publicación | [API-200](api/b07_eventos_y_salidas_organizadas.md#api-200--transiciones-de-publicación) | R07F05/R08F05 y modelo 5.3.10 | CONFIRMADO |
+| API-201 | Retirada | [API-201](api/b07_eventos_y_salidas_organizadas.md#api-201--retirada) | R07F05/R08F05 y conservación histórica | CONFIRMADO |
+| API-202 | Cancelación | [API-202](api/b07_eventos_y_salidas_organizadas.md#api-202--cancelación) | R07F05/R08F05, modelo 5.4.10 y AT-21 | CONFIRMADO |
+| API-203 | Cancelación completa y reservas | [API-203](api/b07_eventos_y_salidas_organizadas.md#api-203--cancelación-completa-y-reservas) | R04/R10, API-140–API-142 y AT-21 | CONFIRMADO |
+| API-204 | Seguridad, errores, auditoría y revisión | [API-204](api/b07_eventos_y_salidas_organizadas.md#api-204--seguridad-errores-auditoría-y-revisión) | R12, API-B01/API-B02, modelo 5.4.13 y AT-17/AT-21 | CONFIRMADO |
 
 La selección y el alcance parcial del primer incremento se recogen en el apartado [API-B01.6](api/b01_convenciones_generales_y_consulta_publica.md#api-b016--contratos-de-establecimientos), con su trazabilidad a R05F02, CU-01 e IF-02/IF-03.
 
@@ -488,7 +522,7 @@ Las propuestas pendientes no se presentarán como acuerdos confirmados.
 
 Los cambios posteriores deberán conservar la coherencia con los documentos de requisitos, permisos, modelo de datos, arquitectura y navegación.
 
-**Pendientes posteriores delimitados:** los recogidos en la [revisión integral de cierre de API-B01](api/b01_convenciones_generales_y_consulta_publica.md#revisión-integral-y-cierre-documental-de-api-b01), en API-86, en los seguimientos de [API-B03](#45-seguimiento-interno-de-api-b03), [API-B04](#46-seguimiento-interno-de-api-b04), [API-B05](#47-seguimiento-interno-de-api-b05) y [API-B06](#48-seguimiento-interno-de-api-b06) y en API-B07–API-B13, además de implementación y ejecución de pruebas. API-B03 y sus siete apartados quedan definidos documentalmente; las representaciones y el protocolo administrativo están concretados, mientras la coordinación transaccional requiere implementación y validación del protocolo global de bloqueos y de los reintentos. La protección de administradores está confirmada en API-87; su mecanismo concurrente y la preparación inicial segura siguen pendientes de concreción y verificación. La recuperación de contraseñas olvidadas continúa pendiente de decisión funcional. No se declaran completos todos los contratos del proyecto ni evidencias de implementación o pruebas.
+**Pendientes posteriores delimitados:** los recogidos en la [revisión integral de cierre de API-B01](api/b01_convenciones_generales_y_consulta_publica.md#revisión-integral-y-cierre-documental-de-api-b01), en API-86, en los seguimientos de [API-B03](#45-seguimiento-interno-de-api-b03), [API-B04](#46-seguimiento-interno-de-api-b04), [API-B05](#47-seguimiento-interno-de-api-b05), [API-B06](#48-seguimiento-interno-de-api-b06) y [API-B07](#49-seguimiento-interno-de-api-b07) y en API-B08–API-B13, además de implementación y ejecución de pruebas. API-B03 y sus siete apartados quedan definidos documentalmente; las representaciones y el protocolo administrativo están concretados, mientras la coordinación transaccional requiere implementación y validación del protocolo global de bloqueos y de los reintentos. La protección de administradores está confirmada en API-87; su mecanismo concurrente y la preparación inicial segura siguen pendientes de concreción y verificación. La recuperación de contraseñas olvidadas continúa pendiente de decisión funcional. No se declaran completos todos los contratos del proyecto ni evidencias de implementación o pruebas.
 
 ### Cuestión pendiente de revisión funcional: respuesta de API-154
 
@@ -508,4 +542,4 @@ La planificación y las desviaciones temporales se mantendrán en [08 · Planifi
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 
-**Siguiente trabajo documental:** continuar con API-B07, manteniendo API-B01–API-B06 DEFINIDOS DOCUMENTALMENTE y API-B07–API-B13 PENDIENTES. Las dependencias de B06 con salidas, reservas, archivos y trazabilidad están delimitadas; su materialización y pruebas siguen pendientes. La ampliación de API-09 por API-157 está documentada con fecha posterior a la revisión original de B01. La ejecución efectiva de cron, las garantías transaccionales y las verificaciones de implementación permanecen pendientes. Las garantías de coordinación de membresías se recogen en API-115–API-121; el protocolo global de bloqueos y los límites de reintentos requieren validación posterior. El dominio concreto de API-37, la preparación inicial segura del primer administrador, las concreciones de configuración e implementación, las dependencias con créditos, reservas y trazabilidad y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.
+**Siguiente trabajo documental:** continuar con API-B08; API-B01–API-B07 conservan su cierre y API-B08–API-B13 permanecen PENDIENTES. Las dependencias de B06 con salidas, reservas, archivos y trazabilidad están delimitadas; su materialización y pruebas siguen pendientes. La ampliación de API-09 por API-157 está documentada con fecha posterior a la revisión original de B01. La ejecución efectiva de cron, las garantías transaccionales y las verificaciones de implementación permanecen pendientes. Las garantías de coordinación de membresías se recogen en API-115–API-121; el protocolo global de bloqueos y los límites de reintentos requieren validación posterior. El dominio concreto de API-37, la preparación inicial segura del primer administrador, las concreciones de configuración e implementación, las dependencias con créditos, reservas y trazabilidad y la preparación y ejecución de pruebas permanecen pendientes y diferenciados de los acuerdos documentados.
