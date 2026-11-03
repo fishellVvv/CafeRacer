@@ -86,7 +86,10 @@ El histórico recoge los resultados principales revisados y aprobados del proyec
 | 29/10/2026 | Planificación y seguimiento | Incorporación de la planificación, la línea base y la estructura de seguimiento histórico y cronológico | Este documento; `c6b5ad1` y `f0b908d` | DOCUMENTADO; planificación provisional y seguimiento activo |
 | 29/10–01/11/2026 | Navegación y diseño previo de interfaces | Inventario IF-01–IF-34, rutas, recorridos, layouts, criterios visuales, responsive, accesibilidad y estados; mapas y ajuste posterior de lienzos | [Navegación e interfaces](07_navegacion_e_interfaces.md); `41c316a`, `c1f5a6f`, `d06b2a3`, `a0b6dff`, `c08ed5b` y `506d757` | DISEÑO PREVIO CERRADO; mapas aprobados definitivamente el 01/11/2026 |
 | 01/11/2026 · cierre comunicado | Maquetas y sistema visual en Figma | 12 maquetas de escritorio, cuatro adaptaciones móviles y biblioteca de 41 componentes reutilizables y variantes; integración documental | [Colección y fuente editable](07_navegacion_e_interfaces.md#112-diseño-visual-de-interfaces-representativas); 17 archivos de `design/` y cinco documentos incorporados en `f1726cc` | DISEÑO REPRESENTATIVO TERMINADO, REVISADO Y APROBADO; implementación y pruebas pendientes |
-| 03/11/2026 | Contratos API | Cierre documental | Nota siguiente | CERRADO |
+| 03/11/2026 | Contratos API | Cierre documental | [09] y [B13] | CERRADO |
+
+[09]: 09_contratos_api.md
+[B13]: api/b13_revision_y_cierre.md
 
 **Hito de contratos API — 03/11/2026:** los doce bloques funcionales de
 [contratos API](09_contratos_api.md) quedan definidos documentalmente, con
@@ -194,12 +197,29 @@ para ello, conforme a AT-11 y AT-18, sin reservarlo íntegramente para el final.
 Las decisiones técnicas y sus pendientes se mantienen en
 [arquitectura](06_arquitectura.md).
 
+Las dependencias concretan esa prioridad sin convertirla en una secuencia
+lineal rígida:
+
+- I1 necesita la base técnica de I0.
+- Las operaciones privadas de I3, I4 e I5 necesitan la autenticación y
+  autorización de I2.
+- I4 necesita cuentas y movimientos antes de asignaciones y operaciones
+  económicas.
+- I5 necesita los recursos reservables de I3 y los servicios de créditos de I4.
+- I6.2 proporciona auditoría desde la implementación de las operaciones que
+  la exijan.
+- I6.1 proporciona archivos e imágenes a I3 y a las demás funciones afectadas.
+- I6.4 completa la desactivación cuando I4 e I5 estén integrados.
+- I6.3 depende de las consultas y los datos correspondientes.
+- El despliegue y las pruebas de I6.5 se distribuyen progresivamente.
+
 ### 6.4. Estimaciones iniciales de implementación · 03/11/2026
 
 Todas las cifras siguientes son **horas estimadas por bloque de trabajo**
-futuro. I0 dispone del desglose acordado; I1 es preliminar y está pendiente
-de desglose interno. I2–I6 son **estimaciones de trabajo provisionales
-pendientes de validación y desglose**.
+futuro. I0–I6 disponen del desglose acordado el 03/11/2026; las estimaciones
+continúan siendo **provisionales**, sujetas a revisión y contraste conforme
+avance la implementación. Los identificadores I organizan el trabajo
+previsto sin añadir funciones, tareas ni pruebas nuevas al RFTP.
 
 | Bloque | Ámbito | Horas estimadas por bloque de trabajo |
 | --- | --- | ---: |
@@ -215,36 +235,50 @@ pendientes de validación y desglose**.
 El conjunto suma provisionalmente 190 horas estimadas por bloque de trabajo,
 independientes de las 141 históricas de B01–B09. No expresa esfuerzo realizado,
 una planificación definitivamente validada ni capacidad temporal disponible.
-No se asignan fechas de finalización a estos bloques.
+Las ventanas orientativas de 6.5 no son compromisos de finalización.
 
 #### I0 · Preparación técnica
 
-Desglose de las 16 horas estimadas por bloque de trabajo:
+Desglose de las 16 horas estimadas por bloque de trabajo. La estructura y
+la comunicación frontend-backend incluyen configuración y herramientas.
+Las primeras migraciones y los datos de prueba serán reproducibles; las
+pruebas tendrán su configuración inicial.
 
-- **I0.1 — 5 horas estimadas por bloque de trabajo:** estructura React/Vite,
-  Express 5, Node.js 24 LTS, comunicación entre frontend y backend,
-  configuración y herramientas.
-- **I0.2 — 6 horas estimadas por bloque de trabajo:** PostgreSQL 18, `pg`,
-  Dbmate, primeras migraciones y datos de prueba reproducibles.
-- **I0.3 — 5 horas estimadas por bloque de trabajo:** React Router,
-  TanStack Query, CSS Modules, estructura visual y configuración inicial
-  de pruebas.
+| Incremento | Trabajo | Horas estimadas por bloque de trabajo |
+| --- | --- | ---: |
+| I0.1 | React/Vite, Express 5, Node.js 24 LTS y comunicación | 5 |
+| I0.2 | PostgreSQL 18, `pg`, Dbmate, migraciones y datos de prueba | 6 |
+| I0.3 | React Router, TanStack Query, CSS Modules, base visual y pruebas | 5 |
 
-Se mantienen las tecnologías confirmadas en AT-01, AT-03–AT-05,
+Se mantienen las tecnologías confirmadas en AT-01, AT-03–AT-05 y
 AT-12–AT-17; esta planificación no acredita su configuración ni ejecución.
 
 #### I1 · Primera consulta pública de establecimientos
 
-Se asignan 10 horas estimadas por bloque de trabajo, preliminares y pendientes
-de desglose interno. El alcance coincide con
+Desglose acordado de las 10 horas estimadas por bloque de trabajo.
+El alcance coincide con
 [API-B01.6](api/b01_convenciones_generales_y_consulta_publica.md#api-b016--contratos-de-establecimientos):
 listado público de establecimientos activos y ficha individual con servicios
-integrados, persistencia real en PostgreSQL, integración React–Express y
-pruebas correspondientes. Se conservan sus exclusiones y cobertura parcial.
+integrados, persistencia real en PostgreSQL e integración React–Express.
+Se conservan sus exclusiones y cobertura parcial.
+
+| Incremento | Trabajo | Horas estimadas por bloque de trabajo |
+| --- | --- | ---: |
+| I1.1 | API de listado activo, ordenación, JSON y errores | 2 |
+| I1.2 | API de ficha con servicios, validación y errores | 2 |
+| I1.3 | React IF-02: listado, navegación, carga, errores y vacío | 2 |
+| I1.4 | React IF-03: datos, horarios, contacto y disponibilidad | 2 |
+| I1.5 | Pruebas HTTP, componentes e integración con PostgreSQL aislado | 2 |
+
+La ficha incluye los datos públicos y la disponibilidad de los servicios.
+La integración y sus pruebas utilizarán PostgreSQL real y aislado.
+La preparación básica de migraciones y datos pertenece a I0.2 y no se
+contabiliza de nuevo.
 
 Referencias principales:
 
-- [R05F02](03_requisitos_rftp.md#r05f02--consulta-pública-de-establecimientos).
+- [R05F02](03_requisitos_rftp.md#r05f02--consulta-pública-de-establecimientos):
+  R05F02T01–T03.
 - [CU-01](04_casos_de_uso.md#cu-01--consultar-información-de-la-franquicia-y-establecimientos).
 - IF-02 e IF-03 del
   [inventario público](07_navegacion_e_interfaces.md#32-inventario-del-área-pública--cu-01cu-06).
@@ -252,6 +286,194 @@ Referencias principales:
 La verificación y el cierre del incremento se regirán por API-47/API-48 de
 [API-B01.7](api/b01_convenciones_generales_y_consulta_publica.md#api-b017--trazabilidad-y-verificación),
 sin atribuir cobertura completa a R05F02, CU-01 ni a sus interfaces.
+
+#### I2 · Identidad, sesiones y autorización
+
+Desglose de las 24 horas estimadas por bloque de trabajo.
+
+| Incremento | Trabajo | Horas estimadas por bloque de trabajo |
+| --- | --- | ---: |
+| I2.1 | Registro, persistencia, validación y contraseñas Argon2id | 4 |
+| I2.2 | Login/logout, sesiones PostgreSQL, cookies, CSRF y estado | 5 |
+| I2.3 | Perfil propio, edición y cambio de credenciales | 4 |
+| I2.4 | Roles, autorización y restricciones por establecimiento | 4 |
+| I2.5 | Administración de cuentas, roles, asignaciones y estados | 4 |
+| I2.6 | Verificación conjunta de seguridad, sesiones y permisos | 3 |
+
+Referencias: R01 y R02 del [RFTP](03_requisitos_rftp.md) y
+[API-B02](api/b02_usuarios_autenticacion_y_seguridad.md).
+El estado de autenticación forma parte de la gestión de sesiones.
+
+La desactivación completa depende de sus efectos sobre reservas, créditos
+y auditoría. Su integración definitiva corresponde a I6.4, cuando I4 e I5
+estén disponibles; no se presentará como completa antes de coordinarlos.
+
+#### I3 · Contenidos públicos y gestión
+
+Desglose de las 42 horas estimadas por bloque de trabajo.
+
+| Incremento | Trabajo | Horas estimadas por bloque de trabajo |
+| --- | --- | ---: |
+| I3.1 | Inicio de CafeRacer y búsqueda por proximidad en navegador | 4 |
+| I3.2 | Catálogo y fichas públicas de rutas | 4 |
+| I3.3 | Agenda unificada y fichas de eventos y salidas | 4 |
+| I3.4 | Catálogo, filtros y fichas públicas de merchandising | 3 |
+| I3.5 | Establecimientos y servicios: administración y gestión operativa | 7 |
+| I3.6 | Gestión de rutas, puntos, publicación, retirada y transferencia | 7 |
+| I3.7 | Gestión de eventos y salidas, publicación, retirada y cancelación | 9 |
+| I3.8 | Administración del catálogo de merchandising | 4 |
+
+Referencias: R05–R08 y R11 del [RFTP](03_requisitos_rftp.md);
+[API-B05](api/b05_gestion_y_localizacion_de_establecimientos.md),
+[API-B06](api/b06_rutas_y_archivos_gpx.md),
+[API-B07](api/b07_eventos_y_salidas_organizadas.md) y
+[API-B10](api/b10_merchandising.md).
+La transferencia de rutas conserva su carácter administrativo.
+
+Las operaciones administrativas necesitan I2 y la auditoría correspondiente.
+Las condicionadas por reservas, cancelaciones y archivos se completarán al
+integrar I5 e I6, sin contabilizar dos veces los servicios compartidos.
+
+#### I4 · Membresías y créditos
+
+Desglose de las 31 horas estimadas por bloque de trabajo.
+
+| Incremento | Trabajo | Horas estimadas por bloque de trabajo |
+| --- | --- | ---: |
+| I4.1 | Cuentas, saldos e historiales personales y promocionales | 4 |
+| I4.2 | Modalidades, condiciones y solicitudes de membresía | 5 |
+| I4.3 | Activaciones, renovaciones y periodos de vigencia | 6 |
+| I4.4 | Asignación mensual, proceso diario y recuperación de pendientes | 5 |
+| I4.5 | Ajustes administrativos y transferencias promocionales | 5 |
+| I4.6 | Servicios transaccionales de consumo y devolución | 3 |
+| I4.7 | Verificación de integridad, concurrencia y reglas económicas | 3 |
+
+Referencias: R03 y R04 del [RFTP](03_requisitos_rftp.md),
+[API-B03](api/b03_membresias.md) y
+[API-B04](api/b04_sistema_de_creditos.md).
+
+La confirmación de membresías coordinará periodos, movimientos, saldos y
+auditoría. Las asignaciones y transferencias deben evitar efectos duplicados,
+conservando las garantías del modelo y de AT-21.
+I4.6 prepara los servicios que utilizará I5; no se contabilizan otra vez.
+
+#### I5 · Aparcamiento y reservas
+
+Desglose de las 31 horas estimadas por bloque de trabajo.
+
+| Incremento | Trabajo | Horas estimadas por bloque de trabajo |
+| --- | --- | ---: |
+| I5.1 | Gestión y disponibilidad de bloques de aparcamiento | 7 |
+| I5.2 | Confirmación de reservas de eventos y servicio común | 6 |
+| I5.3 | Integración de reservas de salidas organizadas | 3 |
+| I5.4 | Confirmación de reservas de aparcamiento | 3 |
+| I5.5 | Consultas propias, administrativas y participantes | 4 |
+| I5.6 | Cancelación voluntaria, administrativa y automática; reintegros | 5 |
+| I5.7 | Verificación conjunta: concurrencia, aforo, plazos y créditos | 3 |
+
+Referencias: R09 y R10 del [RFTP](03_requisitos_rftp.md),
+[API-B08](api/b08_aparcamiento.md) y [API-B09](api/b09_reservas.md).
+
+Se respetan las dependencias de autenticación, membresía, recursos reservables
+y créditos. Las consultas abarcan reservas propias, administrativas y sus
+participantes. Las cancelaciones coordinan los reintegros correspondientes.
+La verificación de concurrencia e integridad requiere PostgreSQL real y
+conexiones independientes según AT-21.
+
+#### I6 · Servicios transversales, integración y cierre
+
+Desglose de las 36 horas estimadas por bloque de trabajo.
+
+| Incremento | Trabajo | Horas estimadas por bloque de trabajo |
+| --- | --- | ---: |
+| I6.1 | Archivos, imágenes y GPX: carga, entrega y mantenimiento | 12 |
+| I6.2 | Auditoría R12: registro transaccional, inmutabilidad y privacidad | 5 |
+| I6.3 | Consultas de auditoría IF-32 y dashboards IF-33/IF-34 | 4 |
+| I6.4 | Desactivación: sesiones, reservas, créditos y trazabilidad | 3 |
+| I6.5 | Despliegue, entornos, CI, regresión y cierre documental técnico | 12 |
+
+Referencias: R06F05 y R12 del [RFTP](03_requisitos_rftp.md),
+[API-B11](api/b11_archivos_e_imagenes.md),
+[API-B12](api/b12_trazabilidad_y_resumenes.md) y AT-11/AT-17/AT-18/AT-20 de
+[arquitectura](06_arquitectura.md).
+
+Los archivos e imágenes utilizan Vercel Blob privado e incluyen carga, GPX,
+galerías, entrega segura, sustitución y limpieza. La auditoría funcional
+se incorporará cuando las operaciones la exijan. La desactivación integra
+sesiones, reservas, créditos y trazabilidad una vez disponibles sus servicios.
+
+I6 es transversal y no comienza únicamente después de I5.
+El despliegue se iniciará con el primer recorrido funcional apropiado.
+Las pruebas unitarias, HTTP y de componentes forman parte de los incrementos
+respectivos. I6.5 contempla principalmente integración y comprobación final:
+regresión, seguridad, responsive, accesibilidad y cierre documental técnico,
+sin duplicar horas. La configuración y el proveedor de CI siguen pendientes
+conforme a AT-17.
+
+La actualización de la memoria académica se planifica y registra por separado;
+no forma parte de I6.5.
+
+### 6.5. Calendario provisional de ejecución · 03/11/2026
+
+Las ventanas siguientes son **objetivos internos orientativos**, no fechas
+de finalización comprometidas ni evidencia de que todo el esfuerzo estimado
+cabe en el calendario.
+
+| Periodo | Trabajo prioritario |
+| --- | --- |
+| 04–05/11/2026 | Cierre de planificación, Gantt y memoria |
+| 06–09/11/2026 | I0 · Preparación técnica |
+| 10–12/11/2026 | I1 · Consulta pública de establecimientos |
+| 13–19/11/2026 | I2 · Identidad y autorización; auditoría necesaria |
+| 19–25/11/2026 | I3 · Contenidos públicos y gestión; archivos |
+| 24–30/11/2026 | I4 · Membresías y créditos; continuación de I3 |
+| 01–05/12/2026 | I5 · Aparcamiento y reservas; dependencias |
+| Hasta 07/12/2026 | I6 · Integración, despliegue, regresión y cierre |
+
+Las superposiciones representan alternancia de tareas de una misma persona,
+no trabajo simultáneo ni capacidad adicional. La fila de I6 indica su
+horizonte de integración y cierre; sus servicios se incorporarán antes cuando
+los demás incrementos los necesiten, según 6.3.
+
+**Capacidad y viabilidad:** las 190 horas estimadas por bloque de trabajo
+futuro superan la capacidad ordinaria de 104–156 horas del apartado 3.
+Incluso respecto al máximo de aquella referencia existe una diferencia de
+34 horas; la capacidad corresponde al periodo iniciado el 29/10 y no se
+reinterpreta como disponibilidad íntegra restante desde este control.
+La memoria se planifica por separado. La distribución temporal exige
+seguimiento y revisión de estimaciones, prioridades y dedicación; no se
+incrementa artificialmente la disponibilidad ni se demuestra la viabilidad
+del calendario.
+
+#### Diferencias respecto a la línea base del 29/10/2026
+
+Los objetivos originales de 7.1 se conservan íntegramente. Esta revisión
+introduce las siguientes diferencias explícitas:
+
+- El cierre de contratos se alcanzó documentalmente el 03/11. La ventana
+  conjunta de planificación, Gantt y memoria se propone para el 04–05/11,
+  ampliando al 05/11 el horizonte del objetivo conjunto inicial del 04/11.
+- El objetivo técnico inicial del 08/11 se revisa mediante I0 el 06–09/11
+  y el primer recorrido funcional I1 el 10–12/11; no se declara cumplido
+  el hito original del 08/11.
+- Los primeros flujos comprobados previstos inicialmente para el 10/11
+  pasan a la ventana orientativa de I1 del 10–12/11. La identidad y
+  autorización de I2 se sitúan en el 13–19/11, sin dar por comprobados
+  flujos privados antes de disponer de sus dependencias.
+- La revisión de cobertura del 16/11 conserva su carácter de referencia
+  inicial; la propuesta sitúa trabajo de I2 en ese periodo y requerirá
+  contrastar el progreso y las prioridades con las evidencias disponibles.
+
+El 20/11 conserva la segunda entrega y el objetivo interno de disponer del
+TFG completo para revisión, con sus significados originales. Esta propuesta
+sitúa trabajo después de esa fecha; no acredita el 85 % ni el cumplimiento
+del objetivo interno, cuya viabilidad requiere revisión explícita.
+El depósito se mantiene el 07/12.
+
+El **Gantt es el siguiente trabajo documental** y se elaborará a partir de
+esta planificación consolidada. Sigue pendiente, sin crear archivos ni
+anticipar sus rutas. Después de incorporar y revisar el Gantt se actualizará
+la memoria académica utilizando la plantilla oficial.
 
 ## 7. Hitos futuros, riesgos y desviaciones
 
@@ -361,9 +583,21 @@ planificación y memoria ni acreditada la viabilidad de los plazos académicos.
 Las estimaciones futuras requieren contrastarse con la disponibilidad real;
 no sustituyen la capacidad de referencia ni confirman nuevas fechas de cierre.
 
-**Siguiente trabajo:** preparar I0 y desglosar I1, validar y desglosar las
-estimaciones restantes, elaborar el Gantt y actualizar posteriormente la
-memoria académica. El Gantt sigue pendiente y no se crea en este control.
+**Ampliación del mismo control — 03/11/2026:** se revisa la versión de
+planificación de `434b6e0`
+(`docs(planning): update implementation roadmap and effort estimates`).
+Se completa el desglose de I0–I6 en 6.4 y se incorporan las dependencias de
+6.3 y las ventanas orientativas de 6.5. Se mantienen las 190 horas estimadas
+por bloque de trabajo futuro y las 141 históricas, sin atribuir ejecución.
+Las diferencias con los objetivos técnicos iniciales y el desfase respecto
+a la capacidad ordinaria quedan registrados en 6.5; la viabilidad no está
+demostrada.
+
+**Siguiente trabajo (ampliación del 03/11/2026):** elaborar, incorporar y
+revisar el Gantt a partir de la planificación consolidada; después,
+actualizar la memoria académica con la plantilla oficial. Se preparará I0
+según las ventanas orientativas y se contrastarán las estimaciones con el
+desarrollo. El Gantt sigue pendiente y no se crea en este control.
 Se mantienen los objetivos académicos y las referencias del 29/10; cualquier
 revisión posterior se registrará explícitamente con sus evidencias.
 
