@@ -19,7 +19,7 @@ La documentación contenida en `docs/` constituye la referencia interna estable 
 | [`05_modelo_de_datos.md`](05_modelo_de_datos.md)                         | Modelos conceptual, lógico-relacional y físico; revisión de normalización e integridad       | Diseño documental cerrado y revisado; implementación y pruebas pendientes   |
 | [`06_arquitectura.md`](06_arquitectura.md)                               | Arquitectura técnica, AT-01–AT-21 y diagramas UML de componentes y despliegue                | Diseño documental cerrado y revisado; implementación y pruebas pendientes   |
 | [`07_navegacion_e_interfaces.md`](07_navegacion_e_interfaces.md)         | Inventario y diseño general de navegación, interfaces y accesibilidad                        | Diseño previo cerrado y aprobado; implementación y pruebas pendientes       |
-| [`08_planificacion_y_seguimiento.md`](08_planificacion_y_seguimiento.md) | Calendario académico, estimaciones agregadas, hitos y evaluación del proyecto                | Planificación inicial provisional; seguimiento activo                       |
+| [`08_planificacion_y_seguimiento.md`](08_planificacion_y_seguimiento.md) | Fases, esfuerzo estimado, dependencias, prioridades y evaluación del proyecto                | Planificación inicial provisional; seguimiento activo                       |
 | [`09_contratos_api.md`](09_contratos_api.md)                             | Índice de contratos API, seguimiento y decisiones; desarrollo por bloques en `api/`          | API-B01–API-B12 definidos; API-B13 cerrado documentalmente                  |
 
 ### Archivos de bloques API
@@ -75,13 +75,13 @@ El flujo principal actual es: **Contexto y alcance → Actores y permisos → RF
 
 Cada documento debe apoyarse en las decisiones ya consolidadas en los anteriores sin duplicarlas innecesariamente.
 
-La [planificación y seguimiento](08_planificacion_y_seguimiento.md) relaciona
-el calendario académico y los objetivos internos con el RFTP, las decisiones
-técnicas y los entregables. Conserva la línea base y las revisiones por hitos,
-con estimaciones agregadas por fases y bloques. Distingue esfuerzo estimado,
-dedicación real acreditada y previsiones de calendario, como base de la
-evaluación y del presupuesto por requisito. No publica registros privados
-ni convierte objetivos internos en compromisos.
+La [planificación y evaluación del esfuerzo](08_planificacion_y_seguimiento.md)
+organiza fases, bloques, dependencias y prioridades, con estimaciones agregadas
+y referencias a entregables. Distingue el esfuerzo estimado de la dedicación
+real acreditada y permite analizar resultados, desviaciones y presupuesto
+por requisito. Las fechas académicas oficiales se recogen por separado;
+la planificación evita cronologías internas innecesarias y mantiene
+comparables las estimaciones de referencia y los resultados.
 
 Cuando una decisión posterior obligue a modificar documentación previa, deberán actualizarse los documentos afectados para mantener la coherencia y la trazabilidad del proyecto.
 

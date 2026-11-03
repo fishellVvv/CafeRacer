@@ -1,135 +1,85 @@
-# 08 · Planificación y seguimiento del proyecto
+# 08 · Planificación y evaluación del esfuerzo del proyecto
 
-**Proyecto:** CafeRacer — TFG de Desarrollo de Aplicaciones Web  
-**Fecha de referencia de la línea base:** 29/10/2026
+**Proyecto:** CafeRacer — TFG de Desarrollo de Aplicaciones Web
 
-**Último punto de control:** 03/11/2026
+**Estado:** DISEÑO DOCUMENTAL REALIZADO — IMPLEMENTACIÓN Y VERIFICACIÓN
+PENDIENTES.
 
-**Estado:** PLANIFICACIÓN PROVISIONAL — SEGUIMIENTO ACADÉMICO ACTIVO
+## 1. Metodología de planificación y estimación
 
-## 1. Objetivo y criterios de seguimiento
+La planificación organiza el proyecto por fases, bloques de esfuerzo,
+dependencias y entregables verificables. Se adopta un desarrollo incremental
+vertical, con pruebas progresivas y trazabilidad:
 
-Este documento relaciona la planificación inicial, las estimaciones agregadas,
-los hitos académicos y los resultados verificables del proyecto. Su finalidad
-es justificar la evolución del trabajo y su evaluación en la memoria.
+**Requisito → Función → Tarea → Prueba → Código → Commit.**
 
-La planificación se apoya en el [RFTP](03_requisitos_rftp.md), los
-[casos de uso](04_casos_de_uso.md) y las decisiones confirmadas de
-[arquitectura](06_arquitectura.md). El [índice documental](00_indice.md)
-recoge el estado de las fases.
+Las cifras se expresan como **horas estimadas por bloque de trabajo**.
+Se distinguen el esfuerzo estimado, la dedicación real agregada que pueda
+acreditarse y los resultados alcanzados. Una estimación no demuestra duración
+real, porcentaje de avance ni viabilidad de un plazo.
 
-Se distinguen tres magnitudes: las estimaciones de esfuerzo, la dedicación
-real acreditada y las previsiones de calendario. Las estimaciones no prueban
-duraciones reales ni resultados de implementación. La disponibilidad personal
-y los registros privados de seguimiento quedan fuera de la exposición
-académica y del repositorio.
+El [RFTP](03_requisitos_rftp.md), los [casos de uso](04_casos_de_uso.md) y
+la [arquitectura](06_arquitectura.md) delimitan alcance, permisos, reglas y
+verificación. Este documento organiza su ejecución y evaluación sin modificar
+esas decisiones. El [índice documental](00_indice.md) recoge su estado.
 
-El progreso se evaluará mediante entregables, requisitos y tareas cubiertos,
-pruebas ejecutadas, integración, despliegue y referencias Git verificables.
-Una funcionalidad requerirá sus criterios de aceptación y las pruebas
-pertinentes para considerarse terminada.
+### 1.1. Referencias académicas oficiales
 
-La revisión editorial de privacidad conserva los hechos académicos, las
-estimaciones agregadas y la comparabilidad de las revisiones. No constituye
-una desviación de ejecución ni un nuevo registro de trabajo realizado.
-
-## 2. Calendario académico
-
-Las fechas académicas corresponden a las referencias del centro. El objetivo
-interno de finalización se identifica por separado como propuesta de
-planificación.
-
-| Hito                             | Fecha         | Estado u objetivo                                 |
-| -------------------------------- | ------------- | ------------------------------------------------- |
-| Primera entrega parcial          | 09/10/2026    | Realizada                                         |
-| Segunda entrega parcial          | 20/11/2026    | Referencia orientativa del 85 %                   |
-| Objetivo interno de finalización | 20/11/2026    | Aspirar a disponer del TFG completo para revisión |
-| Depósito final                   | 07/12/2026    | Entrega definitiva del proyecto y la memoria      |
-| Defensa                          | 14–18/12/2026 | Día concreto pendiente de confirmación            |
-
-El objetivo interno del 20 de noviembre es más exigente que la referencia
-académica del 85 %. No constituye una nueva exigencia del centro ni una garantía
-de finalización. El 85 % es una referencia académica, no una medida del avance
-real del proyecto.
-
-La fecha límite de depósito es el 7 de diciembre. El periodo posterior se reservará para preparar y ensayar la defensa.
-
-## 3. Marco temporal del proyecto
-
-El calendario de desarrollo está limitado por la segunda entrega y el
-depósito final del apartado 2. Los objetivos internos permiten ordenar
-dependencias, revisar prioridades y contrastar el progreso con los
-entregables disponibles.
-
-La planificación se revisará periódicamente a partir del alcance pendiente,
-las estimaciones por bloques y las evidencias técnicas. El calendario es
-provisional y no garantiza el cumplimiento de todos los objetivos.
-Las revisiones conservarán la referencia inicial y justificarán las
-diferencias mediante hitos y resultados.
-
-## 4. Hitos documentales y evidencias
-
-**Estado:** HITOS DOCUMENTALES REVISADOS Y DOCUMENTADOS.
-
-Los hitos relacionan resultados académicos con documentación y versionado.
-Las fechas identifican entregas, cierres y decisiones pertinentes; no
-describen jornadas de dedicación.
-
-| Fecha o periodo | Hito | Referencia |
+| Hito | Fecha | Referencia |
 | --- | --- | --- |
-| Septiembre de 2026 | Definición inicial y repositorio | [Contexto][contexto] |
-| 09/10/2026 | Definición funcional y primera entrega | [RFTP][rftp] |
-| Octubre de 2026 | Cierre del modelo de datos | [Modelo][modelo] |
-| 29/10/2026 | Cierre de arquitectura | [Arquitectura][arquitectura] |
-| 29/10/2026 | Línea base de planificación | Este documento |
-| 01/11/2026 | Cierre de navegación e interfaces | [Interfaces][interfaces] |
-| 01/11/2026 | Maquetas y sistema visual | [Diseño visual][maquetas] |
-| 03/11/2026 | Cierre de diseño API | [09] y [B13] |
+| Primera entrega parcial | 09/10/2026 | Realizada |
+| Segunda entrega parcial | 20/11/2026 | Referencia orientativa del 85 % |
+| Depósito final | 07/12/2026 | Entrega definitiva de proyecto y memoria |
+| Defensa | 14–18/12/2026 | Día concreto pendiente de confirmación |
 
-[contexto]: 01_contexto_y_alcance.md
-[rftp]: 03_requisitos_rftp.md
-[modelo]: 05_modelo_de_datos.md
-[arquitectura]: 06_arquitectura.md
-[interfaces]: 07_navegacion_e_interfaces.md
-[maquetas]: 07_navegacion_e_interfaces.md#112-diseño-visual-de-interfaces-representativas
-[09]: 09_contratos_api.md
-[B13]: api/b13_revision_y_cierre.md
+La aspiración interna de disponer del TFG completo para revisión en la
+segunda entrega es un objetivo orientativo distinto de la referencia
+académica del 85 %. No constituye una garantía de finalización ni una medida
+del avance real. Estas fechas se recogen como hitos académicos separados,
+sin distribuir los incrementos por jornadas o semanas.
 
-**Evidencias técnicas y de versionado:**
+## 2. Alcance y fases del proyecto
 
-- Definición inicial, anteproyecto, autorización académica y repositorio:
-  [contexto](01_contexto_y_alcance.md), [README](../README.md#desarrollo)
-  y `2f7a0d6`.
-- Definición funcional y primera entrega: doce requisitos principales,
-  29 casos de uso, cuatro diagramas UML y modelo conceptual inicial;
-  `f05a423`, `aa43a32`, `0b28723`, `6bed820` y `232be67`.
-- Modelo de datos: diseño conceptual, lógico-relacional y físico cerrado,
-  con 23 tablas, 206 columnas y 51 relaciones;
-  `dee3d6a`, `1e004e6` y `73668c4`.
-- Arquitectura: AT-01–AT-21 y diagramas de componentes y despliegue revisados;
-  `e3dd429`, `bee280e`, `396150a`, `7ade852` y `d9c8719`.
-- Planificación inicial y estructura de seguimiento: `c6b5ad1` y `f0b908d`.
-- Navegación e interfaces: inventario IF-01–IF-34, recorridos, layouts,
-  criterios visuales, responsive, accesibilidad y mapas aprobados;
-  `41c316a`, `c1f5a6f`, `d06b2a3`, `a0b6dff`, `c08ed5b` y `506d757`.
-- Diseño visual representativo: 12 maquetas de escritorio, cuatro móviles
-  y biblioteca Figma de 41 componentes reutilizables y variantes;
-  fuente editable, exportaciones e integración documental en `f1726cc`.
-- Contratos API: API-B01–API-B12 definidos, API-01–API-290 confirmadas y
-  revisión transversal API-B13 cerrada; `76817fe`.
+### 2.1. Diseño documental previo realizado
 
-Los commits acreditan el versionado de los entregables correspondientes,
-sin medir por sí mismos el tiempo dedicado. Los resultados documentales no
-acreditan código, migraciones, pruebas de aplicación ejecutadas ni despliegue.
-La implementación todavía no ha comenzado.
+Los entregables de diseño están documentados y revisados:
 
-## 5. Estimación de dedicación por bloques de trabajo
+- Contexto, alcance, actores y permisos en
+  [01](01_contexto_y_alcance.md) y [02](02_actores_y_permisos.md).
+- Doce requisitos principales y 29 casos de uso, con cuatro diagramas UML,
+  en el [RFTP](03_requisitos_rftp.md) y los
+  [casos de uso](04_casos_de_uso.md).
+- Modelo conceptual, lógico-relacional y físico: 23 tablas, 206 columnas y
+  51 relaciones; [modelo de datos](05_modelo_de_datos.md) y `73668c4`.
+- Arquitectura AT-01–AT-21 y diagramas de componentes y despliegue:
+  [arquitectura](06_arquitectura.md) y `d9c8719`.
+- Inventario IF-01–IF-34 y mapas de navegación; diseño visual aprobado con
+  12 maquetas de escritorio, cuatro móviles y biblioteca Figma de
+  41 componentes. Las maquetas representan 12 interfaces y ocho familias:
+  [navegación e interfaces](07_navegacion_e_interfaces.md), `506d757`
+  y `f1726cc`.
+- API-B01–API-B12 definidos y API-01–API-290 confirmadas, con revisión
+  transversal cerrada en [API-B13](api/b13_revision_y_cierre.md):
+  [contratos API](09_contratos_api.md) y `76817fe`.
 
-**Estado:** 141 HORAS ESTIMADAS POR BLOQUE DE TRABAJO.
+Git acredita el versionado de esos entregables y permite consultar su
+evolución, sin medir por sí mismo el tiempo dedicado.
 
-Las cifras corresponden al trabajo documental realizado y se presentan
-agregadas por fases académicas. Se conserva la correspondencia con B01–B09,
-sin duplicar bloques ni contabilizar de nuevo sus estimaciones.
+### 2.2. Implementación y cierre previstos
+
+I0–I6 organizan la preparación técnica, las funcionalidades y los servicios
+transversales. Su desglose se conserva en 4; la prioridad y las dependencias
+se recogen en 5.
+
+La implementación todavía no ha comenzado. El cierre documental no acredita
+código, migraciones, infraestructura configurada, pruebas de aplicación
+ejecutadas ni despliegue.
+
+El Gantt, la memoria y la defensa requieren preparación y evaluación propias.
+Su esfuerzo global definitivo no queda resuelto por las estimaciones de
+diseño e implementación.
+
+## 3. Estimación del esfuerzo de diseño previo
 
 | Fase | Bloques originales | Horas estimadas por bloque de trabajo |
 | --- | --- | ---: |
@@ -140,85 +90,16 @@ sin duplicar bloques ni contabilizar de nuevo sus estimaciones.
 | Contratos API | B09 | 16 |
 | **Total** | | **141** |
 
-Son estimaciones agregadas de dedicación, no una medición definitiva ni horas
-reales verificadas. Su desglose académico final se contrastará con resultados
-y evidencias, conforme al apartado 9.
+Las cifras corresponden al esfuerzo asociado al diseño documental realizado.
+Son estimaciones agregadas, no una medición definitiva de horas reales.
+La correspondencia con B01–B09 permite cotejar los valores originales sin
+duplicar trabajo ni reproducir su cronología de elaboración.
 
-Las 190 horas estimadas por bloque de trabajo de I0–I6 corresponden a
-implementación futura y se mantienen separadas de este acumulado histórico.
-Ninguna de las dos cifras expresa disponibilidad temporal personal.
+## 4. Estimación del esfuerzo de implementación
 
-## 6. Planificación de implementación
-
-### 6.1. Línea base y situación de partida
-
-El calendario académico del apartado 2 y los objetivos internos de 7.1
-conservan la línea base provisional del 29/10/2026. Las revisiones posteriores
-se contrastan con esa referencia, identificando sus diferencias y motivos.
-
-En la situación inicial estaban consolidados el diseño funcional, el modelo
-de datos y la arquitectura. La navegación, los contratos API y la revisión
-de la planificación constituían trabajo posterior. Los cierres documentales
-se recogen en 4; la implementación, las pruebas de aplicación y el despliegue
-no se presentan como realizados.
-
-### 6.2. Estrategia de referencia y revisión
-
-La propuesta inicial ordenaba el trabajo como **diseño previo → actualización
-de memoria → implementación incremental → pruebas y revisión → cierre
-académico**. Preveía completar navegación, diseños representativos, contratos
-esenciales y planificación antes de implementar los módulos afectados.
-
-Los detalles dependientes de la implementación se concretarán antes o durante
-cada incremento. Las pruebas y la revisión acompañarán el desarrollo conforme
-a AT-17, con actualización documental cuando existan nuevas decisiones o
-resultados acreditados. La revisión del 03/11 concreta la estrategia en 6.3,
-el esfuerzo futuro en 6.4 y el calendario provisional en 6.5.
-
-### 6.3. Estrategia de implementación acordada · 03/11/2026
-
-Esta revisión posterior concreta la implementación sin sustituir la línea
-base del 29/10 ni el control del 01/11. Se acuerda un desarrollo incremental
-vertical, orientado a resultados verificables, con dependencias técnicas,
-pruebas progresivas y trazabilidad:
-
-**Requisito → Función → Tarea → Prueba → Código → Commit.**
-
-Los bloques previstos son I0–I6, descritos en 6.4. La prioridad del camino
-crítico es **I0 → I1 → I2 → I4 → I5**, incorporando las funcionalidades
-necesarias de I3 y los servicios transversales de I6 según sus dependencias.
-No constituye una secuencia estrictamente lineal.
-
-Las pruebas, la seguridad y la auditoría se incorporarán a los incrementos
-afectados, conforme al RFTP y a AT-17; no se aplazan en conjunto a I6.
-El despliegue comenzará cuando exista un primer recorrido funcional adecuado
-para ello, conforme a AT-11 y AT-18, sin reservarlo íntegramente para el final.
-Las decisiones técnicas y sus pendientes se mantienen en
-[arquitectura](06_arquitectura.md).
-
-Las dependencias concretan esa prioridad sin convertirla en una secuencia
-lineal rígida:
-
-- I1 necesita la base técnica de I0.
-- Las operaciones privadas de I3, I4 e I5 necesitan la autenticación y
-  autorización de I2.
-- I4 necesita cuentas y movimientos antes de asignaciones y operaciones
-  económicas.
-- I5 necesita los recursos reservables de I3 y los servicios de créditos de I4.
-- I6.2 proporciona auditoría desde la implementación de las operaciones que
-  la exijan.
-- I6.1 proporciona archivos e imágenes a I3 y a las demás funciones afectadas.
-- I6.4 completa la desactivación cuando I4 e I5 estén integrados.
-- I6.3 depende de las consultas y los datos correspondientes.
-- El despliegue y las pruebas de I6.5 se distribuyen progresivamente.
-
-### 6.4. Estimaciones iniciales de implementación · 03/11/2026
-
-Todas las cifras siguientes son **horas estimadas por bloque de trabajo**
-futuro. I0–I6 disponen del desglose acordado el 03/11/2026; las estimaciones
-continúan siendo **provisionales**, sujetas a revisión y contraste conforme
-avance la implementación. Los identificadores I organizan el trabajo
-previsto sin añadir funciones, tareas ni pruebas nuevas al RFTP.
+Las estimaciones de I0–I6 son **provisionales**, sujetas a contraste con el
+desarrollo. Sus identificadores organizan el trabajo previsto sin añadir
+funciones, tareas ni pruebas nuevas al RFTP.
 
 | Bloque | Ámbito | Horas estimadas por bloque de trabajo |
 | --- | --- | ---: |
@@ -231,10 +112,15 @@ previsto sin añadir funciones, tareas ni pruebas nuevas al RFTP.
 | I6 | Servicios transversales, integración y cierre | 36 |
 | **Total provisional I0–I6** | | **190** |
 
-El conjunto suma provisionalmente 190 horas estimadas por bloque de trabajo,
-independientes de las 141 históricas de B01–B09. No expresa esfuerzo realizado,
-una planificación definitivamente validada ni capacidad temporal disponible.
-Las ventanas orientativas de 6.5 no son compromisos de finalización.
+El esfuerzo de implementación previsto es independiente de las 141 horas
+estimadas del diseño previo. Ambas magnitudes suman **331 horas estimadas
+por bloque de trabajo**: 141 + 190.
+
+La suma no representa horas reales verificadas ni necesariamente el esfuerzo
+global definitivo del TFG. La memoria, el Gantt y la defensa se planifican y
+evalúan por separado, sin introducir ahora nuevas estimaciones para ellos.
+
+### 4.1. Desglose de incrementos
 
 #### I0 · Preparación técnica
 
@@ -412,193 +298,138 @@ conforme a AT-17.
 La actualización de la memoria académica se planifica y registra por separado;
 no forma parte de I6.5.
 
-### 6.5. Calendario provisional de ejecución · 03/11/2026
+## 5. Secuencia de ejecución, dependencias y prioridades
 
-Los periodos agrupan por semanas las ventanas de ejecución previstas en la
-revisión del 03/11/2026. Son objetivos internos orientativos y no fechas de
-finalización comprometidas ni resultados ya alcanzados.
+La prioridad general es **I0 → I1 → I2 → I4 → I5**, incorporando las
+funcionalidades necesarias de I3 y los servicios transversales de I6 según
+sus dependencias. No constituye una ejecución estrictamente lineal.
 
-| Periodo | Trabajo previsto |
-| --- | --- |
-| Semana del 02/11 | Planificación, Gantt, memoria e inicio de I0 |
-| Semana del 09/11 | Final de I0, I1 e inicio de I2 |
-| Semana del 16/11 | I2 e inicio de I3; auditoría y archivos necesarios |
-| Semana del 23/11 | Continuación de I3 e I4 |
-| Semana del 30/11 | Final de I4 e I5; integración |
-| Hasta el 07/12 (depósito) | I6: integración, despliegue, regresión y cierre |
+### 5.1. Dependencias de inicio y finalización
 
-Las superposiciones representan alternancia entre actividades dependientes,
-sin añadir esfuerzo a las estimaciones. I6 aporta servicios transversales
-desde que los demás incrementos los necesitan; su última fila no pospone
-auditoría, archivos, pruebas ni despliegue al final.
+- I1 necesita la base técnica de I0.
+- Las operaciones privadas de I3, I4 e I5 necesitan la autenticación y
+  autorización de I2.
+- I4 necesita cuentas y movimientos antes de asignaciones y operaciones
+  económicas.
+- I5 necesita los recursos reservables de I3 y los servicios de créditos de I4.
+- I6.2 proporciona auditoría desde la implementación de las operaciones que
+  la exijan.
+- I6.1 proporciona archivos e imágenes a I3 y a las demás funciones afectadas.
+- I6.4 completa la desactivación cuando I4 e I5 estén integrados.
+- I6.3 depende de las consultas y los datos correspondientes.
+- El despliegue y las pruebas de I6.5 se distribuyen progresivamente.
 
-**Viabilidad y revisión:** el esfuerzo futuro estimado, las dependencias
-técnicas y los plazos académicos requieren seguimiento periódico.
-Las 190 horas estimadas por bloque de trabajo no acreditan por sí mismas
-que el calendario sea viable. Se revisarán estimaciones y prioridades según
-los resultados verificables, sin atribuir duraciones reales a las previsiones.
+### 5.2. Condiciones de finalización
 
-#### Diferencias respecto a la línea base del 29/10/2026
+Cada incremento deberá cumplir el alcance y los criterios de aceptación de
+sus contratos, con resultados de las pruebas pertinentes y trazabilidad a
+código y commits. Las verificaciones respetarán AT-17 y AT-21 cuando proceda.
 
-La tabla de 7.1 mantiene los objetivos iniciales para permitir su comparación:
+Las partes condicionadas por servicios todavía pendientes no se presentarán
+como completas. Se distinguirá el resultado de un incremento parcial de la
+cobertura íntegra del requisito o caso de uso relacionado.
 
-- El diseño de contratos quedó cerrado el 03/11. La planificación, el Gantt
-  y la memoria se sitúan en la primera semana de noviembre; el objetivo
-  conjunto inicial del 04/11 no se declara completado.
-- El objetivo técnico inicial del 08/11 y los primeros flujos previstos
-  para el 10/11 se revisan mediante I0 e I1 en las semanas del 02/11 y 09/11.
-  Los flujos privados dependen de la identidad y autorización de I2.
-- La revisión de cobertura del 16/11 conserva su carácter de referencia.
-  El progreso y las prioridades deberán contrastarse con las evidencias
-  disponibles en esa etapa.
+La seguridad, la auditoría y las pruebas se integran con las funcionalidades
+que las necesitan. El despliegue comenzará con un primer recorrido funcional
+apropiado, conforme a la arquitectura, sin reservarse íntegramente al cierre.
 
-El 20/11 conserva la segunda entrega y el objetivo interno de disponer del
-TFG completo para revisión, con sus significados originales. El calendario
-incluye trabajo posterior a esa fecha; no acredita el 85 % ni el cumplimiento
-del objetivo interno, cuya viabilidad requiere revisión explícita.
-El depósito se mantiene el 07/12.
+## 6. Representación gráfica de la planificación
 
-El **Gantt es el siguiente trabajo documental** y se elaborará a partir de
-esta planificación consolidada. Sigue pendiente, sin crear archivos ni
-anticipar sus rutas. Después de incorporar y revisar el Gantt se actualizará
-la memoria académica utilizando la plantilla oficial.
+El **Gantt es el siguiente trabajo documental** y todavía no se ha creado.
+Se preparará principalmente sobre tiempo relativo de trabajo o esfuerzo
+acumulado, mostrando fases, bloques y dependencias.
 
-## 7. Hitos futuros, riesgos y desviaciones
+La representación deberá distinguir el esfuerzo de los bloques de su orden
+de ejecución y de los servicios transversales. La suma de estimaciones no
+se convertirá automáticamente en duración de calendario. Los hitos académicos
+oficiales podrán aparecer separados de la escala de trabajo.
 
-### 7.1. Hitos internos de la línea base
+El diagrama deberá poder contrastarse con Git, el RFTP, los casos de uso y
+los resultados acreditados, sin describir jornadas personales ni imponer
+fechas artificiales de inicio o finalización.
 
-La tabla conserva los objetivos intermedios y su estado a la fecha de referencia. Los plazos de entregas, depósito y defensa y el objetivo interno de finalización se consultan en el apartado 2, sin repetir el calendario.
+**Validación académica pendiente:** antes de afirmar que una escala relativa
+satisface formalmente los requisitos del centro, deberá comprobarse esa
+interpretación con la plantilla oficial. No hay una plantilla oficial
+versionada en el repositorio y no se ha verificado una exigencia explícita
+de calendario. Si existe tal exigencia, su interpretación o adaptación queda
+pendiente de resolver, sin inventar fechas.
 
-| Fecha objetivo | Hito                                                              | Estado    |
-| -------------- | ----------------------------------------------------------------- | --------- |
-| 01/11/2026     | Cierre de navegación e interfaces                                 | PENDIENTE |
-| 04/11/2026     | Contratos esenciales, planificación inicial y memoria actualizada | PENDIENTE |
-| 08/11/2026     | Infraestructura básica y primer incremento técnico                | PENDIENTE |
-| 10/11/2026     | Primeros flujos funcionales comprobados                           | PENDIENTE |
-| 16/11/2026     | Revisión de cobertura y ajuste de prioridades                     | PENDIENTE |
+Después de incorporar y revisar el Gantt se actualizará la memoria académica
+con la plantilla oficial.
 
-Las fechas intermedias son objetivos internos propuestos, sujetos a revisión. No son compromisos académicos adicionales. El estado **PENDIENTE** refleja la situación inicial del 29/10/2026; no confirma la viabilidad ni convierte la fecha objetivo en definitiva. Los resultados posteriores, incluido el cierre del diseño del 01/11, se registran en 8.1 sin sobrescribir esta línea base.
+## 7. Seguimiento de resultados y desviaciones
 
-### 7.2. Riesgos identificados
+### 7.1. Referencias de comparación
 
-- **Alcance:** doce requisitos y veintinueve casos de uso con reglas
-  interdependientes.
-- **Plazos:** el trabajo pendiente y las dependencias técnicas pueden
-  comprometer los objetivos internos y requieren revisar prioridades.
-- **Complejidad técnica:** integridad relacional, autorización, créditos,
-  reservas y operaciones concurrentes.
-- **Infraestructura:** configuración y verificación de los servicios de
-  alojamiento, PostgreSQL y almacenamiento previstos.
-- **Documentación:** equilibrio entre especificación, implementación,
-  comprobación y preparación de la memoria.
+Las estimaciones de 3 y 4 son las referencias de esfuerzo correspondientes
+a sus respectivos alcances. Git conserva la planificación original en
+`c6b5ad1` y el desglose de implementación en `bbe95b8`, permitiendo comparar
+versiones sin reproducir la historia de cada revisión.
 
-Las prioridades se revisarán a partir del progreso acreditado.
+Los desgloses o decisiones incorporados posteriormente no se atribuirán
+retrospectivamente a la planificación inicial. Los valores originales se
+mantendrán identificables al justificar cualquier revisión.
 
-### 7.3. Tratamiento de desviaciones
+### 7.2. Evaluación por resultados
 
-Cada desviación comparará la previsión de referencia con el resultado
-observado y explicará su diferencia y causa cuando se conozcan. Las
-estimaciones se actualizarán por fases, requisitos o bloques, conservando
-la comparabilidad con la referencia anterior.
+Cada fase, requisito o bloque se evaluará mediante:
 
-Las diferencias entre esfuerzo estimado y dedicación real solo se
-cuantificarán cuando existan datos agregados y evidencias suficientes.
-Las correcciones editoriales de privacidad no son desviaciones de ejecución.
+- Estimación de referencia y alcance considerado.
+- Dedicación real agregada, únicamente cuando pueda acreditarse.
+- Entregables y resultados previstos frente a los alcanzados.
+- Cobertura de requisitos, casos de uso y pruebas, con sus evidencias.
+- Diferencias relevantes, causas conocidas y ajustes justificados de
+  alcance o prioridades.
 
-Las revisiones de planificación no modifican por sí solas requisitos,
-permisos, modelo de datos ni decisiones técnicas confirmadas.
+El diseño documental ya dispone de los entregables de 2.1. Los resultados de
+implementación y verificación siguen pendientes; no se asignan porcentajes
+de avance ni duraciones reales sin evidencia.
 
-## 8. Seguimiento académico por hitos
+### 7.3. Riesgos y tratamiento de desviaciones
 
-**Estado:** SEGUIMIENTO ACTIVO — ÚLTIMO CONTROL: 03/11/2026.
+La interdependencia de membresías, créditos y reservas, la concurrencia,
+la autorización y la infraestructura pueden alterar el esfuerzo previsto.
+La documentación y el cierre académico también requieren coordinación
+con la implementación.
 
-El seguimiento relaciona objetivos, entregables, estado de implementación,
-pruebas y desviaciones relevantes. Las revisiones se identificarán por su
-fecha, referencias Git y resultados acreditados, conservando la comparación
-con la línea base. No se incorporarán registros ficticios de trabajo.
+Las desviaciones compararán valores y resultados correspondientes al mismo
+alcance. Se explicarán sus causas cuando se conozcan y se revisarán las
+estimaciones o prioridades sin modificar por sí solas requisitos, permisos,
+modelo de datos ni decisiones técnicas confirmadas.
 
-### 8.1. Punto de control · 01/11/2026
+Los ajustes editoriales no son desviaciones de ejecución. No se inventarán
+resultados para completar comparaciones ni se confundirá una previsión
+con una garantía de cumplimiento.
 
-**Evidencias:** `506d757` y `f1726cc`, junto con el
-[diseño de navegación e interfaces](07_navegacion_e_interfaces.md).
+## 8. Evaluación final y presupuesto
 
-**Resultado:** diseño previo cerrado y aprobado, con ambos mapas y la
-colección representativa de 12 maquetas de escritorio y cuatro móviles.
-Las maquetas cubren 12 de las 34 interfaces y patrones de las ocho familias;
-se dispone de fuente Figma, exportaciones y biblioteca de 41 componentes.
+### 8.1. Planificación inicial y final
 
-**Estado y estimación de referencia:** implementación, pruebas de aplicación
-y despliegue pendientes. El acumulado documental B01–B08 se situaba en
-125 horas estimadas por bloque de trabajo, como referencia agregada de este
-control; el acumulado actualizado se recoge en 5.
+La evaluación final contrastará la planificación previa a la implementación
+con el desarrollo realmente acreditado, el Gantt y las causas de las
+desviaciones. Se conservarán las referencias de alcance y esfuerzo necesarias
+para justificar la comparación.
 
-**Seguimiento:** se alcanzó el hito de diseño del 01/11. Los contratos API,
-la planificación y la memoria constituían el siguiente trabajo previsto,
-con el objetivo interno conjunto del 04/11. Las concreciones técnicas y
-las comprobaciones reales permanecían pendientes; no se acreditaba el 85 %
-ni se garantizaba finalizar el proyecto el 20/11.
+### 8.2. Dedicación real agregada y totalización
 
-### 8.2. Punto de control · 03/11/2026
+Al finalizar se incorporarán la dedicación real por requisito del RFTP,
+el análisis de desviaciones y la totalización final en horas, evitando
+duplicar trabajos compartidos. Se relacionarán con casos de uso, entregables,
+código, commits y resultados de pruebas y despliegue.
 
-**Evidencias:** cierre API en `76817fe`, primera revisión de planificación en
-`434b6e0` y desglose y dependencias en `bbe95b8`.
+Las 141 horas estimadas del diseño previo, las 190 de implementación y su
+suma de 331 no sustituyen la dedicación real. Git acredita versionado y
+evolución técnica, pero no mide por sí mismo la duración del trabajo.
+No se incorporan todavía horas reales ni resultados de desarrollo.
 
-**Resultado:** API-B01–API-B12 definidos y revisión transversal
-[API-B13](api/b13_revision_y_cierre.md) cerrada documentalmente.
-Se concretan la estrategia vertical, los 41 subincrementos I0–I6 y sus
-dependencias, conservados en 6.3 y 6.4.
+### 8.3. Presupuesto por requisito
 
-**Estimaciones agregadas:** B09 incorpora 16 horas estimadas por bloque de
-trabajo documental; B01–B09 acumulan 141, agrupadas por fases en 5.
-La previsión de implementación I0–I6 es de 190 horas estimadas por bloque de
-trabajo futuro y continúa siendo provisional. No son horas reales verificadas.
+El presupuesto recogerá el coste de desarrollo por requisito y su total,
+relacionado con la dedicación agregada y las evidencias anteriores.
+Los criterios de valoración y los importes se justificarán según las
+exigencias académicas. Los costes, tarifas y resultados económicos
+permanecen pendientes; no se inventan valores.
 
-**Estado y desviaciones:** no se acredita implementación, pruebas de
-aplicación ejecutadas ni despliegue. El componente de contratos del objetivo
-del 04/11 está alcanzado documentalmente; no se declara completado el objetivo
-conjunto de planificación y memoria. Las diferencias con los hitos técnicos
-iniciales se explican en 6.5. La viabilidad del calendario sigue pendiente de
-contraste y no se presenta como un resultado comprobado.
-
-**Siguiente trabajo:** elaborar, incorporar y revisar el Gantt y, después,
-actualizar la memoria con la plantilla oficial. La preparación de I0 y los
-incrementos siguientes se regirá por las dependencias y periodos previstos,
-con revisión de estimaciones según las evidencias de desarrollo.
-
-## 9. Cierre y evaluación final
-
-La evaluación final seguirá la plantilla y los criterios oficiales del
-centro, relacionando planificación, dedicación agregada, resultados y costes.
-Su contenido permanece pendiente de evidencias de desarrollo.
-
-### 9.1. Planificación inicial y final
-
-Se conservará la planificación previa a la implementación y se contrastará
-con la planificación final, los hitos efectivamente alcanzados y las causas
-de las desviaciones. El Gantt deberá poder contrastarse con Git, el RFTP y
-los casos de uso.
-
-### 9.2. Dedicación real agregada y resultados
-
-Al finalizar se incorporarán:
-
-- Dedicación real agregada por requisito del RFTP y sus partes pertinentes.
-- Comparación con el esfuerzo estimado y explicación de las diferencias.
-- Totalización final en horas, evitando duplicar trabajos compartidos.
-- Resultados de implementación, pruebas y despliegue con evidencias.
-- Relación con requisitos, tareas, casos de uso, entregables y commits.
-
-Las 141 horas históricas estimadas y las 190 de implementación prevista no
-sustituyen la dedicación real. Git acredita versionado y evolución técnica,
-pero no mide por sí mismo la duración del trabajo. No se incorporan todavía
-horas reales ni resultados de desarrollo.
-
-### 9.3. Presupuesto por requisito
-
-El presupuesto final recogerá el coste de desarrollo por requisito y su
-totalización, relacionado con la dedicación agregada y las evidencias
-anteriores. Los criterios de valoración y los importes se justificarán
-conforme a las exigencias académicas; no se inventan costes ni tarifas.
-
-El documento se mantendrá como registro académico de planificación,
-seguimiento y evaluación del proyecto.
+El documento se mantendrá como referencia de planificación y evaluación
+del esfuerzo de CafeRacer.

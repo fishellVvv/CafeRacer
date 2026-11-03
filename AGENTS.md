@@ -104,8 +104,10 @@ documentation and academic writing:
   personal availability; do not infer actual effort from estimates.
 - Exclude private tracking tools and records, personal routines, daily work
   schedules, personal circumstances and explanations of private data sources.
-- Use specific dates for academic milestones, deliveries, confirmed decisions
-  and relevant technical evidence.
+- Prefer effort, phases, dependencies, priorities and evidence for academic
+  planning; avoid unnecessary internal chronologies.
+- Reserve exact dates for official academic milestones or justified technical
+  evidence; avoid unnecessary dates of internal reviews and decisions.
 - Never invent actual hours, costs, implementation, test or deployment
   results from estimates.
 - Preserve confirmed decisions and technical traceability through
