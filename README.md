@@ -98,7 +98,9 @@ Actualmente la documentación principal incluye:
 - [`05_modelo_de_datos.md`](./docs/05_modelo_de_datos.md) — diseño documental cerrado de los modelos conceptual, lógico-relacional y físico, revisión de normalización e integridad y diagramas
 - [`06_arquitectura.md`](./docs/06_arquitectura.md) — diseño documental de arquitectura cerrado y revisado, con AT-01–AT-21; implementación y pruebas pendientes
 - [`07_navegacion_e_interfaces.md`](./docs/07_navegacion_e_interfaces.md) — inventario de 34 interfaces, navegación y diseño representativo en Figma; 12 maquetas de escritorio, cuatro móviles y 41 componentes de diseño
-- [`08_planificacion_y_seguimiento.md`](./docs/08_planificacion_y_seguimiento.md) — calendario académico comunicado, capacidad disponible, horas estimadas por bloque, hitos históricos y seguimiento cronológico; planificación provisional, con seguimiento activo
+- [Planificación y seguimiento](./docs/08_planificacion_y_seguimiento.md) —
+  calendario académico, estimaciones agregadas por fases y bloques, hitos,
+  seguimiento y evaluación; planificación provisional, con seguimiento activo
 - [`09_contratos_api.md`](./docs/09_contratos_api.md) — estructura inicial en elaboración para convenciones HTTP y contratos por incremento funcional; contratos pendientes de definición
 
 Los diagramas y sus fuentes editables se almacenan en [`docs/diagrams/`](./docs/diagrams/). La arquitectura incluye el [diagrama UML de componentes](./docs/diagrams/architecture/components.svg) ([fuente editable](./docs/diagrams/architecture/components.drawio)) y el [diagrama UML de despliegue y comunicaciones](./docs/diagrams/architecture/deployment.svg) ([fuente editable](./docs/diagrams/architecture/deployment.drawio)), ambos elaborados y revisados documentalmente.
