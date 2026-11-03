@@ -67,7 +67,7 @@ evolución, sin medir por sí mismo el tiempo dedicado.
 
 ### 2.2. Implementación y cierre previstos
 
-I0–I6 organizan la preparación técnica, las funcionalidades y los servicios
+I00–I06 organizan la preparación técnica, las funcionalidades y los servicios
 transversales. Su desglose se conserva en 4; la prioridad y las dependencias
 se recogen en 5.
 
@@ -97,20 +97,20 @@ duplicar trabajo ni reproducir su cronología de elaboración.
 
 ## 4. Estimación del esfuerzo de implementación
 
-Las estimaciones de I0–I6 son **provisionales**, sujetas a contraste con el
+Las estimaciones de I00–I06 son **provisionales**, sujetas a contraste con el
 desarrollo. Sus identificadores organizan el trabajo previsto sin añadir
 funciones, tareas ni pruebas nuevas al RFTP.
 
 | Bloque | Ámbito | Horas estimadas por bloque de trabajo |
 | --- | --- | ---: |
-| I0 | Preparación técnica | 16 |
-| I1 | Primera consulta pública de establecimientos | 10 |
-| I2 | Identidad, sesiones y autorización | 24 |
-| I3 | Contenidos públicos y gestión | 42 |
-| I4 | Membresías y créditos | 31 |
-| I5 | Aparcamiento y reservas | 31 |
-| I6 | Servicios transversales, integración y cierre | 36 |
-| **Total provisional I0–I6** | | **190** |
+| I00 | Preparación técnica | 16 |
+| I01 | Primera consulta pública de establecimientos | 10 |
+| I02 | Identidad, sesiones y autorización | 24 |
+| I03 | Contenidos públicos y gestión | 42 |
+| I04 | Membresías y créditos | 31 |
+| I05 | Aparcamiento y reservas | 31 |
+| I06 | Servicios transversales, integración y cierre | 36 |
+| **Total provisional I00–I06** | | **190** |
 
 El esfuerzo de implementación previsto es independiente de las 141 horas
 estimadas del diseño previo. Ambas magnitudes suman **331 horas estimadas
@@ -122,7 +122,7 @@ evalúan por separado, sin introducir ahora nuevas estimaciones para ellos.
 
 ### 4.1. Desglose de incrementos
 
-#### I0 · Preparación técnica
+#### I00 · Preparación técnica
 
 Desglose de las 16 horas estimadas por bloque de trabajo. La estructura y
 la comunicación frontend-backend incluyen configuración y herramientas.
@@ -131,14 +131,14 @@ pruebas tendrán su configuración inicial.
 
 | Incremento | Trabajo | Horas estimadas por bloque de trabajo |
 | --- | --- | ---: |
-| I0.1 | React/Vite, Express 5, Node.js 24 LTS y comunicación | 5 |
-| I0.2 | PostgreSQL 18, `pg`, Dbmate, migraciones y datos de prueba | 6 |
-| I0.3 | React Router, TanStack Query, CSS Modules, base visual y pruebas | 5 |
+| I00.1 | React/Vite, Express 5, Node.js 24 LTS y comunicación | 5 |
+| I00.2 | PostgreSQL 18, `pg`, Dbmate, migraciones y datos de prueba | 6 |
+| I00.3 | React Router, TanStack Query, CSS Modules, base visual y pruebas | 5 |
 
 Se mantienen las tecnologías confirmadas en AT-01, AT-03–AT-05 y
 AT-12–AT-17; esta planificación no acredita su configuración ni ejecución.
 
-#### I1 · Primera consulta pública de establecimientos
+#### I01 · Primera consulta pública de establecimientos
 
 Desglose acordado de las 10 horas estimadas por bloque de trabajo.
 El alcance coincide con
@@ -149,15 +149,15 @@ Se conservan sus exclusiones y cobertura parcial.
 
 | Incremento | Trabajo | Horas estimadas por bloque de trabajo |
 | --- | --- | ---: |
-| I1.1 | API de listado activo, ordenación, JSON y errores | 2 |
-| I1.2 | API de ficha con servicios, validación y errores | 2 |
-| I1.3 | React IF-02: listado, navegación, carga, errores y vacío | 2 |
-| I1.4 | React IF-03: datos, horarios, contacto y disponibilidad | 2 |
-| I1.5 | Pruebas HTTP, componentes e integración con PostgreSQL aislado | 2 |
+| I01.1 | API de listado activo, ordenación, JSON y errores | 2 |
+| I01.2 | API de ficha con servicios, validación y errores | 2 |
+| I01.3 | React IF-02: listado, navegación, carga, errores y vacío | 2 |
+| I01.4 | React IF-03: datos, horarios, contacto y disponibilidad | 2 |
+| I01.5 | Pruebas HTTP, componentes e integración con PostgreSQL aislado | 2 |
 
 La ficha incluye los datos públicos y la disponibilidad de los servicios.
 La integración y sus pruebas utilizarán PostgreSQL real y aislado.
-La preparación básica de migraciones y datos pertenece a I0.2 y no se
+La preparación básica de migraciones y datos pertenece a I00.2 y no se
 contabiliza de nuevo.
 
 Referencias principales:
@@ -172,41 +172,41 @@ La verificación y el cierre del incremento se regirán por API-47/API-48 de
 [API-B01.7](api/b01_convenciones_generales_y_consulta_publica.md#api-b017--trazabilidad-y-verificación),
 sin atribuir cobertura completa a R05F02, CU-01 ni a sus interfaces.
 
-#### I2 · Identidad, sesiones y autorización
+#### I02 · Identidad, sesiones y autorización
 
 Desglose de las 24 horas estimadas por bloque de trabajo.
 
 | Incremento | Trabajo | Horas estimadas por bloque de trabajo |
 | --- | --- | ---: |
-| I2.1 | Registro, persistencia, validación y contraseñas Argon2id | 4 |
-| I2.2 | Login/logout, sesiones PostgreSQL, cookies, CSRF y estado | 5 |
-| I2.3 | Perfil propio, edición y cambio de credenciales | 4 |
-| I2.4 | Roles, autorización y restricciones por establecimiento | 4 |
-| I2.5 | Administración de cuentas, roles, asignaciones y estados | 4 |
-| I2.6 | Verificación conjunta de seguridad, sesiones y permisos | 3 |
+| I02.1 | Registro, persistencia, validación y contraseñas Argon2id | 4 |
+| I02.2 | Login/logout, sesiones PostgreSQL, cookies, CSRF y estado | 5 |
+| I02.3 | Perfil propio, edición y cambio de credenciales | 4 |
+| I02.4 | Roles, autorización y restricciones por establecimiento | 4 |
+| I02.5 | Administración de cuentas, roles, asignaciones y estados | 4 |
+| I02.6 | Verificación conjunta de seguridad, sesiones y permisos | 3 |
 
 Referencias: R01 y R02 del [RFTP](03_requisitos_rftp.md) y
 [API-B02](api/b02_usuarios_autenticacion_y_seguridad.md).
 El estado de autenticación forma parte de la gestión de sesiones.
 
 La desactivación completa depende de sus efectos sobre reservas, créditos
-y auditoría. Su integración definitiva corresponde a I6.4, cuando I4 e I5
+y auditoría. Su integración definitiva corresponde a I06.4, cuando I04 e I05
 estén disponibles; no se presentará como completa antes de coordinarlos.
 
-#### I3 · Contenidos públicos y gestión
+#### I03 · Contenidos públicos y gestión
 
 Desglose de las 42 horas estimadas por bloque de trabajo.
 
 | Incremento | Trabajo | Horas estimadas por bloque de trabajo |
 | --- | --- | ---: |
-| I3.1 | Inicio de CafeRacer y búsqueda por proximidad en navegador | 4 |
-| I3.2 | Catálogo y fichas públicas de rutas | 4 |
-| I3.3 | Agenda unificada y fichas de eventos y salidas | 4 |
-| I3.4 | Catálogo, filtros y fichas públicas de merchandising | 3 |
-| I3.5 | Establecimientos y servicios: administración y gestión operativa | 7 |
-| I3.6 | Gestión de rutas, puntos, publicación, retirada y transferencia | 7 |
-| I3.7 | Gestión de eventos y salidas, publicación, retirada y cancelación | 9 |
-| I3.8 | Administración del catálogo de merchandising | 4 |
+| I03.1 | Inicio de CafeRacer y búsqueda por proximidad en navegador | 4 |
+| I03.2 | Catálogo y fichas públicas de rutas | 4 |
+| I03.3 | Agenda unificada y fichas de eventos y salidas | 4 |
+| I03.4 | Catálogo, filtros y fichas públicas de merchandising | 3 |
+| I03.5 | Establecimientos y servicios: administración y gestión operativa | 7 |
+| I03.6 | Gestión de rutas, puntos, publicación, retirada y transferencia | 7 |
+| I03.7 | Gestión de eventos/salidas, publicación, retirada y cancelación | 9 |
+| I03.8 | Administración del catálogo de merchandising | 4 |
 
 Referencias: R05–R08 y R11 del [RFTP](03_requisitos_rftp.md);
 [API-B05](api/b05_gestion_y_localizacion_de_establecimientos.md),
@@ -215,23 +215,23 @@ Referencias: R05–R08 y R11 del [RFTP](03_requisitos_rftp.md);
 [API-B10](api/b10_merchandising.md).
 La transferencia de rutas conserva su carácter administrativo.
 
-Las operaciones administrativas necesitan I2 y la auditoría correspondiente.
+Las operaciones administrativas necesitan I02 y la auditoría correspondiente.
 Las condicionadas por reservas, cancelaciones y archivos se completarán al
-integrar I5 e I6, sin contabilizar dos veces los servicios compartidos.
+integrar I05 e I06, sin contabilizar dos veces los servicios compartidos.
 
-#### I4 · Membresías y créditos
+#### I04 · Membresías y créditos
 
 Desglose de las 31 horas estimadas por bloque de trabajo.
 
 | Incremento | Trabajo | Horas estimadas por bloque de trabajo |
 | --- | --- | ---: |
-| I4.1 | Cuentas, saldos e historiales personales y promocionales | 4 |
-| I4.2 | Modalidades, condiciones y solicitudes de membresía | 5 |
-| I4.3 | Activaciones, renovaciones y periodos de vigencia | 6 |
-| I4.4 | Asignación mensual, proceso diario y recuperación de pendientes | 5 |
-| I4.5 | Ajustes administrativos y transferencias promocionales | 5 |
-| I4.6 | Servicios transaccionales de consumo y devolución | 3 |
-| I4.7 | Verificación de integridad, concurrencia y reglas económicas | 3 |
+| I04.1 | Cuentas, saldos e historiales personales y promocionales | 4 |
+| I04.2 | Modalidades, condiciones y solicitudes de membresía | 5 |
+| I04.3 | Activaciones, renovaciones y periodos de vigencia | 6 |
+| I04.4 | Asignación mensual, proceso diario y recuperación de pendientes | 5 |
+| I04.5 | Ajustes administrativos y transferencias promocionales | 5 |
+| I04.6 | Servicios transaccionales de consumo y devolución | 3 |
+| I04.7 | Verificación de integridad, concurrencia y reglas económicas | 3 |
 
 Referencias: R03 y R04 del [RFTP](03_requisitos_rftp.md),
 [API-B03](api/b03_membresias.md) y
@@ -240,21 +240,21 @@ Referencias: R03 y R04 del [RFTP](03_requisitos_rftp.md),
 La confirmación de membresías coordinará periodos, movimientos, saldos y
 auditoría. Las asignaciones y transferencias deben evitar efectos duplicados,
 conservando las garantías del modelo y de AT-21.
-I4.6 prepara los servicios que utilizará I5; no se contabilizan otra vez.
+I04.6 prepara los servicios que utilizará I05; no se contabilizan otra vez.
 
-#### I5 · Aparcamiento y reservas
+#### I05 · Aparcamiento y reservas
 
 Desglose de las 31 horas estimadas por bloque de trabajo.
 
 | Incremento | Trabajo | Horas estimadas por bloque de trabajo |
 | --- | --- | ---: |
-| I5.1 | Gestión y disponibilidad de bloques de aparcamiento | 7 |
-| I5.2 | Confirmación de reservas de eventos y servicio común | 6 |
-| I5.3 | Integración de reservas de salidas organizadas | 3 |
-| I5.4 | Confirmación de reservas de aparcamiento | 3 |
-| I5.5 | Consultas propias, administrativas y participantes | 4 |
-| I5.6 | Cancelación voluntaria, administrativa y automática; reintegros | 5 |
-| I5.7 | Verificación conjunta: concurrencia, aforo, plazos y créditos | 3 |
+| I05.1 | Gestión y disponibilidad de bloques de aparcamiento | 7 |
+| I05.2 | Confirmación de reservas de eventos y servicio común | 6 |
+| I05.3 | Integración de reservas de salidas organizadas | 3 |
+| I05.4 | Confirmación de reservas de aparcamiento | 3 |
+| I05.5 | Consultas propias, administrativas y participantes | 4 |
+| I05.6 | Cancelación voluntaria, administrativa y automática; reintegros | 5 |
+| I05.7 | Verificación conjunta: concurrencia, aforo, plazos y créditos | 3 |
 
 Referencias: R09 y R10 del [RFTP](03_requisitos_rftp.md),
 [API-B08](api/b08_aparcamiento.md) y [API-B09](api/b09_reservas.md).
@@ -265,17 +265,17 @@ participantes. Las cancelaciones coordinan los reintegros correspondientes.
 La verificación de concurrencia e integridad requiere PostgreSQL real y
 conexiones independientes según AT-21.
 
-#### I6 · Servicios transversales, integración y cierre
+#### I06 · Servicios transversales, integración y cierre
 
 Desglose de las 36 horas estimadas por bloque de trabajo.
 
 | Incremento | Trabajo | Horas estimadas por bloque de trabajo |
 | --- | --- | ---: |
-| I6.1 | Archivos, imágenes y GPX: carga, entrega y mantenimiento | 12 |
-| I6.2 | Auditoría R12: registro transaccional, inmutabilidad y privacidad | 5 |
-| I6.3 | Consultas de auditoría IF-32 y dashboards IF-33/IF-34 | 4 |
-| I6.4 | Desactivación: sesiones, reservas, créditos y trazabilidad | 3 |
-| I6.5 | Despliegue, entornos, CI, regresión y cierre documental técnico | 12 |
+| I06.1 | Archivos, imágenes y GPX: carga, entrega y mantenimiento | 12 |
+| I06.2 | Auditoría R12: registro transaccional, inmutabilidad, privacidad | 5 |
+| I06.3 | Consultas de auditoría IF-32 y dashboards IF-33/IF-34 | 4 |
+| I06.4 | Desactivación: sesiones, reservas, créditos y trazabilidad | 3 |
+| I06.5 | Despliegue, entornos, CI, regresión y cierre documental técnico | 12 |
 
 Referencias: R06F05 y R12 del [RFTP](03_requisitos_rftp.md),
 [API-B11](api/b11_archivos_e_imagenes.md),
@@ -287,37 +287,37 @@ galerías, entrega segura, sustitución y limpieza. La auditoría funcional
 se incorporará cuando las operaciones la exijan. La desactivación integra
 sesiones, reservas, créditos y trazabilidad una vez disponibles sus servicios.
 
-I6 es transversal y no comienza únicamente después de I5.
+I06 es transversal y no comienza únicamente después de I05.
 El despliegue se iniciará con el primer recorrido funcional apropiado.
 Las pruebas unitarias, HTTP y de componentes forman parte de los incrementos
-respectivos. I6.5 contempla principalmente integración y comprobación final:
+respectivos. I06.5 contempla principalmente integración y comprobación final:
 regresión, seguridad, responsive, accesibilidad y cierre documental técnico,
 sin duplicar horas. La configuración y el proveedor de CI siguen pendientes
 conforme a AT-17.
 
 La actualización de la memoria académica se planifica y registra por separado;
-no forma parte de I6.5.
+no forma parte de I06.5.
 
 ## 5. Secuencia de ejecución, dependencias y prioridades
 
-La prioridad general es **I0 → I1 → I2 → I4 → I5**, incorporando las
-funcionalidades necesarias de I3 y los servicios transversales de I6 según
+La prioridad general es **I00 → I01 → I02 → I04 → I05**, incorporando las
+funcionalidades necesarias de I03 y los servicios transversales de I06 según
 sus dependencias. No constituye una ejecución estrictamente lineal.
 
 ### 5.1. Dependencias de inicio y finalización
 
-- I1 necesita la base técnica de I0.
-- Las operaciones privadas de I3, I4 e I5 necesitan la autenticación y
-  autorización de I2.
-- I4 necesita cuentas y movimientos antes de asignaciones y operaciones
+- I01 necesita la base técnica de I00.
+- Las operaciones privadas de I03, I04 e I05 necesitan la autenticación y
+  autorización de I02.
+- I04 necesita cuentas y movimientos antes de asignaciones y operaciones
   económicas.
-- I5 necesita los recursos reservables de I3 y los servicios de créditos de I4.
-- I6.2 proporciona auditoría desde la implementación de las operaciones que
+- I05 necesita los recursos reservables de I03 y los servicios de créditos de I04.
+- I06.2 proporciona auditoría desde la implementación de las operaciones que
   la exijan.
-- I6.1 proporciona archivos e imágenes a I3 y a las demás funciones afectadas.
-- I6.4 completa la desactivación cuando I4 e I5 estén integrados.
-- I6.3 depende de las consultas y los datos correspondientes.
-- El despliegue y las pruebas de I6.5 se distribuyen progresivamente.
+- I06.1 proporciona archivos e imágenes a I03 y a las demás funciones afectadas.
+- I06.4 completa la desactivación cuando I04 e I05 estén integrados.
+- I06.3 depende de las consultas y los datos correspondientes.
+- El despliegue y las pruebas de I06.5 se distribuyen progresivamente.
 
 ### 5.2. Condiciones de finalización
 
@@ -345,7 +345,7 @@ mensual y fracciones orientativas dentro del mes.
 
 Las filas se agrupan en diseño y documentación, implementación y cierre
 académico, sin codificar visualmente estados de ejecución. Las barras permiten
-distinguir el orden de I0–I6 y sus solapamientos, con I6 transversal.
+distinguir el orden de I00–I06 y sus solapamientos, con I06 transversal.
 Su longitud no deriva automáticamente de las horas estimadas ni fija fechas
 diarias o semanales. Memoria no tiene estimación horaria documentada.
 
