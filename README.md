@@ -100,6 +100,7 @@ Actualmente la documentación principal incluye:
 - [`07_navegacion_e_interfaces.md`](./docs/07_navegacion_e_interfaces.md) — inventario de 34 interfaces, navegación y diseño representativo en Figma; 12 maquetas de escritorio, cuatro móviles y 41 componentes de diseño
 - [Planificación y evaluación del esfuerzo](./docs/08_planificacion_y_seguimiento.md) — fases, estimaciones agregadas, dependencias, prioridades y evaluación de resultados; esfuerzo provisional y verificación pendiente
 - [`09_contratos_api.md`](./docs/09_contratos_api.md) — API-B01–API-B12 definidos documentalmente, API-01–API-290 confirmadas y revisión transversal cerrada en API-B13; implementación y pruebas pendientes
+- [`10_bitacora_de_desarrollo.md`](./docs/10_bitacora_de_desarrollo.md) — registro de ejecución y evidencias por incremento para el seguimiento del desarrollo; preparado, sin sesiones de implementación registradas
 
 Los diagramas y sus fuentes editables se almacenan en [`docs/diagrams/`](./docs/diagrams/). La arquitectura incluye el [diagrama UML de componentes](./docs/diagrams/architecture/components.svg) ([fuente editable](./docs/diagrams/architecture/components.drawio)) y el [diagrama UML de despliegue y comunicaciones](./docs/diagrams/architecture/deployment.svg) ([fuente editable](./docs/diagrams/architecture/deployment.drawio)), ambos elaborados y revisados documentalmente.
 

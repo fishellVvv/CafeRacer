@@ -21,6 +21,7 @@ La documentación contenida en `docs/` constituye la referencia interna estable 
 | [`07_navegacion_e_interfaces.md`](07_navegacion_e_interfaces.md)         | Inventario y diseño general de navegación, interfaces y accesibilidad                        | Diseño previo cerrado y aprobado; implementación y pruebas pendientes       |
 | [`08_planificacion_y_seguimiento.md`](08_planificacion_y_seguimiento.md) | Fases, esfuerzo estimado, dependencias, prioridades y evaluación del proyecto                | Planificación inicial provisional; seguimiento activo                       |
 | [`09_contratos_api.md`](09_contratos_api.md)                             | Índice de contratos API, seguimiento y decisiones; desarrollo por bloques en `api/`          | API-B01–API-B12 definidos; API-B13 cerrado documentalmente                  |
+| [`10_bitacora_de_desarrollo.md`](10_bitacora_de_desarrollo.md)           | Ejecución de incrementos, concreciones técnicas y evidencias del desarrollo                  | Preparada; sin sesiones de implementación registradas                       |
 
 ### Archivos de bloques API
 
@@ -77,6 +78,8 @@ El flujo principal actual es: **Contexto y alcance → Actores y permisos → RF
 Cada documento debe apoyarse en las decisiones ya consolidadas en los anteriores sin duplicarlas innecesariamente.
 
 La [planificación y evaluación del esfuerzo](08_planificacion_y_seguimiento.md) organiza fases, bloques, dependencias y prioridades, con estimaciones agregadas y referencias a entregables. Distingue el esfuerzo estimado de la dedicación real acreditada y permite analizar resultados, desviaciones y presupuesto por requisito. Las fechas académicas oficiales se recogen por separado; la planificación evita cronologías internas innecesarias y mantiene comparables las estimaciones de referencia y los resultados.
+
+La [bitácora de desarrollo](10_bitacora_de_desarrollo.md) registrará cronológicamente la ejecución de los incrementos y sus evidencias, como apoyo al seguimiento agregado y a la memoria académica. Está preparada con una plantilla reutilizable y no contiene todavía sesiones de implementación.
 
 Cuando una decisión posterior obligue a modificar documentación previa, deberán actualizarse los documentos afectados para mantener la coherencia y la trazabilidad del proyecto.
 
