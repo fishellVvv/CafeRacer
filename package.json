@@ -1,0 +1,25 @@
+{
+  "name": "caferacer",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Aplicación web CafeRacer - TFG DAW",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=frontend",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "dev:backend": "npm run dev --workspace=backend",
+    "build": "npm run build --workspace=frontend",
+    "lint": "npm run lint --workspaces"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fishellVvv/CafeRacer.git"
+  }
+}

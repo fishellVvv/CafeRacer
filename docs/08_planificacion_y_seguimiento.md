@@ -2,7 +2,7 @@
 
 **Proyecto:** CafeRacer — TFG de Desarrollo de Aplicaciones Web
 
-**Estado:** DISEÑO DOCUMENTAL REALIZADO — IMPLEMENTACIÓN Y VERIFICACIÓN PENDIENTES.
+**Estado:** DISEÑO DOCUMENTAL REALIZADO — I00.1 IMPLEMENTADO Y VERIFICADO LOCALMENTE; REVISIÓN FINAL Y COMMIT PENDIENTES.
 
 ## 1. Metodología de planificación y estimación
 
@@ -44,7 +44,7 @@ Git acredita el versionado de esos entregables y permite consultar su evolución
 
 I00–I06 organizan la preparación técnica, las funcionalidades y los servicios transversales. Su desglose se conserva en 4; la prioridad y las dependencias se recogen en 5.
 
-La implementación todavía no ha comenzado. El cierre documental no acredita código, migraciones, infraestructura configurada, pruebas de aplicación ejecutadas ni despliegue.
+La implementación ha comenzado con la preparación técnica local de I00.1, cuyo resultado se recoge en [7.2.1](#721-seguimiento-de-implementación). Las funcionalidades de negocio, las migraciones, la infraestructura remota y el despliegue permanecen pendientes. Las verificaciones técnicas de I00.1 no acreditan la ejecución de las pruebas funcionales previstas.
 
 La memoria está actualizada hasta la definición y el diseño previo a la implementación. Su actualización, el Gantt y la defensa requieren preparación y evaluación propias. Su esfuerzo global definitivo no queda resuelto por las estimaciones de diseño e implementación.
 
@@ -264,7 +264,19 @@ Cada fase, requisito o bloque se evaluará mediante:
 - Cobertura de requisitos, casos de uso y pruebas, con sus evidencias.
 - Diferencias relevantes, causas conocidas y ajustes justificados de alcance o prioridades.
 
-El diseño documental ya dispone de los entregables de 2.1. Los resultados de implementación y verificación siguen pendientes; no se asignan porcentajes de avance ni duraciones reales sin evidencia.
+El diseño documental ya dispone de los entregables de 2.1. La implementación cuenta con los resultados locales de I00.1; no se asignan porcentajes de avance ni duraciones reales sin evidencia.
+
+#### 7.2.1. Seguimiento de implementación
+
+El seguimiento conserva el desglose y las estimaciones iniciales de 4.1. Las concreciones técnicas se consultan en [3.8 de arquitectura](06_arquitectura.md#38-concreciones-técnicas-realizadas-en-i001) y las operaciones, verificaciones e incidencias, en la [bitácora](10_bitacora_de_desarrollo.md#3-registro-cronológico-de-sesiones).
+
+| Incremento | Estado acreditado | Horas estimadas por bloque de trabajo | Dedicación real acreditada | Pendientes de cierre |
+| --- | --- | ---: | --- | --- |
+| I00.1 | Implementado y verificado localmente; correcciones técnicas aceptadas | 5 | Pendiente de aportar | Revisión final del registro y commit del usuario; fechas de ejecución pendientes de confirmar |
+
+El resultado cubre la base React/Vite–Express y la comunicación técnica local. No acredita funcionalidades del RFTP ni casos de uso completos. I00.2, I00.3 y los incrementos funcionales posteriores permanecen pendientes. El aviso moderado de `minimatch` en dependencias de desarrollo sigue abierto para seguimiento, con el alcance recogido en la bitácora.
+
+Las 5 horas de I00.1 expresan esfuerzo estimado, no dedicación real, plazo de ejecución ni capacidad temporal disponible. Sin dedicación acreditada no se calcula desviación de esfuerzo ni coste real, y no se reconstruyen fechas de sesiones individuales.
 
 ### 7.3. Riesgos y tratamiento de desviaciones
 
@@ -284,7 +296,7 @@ La evaluación final contrastará la planificación previa a la implementación 
 
 Al finalizar se incorporarán la dedicación real por requisito del RFTP o actividad transversal, el análisis de desviaciones y la totalización final en horas, sin atribuir una misma hora a varios requisitos o actividades. Se relacionarán con casos de uso, entregables, código, commits y resultados de pruebas y despliegue.
 
-Las 141 horas estimadas del diseño previo, las 190 de implementación y su suma de 331 no sustituyen la dedicación real. Git acredita versionado y evolución técnica, pero no mide por sí mismo la duración del trabajo. No se incorporan todavía horas reales ni resultados de desarrollo.
+Las 141 horas estimadas del diseño previo, las 190 de implementación y su suma de 331 no sustituyen la dedicación real. Git acredita versionado y evolución técnica, pero no mide por sí mismo la duración del trabajo. No se incorporan todavía horas reales. Los resultados técnicos locales disponibles se recogen en 7.2.1 y en la bitácora, sin convertir las estimaciones en dedicación efectiva.
 
 ### 8.3. Presupuesto por requisito
 

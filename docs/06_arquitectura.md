@@ -2,9 +2,9 @@
 
 ## Estado del documento
 
-**Estado:** DISEÑO DOCUMENTAL DE ARQUITECTURA CERRADO Y REVISADO — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES
+**Estado:** DISEÑO DOCUMENTAL DE ARQUITECTURA CERRADO Y REVISADO — PREPARACIÓN LOCAL I00.1 IMPLEMENTADA; RESTO PENDIENTE
 
-Este documento recoge el diseño documental de arquitectura de CafeRacer, revisado de forma integral y contrastado con contexto, permisos, RFTP, casos de uso y modelo de datos. Conserva AT-01–AT-21 confirmadas y los diagramas UML de componentes y despliegue elaborados y revisados. Los detalles pendientes se asignan por fase en el apartado 12; este cierre no acredita implementación, configuración de servicios ni pruebas ejecutadas.
+Este documento recoge el diseño documental de arquitectura de CafeRacer, revisado de forma integral y contrastado con contexto, permisos, RFTP, casos de uso y modelo de datos. Conserva AT-01–AT-21 confirmadas y los diagramas UML de componentes y despliegue elaborados y revisados. Los detalles pendientes se asignan por fase en el apartado 12; el cierre del diseño no acredita por sí solo implementación, configuración de servicios ni pruebas ejecutadas. Las concreciones locales realizadas en I00.1 se recogen en 3.8 y sus verificaciones, en la [bitácora de desarrollo](10_bitacora_de_desarrollo.md#3-registro-cronológico-de-sesiones), sin acreditar infraestructura desplegada.
 
 Se utilizarán los siguientes estados:
 
@@ -301,7 +301,34 @@ ES Modules utiliza el sistema estándar de módulos de JavaScript y mantiene coh
 
 **Consecuencias arquitectónicas:** AT-16 concreta la versión principal, el mantenimiento de Node.js y el sistema de módulos de AT-03. La organización funcional de AT-06 utilizará las convenciones ESM manteniendo las responsabilidades de rutas, controladores, servicios y repositorios. React y Vite conservarán JavaScript y JSX de AT-01 y la estrategia de navegación de AT-13. Dbmate seguirá siendo una herramienta independiente que ejecuta migraciones SQL conforme a AT-05, sin requerir conversión a ESM. La configuración futura de Vercel respetará AT-11 y esta versión de Node.js; no se declara el entorno configurado ni ningún despliegue realizado.
 
-**PENDIENTE:** gestor de paquetes y convenciones de instalación; organización definitiva de `package.json` y de los paquetes del repositorio; estructura física de directorios y archivos; gestor de versiones local de Node.js si resulta necesario; versiones concretas de Express 5 y demás dependencias; configuración real de Node.js en Vercel; compatibilidad de dependencias en desarrollo y producción; configuración de las herramientas de AT-17; ejecución y verificación del proyecto en Node.js 24; y política concreta de actualización de dependencias. Estas concreciones no constituyen nuevas decisiones confirmadas.
+**PENDIENTE:** evolución de la estructura inicial descrita en 3.8 según los módulos funcionales; gestor de versiones local de Node.js si resulta necesario; versiones y compatibilidad de las dependencias que se incorporen; configuración real de Node.js en Vercel; verificaciones de compatibilidad en los entornos posteriores al desarrollo local; configuración de las herramientas de AT-17; y política concreta de actualización de dependencias. La preparación y las verificaciones locales de I00.1 no resuelven estos pendientes ni modifican AT-16.
+
+---
+
+### 3.8. Concreciones técnicas realizadas en I00.1
+
+La preparación técnica local de [I00.1](08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación) materializa parcialmente AT-01–AT-03, AT-13, AT-14 y AT-16. Se utiliza npm con workspaces, un `package.json` privado en la raíz y los paquetes privados `frontend` y `backend`. Los tres manifiestos declaran ES Modules y `engines.node: "24.x"`. La instalación se gestiona desde la raíz con un único `package-lock.json`; las dependencias se alojan principalmente en `node_modules/`, y Vite genera sus cachés locales bajo `frontend/node_modules/`. Dependencias, cachés y artefactos de construcción quedan excluidos de Git.
+
+La estructura física inicial comprende:
+
+- [`package.json`](../package.json) y [`package-lock.json`](../package-lock.json): workspaces, comandos comunes y versiones resueltas.
+- [`frontend/`](../frontend/): React con JavaScript/JSX, Vite y ESLint; `src/main.jsx` inicializa React, `src/App.jsx` conserva la pantalla técnica temporal y `src/index.css` aporta sus estilos globales actuales.
+- [`backend/`](../backend/): Express 5 con configuración ESLint para Node.js; `src/app.js` configura y exporta la aplicación sin abrir el puerto, y `src/server.js` realiza el arranque local.
+
+Los comandos disponibles desde la raíz son:
+
+| Comando | Comportamiento actual |
+| --- | --- |
+| `npm run dev` o `npm run dev:frontend` | Inicia únicamente Vite en el workspace frontend |
+| `npm run dev:backend` | Ejecuta `node --watch src/server.js` en el workspace backend |
+| `npm run lint` | Ejecuta ESLint en ambos workspaces con la instalación existente |
+| `npm run build` | Construye el frontend en `frontend/dist/` |
+
+El servidor local utiliza el puerto 3000 por defecto o el valor de `PORT`, validado como entero entre 1 y 65535. El callback de `app.listen()` trata el error de arranque, incluido `EADDRINUSE`, establece `process.exitCode = 1` y evita anunciar éxito cuando falla.
+
+El [proxy de desarrollo de Vite](../frontend/vite.config.js) redirige `/api` a `http://localhost:3000`, sin modificar la ruta. La pantalla consulta `GET /api/v1/health` mediante una URL relativa y `fetch` con `Accept: application/json`; comprueba el resultado HTTP y una estructura JSON mínima con `status` de tipo cadena no vacía, y cancela la petición al limpiar el efecto mediante `AbortController`. El backend devuelve `{"status":"ok"}` como diagnóstico técnico temporal, sin consultar persistencia ni representar un caso de uso funcional.
+
+Estas concreciones corresponden al desarrollo local. El proxy no configura el enrutamiento de Vercel ni acredita despliegue. La organización funcional, React Router, TanStack Query, los CSS Modules, los tokens y la base visual conservan el alcance de I00.3; PostgreSQL y migraciones, el de I00.2. La ruta técnica no sustituye los contratos funcionales ni acredita validación, autorización o gestión común de errores de la API.
 
 ---
 
@@ -746,7 +773,7 @@ El diagnóstico técnico se establece mediante AT-20, en 4.4, y permanece separa
 
 **CONFIRMADO:** Vercel será la plataforma de despliegue, según AT-11, en 9.1. AT-17 confirma la estrategia y las herramientas de pruebas en 9.2 y AT-18, la separación de entornos y la gestión de secretos en 9.3. La configuración efectiva de entornos y herramientas, los procedimientos concretos y las verificaciones conservan los pendientes de estos apartados, tomando como referencia el RFTP y las dependencias de 5.6 del modelo de datos.
 
-La disponibilidad de extensiones, los privilegios, la configuración del almacenamiento y el comportamiento real de transacciones y consultas deberán comprobarse en los entornos elegidos. No se declara ninguna infraestructura preparada ni prueba ejecutada.
+La disponibilidad de extensiones, los privilegios, la configuración del almacenamiento y el comportamiento real de transacciones y consultas deberán comprobarse en los entornos elegidos. No se declara infraestructura remota preparada ni verificaciones de persistencia o despliegue ejecutadas. Las comprobaciones de desarrollo local de I00.1 se registran por separado en la [bitácora](10_bitacora_de_desarrollo.md#3-registro-cronológico-de-sesiones).
 
 ---
 
@@ -951,7 +978,7 @@ Las decisiones generales AT-01–AT-21 están confirmadas y el diseño documenta
 | Navegación e interfaces          | Concreción e implementación incremental               | Materializar el inventario, rutas principales, layouts y diseño representativo de `07`; concretar rutas secundarias, recursos gráficos, traducción técnica de fuentes y tokens y ajustes responsive; comprobar interacción y accesibilidad según AT-13–AT-15                                                                                                                                                                       |
 | API y organización concreta      | Concreción técnica e implementación                   | Implementar y verificar los contratos HTTP definidos en el documento 09; concretar módulos, carpetas y contratos internos según AT-06–AT-08 y AT-14; versión y herramientas de OpenAPI pendientes                                                                                                                                                                                                                                  |
 | Idempotencia y coordinación      | Diseño detallado e implementación                     | Implementar y verificar los contratos de duplicados y respuestas ambiguas del documento 09; concretar límites y esperas de reintentos según AT-21. El orden común de bloqueos de 5.4.11 del modelo sigue propuesto y pendiente de validación                                                                                                                                                                                       |
-| Configuración técnica y secretos | Preparación e implementación de cada incremento       | Gestor de paquetes, versiones compatibles, archivos y comandos; Node.js 24/ESM, pools y conexiones, Dbmate, cookies y sesiones, biblioteca y parámetros de Argon2id, CSRF, caché del frontend, Pino, variables, credenciales y privilegios según las AT correspondientes                                                                                                                                                           |
+| Configuración técnica y secretos | Preparación e implementación de cada incremento       | Evolución de la base local de 3.8 y compatibilidad de las dependencias posteriores; pools y conexiones, Dbmate, cookies y sesiones, biblioteca y parámetros de Argon2id, CSRF, caché del frontend, Pino, variables, credenciales y privilegios según las AT correspondientes                                                                                                                                                       |
 | Materialización del diseño       | Implementación incremental                            | Frontend y backend, DDL y migraciones con las 51 FK, unicidades, XOR, CHECK y exclusiones; transacciones e invariantes de negocio, sesiones técnicas, archivos privados y auditoría común de 15 códigos con política mínima de campos, sin reabrir el inventario funcional                                                                                                                                                         |
 | Pruebas y evidencias             | Con cada incremento implementado                      | Configuración de Vitest, Supertest, React Testing Library y Playwright, PostgreSQL aislado y datos reproducibles; concreción de CI; implementación, ejecución y resultados trazables al RFTP. Comprobar autorización, CSRF, caché, logging, auditoría, integridad, concurrencia, interbloqueos, reversión y respuestas ambiguas según AT-17 y AT-21                                                                                |
 | Infraestructura y despliegue     | Configuración, despliegue y verificación              | Vercel, Neon y Blob, separación de desarrollo/pruebas/Preview/producción y secretos; mismo origen y fallback SPA sin afectar API ni estáticos; conexiones y sesiones en Functions, subida y entrega segura, sustituciones y recuperación de archivos, migraciones separadas, copias y restauración. Comprobar extensiones, privilegios, cotejamiento, Unicode, condiciones vigentes, cuotas y coste cero según AT-10–AT-13 y AT-18 |

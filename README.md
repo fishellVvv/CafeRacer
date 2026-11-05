@@ -5,7 +5,7 @@
 **Alumno:** Víctor García Vigil  
 **Tutor:** José Manuel Prieto Gordo  
 **Curso:** 2026  
-**Estado:** Definición funcional consolidada · Diseños de datos y arquitectura cerrados documentalmente · Diseño previo de navegación e interfaces cerrado y aprobado · Implementación y pruebas pendientes
+**Estado:** Definición funcional consolidada · Diseños de datos y arquitectura cerrados documentalmente · Diseño previo de navegación e interfaces cerrado y aprobado · I00.1 implementado y verificado localmente · Funcionalidades y despliegue pendientes
 
 ## Descripción
 
@@ -79,7 +79,7 @@ CafeRacer seguirá una arquitectura cliente-servidor con backend monolítico mod
 - **Datos:** PostgreSQL 18, SQL directo y parametrizado mediante `pg`, sin ORM; migraciones versionadas con Dbmate.
 - **Infraestructura prevista:** Vercel Hobby para distribución estática y ejecución del backend mediante Functions; Neon Free para PostgreSQL y Vercel Blob privado para archivos, sujetos a condiciones y cuotas gratuitas.
 
-Las decisiones y sus detalles pendientes se recogen en [Arquitectura técnica](./docs/06_arquitectura.md). La aplicación y los servicios todavía no están implementados, configurados ni desplegados.
+Las decisiones y sus detalles pendientes se recogen en [Arquitectura técnica](./docs/06_arquitectura.md). La preparación técnica local de I00.1 está implementada y verificada; las funcionalidades, la persistencia y los servicios remotos permanecen pendientes, sin despliegue acreditado.
 
 ## Documentación
 
@@ -96,11 +96,11 @@ Actualmente la documentación principal incluye:
 - [`03_requisitos_rftp.md`](./docs/03_requisitos_rftp.md) — requisitos, funciones, tareas y pruebas previstas
 - [`04_casos_de_uso.md`](./docs/04_casos_de_uso.md) — 29 casos de uso documentados y sus diagramas UML
 - [`05_modelo_de_datos.md`](./docs/05_modelo_de_datos.md) — diseño documental cerrado de los modelos conceptual, lógico-relacional y físico, revisión de normalización e integridad y diagramas
-- [`06_arquitectura.md`](./docs/06_arquitectura.md) — diseño documental de arquitectura cerrado y revisado, con AT-01–AT-21; implementación y pruebas pendientes
+- [`06_arquitectura.md`](./docs/06_arquitectura.md) — diseño documental de arquitectura cerrado y revisado, con AT-01–AT-21 y concreciones locales de I00.1; resto de implementación y verificaciones pendientes
 - [`07_navegacion_e_interfaces.md`](./docs/07_navegacion_e_interfaces.md) — inventario de 34 interfaces, navegación y diseño representativo en Figma; 12 maquetas de escritorio, cuatro móviles y 41 componentes de diseño
-- [Planificación y evaluación del esfuerzo](./docs/08_planificacion_y_seguimiento.md) — fases, estimaciones agregadas, dependencias, prioridades y evaluación de resultados; esfuerzo provisional y verificación pendiente
+- [Planificación y evaluación del esfuerzo](./docs/08_planificacion_y_seguimiento.md) — fases, estimaciones agregadas, dependencias, prioridades y seguimiento del resultado local de I00.1; dedicación real pendiente
 - [`09_contratos_api.md`](./docs/09_contratos_api.md) — API-B01–API-B12 definidos documentalmente, API-01–API-290 confirmadas y revisión transversal cerrada en API-B13; implementación y pruebas pendientes
-- [`10_bitacora_de_desarrollo.md`](./docs/10_bitacora_de_desarrollo.md) — registro de ejecución y evidencias por incremento para el seguimiento del desarrollo; preparado, sin sesiones de implementación registradas
+- [`10_bitacora_de_desarrollo.md`](./docs/10_bitacora_de_desarrollo.md) — registro de ejecución y evidencias por incremento; I00.1 registrado, con fechas y dedicación real pendientes
 
 Los diagramas y sus fuentes editables se almacenan en [`docs/diagrams/`](./docs/diagrams/). La arquitectura incluye el [diagrama UML de componentes](./docs/diagrams/architecture/components.svg) ([fuente editable](./docs/diagrams/architecture/components.drawio)) y el [diagrama UML de despliegue y comunicaciones](./docs/diagrams/architecture/deployment.svg) ([fuente editable](./docs/diagrams/architecture/deployment.drawio)), ambos elaborados y revisados documentalmente.
 
@@ -143,7 +143,7 @@ Actualmente se han completado:
 
 La revisión integral cierra la fase de **diseño documental de arquitectura**. Los detalles pendientes se clasifican por fase en el apartado 12 de `docs/06_arquitectura.md`.
 
-La implementación de la aplicación todavía no ha comenzado.
+La implementación ha comenzado con [I00.1](./docs/08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación): base React/Vite y Express, comunicación HTTP local y verificaciones técnicas satisfactorias. Las correcciones están aceptadas; la revisión final del registro y el commit del usuario permanecen pendientes. Las evidencias y la incidencia de desarrollo abierta se recogen en la [bitácora](./docs/10_bitacora_de_desarrollo.md#3-registro-cronológico-de-sesiones). Esta preparación no acredita funcionalidades de negocio, pruebas funcionales ni despliegue.
 
 El **diseño previo de navegación e interfaces** está cerrado y aprobado por el autor el 01/11/2026 en [navegación e interfaces](./docs/07_navegacion_e_interfaces.md). Las 16 maquetas representan 12 interfaces distintas y las ocho familias funcionales; no sustituyen el inventario de 34 interfaces. Tipografías y tokens de Figma son referencias de diseño, sujetas a comprobación y ajustes al implementar. Ambos mapas están aprobados definitivamente en su composición y contenido actuales. Los recursos gráficos definitivos, las concreciones de implementación y las pruebas siguen pendientes. El trabajo continuará con:
 
