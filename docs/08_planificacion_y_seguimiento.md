@@ -75,9 +75,10 @@ La implementación todavía no ha comenzado. El cierre documental no acredita
 código, migraciones, infraestructura configurada, pruebas de aplicación
 ejecutadas ni despliegue.
 
-El Gantt, la memoria y la defensa requieren preparación y evaluación propias.
-Su esfuerzo global definitivo no queda resuelto por las estimaciones de
-diseño e implementación.
+La memoria está actualizada hasta la definición y el diseño previo a la
+implementación. Su actualización, el Gantt y la defensa requieren preparación
+y evaluación propias. Su esfuerzo global definitivo no queda resuelto por
+las estimaciones de diseño e implementación.
 
 ## 3. Estimación del esfuerzo de diseño previo
 
@@ -354,8 +355,8 @@ verticales con etiquetas inferiores. La defensa se mantiene en 1.1, fuera
 del cronograma principal. El estado del proyecto se recoge en 2 y la
 referencia del 85 % corresponde únicamente a la segunda entrega.
 
-El diagrama se incorporará a la memoria conforme a la plantilla oficial,
-después de su revisión.
+El diagrama se mantendrá coordinado con la planificación y el Gantt de la
+memoria académica, elaborada conforme a la plantilla oficial.
 
 ## 7. Seguimiento de resultados y desviaciones
 
@@ -412,10 +413,11 @@ para justificar la comparación.
 
 ### 8.2. Dedicación real agregada y totalización
 
-Al finalizar se incorporarán la dedicación real por requisito del RFTP,
-el análisis de desviaciones y la totalización final en horas, evitando
-duplicar trabajos compartidos. Se relacionarán con casos de uso, entregables,
-código, commits y resultados de pruebas y despliegue.
+Al finalizar se incorporarán la dedicación real por requisito del RFTP o
+actividad transversal, el análisis de desviaciones y la totalización final en
+horas, sin atribuir una misma hora a varios requisitos o actividades. Se
+relacionarán con casos de uso, entregables, código, commits y resultados de
+pruebas y despliegue.
 
 Las 141 horas estimadas del diseño previo, las 190 de implementación y su
 suma de 331 no sustituyen la dedicación real. Git acredita versionado y
@@ -426,9 +428,15 @@ No se incorporan todavía horas reales ni resultados de desarrollo.
 
 El presupuesto recogerá el coste de desarrollo por requisito y su total,
 relacionado con la dedicación agregada y las evidencias anteriores.
-Los criterios de valoración y los importes se justificarán según las
-exigencias académicas. Los costes, tarifas y resultados económicos
-permanecen pendientes; no se inventan valores.
+La memoria establece un coste horario de referencia de **25,00 €/h** y un
+presupuesto inicial de desarrollo de **8.275,00 €** para las **331 horas
+estimadas**: 141 de definición y diseño y 190 de implementación. Se excluye
+la preparación específica de la memoria y la defensa.
+
+Los costes de infraestructura se estiman por separado para los escenarios
+académico y comercial. Los costes reales y las desviaciones se evaluarán
+cuando existan datos verificables; las estimaciones no acreditan dedicación
+ni gasto reales.
 
 El documento se mantendrá como referencia de planificación y evaluación
 del esfuerzo de CafeRacer.

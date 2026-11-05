@@ -96,7 +96,13 @@ Las especificaciones podrán identificar entidades conceptuales y recursos impli
 
 Las tablas y campos están definidos en el [modelo de datos](05_modelo_de_datos.md), y las responsabilidades y tecnologías generales, en [arquitectura](06_arquitectura.md). No se duplican aquí esos inventarios.
 
-Las interfaces, contratos de API, componentes y clases concretos todavía no diseñados se identifican como **PENDIENTES**; se concretarán durante el diseño detallado y la implementación conforme a esas decisiones.
+El diseño general de las interfaces, la navegación y los componentes de diseño
+está definido en [navegación e interfaces](07_navegacion_e_interfaces.md), con
+una colección visual representativa que no sustituye al inventario completo. Los
+[contratos de API](09_contratos_api.md) están definidos documentalmente en
+API-B01–API-B12 y revisados transversalmente en API-B13. Las menciones de diseño
+de las fichas remiten a estas fuentes; permanecen pendientes los ajustes de
+implementación, los componentes y clases de código y las pruebas.
 
 ---
 
@@ -367,7 +373,7 @@ Se identifican las siguientes interfaces a nivel funcional:
 - Listado público de establecimientos.
 - Ficha individual de establecimiento.
 
-**Diseño visual, rutas de navegación y componentes concretos:** PENDIENTES de definir durante el diseño de interfaces.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-01 · Componentes y clases
 
@@ -375,7 +381,9 @@ La definición técnica de los componentes y clases está **pendiente**.
 
 La consulta de establecimientos requerirá operaciones de backend para recuperar los establecimientos activos y su información pública.
 
-La estructura concreta de componentes frontend, módulos backend y operaciones de la API se determinará durante el diseño detallado y la implementación, conforme a [arquitectura](06_arquitectura.md).
+La estructura concreta de componentes frontend y módulos backend se determinará
+durante la implementación, conforme a [arquitectura](06_arquitectura.md) y a los
+contratos HTTP ya definidos en el documento 09.
 
 #### CU-01 · Observaciones y límites
 
@@ -499,7 +507,7 @@ Se identifican las siguientes interfaces a nivel funcional:
 - Presentación del resultado de proximidad.
 - Ficha pública del establecimiento.
 
-**Diseño visual, rutas de navegación y componentes concretos:** PENDIENTES de definir durante el diseño de interfaces.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-02 · Componentes y clases
 
@@ -598,7 +606,7 @@ Se identifican conceptualmente:
 - Catálogo público de rutas.
 - Ficha individual de ruta.
 
-**Diseño visual, rutas de navegación y componentes concretos:** PENDIENTES de definir.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-03 · Componentes y clases
 
@@ -684,7 +692,7 @@ Entidades conceptuales: evento, salida organizada, establecimiento, ruta y reser
 - Listado público de salidas organizadas.
 - Fichas individuales de eventos y salidas.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-04 · Componentes y clases
 
@@ -772,7 +780,7 @@ Entidades conceptuales: producto de merchandising, categoría y recursos de imá
 - Búsqueda y filtro por categoría.
 - Ficha individual de producto.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-05 · Componentes y clases
 
@@ -856,7 +864,7 @@ Entidad conceptual: cuenta de usuario, incluidos sus datos personales, credencia
 - Formulario público de registro.
 - Presentación del resultado y errores de validación.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-06 · Componentes y clases
 
@@ -938,7 +946,7 @@ Entidad conceptual: cuenta de usuario, credenciales y estado administrativo.
 - Acción de cierre de sesión.
 - Acceso a las áreas privadas correspondientes.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-07 · Componentes y clases
 
@@ -1023,7 +1031,7 @@ Entidad conceptual: cuenta de usuario y sus credenciales.
 - Edición de datos personales.
 - Cambio de correo electrónico y contraseña.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-08 · Componentes y clases
 
@@ -1112,7 +1120,7 @@ Entidades conceptuales: usuario, membresía y solicitud de membresía.
 - Consulta de modalidades y estado de vigencia.
 - Solicitud o renovación de membresía.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-09 · Componentes y clases
 
@@ -1194,7 +1202,7 @@ Entidades conceptuales: cuenta de usuario, saldo y movimientos de créditos.
 - Apartado privado de créditos del usuario.
 - Presentación del saldo y del historial de movimientos.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-10 · Componentes y clases
 
@@ -1290,7 +1298,7 @@ Entidades conceptuales: usuario, membresía, establecimiento, evento, reserva, s
 - Acción y confirmación de reserva.
 - Presentación del resultado de la operación.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-11 · Componentes y clases
 
@@ -1387,7 +1395,7 @@ Entidades conceptuales: usuario, membresía, establecimiento, salida organizada,
 - Acción y confirmación de reserva.
 - Presentación del resultado.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-12 · Componentes y clases
 
@@ -1486,7 +1494,7 @@ Entidades conceptuales: usuario, establecimiento, bloque de aparcamiento, reserv
 - Selección de bloque y confirmación de reserva.
 - Presentación del resultado.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-13 · Componentes y clases
 
@@ -1583,7 +1591,7 @@ Entidades conceptuales: usuario, reserva, evento, salida organizada, bloque de a
 - Consulta del estado e información de cada reserva.
 - Acción de cancelación voluntaria y presentación del resultado.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-14 · Componentes y clases
 
@@ -1673,7 +1681,7 @@ Entidades conceptuales: usuario, membresía, ruta, archivo GPX y salida organiza
 - Ficha de salida organizada.
 - Acción de descarga del archivo GPX.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-15 · Componentes y clases
 
@@ -1760,7 +1768,7 @@ Entidades conceptuales: establecimiento, información operativa, servicios concr
 - Área privada de gestión del establecimiento.
 - Consulta y edición de información operativa.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-16 · Componentes y clases
 
@@ -1857,7 +1865,7 @@ Entidades conceptuales: establecimiento, evento, reserva, usuario, saldo y movim
 - Acciones de publicación, retirada y cancelación.
 - Consulta del estado del evento y de sus reservas asociadas.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-17 · Componentes y clases
 
@@ -1963,7 +1971,7 @@ Entidades conceptuales: establecimiento, salida organizada, ruta, reserva, usuar
 - Selección de ruta.
 - Acciones de publicación, retirada y cancelación.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-18 · Componentes y clases
 
@@ -2067,7 +2075,7 @@ Entidades conceptuales: ruta, establecimiento, puntos del recorrido, imágenes, 
 - Edición de puntos ordenados del recorrido.
 - Gestión de imágenes y archivos GPX.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-19 · Componentes y clases
 
@@ -2167,7 +2175,7 @@ Entidades conceptuales: establecimiento, bloque de aparcamiento, reserva, usuari
 - Formulario de creación y edición.
 - Acción de cancelación y consulta de su resultado.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-20 · Componentes y clases
 
@@ -2264,7 +2272,7 @@ Entidades conceptuales: establecimiento, usuario, evento, salida organizada, blo
 - Información de participantes.
 - Acción de cancelación administrativa individual.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-21 · Componentes y clases
 
@@ -2364,7 +2372,7 @@ Entidades conceptuales: establecimiento, cuenta de usuario, saldo promocional, s
 - Formulario de transferencia de créditos.
 - Presentación del resultado y saldo actualizado.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-22 · Componentes y clases
 
@@ -2458,7 +2466,7 @@ Entidades conceptuales: establecimiento, tipos de servicio del catálogo común,
 - Formulario de creación y edición.
 - Acciones de desactivación y reactivación.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-23 · Componentes y clases
 
@@ -2558,7 +2566,7 @@ Entidades conceptuales: cuenta de usuario, rol administrativo, establecimiento, 
 - Gestión de roles y asignaciones.
 - Acciones de activación y desactivación.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-24 · Componentes y clases
 
@@ -2662,7 +2670,7 @@ Entidades conceptuales: usuario, solicitud de membresía, membresía, saldo y mo
 - Listado de solicitudes pendientes.
 - Consulta y confirmación de solicitudes.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-25 · Componentes y clases
 
@@ -2767,7 +2775,7 @@ Entidades conceptuales: cuenta de usuario, establecimiento, saldo personal, sald
 - Formularios diferenciados de incremento y reducción.
 - Confirmación previa de ajustes.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-26 · Componentes y clases
 
@@ -2874,7 +2882,7 @@ Entidades conceptuales: ruta, establecimiento de origen, puntos del recorrido, i
 - Gestión de archivos GPX y descarga directa para revisión administrativa según API-183.
 - Acciones de publicación y retirada.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-27 · Componentes y clases
 
@@ -2983,7 +2991,7 @@ Las categorías serán valores predefinidos, sin requerir una entidad administra
 - Gestión de imágenes.
 - Acciones de publicación y retirada.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-28 · Componentes y clases
 
@@ -3078,7 +3086,7 @@ Entidades conceptuales: registro de trazabilidad, usuario responsable y referenc
 - Listado de operaciones.
 - Consulta de información adicional de un registro, cuando exista.
 
-**Diseño y componentes concretos:** PENDIENTES.
+**Diseño y componentes:** véase 2.5; implementación pendiente.
 
 #### CU-29 · Componentes y clases
 

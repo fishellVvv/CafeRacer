@@ -134,7 +134,23 @@ Los apartados 5 y 6 documentan REC-01–REC-10 y L-01–L-06, con recorridos y l
 
 Los apartados 9 y 10 definen RD-01, AC-01 y EI-01: adaptación mobile-first sin pérdida de funciones autorizadas, WCAG 2.2 AA como objetivo, comprobaciones de accesibilidad y responsive previstas y tratamiento común de carga, actualización, vacíos, validación, operaciones y acceso protegido. Incluyen confirmaciones selectivas y recuperación segura ante resultados inciertos, manteniendo la autorización y consistencia en el backend. Estos bloques quedan definidos documentalmente, sin acreditar conformidad ni pruebas ejecutadas.
 
-El cierre documental del 01/11/2026 incorpora 12 maquetas de escritorio y cuatro adaptaciones móviles de 12 interfaces distintas, seleccionadas para representar las ocho familias; el inventario funcional conserva IF-01–IF-34. Se dispone de fuente `.fig`, 16 WebP y biblioteca de 41 componentes reutilizables, comprobada mediante el conector de Figma. Inter, Oswald, Barlow Condensed y Lobster y los valores de tokens describen las maquetas actuales; su selección técnica, traducción a CSS y ajustes justificados se comprobarán durante el desarrollo. Permanecen pendientes contraste en componentes reales, iconografía y recursos gráficos definitivos, estados no representados, breakpoints y dimensiones que deban comprobarse al desarrollar y rutas secundarias todavía no cerradas. También quedan pendientes implementación y pruebas funcionales, de seguridad, responsive y de accesibilidad y las demás concreciones técnicas abiertas, incluido el tratamiento JavaScript de identificadores `BIGINT` sin pérdida de precisión. Los contratos de API, errores y recuperación de operaciones precederán a la implementación afectada. El diseño previo queda cerrado; estas concreciones corresponden a implementación y pruebas.
+El cierre documental del 01/11/2026 incorpora 12 maquetas de escritorio y cuatro
+adaptaciones móviles de 12 interfaces distintas, seleccionadas para representar
+las ocho familias; el inventario funcional conserva IF-01–IF-34. Se dispone de
+fuente `.fig`, 16 WebP y biblioteca de 41 componentes reutilizables, comprobada
+mediante el conector de Figma. Inter, Oswald, Barlow Condensed y Lobster y los
+valores de tokens describen las maquetas actuales; su selección técnica,
+traducción a CSS y ajustes justificados se comprobarán durante el desarrollo.
+Permanecen pendientes contraste en componentes reales, iconografía y recursos
+gráficos definitivos, estados no representados, breakpoints y dimensiones que
+deban comprobarse al desarrollar y rutas secundarias todavía no cerradas.
+También quedan pendientes implementación y pruebas funcionales, de seguridad,
+responsive y de accesibilidad y las demás concreciones técnicas abiertas,
+incluida la implementación y verificación del tratamiento JavaScript de
+identificadores `BIGINT` conforme a API-05/API-19. Los contratos de API, errores
+y recuperación de operaciones están definidos en el documento 09 y preceden a la
+implementación afectada. El diseño previo queda cerrado; estas concreciones
+corresponden a implementación y pruebas.
 
 La implementación de la aplicación todavía no ha comenzado y los servicios no se consideran configurados ni desplegados. La [planificación inicial](08_planificacion_y_seguimiento.md) es provisional y su seguimiento permanece activo. El diseño previo de navegación e interfaces está cerrado y aprobado; su cierre documental no acredita implementación, infraestructura ni pruebas ejecutadas. IF-05 conserva la descarga GPX con orientación mediante popup para usuarios sin autorización y comprobación efectiva de cuenta y membresía activas en el backend; sus enlaces de mapas y GPS son salidas externas, sin navegación GPS ofrecida por CafeRacer.
 

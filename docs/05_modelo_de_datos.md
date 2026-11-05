@@ -1375,7 +1375,11 @@ Se identifica una entidad conceptual común:
 
 Esta entidad permitirá gestionar de forma coherente los metadatos de imágenes y archivos GPX, sin duplicar innecesariamente su representación.
 
-Los ocho atributos existentes se recogen en 4.1.17 y se concretan documentalmente en 5.1.17 y 5.3.15. Los siete metadatos y el almacenamiento privado fuera de PostgreSQL están confirmados; AT-10 selecciona Vercel Blob privado. Configuración, formatos admitidos, implementación y pruebas mantienen sus dependencias explícitas.
+Los ocho atributos existentes se recogen en 4.1.17 y se concretan
+documentalmente en 5.1.17 y 5.3.15. Los siete metadatos y el almacenamiento
+privado fuera de PostgreSQL están confirmados; AT-10 selecciona Vercel Blob
+privado. Los formatos admitidos están definidos en API-B11 del documento 09;
+configuración, implementación y pruebas mantienen sus dependencias explícitas.
 
 #### 3.11.2. Relaciones de imágenes con contenidos
 
@@ -1956,7 +1960,14 @@ Conserva los metadatos comunes de imágenes y GPX, conforme a D05.
 | `fil_size_bytes`                       | BIGINT                              | O        | Metadatos de identificación y validación                         |
 | `fil_width`, `fil_height`              | INTEGER                             | Opcional | Dimensiones de imágenes cuando sean necesarias                   |
 
-Los siete metadatos, sus tipos y validaciones quedan confirmados en 5.1.17 y 5.3.15: almacenamiento privado fuera de PostgreSQL y localizador interno, opaco y único. Vercel Blob privado queda confirmado en [AT-10](06_arquitectura.md#71-at-10--almacenamiento-privado-mediante-vercel-blob); configuración de despliegue, formatos admitidos, materialización y pruebas siguen **PENDIENTES**. El localizador no se interpreta como dirección pública de descarga GPX. No se duplica el archivo en sus asociaciones ni se presupone exclusividad para un contenido.
+Los siete metadatos, sus tipos y validaciones quedan confirmados en 5.1.17 y
+5.3.15: almacenamiento privado fuera de PostgreSQL y localizador interno, opaco
+y único. Vercel Blob privado queda confirmado en
+[AT-10](06_arquitectura.md#71-at-10--almacenamiento-privado-mediante-vercel-blob);
+los formatos admitidos están definidos en API-B11; configuración de despliegue,
+materialización y pruebas siguen **PENDIENTES**. El localizador no se interpreta
+como dirección pública de descarga GPX. No se duplica el archivo en sus
+asociaciones ni se presupone exclusividad para un contenido.
 
 #### 4.1.18. `operation_records`
 
@@ -2559,7 +2570,14 @@ Todos los textos informados deberán contener caracteres no blancos. La omisión
 | `fil_size_bytes`                     | `BIGINT NOT NULL`, mayor o igual a cero                                                               |
 | `fil_width`, `fil_height`            | `INTEGER` anulable, cada dimensión informada mayor que cero                                           |
 
-No se fijan valores por defecto, salvo la identidad. Se confirman los siete metadatos existentes, además de la PK, y se retiran sus marcas de propuesta. No se añaden atributos. AT-10 confirma Vercel Blob privado; la configuración de almacenamiento, los formatos admitidos y los límites de carga se concretarán durante el diseño detallado y la implementación conforme a esa decisión. PostgreSQL valida presencia, tipos y rangos; no deduce del MIME declarado que los bytes sean una imagen o un GPX válido. Las dimensiones opcionales no se inventan para un GPX.
+No se fijan valores por defecto, salvo la identidad. Se confirman los siete
+metadatos existentes, además de la PK, y se retiran sus marcas de propuesta. No
+se añaden atributos. AT-10 confirma Vercel Blob privado; los formatos y límites
+de carga están definidos en [API-B11](api/b11_archivos_e_imagenes.md); la
+configuración de almacenamiento y la comprobación de límites efectivos siguen
+pendientes. PostgreSQL valida presencia, tipos y rangos; no deduce del MIME
+declarado que los bytes sean una imagen o un GPX válido. Las dimensiones
+opcionales no se inventan para un GPX.
 
 #### 5.1.18. `operation_records`
 
@@ -2806,7 +2824,15 @@ PostgreSQL exigirá dominio `image`/`gpx`, presencia de los textos obligatorios,
 
 El proveedor queda confirmado como Vercel Blob privado en [AT-10](06_arquitectura.md#71-at-10--almacenamiento-privado-mediante-vercel-blob), conforme al despliegue de AT-11 y la separación de entornos de AT-18. Su configuración concreta, el formato técnico de las claves, su espacio de nombres, permisos y recuperación de fallos siguen **PENDIENTES** de implementación y verificación, manteniendo siempre opacidad y unicidad. No se añade columna de proveedor, URL pública ni tabla multimedia. La elección de almacenamiento privado y los siete metadatos ya no son propuestas pendientes de aprobación.
 
-El backend registrará metadatos tras verificar los bytes: formato real mediante parser/decodificador, MIME coherente, tamaño y dimensiones cuando proceda. El nombre original será información de presentación, nunca una ruta ejecutable; se tratarán de forma segura nombres, rutas y salida HTML. La política de formatos y límites de carga y las bibliotecas dependen del entorno. Para GPX se validará el documento con un parser configurado de forma segura, sin resolución de entidades externas. Referencia: [validación y almacenamiento de cargas de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
+El backend registrará metadatos tras verificar los bytes: formato real mediante
+parser/decodificador, MIME coherente, tamaño y dimensiones cuando proceda. El
+nombre original será información de presentación, nunca una ruta ejecutable; se
+tratarán de forma segura nombres, rutas y salida HTML. API-260/API-261 definen
+formatos, límites y validación; las bibliotecas y la comprobación de límites
+efectivos dependen del entorno. Para GPX se validará el documento con un parser
+configurado de forma segura, sin resolución de entidades externas. Referencia:
+[validación y almacenamiento de cargas de
+OWASP](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
 
 La descarga GPX se entregará mediante el backend desde una ruta o salida autorizada, comprobando identidad, cuenta activa y permiso sobre ese contenido antes de acceder al objeto privado. Se exige membresía vigente en acceso ordinario y desde salidas; solo la revisión directa por administrador general de API-183 queda exenta. Conocer `fil_id`, el localizador o una URL directa no permite omitir esas comprobaciones. La entrega concreta y su integración con el almacenamiento se probarán al implementar.
 
@@ -3047,9 +3073,9 @@ La especificación documental de las **23 tablas y 206 columnas**, con **51 rela
 | ---------------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Backend y acceso a PostgreSQL                        | Diseño detallado e implementación             | Node.js 24 LTS, Express 5, SQL directo con `pg`, Dbmate y PostgreSQL 18 en Neon Free confirmados; concretar configuración y reparto preciso de garantías entre servicios, privilegios y posibles disparadores                            |
 | Configuración del almacenamiento privado             | Implementación y despliegue                   | Concretar claves opacas, espacio de nombres, permisos, temporales y recuperación de cargas, sustituciones y limpieza en Vercel Blob privado, confirmado en AT-10                                                                         |
-| Formatos, tamaños, MIME y parsers de archivos        | Diseño detallado e implementación             | Elegir bibliotecas y política de cargas; verificar contenido real, GPX seguro, dimensiones y errores                                                                                                                                     |
+| Formatos, tamaños, MIME y parsers de archivos        | Diseño detallado e implementación             | Elegir bibliotecas e implementar y verificar la política de API-B11: formatos, límites, contenido real, GPX seguro, dimensiones y errores                                                                                                |
 | Orden común de bloqueos propuesto                    | Diseño detallado, implementación y pruebas    | Validar la propuesta con `READ COMMITTED` inicial y la estrategia de AT-21; revisar bloqueos implícitos y visibilidad tras esperas y comprobar todos los flujos de 5.4.11, incluidas operaciones múltiples y archivos compartidos        |
-| Reintentos y respuestas ambiguas tras confirmar      | Diseño de API e implementación                | Resolverlos con las identidades y estados existentes, sin afirmar ejecución única universal ni añadir columnas                                                                                                                           |
+| Reintentos y respuestas ambiguas tras confirmar      | Concreción técnica e implementación           | Implementar y verificar los contratos de duplicados y recuperación definidos en el documento 09 con las identidades y estados existentes, sin ejecución única universal ni nuevas columnas                                               |
 | Restricciones, índices y acciones referenciales      | Implementación y pruebas                      | Preparar instancia y orden de creación; generar DDL y migraciones en otra iteración y verificar las 51 FK sin diferimiento, unicidades, XOR y CHECK de calendario, modalidad–duración y objetos JSONB                                    |
 | Exclusiones temporales                               | Despliegue, implementación y pruebas          | Comprobar disponibilidad de `btree_gist`, operadores y privilegios; materializar y probar periodos y bloques solapados, consecutivos y cancelados                                                                                        |
 | Tipos numéricos y tiempos decididos                  | Implementación y pruebas                      | Verificar precisión, rango, valores especiales, kilómetros, minutos, precios, créditos, redondeos y límites exactos de inscripción y cancelación                                                                                         |
