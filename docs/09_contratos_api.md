@@ -53,8 +53,7 @@ Las decisiones de este documento deberán ser coherentes con las siguientes fuen
 - [05 · Modelo de datos](05_modelo_de_datos.md): entidades, restricciones, transacciones y reglas de integridad.
 - [06 · Arquitectura técnica](06_arquitectura.md): decisiones AT-01–AT-21.
 - [07 · Navegación e interfaces](07_navegacion_e_interfaces.md): pantallas, recorridos, estados y accesos.
-- [Planificación y evaluación del esfuerzo](08_planificacion_y_seguimiento.md):
-  fases, estimaciones, dependencias y evaluación de resultados.
+- [Planificación y evaluación del esfuerzo](08_planificacion_y_seguimiento.md): fases, estimaciones, dependencias y evaluación de resultados.
 
 Las decisiones consolidadas en estas fuentes prevalecerán sobre las nuevas propuestas. Cualquier modificación de una decisión anterior requerirá su análisis y aprobación expresa.
 
@@ -141,14 +140,7 @@ La organización confirmada distribuye los contratos en 13 bloques temáticos. E
 
 ### 4.1. Identificadores y estados documentales
 
-`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7`,
-`API-B02.1`–`API-B02.8`, `API-B03.1`–`API-B03.7`, `API-B04.1`–`API-B04.6`,
-`API-B05.1`–`API-B05.6`, `API-B06.1`–`API-B06.6`, `API-B07.1`–`API-B07.6`,
-`API-B08.1`–`API-B08.6`, `API-B09.1`–`API-B09.6`, `API-B10.1`–`API-B10.6`,
-`API-B11.1`–`API-B11.6` y `API-B12.1`–`API-B12.4` identifican los apartados de
-los doce primeros. Son independientes de las decisiones `API-01`–`API-290` y de
-los bloques de esfuerzo documental `B01`–`B09` de
-[estimación del diseño previo](08_planificacion_y_seguimiento.md#3-estimación-del-esfuerzo-de-diseño-previo).
+`API-B01`–`API-B13` identifican bloques de contratos; `API-B01.1`–`API-B01.7`, `API-B02.1`–`API-B02.8`, `API-B03.1`–`API-B03.7`, `API-B04.1`–`API-B04.6`, `API-B05.1`–`API-B05.6`, `API-B06.1`–`API-B06.6`, `API-B07.1`–`API-B07.6`, `API-B08.1`–`API-B08.6`, `API-B09.1`–`API-B09.6`, `API-B10.1`–`API-B10.6`, `API-B11.1`–`API-B11.6` y `API-B12.1`–`API-B12.4` identifican los apartados de los doce primeros. Son independientes de las decisiones `API-01`–`API-290` y de los bloques de esfuerzo documental `B01`–`B09` de [estimación del diseño previo](08_planificacion_y_seguimiento.md#3-estimación-del-esfuerzo-de-diseño-previo).
 
 Este mapa es planificación documental de contratos: no añade estimaciones temporales ni modifica los bloques históricos o las horas de `08`.
 
@@ -718,9 +710,7 @@ Al cerrar cada conjunto de contratos se comprobará su coherencia con las decisi
 
 Las modificaciones derivadas de incidencias, verificaciones o cambios expresamente aprobados se incorporarán sin alterar silenciosamente el alcance original.
 
-La planificación del esfuerzo y las desviaciones se mantienen en
-[08 · Planificación y evaluación del esfuerzo](08_planificacion_y_seguimiento.md),
-evitando duplicar su contenido.
+La planificación del esfuerzo y las desviaciones se mantienen en [08 · Planificación y evaluación del esfuerzo](08_planificacion_y_seguimiento.md), evitando duplicar su contenido.
 
 La documentación de contratos servirá como referencia para la implementación y como fuente para sintetizar y justificar el diseño de la API en la memoria académica.
 

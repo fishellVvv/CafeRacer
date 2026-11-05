@@ -112,17 +112,7 @@ Las responsabilidades transversales, como autorización y auditoría, se aplicar
 
 **Justificación:** se elige un backend monolítico modular frente a una arquitectura de microservicios para reducir la complejidad de comunicación, coordinación y despliegue. Permite mantener las operaciones de negocio y la coordinación de sus transacciones dentro de una misma aplicación backend y organizar y evolucionar el código mediante módulos, sin introducir servicios independientes innecesarios. Favorece el desarrollo incremental y la trazabilidad entre requisitos, código y pruebas. Esta organización resulta proporcionada al alcance académico y funcional del TFG y permite demostrar competencias de DAW sin añadir complejidad tecnológica sin valor para el proyecto.
 
-**Alcance de la decisión:** la separación lógica no obliga a desplegar frontend
-y backend en servidores distintos. AT-13 confirma la SPA y el mismo origen web
-para React y la API Express. AT-02 no fija REST estricto. La plataforma de
-despliegue queda confirmada mediante AT-11; la configuración concreta de
-proyectos y dominios sigue pendiente. La distribución concreta de módulos, capas
-y directorios permanece pendiente en el apartado 4; los contratos HTTP están
-definidos documentalmente en [contratos de API](09_contratos_api.md); las
-concreciones de persistencia, migraciones, sesiones, almacenamiento privado,
-protocolos de transacciones, concurrencia, reintentos y despliegue conservan los
-pendientes de los apartados 5–9 y 12. Se mantienen también los pendientes del
-frontend indicados en AT-01.
+**Alcance de la decisión:** la separación lógica no obliga a desplegar frontend y backend en servidores distintos. AT-13 confirma la SPA y el mismo origen web para React y la API Express. AT-02 no fija REST estricto. La plataforma de despliegue queda confirmada mediante AT-11; la configuración concreta de proyectos y dominios sigue pendiente. La distribución concreta de módulos, capas y directorios permanece pendiente en el apartado 4; los contratos HTTP están definidos documentalmente en [contratos de API](09_contratos_api.md); las concreciones de persistencia, migraciones, sesiones, almacenamiento privado, protocolos de transacciones, concurrencia, reintentos y despliegue conservan los pendientes de los apartados 5–9 y 12. Se mantienen también los pendientes del frontend indicados en AT-01.
 
 ---
 
@@ -149,15 +139,7 @@ Fastify se consideró por su validación integrada, logging y encapsulación med
 
 La versión principal de Node.js, su política de mantenimiento y el sistema de módulos quedan concretados mediante AT-16, en 3.7. Se mantienen Express 5 y JavaScript. La biblioteca y la estrategia de logging técnico quedan confirmadas mediante AT-20, en 4.4.
 
-**PENDIENTE:** concreciones del entorno y compatibilidad de dependencias según
-AT-16; concreciones de validación y errores según AT-08, en 4.3; concreciones
-del logging técnico según AT-20. La organización definitiva de routers,
-controladores, servicios y demás componentes y la estructura de directorios
-conservan los pendientes del apartado 4; los contratos HTTP están definidos en
-el documento 09. Autenticación, sesiones, seguridad auxiliar, acceso a
-PostgreSQL, migraciones, gestión de transacciones, concreciones de pruebas según
-AT-17 y despliegue conservan los pendientes de los apartados 5–9 y 12. La
-elección de Express no confirma ninguna de estas soluciones.
+**PENDIENTE:** concreciones del entorno y compatibilidad de dependencias según AT-16; concreciones de validación y errores según AT-08, en 4.3; concreciones del logging técnico según AT-20. La organización definitiva de routers, controladores, servicios y demás componentes y la estructura de directorios conservan los pendientes del apartado 4; los contratos HTTP están definidos en el documento 09. Autenticación, sesiones, seguridad auxiliar, acceso a PostgreSQL, migraciones, gestión de transacciones, concreciones de pruebas según AT-17 y despliegue conservan los pendientes de los apartados 5–9 y 12. La elección de Express no confirma ninguna de estas soluciones.
 
 ---
 
@@ -327,10 +309,7 @@ ES Modules utiliza el sistema estándar de módulos de JavaScript y mantiene coh
 
 **CONFIRMADO:** la organización general del backend y la comunicación mediante API HTTP con intercambio principalmente JSON se establecen en AT-02. Node.js, Express 5 y JavaScript quedan seleccionados mediante AT-03. AT-06 concreta las responsabilidades internas del backend en 4.1. AT-07 establece el estilo y los principios comunes de la API en 4.2. AT-08 confirma la validación de entradas y el mecanismo común de errores en 4.3. AT-20 establece los registros técnicos y el diagnóstico en 4.4.
 
-**Estado del diseño HTTP:** convenciones y contratos definidos en el documento
-09, con API-B01–API-B12 definidos documentalmente y revisión transversal cerrada
-en API-B13. Las concreciones de implementación de AT-07 y AT-08 siguen
-pendientes; las de organización interna se recogen en AT-06.
+**Estado del diseño HTTP:** convenciones y contratos definidos en el documento 09, con API-B01–API-B12 definidos documentalmente y revisión transversal cerrada en API-B13. Las concreciones de implementación de AT-07 y AT-08 siguen pendientes; las de organización interna se recogen en AT-06.
 
 La definición partirá de R01–R12 y CU-01 a CU-29. Los módulos ilustrativos empleados durante el análisis no constituyen un inventario técnico definitivo.
 
@@ -363,14 +342,7 @@ La infraestructura común incluirá los mecanismos compartidos necesarios, como 
 
 El sistema de módulos JavaScript queda confirmado como ESM mediante AT-16, en 3.7.
 
-**PENDIENTE:** inventario definitivo de módulos funcionales; estructura concreta
-de carpetas y nombres de archivos; contratos internos, que podrán concretarse
-progresivamente durante el diseño detallado y la implementación; implementación
-de los endpoints y contratos definidos en el documento 09; esquemas Zod y
-aplicación de las validaciones y errores según AT-08, en 4.3; middleware
-concretos de autenticación y autorización; concreciones y validación de
-concurrencia, bloqueos y reintentos según AT-21; y organización y configuración
-de pruebas según AT-17, en 9.2.
+**PENDIENTE:** inventario definitivo de módulos funcionales; estructura concreta de carpetas y nombres de archivos; contratos internos, que podrán concretarse progresivamente durante el diseño detallado y la implementación; implementación de los endpoints y contratos definidos en el documento 09; esquemas Zod y aplicación de las validaciones y errores según AT-08, en 4.3; middleware concretos de autenticación y autorización; concreciones y validación de concurrencia, bloqueos y reintentos según AT-21; y organización y configuración de pruebas según AT-17, en 9.2.
 
 ---
 
@@ -394,22 +366,13 @@ CafeRacer utilizará una API HTTP orientada a REST, intercambiando principalment
 - [RFC 9457 · Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html): formato estándar para detalles de errores HTTP.
 - [OpenAPI Specification](https://spec.openapis.org/oas/latest.html): descripción formal de contratos de API HTTP.
 
-Estas referencias orientarán las decisiones posteriores. Su mención no implica
-adoptar todas sus características ni seleccionar una versión de OpenAPI o sus
-herramientas. AT-08 concreta el uso de RFC 9457 para errores; el catálogo y los
-contratos detallados están definidos en el documento 09, con el dominio estable
-de las URI de problema todavía pendiente según API-37.
+Estas referencias orientarán las decisiones posteriores. Su mención no implica adoptar todas sus características ni seleccionar una versión de OpenAPI o sus herramientas. AT-08 concreta el uso de RFC 9457 para errores; el catálogo y los contratos detallados están definidos en el documento 09, con el dominio estable de las URI de problema todavía pendiente según API-37.
 
 **Justificación:** una base común de estándares y convenciones facilita comprender, mantener y reutilizar los contratos entre clientes y servidor. Reduce diferencias innecesarias entre módulos y permite expresar las operaciones del dominio sin forzarlas a convenciones rígidas que compliquen el alcance del TFG. La posible reutilización por otros clientes es un criterio de diseño, sin incorporar nuevas funcionalidades o integraciones.
 
 **Consecuencias arquitectónicas:** rutas y controladores adaptarán los contratos HTTP a los servicios de negocio definidos en AT-06. Las convenciones comunes deberán conservar las autorizaciones, validaciones obligatorias y garantías transaccionales existentes; elegir un estilo de API o un código HTTP no garantiza por sí solo su cumplimiento. El diseño de las operaciones complejas partirá de los requisitos y casos de uso vigentes, sin modificar sus efectos funcionales.
 
-**PENDIENTE:** implementación y verificación de los endpoints, convenciones,
-entradas, salidas, errores, paginación, filtros, ordenación, autenticación y
-autorización definidos en el documento 09; coordinación técnica de duplicados,
-reintentos y respuestas ambiguas según AT-21; dominio estable de API-37; y
-versión, herramientas y proceso de mantenimiento de OpenAPI. Estos pendientes no
-reabren los contratos confirmados.
+**PENDIENTE:** implementación y verificación de los endpoints, convenciones, entradas, salidas, errores, paginación, filtros, ordenación, autenticación y autorización definidos en el documento 09; coordinación técnica de duplicados, reintentos y respuestas ambiguas según AT-21; dominio estable de API-37; y versión, herramientas y proceso de mantenimiento de OpenAPI. Estos pendientes no reabren los contratos confirmados.
 
 ---
 
@@ -434,27 +397,13 @@ Estas responsabilidades no constituyen nuevas capas. Zod no sustituye la autoriz
 
 El mecanismo distinguirá errores de entrada, autorización, negocio y fallos técnicos para asignar respuestas y códigos HTTP coherentes y evitar tratamientos inconsistentes entre módulos. Las respuestas públicas no expondrán consultas SQL, trazas internas, credenciales ni otra información sensible. El diagnóstico técnico se mantendrá separado de la auditoría funcional de R12; un fallo técnico no se registrará como una operación funcional completada. La biblioteca y estrategia de logging se concretan mediante AT-20, en 4.4, sin diseñar un sistema propio de excepciones.
 
-**Respuestas de error HTTP:** se adopta [RFC 9457 · Problem Details for HTTP
-APIs](https://www.rfc-editor.org/rfc/rfc9457.html), con el tipo de contenido
-`application/problem+json`. AT-08 concreta así la referencia de errores de
-AT-07, conforme al principio transversal de estandarización del apartado 2. El
-formato permitirá respuestas consistentes y comprensibles para React y posibles
-clientes futuros; sus tipos de problema, extensiones, campos adicionales,
-mensajes y correspondencia con códigos HTTP están definidos en los contratos del
-documento 09, con el dominio estable de API-37 pendiente.
+**Respuestas de error HTTP:** se adopta [RFC 9457 · Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html), con el tipo de contenido `application/problem+json`. AT-08 concreta así la referencia de errores de AT-07, conforme al principio transversal de estandarización del apartado 2. El formato permitirá respuestas consistentes y comprensibles para React y posibles clientes futuros; sus tipos de problema, extensiones, campos adicionales, mensajes y correspondencia con códigos HTTP están definidos en los contratos del documento 09, con el dominio estable de API-37 pendiente.
 
 **Justificación:** los esquemas legibles y reutilizables reducen validaciones manuales repetitivas y favorecen su consistencia. Zod incorpora una dependencia, considerada justificada por la reducción de código propio; su uso no añade una capa ni acopla la lógica de negocio a Express. Aprovechar el mecanismo de errores de Express 5 y un estándar de respuestas facilita incorporar módulos y clientes con una complejidad proporcionada al TFG.
 
 **Consecuencias arquitectónicas:** la entrada HTTP se validará antes de delegar la operación funcional y la representación pública de los errores se resolverá mediante el mecanismo común. Los servicios conservarán las responsabilidades de AT-06 y las garantías transaccionales de AT-04. Elegir estas herramientas y el formato no acredita que los mecanismos estén implementados o probados.
 
-**PENDIENTE:** materializar los esquemas Zod y el mecanismo común de errores
-conforme a los contratos del documento 09, incluidas propiedades desconocidas,
-conversiones, códigos HTTP, campos y mensajes; fijar el dominio estable de
-API-37; organización física definitiva de archivos; concreciones de logging
-según AT-20; middleware concretos de autenticación y autorización; coordinación
-técnica de idempotencia, reintentos y resultados ambiguos según AT-21; y
-configuración y procedimientos de pruebas según AT-17. Las definiciones HTTP ya
-confirmadas se conservan.
+**PENDIENTE:** materializar los esquemas Zod y el mecanismo común de errores conforme a los contratos del documento 09, incluidas propiedades desconocidas, conversiones, códigos HTTP, campos y mensajes; fijar el dominio estable de API-37; organización física definitiva de archivos; concreciones de logging según AT-20; middleware concretos de autenticación y autorización; coordinación técnica de idempotencia, reintentos y resultados ambiguos según AT-21; y configuración y procedimientos de pruebas según AT-17. Las definiciones HTTP ya confirmadas se conservan.
 
 ---
 
@@ -644,26 +593,12 @@ Se confirma la siguiente estrategia arquitectónica, sin introducir Redis, colas
 
 **Transferencias de créditos:** [API-135](api/b04_sistema_de_creditos.md#api-135--idempotencia-mediante-uuid-v4-reutilizable) confirma el UUID v4 generado por el cliente para cada intención y reutilizado al recuperarla o reintentarla. El backend lo valida y lo comparte entre los dos movimientos de [5.4.4 del modelo](05_modelo_de_datos.md#544-transferencias-promocionales), sustituyendo la generación interna anterior. Debe contrastar establecimiento, beneficiario, cantidad y concepto, preservando permisos actuales: con el mismo UUID y datos iguales reconoce la transferencia confirmada sin repetir efectos; con datos distintos responde `409 Conflict`. Las peticiones concurrentes con igual UUID no pueden confirmar dos transferencias. Generar otro UUID representa otra intención y no reconoce la anterior. No se añaden tablas o columnas ni se garantiza ejecución exactamente una vez. API-132 fija `transferOperationId` en el cuerpo JSON estricto; API-133 concreta `201 Created` para una nueva transferencia confirmada y `200 OK` para la repetición reconocida sin efectos adicionales, conservando el resultado histórico del cargo y sin confundirlo con el saldo actual. **Siguen pendientes** la implementación y validación concurrente del mecanismo con las restricciones existentes.
 
-**Consecuencias y validación:** el backend coordinará transacciones y
-reintentos; los contratos del documento 09 concretan el tratamiento HTTP de los
-casos repetidos o ambiguos; su materialización y verificación siguen pendientes.
-Conforme a AT-17, se comprobarán con PostgreSQL 18 real y conexiones y
-transacciones independientes, con operaciones realmente solapadas cuando
-corresponda: última plaza, créditos y movimientos concurrentes, modificaciones y
-cancelaciones simultáneas, operaciones sobre varias cuentas o recursos, bloqueos
-implícitos, visibilidad tras esperas e interbloqueos. Se verificará atomicidad,
-reintentos, ausencia de duplicados y conservación de saldos, aforos e
-historiales.
+**Consecuencias y validación:** el backend coordinará transacciones y reintentos; los contratos del documento 09 concretan el tratamiento HTTP de los casos repetidos o ambiguos; su materialización y verificación siguen pendientes. Conforme a AT-17, se comprobarán con PostgreSQL 18 real y conexiones y transacciones independientes, con operaciones realmente solapadas cuando corresponda: última plaza, créditos y movimientos concurrentes, modificaciones y cancelaciones simultáneas, operaciones sobre varias cuentas o recursos, bloqueos implícitos, visibilidad tras esperas e interbloqueos. Se verificará atomicidad, reintentos, ausencia de duplicados y conservación de saldos, aforos e historiales.
 
 **Estado y pendientes:**
 
 - **CONFIRMADO:** estrategia arquitectónica, incluido el aislamiento inicial `READ COMMITTED`.
-- **PENDIENTE:** concreción y validación del protocolo global de bloqueos;
-  límites y esperas de reintentos; materialización de los contratos de
-  duplicados y respuestas ambiguas del documento 09; mecanismos específicos por
-  operación; e implementación y ejecución de pruebas. La identidad reutilizable
-  del cliente y los contratos HTTP de API-132/API-133/API-135 ya están
-  confirmados; su implementación y verificación siguen pendientes.
+- **PENDIENTE:** concreción y validación del protocolo global de bloqueos; límites y esperas de reintentos; materialización de los contratos de duplicados y respuestas ambiguas del documento 09; mecanismos específicos por operación; e implementación y ejecución de pruebas. La identidad reutilizable del cliente y los contratos HTTP de API-132/API-133/API-135 ya están confirmados; su implementación y verificación siguen pendientes.
 - **NO IMPLEMENTADO NI PROBADO:** ejecución real de transacciones y garantías de concurrencia. La selección de estrategia no acredita resultados de pruebas ni cierra la validación del orden global.
 
 ---
@@ -688,20 +623,11 @@ Las sesiones se almacenarán en PostgreSQL mediante `connect-pg-simple`, como ad
 
 **Persistencia e implicaciones arquitectónicas:** el almacenamiento será compartido y no dependerá de la memoria de una instancia concreta de Node.js. Esto permitirá estudiar posteriormente varias instancias del backend, sin confirmar ahora esa topología de despliegue. La tabla de sesiones será infraestructura técnica ajena a las 23 tablas funcionales, como ocurre con `schema_migrations`; su incorporación futura se coordinará mediante Dbmate conforme a AT-05. Su configuración y migración técnica permanecen pendientes, sin modificar los modelos conceptual y lógico-relacional ni el inventario de 206 columnas y 51 relaciones funcionales.
 
-La integración se realizará en el monolito modular de AT-02 sobre Express 5 de
-AT-03, manteniendo la separación entre HTTP y servicios de AT-06. El
-almacenamiento técnico de sesiones y su configuración de conexiones deberán ser
-coherentes con el acceso PostgreSQL de AT-04 y las conexiones de AT-12, sin
-sustituir las transacciones funcionales existentes. Los contratos HTTP y el
-tratamiento de errores respetarán AT-07 y AT-08; sus concreciones HTTP para
-autenticación están definidas en API-B02; implementación y pruebas siguen
-pendientes.
+La integración se realizará en el monolito modular de AT-02 sobre Express 5 de AT-03, manteniendo la separación entre HTTP y servicios de AT-06. El almacenamiento técnico de sesiones y su configuración de conexiones deberán ser coherentes con el acceso PostgreSQL de AT-04 y las conexiones de AT-12, sin sustituir las transacciones funcionales existentes. Los contratos HTTP y el tratamiento de errores respetarán AT-07 y AT-08; sus concreciones HTTP para autenticación están definidas en API-B02; implementación y pruebas siguen pendientes.
 
 **Seguridad y autorización:**
 
-- La cookie utilizará la configuración de producción definida en API-53, con
-  `HttpOnly`, `Secure` y `SameSite=Lax`; su materialización y adaptación segura
-  al desarrollo local siguen pendientes.
+- La cookie utilizará la configuración de producción definida en API-53, con `HttpOnly`, `Secure` y `SameSite=Lax`; su materialización y adaptación segura al desarrollo local siguen pendientes.
 - Las operaciones que modifiquen datos tendrán protección frente a CSRF mediante la estrategia confirmada en AT-19, en 6.2. `SameSite` no se considerará una defensa universal suficiente; se toma como referencia la [guía de prevención de CSRF de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
 - Tras completar correctamente la autenticación se regenerará el identificador de sesión.
 - Las sesiones estarán sujetas a expiración e invalidación. El cierre de sesión será efectivo mediante invalidación de la sesión del servidor, de modo que las peticiones privadas posteriores requieran autenticación.
@@ -713,18 +639,7 @@ Estas garantías deberán implementarse y probarse; no se atribuyen automáticam
 
 **Justificación:** las sesiones de servidor permiten invalidación y control centralizado y facilitan gestionar cierre de sesión, cuentas desactivadas y cambios de autorización. Evitan introducir mecanismos adicionales de revocación y renovación propios de determinados diseños con JWT. PostgreSQL aprovecha una infraestructura ya seleccionada y un almacenamiento compartido favorece la posible ampliación futura del backend. Redis no aporta actualmente una ventaja que justifique otro servicio. La elección mantiene una complejidad proporcionada al TFG y evita desarrollar un gestor de sesiones propio. Las sesiones web no impiden incorporar mecanismos de autenticación adicionales ante necesidades futuras justificadas, sin confirmarlos en esta decisión.
 
-**PENDIENTE:** versiones definitivas y compatibilidad de las bibliotecas;
-biblioteca y parámetros específicos de Argon2id; materialización de cookies,
-duración, renovación, caducidad y limpieza de sesiones según API-53 y API-75;
-concreciones de implementación y configuración CSRF según AT-19; integración de
-la invalidación ante cambios administrativos y de credenciales definida en
-API-76/API-77; configuración y migración técnica de la tabla de sesiones;
-implementación del tratamiento de errores y configuración de la limitación de
-intentos según API-78–API-80; concreciones de secretos, conexiones y permisos
-técnicos según AT-18; interacción con el despliegue, los dominios y HTTPS; y
-pruebas funcionales y de seguridad. Estas cuestiones se resolverán mediante
-análisis posterior, sin seleccionar dependencias adicionales ni presentar
-mecanismos como implementados o probados.
+**PENDIENTE:** versiones definitivas y compatibilidad de las bibliotecas; biblioteca y parámetros específicos de Argon2id; materialización de cookies, duración, renovación, caducidad y limpieza de sesiones según API-53 y API-75; concreciones de implementación y configuración CSRF según AT-19; integración de la invalidación ante cambios administrativos y de credenciales definida en API-76/API-77; configuración y migración técnica de la tabla de sesiones; implementación del tratamiento de errores y configuración de la limitación de intentos según API-78–API-80; concreciones de secretos, conexiones y permisos técnicos según AT-18; interacción con el despliegue, los dominios y HTTPS; y pruebas funcionales y de seguridad. Estas cuestiones se resolverán mediante análisis posterior, sin seleccionar dependencias adicionales ni presentar mecanismos como implementados o probados.
 
 ---
 
@@ -753,18 +668,13 @@ Se utilizará el **Synchronizer Token Pattern**, mediante tokens CSRF asociados 
 1. El backend establecerá un token aleatorio generado mediante mecanismos criptográficamente seguros y asociado a la sesión correspondiente, que lo conservará del lado servidor.
 2. React lo obtendrá mediante una operación controlada de la API del mismo origen.
 3. El frontend mantendrá el token temporalmente en memoria.
-4. Las peticiones protegidas incluirán el token en la cabecera `X-CSRF-Token`,
-   confirmada en API-55.
+4. Las peticiones protegidas incluirán el token en la cabecera `X-CSRF-Token`, confirmada en API-55.
 5. Express validará el token recibido contra el asociado a la sesión antes de ejecutar la operación protegida, utilizando comparaciones seguras cuando corresponda.
 6. Si falta el token o falla la comprobación, rechazará la operación sin modificaciones funcionales y sin exponer el valor esperado ni detalles internos del mecanismo.
 
 **Operaciones protegidas:** la protección se aplicará a las peticiones HTTP que puedan modificar el estado de la aplicación, en particular `POST`, `PUT`, `PATCH` y `DELETE`. Se contemplarán las operaciones de registro, autenticación y cierre de sesión que correspondan. `GET`, `HEAD` y `OPTIONS` no ejecutarán modificaciones funcionales de negocio. Las excepciones deberán justificarse expresamente y contar con garantías equivalentes cuando corresponda; no habrá una exclusión general por módulo.
 
-La obtención inicial del token podrá requerir establecer una sesión técnica
-antes de iniciar sesión. Este diseño no alterará las reglas funcionales del RFTP
-ni otorgará una identidad autenticada por obtener el token. API-54 define `GET
-/api/v1/auth/csrf` como endpoint de entrega; la biblioteca o implementación
-concreta sigue pendiente.
+La obtención inicial del token podrá requerir establecer una sesión técnica antes de iniciar sesión. Este diseño no alterará las reglas funcionales del RFTP ni otorgará una identidad autenticada por obtener el token. API-54 define `GET /api/v1/auth/csrf` como endpoint de entrega; la biblioteca o implementación concreta sigue pendiente.
 
 **Ciclo de vida e integración con sesiones:** se mantienen `express-session`, la persistencia PostgreSQL, las cookies `HttpOnly` y `Secure` en HTTPS, la política `SameSite` adecuada, la regeneración tras autenticación correcta, la invalidación al cerrar sesión y la autorización efectiva de AT-09. La integración deberá permitir obtener el token antes de autenticarse, renovarlo o sustituirlo al regenerar o cambiar la sesión e invalidar el anterior cuando deje de corresponder a la sesión activa. Contemplará recuperación controlada y rechazo de tokens incorrectos, caducados o de otra sesión. No se fija una rotación temporal independiente del ciclo de vida de las sesiones.
 
@@ -778,35 +688,15 @@ concreta sigue pendiente.
 
 **Defensas complementarias:** se conservarán `SameSite`, `HttpOnly` para impedir el acceso directo a la cookie de sesión desde JavaScript y `Secure` en HTTPS. Se comprobará el origen mediante `Origin` y, cuando corresponda, `Referer`, con criterios explícitos para los orígenes confiables y el tratamiento seguro de peticiones sin información suficiente. Su configuración exacta sigue pendiente y deberá ser coherente con los entornos de AT-18. Se evitará la exposición accidental de tokens y secretos y se mantendrán validación y autorización en el backend. El token sincronizado será la protección principal; `SameSite` no será suficiente como única defensa.
 
-**Errores y recuperación:** conforme a AT-07 y AT-08, los errores CSRF
-rechazarán la operación antes de sus efectos mediante un código HTTP adecuado y
-una respuesta RFC 9457 compatible con el mecanismo centralizado. No expondrán el
-token esperado, secretos de sesión ni detalles internos de seguridad. El
-frontend deberá poder informar y recuperar el estado de forma controlada. API-55
-y API-79 definen el rechazo `403 Forbidden` y la recuperación controlada; las
-convenciones de problemas se recogen en API-B01. Su implementación y
-comprobación siguen pendientes.
+**Errores y recuperación:** conforme a AT-07 y AT-08, los errores CSRF rechazarán la operación antes de sus efectos mediante un código HTTP adecuado y una respuesta RFC 9457 compatible con el mecanismo centralizado. No expondrán el token esperado, secretos de sesión ni detalles internos de seguridad. El frontend deberá poder informar y recuperar el estado de forma controlada. API-55 y API-79 definen el rechazo `403 Forbidden` y la recuperación controlada; las convenciones de problemas se recogen en API-B01. Su implementación y comprobación siguen pendientes.
 
-**Archivos:** las operaciones de la API que autoricen acciones sensibles de
-Vercel Blob estarán sujetas a estas garantías cuando corresponda. Las cargas
-mediante el backend definidas en API-262 deberán respetar autenticación,
-autorización y CSRF; el token interno no se transmitirá al proveedor externo. Se
-mantienen el almacenamiento privado y la validación de archivos confirmados.
+**Archivos:** las operaciones de la API que autoricen acciones sensibles de Vercel Blob estarán sujetas a estas garantías cuando corresponda. Las cargas mediante el backend definidas en API-262 deberán respetar autenticación, autorización y CSRF; el token interno no se transmitirá al proveedor externo. Se mantienen el almacenamiento privado y la validación de archivos confirmados.
 
 **Consecuencias arquitectónicas:** el backend comprobará la protección antes de delegar los efectos funcionales y el cliente centralizará el envío y la gestión temporal del token. El mecanismo complementa autenticación y autorización; no sustituye permisos, reglas de negocio ni la coordinación transaccional de membresías, créditos, reservas y auditoría. No se añaden requisitos funcionales ni mecanismos innecesarios y no se presenta la protección como implementada o probada.
 
 **Pruebas previstas:** conforme a AT-17, comprobar peticiones con token válido, ausente, incorrecto, caducado o de otra sesión; cambio y regeneración de sesión; operaciones antes y después de autenticarse; invalidación tras cerrar sesión; orígenes no autorizados; ausencia de modificaciones funcionales ante rechazos; compatibilidad con los errores comunes; y ausencia de exposición de tokens. Las pruebas HTTP de integración podrán utilizar Vitest y Supertest. No se crean identificadores RFTP ni se declaran ejecuciones o resultados superados.
 
-**PENDIENTE:** biblioteca o implementación concreta; formato y longitud del
-token; materialización de la emisión, renovación y caducidad conforme a
-API-54–API-56; integración detallada con `express-session`; middleware y orden
-de ejecución; comprobación concreta de orígenes y materialización de la política
-de cookies de API-53; integración de errores y recuperación del frontend
-conforme a API-55/API-79; integración con funciones HTTP compartidas;
-comportamiento ante sesiones caducadas y cambios de identidad; integración con
-subidas autorizadas; e implementación y ejecución de pruebas funcionales y de
-seguridad. Se concretarán al preparar el backend conforme a los contratos HTTP
-definidos.
+**PENDIENTE:** biblioteca o implementación concreta; formato y longitud del token; materialización de la emisión, renovación y caducidad conforme a API-54–API-56; integración detallada con `express-session`; middleware y orden de ejecución; comprobación concreta de orígenes y materialización de la política de cookies de API-53; integración de errores y recuperación del frontend conforme a API-55/API-79; integración con funciones HTTP compartidas; comportamiento ante sesiones caducadas y cambios de identidad; integración con subidas autorizadas; e implementación y ejecución de pruebas funcionales y de seguridad. Se concretarán al preparar el backend conforme a los contratos HTTP definidos.
 
 ---
 
@@ -836,16 +726,7 @@ La elección conserva las 23 tablas funcionales, 206 columnas, 51 relaciones y D
 
 **Justificación:** Vercel Blob ofrece almacenamiento persistente, acceso privado e integración directa con Vercel, con administración mediante su SDK oficial. Encaja con la separación ya confirmada entre metadatos y archivos. Se toman como referencia la [documentación de Vercel Blob](https://vercel.com/docs/vercel-blob) y su [almacenamiento privado](https://vercel.com/docs/vercel-blob/private-storage), sin considerar la elección una implementación o prueba del mecanismo.
 
-**PENDIENTE:** configuración del almacenamiento y sus credenciales; versiones
-del SDK; bibliotecas de procesamiento y parsers; implementación y verificación
-de formatos, tamaños, validación de bytes, subida multipart mediante el backend,
-entrega y caché conforme a API-B11; coordinación de metadatos, archivos,
-sustituciones, temporales, limpieza y recuperación de fallos parciales; y
-pruebas. API-262 define la carga a través del backend sin subida directa
-navegador–Blob; los límites efectivos de Vercel Functions requieren
-comprobación. Las dependencias de despliegue, cuotas y costes se recogen en
-AT-11. Los criterios de separación del almacenamiento y sus credenciales por
-entorno se establecen en AT-18, en 9.3; su materialización sigue pendiente.
+**PENDIENTE:** configuración del almacenamiento y sus credenciales; versiones del SDK; bibliotecas de procesamiento y parsers; implementación y verificación de formatos, tamaños, validación de bytes, subida multipart mediante el backend, entrega y caché conforme a API-B11; coordinación de metadatos, archivos, sustituciones, temporales, limpieza y recuperación de fallos parciales; y pruebas. API-262 define la carga a través del backend sin subida directa navegador–Blob; los límites efectivos de Vercel Functions requieren comprobación. Las dependencias de despliegue, cuotas y costes se recogen en AT-11. Los criterios de separación del almacenamiento y sus credenciales por entorno se establecen en AT-18, en 9.3; su materialización sigue pendiente.
 
 ---
 
@@ -1076,13 +957,6 @@ Las decisiones generales AT-01–AT-21 están confirmadas y el diseño documenta
 | Infraestructura y despliegue     | Configuración, despliegue y verificación              | Vercel, Neon y Blob, separación de desarrollo/pruebas/Preview/producción y secretos; mismo origen y fallback SPA sin afectar API ni estáticos; conexiones y sesiones en Functions, subida y entrega segura, sustituciones y recuperación de archivos, migraciones separadas, copias y restauración. Comprobar extensiones, privilegios, cotejamiento, Unicode, condiciones vigentes, cuotas y coste cero según AT-10–AT-13 y AT-18 |
 | Datos y ajustes diferidos        | Preparación de datos, implementación y pruebas        | Datos ficticios de demostración y ajuste justificado de índices a partir de consultas, planes y mediciones reales, según 5.6 del modelo de datos                                                                                                                                                                                                                                                                                   |
 
-El [diseño previo de navegación e interfaces](07_navegacion_e_interfaces.md)
-está cerrado y aprobado, con inventario, navegación, criterios generales y
-colección representativa en Figma. Sus pendientes de implementación y validación
-se conservan en ese documento. Los contratos esenciales de API están definidos
-documentalmente en el documento 09, con revisión transversal cerrada en API-B13.
-El siguiente trabajo comprende configuración, concreciones de implementación y
-verificación de las operaciones afectadas. El cierre no resuelve anticipadamente
-estos detalles ni acredita las garantías de concurrencia del orden propuesto.
+El [diseño previo de navegación e interfaces](07_navegacion_e_interfaces.md) está cerrado y aprobado, con inventario, navegación, criterios generales y colección representativa en Figma. Sus pendientes de implementación y validación se conservan en ese documento. Los contratos esenciales de API están definidos documentalmente en el documento 09, con revisión transversal cerrada en API-B13. El siguiente trabajo comprende configuración, concreciones de implementación y verificación de las operaciones afectadas. El cierre no resuelve anticipadamente estos detalles ni acredita las garantías de concurrencia del orden propuesto.
 
 Cada evolución autorizada actualizará el apartado correspondiente y, si modifica una decisión técnica, su registro y los documentos afectados. La trazabilidad con código, commits y pruebas se completará únicamente con evidencia de implementación y ejecución.

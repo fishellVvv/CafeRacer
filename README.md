@@ -98,22 +98,14 @@ Actualmente la documentación principal incluye:
 - [`05_modelo_de_datos.md`](./docs/05_modelo_de_datos.md) — diseño documental cerrado de los modelos conceptual, lógico-relacional y físico, revisión de normalización e integridad y diagramas
 - [`06_arquitectura.md`](./docs/06_arquitectura.md) — diseño documental de arquitectura cerrado y revisado, con AT-01–AT-21; implementación y pruebas pendientes
 - [`07_navegacion_e_interfaces.md`](./docs/07_navegacion_e_interfaces.md) — inventario de 34 interfaces, navegación y diseño representativo en Figma; 12 maquetas de escritorio, cuatro móviles y 41 componentes de diseño
-- [Planificación y evaluación del esfuerzo](./docs/08_planificacion_y_seguimiento.md)
-  — fases, estimaciones agregadas, dependencias, prioridades y evaluación
-  de resultados; esfuerzo provisional y verificación pendiente
-- [`09_contratos_api.md`](./docs/09_contratos_api.md) — API-B01–API-B12 definidos
-  documentalmente, API-01–API-290 confirmadas y revisión transversal cerrada
-  en API-B13; implementación y pruebas pendientes
+- [Planificación y evaluación del esfuerzo](./docs/08_planificacion_y_seguimiento.md) — fases, estimaciones agregadas, dependencias, prioridades y evaluación de resultados; esfuerzo provisional y verificación pendiente
+- [`09_contratos_api.md`](./docs/09_contratos_api.md) — API-B01–API-B12 definidos documentalmente, API-01–API-290 confirmadas y revisión transversal cerrada en API-B13; implementación y pruebas pendientes
 
 Los diagramas y sus fuentes editables se almacenan en [`docs/diagrams/`](./docs/diagrams/). La arquitectura incluye el [diagrama UML de componentes](./docs/diagrams/architecture/components.svg) ([fuente editable](./docs/diagrams/architecture/components.drawio)) y el [diagrama UML de despliegue y comunicaciones](./docs/diagrams/architecture/deployment.svg) ([fuente editable](./docs/diagrams/architecture/deployment.drawio)), ambos elaborados y revisados documentalmente.
 
 La documentación constituye la referencia interna estable del desarrollo y evolucionará conforme se adopten decisiones técnicas y se implementen las funcionalidades.
 
-La memoria académica sigue la plantilla oficial del centro y está actualizada
-hasta la definición y el diseño previo a la implementación. Se revisará
-progresivamente para incorporar resultados reales, pruebas, evidencias y
-desviaciones, manteniendo la documentación estable como fuente principal de las
-decisiones funcionales y técnicas.
+La memoria académica sigue la plantilla oficial del centro y está actualizada hasta la definición y el diseño previo a la implementación. Se revisará progresivamente para incorporar resultados reales, pruebas, evidencias y desviaciones, manteniendo la documentación estable como fuente principal de las decisiones funcionales y técnicas.
 
 ## Desarrollo
 
@@ -146,8 +138,7 @@ Actualmente se han completado:
 - diagramas UML de componentes y despliegue, con fuentes Draw.io y exportaciones SVG
 - diseño general de navegación y 34 interfaces funcionales, con mapas editables y SVG
 - diseño visual representativo en [Figma](./design/figma/CafeRacer.fig), con [12 maquetas de escritorio](./design/interfaces/desktop/), [cuatro adaptaciones móviles](./design/interfaces/mobile/) y biblioteca de 41 componentes reutilizables y variantes
-- contratos API-B01–API-B12 definidos documentalmente y API-B13 revisado y
-  cerrado, con API-01–API-290 confirmadas
+- contratos API-B01–API-B12 definidos documentalmente y API-B13 revisado y cerrado, con API-01–API-290 confirmadas
 
 La revisión integral cierra la fase de **diseño documental de arquitectura**. Los detalles pendientes se clasifican por fase en el apartado 12 de `docs/06_arquitectura.md`.
 
@@ -155,8 +146,7 @@ La implementación de la aplicación todavía no ha comenzado.
 
 El **diseño previo de navegación e interfaces** está cerrado y aprobado por el autor el 01/11/2026 en [navegación e interfaces](./docs/07_navegacion_e_interfaces.md). Las 16 maquetas representan 12 interfaces distintas y las ocho familias funcionales; no sustituyen el inventario de 34 interfaces. Tipografías y tokens de Figma son referencias de diseño, sujetas a comprobación y ajustes al implementar. Ambos mapas están aprobados definitivamente en su composición y contenido actuales. Los recursos gráficos definitivos, las concreciones de implementación y las pruebas siguen pendientes. El trabajo continuará con:
 
-- concreción de la configuración y los detalles de implementación pendientes,
-  conforme a la arquitectura y los [contratos de API](./docs/09_contratos_api.md)
+- concreción de la configuración y los detalles de implementación pendientes, conforme a la arquitectura y los [contratos de API](./docs/09_contratos_api.md)
 - seguimiento de la planificación y actualización progresiva de la memoria
 - implementación de las funcionalidades mediante incrementos acotados y comprobables
 - ejecución y documentación de las pruebas

@@ -96,24 +96,19 @@ Do not present functionality, infrastructure or tests as implemented, executed o
 
 If a decision or implementation change affects documentation, identify all affected documents and update them coherently within the authorized scope, preserving traceability. Report any discrepancy requiring a change to a confirmed decision before making that change; do not silently redefine it.
 
-Use an academic, objective, precise and impersonal style in project
-documentation and academic writing:
+Use an academic, objective, precise and impersonal style in project documentation and academic writing:
 
 - Present effort as aggregates by phases, requirements or work blocks.
-- Distinguish estimated effort, evidence-backed recorded actual effort and
-  personal availability; do not infer actual effort from estimates.
-- Exclude private tracking tools and records, personal routines, daily work
-  schedules, personal circumstances and explanations of private data sources.
-- Prefer effort, phases, dependencies, priorities and evidence for academic
-  planning; avoid unnecessary internal chronologies.
-- Reserve exact dates for official academic milestones or justified technical
-  evidence; avoid unnecessary dates of internal reviews and decisions.
-- Never invent actual hours, costs, implementation, test or deployment
-  results from estimates.
-- Preserve confirmed decisions and technical traceability through
-  requirements, tasks, tests, verifiable results, deliverables and Git.
+- Distinguish estimated effort, evidence-backed recorded actual effort and personal availability; do not infer actual effort from estimates.
+- Exclude private tracking tools and records, personal routines, daily work schedules, personal circumstances and explanations of private data sources.
+- Prefer effort, phases, dependencies, priorities and evidence for academic planning; avoid unnecessary internal chronologies.
+- Reserve exact dates for official academic milestones or justified technical evidence; avoid unnecessary dates of internal reviews and decisions.
+- Never invent actual hours, costs, implementation, test or deployment results from estimates.
+- Preserve confirmed decisions and technical traceability through requirements, tasks, tests, verifiable results, deliverables and Git.
 
 If some information is still unknown, mark it clearly as pending instead of inventing it.
+
+Use one physical line per continuous prose paragraph in Markdown, regardless of its length. Do not insert manual line breaks to enforce character limits. Preserve Markdown's semantic structure, including headings, separate paragraphs, list items, tables, blockquotes and code blocks, as well as explicit line breaks with a visual or semantic purpose. Apply this convention to all future documentation changes.
 
 Whenever you create or modify Markdown files, run Markdownlint on every changed `.md` file using the project's active rules and configuration before completing the task. Check all enabled rules, not only those motivating the change. Fix warnings introduced by your changes without disabling rules to hide them, while preserving content, links, anchors, document structure and existing decisions. Identify and report pre-existing or out-of-scope warnings without unsolicited bulk corrections.
 

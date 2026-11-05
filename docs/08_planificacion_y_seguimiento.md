@@ -2,26 +2,17 @@
 
 **Proyecto:** CafeRacer — TFG de Desarrollo de Aplicaciones Web
 
-**Estado:** DISEÑO DOCUMENTAL REALIZADO — IMPLEMENTACIÓN Y VERIFICACIÓN
-PENDIENTES.
+**Estado:** DISEÑO DOCUMENTAL REALIZADO — IMPLEMENTACIÓN Y VERIFICACIÓN PENDIENTES.
 
 ## 1. Metodología de planificación y estimación
 
-La planificación organiza el proyecto por fases, bloques de esfuerzo,
-dependencias y entregables verificables. Se adopta un desarrollo incremental
-vertical, con pruebas progresivas y trazabilidad:
+La planificación organiza el proyecto por fases, bloques de esfuerzo, dependencias y entregables verificables. Se adopta un desarrollo incremental vertical, con pruebas progresivas y trazabilidad:
 
 **Requisito → Función → Tarea → Prueba → Código → Commit.**
 
-Las cifras se expresan como **horas estimadas por bloque de trabajo**.
-Se distinguen el esfuerzo estimado, la dedicación real agregada que pueda
-acreditarse y los resultados alcanzados. Una estimación no demuestra duración
-real, porcentaje de avance ni viabilidad de un plazo.
+Las cifras se expresan como **horas estimadas por bloque de trabajo**. Se distinguen el esfuerzo estimado, la dedicación real agregada que pueda acreditarse y los resultados alcanzados. Una estimación no demuestra duración real, porcentaje de avance ni viabilidad de un plazo.
 
-El [RFTP](03_requisitos_rftp.md), los [casos de uso](04_casos_de_uso.md) y
-la [arquitectura](06_arquitectura.md) delimitan alcance, permisos, reglas y
-verificación. Este documento organiza su ejecución y evaluación sin modificar
-esas decisiones. El [índice documental](00_indice.md) recoge su estado.
+El [RFTP](03_requisitos_rftp.md), los [casos de uso](04_casos_de_uso.md) y la [arquitectura](06_arquitectura.md) delimitan alcance, permisos, reglas y verificación. Este documento organiza su ejecución y evaluación sin modificar esas decisiones. El [índice documental](00_indice.md) recoge su estado.
 
 ### 1.1. Referencias académicas oficiales
 
@@ -32,11 +23,7 @@ esas decisiones. El [índice documental](00_indice.md) recoge su estado.
 | Depósito final | 07/12/2026 | Entrega definitiva de proyecto y memoria |
 | Defensa | 14–18/12/2026 | Día concreto pendiente de confirmación |
 
-La aspiración interna de disponer del TFG completo para revisión en la
-segunda entrega es un objetivo orientativo distinto de la referencia
-académica del 85 %. No constituye una garantía de finalización ni una medida
-del avance real. Estas fechas se recogen como hitos académicos separados,
-sin distribuir los incrementos por jornadas o semanas.
+La aspiración interna de disponer del TFG completo para revisión en la segunda entrega es un objetivo orientativo distinto de la referencia académica del 85 %. No constituye una garantía de finalización ni una medida del avance real. Estas fechas se recogen como hitos académicos separados, sin distribuir los incrementos por jornadas o semanas.
 
 ## 2. Alcance y fases del proyecto
 
@@ -44,41 +31,22 @@ sin distribuir los incrementos por jornadas o semanas.
 
 Los entregables de diseño están documentados y revisados:
 
-- Contexto, alcance, actores y permisos en
-  [01](01_contexto_y_alcance.md) y [02](02_actores_y_permisos.md).
-- Doce requisitos principales y 29 casos de uso, con cuatro diagramas UML,
-  en el [RFTP](03_requisitos_rftp.md) y los
-  [casos de uso](04_casos_de_uso.md).
-- Modelo conceptual, lógico-relacional y físico: 23 tablas, 206 columnas y
-  51 relaciones; [modelo de datos](05_modelo_de_datos.md) y `73668c4`.
-- Arquitectura AT-01–AT-21 y diagramas de componentes y despliegue:
-  [arquitectura](06_arquitectura.md) y `d9c8719`.
-- Inventario IF-01–IF-34 y mapas de navegación; diseño visual aprobado con
-  12 maquetas de escritorio, cuatro móviles y biblioteca Figma de
-  41 componentes. Las maquetas representan 12 interfaces y ocho familias:
-  [navegación e interfaces](07_navegacion_e_interfaces.md), `506d757`
-  y `f1726cc`.
-- API-B01–API-B12 definidos y API-01–API-290 confirmadas, con revisión
-  transversal cerrada en [API-B13](api/b13_revision_y_cierre.md):
-  [contratos API](09_contratos_api.md) y `76817fe`.
+- Contexto, alcance, actores y permisos en [01](01_contexto_y_alcance.md) y [02](02_actores_y_permisos.md).
+- Doce requisitos principales y 29 casos de uso, con cuatro diagramas UML, en el [RFTP](03_requisitos_rftp.md) y los [casos de uso](04_casos_de_uso.md).
+- Modelo conceptual, lógico-relacional y físico: 23 tablas, 206 columnas y 51 relaciones; [modelo de datos](05_modelo_de_datos.md) y `73668c4`.
+- Arquitectura AT-01–AT-21 y diagramas de componentes y despliegue: [arquitectura](06_arquitectura.md) y `d9c8719`.
+- Inventario IF-01–IF-34 y mapas de navegación; diseño visual aprobado con 12 maquetas de escritorio, cuatro móviles y biblioteca Figma de 41 componentes. Las maquetas representan 12 interfaces y ocho familias: [navegación e interfaces](07_navegacion_e_interfaces.md), `506d757` y `f1726cc`.
+- API-B01–API-B12 definidos y API-01–API-290 confirmadas, con revisión transversal cerrada en [API-B13](api/b13_revision_y_cierre.md): [contratos API](09_contratos_api.md) y `76817fe`.
 
-Git acredita el versionado de esos entregables y permite consultar su
-evolución, sin medir por sí mismo el tiempo dedicado.
+Git acredita el versionado de esos entregables y permite consultar su evolución, sin medir por sí mismo el tiempo dedicado.
 
 ### 2.2. Implementación y cierre previstos
 
-I00–I06 organizan la preparación técnica, las funcionalidades y los servicios
-transversales. Su desglose se conserva en 4; la prioridad y las dependencias
-se recogen en 5.
+I00–I06 organizan la preparación técnica, las funcionalidades y los servicios transversales. Su desglose se conserva en 4; la prioridad y las dependencias se recogen en 5.
 
-La implementación todavía no ha comenzado. El cierre documental no acredita
-código, migraciones, infraestructura configurada, pruebas de aplicación
-ejecutadas ni despliegue.
+La implementación todavía no ha comenzado. El cierre documental no acredita código, migraciones, infraestructura configurada, pruebas de aplicación ejecutadas ni despliegue.
 
-La memoria está actualizada hasta la definición y el diseño previo a la
-implementación. Su actualización, el Gantt y la defensa requieren preparación
-y evaluación propias. Su esfuerzo global definitivo no queda resuelto por
-las estimaciones de diseño e implementación.
+La memoria está actualizada hasta la definición y el diseño previo a la implementación. Su actualización, el Gantt y la defensa requieren preparación y evaluación propias. Su esfuerzo global definitivo no queda resuelto por las estimaciones de diseño e implementación.
 
 ## 3. Estimación del esfuerzo de diseño previo
 
@@ -91,16 +59,11 @@ las estimaciones de diseño e implementación.
 | Contratos API | B09 | 16 |
 | **Total** | | **141** |
 
-Las cifras corresponden al esfuerzo asociado al diseño documental realizado.
-Son estimaciones agregadas, no una medición definitiva de horas reales.
-La correspondencia con B01–B09 permite cotejar los valores originales sin
-duplicar trabajo ni reproducir su cronología de elaboración.
+Las cifras corresponden al esfuerzo asociado al diseño documental realizado. Son estimaciones agregadas, no una medición definitiva de horas reales. La correspondencia con B01–B09 permite cotejar los valores originales sin duplicar trabajo ni reproducir su cronología de elaboración.
 
 ## 4. Estimación del esfuerzo de implementación
 
-Las estimaciones de I00–I06 son **provisionales**, sujetas a contraste con el
-desarrollo. Sus identificadores organizan el trabajo previsto sin añadir
-funciones, tareas ni pruebas nuevas al RFTP.
+Las estimaciones de I00–I06 son **provisionales**, sujetas a contraste con el desarrollo. Sus identificadores organizan el trabajo previsto sin añadir funciones, tareas ni pruebas nuevas al RFTP.
 
 | Bloque | Ámbito | Horas estimadas por bloque de trabajo |
 | --- | --- | ---: |
@@ -113,22 +76,15 @@ funciones, tareas ni pruebas nuevas al RFTP.
 | I06 | Servicios transversales, integración y cierre | 36 |
 | **Total provisional I00–I06** | | **190** |
 
-El esfuerzo de implementación previsto es independiente de las 141 horas
-estimadas del diseño previo. Ambas magnitudes suman **331 horas estimadas
-por bloque de trabajo**: 141 + 190.
+El esfuerzo de implementación previsto es independiente de las 141 horas estimadas del diseño previo. Ambas magnitudes suman **331 horas estimadas por bloque de trabajo**: 141 + 190.
 
-La suma no representa horas reales verificadas ni necesariamente el esfuerzo
-global definitivo del TFG. La memoria, el Gantt y la defensa se planifican y
-evalúan por separado, sin introducir ahora nuevas estimaciones para ellos.
+La suma no representa horas reales verificadas ni necesariamente el esfuerzo global definitivo del TFG. La memoria, el Gantt y la defensa se planifican y evalúan por separado, sin introducir ahora nuevas estimaciones para ellos.
 
 ### 4.1. Desglose de incrementos
 
 #### I00 · Preparación técnica
 
-Desglose de las 16 horas estimadas por bloque de trabajo. La estructura y
-la comunicación frontend-backend incluyen configuración y herramientas.
-Las primeras migraciones y los datos de prueba serán reproducibles; las
-pruebas tendrán su configuración inicial.
+Desglose de las 16 horas estimadas por bloque de trabajo. La estructura y la comunicación frontend-backend incluyen configuración y herramientas. Las primeras migraciones y los datos de prueba serán reproducibles; las pruebas tendrán su configuración inicial.
 
 | Incremento | Trabajo | Horas estimadas por bloque de trabajo |
 | --- | --- | ---: |
@@ -136,17 +92,11 @@ pruebas tendrán su configuración inicial.
 | I00.2 | PostgreSQL 18, `pg`, Dbmate, migraciones y datos de prueba | 6 |
 | I00.3 | React Router, TanStack Query, CSS Modules, base visual y pruebas | 5 |
 
-Se mantienen las tecnologías confirmadas en AT-01, AT-03–AT-05 y
-AT-12–AT-17; esta planificación no acredita su configuración ni ejecución.
+Se mantienen las tecnologías confirmadas en AT-01, AT-03–AT-05 y AT-12–AT-17; esta planificación no acredita su configuración ni ejecución.
 
 #### I01 · Primera consulta pública de establecimientos
 
-Desglose acordado de las 10 horas estimadas por bloque de trabajo.
-El alcance coincide con
-[API-B01.6](api/b01_convenciones_generales_y_consulta_publica.md#api-b016--contratos-de-establecimientos):
-listado público de establecimientos activos y ficha individual con servicios
-integrados, persistencia real en PostgreSQL e integración React–Express.
-Se conservan sus exclusiones y cobertura parcial.
+Desglose acordado de las 10 horas estimadas por bloque de trabajo. El alcance coincide con [API-B01.6](api/b01_convenciones_generales_y_consulta_publica.md#api-b016--contratos-de-establecimientos): listado público de establecimientos activos y ficha individual con servicios integrados, persistencia real en PostgreSQL e integración React–Express. Se conservan sus exclusiones y cobertura parcial.
 
 | Incremento | Trabajo | Horas estimadas por bloque de trabajo |
 | --- | --- | ---: |
@@ -156,22 +106,15 @@ Se conservan sus exclusiones y cobertura parcial.
 | I01.4 | React IF-03: datos, horarios, contacto y disponibilidad | 2 |
 | I01.5 | Pruebas HTTP, componentes e integración con PostgreSQL aislado | 2 |
 
-La ficha incluye los datos públicos y la disponibilidad de los servicios.
-La integración y sus pruebas utilizarán PostgreSQL real y aislado.
-La preparación básica de migraciones y datos pertenece a I00.2 y no se
-contabiliza de nuevo.
+La ficha incluye los datos públicos y la disponibilidad de los servicios. La integración y sus pruebas utilizarán PostgreSQL real y aislado. La preparación básica de migraciones y datos pertenece a I00.2 y no se contabiliza de nuevo.
 
 Referencias principales:
 
-- [R05F02](03_requisitos_rftp.md#r05f02--consulta-pública-de-establecimientos):
-  R05F02T01–T03.
+- [R05F02](03_requisitos_rftp.md#r05f02--consulta-pública-de-establecimientos): R05F02T01–T03.
 - [CU-01](04_casos_de_uso.md#cu-01--consultar-información-de-la-franquicia-y-establecimientos).
-- IF-02 e IF-03 del
-  [inventario público](07_navegacion_e_interfaces.md#32-inventario-del-área-pública--cu-01cu-06).
+- IF-02 e IF-03 del [inventario público](07_navegacion_e_interfaces.md#32-inventario-del-área-pública--cu-01cu-06).
 
-La verificación y el cierre del incremento se regirán por API-47/API-48 de
-[API-B01.7](api/b01_convenciones_generales_y_consulta_publica.md#api-b017--trazabilidad-y-verificación),
-sin atribuir cobertura completa a R05F02, CU-01 ni a sus interfaces.
+La verificación y el cierre del incremento se regirán por API-47/API-48 de [API-B01.7](api/b01_convenciones_generales_y_consulta_publica.md#api-b017--trazabilidad-y-verificación), sin atribuir cobertura completa a R05F02, CU-01 ni a sus interfaces.
 
 #### I02 · Identidad, sesiones y autorización
 
@@ -186,13 +129,9 @@ Desglose de las 24 horas estimadas por bloque de trabajo.
 | I02.5 | Administración de cuentas, roles, asignaciones y estados | 4 |
 | I02.6 | Verificación conjunta de seguridad, sesiones y permisos | 3 |
 
-Referencias: R01 y R02 del [RFTP](03_requisitos_rftp.md) y
-[API-B02](api/b02_usuarios_autenticacion_y_seguridad.md).
-El estado de autenticación forma parte de la gestión de sesiones.
+Referencias: R01 y R02 del [RFTP](03_requisitos_rftp.md) y [API-B02](api/b02_usuarios_autenticacion_y_seguridad.md). El estado de autenticación forma parte de la gestión de sesiones.
 
-La desactivación completa depende de sus efectos sobre reservas, créditos
-y auditoría. Su integración definitiva corresponde a I06.4, cuando I04 e I05
-estén disponibles; no se presentará como completa antes de coordinarlos.
+La desactivación completa depende de sus efectos sobre reservas, créditos y auditoría. Su integración definitiva corresponde a I06.4, cuando I04 e I05 estén disponibles; no se presentará como completa antes de coordinarlos.
 
 #### I03 · Contenidos públicos y gestión
 
@@ -209,16 +148,9 @@ Desglose de las 42 horas estimadas por bloque de trabajo.
 | I03.7 | Gestión de eventos/salidas, publicación, retirada y cancelación | 9 |
 | I03.8 | Administración del catálogo de merchandising | 4 |
 
-Referencias: R05–R08 y R11 del [RFTP](03_requisitos_rftp.md);
-[API-B05](api/b05_gestion_y_localizacion_de_establecimientos.md),
-[API-B06](api/b06_rutas_y_archivos_gpx.md),
-[API-B07](api/b07_eventos_y_salidas_organizadas.md) y
-[API-B10](api/b10_merchandising.md).
-La transferencia de rutas conserva su carácter administrativo.
+Referencias: R05–R08 y R11 del [RFTP](03_requisitos_rftp.md); [API-B05](api/b05_gestion_y_localizacion_de_establecimientos.md), [API-B06](api/b06_rutas_y_archivos_gpx.md), [API-B07](api/b07_eventos_y_salidas_organizadas.md) y [API-B10](api/b10_merchandising.md). La transferencia de rutas conserva su carácter administrativo.
 
-Las operaciones administrativas necesitan I02 y la auditoría correspondiente.
-Las condicionadas por reservas, cancelaciones y archivos se completarán al
-integrar I05 e I06, sin contabilizar dos veces los servicios compartidos.
+Las operaciones administrativas necesitan I02 y la auditoría correspondiente. Las condicionadas por reservas, cancelaciones y archivos se completarán al integrar I05 e I06, sin contabilizar dos veces los servicios compartidos.
 
 #### I04 · Membresías y créditos
 
@@ -234,14 +166,9 @@ Desglose de las 31 horas estimadas por bloque de trabajo.
 | I04.6 | Servicios transaccionales de consumo y devolución | 3 |
 | I04.7 | Verificación de integridad, concurrencia y reglas económicas | 3 |
 
-Referencias: R03 y R04 del [RFTP](03_requisitos_rftp.md),
-[API-B03](api/b03_membresias.md) y
-[API-B04](api/b04_sistema_de_creditos.md).
+Referencias: R03 y R04 del [RFTP](03_requisitos_rftp.md), [API-B03](api/b03_membresias.md) y [API-B04](api/b04_sistema_de_creditos.md).
 
-La confirmación de membresías coordinará periodos, movimientos, saldos y
-auditoría. Las asignaciones y transferencias deben evitar efectos duplicados,
-conservando las garantías del modelo y de AT-21.
-I04.6 prepara los servicios que utilizará I05; no se contabilizan otra vez.
+La confirmación de membresías coordinará periodos, movimientos, saldos y auditoría. Las asignaciones y transferencias deben evitar efectos duplicados, conservando las garantías del modelo y de AT-21. I04.6 prepara los servicios que utilizará I05; no se contabilizan otra vez.
 
 #### I05 · Aparcamiento y reservas
 
@@ -257,14 +184,9 @@ Desglose de las 31 horas estimadas por bloque de trabajo.
 | I05.6 | Cancelación voluntaria, administrativa y automática; reintegros | 5 |
 | I05.7 | Verificación conjunta: concurrencia, aforo, plazos y créditos | 3 |
 
-Referencias: R09 y R10 del [RFTP](03_requisitos_rftp.md),
-[API-B08](api/b08_aparcamiento.md) y [API-B09](api/b09_reservas.md).
+Referencias: R09 y R10 del [RFTP](03_requisitos_rftp.md), [API-B08](api/b08_aparcamiento.md) y [API-B09](api/b09_reservas.md).
 
-Se respetan las dependencias de autenticación, membresía, recursos reservables
-y créditos. Las consultas abarcan reservas propias, administrativas y sus
-participantes. Las cancelaciones coordinan los reintegros correspondientes.
-La verificación de concurrencia e integridad requiere PostgreSQL real y
-conexiones independientes según AT-21.
+Se respetan las dependencias de autenticación, membresía, recursos reservables y créditos. Las consultas abarcan reservas propias, administrativas y sus participantes. Las cancelaciones coordinan los reintegros correspondientes. La verificación de concurrencia e integridad requiere PostgreSQL real y conexiones independientes según AT-21.
 
 #### I06 · Servicios transversales, integración y cierre
 
@@ -278,43 +200,25 @@ Desglose de las 36 horas estimadas por bloque de trabajo.
 | I06.4 | Desactivación: sesiones, reservas, créditos y trazabilidad | 3 |
 | I06.5 | Despliegue, entornos, CI, regresión y cierre documental técnico | 12 |
 
-Referencias: R06F05 y R12 del [RFTP](03_requisitos_rftp.md),
-[API-B11](api/b11_archivos_e_imagenes.md),
-[API-B12](api/b12_trazabilidad_y_resumenes.md) y AT-11/AT-17/AT-18/AT-20 de
-[arquitectura](06_arquitectura.md).
+Referencias: R06F05 y R12 del [RFTP](03_requisitos_rftp.md), [API-B11](api/b11_archivos_e_imagenes.md), [API-B12](api/b12_trazabilidad_y_resumenes.md) y AT-11/AT-17/AT-18/AT-20 de [arquitectura](06_arquitectura.md).
 
-Los archivos e imágenes utilizan Vercel Blob privado e incluyen carga, GPX,
-galerías, entrega segura, sustitución y limpieza. La auditoría funcional
-se incorporará cuando las operaciones la exijan. La desactivación integra
-sesiones, reservas, créditos y trazabilidad una vez disponibles sus servicios.
+Los archivos e imágenes utilizan Vercel Blob privado e incluyen carga, GPX, galerías, entrega segura, sustitución y limpieza. La auditoría funcional se incorporará cuando las operaciones la exijan. La desactivación integra sesiones, reservas, créditos y trazabilidad una vez disponibles sus servicios.
 
-I06 es transversal y no comienza únicamente después de I05.
-El despliegue se iniciará con el primer recorrido funcional apropiado.
-Las pruebas unitarias, HTTP y de componentes forman parte de los incrementos
-respectivos. I06.5 contempla principalmente integración y comprobación final:
-regresión, seguridad, responsive, accesibilidad y cierre documental técnico,
-sin duplicar horas. La configuración y el proveedor de CI siguen pendientes
-conforme a AT-17.
+I06 es transversal y no comienza únicamente después de I05. El despliegue se iniciará con el primer recorrido funcional apropiado. Las pruebas unitarias, HTTP y de componentes forman parte de los incrementos respectivos. I06.5 contempla principalmente integración y comprobación final: regresión, seguridad, responsive, accesibilidad y cierre documental técnico, sin duplicar horas. La configuración y el proveedor de CI siguen pendientes conforme a AT-17.
 
-La actualización de la memoria académica se planifica y registra por separado;
-no forma parte de I06.5.
+La actualización de la memoria académica se planifica y registra por separado; no forma parte de I06.5.
 
 ## 5. Secuencia de ejecución, dependencias y prioridades
 
-La prioridad general es **I00 → I01 → I02 → I04 → I05**, incorporando las
-funcionalidades necesarias de I03 y los servicios transversales de I06 según
-sus dependencias. No constituye una ejecución estrictamente lineal.
+La prioridad general es **I00 → I01 → I02 → I04 → I05**, incorporando las funcionalidades necesarias de I03 y los servicios transversales de I06 según sus dependencias. No constituye una ejecución estrictamente lineal.
 
 ### 5.1. Dependencias de inicio y finalización
 
 - I01 necesita la base técnica de I00.
-- Las operaciones privadas de I03, I04 e I05 necesitan la autenticación y
-  autorización de I02.
-- I04 necesita cuentas y movimientos antes de asignaciones y operaciones
-  económicas.
+- Las operaciones privadas de I03, I04 e I05 necesitan la autenticación y autorización de I02.
+- I04 necesita cuentas y movimientos antes de asignaciones y operaciones económicas.
 - I05 necesita los recursos reservables de I03 y los servicios de créditos de I04.
-- I06.2 proporciona auditoría desde la implementación de las operaciones que
-  la exijan.
+- I06.2 proporciona auditoría desde la implementación de las operaciones que la exijan.
 - I06.1 proporciona archivos e imágenes a I03 y a las demás funciones afectadas.
 - I06.4 completa la desactivación cuando I04 e I05 estén integrados.
 - I06.3 depende de las consultas y los datos correspondientes.
@@ -322,54 +226,33 @@ sus dependencias. No constituye una ejecución estrictamente lineal.
 
 ### 5.2. Condiciones de finalización
 
-Cada incremento deberá cumplir el alcance y los criterios de aceptación de
-sus contratos, con resultados de las pruebas pertinentes y trazabilidad a
-código y commits. Las verificaciones respetarán AT-17 y AT-21 cuando proceda.
+Cada incremento deberá cumplir el alcance y los criterios de aceptación de sus contratos, con resultados de las pruebas pertinentes y trazabilidad a código y commits. Las verificaciones respetarán AT-17 y AT-21 cuando proceda.
 
-Las partes condicionadas por servicios todavía pendientes no se presentarán
-como completas. Se distinguirá el resultado de un incremento parcial de la
-cobertura íntegra del requisito o caso de uso relacionado.
+Las partes condicionadas por servicios todavía pendientes no se presentarán como completas. Se distinguirá el resultado de un incremento parcial de la cobertura íntegra del requisito o caso de uso relacionado.
 
-La seguridad, la auditoría y las pruebas se integran con las funcionalidades
-que las necesitan. El despliegue comenzará con un primer recorrido funcional
-apropiado, conforme a la arquitectura, sin reservarse íntegramente al cierre.
+La seguridad, la auditoría y las pruebas se integran con las funcionalidades que las necesitan. El despliegue comenzará con un primer recorrido funcional apropiado, conforme a la arquitectura, sin reservarse íntegramente al cierre.
 
 ## 6. Representación gráfica de la planificación
 
-El [Gantt del proyecto](diagrams/planning/gantt.svg) muestra la secuencia
-general desde septiembre de 2026 hasta el depósito del 07/12, con escala
-mensual y fracciones orientativas dentro del mes.
+El [Gantt del proyecto](diagrams/planning/gantt.svg) muestra la secuencia general desde septiembre de 2026 hasta el depósito del 07/12, con escala mensual y fracciones orientativas dentro del mes.
 
 ![CafeRacer · Diagrama de Gantt del proyecto](diagrams/planning/gantt.svg)
 
 [Fuente Draw.io editable](diagrams/planning/gantt.drawio).
 
-Las filas se agrupan en diseño y documentación, implementación y cierre
-académico, sin codificar visualmente estados de ejecución. Las barras permiten
-distinguir el orden de I00–I06 y sus solapamientos, con I06 transversal.
-Su longitud no deriva automáticamente de las horas estimadas ni fija fechas
-diarias o semanales. Memoria no tiene estimación horaria documentada.
+Las filas se agrupan en diseño y documentación, implementación y cierre académico, sin codificar visualmente estados de ejecución. Las barras permiten distinguir el orden de I00–I06 y sus solapamientos, con I06 transversal. Su longitud no deriva automáticamente de las horas estimadas ni fija fechas diarias o semanales. Memoria no tiene estimación horaria documentada.
 
-Las entregas del 09/10 y 20/11 y el depósito del 07/12 aparecen como líneas
-verticales con etiquetas inferiores. La defensa se mantiene en 1.1, fuera
-del cronograma principal. El estado del proyecto se recoge en 2 y la
-referencia del 85 % corresponde únicamente a la segunda entrega.
+Las entregas del 09/10 y 20/11 y el depósito del 07/12 aparecen como líneas verticales con etiquetas inferiores. La defensa se mantiene en 1.1, fuera del cronograma principal. El estado del proyecto se recoge en 2 y la referencia del 85 % corresponde únicamente a la segunda entrega.
 
-El diagrama se mantendrá coordinado con la planificación y el Gantt de la
-memoria académica, elaborada conforme a la plantilla oficial.
+El diagrama se mantendrá coordinado con la planificación y el Gantt de la memoria académica, elaborada conforme a la plantilla oficial.
 
 ## 7. Seguimiento de resultados y desviaciones
 
 ### 7.1. Referencias de comparación
 
-Las estimaciones de 3 y 4 son las referencias de esfuerzo correspondientes
-a sus respectivos alcances. Git conserva la planificación original en
-`c6b5ad1` y el desglose de implementación en `bbe95b8`, permitiendo comparar
-versiones sin reproducir la historia de cada revisión.
+Las estimaciones de 3 y 4 son las referencias de esfuerzo correspondientes a sus respectivos alcances. Git conserva la planificación original en `c6b5ad1` y el desglose de implementación en `bbe95b8`, permitiendo comparar versiones sin reproducir la historia de cada revisión.
 
-Los desgloses o decisiones incorporados posteriormente no se atribuirán
-retrospectivamente a la planificación inicial. Los valores originales se
-mantendrán identificables al justificar cualquier revisión.
+Los desgloses o decisiones incorporados posteriormente no se atribuirán retrospectivamente a la planificación inicial. Los valores originales se mantendrán identificables al justificar cualquier revisión.
 
 ### 7.2. Evaluación por resultados
 
@@ -379,64 +262,34 @@ Cada fase, requisito o bloque se evaluará mediante:
 - Dedicación real agregada, únicamente cuando pueda acreditarse.
 - Entregables y resultados previstos frente a los alcanzados.
 - Cobertura de requisitos, casos de uso y pruebas, con sus evidencias.
-- Diferencias relevantes, causas conocidas y ajustes justificados de
-  alcance o prioridades.
+- Diferencias relevantes, causas conocidas y ajustes justificados de alcance o prioridades.
 
-El diseño documental ya dispone de los entregables de 2.1. Los resultados de
-implementación y verificación siguen pendientes; no se asignan porcentajes
-de avance ni duraciones reales sin evidencia.
+El diseño documental ya dispone de los entregables de 2.1. Los resultados de implementación y verificación siguen pendientes; no se asignan porcentajes de avance ni duraciones reales sin evidencia.
 
 ### 7.3. Riesgos y tratamiento de desviaciones
 
-La interdependencia de membresías, créditos y reservas, la concurrencia,
-la autorización y la infraestructura pueden alterar el esfuerzo previsto.
-La documentación y el cierre académico también requieren coordinación
-con la implementación.
+La interdependencia de membresías, créditos y reservas, la concurrencia, la autorización y la infraestructura pueden alterar el esfuerzo previsto. La documentación y el cierre académico también requieren coordinación con la implementación.
 
-Las desviaciones compararán valores y resultados correspondientes al mismo
-alcance. Se explicarán sus causas cuando se conozcan y se revisarán las
-estimaciones o prioridades sin modificar por sí solas requisitos, permisos,
-modelo de datos ni decisiones técnicas confirmadas.
+Las desviaciones compararán valores y resultados correspondientes al mismo alcance. Se explicarán sus causas cuando se conozcan y se revisarán las estimaciones o prioridades sin modificar por sí solas requisitos, permisos, modelo de datos ni decisiones técnicas confirmadas.
 
-Los ajustes editoriales no son desviaciones de ejecución. No se inventarán
-resultados para completar comparaciones ni se confundirá una previsión
-con una garantía de cumplimiento.
+Los ajustes editoriales no son desviaciones de ejecución. No se inventarán resultados para completar comparaciones ni se confundirá una previsión con una garantía de cumplimiento.
 
 ## 8. Evaluación final y presupuesto
 
 ### 8.1. Planificación inicial y final
 
-La evaluación final contrastará la planificación previa a la implementación
-con el desarrollo realmente acreditado, el Gantt y las causas de las
-desviaciones. Se conservarán las referencias de alcance y esfuerzo necesarias
-para justificar la comparación.
+La evaluación final contrastará la planificación previa a la implementación con el desarrollo realmente acreditado, el Gantt y las causas de las desviaciones. Se conservarán las referencias de alcance y esfuerzo necesarias para justificar la comparación.
 
 ### 8.2. Dedicación real agregada y totalización
 
-Al finalizar se incorporarán la dedicación real por requisito del RFTP o
-actividad transversal, el análisis de desviaciones y la totalización final en
-horas, sin atribuir una misma hora a varios requisitos o actividades. Se
-relacionarán con casos de uso, entregables, código, commits y resultados de
-pruebas y despliegue.
+Al finalizar se incorporarán la dedicación real por requisito del RFTP o actividad transversal, el análisis de desviaciones y la totalización final en horas, sin atribuir una misma hora a varios requisitos o actividades. Se relacionarán con casos de uso, entregables, código, commits y resultados de pruebas y despliegue.
 
-Las 141 horas estimadas del diseño previo, las 190 de implementación y su
-suma de 331 no sustituyen la dedicación real. Git acredita versionado y
-evolución técnica, pero no mide por sí mismo la duración del trabajo.
-No se incorporan todavía horas reales ni resultados de desarrollo.
+Las 141 horas estimadas del diseño previo, las 190 de implementación y su suma de 331 no sustituyen la dedicación real. Git acredita versionado y evolución técnica, pero no mide por sí mismo la duración del trabajo. No se incorporan todavía horas reales ni resultados de desarrollo.
 
 ### 8.3. Presupuesto por requisito
 
-El presupuesto recogerá el coste de desarrollo por requisito y su total,
-relacionado con la dedicación agregada y las evidencias anteriores.
-La memoria establece un coste horario de referencia de **25,00 €/h** y un
-presupuesto inicial de desarrollo de **8.275,00 €** para las **331 horas
-estimadas**: 141 de definición y diseño y 190 de implementación. Se excluye
-la preparación específica de la memoria y la defensa.
+El presupuesto recogerá el coste de desarrollo por requisito y su total, relacionado con la dedicación agregada y las evidencias anteriores. La memoria establece un coste horario de referencia de **25,00 €/h** y un presupuesto inicial de desarrollo de **8.275,00 €** para las **331 horas estimadas**: 141 de definición y diseño y 190 de implementación. Se excluye la preparación específica de la memoria y la defensa.
 
-Los costes de infraestructura se estiman por separado para los escenarios
-académico y comercial. Los costes reales y las desviaciones se evaluarán
-cuando existan datos verificables; las estimaciones no acreditan dedicación
-ni gasto reales.
+Los costes de infraestructura se estiman por separado para los escenarios académico y comercial. Los costes reales y las desviaciones se evaluarán cuando existan datos verificables; las estimaciones no acreditan dedicación ni gasto reales.
 
-El documento se mantendrá como referencia de planificación y evaluación
-del esfuerzo de CafeRacer.
+El documento se mantendrá como referencia de planificación y evaluación del esfuerzo de CafeRacer.

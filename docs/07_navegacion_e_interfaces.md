@@ -282,9 +282,7 @@ Las 16 maquetas de 11.2 representan 12 interfaces distintas y los patrones de la
 - Los valores finales de breakpoints, dimensiones y presentación de controles, mensajes y estados, y su comprobación en componentes reales. RD-01, AC-01 y EI-01 ya definen los criterios generales de los apartados 9 y 10 a partir de L-06.
 - La materialización de estados e interacciones no acreditados por las maquetas estáticas. La colección representativa de 11.2 está completada y aprobada. Los mapas se recogen en 4.8 y 11.1.
 - La presentación concreta de la consulta común de reservas y participantes y los parámetros de sus filtros contextuales, sin reabrir la ubicación funcional confirmada en N-05.
-- La implementación y las pruebas de navegación, incluido el tratamiento de
-  identificadores `BIGINT` en JavaScript sin pérdida de precisión, conforme a la
-  representación decimal como string de API-05/API-19.
+- La implementación y las pruebas de navegación, incluido el tratamiento de identificadores `BIGINT` en JavaScript sin pérdida de precisión, conforme a la representación decimal como string de API-05/API-19.
 - Las demás decisiones expresamente abiertas en los documentos de referencia, sin considerarlas resueltas por completar el inventario.
 
 La recuperación de contraseña continúa pendiente de decisión funcional y no se incorpora al inventario confirmado. Se conservan «Agenda» y «Mi cuenta» como entradas de navegación acordadas, sin introducir terminología de marca adicional.
@@ -311,12 +309,7 @@ La parte pública, «Mi cuenta», «Gestión de establecimientos» y «Administr
 
 Los segmentos estáticos utilizan los nombres acordados en las tablas. Los parámetros de recurso conservan sus nombres actuales, como `:establecimientoId`, `:rutaId`, `:eventoId`, `:salidaId` y `:productoId`, y utilizarán los identificadores numéricos de las entidades basados en las claves primarias `BIGINT` del [modelo de datos](05_modelo_de_datos.md#421-identidad-de-los-registros). Este criterio se aplica a las rutas públicas, personales cuando corresponda, de gestión y de administración. No se introducirán slugs, columnas ni mecanismos alternativos de generación de identificadores para las rutas iniciales. Las rutas son diseño documental, no rutas implementadas ni contratos de API.
 
-La validación de los identificadores y la autorización sobre el recurso
-corresponden al backend, independientemente de que el valor sea numérico o
-figure en una URL válida. Durante la implementación JavaScript deberá evitarse
-la pérdida de precisión al tratar valores `BIGINT`; API-05/API-19 definen su
-representación decimal como string; su aplicación y comprobación siguen
-pendientes, sin modificar el modelo de datos.
+La validación de los identificadores y la autorización sobre el recurso corresponden al backend, independientemente de que el valor sea numérico o figure en una URL válida. Durante la implementación JavaScript deberá evitarse la pérdida de precisión al tratar valores `BIGINT`; API-05/API-19 definen su representación decimal como string; su aplicación y comprobación siguen pendientes, sin modificar el modelo de datos.
 
 React y Express mantienen el mismo origen web. `/api/*` queda reservado para el backend y los recursos estáticos conservan su entrega propia. El fallback de la SPA deberá permitir acceso directo y recarga de rutas del frontend sin sustituir respuestas de la API por HTML ni capturar recursos estáticos. Su configuración y comprobación real permanecen pendientes conforme a AT-13.
 
@@ -1096,13 +1089,7 @@ Los diálogos deberán tener nombre comprensible, foco inicial adecuado, recorri
 
 Una consulta fallida podrá ofrecer reintento cuando sea seguro, sin convertirlo en reenvío de una operación de negocio. Las mutaciones sensibles no se reintentarán automáticamente sin garantías adecuadas de idempotencia, conforme a AT-14 y [AT-21](06_arquitectura.md#54-at-21--transacciones-concurrencia-e-idempotencia).
 
-Si se pierde la respuesta de una reserva, transferencia, ajuste o confirmación,
-no se asumirá que no hubo efectos. Se consultará el estado persistido autorizado
-antes de decidir si puede repetirse con seguridad. Una consulta de historial o
-un nuevo identificador de transferencia no garantizan por sí solos reconocer una
-operación anterior; los contratos para duplicados y resultados ambiguos están
-definidos en el documento 09, conforme a AT-21; su integración y verificación
-siguen pendientes.
+Si se pierde la respuesta de una reserva, transferencia, ajuste o confirmación, no se asumirá que no hubo efectos. Se consultará el estado persistido autorizado antes de decidir si puede repetirse con seguridad. Una consulta de historial o un nuevo identificador de transferencia no garantizan por sí solos reconocer una operación anterior; los contratos para duplicados y resultados ambiguos están definidos en el documento 09, conforme a AT-21; su integración y verificación siguen pendientes.
 
 La recuperación de sesión o de protección CSRF respetará AT-09 y AT-19, sin exponer tokens ni repetir indiscriminadamente operaciones sensibles. Se informará del estado conocido y de la continuación segura disponible. Mientras no pueda determinarse el resultado, no se presentará una confirmación de éxito ni se promoverá un reenvío que pueda duplicar efectos.
 
@@ -1112,14 +1099,7 @@ Los patrones se presentarán mediante mensajes de formulario, avisos contextuale
 
 EI-01 conecta los patrones de P-01–P-04 y los recorridos del apartado 5 con las condiciones de R02, R03, R04 y R07–R12 y sus casos de uso ya inventariados. El bloqueo de un botón o un mensaje de confirmación no sustituye validación, autorización, capacidad, saldo, protección de reservas, devolución única ni consistencia transaccional en el backend.
 
-Quedan definidos documentalmente el tratamiento general de estados, las
-confirmaciones selectivas y los criterios de continuación. Las maquetas y la
-biblioteca aportan referencias visuales; permanecen pendientes los estados no
-representados, textos concretos, ajustes técnicos de tokens, implementación de
-foco y anuncios accesibles, integración de los contratos de errores y
-recuperación de la API ya definidos, sesiones y caché y ejecución de pruebas.
-Completar EI-01 no acredita componentes implementados ni resultados funcionales,
-responsive o de accesibilidad.
+Quedan definidos documentalmente el tratamiento general de estados, las confirmaciones selectivas y los criterios de continuación. Las maquetas y la biblioteca aportan referencias visuales; permanecen pendientes los estados no representados, textos concretos, ajustes técnicos de tokens, implementación de foco y anuncios accesibles, integración de los contratos de errores y recuperación de la API ya definidos, sesiones y caché y ejecución de pruebas. Completar EI-01 no acredita componentes implementados ni resultados funcionales, responsive o de accesibilidad.
 
 ## 11. Diagramas, diseño visual y seguimiento
 
@@ -1215,9 +1195,7 @@ Permanecen pendientes:
 
 - Selección técnica final de las fuentes utilizadas, traducción y ajustes justificados de tokens a CSS, recursos gráficos e iconografía definitivos y estados no representados.
 - Breakpoints, dimensiones y concreciones visuales y responsive que deban ajustarse y comprobarse durante el desarrollo.
-- Rutas secundarias todavía no cerradas e integración de sesiones, caché,
-  errores y recuperación conforme a los [contratos de API](09_contratos_api.md)
-  ya definidos; otros detalles expresamente abiertos en la documentación estable.
+- Rutas secundarias todavía no cerradas e integración de sesiones, caché, errores y recuperación conforme a los [contratos de API](09_contratos_api.md) ya definidos; otros detalles expresamente abiertos en la documentación estable.
 - Implementación y ejecución de pruebas funcionales, de seguridad, responsive y de accesibilidad, combinando los métodos previstos en 9.3; no se registran como realizadas.
 
 El 01/11/2026 queda cerrado el diseño previo de navegación e interfaces, con ambos mapas y el diseño visual representativo revisados y aprobados por el autor. Los pendientes anteriores corresponden a su implementación y comprobación. No declara conformidad WCAG ni funcionalidades implementadas o verificadas.

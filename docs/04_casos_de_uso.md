@@ -90,19 +90,13 @@ Los siguientes comportamientos se integrarán en los casos de uso correspondient
 
 Las operaciones automáticas sin interacción directa de un actor se documentarán dentro de los requisitos y comportamientos funcionales que las originan.
 
-### 2.5 Información pendiente de diseño
+### 2.5 Diseño documental completado y aspectos pendientes de implementación
 
 Las especificaciones podrán identificar entidades conceptuales y recursos implicados cuando estén definidos funcionalmente.
 
 Las tablas y campos están definidos en el [modelo de datos](05_modelo_de_datos.md), y las responsabilidades y tecnologías generales, en [arquitectura](06_arquitectura.md). No se duplican aquí esos inventarios.
 
-El diseño general de las interfaces, la navegación y los componentes de diseño
-está definido en [navegación e interfaces](07_navegacion_e_interfaces.md), con
-una colección visual representativa que no sustituye al inventario completo. Los
-[contratos de API](09_contratos_api.md) están definidos documentalmente en
-API-B01–API-B12 y revisados transversalmente en API-B13. Las menciones de diseño
-de las fichas remiten a estas fuentes; permanecen pendientes los ajustes de
-implementación, los componentes y clases de código y las pruebas.
+El diseño general de las interfaces, la navegación y los componentes de diseño está definido en [navegación e interfaces](07_navegacion_e_interfaces.md), con una colección visual representativa que no sustituye al inventario completo. Los [contratos de API](09_contratos_api.md) están definidos documentalmente en API-B01–API-B12 y revisados transversalmente en API-B13. Las menciones de diseño de las fichas remiten a estas fuentes; permanecen pendientes los ajustes de implementación, los componentes y clases de código y las pruebas.
 
 ---
 
@@ -381,9 +375,7 @@ La definición técnica de los componentes y clases está **pendiente**.
 
 La consulta de establecimientos requerirá operaciones de backend para recuperar los establecimientos activos y su información pública.
 
-La estructura concreta de componentes frontend y módulos backend se determinará
-durante la implementación, conforme a [arquitectura](06_arquitectura.md) y a los
-contratos HTTP ya definidos en el documento 09.
+La estructura concreta de componentes frontend y módulos backend se determinará durante la implementación, conforme a [arquitectura](06_arquitectura.md) y a los contratos HTTP ya definidos en el documento 09.
 
 #### CU-01 · Observaciones y límites
 

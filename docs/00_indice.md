@@ -56,9 +56,7 @@ Actualmente se dispone de:
 - [diagrama UML de componentes](diagrams/architecture/components.svg) y [fuente editable](diagrams/architecture/components.drawio)
 - [diagrama UML de despliegue y comunicaciones](diagrams/architecture/deployment.svg) y [fuente editable](diagrams/architecture/deployment.drawio)
 - [mapa general de navegación](diagrams/navigation/general.svg), [mapa de gestión y administración](diagrams/navigation/management.svg) y [fuente editable de dos páginas](diagrams/navigation/navigation.drawio)
-- [Diagrama de Gantt del proyecto](diagrams/planning/gantt.svg) y
-  [fuente editable](diagrams/planning/gantt.drawio): escala mensual orientativa
-  y estimaciones de esfuerzo
+- [Diagrama de Gantt del proyecto](diagrams/planning/gantt.svg) y [fuente editable](diagrams/planning/gantt.drawio): escala mensual orientativa y estimaciones de esfuerzo
 - fuentes editables en Draw.io y exportaciones SVG destinadas a documentación y memoria
 - [fuente editable Figma](../design/figma/CafeRacer.fig), [12 maquetas de escritorio](../design/interfaces/desktop/) y [cuatro adaptaciones móviles](../design/interfaces/mobile/), relacionadas con IF y familias en [11.2 de navegación e interfaces](07_navegacion_e_interfaces.md#112-diseño-visual-de-interfaces-representativas); biblioteca Figma de 41 componentes y variantes
 
@@ -78,13 +76,7 @@ El flujo principal actual es: **Contexto y alcance → Actores y permisos → RF
 
 Cada documento debe apoyarse en las decisiones ya consolidadas en los anteriores sin duplicarlas innecesariamente.
 
-La [planificación y evaluación del esfuerzo](08_planificacion_y_seguimiento.md)
-organiza fases, bloques, dependencias y prioridades, con estimaciones agregadas
-y referencias a entregables. Distingue el esfuerzo estimado de la dedicación
-real acreditada y permite analizar resultados, desviaciones y presupuesto
-por requisito. Las fechas académicas oficiales se recogen por separado;
-la planificación evita cronologías internas innecesarias y mantiene
-comparables las estimaciones de referencia y los resultados.
+La [planificación y evaluación del esfuerzo](08_planificacion_y_seguimiento.md) organiza fases, bloques, dependencias y prioridades, con estimaciones agregadas y referencias a entregables. Distingue el esfuerzo estimado de la dedicación real acreditada y permite analizar resultados, desviaciones y presupuesto por requisito. Las fechas académicas oficiales se recogen por separado; la planificación evita cronologías internas innecesarias y mantiene comparables las estimaciones de referencia y los resultados.
 
 Cuando una decisión posterior obligue a modificar documentación previa, deberán actualizarse los documentos afectados para mantener la coherencia y la trazabilidad del proyecto.
 
@@ -134,23 +126,7 @@ Los apartados 5 y 6 documentan REC-01–REC-10 y L-01–L-06, con recorridos y l
 
 Los apartados 9 y 10 definen RD-01, AC-01 y EI-01: adaptación mobile-first sin pérdida de funciones autorizadas, WCAG 2.2 AA como objetivo, comprobaciones de accesibilidad y responsive previstas y tratamiento común de carga, actualización, vacíos, validación, operaciones y acceso protegido. Incluyen confirmaciones selectivas y recuperación segura ante resultados inciertos, manteniendo la autorización y consistencia en el backend. Estos bloques quedan definidos documentalmente, sin acreditar conformidad ni pruebas ejecutadas.
 
-El cierre documental del 01/11/2026 incorpora 12 maquetas de escritorio y cuatro
-adaptaciones móviles de 12 interfaces distintas, seleccionadas para representar
-las ocho familias; el inventario funcional conserva IF-01–IF-34. Se dispone de
-fuente `.fig`, 16 WebP y biblioteca de 41 componentes reutilizables, comprobada
-mediante el conector de Figma. Inter, Oswald, Barlow Condensed y Lobster y los
-valores de tokens describen las maquetas actuales; su selección técnica,
-traducción a CSS y ajustes justificados se comprobarán durante el desarrollo.
-Permanecen pendientes contraste en componentes reales, iconografía y recursos
-gráficos definitivos, estados no representados, breakpoints y dimensiones que
-deban comprobarse al desarrollar y rutas secundarias todavía no cerradas.
-También quedan pendientes implementación y pruebas funcionales, de seguridad,
-responsive y de accesibilidad y las demás concreciones técnicas abiertas,
-incluida la implementación y verificación del tratamiento JavaScript de
-identificadores `BIGINT` conforme a API-05/API-19. Los contratos de API, errores
-y recuperación de operaciones están definidos en el documento 09 y preceden a la
-implementación afectada. El diseño previo queda cerrado; estas concreciones
-corresponden a implementación y pruebas.
+El cierre documental del 01/11/2026 incorpora 12 maquetas de escritorio y cuatro adaptaciones móviles de 12 interfaces distintas, seleccionadas para representar las ocho familias; el inventario funcional conserva IF-01–IF-34. Se dispone de fuente `.fig`, 16 WebP y biblioteca de 41 componentes reutilizables, comprobada mediante el conector de Figma. Inter, Oswald, Barlow Condensed y Lobster y los valores de tokens describen las maquetas actuales; su selección técnica, traducción a CSS y ajustes justificados se comprobarán durante el desarrollo. Permanecen pendientes contraste en componentes reales, iconografía y recursos gráficos definitivos, estados no representados, breakpoints y dimensiones que deban comprobarse al desarrollar y rutas secundarias todavía no cerradas. También quedan pendientes implementación y pruebas funcionales, de seguridad, responsive y de accesibilidad y las demás concreciones técnicas abiertas, incluida la implementación y verificación del tratamiento JavaScript de identificadores `BIGINT` conforme a API-05/API-19. Los contratos de API, errores y recuperación de operaciones están definidos en el documento 09 y preceden a la implementación afectada. El diseño previo queda cerrado; estas concreciones corresponden a implementación y pruebas.
 
 La implementación de la aplicación todavía no ha comenzado y los servicios no se consideran configurados ni desplegados. La [planificación inicial](08_planificacion_y_seguimiento.md) es provisional y su seguimiento permanece activo. El diseño previo de navegación e interfaces está cerrado y aprobado; su cierre documental no acredita implementación, infraestructura ni pruebas ejecutadas. IF-05 conserva la descarga GPX con orientación mediante popup para usuarios sin autorización y comprobación efectiva de cuenta y membresía activas en el backend; sus enlaces de mapas y GPS son salidas externas, sin navegación GPS ofrecida por CafeRacer.
 
@@ -166,37 +142,7 @@ API-B03 y sus [siete apartados](09_contratos_api.md#45-seguimiento-interno-de-ap
 
 La solicitud inicial incluye aceptación expresa y las nuevas aceptaciones conservan su identificador. El cambio de mes exige nueva aceptación; también la expiración durante una renovación pendiente cuando cambian las condiciones económicas o el periodo ofrecidos y aceptados, incluso dentro del mismo mes. Esta concreción se integra de forma puntual en `01`, R03 y CU-09/CU-25. Se mantiene la diferencia con la reducción ordinaria de días facturables por confirmar más tarde dentro del mismo mes, que no exige por sí sola nueva aceptación.
 
-API-B04 incorpora API-122–API-144 y queda DEFINIDO DOCUMENTALMENTE junto con sus
-[seis apartados](09_contratos_api.md#46-seguimiento-interno-de-api-b04), tras la
-[revisión integral del 02/11/2026](api/b04_sistema_de_creditos.md#resultado-de-la-revisión-integral-de-api-b04).
-Incluye 27 ejemplos HTTP ilustrativos, 14 relaciones de trazabilidad y 23
-escenarios previstos, sin acreditar ejecución de contratos ni pruebas superadas.
-Se documentan consultas, ajustes y transferencias, incluida la identidad UUID v4
-generada por el cliente, validada y reutilizada por el backend. El POST
-definitivo constituye la confirmación expresa del ajuste previamente revisado en
-interfaz. La transferencia recibe transferOperationId obligatorio en el cuerpo
-estricto; devuelve 201 al crear, 200 al reconocer la misma operación y 409 si el
-UUID se reutiliza con datos distintos. Su respuesta conserva el saldo
-promocional histórico del cargo, sin exponer el saldo personal del beneficiario.
-La actividad exigida al administrador se distingue de la posible desactivación
-del titular ajustado. API-136–API-144 concretan ejecución diaria con Vercel Cron
-Jobs, recuperación de asignaciones pendientes y efectos internos de consumos y
-devoluciones, además de integridad y auditoría. La ruta técnica protegida
-comparte la lógica transaccional del backend y mantiene pendientes
-configuración, cuotas, seguridad y pruebas de ejecución. El diseño de reservas y
-consultas de auditoría está definido en API-B09/API-B12; su revisión transversal
-se recoge en API-B13. API-B09 y API-B12 conservan las dependencias de reservas y
-auditoría funcional. La coordinación documentada requiere todavía validación del
-protocolo global, límites y esperas de reintentos e implementación y pruebas
-reales. Las condiciones de cálculo y la solicitud pendiente ya se concretan en
-API-95/API-99; no se amplía el historial de la membresía. Se mantienen las
-dependencias con API-B04 y AT-21. También siguen pendientes las concreciones
-técnicas generales, la biblioteca y parámetros de Argon2id, el dominio de las
-URI de problema de API-37, configuración, implementación y pruebas. La
-recuperación de contraseñas olvidadas continúa pendiente de decisión funcional.
-Las dependencias con créditos, reservas y trazabilidad conservan cobertura
-parcial hasta implementarse y probarse. La implementación y las pruebas no han
-comenzado.
+API-B04 incorpora API-122–API-144 y queda DEFINIDO DOCUMENTALMENTE junto con sus [seis apartados](09_contratos_api.md#46-seguimiento-interno-de-api-b04), tras la [revisión integral del 02/11/2026](api/b04_sistema_de_creditos.md#resultado-de-la-revisión-integral-de-api-b04). Incluye 27 ejemplos HTTP ilustrativos, 14 relaciones de trazabilidad y 23 escenarios previstos, sin acreditar ejecución de contratos ni pruebas superadas. Se documentan consultas, ajustes y transferencias, incluida la identidad UUID v4 generada por el cliente, validada y reutilizada por el backend. El POST definitivo constituye la confirmación expresa del ajuste previamente revisado en interfaz. La transferencia recibe transferOperationId obligatorio en el cuerpo estricto; devuelve 201 al crear, 200 al reconocer la misma operación y 409 si el UUID se reutiliza con datos distintos. Su respuesta conserva el saldo promocional histórico del cargo, sin exponer el saldo personal del beneficiario. La actividad exigida al administrador se distingue de la posible desactivación del titular ajustado. API-136–API-144 concretan ejecución diaria con Vercel Cron Jobs, recuperación de asignaciones pendientes y efectos internos de consumos y devoluciones, además de integridad y auditoría. La ruta técnica protegida comparte la lógica transaccional del backend y mantiene pendientes configuración, cuotas, seguridad y pruebas de ejecución. El diseño de reservas y consultas de auditoría está definido en API-B09/API-B12; su revisión transversal se recoge en API-B13. API-B09 y API-B12 conservan las dependencias de reservas y auditoría funcional. La coordinación documentada requiere todavía validación del protocolo global, límites y esperas de reintentos e implementación y pruebas reales. Las condiciones de cálculo y la solicitud pendiente ya se concretan en API-95/API-99; no se amplía el historial de la membresía. Se mantienen las dependencias con API-B04 y AT-21. También siguen pendientes las concreciones técnicas generales, la biblioteca y parámetros de Argon2id, el dominio de las URI de problema de API-37, configuración, implementación y pruebas. La recuperación de contraseñas olvidadas continúa pendiente de decisión funcional. Las dependencias con créditos, reservas y trazabilidad conservan cobertura parcial hasta implementarse y probarse. La implementación y las pruebas no han comenzado.
 
 API-B05 y sus [seis apartados](09_contratos_api.md#47-seguimiento-interno-de-api-b05) quedan DEFINIDOS DOCUMENTALMENTE tras la [revisión integral del 03/11/2026](api/b05_gestion_y_localizacion_de_establecimientos.md#resultado-de-la-revisión-integral-de-api-b05), con API-145–API-161. Documentan administración de establecimientos y servicios, edición operativa del gestor asignado, cambios de estado y proximidad en React, con trazabilidad a R05F03–R05F06, CU-02/CU-16/CU-23 e IF-02/IF-03/IF-19/IF-26. API-157 amplía expresamente API-09: el resumen público incorpora latitude y longitude como números obligatorios; se actualizan los ejemplos y la herencia del detalle sin reescribir la revisión original de B01 del 02/11/2026. La proximidad reutiliza el listado público sin endpoint adicional, envío al backend ni persistencia de coordenadas del visitante. API-B01–API-B05 conservan sus cierres; API-B06 y API-B07 conservan su cierre y API-B13 recoge el cierre transversal. El catálogo de demostración, la materialización y validación transaccional conforme a AT-21, las imágenes en B11 y la implementación y pruebas continúan pendientes.
 
