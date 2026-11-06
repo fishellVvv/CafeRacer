@@ -278,7 +278,7 @@ Las tablas de 3.2–3.6 cubren CU-01–CU-29 mediante IF-01–IF-32 y las accion
 Las 16 maquetas de 11.2 representan 12 interfaces distintas y los patrones de las ocho familias; no sustituyen ni reducen el inventario funcional de 34 interfaces. No se requiere maquetar las restantes antes de implementar. Permanecen pendientes:
 
 - Las rutas secundarias de detalle, creación y edición cuya separación en páginas todavía no se ha cerrado; la composición visual detallada de menús y los mecanismos concretos de cambio entre espacios.
-- La traducción a componentes reales de los layouts y patrones diseñados, la selección técnica final de tipografías y tokens y los recursos gráficos definitivos. El filtro visual de Agenda está representado conforme a P-04, sin añadir otros filtros.
+- La traducción a componentes reales de los layouts y patrones diseñados, la materialización de la tipografía y los tokens aprobados en 7 y los recursos gráficos definitivos. El filtro visual de Agenda está representado conforme a P-04, sin añadir otros filtros.
 - Los valores finales de breakpoints, dimensiones y presentación de controles, mensajes y estados, y su comprobación en componentes reales. RD-01, AC-01 y EI-01 ya definen los criterios generales de los apartados 9 y 10 a partir de L-06.
 - La materialización de estados e interacciones no acreditados por las maquetas estáticas. La colección representativa de 11.2 está completada y aprobada. Los mapas se recogen en 4.8 y 11.1.
 - La presentación concreta de la consulta común de reservas y participantes y los parámetros de sus filtros contextuales, sin reabrir la ubicación funcional confirmada en N-05.
@@ -645,9 +645,9 @@ L-01–L-06 concretan estructura y responsabilidades y se complementan con la ba
 
 ## 7. Identidad visual y componentes
 
-**Estado:** V-01–V-05 DOCUMENTADAS — SISTEMA VISUAL Y COMPONENTES DEFINIDOS EN FIGMA — TRADUCCIÓN A CSS Y VALIDACIÓN EN COMPONENTES REALES PENDIENTES.
+**Estado:** V-01–V-05 DOCUMENTADAS — CONCRECIONES DEL SISTEMA VISUAL APROBADAS DOCUMENTALMENTE — IMPLEMENTACIÓN Y VALIDACIÓN EN COMPONENTES REALES PENDIENTES.
 
-La referencia visual aprobada es el diseño editable de Figma y sus exportaciones, localizados en 11.2. La página «00 · Guía visual» reúne fundamentos y biblioteca. Las decisiones siguientes concretan AT-15 para la parte pública, «Mi cuenta», gestión y administración, sin acreditar CSS ni componentes implementados. Los valores de las maquetas podrán ajustarse justificadamente al desarrollar.
+La referencia visual aprobada es el diseño editable de Figma y sus exportaciones, localizados en 11.2. La página «00 · Guía visual» reúne fundamentos y biblioteca. Las decisiones siguientes concretan AT-15 para la parte pública, «Mi cuenta», gestión y administración, sin acreditar CSS ni componentes implementados. Se distinguen las referencias históricas de las maquetas de las concreciones posteriores aprobadas para implementación, que prevalecen donde revisan expresamente aquellas referencias. Se conserva el resto del diseño aprobado; sus ajustes durante el desarrollo deberán estar justificados y comprobados.
 
 ### 7.1. V-01 · Dirección estética
 
@@ -663,9 +663,9 @@ Los recursos gráficos y contenidos de ejemplo de las maquetas no se consideran 
 
 ### 7.2. V-02 · Esquema cromático
 
-**Estado:** ESQUEMA DEL DISEÑO FIGMA DOCUMENTADO — VALORES DE REFERENCIA PARA LA IMPLEMENTACIÓN.
+**Estado:** PALETAS Y COLORES SEMÁNTICOS DE FIGMA CONSERVADOS Y APROBADOS PARA IMPLEMENTACIÓN — CONTRASTE PENDIENTE DE COMPROBAR.
 
-La guía visual utiliza variables de paleta `palette/pizarra`, `palette/cafe`, `palette/acero` y `palette/teja`, separadas de los tokens semánticos `color/*`. La consulta de solo lectura mediante el conector de Figma del 01/11/2026 permite registrar los siguientes valores actuales; sustituyen las aproximaciones iniciales de este apartado, sin declararlos valores CSS definitivos ni combinaciones de contraste verificadas.
+Se mantienen las cuatro paletas primitivas Pizarra, Café, Acero y Teja, representadas en la guía visual por `palette/pizarra`, `palette/cafe`, `palette/acero` y `palette/teja`, separadas de los tokens semánticos `color/*` ya definidos. La consulta de solo lectura mediante el conector de Figma del 01/11/2026 permitió registrar los valores siguientes, que sustituyeron las aproximaciones iniciales. Su conservación se aprueba para la implementación; no acredita CSS incorporado ni combinaciones de contraste verificadas.
 
 | Token semántico de Figma | Referencia de paleta | Valor del diseño |
 | --- | --- | --- |
@@ -683,13 +683,15 @@ La guía visual utiliza variables de paleta `palette/pizarra`, `palette/cafe`, `
 | `color/border` | `palette/acero/700` | `#30475D` |
 | `color/border-control` | `palette/acero/500` | `#67788B` |
 
-La tabla resume responsabilidades y alias comprobados; el catálogo completo permanece en la fuente Figma. La traducción a CSS verificará su uso real, legibilidad y contraste y podrá introducir ajustes justificados conservando la identidad.
+La tabla resume responsabilidades y alias comprobados; el catálogo completo permanece en la fuente Figma. La traducción a CSS verificará su uso real, legibilidad y contraste. Si una combinación presenta problemas, se registrará la necesidad de revisarla durante la implementación, sin cambiar unilateralmente la paleta aprobada.
+
+La interfaz utilizará colores sólidos, sin degradados CSS, en fondos, tarjetas, superficies, botones y superposiciones de color. Las fotografías y los recursos gráficos propios conservarán su tratamiento correspondiente. Esta decisión no modifica los valores de la paleta.
 
 Los fondos generales serán marino y grafito azulado; paneles y tarjetas se diferenciarán tonalmente, reforzando sus límites cuando sea necesario. Titulares y textos principales utilizarán crema o blanco cálido; la información secundaria deberá seguir siendo legible.
 
 Las acciones principales tendrán relleno crema y texto oscuro. Las secundarias usarán superficies oscuras, bordes y textos con contraste suficiente. El rojo teja se reservará para pequeños iconos, líneas, etiquetas o motivos puntuales: no será dominante ni el estilo habitual de los botones principales. El acero azulado servirá de apoyo, sin asumir que cualquier uso como borde o texto tiene contraste suficiente.
 
-Los colores de estado tendrán significado funcional y no se emplearán indiscriminadamente como decoración. El acento de marca no determina por sí solo el color de error, advertencia o acción destructiva. Las combinaciones y sus variantes de interacción podrán ajustarse para cumplir los objetivos de legibilidad y contraste sin cambiar esta dirección visual.
+Los colores de estado tendrán significado funcional y no se emplearán indiscriminadamente como decoración. El acento de marca no determina por sí solo el color de error, advertencia o acción destructiva. Las combinaciones y sus variantes de interacción deberán comprobarse según AC-01; cualquier ajuste necesario se registrará y revisará antes de modificar los valores aprobados.
 
 ### 7.3. V-03 · Tema visual
 
@@ -701,9 +703,11 @@ El alcance inicial no incluye selector claro/oscuro, un segundo tema ni persiste
 
 ### 7.4. V-04 · Tipografía y jerarquía
 
-**Estado:** TIPOGRAFÍAS Y JERARQUÍAS DEL DISEÑO FIGMA DOCUMENTADAS — SELECCIÓN TÉCNICA FINAL PENDIENTE.
+**Estado:** ANTONIO Y MANROPE Y SUS ESCALAS DE ESCRITORIO Y MÓVIL APROBADAS — INCORPORACIÓN DE FUENTES, LEGIBILIDAD Y ACCESIBILIDAD PENDIENTES DE VERIFICACIÓN.
 
-Las maquetas utilizan Inter, Oswald, Barlow Condensed y Lobster. La consulta de los estilos locales de Figma confirma 21 estilos tipográficos organizados en `typography/brand`, `heading`, `body`, `navigation`, `action` y `meta`. Se registran ejemplos representativos, sin reproducir todas sus propiedades:
+#### 7.4.1. Referencia histórica del diseño Figma
+
+Las maquetas aprobadas utilizan Inter, Oswald, Barlow Condensed y Lobster. La consulta de los estilos locales de Figma confirmó 21 estilos tipográficos organizados en `typography/brand`, `heading`, `body`, `navigation`, `action` y `meta`. Se conservan ejemplos representativos como trazabilidad del diseño previo; no constituyen la selección vigente para implementar el frontend:
 
 | Uso y estilo de Figma, bajo `typography/` | Familia y peso actuales | Tamaño / interlineado en Figma |
 | --- | --- | --- |
@@ -717,27 +721,48 @@ Las maquetas utilizan Inter, Oswald, Barlow Condensed y Lobster. La consulta de 
 | Sección · `heading/section` | Barlow Condensed Bold | 35 px / automático |
 | Tarjeta · `heading/card` | Barlow Condensed Bold | 29 px / automático |
 
-La jerarquía distinguirá título de página, encabezados de sección, información principal, texto de apoyo, etiquetas y valores. En los dashboards, el indicador y su denominación deben leerse conjuntamente; en tablas y formularios prevalecen claridad y comparación. Los encabezados visuales deberán corresponder a una estructura semántica coherente.
+#### 7.4.2. Selección aprobada para implementación
 
-Estas familias, pesos y escalas describen el diseño actual; no constituyen una selección técnica definitiva para el frontend. Se revisarán legibilidad, accesibilidad, disponibilidad, licencias y rendimiento antes de incorporar fuentes. El interlineado automático de Figma no fija por sí solo un valor CSS. No se añaden dependencias ni archivos de fuentes en este cierre.
+Se aprueban Antonio para titulares y Manrope para textos e interfaz. El logotipo utilizará su propio recurso gráfico. Esta selección sustituye las familias y medidas tipográficas anteriores como referencia de implementación, sin modificar los archivos Figma ni sus exportaciones en esta intervención.
+
+| Familia | Uso | Escritorio | Móvil | Peso |
+| --- | --- | --- | --- | --- |
+| Antonio | Hero | 80 px | 48 px | 700 |
+| Antonio | Título de página | 64 px | 40 px | 700 |
+| Antonio | Título de sección | 24 px | 20 px | 700 |
+| Antonio | Título de tarjeta | 20 px | 18 px | 700 |
+| Manrope | Navegación | 10 px | 10 px | 500 |
+| Manrope | Introducción hero | 16 px | 16 px | 400 |
+| Manrope | Texto general | 14 px | 14 px | 400 |
+| Manrope | Descripción de tarjetas | 12 px | 12 px | 400 |
+| Manrope | Título de actividades | 14 px | 14 px | 600 |
+| Manrope | Metadatos de actividades | 10 px | 10 px | 500 |
+| Manrope | Descripción de actividades | 10 px | 10 px | 400 |
+| Manrope | Botones y enlaces de acción | 14 px | 14 px | 700 |
+
+Las medidas aprobadas se trasladarán a `rem`. Se emplearán tamaños fluidos mediante `clamp()` donde resulte conveniente, principalmente en los titulares de Antonio; sus condiciones concretas de interpolación se definirán al implementar. Se mantendrán constantes los tamaños indicados de Manrope: los textos de 10 px no aumentarán en móvil por decisión visual expresa. La legibilidad, ampliación y accesibilidad se comprobarán en la aplicación real; cualquier modificación visual adicional deberá revisarse antes de incorporarla. Los interlineados CSS tampoco quedan fijados por el interlineado automático de las maquetas. Disponibilidad, licencias, carga y rendimiento se verificarán antes de incorporar las fuentes; esta aprobación no añade archivos de fuentes, dependencias ni estilos.
+
+La jerarquía distinguirá título de página, encabezados de sección, información principal, texto de apoyo, etiquetas y valores. En los dashboards, el indicador y su denominación deben leerse conjuntamente; en tablas y formularios prevalecen claridad y comparación. Los encabezados visuales deberán corresponder a una estructura semántica coherente.
 
 ### 7.5. V-05 · Design Tokens y sistema de componentes
 
-**Estado:** VARIABLES Y ESTILOS DE DISEÑO DEFINIDOS EN FIGMA — ESTRATEGIA CSS CONFIRMADA, SIN IMPLEMENTACIÓN.
+**Estado:** TOKENS Y ORGANIZACIÓN DE ESTILOS APROBADOS DOCUMENTALMENTE — SIN IMPLEMENTACIÓN.
 
 Se utilizarán CSS estándar, CSS Modules y CSS Custom Properties según [AT-15](06_arquitectura.md#36-at-15--estrategia-css-y-sistema-de-design-tokens). Los primitivos expresarán valores de referencia; los semánticos, su finalidad; los tokens específicos de componente serán opcionales cuando aporten una diferencia real. Los componentes consumirán preferentemente tokens semánticos, evitando colores dispersos y alias innecesarios.
+
+Los tokens se separarán por responsabilidad: paleta, colores semánticos, espaciado, tamaños y tipografía, conforme a la organización aprobada en AT-15. Se adopta una base de espaciado de 8 px, con incrementos de 4 px cuando sean necesarios, utilizando `rem` para espaciados y tamaños tipográficos. Las referencias numéricas siguientes conservan la procedencia de Figma; la selección tipográfica vigente es la de 7.4.2 y las concreciones de controles y estados se recogen en 7.8. No se exige un archivo ni un token por cada propiedad.
 
 | Categoría | Referencia actual en Figma | Traducción prevista |
 | --- | --- | --- |
 | Paleta y colores semánticos | `palette/*` y `color/*`, con alias de 7.2 | Separar valores y responsabilidades; los nombres CSS se concretarán al implementar. |
-| Tipografía | Estilos `typography/*` de 7.4 | Familias, pesos y jerarquías compartidos, sujetos a comprobación técnica. |
+| Tipografía | Estilos históricos `typography/*` de 7.4.1 | Aplicar la selección aprobada de 7.4.2; incorporar y comprobar familias, pesos y jerarquías compartidos. |
 | Espaciado | `spacing/4`, `/8`, `/16`, `/24`, `/32`, `/40`, `/48`, `/64`, `/80`, `/96`, `/128` | Valores respectivos de 4–128 px en el diseño; reutilizar la escala necesaria en CSS. |
 | Radios | `radius/4`, `/8`, `/16`, `/24` | 4, 8, 16 y 24 px en Figma, ajustables al materializar los componentes. |
 | Alturas de controles | `size/control/40`, `/48`, `/56` | 40, 48 y 56 px en las referencias; no fijan por sí solas todos los tamaños responsive. |
 | Trazos | `stroke/default`, `stroke/accent` | 1 y 3 px en el diseño actual. |
 | Estados y foco | Criterios de AC-01 y EI-01 | Completar y verificar sus combinaciones reales; la biblioteca visual no acredita todos los estados implementados. |
 
-La consulta directa confirma las escalas numéricas resumidas. Figma conserva las demás variables, estilos y dimensiones de componentes; no se exige transcribirlos exhaustivamente ni crear un token CSS por propiedad. Conforme a AT-15, el sistema básico deberá materializarse desde el primer incremento del frontend mediante CSS Custom Properties, con ajustes justificados y comprobados. Esta fase no crea CSS ni fija una correspondencia automática entre nombres Figma y nombres de código.
+La consulta directa confirmó las escalas numéricas resumidas. Figma conserva las demás variables, estilos y dimensiones de componentes; no se exige transcribirlos exhaustivamente ni crear un token CSS por propiedad. Conforme a AT-15, el sistema básico deberá materializarse desde el primer incremento del frontend mediante CSS Custom Properties, con ajustes justificados y comprobados. Esta fase documental no crea CSS ni fija una correspondencia automática entre nombres Figma y nombres de código.
 
 ### 7.6. Catálogo inicial de componentes conceptuales
 
@@ -759,7 +784,7 @@ El catálogo siguiente resume esas responsabilidades y complementa L-01–L-06, 
 | Indicadores de resumen | Valor y denominación legibles; presentación sobria | Mostrar datos o recuentos existentes de IF-13, IF-33 e IF-34, sin analítica avanzada. |
 | Presentación de imágenes | Encuadre coherente y lectura de contenido adyacente | Respetar principal y orden disponibles; prever ausencia de imagen y alternativas textuales según su función. |
 
-La distinción visual de un control no modifica autorizaciones, validaciones ni garantías transaccionales. Los diálogos y estados asociados no crean por sí solos nuevas páginas. La iconografía definitiva y los recursos gráficos concretos se seleccionarán durante la implementación, sin incorporar bibliotecas no confirmadas.
+La distinción visual de un control no modifica autorizaciones, validaciones ni garantías transaccionales. Los diálogos y estados asociados no crean por sí solos nuevas páginas. El estilo y la escala de iconografía se concretan en 7.9; Lucide permanece como biblioteca propuesta y los recursos gráficos concretos siguen pendientes, sin incorporar dependencias no confirmadas.
 
 ### 7.7. Estados visuales y concreciones pendientes
 
@@ -767,7 +792,80 @@ La identidad deberá admitir carga, listados vacíos, errores de validación, co
 
 Se mantiene como objetivo una legibilidad y contraste compatibles con [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/), con texto legible sobre imágenes y comunicación que no dependa solo del color. La [referencia de contraste de W3C](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum) orientará la comprobación de las combinaciones reales. No se afirma conformidad ni pruebas superadas a partir de la paleta o las maquetas.
 
-El diseño visual representativo, las familias utilizadas y las escalas de Figma están elaborados. Permanecen pendientes la selección técnica final y traducción de fuentes y tokens a CSS, recursos gráficos e iconografía definitivos y los ajustes de composición que exija la implementación. RD-01 y AC-01 definen adaptación, accesibilidad y comprobación prevista en 9; EI-01 define estados y confirmaciones en 10, con criterios de foco y comunicación accesible. La materialización de estados e interacciones, su implementación y pruebas siguen pendientes. Los apartados 7 y 8 conservan la base visual y funcional de ese trabajo.
+El diseño visual representativo y sus referencias históricas se conservan. La selección y las escalas tipográficas y las concreciones de controles y estados quedan aprobadas en 7.4.2 y 7.8; el estilo y las referencias de iconografía, en 7.9. Permanecen pendientes la incorporación de fuentes y tokens a CSS, la adopción concreta de la biblioteca propuesta y los recursos gráficos definitivos, la verificación de legibilidad y los ajustes revisados de composición y adaptación responsive que exija la implementación. RD-01 y AC-01 definen adaptación, accesibilidad y comprobación prevista en 9; EI-01 define estados y confirmaciones en 10, con criterios de foco y comunicación accesible. La materialización de estados e interacciones, su implementación y pruebas siguen pendientes. Los apartados 7 y 8 conservan la base visual y funcional de ese trabajo.
+
+### 7.8. Concreciones aprobadas para controles y estados
+
+**Estado:** APROBADAS DOCUMENTALMENTE — IMPLEMENTACIÓN Y VERIFICACIÓN PENDIENTES.
+
+Estos componentes base se reutilizarán y especializarán por funcionalidad mediante composición, variantes explícitas y sobrescrituras controladas, conforme a AT-15. Los nombres siguientes identifican los patrones aprobados; no crean componentes React ni amplían el inventario funcional o las 41 unidades históricas de Figma.
+
+#### 7.8.1. Botones y enlaces de acción
+
+Se distinguen `Button`, para acciones, y `ActionLink`, para navegación, con semántica separada y presentación visual compartida. Sus variantes iniciales serán `primary` y `secondary`: la principal utilizará crema con texto oscuro y la secundaria azul oscuro, texto claro y borde acero, conservando los colores aprobados de V-02.
+
+La referencia habitual de escritorio es altura de 40 px, radio de 8 px y Manrope de 14 px con peso 700. Se contemplan estados `hover`, `active`, `focus` y `disabled`, con contorno de foco visible en teja. Las acciones táctiles conservarán objetivos accesibles y podrán requerir dimensiones distintas en móvil, pendientes de comprobación según AC-01.
+
+#### 7.8.2. Formularios
+
+Los campos de texto y selectores tendrán como referencia una altura de 40 px y radio de 8 px, manteniendo colores y bordes aprobados. El texto de campo utilizará Manrope de 14 px y peso 400; las etiquetas, 12 px y peso 500; las ayudas, 11 px y peso 400. Se aplicará la revisión de legibilidad y adaptación de 7.4.2.
+
+El selector será nativo, con flecha personalizada centrada verticalmente, sin alterar su comportamiento accesible. Las textareas tendrán altura adaptable; checkbox y radio dispondrán de zonas de interacción adecuadas. Se utilizarán componentes base reutilizables, con especializaciones cuando correspondan, conservando etiquetas, ayudas, errores y asociaciones accesibles de AC-01.
+
+#### 7.8.3. Mensajes de estado
+
+Se aprueban las variantes `success`, `error`, `warning` e `info` y los siguientes valores semánticos, pendientes de implementación y comprobación de contraste:
+
+| Variante | Fondo | Borde | Texto destacado e icono |
+| --- | --- | --- | --- |
+| `success` | `#132C2A` | `#35655A` | `#9CDBB8` |
+| `error` | `#302326` | `#77474B` | `#EFA8A2` |
+| `warning` | `#312C22` | `#75613C` | `#F0CB87` |
+| `info` | `#152B3A` | `#38596D` | `#AACADD` |
+
+El texto descriptivo utilizará `#C4D2DD`. Las referencias de composición son padding vertical de 12 px y horizontal de 24 px, separación de icono y texto de 8 px y de título y descripción de 4 px, título Manrope de 14 px con peso 600, descripción de 12 px con peso 400, icono de 16 px, radio de 8 px y borde de 1 px. Los espaciados y tamaños tipográficos se trasladarán a `rem` según V-05.
+
+Los mensajes incorporarán texto e icono: su significado nunca dependerá solamente del color. La aprobación de estos valores no acredita contraste ni accesibilidad verificados; se comprobarán las combinaciones reales conforme a AC-01 y se conservarán las garantías de comunicación de EI-01.
+
+#### 7.8.4. Notificaciones
+
+Los mensajes integrados permanecerán visibles mientras sean relevantes. Las notificaciones temporales o *toast* tendrán cierre manual y se situarán en la esquina inferior derecha en escritorio. Compartirán el lenguaje visual de los mensajes de estado de 7.8.3.
+
+Ubicación y comportamiento se adaptarán a pantallas pequeñas y requisitos de accesibilidad. La temporización concreta y los mecanismos de anuncio y foco quedan pendientes de concreción y verificación; no se adoptan ahora duraciones ni comportamientos adicionales.
+
+#### 7.8.5. Carga y ausencia de contenido
+
+Se aprueban los patrones reutilizables `Skeleton` y `EmptyState`. El skeleton se adaptará a la estructura definitiva del contenido. La ausencia de resultados tras una consulta correcta se distinguirá del error de carga según EI-01, sin incorporar acciones o funciones no previstas.
+
+Se minimizará el desplazamiento acumulado del diseño (CLS) como criterio transversal: reservar dimensiones de imágenes y otros contenidos asíncronos, utilizar proporciones y espacios estables y evitar saltos de posición al sustituir placeholders por contenido real. Su aplicación en la composición responsive y su comportamiento en navegador se verificarán conforme a RD-01; esta aprobación no acredita mediciones ni pruebas realizadas.
+
+#### 7.8.6. Dialog
+
+Se aprueba `Dialog` con anchura máxima de 440 px, padding de 24 px y radio de 8 px. El título utilizará Antonio de 24 px y peso 700; el cuerpo, Manrope de 14 px y peso 400. La separación de título y cuerpo será de 16 px y la de cuerpo y acciones, de 24 px. Los botones tendrán altura de 40 px y separación de 8 px. Espaciados y tamaños tipográficos se trasladarán a `rem` conforme a V-05.
+
+La gestión del foco, el cierre mediante Escape cuando proceda y la confirmación de acciones sensibles respetarán AC-01 y el uso selectivo de [10.4](#104-diálogos-de-confirmación-de-uso-selectivo). Esta concreción no añade confirmaciones a operaciones que no las requieren ni acredita comportamiento accesible implementado.
+
+#### 7.8.7. StatusBadge
+
+Se aprueba `StatusBadge` con Manrope de 10 px y peso 600, padding vertical de 4 px y horizontal de 8 px, borde de 1 px y radio de 16 px. Sus variantes serán `success`, `error`, `warning`, `info` y `neutral`, utilizando los tokens pertinentes del sistema y una identificación textual comprensible. La correspondencia cromática concreta de `neutral` queda pendiente; no se inventan nuevos valores de paleta. Se aplicarán las convenciones de unidades y la comprobación de contraste de V-05 y AC-01.
+
+#### 7.8.8. Tabs
+
+Se aprueba `Tabs` con Manrope de 12 px y peso 600, altura de 40 px e indicador inferior activo de 3 px en Teja 500 (`#CC6047`). No tendrá subrayado adicional ni fondo de tipo píldora. La implementación deberá contemplar foco visible y navegación por teclado, con semántica y comportamiento concretos según el uso, pendientes de implementación y verificación conforme a AC-01.
+
+### 7.9. Iconografía
+
+**Estado:** ESTILO Y TAMAÑOS DE REFERENCIA APROBADOS DOCUMENTALMENTE — LUCIDE COMO REFERENCIA Y BIBLIOTECA PROPUESTA, SIN DEPENDENCIA INCORPORADA.
+
+Se utilizarán iconos SVG de trazo sencillo y redondeado, tomando Lucide como referencia y biblioteca propuesta. Se mantendrán la identidad gráfica y los recursos propios de CafeRacer y se utilizarán los colores del sistema de tokens.
+
+| Tamaño de referencia | Uso |
+| --- | --- |
+| 12 px | Metadatos e información auxiliar. |
+| 20 px | Acciones, botones y controles habituales. |
+| 28 px | Iconos destacados de tarjetas y secciones. |
+
+La escala orienta el uso y no constituye una restricción absoluta para casos especiales; conserva, por ejemplo, el icono de 16 px aprobado para mensajes en 7.8.3. Un SVG pequeño no determina el tamaño de su área de interacción: los controles mantendrán objetivos adecuados y nombres accesibles según AC-01. La selección concreta de iconos, la adopción de la biblioteca y su incorporación técnica quedan pendientes; esta fase no añade dependencias ni componentes.
 
 ## 8. Diseño funcional de las pantallas
 
@@ -929,6 +1027,10 @@ Las cuatro adaptaciones móviles de 11.2 muestran decisiones visuales a 390 px, 
 
 Se utilizará un enfoque **mobile-first** con CSS estándar, CSS Modules, CSS Grid, Flexbox y media queries, conforme a [AT-15](06_arquitectura.md#36-at-15--estrategia-css-y-sistema-de-design-tokens). La distribución partirá de superficies reducidas y aprovechará progresivamente el espacio adicional. Escritorio, tablet y móvil conservarán las mismas funciones autorizadas, incluyendo acciones administrativas y accesos de los dashboards.
 
+Se aprueban un contenedor ancho de `82.5rem`, otro estrecho de `42rem` y margen lateral `clamp(1rem, 4vw, 4rem)`. Los puntos de ruptura se determinarán por el contenido y se utilizarán Container Queries de forma selectiva cuando corresponda. Estas referencias están aprobadas documentalmente y pendientes de materialización; no fijan todavía todos los tamaños ni breakpoints responsive.
+
+La minimización de CLS de [7.8.5](#785-carga-y-ausencia-de-contenido) se aplica transversalmente a la composición responsive y a las cargas y actualizaciones. Su comportamiento real requiere pruebas posteriores en navegador.
+
 #### 9.1.1. Adaptación de la navegación
 
 | Contexto de presentación | Criterio previsto |
@@ -967,7 +1069,7 @@ La referencia normativa será la [especificación oficial WCAG 2.2 del W3C](http
 | Texto grande | Relación mínima de 3:1, aplicando la definición de texto grande de WCAG, según 1.4.3. |
 | Controles y elementos gráficos | Al menos 3:1 respecto a colores adyacentes para la información visual necesaria para identificar controles, estados y gráficos comprendidos en 1.4.11, con las excepciones normativas correspondientes. No se exige a todo borde decorativo. |
 
-Se mantendrá el tema oscuro único de V-03. Las referencias de V-02 deberán ajustarse si una combinación real de texto, fondo, borde, icono o estado no cumple lo necesario. Se comprobarán también foco y variantes de interacción, y especialmente los textos sobre fotografías. La ausencia de contraste no se resolverá presuponiendo un selector de tema.
+Se mantendrá el tema oscuro único de V-03. Se comprobará cada combinación real de texto y fondo, así como bordes necesarios, iconos, foco, variantes de interacción y textos sobre fotografías. Si se detectan problemas de contraste, se registrará la combinación afectada y la necesidad de revisarla durante la implementación, sin cambiar unilateralmente la paleta aprobada. La ausencia de contraste no se resolverá presuponiendo un selector de tema.
 
 Estados, errores y resultados se comunicarán con texto u otras señales comprensibles además del color. Los colores semánticos conservarán su significado y se distinguirán del rojo teja decorativo. La diferenciación tonal de superficies no acredita por sí sola la identificación accesible de un control.
 
@@ -993,6 +1095,7 @@ Tras errores de validación se conservarán razonablemente los valores que sea a
 
 - Las imágenes informativas dispondrán de alternativas textuales adecuadas a su función. Las puramente decorativas se excluirán del árbol de accesibilidad, evitando información redundante o irrelevante.
 - Los objetivos táctiles tendrán tamaño y separación suficientes. Se utilizarán habitualmente **40–44 px CSS como orientación de comodidad** cuando proceda, sin fijar dimensiones finales de componentes. Esta orientación no es el mínimo normativo AA: 2.5.8 establece 24 × 24 px CSS o el cumplimiento de sus alternativas y excepciones, incluida la separación admitida.
+- El tamaño visible de un SVG no reducirá el área de interacción necesaria de su control, conforme a 7.9.
 - Se permitirá ampliar el texto al 200 % sin pérdida de contenido o funcionalidad, conforme a 1.4.4. El zoom y los cambios de anchura deberán reorganizar el contenido adecuadamente, conservando datos y controles; las excepciones de contenido bidimensional se aplicarán conforme a 1.4.10.
 - Se respetarán las preferencias de movimiento reducido, evitando animaciones innecesarias o sustituyéndolas por una presentación más sencilla sin perder información de progreso o resultado.
 
@@ -1008,6 +1111,7 @@ Tras errores de validación se conservarán razonablemente los valores que sea a
 | Zoom y cambios de anchura | Texto al 200 %, reorganización, lectura y controles en superficies reducidas e intermedias; ausencia de recortes y desbordamientos generales. |
 | Formularios y mensajes | Etiquetas, ayudas, errores asociados, recuperación segura de valores y comunicación de carga, procesamiento, rechazo y resultado. |
 | Tecnologías de asistencia | Lectura y operación representativas de regiones, navegación, controles, formularios, tablas, mensajes y diálogos cuando corresponda. |
+| Estabilidad visual y movimiento reducido | Reserva de dimensiones de imágenes y contenidos asíncronos, sustitución de placeholders sin saltos de posición y comportamiento con preferencias de movimiento reducido, conforme a RD-01, 7.8.5 y AC-01. |
 
 La verificación deberá abarcar las familias de 8.1–8.8 y sus componentes compartidos, incluidos dashboards y estados de acceso, con cuentas y ámbitos autorizados de prueba. Se registrarán entorno, procedimiento, resultado real e incidencias cuando se ejecuten las comprobaciones, conforme a las pruebas previstas del proyecto y a AT-17. La revisión documental actual no equivale a ejecutar estos métodos ni permite declarar accesibilidad o responsive verificados.
 
@@ -1175,7 +1279,7 @@ La memoria académica podrá incorporar una selección legible de estas maquetas
 
 N-01–N-05 se registran como decisiones confirmadas en [4.1](#41-criterios-y-arquitectura-de-navegación). Se mantienen los identificadores numéricos basados en PK `BIGINT`. P-03 revisa N-03 y L-04 para entrar a IF-33 en la base del establecimiento y N-04 y L-05 para mostrar IF-34 en `/admin`, conservando las secciones `informacion` y `/admin/establecimientos` y actualizando REC-08–REC-10. La exclusión anterior de dashboards y las entradas que fijaba quedan sustituidas por esta decisión expresa, sin nuevos requisitos, casos de uso ni entidades.
 
-V-01–V-05 se documentan en 7: dirección de garaje urbano, esquema cromático actual de Figma, tema oscuro sin selector, tipografías y sistema de tokens y componentes de diseño. P-01–P-04 se registran en 8: aceptación inicial de ocho familias, fichas compartidas, dos dashboards y filtro de tipo en Agenda. La colección de 11.2 acredita diseño visual elaborado, revisado y aprobado; sus referencias y estados no acreditan implementación ni pruebas de interacción.
+V-01–V-05 se documentan en 7: dirección de garaje urbano, conservación de las cuatro paletas y tokens semánticos de Figma, colores sólidos sin degradados CSS, tema oscuro sin selector, selección y escalas de Antonio y Manrope para implementación y sistema de tokens y componentes. Las concreciones de controles y estados de 7.8, el estilo y la escala de iconografía de 7.9 y las dimensiones y criterios responsive de RD-01 quedan aprobados documentalmente y pendientes de implementación y verificación; Lucide permanece como biblioteca propuesta. Se conserva la referencia tipográfica histórica de Figma en 7.4.1, diferenciada de la selección vigente de 7.4.2. P-01–P-04 se registran en 8: aceptación inicial de ocho familias, fichas compartidas, dos dashboards y filtro de tipo en Agenda. La colección de 11.2 acredita diseño visual elaborado, revisado y aprobado; sus referencias y estados no acreditan implementación ni pruebas de interacción.
 
 Los apartados 9 y 10 quedan definidos documentalmente mediante RD-01, AC-01 y EI-01. El estado general se distingue de sus concreciones y verificaciones:
 
@@ -1185,7 +1289,7 @@ Los apartados 9 y 10 quedan definidos documentalmente mediante RD-01, AC-01 y EI
 | Navegación | N-01–N-05 · apartado 4 | Definida con P-03; ambos mapas aprobados definitivamente por el autor y SVG verificados técnicamente. |
 | Recorridos | REC-01–REC-10 · apartado 5 | Definidos como resultados previstos, sin ejecución. |
 | Layouts | L-01–L-06 · apartado 6 | Estructuras compartidas definidas. |
-| Identidad | V-01–V-05 · apartado 7 | Sistema visual y biblioteca de 41 componentes definidos en Figma; traducción técnica y recursos definitivos pendientes. |
+| Identidad | V-01–V-05 · apartado 7 | Referencia Figma conservada; concreciones de tipografía, estilos, controles y estados aprobadas documentalmente; implementación y validación pendientes. |
 | Familias y patrones | P-01–P-04 · apartados 8 y 11.2 | Ocho familias con diseño representativo aprobado: 12 interfaces distintas y cuatro adaptaciones móviles. |
 | Responsive | [RD-01](#91-rd-01--diseño-responsive) | Enfoque y criterios de adaptación definidos. |
 | Accesibilidad | [AC-01](#92-ac-01--accesibilidad) | WCAG 2.2 AA como objetivo y comprobación prevista, sin conformidad acreditada. |
@@ -1193,8 +1297,8 @@ Los apartados 9 y 10 quedan definidos documentalmente mediante RD-01, AC-01 y EI
 
 Permanecen pendientes:
 
-- Selección técnica final de las fuentes utilizadas, traducción y ajustes justificados de tokens a CSS, recursos gráficos e iconografía definitivos y estados no representados.
-- Breakpoints, dimensiones y concreciones visuales y responsive que deban ajustarse y comprobarse durante el desarrollo.
+- Incorporación de Antonio y Manrope y comprobación de disponibilidad, licencias, carga y rendimiento; traducción de tokens y estilos a CSS; recursos gráficos y recurso del logotipo definitivos, selección concreta de iconos y adopción técnica de Lucide como biblioteca propuesta; correspondencia cromática de `StatusBadge` neutral y materialización de estados e interacciones.
+- Implementación y verificación de las escalas tipográficas aprobadas, condiciones concretas de `clamp()`, breakpoints y adaptación responsive, incluidos objetivos táctiles, uso concreto de Container Queries y comportamiento móvil y accesible de notificaciones; comprobación de contraste, ampliación, movimiento reducido y estabilidad visual en navegador. Cualquier cambio de valores aprobados requerirá revisión previa.
 - Rutas secundarias todavía no cerradas e integración de sesiones, caché, errores y recuperación conforme a los [contratos de API](09_contratos_api.md) ya definidos; otros detalles expresamente abiertos en la documentación estable.
 - Implementación y ejecución de pruebas funcionales, de seguridad, responsive y de accesibilidad, combinando los métodos previstos en 9.3; no se registran como realizadas.
 
