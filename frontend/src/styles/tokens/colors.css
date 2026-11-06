@@ -1,23 +1,29 @@
 :root {
-  --color-background: var(--palette-pizarra-900);
-  --color-surface: var(--palette-pizarra-800);
-  --color-surface-alt: var(--palette-pizarra-700);
-  --color-body: var(--palette-acero-850);
-  --color-surface-card: var(--palette-acero-850);
-  --color-header: var(--palette-acero-875);
+  --color-background: var(--palette-slate-900);
+  --color-surface: var(--palette-slate-800);
+  --color-surface-alt: var(--palette-slate-700);
+  --color-body: var(--palette-steel-850);
+  --color-surface-card: var(--palette-steel-850);
+  --color-header: var(--palette-steel-875);
+  --color-image-placeholder: var(--palette-slate-900);
 
-  --color-text-primary: var(--palette-cafe-100);
-  --color-text-secondary: var(--palette-acero-300);
-  --color-text-tertiary: var(--palette-acero-400);
-  --color-text-display: var(--palette-cafe-200);
+  --color-text-primary: var(--palette-coffee-100);
+  --color-text-secondary: var(--palette-steel-300);
+  --color-text-tertiary: var(--palette-steel-400);
+  --color-text-display: var(--palette-coffee-200);
+  --color-icon-muted: var(--palette-steel-300);
+  --color-brand-mark: var(--palette-coffee-200);
 
-  --color-action-primary: var(--palette-cafe-200);
-  --color-on-action-primary: var(--palette-pizarra-900);
-  --color-button-secondary: var(--palette-acero-850);
-  --color-border: var(--palette-acero-700);
-  --color-border-control: var(--palette-acero-500);
-  --color-accent: var(--palette-teja-500);
-  --color-accent-text: var(--palette-teja-300);
+  --color-action-primary: var(--palette-coffee-200);
+  --color-action-primary-hover: var(--palette-coffee-100);
+  --color-on-action-primary: var(--palette-slate-900);
+  --color-button-secondary: var(--palette-steel-850);
+  --color-border: var(--palette-steel-700);
+  --color-border-control: var(--palette-steel-500);
+  --color-border-emphasis: var(--palette-coffee-200);
+  --color-divider: var(--palette-steel-700);
+  --color-accent: var(--palette-rust-500);
+  --color-accent-text: var(--palette-rust-300);
   --color-focus: var(--color-accent);
 
   --color-success-background: #132c2a;

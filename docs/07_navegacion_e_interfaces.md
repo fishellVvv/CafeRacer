@@ -665,7 +665,16 @@ Los recursos gráficos y contenidos de ejemplo de las maquetas no se consideran 
 
 **Estado:** PALETAS Y COLORES SEMÁNTICOS CONSERVADOS E INCORPORADOS COMO TOKENS CSS — VERIFICACIÓN VISUAL DE CONTRASTE PENDIENTE.
 
-Se mantienen las cuatro paletas primitivas Pizarra, Café, Acero y Teja, representadas en la guía visual por `palette/pizarra`, `palette/cafe`, `palette/acero` y `palette/teja`, separadas de los tokens semánticos `color/*` ya definidos. La consulta de solo lectura mediante el conector de Figma del 01/11/2026 permitió registrar los valores siguientes, que sustituyeron las aproximaciones iniciales. Su conservación se aprueba para la implementación; no acredita CSS incorporado ni combinaciones de contraste verificadas.
+Se mantienen las cuatro paletas primitivas Pizarra, Café, Acero y Teja, representadas históricamente en Figma por `palette/pizarra`, `palette/cafe`, `palette/acero` y `palette/teja`, separadas de los tokens semánticos `color/*`. La nomenclatura CSS aprobada es inglesa, sin alias españoles duplicados:
+
+| Nombre histórico en Figma | Nombre CSS | Prefijo de propiedades | Niveles conservados |
+| --- | --- | --- | --- |
+| Pizarra | Slate | `--palette-slate-*` | 100–900, cada 100: nueve valores. |
+| Café | Coffee | `--palette-coffee-*` | 100–900, cada 100: nueve valores. |
+| Acero | Steel | `--palette-steel-*` | 100–900, cada 100, más 825, 850 y 875: doce valores. |
+| Teja | Rust | `--palette-rust-*` | 100–900, cada 100: nueve valores. |
+
+Los 39 valores y su numeración se conservan íntegros en [`palette.css`](../frontend/src/styles/tokens/palette.css). La consulta histórica del 01/11/2026 permitió registrar los alias siguientes; la consulta directa de consolidación confirma las 23 variables semánticas y completa su cobertura, manteniendo la excepción de `icon-outline` descrita en 7.5.1. Los nombres de la tabla corresponden a Figma; en CSS se utiliza la correspondencia inglesa anterior mediante `var()`. La incorporación de tokens no acredita contraste visual verificado.
 
 | Token semántico de Figma | Referencia de paleta | Valor del diseño |
 | --- | --- | --- |
@@ -682,6 +691,10 @@ Se mantienen las cuatro paletas primitivas Pizarra, Café, Acero y Teja, represe
 | `color/text-tertiary` | `palette/acero/400` | `#7F97A9` |
 | `color/border` | `palette/acero/700` | `#30475D` |
 | `color/border-control` | `palette/acero/500` | `#67788B` |
+| `color/image-placeholder` | `palette/pizarra/900` | `#171D23` |
+| `color/divider` | `palette/acero/700` | `#30475D` |
+| `color/icon-muted` | `palette/acero/300` | `#9CB2C3` |
+| `color/border-emphasis`, `color/brand-mark` | `palette/cafe/200` | `#EBE2D2` |
 
 La tabla resume responsabilidades y alias comprobados; el catálogo completo permanece en la fuente Figma. La traducción a CSS verificará su uso real, legibilidad y contraste. Si una combinación presenta problemas, se registrará la necesidad de revisarla durante la implementación, sin cambiar unilateralmente la paleta aprobada.
 
@@ -759,10 +772,28 @@ Los tokens se separarán por responsabilidad: paleta, colores semánticos, espac
 | Espaciado | `spacing/4`, `/8`, `/16`, `/24`, `/32`, `/40`, `/48`, `/64`, `/80`, `/96`, `/128` | Valores respectivos de 4–128 px en el diseño; reutilizar la escala necesaria en CSS. |
 | Radios | `radius/4`, `/8`, `/16`, `/24` | 4, 8, 16 y 24 px en Figma, ajustables al materializar los componentes. |
 | Alturas de controles | `size/control/40`, `/48`, `/56` | 40, 48 y 56 px en las referencias; no fijan por sí solas todos los tamaños responsive. |
+| Alturas de referencia de tarjetas | `size/card/feature-height`, `/activity-height`, `/parking-step-height` | 200, 120 y 128 px, trasladados a `--size-card-feature-height: 12.5rem`, `--size-card-activity-height: 7.5rem` y `--size-card-parking-step-height: 8rem`. Referencias reutilizables, sin imponer alturas rígidas a los componentes. |
 | Trazos | `stroke/default`, `stroke/accent` | 1 y 3 px en el diseño actual. |
 | Estados y foco | Criterios de AC-01 y EI-01 | Completar y verificar sus combinaciones reales; la biblioteca visual no acredita todos los estados implementados. |
 
 La consulta directa confirmó las escalas numéricas resumidas. Figma conserva las demás variables, estilos y dimensiones de componentes; no se exige transcribirlos exhaustivamente ni crear un token CSS por propiedad. Conforme a AT-15, el sistema básico deberá materializarse desde el primer incremento del frontend mediante CSS Custom Properties, con ajustes justificados y comprobados. La [base visual de I00.3](06_arquitectura.md#310-base-visual-inicial-de-i003) materializa los valores documentados en seis grupos de tokens, con fuentes, reset y estilos base separados. No se establece una correspondencia automática con todo el catálogo Figma ni se crean componentes sin uso.
+
+#### 7.5.1. Cobertura de los fundamentos y excepciones
+
+La consulta de solo lectura del [archivo conectado](https://www.figma.com/design/j5ZOtK31ZRnd1DoxBc5oIR/CafeRacer) confirma 85 variables: 39 colores primitivos, 23 colores semánticos y 23 medidas. La consolidación de I00.3 contrasta nombres, valores y alias con los archivos CSS; conserva las decisiones posteriores de tipografía, estados, foco, contenedores e iconografía y no modifica Figma ni reincorpora las tipografías históricas sustituidas.
+
+| Fundamento de Figma | Cobertura inicial en `9322cc3` | Cobertura tras consolidar |
+| --- | --- | --- |
+| Primitivos cromáticos | 13 de 39 | 39 de 39; 26 valores añadidos y 13 renombrados sin alterar sus colores. |
+| Colores semánticos | 17 de 23 | 22 de 23; cinco responsabilidades añadidas y una excepción registrada. |
+| Medidas | 20 de 23 | 23 de 23: once espaciados, cuatro radios, tres controles, dos trazos y tres referencias de tarjetas. |
+| Total de propiedades CSS, incluidas decisiones posteriores | 99 | 134; este total no representa el número de variables Figma. |
+
+Los semánticos `image-placeholder`, `divider`, `icon-muted`, `border-emphasis` y `brand-mark` usan primitivos mediante `var()`. El token posterior `--color-action-primary-hover` referencia Coffee 100 (`#F3E8D5`), conservando el color anterior del hover sin vincular el fondo de la acción al texto principal. Se mantienen los cuatro estados de mensajes, su texto descriptivo y los demás semánticos posteriores; las responsabilidades distintas no se fusionan por compartir un mismo color.
+
+**Excepción pendiente — `color/icon-outline`:** Figma registra negro `#000000` en `VariableID:48:2`, con alcance `STROKE_COLOR` y sin descripción. No se encuentran vínculos directos a esa variable en las tres páginas consultadas, por lo que no se acredita su pertenencia a un recurso gráfico específico ni se generaliza su uso. Se conserva documentada y se excluye del CSS semántico del tema oscuro hasta aclarar el contexto; no se crea un primitivo negro ni se sustituye por otro color.
+
+Las medidas de tarjetas son referencias históricas, no tamaños obligatorios para todas las anchuras. Los componentes decidirán su aplicación responsive cuando se implementen. La disponibilidad de fundamentos todavía no consumidos es intencionada; no obliga a crear componentes ni nuevas abstracciones. `StatusBadge neutral`, la adopción de Lucide y la revisión visual siguen pendientes en sus apartados correspondientes.
 
 ### 7.6. Catálogo inicial de componentes conceptuales
 

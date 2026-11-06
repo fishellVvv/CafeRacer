@@ -44,7 +44,7 @@
 
 .actionLink:hover {
   color: var(--color-on-action-primary);
-  background-color: var(--color-text-primary);
+  background-color: var(--color-action-primary-hover);
 }
 
 .actionLink:active {

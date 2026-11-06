@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import styles from "./TechnicalPage.module.css";
+import styles from "../styles/TechnicalPage.module.css";
 
 export default function NotFoundPage() {
   return (

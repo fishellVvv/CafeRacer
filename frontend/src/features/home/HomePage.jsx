@@ -1,5 +1,5 @@
 import ApiHealthStatus from "../diagnostics/ApiHealthStatus.jsx";
-import styles from "../../app/TechnicalPage.module.css";
+import styles from "../../styles/TechnicalPage.module.css";
 
 export default function HomePage() {
   return (

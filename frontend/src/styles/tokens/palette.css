@@ -1,18 +1,44 @@
 :root {
-  --palette-pizarra-900: #171d23;
-  --palette-pizarra-800: #2f3a44;
-  --palette-pizarra-700: #4c5862;
+  --palette-slate-100: #eceeef;
+  --palette-slate-200: #d8dde1;
+  --palette-slate-300: #c1c8ce;
+  --palette-slate-400: #a7b0b8;
+  --palette-slate-500: #8a959f;
+  --palette-slate-600: #68737c;
+  --palette-slate-700: #4c5862;
+  --palette-slate-800: #2f3a44;
+  --palette-slate-900: #171d23;
 
-  --palette-cafe-100: #f3e8d5;
-  --palette-cafe-200: #ebe2d2;
+  --palette-coffee-100: #f3e8d5;
+  --palette-coffee-200: #ebe2d2;
+  --palette-coffee-300: #dcc9b0;
+  --palette-coffee-400: #d1af94;
+  --palette-coffee-500: #b88d6f;
+  --palette-coffee-600: #8f6b54;
+  --palette-coffee-700: #6b4e3d;
+  --palette-coffee-800: #4d372b;
+  --palette-coffee-900: #2e211a;
 
-  --palette-acero-300: #9cb2c3;
-  --palette-acero-400: #7f97a9;
-  --palette-acero-500: #67788b;
-  --palette-acero-700: #30475d;
-  --palette-acero-850: #13242f;
-  --palette-acero-875: #101f29;
+  --palette-steel-100: #dce7ee;
+  --palette-steel-200: #bed0dc;
+  --palette-steel-300: #9cb2c3;
+  --palette-steel-400: #7f97a9;
+  --palette-steel-500: #67788b;
+  --palette-steel-600: #4d6071;
+  --palette-steel-700: #30475d;
+  --palette-steel-800: #1d3448;
+  --palette-steel-825: #172d3c;
+  --palette-steel-850: #13242f;
+  --palette-steel-875: #101f29;
+  --palette-steel-900: #0d1a23;
 
-  --palette-teja-300: #da9477;
-  --palette-teja-500: #cc6047;
+  --palette-rust-100: #f3d7ca;
+  --palette-rust-200: #e8b89f;
+  --palette-rust-300: #da9477;
+  --palette-rust-400: #d1674e;
+  --palette-rust-500: #cc6047;
+  --palette-rust-600: #aa5643;
+  --palette-rust-700: #8a4637;
+  --palette-rust-800: #652f24;
+  --palette-rust-900: #461e17;
 }

@@ -8,6 +8,11 @@
   --size-control-56: 3.5rem;
   --size-dialog-max: 27.5rem;
 
+  /* Figma references; components must decide their responsive use. */
+  --size-card-feature-height: 12.5rem;
+  --size-card-activity-height: 7.5rem;
+  --size-card-parking-step-height: 8rem;
+
   --size-icon-auxiliary: 0.75rem;
   --size-icon-action: 1.25rem;
   --size-icon-featured: 1.75rem;
