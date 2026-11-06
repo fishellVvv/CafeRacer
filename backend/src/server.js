@@ -1,4 +1,5 @@
 import app from "./app.js";
+import { logger } from "./logging/logger.js";
 
 const port = Number(process.env.PORT ?? 3000);
 
@@ -8,10 +9,10 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 
 app.listen(port, (error) => {
   if (error) {
-    console.error("Error al iniciar CafeRacer API:", error);
+    logger.error({ event: "server.start.failed", err: error }, "No se pudo iniciar CafeRacer API");
     process.exitCode = 1;
     return;
   }
 
-  console.log(`CafeRacer API escuchando en http://localhost:${port}`);
+  logger.info({ event: "server.started", port }, "CafeRacer API iniciada");
 });
