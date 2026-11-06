@@ -1,0 +1,18 @@
+:root {
+  --palette-pizarra-900: #171d23;
+  --palette-pizarra-800: #2f3a44;
+  --palette-pizarra-700: #4c5862;
+
+  --palette-cafe-100: #f3e8d5;
+  --palette-cafe-200: #ebe2d2;
+
+  --palette-acero-300: #9cb2c3;
+  --palette-acero-400: #7f97a9;
+  --palette-acero-500: #67788b;
+  --palette-acero-700: #30475d;
+  --palette-acero-850: #13242f;
+  --palette-acero-875: #101f29;
+
+  --palette-teja-300: #da9477;
+  --palette-teja-500: #cc6047;
+}

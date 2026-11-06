@@ -1,0 +1,18 @@
+:root {
+  --container-wide: 82.5rem;
+  --container-narrow: 42rem;
+  --page-gutter: clamp(1rem, 4vw, 4rem);
+
+  --size-control-40: 2.5rem;
+  --size-control-48: 3rem;
+  --size-control-56: 3.5rem;
+  --size-dialog-max: 27.5rem;
+
+  --size-icon-auxiliary: 0.75rem;
+  --size-icon-action: 1.25rem;
+  --size-icon-featured: 1.75rem;
+  --size-icon-status: 1rem;
+
+  --stroke-default: 1px;
+  --stroke-accent: 3px;
+}

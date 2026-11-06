@@ -20,7 +20,15 @@ Se utilizan React Router 8.5.1 en modo declarativo y TanStack Query 5.106.1. `sr
 
 El código se agrupa en `src/features/home/` y `src/features/diagnostics/`. El diagnóstico consulta `GET /api/v1/health` con TanStack Query y `fetch`, conserva `Accept: application/json` y valida mínimamente la respuesta. La señal de cancelación de la consulta se transmite a `fetch`. Solo esta consulta desactiva reintentos y revalidación al recuperar el foco; las políticas de consultas funcionales se concretarán con sus incrementos. Durante el desarrollo, el proxy de Vite redirige `/api` a `http://localhost:3000`.
 
-I00.3 se organiza en dos unidades lógicas de Git: infraestructura técnica del frontend, que incluye esta configuración y las pruebas iniciales, y base visual y componentes de interfaz. La segunda unidad sigue pendiente: tokens, CSS Modules y adaptación visual se incorporarán antes del cierre global de I00.3. Las pantallas funcionales, el despliegue y su fallback no están implementados.
+I00.3 se organiza en dos unidades lógicas de Git: infraestructura técnica del frontend, publicada mediante `9f11410`, y base visual y componentes de interfaz, con decisiones documentales publicadas en `8dc0357`. La segunda dispone de fundamentos CSS y presentación provisional de las vistas técnicas; su revisión visual y cierre global siguen pendientes. Las pantallas funcionales, el despliegue y su fallback no están implementados.
+
+## Base visual inicial
+
+`src/index.css` importa seis archivos de tokens por responsabilidad en `src/styles/tokens/`, junto con `fonts.css`, `reset.css` y `base.css`. El tema es exclusivamente oscuro y utiliza colores sólidos. Los estilos visuales de las dos vistas técnicas se comparten mediante `src/app/TechnicalPage.module.css`; los encabezados y botones no reciben presentación visual global. Se mantienen contenido, rutas y comportamiento del diagnóstico HTTP.
+
+Los tokens trasladan los valores aprobados: paletas documentadas, colores semánticos y de estados, espaciados en `rem`, contenedores de `82.5rem` y `42rem`, margen lateral fluido, tamaños de controles e iconos 12/20/28 px y radios. Antonio usa una escala fluida para titulares; Manrope conserva los tamaños de texto aprobados, incluidos `0.625rem` para las referencias de 10 px. No se crean componentes sin uso ni se instala Lucide.
+
+Antonio y Manrope se sirven desde `public/fonts/`, con precarga, `font-display: swap`, rangos variables originales y licencias SIL OFL 1.1 conservadas. La [procedencia y condiciones de uso](public/fonts/README.md) incluyen archivos, revisión oficial y hashes. La aplicación no descarga fuentes de terceros en ejecución. Las comprobaciones estáticas y HTTP no acreditan carga visual, rendimiento ni CLS en navegador; estos puntos, responsive y accesibilidad siguen pendientes de revisión. El detalle de implementación se recoge en [arquitectura](../docs/06_arquitectura.md#310-base-visual-inicial-de-i003).
 
 ## Pruebas iniciales
 

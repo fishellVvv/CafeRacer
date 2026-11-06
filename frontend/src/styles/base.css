@@ -1,0 +1,25 @@
+:root {
+  color-scheme: dark;
+  color: var(--color-text-primary);
+  background-color: var(--color-body);
+  font-family: var(--font-family-body);
+  font-synthesis: none;
+}
+
+body {
+  min-inline-size: 0;
+  min-block-size: 100svh;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
+}
+
+#root {
+  min-block-size: 100svh;
+}
+
+:focus-visible {
+  outline: var(--stroke-accent) solid var(--color-focus);
+  outline-offset: var(--space-4);
+}

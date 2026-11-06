@@ -1,0 +1,36 @@
+:root {
+  --color-background: var(--palette-pizarra-900);
+  --color-surface: var(--palette-pizarra-800);
+  --color-surface-alt: var(--palette-pizarra-700);
+  --color-body: var(--palette-acero-850);
+  --color-surface-card: var(--palette-acero-850);
+  --color-header: var(--palette-acero-875);
+
+  --color-text-primary: var(--palette-cafe-100);
+  --color-text-secondary: var(--palette-acero-300);
+  --color-text-tertiary: var(--palette-acero-400);
+  --color-text-display: var(--palette-cafe-200);
+
+  --color-action-primary: var(--palette-cafe-200);
+  --color-on-action-primary: var(--palette-pizarra-900);
+  --color-button-secondary: var(--palette-acero-850);
+  --color-border: var(--palette-acero-700);
+  --color-border-control: var(--palette-acero-500);
+  --color-accent: var(--palette-teja-500);
+  --color-accent-text: var(--palette-teja-300);
+  --color-focus: var(--color-accent);
+
+  --color-success-background: #132c2a;
+  --color-success-border: #35655a;
+  --color-success-text: #9cdbb8;
+  --color-error-background: #302326;
+  --color-error-border: #77474b;
+  --color-error-text: #efa8a2;
+  --color-warning-background: #312c22;
+  --color-warning-border: #75613c;
+  --color-warning-text: #f0cb87;
+  --color-info-background: #152b3a;
+  --color-info-border: #38596d;
+  --color-info-text: #aacadd;
+  --color-status-description: #c4d2dd;
+}

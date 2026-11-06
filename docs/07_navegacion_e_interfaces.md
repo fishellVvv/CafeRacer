@@ -645,7 +645,7 @@ L-01–L-06 concretan estructura y responsabilidades y se complementan con la ba
 
 ## 7. Identidad visual y componentes
 
-**Estado:** V-01–V-05 DOCUMENTADAS — CONCRECIONES DEL SISTEMA VISUAL APROBADAS DOCUMENTALMENTE — IMPLEMENTACIÓN Y VALIDACIÓN EN COMPONENTES REALES PENDIENTES.
+**Estado:** V-01–V-05 DOCUMENTADAS — FUNDAMENTOS CSS Y FUENTES INCORPORADOS EN I00.3 — CATÁLOGO DE COMPONENTES, PANTALLAS Y VALIDACIÓN VISUAL PENDIENTES.
 
 La referencia visual aprobada es el diseño editable de Figma y sus exportaciones, localizados en 11.2. La página «00 · Guía visual» reúne fundamentos y biblioteca. Las decisiones siguientes concretan AT-15 para la parte pública, «Mi cuenta», gestión y administración, sin acreditar CSS ni componentes implementados. Se distinguen las referencias históricas de las maquetas de las concreciones posteriores aprobadas para implementación, que prevalecen donde revisan expresamente aquellas referencias. Se conserva el resto del diseño aprobado; sus ajustes durante el desarrollo deberán estar justificados y comprobados.
 
@@ -663,7 +663,7 @@ Los recursos gráficos y contenidos de ejemplo de las maquetas no se consideran 
 
 ### 7.2. V-02 · Esquema cromático
 
-**Estado:** PALETAS Y COLORES SEMÁNTICOS DE FIGMA CONSERVADOS Y APROBADOS PARA IMPLEMENTACIÓN — CONTRASTE PENDIENTE DE COMPROBAR.
+**Estado:** PALETAS Y COLORES SEMÁNTICOS CONSERVADOS E INCORPORADOS COMO TOKENS CSS — VERIFICACIÓN VISUAL DE CONTRASTE PENDIENTE.
 
 Se mantienen las cuatro paletas primitivas Pizarra, Café, Acero y Teja, representadas en la guía visual por `palette/pizarra`, `palette/cafe`, `palette/acero` y `palette/teja`, separadas de los tokens semánticos `color/*` ya definidos. La consulta de solo lectura mediante el conector de Figma del 01/11/2026 permitió registrar los valores siguientes, que sustituyeron las aproximaciones iniciales. Su conservación se aprueba para la implementación; no acredita CSS incorporado ni combinaciones de contraste verificadas.
 
@@ -703,7 +703,7 @@ El alcance inicial no incluye selector claro/oscuro, un segundo tema ni persiste
 
 ### 7.4. V-04 · Tipografía y jerarquía
 
-**Estado:** ANTONIO Y MANROPE Y SUS ESCALAS DE ESCRITORIO Y MÓVIL APROBADAS — INCORPORACIÓN DE FUENTES, LEGIBILIDAD Y ACCESIBILIDAD PENDIENTES DE VERIFICACIÓN.
+**Estado:** ANTONIO Y MANROPE LOCALES Y ESCALAS CSS INCORPORADAS EN I00.3 — RENDERIZADO, LEGIBILIDAD Y ACCESIBILIDAD PENDIENTES DE VERIFICACIÓN.
 
 #### 7.4.1. Referencia histórica del diseño Figma
 
@@ -740,13 +740,13 @@ Se aprueban Antonio para titulares y Manrope para textos e interfaz. El logotipo
 | Manrope | Descripción de actividades | 10 px | 10 px | 400 |
 | Manrope | Botones y enlaces de acción | 14 px | 14 px | 700 |
 
-Las medidas aprobadas se trasladarán a `rem`. Se emplearán tamaños fluidos mediante `clamp()` donde resulte conveniente, principalmente en los titulares de Antonio; sus condiciones concretas de interpolación se definirán al implementar. Se mantendrán constantes los tamaños indicados de Manrope: los textos de 10 px no aumentarán en móvil por decisión visual expresa. La legibilidad, ampliación y accesibilidad se comprobarán en la aplicación real; cualquier modificación visual adicional deberá revisarse antes de incorporarla. Los interlineados CSS tampoco quedan fijados por el interlineado automático de las maquetas. Disponibilidad, licencias, carga y rendimiento se verificarán antes de incorporar las fuentes; esta aprobación no añade archivos de fuentes, dependencias ni estilos.
+Las medidas aprobadas se trasladarán a `rem`. Se emplearán tamaños fluidos mediante `clamp()` donde resulte conveniente, principalmente en los titulares de Antonio; I00.3 concreta la interpolación inicial en 3.10 de arquitectura. Se mantendrán constantes los tamaños indicados de Manrope: los textos de 10 px no aumentarán en móvil por decisión visual expresa. La legibilidad, ampliación y accesibilidad se comprobarán en la aplicación real; cualquier modificación visual adicional deberá revisarse antes de incorporarla. Los interlineados CSS tampoco quedan fijados por el interlineado automático de las maquetas. I00.3 incorpora los binarios originales, sus rangos de peso y licencias SIL OFL 1.1, con [procedencia verificable](../frontend/public/fonts/README.md), precarga y `font-display: swap`. Disponibilidad, licencia y glifos españoles quedan contrastados; renderizado, sustitución tipográfica, rendimiento y efecto sobre CLS siguen pendientes de comprobación en navegador.
 
 La jerarquía distinguirá título de página, encabezados de sección, información principal, texto de apoyo, etiquetas y valores. En los dashboards, el indicador y su denominación deben leerse conjuntamente; en tablas y formularios prevalecen claridad y comparación. Los encabezados visuales deberán corresponder a una estructura semántica coherente.
 
 ### 7.5. V-05 · Design Tokens y sistema de componentes
 
-**Estado:** TOKENS Y ORGANIZACIÓN DE ESTILOS APROBADOS DOCUMENTALMENTE — SIN IMPLEMENTACIÓN.
+**Estado:** TOKENS Y ORGANIZACIÓN INICIAL CSS IMPLEMENTADOS EN I00.3 — AMPLIACIÓN A COMPONENTES Y VERIFICACIÓN VISUAL PENDIENTES.
 
 Se utilizarán CSS estándar, CSS Modules y CSS Custom Properties según [AT-15](06_arquitectura.md#36-at-15--estrategia-css-y-sistema-de-design-tokens). Los primitivos expresarán valores de referencia; los semánticos, su finalidad; los tokens específicos de componente serán opcionales cuando aporten una diferencia real. Los componentes consumirán preferentemente tokens semánticos, evitando colores dispersos y alias innecesarios.
 
@@ -754,7 +754,7 @@ Los tokens se separarán por responsabilidad: paleta, colores semánticos, espac
 
 | Categoría | Referencia actual en Figma | Traducción prevista |
 | --- | --- | --- |
-| Paleta y colores semánticos | `palette/*` y `color/*`, con alias de 7.2 | Separar valores y responsabilidades; los nombres CSS se concretarán al implementar. |
+| Paleta y colores semánticos | `palette/*` y `color/*`, con alias de 7.2 | Valores y responsabilidades separados en `palette.css` y `colors.css`, conforme a 3.10 de arquitectura. |
 | Tipografía | Estilos históricos `typography/*` de 7.4.1 | Aplicar la selección aprobada de 7.4.2; incorporar y comprobar familias, pesos y jerarquías compartidos. |
 | Espaciado | `spacing/4`, `/8`, `/16`, `/24`, `/32`, `/40`, `/48`, `/64`, `/80`, `/96`, `/128` | Valores respectivos de 4–128 px en el diseño; reutilizar la escala necesaria en CSS. |
 | Radios | `radius/4`, `/8`, `/16`, `/24` | 4, 8, 16 y 24 px en Figma, ajustables al materializar los componentes. |
@@ -762,7 +762,7 @@ Los tokens se separarán por responsabilidad: paleta, colores semánticos, espac
 | Trazos | `stroke/default`, `stroke/accent` | 1 y 3 px en el diseño actual. |
 | Estados y foco | Criterios de AC-01 y EI-01 | Completar y verificar sus combinaciones reales; la biblioteca visual no acredita todos los estados implementados. |
 
-La consulta directa confirmó las escalas numéricas resumidas. Figma conserva las demás variables, estilos y dimensiones de componentes; no se exige transcribirlos exhaustivamente ni crear un token CSS por propiedad. Conforme a AT-15, el sistema básico deberá materializarse desde el primer incremento del frontend mediante CSS Custom Properties, con ajustes justificados y comprobados. Esta fase documental no crea CSS ni fija una correspondencia automática entre nombres Figma y nombres de código.
+La consulta directa confirmó las escalas numéricas resumidas. Figma conserva las demás variables, estilos y dimensiones de componentes; no se exige transcribirlos exhaustivamente ni crear un token CSS por propiedad. Conforme a AT-15, el sistema básico deberá materializarse desde el primer incremento del frontend mediante CSS Custom Properties, con ajustes justificados y comprobados. La [base visual de I00.3](06_arquitectura.md#310-base-visual-inicial-de-i003) materializa los valores documentados en seis grupos de tokens, con fuentes, reset y estilos base separados. No se establece una correspondencia automática con todo el catálogo Figma ni se crean componentes sin uso.
 
 ### 7.6. Catálogo inicial de componentes conceptuales
 
@@ -792,7 +792,7 @@ La identidad deberá admitir carga, listados vacíos, errores de validación, co
 
 Se mantiene como objetivo una legibilidad y contraste compatibles con [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/), con texto legible sobre imágenes y comunicación que no dependa solo del color. La [referencia de contraste de W3C](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum) orientará la comprobación de las combinaciones reales. No se afirma conformidad ni pruebas superadas a partir de la paleta o las maquetas.
 
-El diseño visual representativo y sus referencias históricas se conservan. La selección y las escalas tipográficas y las concreciones de controles y estados quedan aprobadas en 7.4.2 y 7.8; el estilo y las referencias de iconografía, en 7.9. Permanecen pendientes la incorporación de fuentes y tokens a CSS, la adopción concreta de la biblioteca propuesta y los recursos gráficos definitivos, la verificación de legibilidad y los ajustes revisados de composición y adaptación responsive que exija la implementación. RD-01 y AC-01 definen adaptación, accesibilidad y comprobación prevista en 9; EI-01 define estados y confirmaciones en 10, con criterios de foco y comunicación accesible. La materialización de estados e interacciones, su implementación y pruebas siguen pendientes. Los apartados 7 y 8 conservan la base visual y funcional de ese trabajo.
+El diseño visual representativo y sus referencias históricas se conservan. La selección y las escalas tipográficas y las concreciones de controles y estados quedan aprobadas en 7.4.2 y 7.8; el estilo y las referencias de iconografía, en 7.9. Las fuentes, los tokens y la presentación CSS de las dos vistas técnicas se incorporan en I00.3, sin implementar IF-01 ni el catálogo de componentes. Permanecen pendientes la adopción concreta de la biblioteca propuesta y los recursos gráficos definitivos, la verificación de legibilidad y los ajustes revisados de composición y adaptación responsive que exija la implementación. RD-01 y AC-01 definen adaptación, accesibilidad y comprobación prevista en 9; EI-01 define estados y confirmaciones en 10, con criterios de foco y comunicación accesible. La materialización de estados e interacciones, su implementación y pruebas siguen pendientes. Los apartados 7 y 8 conservan la base visual y funcional de ese trabajo.
 
 ### 7.8. Concreciones aprobadas para controles y estados
 
@@ -1027,7 +1027,7 @@ Las cuatro adaptaciones móviles de 11.2 muestran decisiones visuales a 390 px, 
 
 Se utilizará un enfoque **mobile-first** con CSS estándar, CSS Modules, CSS Grid, Flexbox y media queries, conforme a [AT-15](06_arquitectura.md#36-at-15--estrategia-css-y-sistema-de-design-tokens). La distribución partirá de superficies reducidas y aprovechará progresivamente el espacio adicional. Escritorio, tablet y móvil conservarán las mismas funciones autorizadas, incluyendo acciones administrativas y accesos de los dashboards.
 
-Se aprueban un contenedor ancho de `82.5rem`, otro estrecho de `42rem` y margen lateral `clamp(1rem, 4vw, 4rem)`. Los puntos de ruptura se determinarán por el contenido y se utilizarán Container Queries de forma selectiva cuando corresponda. Estas referencias están aprobadas documentalmente y pendientes de materialización; no fijan todavía todos los tamaños ni breakpoints responsive.
+Se aprueban un contenedor ancho de `82.5rem`, otro estrecho de `42rem` y margen lateral `clamp(1rem, 4vw, 4rem)`. Los puntos de ruptura se determinarán por el contenido y se utilizarán Container Queries de forma selectiva cuando corresponda. I00.3 incorpora estas referencias como tokens y en las vistas técnicas; su aplicación a los layouts funcionales y la verificación responsive siguen pendientes. No fijan todos los tamaños ni breakpoints de las interfaces.
 
 La minimización de CLS de [7.8.5](#785-carga-y-ausencia-de-contenido) se aplica transversalmente a la composición responsive y a las cargas y actualizaciones. Su comportamiento real requiere pruebas posteriores en navegador.
 
@@ -1297,8 +1297,8 @@ Los apartados 9 y 10 quedan definidos documentalmente mediante RD-01, AC-01 y EI
 
 Permanecen pendientes:
 
-- Incorporación de Antonio y Manrope y comprobación de disponibilidad, licencias, carga y rendimiento; traducción de tokens y estilos a CSS; recursos gráficos y recurso del logotipo definitivos, selección concreta de iconos y adopción técnica de Lucide como biblioteca propuesta; correspondencia cromática de `StatusBadge` neutral y materialización de estados e interacciones.
-- Implementación y verificación de las escalas tipográficas aprobadas, condiciones concretas de `clamp()`, breakpoints y adaptación responsive, incluidos objetivos táctiles, uso concreto de Container Queries y comportamiento móvil y accesible de notificaciones; comprobación de contraste, ampliación, movimiento reducido y estabilidad visual en navegador. Cualquier cambio de valores aprobados requerirá revisión previa.
+- Verificación de carga visual, sustitución y rendimiento de las fuentes locales incorporadas en I00.3; aplicación de la base CSS a componentes y pantallas; recursos gráficos y recurso del logotipo definitivos, selección concreta de iconos y adopción técnica de Lucide como biblioteca propuesta; correspondencia cromática de `StatusBadge` neutral y materialización de estados e interacciones.
+- Verificación visual de las escalas CSS y de la interpolación inicial de `clamp()` documentada en arquitectura, breakpoints y adaptación responsive, incluidos objetivos táctiles, uso concreto de Container Queries y comportamiento móvil y accesible de notificaciones; comprobación de contraste, ampliación, movimiento reducido y estabilidad visual en navegador. Cualquier cambio de valores aprobados requerirá revisión previa.
 - Rutas secundarias todavía no cerradas e integración de sesiones, caché, errores y recuperación conforme a los [contratos de API](09_contratos_api.md) ya definidos; otros detalles expresamente abiertos en la documentación estable.
 - Implementación y ejecución de pruebas funcionales, de seguridad, responsive y de accesibilidad, combinando los métodos previstos en 9.3; no se registran como realizadas.
 

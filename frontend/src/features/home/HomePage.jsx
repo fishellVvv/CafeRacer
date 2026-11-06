@@ -1,11 +1,14 @@
 import ApiHealthStatus from "../diagnostics/ApiHealthStatus.jsx";
+import styles from "../../app/TechnicalPage.module.css";
 
 export default function HomePage() {
   return (
-    <main>
+    <main className={styles.page}>
       <title>CafeRacer</title>
-      <h1>CafeRacer</h1>
-      <ApiHealthStatus />
+      <div className={styles.panel}>
+        <h1 className={styles.heading}>CafeRacer</h1>
+        <ApiHealthStatus />
+      </div>
     </main>
   );
 }

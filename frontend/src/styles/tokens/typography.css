@@ -1,0 +1,33 @@
+:root {
+  --font-family-heading: "Antonio", sans-serif;
+  --font-family-body: "Manrope", sans-serif;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Approved mobile/desktop endpoints, interpolated across 400–1200 CSS px. */
+  --font-size-hero: clamp(3rem, 2rem + 4vw, 5rem);
+  --font-size-page: clamp(2.5rem, 1.75rem + 3vw, 4rem);
+  --font-size-section: clamp(1.25rem, 1.125rem + 0.5vw, 1.5rem);
+  --font-size-card-title: clamp(1.125rem, 1.0625rem + 0.25vw, 1.25rem);
+
+  --font-size-navigation: 0.625rem;
+  --font-size-introduction: 1rem;
+  --font-size-body: 0.875rem;
+  --font-size-card-description: 0.75rem;
+  --font-size-activity-title: 0.875rem;
+  --font-size-activity-meta: 0.625rem;
+  --font-size-activity-description: 0.625rem;
+  --font-size-action: 0.875rem;
+  --font-size-label: 0.75rem;
+  --font-size-hint: 0.6875rem;
+  --font-size-status-title: 0.875rem;
+  --font-size-status-description: 0.75rem;
+  --font-size-badge: 0.625rem;
+  --font-size-tabs: 0.75rem;
+
+  --line-height-heading: 1.15;
+  --line-height-body: 1.5;
+}
