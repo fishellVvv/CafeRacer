@@ -14,7 +14,7 @@
 
 **Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-API-01–API-48 permanecen CONFIRMADAS. El bloque reúne sus desarrollos principales, el alcance del primer incremento y los pendientes externos o de implementación expresamente delimitados; no acredita implementación ni pruebas ejecutadas.
+API-01–API-48 permanecen CONFIRMADAS. El bloque reúne sus desarrollos principales, el alcance del primer incremento y los pendientes externos o de implementación expresamente delimitados; su definición contractual no acredita ejecución. El seguimiento de [I01.1](../10_bitacora_de_desarrollo.md#i011--api-de-listado-público-de-establecimientos) e [I01.2](../10_bitacora_de_desarrollo.md#i012--api-de-ficha-individual-con-servicios-validación-y-errores) registra la implementación parcial del listado y la ficha en backend, diferenciando lecturas de PostgreSQL vacío de dobles controlados. El recorrido React y la integración aislada completa permanecen pendientes.
 
 ## API-B01.1 · Identidad y nomenclatura
 
@@ -80,7 +80,7 @@ Esta regla no implica añadir propiedades ajenas al contrato público. Las colec
 
 **Ejemplo ilustrativo:** `"contactPhone": null`.
 
-Las representaciones acordadas para el primer incremento se desarrollan en [API-B01.6](#api-b016--contratos-de-establecimientos). Su implementación permanece pendiente; los esquemas posteriores están definidos en sus bloques funcionales.
+Las representaciones acordadas para el primer incremento se desarrollan en [API-B01.6](#api-b016--contratos-de-establecimientos). La implementación parcial del listado y la ficha se registra en la bitácora; los esquemas posteriores están definidos en sus bloques funcionales.
 
 ### API-14 · Representación de coordenadas geográficas
 
@@ -379,7 +379,7 @@ Las decisiones técnicas de las dos consultas quedan concretadas con API-44 y AP
 
 ### Alcance del primer incremento funcional vertical
 
-**Estado:** SELECCIONADO Y DISEÑADO A NIVEL DE ALCANCE — NO IMPLEMENTADO NI PROBADO.
+**Estado:** SELECCIONADO Y DISEÑADO A NIVEL DE ALCANCE — LISTADO Y FICHA IMPLEMENTADOS EN BACKEND CON VERIFICACIÓN PARCIAL; RECORRIDO VERTICAL REACT E INTEGRACIÓN AISLADA PENDIENTES.
 
 El primer incremento funcional vertical será la **consulta pública de establecimientos**.
 
@@ -414,7 +414,7 @@ Las operaciones y representaciones acordadas se desarrollan en este apartado, ap
 
 La selección y el diseño a nivel de alcance no acreditan código implementado ni pruebas ejecutadas. La finalización posterior de este incremento parcial tampoco implicará que todos los requisitos e interfaces relacionados estén completamente implementados o probados.
 
-Las convenciones generales de validación y errores están definidas en [API-B01.4](#api-b014--validación-y-errores) y las de consultas de colecciones, en [API-B01.5](#api-b015--consultas-de-colecciones). Los ejemplos, la cobertura prevista, los escenarios y la revisión de coherencia se recogen en [API-B01.7](#api-b017--trazabilidad-y-verificación); su implementación y ejecución permanecen pendientes.
+Las convenciones generales de validación y errores están definidas en [API-B01.4](#api-b014--validación-y-errores) y las de consultas de colecciones, en [API-B01.5](#api-b015--consultas-de-colecciones). Los ejemplos, la cobertura prevista, los escenarios y la revisión de coherencia se recogen en [API-B01.7](#api-b017--trazabilidad-y-verificación); su ejecución completa permanece pendiente. Las comprobaciones parciales realizadas se distinguen en la bitácora y no convierten los ejemplos ilustrativos en resultados reales.
 
 Los acuerdos API-14–API-23 resuelven la representación de coordenadas, la inclusión de servicios, las respuestas correctas y los errores de identificador o recurso no disponible de estas consultas; API-45 concreta sus errores específicos. Las concreciones de implementación y los contratos de otros módulos conservan sus propios pendientes.
 

@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01–API-B12 DEFINIDOS DOCUMENTALMENTE — API-B13 REVISADO Y CERRADO DOCUMENTALMENTE — API-01–API-290 CONFIRMADAS — LISTADO DE API-B01 IMPLEMENTADO EN I01.1 CON VERIFICACIÓN PARCIAL; RESTO DE IMPLEMENTACIÓN, INTEGRACIÓN COMPLETA Y DESPLIEGUE PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01–API-B12 DEFINIDOS DOCUMENTALMENTE — API-B13 REVISADO Y CERRADO DOCUMENTALMENTE — API-01–API-290 CONFIRMADAS — LISTADO Y FICHA DE API-B01 IMPLEMENTADOS EN I01.1–I01.2 CON VERIFICACIÓN PARCIAL; RESTO DE IMPLEMENTACIÓN, INTEGRACIÓN COMPLETA Y DESPLIEGUE PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -12,7 +12,7 @@ La definición de los doce bloques funcionales se ha desarrollado progresivament
 
 La existencia de un contrato documentado no acreditará su implementación ni la ejecución satisfactoria de sus pruebas.
 
-**Seguimiento de ejecución:** `89600e3` implementa `GET /api/v1/establishments` con los mecanismos comunes iniciales de validación, errores y logging. La [bitácora de I01.1](10_bitacora_de_desarrollo.md#i011--api-de-listado-público-de-establecimientos) distingue HTTP real sobre una base vacía y comprobaciones con dobles del pool; ordenación e inactivos con registros reales e integración aislada siguen pendientes para I01.5. No se implementan el detalle, el frontend ni el recorrido completo de API-B01 y no se modifican sus contratos o decisiones confirmadas.
+**Seguimiento de ejecución:** `89600e3` implementa `GET /api/v1/establishments` con los mecanismos comunes iniciales de validación, errores y logging. La [bitácora de I01.1](10_bitacora_de_desarrollo.md#i011--api-de-listado-público-de-establecimientos) distingue HTTP real sobre una base vacía y comprobaciones con dobles del pool; ordenación e inactivos con registros reales e integración aislada siguen pendientes para I01.5. I01.2 incorpora localmente el detalle con servicios, validación y errores conforme a su [registro](10_bitacora_de_desarrollo.md#i012--api-de-ficha-individual-con-servicios-validación-y-errores), sin commit todavía. Las comprobaciones reales de ficha activa, inactivos y orden de servicios quedan pendientes con PostgreSQL aislado en I01.5. El frontend y el recorrido completo de API-B01 siguen pendientes; no se modifican los contratos ni las decisiones confirmadas.
 
 ## Índice
 
