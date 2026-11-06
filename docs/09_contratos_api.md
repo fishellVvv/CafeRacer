@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01–API-B12 DEFINIDOS DOCUMENTALMENTE — API-B13 REVISADO Y CERRADO DOCUMENTALMENTE — API-01–API-290 CONFIRMADAS — IMPLEMENTACIÓN, INFRAESTRUCTURA EFECTIVA, DESPLIEGUE Y PRUEBAS DE APLICACIÓN PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01–API-B12 DEFINIDOS DOCUMENTALMENTE — API-B13 REVISADO Y CERRADO DOCUMENTALMENTE — API-01–API-290 CONFIRMADAS — LISTADO DE API-B01 IMPLEMENTADO EN I01.1 CON VERIFICACIÓN PARCIAL; RESTO DE IMPLEMENTACIÓN, INTEGRACIÓN COMPLETA Y DESPLIEGUE PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -11,6 +11,8 @@ Este documento es la entrada principal a las convenciones generales y los contra
 La definición de los doce bloques funcionales se ha desarrollado progresivamente y API-B13 revisa su coherencia transversal. Las revisiones posteriores se vincularán a los incrementos y decisiones expresamente aprobadas.
 
 La existencia de un contrato documentado no acreditará su implementación ni la ejecución satisfactoria de sus pruebas.
+
+**Seguimiento de ejecución:** `89600e3` implementa `GET /api/v1/establishments` con los mecanismos comunes iniciales de validación, errores y logging. La [bitácora de I01.1](10_bitacora_de_desarrollo.md#i011--api-de-listado-público-de-establecimientos) distingue HTTP real sobre una base vacía y comprobaciones con dobles del pool; ordenación e inactivos con registros reales e integración aislada siguen pendientes para I01.5. No se implementan el detalle, el frontend ni el recorrido completo de API-B01 y no se modifican sus contratos o decisiones confirmadas.
 
 ## Índice
 

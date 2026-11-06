@@ -67,7 +67,7 @@ Use `docs/03_requisitos_rftp.md` and `docs/04_casos_de_uso.md` as the main refer
 
 ## Working method
 
-Use an iterative workflow: **definition → documentation → design → implementation → tests → review → commit → documentation update**
+Use an iterative workflow: **definition → documentation → design → implementation → tests → review → documentation update → user commit and publication**
 
 When performing a task:
 
@@ -77,7 +77,9 @@ When performing a task:
 4. Implement only the requested change.
 5. Update tests when applicable.
 6. Review the result.
-7. Report any documentation impact or pending decision.
+7. Review the documentation impact before completing the task and update the documents that actually need changes within the same task.
+8. Validate changed Markdown and review documentary coherence and traceability.
+9. Report the documentation reviewed, the updates made and any pending decisions or references.
 
 Prefer bounded, verifiable functional increments. Do not mix unrelated changes in the same task unless clearly necessary. The user handles commits and publication under the Git policy below.
 
@@ -95,6 +97,18 @@ Before modifying a document in `docs/`:
 Do not present functionality, infrastructure or tests as implemented, executed or verified without evidence. Distinguish planned tests and documentary checks from application test results.
 
 If a decision or implementation change affects documentation, identify all affected documents and update them coherently within the authorized scope, preserving traceability. Report any discrepancy requiring a change to a confirmed decision before making that change; do not silently redefine it.
+
+### Mandatory documentation review at task completion
+
+The final documentation impact review is mandatory for every task, including tasks where the conclusion is that no documentation changes are needed. Complete the necessary updates within the same task; do not defer them merely because the user has not created a commit yet.
+
+When implementing or verifying an increment, update [the development log](docs/10_bitacora_de_desarrollo.md) with the work actually performed, its evidence, limitations and remaining work. Distinguish current execution from historical results, controlled doubles, documentary checks and checks that have not been executed. Update other affected documents only where their decisions, references or current status need to change; do not update every document indiscriminately or duplicate detailed information across them.
+
+If the task's commit does not exist yet, leave its reference pending or omit it. Add the reference in a later documentation update once the actual commit is available and verified. Never invent dates, recorded actual hours, test results or commit hashes, and never infer execution dates or effort from Git timestamps or estimates.
+
+The final Codex summary for every task must state which documentation was reviewed, what was updated (or that no changes were necessary), and which references remain pending, including a commit reference when applicable.
+
+### Documentation style and validation
 
 Use an academic, objective, precise and impersonal style in project documentation and academic writing:
 
@@ -156,7 +170,7 @@ Never expose secrets or credentials in source code.
 
 ## Git conventions
 
-The user personally creates commits and publishes them. By default, do not run `git add`, `git commit` or `git push`. Read-only inspection and validation such as `git status`, `git diff` and `git diff --check` are permitted.
+The user manually runs `git add`, `git commit` and `git push`. Do not include staging, commits or publication in the agent's task workflow. Read-only inspection and validation such as `git status`, `git diff` and `git diff --check` are permitted.
 
 Do not modify history, force publication or perform Git operations that change repository state without explicit authorization. Suggesting a commit message does not authorize staging, committing or publication.
 
