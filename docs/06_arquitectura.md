@@ -2,9 +2,9 @@
 
 ## Estado del documento
 
-**Estado:** DISEÑO DOCUMENTAL DE ARQUITECTURA CERRADO Y REVISADO — PREPARACIÓN LOCAL I00.1 IMPLEMENTADA; RESTO PENDIENTE
+**Estado:** DISEÑO DOCUMENTAL CERRADO Y REVISADO — I00.1 VERIFICADO; ESQUEMA Y PERMISOS LOCALES DE I00.2 APLICADOS; SERVICIOS Y DESPLIEGUE PENDIENTES
 
-Este documento recoge el diseño documental de arquitectura de CafeRacer, revisado de forma integral y contrastado con contexto, permisos, RFTP, casos de uso y modelo de datos. Conserva AT-01–AT-21 confirmadas y los diagramas UML de componentes y despliegue elaborados y revisados. Los detalles pendientes se asignan por fase en el apartado 12; el cierre del diseño no acredita por sí solo implementación, configuración de servicios ni pruebas ejecutadas. Las concreciones locales realizadas en I00.1 se recogen en 3.8 y sus verificaciones, en la [bitácora de desarrollo](10_bitacora_de_desarrollo.md#3-registro-cronológico-de-sesiones), sin acreditar infraestructura desplegada.
+Este documento recoge el diseño documental de arquitectura de CafeRacer, revisado de forma integral y contrastado con contexto, permisos, RFTP, casos de uso y modelo de datos. Conserva AT-01–AT-21 confirmadas y los diagramas UML de componentes y despliegue elaborados y revisados. Los detalles pendientes se asignan por fase en el apartado 12; el cierre del diseño no acredita por sí solo implementación, configuración de servicios ni pruebas ejecutadas. Las concreciones locales de I00.1 se recogen en 3.8 y las de I00.2 en 5 y 9.3; sus verificaciones constan en la [bitácora de desarrollo](10_bitacora_de_desarrollo.md#3-registro-cronológico-de-sesiones), sin acreditar infraestructura desplegada.
 
 Se utilizarán los siguientes estados:
 
@@ -505,7 +505,7 @@ El volumen deberá ser proporcionado y ajustarse a las cuotas y condiciones del 
 
 **PROPUESTO — heredado:** el orden común de bloqueos de [5.4.11](05_modelo_de_datos.md#5411-propuesta-común-de-orden-de-bloqueos-y-dependencias) requiere validación con la estrategia de AT-21. No se presenta como protocolo definitivo; se conservan los bloqueos de cuenta y el orden de cuentas de transferencias ya confirmados en 5.4.3–5.4.4.
 
-La generación de DDL y migraciones y la comprobación de restricciones se reservan para implementación y pruebas, sin reabrir el esquema relacional.
+El DDL inicial, su ejecución con Dbmate y las verificaciones SQL locales están realizados en I00.2. Las transacciones funcionales completas y las garantías del protocolo global siguen pendientes, sin reabrir el esquema relacional.
 
 ---
 
@@ -561,7 +561,43 @@ Se valoraron la ejecución manual mediante `psql` y `node-pg-migrate`. Se elige 
 
 Las migraciones materializarán las restricciones documentadas en 5.3 del modelo de datos. Sus transacciones de ejecución no sustituyen las transacciones funcionales de créditos, reservas, membresías y auditoría de 5.4, ni resuelven el aislamiento, los bloqueos o los reintentos del backend. Elegir la herramienta no acredita que el esquema esté implementado ni que sus garantías estén probadas.
 
-**PENDIENTE:** concreciones de conexión y ejecución separada según AT-12, en 5.3; distribución concreta del DDL inicial entre archivos de migración; estructura definitiva de directorios y comandos npm; política de reversión; generación y versionado del archivo opcional `schema.sql`; configuración concreta de Dbmate y sus bloqueos de ejecución; procedimiento concreto de aplicación de migraciones en los distintos entornos; credenciales, privilegios y configuración de PostgreSQL; y concreción de las pruebas del esquema y de las migraciones según AT-17. Se mantienen las concreciones y verificaciones transaccionales de AT-21, en 5.4, incluido el carácter propuesto del protocolo global de bloqueos.
+#### Concreciones aprobadas para I00.2
+
+Se ha materializado el esquema funcional completo de 23 tablas, 206 columnas y 51 FK mediante la única [migración inicial](../backend/db/migrations/20261105195930_initial_schema.sql). Está aplicada en `caferacer_test` y `caferacer_dev`, con transacciones de Dbmate y tablas explícitas en `public`. El catálogo de desarrollo coincide con el validado en pruebas; su representación generada se conserva en [`schema.sql`](../backend/db/schema.sql), obtenida desde pruebas. La separación de privilegios se concreta en AT-18.
+
+Se confirma el siguiente orden de creación, respetando las dependencias del modelo:
+
+1. `establishments`.
+2. `service_types`.
+3. `files`.
+4. `merchandise_products`.
+5. `users`.
+6. `memberships`.
+7. `membership_requests`.
+8. `membership_periods`.
+9. `establishment_services`.
+10. `credit_accounts`.
+11. `routes`.
+12. `route_points`.
+13. `events`.
+14. `organized_rides`.
+15. `parking_blocks`.
+16. `reservations`.
+17. `credit_movements`.
+18. `operation_records`.
+19. `establishment_images`.
+20. `route_images`.
+21. `event_images`.
+22. `organized_ride_images`.
+23. `merchandise_product_images`.
+
+La autorreferencia de `credit_movements` se conserva; las reservas preceden a sus movimientos y no incorporan referencias inversas nuevas. La reversión elimina las tablas propias en orden inverso, sin `CASCADE` indiscriminado, y conserva la extensión compartida `btree_gist`. La reversión y reconstrucción se probaron exclusivamente en `caferacer_test`; en desarrollo solo se aplicó la migración. Los cambios posteriores utilizarán nuevas migraciones; las aplicadas no se modificarán.
+
+**Aplicación reproducible local:** el [ejecutor de materialización](../backend/db/security/development-materialization.mjs) dispone de etapas `preflight`, `migrate`, `permissions` y `verify`, con destino predeterminado a `caferacer_dev` y opción explícita `--repro` restringida a `caferacer_repro`; verifica base y rol antes de operar, ejecuta Dbmate con bloqueo de migración y sin volcado, y aplica el mismo SQL de permisos validado. El ejecutor de permisos de pruebas mantiene su restricción a `caferacer_test`. Se conservan por separado la [evidencia de desarrollo](../backend/db/security/development-materialization.results.json) y la [reproducción integral](../backend/db/security/reproduction-materialization.results.json). El [procedimiento local](11_entorno_local.md#7-reproducción-integral-en-una-base-independiente) acredita esquema, permisos y carga persistente desde una base independiente vacía, previamente creada por el usuario, sin modificar desarrollo o pruebas. La creación administrativa de roles y bases no se ha automatizado completamente; la adaptación a Neon y la infraestructura remota siguen pendientes.
+
+**Política de `schema.sql`:** se genera automáticamente mediante el comando oficial `dbmate dump` y se versiona en Git como representación del esquema resultante. No debe editarse manualmente. Las migraciones Dbmate siguen siendo la fuente de verdad para evolucionar y reproducir el esquema; el volcado no las sustituye ni constituye un procedimiento alternativo de aprovisionamiento. Incluye la estructura y versión de `schema_migrations`, sin datos funcionales, propietarios ni ACL; la política de permisos permanece separada. Los ejecutores validados conservan `--no-dump-schema` y la regeneración se realiza expresamente desde `caferacer_test` tras comprobar las migraciones aplicadas, conforme al [procedimiento local](11_entorno_local.md#41-generación-y-versionado-de-schemasql). Esta concreción sustituye la decisión previa de omitir el volcado y conserva AT-05.
+
+**Datos mínimos de integración:** el procedimiento local incluye una carga separada de las migraciones para dos establecimientos ficticios y sus cuentas a saldo cero, comprobada con `caferacer_app` en tres transacciones revertidas sobre `caferacer_test` y confirmada persistentemente una vez en `caferacer_repro`. No requiere permisos adicionales; las cuatro filas se conservan únicamente en la base de reproducción y se verifican desde una conexión posterior. La carga en desarrollo no se ha ejecutado; los catálogos funcionales completos y los servicios HTTP siguen pendientes.
 
 ---
 
@@ -609,7 +645,7 @@ Se confirma la siguiente estrategia arquitectónica, sin introducir Redis, colas
 
 **Transacciones y responsabilidades:** una operación funcional con cambios en varias entidades que deban ser atómicos utilizará una única transacción PostgreSQL. Los servicios de AT-06 coordinarán todos los repositorios con la misma conexión adquirida, conforme a AT-04. Los efectos se confirmarán conjuntamente o se revertirán ante un fallo, sin confirmaciones parciales, liberando correctamente la conexión al finalizar. Se conservan las reglas de membresías, créditos, reservas y auditoría de [5.4 del modelo de datos](05_modelo_de_datos.md#54-transacciones-concurrencia-y-reglas-del-backend), sin reproducirlas ni modificar su alcance.
 
-**Bloqueos y revalidación:** el orden de [5.4.11 del modelo](05_modelo_de_datos.md#5411-propuesta-común-de-orden-de-bloqueos-y-dependencias) será la referencia inicial y **continúa siendo una propuesta técnica pendiente de validación**, no un protocolo definitivo ni probado. Se mantienen los bloqueos de cuenta y el orden entre cuentas ya confirmados. Tras adquirir los bloqueos correspondientes se revalidarán estados, permisos, saldos y disponibilidad; una lectura previa no sustituye estas comprobaciones.
+**Bloqueos y revalidación:** el orden de [5.4.11 del modelo](05_modelo_de_datos.md#5411-propuesta-común-de-orden-de-bloqueos-y-dependencias) continúa siendo una propuesta técnica pendiente de validación global. I00.2 concreta y prueba de forma focalizada la coordinación mediante usuario, solicitud y cuenta en [5.4.1](05_modelo_de_datos.md#541-confirmación-de-membresías), y el borrado condicionado con FK en [5.4.14](05_modelo_de_datos.md#5414-sustituciones-archivos-compartidos-y-borrado-físico), sin ampliar privilegios. Se conservan el bloqueo de cuenta antes de cobertura y acumulados, el orden entre cuentas de transferencias y la revalidación posterior a las esperas.
 
 **Reintentos e idempotencia:**
 
@@ -626,7 +662,7 @@ Se confirma la siguiente estrategia arquitectónica, sin introducir Redis, colas
 
 - **CONFIRMADO:** estrategia arquitectónica, incluido el aislamiento inicial `READ COMMITTED`.
 - **PENDIENTE:** concreción y validación del protocolo global de bloqueos; límites y esperas de reintentos; materialización de los contratos de duplicados y respuestas ambiguas del documento 09; mecanismos específicos por operación; e implementación y ejecución de pruebas. La identidad reutilizable del cliente y los contratos HTTP de API-132/API-133/API-135 ya están confirmados; su implementación y verificación siguen pendientes.
-- **NO IMPLEMENTADO NI PROBADO:** ejecución real de transacciones y garantías de concurrencia. La selección de estrategia no acredita resultados de pruebas ni cierra la validación del orden global.
+- **VALIDACIÓN FOCALIZADA REALIZADA:** 16 casos con conexiones independientes en `caferacer_test`, 16 esperas observadas y 12 errores FK previstos; no se acredita el protocolo global, los servicios completos, los reintentos ni la concurrencia de transferencias, aforos y cancelaciones. Las evidencias se centralizan en la bitácora.
 
 ---
 
@@ -886,7 +922,7 @@ Se confirma la separación de entornos y la configuración mediante variables de
 
 La separación se aplicará tanto a PostgreSQL como al almacenamiento privado de Vercel Blob y a los mecanismos de sesión cuando corresponda. Se conserva la protección de cookies y sesiones de AT-09, sin compartir secretos ni acceso a sesiones de producción desde otros entornos.
 
-**PostgreSQL por entorno:** desarrollo utilizará PostgreSQL 18 local, con instalación y preparación pendientes. Las pruebas utilizarán una base independiente, preparada mediante Dbmate de AT-05, con datos, limpieza y restablecimiento reproducibles conforme a AT-17; la forma concreta de ejecutarla sigue pendiente. Para Preview podrá evaluarse una base no productiva en Neon y sus posibilidades de aislamiento, incluidas las [ramas de base de datos de Neon](https://neon.com/docs/introduction/branching). No se confirma una rama por despliegue ni la automatización de su ciclo de vida; cualquier opción deberá respetar las cuotas gratuitas y la prohibición de copiar datos personales de producción.
+**PostgreSQL por entorno:** desarrollo y pruebas utilizan bases PostgreSQL 18 locales e independientes, preparadas mediante Dbmate de AT-05 y la política de permisos separada. I00.2 acredita validaciones SQL, limpieza de fixtures y reproducción desde una tercera base vacía según el procedimiento local; las pruebas de integración de servicios y su infraestructura completa conforme a AT-17 siguen pendientes. Para Preview podrá evaluarse una base no productiva en Neon y sus posibilidades de aislamiento, incluidas las [ramas de base de datos de Neon](https://neon.com/docs/introduction/branching). No se confirma una rama por despliegue ni la automatización de su ciclo de vida; cualquier opción deberá respetar las cuotas gratuitas y la prohibición de copiar datos personales de producción.
 
 Producción utilizará Neon Free conforme a AT-12. Se mantienen `pg`, las conexiones de aplicación y migraciones, las restricciones de integridad y las transacciones existentes; las migraciones seguirán ejecutándose de forma separada y controlada. La separación de entornos no altera el modelo funcional ni las reglas de conservación de archivos.
 
@@ -905,13 +941,15 @@ Los secretos se configurarán mediante los mecanismos seguros de cada entorno. E
 
 `DATABASE_URL`, `SESSION_SECRET`, `BLOB_READ_WRITE_TOKEN` y `VITE_APP_TITLE` son ejemplos conceptuales de nombres, sin confirmar un inventario definitivo ni valores de configuración.
 
-**Mínimo privilegio:** cada proceso utilizará solo los permisos necesarios y cada entorno tendrá credenciales diferenciadas. La conexión de aplicación contará con los permisos adecuados a sus operaciones; administración y migraciones mantendrán la separación de credenciales prevista en AT-05 y AT-12. Las credenciales de producción no se utilizarán en pruebas automatizadas. Los secretos deberán poder sustituirse o revocarse cuando sea necesario; no se fija todavía una matriz de usuarios técnicos, privilegios SQL ni procedimientos de rotación.
+**Mínimo privilegio:** cada proceso utilizará solo los permisos necesarios y cada entorno tendrá credenciales diferenciadas. En el clúster local se utilizan los roles existentes `caferacer_migrator` y `caferacer_app` en desarrollo, pruebas y la base independiente de reproducción, con conexiones explícitamente separadas por destino; esto no acredita identidades técnicas independientes por entorno. La separación de credenciales y privilegios de entornos remotos, su rotación y revocación y la verificación de aislamiento completo continúan pendientes. No se han modificado roles globales ni contraseñas para I00.2.
+
+**Concreción local I00.2 — esquema y permisos:** `public` pertenece a `pg_database_owner` y el propietario de cada base local y de sus tablas es `caferacer_migrator`. Se han verificado propietario, permisos efectivos y `search_path` antes de aplicar. La [política SQL](../backend/db/security/app-privileges.sql), separada de la migración, configura `caferacer_app` con lectura en las 23 tablas, inserción sin identidades en 22 y actualización de 111 columnas en 17 tablas. Solo permite borrar puntos, las cinco asociaciones de imágenes y archivos sin uso para la limpieza técnica prevista. `service_types` queda en lectura; membresías, periodos, movimientos y auditoría, en lectura e inserción. No concede acceso a `schema_migrations`, privilegios de secuencias, DDL ni opciones de delegación. Los controles por usuario, estado y antigüedad de archivos siguen en el backend. La aplicación repetida y la retirada de permisos obsoletos se comprobaron en pruebas.
 
 **Consecuencias arquitectónicas:** la configuración pública y la privada tendrán responsabilidades explícitas; el backend y los procesos autorizados accederán únicamente a los recursos y secretos de su entorno. Se mantienen las sesiones de servidor, Blob privado, el despliegue GitHub–Vercel, las conexiones de AT-12, el mismo origen React–Express y Node.js 24 LTS con ESM de AT-16. Los criterios de aislamiento deberán materializarse y verificarse con las pruebas de AT-17; su documentación no acredita implementación.
 
 **Coste y recursos:** se conserva el objetivo de alojamiento recurrente de 0 € del apartado 2. Separar entornos no implica contratar nuevos servicios de pago; los recursos adicionales, incluidas posibles ramas de Neon y Preview, deberán ajustarse a los límites y condiciones gratuitas aplicables. No se presuponen recursos ilimitados ni suficiencia de cuotas verificada; configuración y consumo real siguen pendientes.
 
-**PENDIENTE:** instalación y configuración local de PostgreSQL 18; preparación efectiva de las bases de desarrollo y pruebas; persistencia concreta de Preview y aislamiento de su almacenamiento Blob; creación y configuración de recursos Vercel y Neon; inventario y nombres definitivos de variables; validación técnica de configuración; permisos exactos de aplicación y migraciones; rotación y revocación de secretos; copias de seguridad y restauración; configuración de previsualizaciones; verificación de seguridad, aislamiento y disponibilidad; y comprobación del consumo dentro de cuotas gratuitas. Estas concreciones no se consideran decisiones confirmadas ni entornos probados.
+**Estado local y pendientes:** PostgreSQL 18.6, `caferacer_dev` y `caferacer_test`, UTF8, `Spanish_Spain.1252` y `btree_gist` 1.8 están comprobados localmente. Los ensayos de texto distinguen acentos y formas Unicode compuestas/descompuestas, equiparan las mayúsculas ensayadas y rechazan los blancos exteriores probados; no fijan normalización Unicode adicional ni validan otros cotejamientos. Permanecen pendientes persistencia y Blob de Preview; recursos Vercel y Neon; configuración y secretos por entorno; integración del pool y validación del backend; rotación, copias y restauración; despliegue, aislamiento y seguridad completos; y consumo dentro de cuotas gratuitas.
 
 ---
 
@@ -979,10 +1017,10 @@ Las decisiones generales AT-01–AT-21 están confirmadas y el diseño documenta
 | API y organización concreta      | Concreción técnica e implementación                   | Implementar y verificar los contratos HTTP definidos en el documento 09; concretar módulos, carpetas y contratos internos según AT-06–AT-08 y AT-14; versión y herramientas de OpenAPI pendientes                                                                                                                                                                                                                                  |
 | Idempotencia y coordinación      | Diseño detallado e implementación                     | Implementar y verificar los contratos de duplicados y respuestas ambiguas del documento 09; concretar límites y esperas de reintentos según AT-21. El orden común de bloqueos de 5.4.11 del modelo sigue propuesto y pendiente de validación                                                                                                                                                                                       |
 | Configuración técnica y secretos | Preparación e implementación de cada incremento       | Evolución de la base local de 3.8 y compatibilidad de las dependencias posteriores; pools y conexiones, Dbmate, cookies y sesiones, biblioteca y parámetros de Argon2id, CSRF, caché del frontend, Pino, variables, credenciales y privilegios según las AT correspondientes                                                                                                                                                       |
-| Materialización del diseño       | Implementación incremental                            | Frontend y backend, DDL y migraciones con las 51 FK, unicidades, XOR, CHECK y exclusiones; transacciones e invariantes de negocio, sesiones técnicas, archivos privados y auditoría común de 15 códigos con política mínima de campos, sin reabrir el inventario funcional                                                                                                                                                         |
+| Materialización del diseño       | Implementación incremental                            | I00.1 y esquema/permisos SQL locales materializados; implementar transacciones e invariantes de negocio, sesiones técnicas, archivos privados y verificaciones funcionales completas                                                                                                                                                                                                                                               |
 | Pruebas y evidencias             | Con cada incremento implementado                      | Configuración de Vitest, Supertest, React Testing Library y Playwright, PostgreSQL aislado y datos reproducibles; concreción de CI; implementación, ejecución y resultados trazables al RFTP. Comprobar autorización, CSRF, caché, logging, auditoría, integridad, concurrencia, interbloqueos, reversión y respuestas ambiguas según AT-17 y AT-21                                                                                |
 | Infraestructura y despliegue     | Configuración, despliegue y verificación              | Vercel, Neon y Blob, separación de desarrollo/pruebas/Preview/producción y secretos; mismo origen y fallback SPA sin afectar API ni estáticos; conexiones y sesiones en Functions, subida y entrega segura, sustituciones y recuperación de archivos, migraciones separadas, copias y restauración. Comprobar extensiones, privilegios, cotejamiento, Unicode, condiciones vigentes, cuotas y coste cero según AT-10–AT-13 y AT-18 |
-| Datos y ajustes diferidos        | Preparación de datos, implementación y pruebas        | Datos ficticios de demostración y ajuste justificado de índices a partir de consultas, planes y mediciones reales, según 5.6 del modelo de datos                                                                                                                                                                                                                                                                                   |
+| Datos y ajustes diferidos        | Preparación de datos, implementación y pruebas        | Ampliación de la base mínima ficticia validada en I00.2 según las necesidades funcionales; ajuste justificado de índices a partir de consultas, planes y mediciones reales, según 5.6 del modelo de datos                                                                                                                                                                                                                          |
 
 El [diseño previo de navegación e interfaces](07_navegacion_e_interfaces.md) está cerrado y aprobado, con inventario, navegación, criterios generales y colección representativa en Figma. Sus pendientes de implementación y validación se conservan en ese documento. Los contratos esenciales de API están definidos documentalmente en el documento 09, con revisión transversal cerrada en API-B13. El siguiente trabajo comprende configuración, concreciones de implementación y verificación de las operaciones afectadas. El cierre no resuelve anticipadamente estos detalles ni acredita las garantías de concurrencia del orden propuesto.
 

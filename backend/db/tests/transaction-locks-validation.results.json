@@ -1,0 +1,4098 @@
+{
+  "database": "caferacer_test",
+  "scope": "Membership row coordination and file-reference/delete races only",
+  "runs": [
+    {
+      "mode": "preflight",
+      "startedAt": "2026-11-05T23:14:18.587Z",
+      "scriptSha256": "73069195ddd13685ccc462b36aa06158be8dd7bf5378fa5042b7d7add82f139e",
+      "migrationSha256": "ecedd360b7760278e6cdef402d1f4c74b4319ef268ce5c5baff285543914d177",
+      "policySha256": "5905829dc71da9c832071f2115de8a3cb854d9005d247b5a3f58aed1f7a813c4",
+      "cases": [],
+      "connections": {
+        "owner": {
+          "database": "caferacer_test",
+          "role": "caferacer_migrator",
+          "version": "18.6",
+          "pid": 4208
+        },
+        "a": {
+          "database": "caferacer_test",
+          "role": "caferacer_app",
+          "version": "18.6",
+          "pid": 18792
+        },
+        "b": {
+          "database": "caferacer_test",
+          "role": "caferacer_app",
+          "version": "18.6",
+          "pid": 25156
+        },
+        "observer": {
+          "database": "caferacer_test",
+          "role": "caferacer_app",
+          "version": "18.6",
+          "pid": 5524
+        }
+      },
+      "rowsBefore": {
+        "establishments": 0,
+        "service_types": 0,
+        "files": 0,
+        "merchandise_products": 0,
+        "users": 0,
+        "memberships": 0,
+        "membership_requests": 0,
+        "membership_periods": 0,
+        "establishment_services": 0,
+        "credit_accounts": 0,
+        "routes": 0,
+        "route_points": 0,
+        "events": 0,
+        "organized_rides": 0,
+        "parking_blocks": 0,
+        "reservations": 0,
+        "credit_movements": 0,
+        "operation_records": 0,
+        "establishment_images": 0,
+        "route_images": 0,
+        "event_images": 0,
+        "organized_ride_images": 0,
+        "merchandise_product_images": 0
+      },
+      "aclBefore": "59b7f84525b9cd0630e3a435ac108a3e407d43be76541cfaf3c2098cca477a3b",
+      "protectedTables": [
+        {
+          "table_name": "credit_movements",
+          "update": false
+        },
+        {
+          "table_name": "files",
+          "update": false
+        },
+        {
+          "table_name": "membership_periods",
+          "update": false
+        },
+        {
+          "table_name": "memberships",
+          "update": false
+        },
+        {
+          "table_name": "operation_records",
+          "update": false
+        }
+      ],
+      "passed": true,
+      "rowsAfter": {
+        "establishments": 0,
+        "service_types": 0,
+        "files": 0,
+        "merchandise_products": 0,
+        "users": 0,
+        "memberships": 0,
+        "membership_requests": 0,
+        "membership_periods": 0,
+        "establishment_services": 0,
+        "credit_accounts": 0,
+        "routes": 0,
+        "route_points": 0,
+        "events": 0,
+        "organized_rides": 0,
+        "parking_blocks": 0,
+        "reservations": 0,
+        "credit_movements": 0,
+        "operation_records": 0,
+        "establishment_images": 0,
+        "route_images": 0,
+        "event_images": 0,
+        "organized_ride_images": 0,
+        "merchandise_product_images": 0
+      },
+      "aclAfter": "59b7f84525b9cd0630e3a435ac108a3e407d43be76541cfaf3c2098cca477a3b",
+      "permissionsAndSourcesUnchanged": true,
+      "finishedAt": "2026-11-05T23:14:18.817Z",
+      "summary": {
+        "cases": 0,
+        "passed": 0,
+        "failed": 0,
+        "observedLockWaits": 0,
+        "expectedForeignKeyErrors": 0,
+        "functionalRowsRemaining": 0
+      },
+      "limits": [
+        "Fixed fictitious full-month membership data; not complete business services or authorization tests.",
+        "File age eligibility is fictitious input; no Blob metadata, bytes or physical cleanup are accessed.",
+        "Observed schedules do not prove the complete global deadlock/locking protocol."
+      ]
+    },
+    {
+      "mode": "run",
+      "startedAt": "2026-11-05T23:14:57.353Z",
+      "scriptSha256": "d726bb1a7f8b5c5f6ff19f45371adddecb8ee34e3ef1d681f470025ab1593e47",
+      "migrationSha256": "ecedd360b7760278e6cdef402d1f4c74b4319ef268ce5c5baff285543914d177",
+      "policySha256": "5905829dc71da9c832071f2115de8a3cb854d9005d247b5a3f58aed1f7a813c4",
+      "cases": [
+        {
+          "name": "membership/user-wait-holder-commit-first-activation",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 218.462,
+              "session": "a",
+              "action": "lock/users/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 218.772,
+              "session": "a",
+              "action": "lock/users/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 3,
+              "ms": 218.783,
+              "session": "a",
+              "action": "lock/membership_requests/issued"
+            },
+            {
+              "sequence": 4,
+              "ms": 219.859,
+              "session": "a",
+              "action": "lock/membership_requests/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 5,
+              "ms": 219.872,
+              "session": "a",
+              "action": "lock/credit_accounts/issued"
+            },
+            {
+              "sequence": 6,
+              "ms": 222.006,
+              "session": "a",
+              "action": "lock/credit_accounts/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 7,
+              "ms": 230.439,
+              "session": "a",
+              "action": "read-after-all-locks",
+              "state": {
+                "request_status": "pending",
+                "memberships": 0,
+                "periods": 0,
+                "balance": 0,
+                "allocated": 0,
+                "audits": 0
+              }
+            },
+            {
+              "sequence": 8,
+              "ms": 233.744,
+              "session": "b",
+              "action": "initial-observation-not-used-for-decisions",
+              "state": {
+                "request_status": "pending",
+                "memberships": 0
+              }
+            },
+            {
+              "sequence": 9,
+              "ms": 233.752,
+              "session": "b",
+              "action": "lock/users/issued"
+            },
+            {
+              "sequence": 10,
+              "ms": 239.681,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "lock/users",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mbr_usr_id_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "membership_requests"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "membership_requests_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "memberships"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "memberships_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mrq_pending_user_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "users"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "users_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "usr_email_normalized_uq"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "ExclusiveLock",
+                  "granted": true,
+                  "relation": "users"
+                }
+              ]
+            },
+            {
+              "sequence": 11,
+              "ms": 250.522,
+              "session": "a",
+              "action": "first-membership-fixture-written"
+            },
+            {
+              "sequence": 12,
+              "ms": 250.876,
+              "session": "a",
+              "action": "commit"
+            },
+            {
+              "sequence": 13,
+              "ms": 250.96,
+              "session": "b",
+              "action": "lock/users/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 14,
+              "ms": 250.976,
+              "session": "b",
+              "action": "lock/membership_requests/issued"
+            },
+            {
+              "sequence": 15,
+              "ms": 251.284,
+              "session": "b",
+              "action": "lock/membership_requests/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 16,
+              "ms": 251.297,
+              "session": "b",
+              "action": "lock/credit_accounts/issued"
+            },
+            {
+              "sequence": 17,
+              "ms": 253.354,
+              "session": "b",
+              "action": "lock/credit_accounts/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 18,
+              "ms": 260.632,
+              "session": "b",
+              "action": "read-after-all-locks",
+              "state": {
+                "request_status": "confirmed",
+                "memberships": 1,
+                "periods": 1,
+                "balance": 1200,
+                "allocated": 1200,
+                "audits": 1
+              }
+            },
+            {
+              "sequence": 19,
+              "ms": 260.652,
+              "session": "b",
+              "action": "already-confirmed-no-duplicate-effects"
+            },
+            {
+              "sequence": 20,
+              "ms": 261.773,
+              "session": "b",
+              "action": "commit"
+            },
+            {
+              "sequence": 21,
+              "ms": 271.788,
+              "session": "observer",
+              "action": "final-state",
+              "state": {
+                "request_status": "confirmed",
+                "memberships": 1,
+                "periods": 1,
+                "balance": 1200,
+                "allocated": 1200,
+                "audits": 1
+              }
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "holder": "committed",
+            "reread": {
+              "request_status": "confirmed",
+              "memberships": 1,
+              "periods": 1,
+              "balance": 1200,
+              "allocated": 1200,
+              "audits": 1
+            },
+            "final": {
+              "request_status": "confirmed",
+              "memberships": 1,
+              "periods": 1,
+              "balance": 1200,
+              "allocated": 1200,
+              "audits": 1
+            },
+            "directMembershipOrPeriodLocks": false
+          },
+          "passed": true
+        },
+        {
+          "name": "membership/user-wait-holder-rollback-first-activation",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 274.136,
+              "session": "a",
+              "action": "lock/users/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 274.343,
+              "session": "a",
+              "action": "lock/users/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 3,
+              "ms": 274.351,
+              "session": "a",
+              "action": "lock/membership_requests/issued"
+            },
+            {
+              "sequence": 4,
+              "ms": 274.489,
+              "session": "a",
+              "action": "lock/membership_requests/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 5,
+              "ms": 274.494,
+              "session": "a",
+              "action": "lock/credit_accounts/issued"
+            },
+            {
+              "sequence": 6,
+              "ms": 274.63,
+              "session": "a",
+              "action": "lock/credit_accounts/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 7,
+              "ms": 275.306,
+              "session": "a",
+              "action": "read-after-all-locks",
+              "state": {
+                "request_status": "pending",
+                "memberships": 0,
+                "periods": 0,
+                "balance": 0,
+                "allocated": 0,
+                "audits": 0
+              }
+            },
+            {
+              "sequence": 8,
+              "ms": 275.834,
+              "session": "b",
+              "action": "initial-observation-not-used-for-decisions",
+              "state": {
+                "request_status": "pending",
+                "memberships": 0
+              }
+            },
+            {
+              "sequence": 9,
+              "ms": 275.842,
+              "session": "b",
+              "action": "lock/users/issued"
+            },
+            {
+              "sequence": 10,
+              "ms": 276.9,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "lock/users",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mbr_usr_id_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "membership_requests"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "membership_requests_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "memberships"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "memberships_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mrq_pending_user_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "users"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "users_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "usr_email_normalized_uq"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "ExclusiveLock",
+                  "granted": true,
+                  "relation": "users"
+                }
+              ]
+            },
+            {
+              "sequence": 11,
+              "ms": 279.198,
+              "session": "a",
+              "action": "first-membership-fixture-written"
+            },
+            {
+              "sequence": 12,
+              "ms": 279.306,
+              "session": "a",
+              "action": "rollback"
+            },
+            {
+              "sequence": 13,
+              "ms": 279.342,
+              "session": "b",
+              "action": "lock/users/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 14,
+              "ms": 279.351,
+              "session": "b",
+              "action": "lock/membership_requests/issued"
+            },
+            {
+              "sequence": 15,
+              "ms": 279.516,
+              "session": "b",
+              "action": "lock/membership_requests/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 16,
+              "ms": 279.528,
+              "session": "b",
+              "action": "lock/credit_accounts/issued"
+            },
+            {
+              "sequence": 17,
+              "ms": 279.649,
+              "session": "b",
+              "action": "lock/credit_accounts/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 18,
+              "ms": 280.143,
+              "session": "b",
+              "action": "read-after-all-locks",
+              "state": {
+                "request_status": "pending",
+                "memberships": 0,
+                "periods": 0,
+                "balance": 0,
+                "allocated": 0,
+                "audits": 0
+              }
+            },
+            {
+              "sequence": 19,
+              "ms": 283.974,
+              "session": "b",
+              "action": "first-membership-fixture-written"
+            },
+            {
+              "sequence": 20,
+              "ms": 284.247,
+              "session": "b",
+              "action": "commit"
+            },
+            {
+              "sequence": 21,
+              "ms": 284.984,
+              "session": "observer",
+              "action": "final-state",
+              "state": {
+                "request_status": "confirmed",
+                "memberships": 1,
+                "periods": 1,
+                "balance": 1200,
+                "allocated": 1200,
+                "audits": 1
+              }
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "holder": "rolled-back",
+            "reread": {
+              "request_status": "pending",
+              "memberships": 0,
+              "periods": 0,
+              "balance": 0,
+              "allocated": 0,
+              "audits": 0
+            },
+            "final": {
+              "request_status": "confirmed",
+              "memberships": 1,
+              "periods": 1,
+              "balance": 1200,
+              "allocated": 1200,
+              "audits": 1
+            },
+            "directMembershipOrPeriodLocks": false
+          },
+          "passed": true
+        },
+        {
+          "name": "membership/account-wait-before-coverage-read",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 286.712,
+              "session": "a",
+              "action": "lock/credit_accounts/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 286.947,
+              "session": "a",
+              "action": "lock/credit_accounts/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 3,
+              "ms": 286.953,
+              "session": "b",
+              "action": "lock/users/issued"
+            },
+            {
+              "sequence": 4,
+              "ms": 287.513,
+              "session": "b",
+              "action": "lock/users/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 5,
+              "ms": 287.527,
+              "session": "b",
+              "action": "lock/membership_requests/issued"
+            },
+            {
+              "sequence": 6,
+              "ms": 287.784,
+              "session": "b",
+              "action": "lock/membership_requests/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 7,
+              "ms": 287.79,
+              "session": "b",
+              "action": "lock/credit_accounts/issued"
+            },
+            {
+              "sequence": 8,
+              "ms": 288.957,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "lock/credit_accounts",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "cac_est_id_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "cac_usr_id_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "credit_accounts"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "credit_accounts_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "membership_requests"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "membership_requests_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "mrq_pending_user_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "users"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "users_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "usr_email_normalized_uq"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "ExclusiveLock",
+                  "granted": true,
+                  "relation": "credit_accounts"
+                }
+              ]
+            },
+            {
+              "sequence": 9,
+              "ms": 289.292,
+              "session": "a",
+              "action": "commit-account-only-participant"
+            },
+            {
+              "sequence": 10,
+              "ms": 289.32,
+              "session": "b",
+              "action": "lock/credit_accounts/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 11,
+              "ms": 289.922,
+              "session": "b",
+              "action": "read-after-all-locks",
+              "state": {
+                "request_status": "pending",
+                "memberships": 0,
+                "periods": 0,
+                "balance": 0,
+                "allocated": 0,
+                "audits": 0
+              }
+            },
+            {
+              "sequence": 12,
+              "ms": 292.39,
+              "session": "b",
+              "action": "first-membership-fixture-written"
+            },
+            {
+              "sequence": 13,
+              "ms": 292.581,
+              "session": "b",
+              "action": "commit"
+            },
+            {
+              "sequence": 14,
+              "ms": 293.303,
+              "session": "observer",
+              "action": "final-state",
+              "state": {
+                "request_status": "confirmed",
+                "memberships": 1,
+                "periods": 1,
+                "balance": 1200,
+                "allocated": 1200,
+                "audits": 1
+              }
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "final": {
+              "request_status": "confirmed",
+              "memberships": 1,
+              "periods": 1,
+              "balance": 1200,
+              "allocated": 1200,
+              "audits": 1
+            },
+            "waitedOnAccountBeforeReadingCoverage": true
+          },
+          "passed": true
+        },
+        {
+          "name": "files/establishment_images/reference-first",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 328.505,
+              "session": "a",
+              "action": "reference/establishment_images/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 330.589,
+              "session": "a",
+              "action": "reference/establishment_images/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 3,
+              "ms": 330.597,
+              "session": "b",
+              "action": "conditional-delete/issued"
+            },
+            {
+              "sequence": 4,
+              "ms": 357.703,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "conditional-delete",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "establishment_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "establishment_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "event_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "event_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "fil_storage_locator_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "files"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "files_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "organized_ride_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "organized_ride_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "route_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "route_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "routes"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "routes_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_catalogue_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_origin_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_responsibility_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_primary_uq"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "AccessExclusiveLock",
+                  "granted": true,
+                  "relation": "files"
+                }
+              ]
+            },
+            {
+              "sequence": 5,
+              "ms": 358.546,
+              "session": "a",
+              "action": "commit-reference"
+            },
+            {
+              "sequence": 6,
+              "ms": 363.921,
+              "session": "b",
+              "action": "conditional-delete/error",
+              "code": "23503",
+              "constraint": "esi_fil_id_fk"
+            },
+            {
+              "sequence": 7,
+              "ms": 364.6,
+              "session": "b",
+              "action": "rollback-after-fk-error"
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "error": {
+              "code": "23503",
+              "constraint": "esi_fil_id_fk"
+            },
+            "retryDeletedRows": 0,
+            "final": {
+              "files": 1,
+              "references": 1
+            }
+          },
+          "passed": true
+        },
+        {
+          "name": "files/establishment_images/delete-first",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 392.548,
+              "session": "b",
+              "action": "reference/establishment_images/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 420.557,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "reference/establishment_images",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "esi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "esi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "esi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "esi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "establishment_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "establishment_images_esi_id_seq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "establishment_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "establishments"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "establishments_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "fil_storage_locator_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "files"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "files_pkey"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "files"
+                }
+              ]
+            },
+            {
+              "sequence": 3,
+              "ms": 422.44,
+              "session": "a",
+              "action": "commit-deletion"
+            },
+            {
+              "sequence": 4,
+              "ms": 422.782,
+              "session": "b",
+              "action": "reference/establishment_images/error",
+              "code": "23503",
+              "constraint": "esi_fil_id_fk"
+            },
+            {
+              "sequence": 5,
+              "ms": 423.042,
+              "session": "b",
+              "action": "rollback-after-fk-error"
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "deletedRows": 1,
+            "error": {
+              "code": "23503",
+              "constraint": "esi_fil_id_fk"
+            },
+            "final": {
+              "files": 0,
+              "references": 0
+            }
+          },
+          "passed": true
+        },
+        {
+          "name": "files/route_images/reference-first",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 425.631,
+              "session": "a",
+              "action": "reference/route_images/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 426.308,
+              "session": "a",
+              "action": "reference/route_images/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 3,
+              "ms": 426.313,
+              "session": "b",
+              "action": "conditional-delete/issued"
+            },
+            {
+              "sequence": 4,
+              "ms": 453.461,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "conditional-delete",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "establishment_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "establishment_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "event_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "event_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "fil_storage_locator_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "files"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "files_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "organized_ride_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "organized_ride_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "route_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "route_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "routes"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "routes_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_catalogue_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_origin_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_responsibility_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_primary_uq"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "AccessExclusiveLock",
+                  "granted": true,
+                  "relation": "files"
+                }
+              ]
+            },
+            {
+              "sequence": 5,
+              "ms": 454.749,
+              "session": "a",
+              "action": "commit-reference"
+            },
+            {
+              "sequence": 6,
+              "ms": 456.027,
+              "session": "b",
+              "action": "conditional-delete/error",
+              "code": "23503",
+              "constraint": "rti_fil_id_fk"
+            },
+            {
+              "sequence": 7,
+              "ms": 456.179,
+              "session": "b",
+              "action": "rollback-after-fk-error"
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "error": {
+              "code": "23503",
+              "constraint": "rti_fil_id_fk"
+            },
+            "retryDeletedRows": 0,
+            "final": {
+              "files": 1,
+              "references": 1
+            }
+          },
+          "passed": true
+        },
+        {
+          "name": "files/route_images/delete-first",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 462.493,
+              "session": "b",
+              "action": "reference/route_images/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 464.079,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "reference/route_images",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "fil_storage_locator_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "files"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "files_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "route_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "route_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "route_images_rti_id_seq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "routes"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "routes_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "rte_catalogue_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "rte_origin_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "rte_responsibility_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "rti_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "rti_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "rti_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "rti_primary_uq"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "files"
+                }
+              ]
+            },
+            {
+              "sequence": 3,
+              "ms": 464.459,
+              "session": "a",
+              "action": "commit-deletion"
+            },
+            {
+              "sequence": 4,
+              "ms": 464.7,
+              "session": "b",
+              "action": "reference/route_images/error",
+              "code": "23503",
+              "constraint": "rti_fil_id_fk"
+            },
+            {
+              "sequence": 5,
+              "ms": 464.856,
+              "session": "b",
+              "action": "rollback-after-fk-error"
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "deletedRows": 1,
+            "error": {
+              "code": "23503",
+              "constraint": "rti_fil_id_fk"
+            },
+            "final": {
+              "files": 0,
+              "references": 0
+            }
+          },
+          "passed": true
+        },
+        {
+          "name": "files/event_images/reference-first",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 467.461,
+              "session": "a",
+              "action": "reference/event_images/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 469.343,
+              "session": "a",
+              "action": "reference/event_images/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 3,
+              "ms": 469.349,
+              "session": "b",
+              "action": "conditional-delete/issued"
+            },
+            {
+              "sequence": 4,
+              "ms": 499.587,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "conditional-delete",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "establishment_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "establishment_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "event_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "event_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "fil_storage_locator_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "files"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "files_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "organized_ride_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "organized_ride_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "route_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "route_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "routes"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "routes_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_catalogue_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_origin_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_responsibility_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_primary_uq"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "AccessExclusiveLock",
+                  "granted": true,
+                  "relation": "files"
+                }
+              ]
+            },
+            {
+              "sequence": 5,
+              "ms": 500.131,
+              "session": "a",
+              "action": "commit-reference"
+            },
+            {
+              "sequence": 6,
+              "ms": 501.043,
+              "session": "b",
+              "action": "conditional-delete/error",
+              "code": "23503",
+              "constraint": "evi_fil_id_fk"
+            },
+            {
+              "sequence": 7,
+              "ms": 501.246,
+              "session": "b",
+              "action": "rollback-after-fk-error"
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "error": {
+              "code": "23503",
+              "constraint": "evi_fil_id_fk"
+            },
+            "retryDeletedRows": 0,
+            "final": {
+              "files": 1,
+              "references": 1
+            }
+          },
+          "passed": true
+        },
+        {
+          "name": "files/event_images/delete-first",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 509.201,
+              "session": "b",
+              "action": "reference/event_images/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 545.95,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "reference/event_images",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "event_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "event_images_evi_id_seq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "event_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "events"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "events_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "evi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "evi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "evi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "evi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "evt_establishment_time_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "fil_storage_locator_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "files"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "files_pkey"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "files"
+                }
+              ]
+            },
+            {
+              "sequence": 3,
+              "ms": 546.84,
+              "session": "a",
+              "action": "commit-deletion"
+            },
+            {
+              "sequence": 4,
+              "ms": 547.139,
+              "session": "b",
+              "action": "reference/event_images/error",
+              "code": "23503",
+              "constraint": "evi_fil_id_fk"
+            },
+            {
+              "sequence": 5,
+              "ms": 547.427,
+              "session": "b",
+              "action": "rollback-after-fk-error"
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "deletedRows": 1,
+            "error": {
+              "code": "23503",
+              "constraint": "evi_fil_id_fk"
+            },
+            "final": {
+              "files": 0,
+              "references": 0
+            }
+          },
+          "passed": true
+        },
+        {
+          "name": "files/organized_ride_images/reference-first",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 550.863,
+              "session": "a",
+              "action": "reference/organized_ride_images/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 553.907,
+              "session": "a",
+              "action": "reference/organized_ride_images/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 3,
+              "ms": 553.918,
+              "session": "b",
+              "action": "conditional-delete/issued"
+            },
+            {
+              "sequence": 4,
+              "ms": 593.043,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "conditional-delete",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "establishment_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "establishment_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "event_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "event_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "fil_storage_locator_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "files"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "files_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "organized_ride_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "organized_ride_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "route_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "route_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "routes"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "routes_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_catalogue_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_origin_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_responsibility_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_primary_uq"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "AccessExclusiveLock",
+                  "granted": true,
+                  "relation": "files"
+                }
+              ]
+            },
+            {
+              "sequence": 5,
+              "ms": 593.659,
+              "session": "a",
+              "action": "commit-reference"
+            },
+            {
+              "sequence": 6,
+              "ms": 594.416,
+              "session": "b",
+              "action": "conditional-delete/error",
+              "code": "23503",
+              "constraint": "ori_fil_id_fk"
+            },
+            {
+              "sequence": 7,
+              "ms": 594.607,
+              "session": "b",
+              "action": "rollback-after-fk-error"
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "error": {
+              "code": "23503",
+              "constraint": "ori_fil_id_fk"
+            },
+            "retryDeletedRows": 0,
+            "final": {
+              "files": 1,
+              "references": 1
+            }
+          },
+          "passed": true
+        },
+        {
+          "name": "files/organized_ride_images/delete-first",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 600.93,
+              "session": "b",
+              "action": "reference/organized_ride_images/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 639.66,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "reference/organized_ride_images",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "fil_storage_locator_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "files"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "files_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "ord_establishment_time_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "ord_route_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "organized_ride_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "organized_ride_images_ori_id_seq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "organized_ride_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "organized_rides"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "organized_rides_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "ori_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "ori_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "ori_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "ori_primary_uq"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "files"
+                }
+              ]
+            },
+            {
+              "sequence": 3,
+              "ms": 640.316,
+              "session": "a",
+              "action": "commit-deletion"
+            },
+            {
+              "sequence": 4,
+              "ms": 640.502,
+              "session": "b",
+              "action": "reference/organized_ride_images/error",
+              "code": "23503",
+              "constraint": "ori_fil_id_fk"
+            },
+            {
+              "sequence": 5,
+              "ms": 640.707,
+              "session": "b",
+              "action": "rollback-after-fk-error"
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "deletedRows": 1,
+            "error": {
+              "code": "23503",
+              "constraint": "ori_fil_id_fk"
+            },
+            "final": {
+              "files": 0,
+              "references": 0
+            }
+          },
+          "passed": true
+        },
+        {
+          "name": "files/merchandise_product_images/reference-first",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 645.656,
+              "session": "a",
+              "action": "reference/merchandise_product_images/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 647.97,
+              "session": "a",
+              "action": "reference/merchandise_product_images/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 3,
+              "ms": 647.98,
+              "session": "b",
+              "action": "conditional-delete/issued"
+            },
+            {
+              "sequence": 4,
+              "ms": 686.286,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "conditional-delete",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "establishment_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "establishment_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "event_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "event_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "fil_storage_locator_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "files"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "files_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "organized_ride_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "organized_ride_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "route_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "route_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "routes"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "routes_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_catalogue_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_origin_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_responsibility_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_primary_uq"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "AccessExclusiveLock",
+                  "granted": true,
+                  "relation": "files"
+                }
+              ]
+            },
+            {
+              "sequence": 5,
+              "ms": 687.814,
+              "session": "a",
+              "action": "commit-reference"
+            },
+            {
+              "sequence": 6,
+              "ms": 688.771,
+              "session": "b",
+              "action": "conditional-delete/error",
+              "code": "23503",
+              "constraint": "mpi_fil_id_fk"
+            },
+            {
+              "sequence": 7,
+              "ms": 689.268,
+              "session": "b",
+              "action": "rollback-after-fk-error"
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "error": {
+              "code": "23503",
+              "constraint": "mpi_fil_id_fk"
+            },
+            "retryDeletedRows": 0,
+            "final": {
+              "files": 1,
+              "references": 1
+            }
+          },
+          "passed": true
+        },
+        {
+          "name": "files/merchandise_product_images/delete-first",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 694.959,
+              "session": "b",
+              "action": "reference/merchandise_product_images/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 735.763,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "reference/merchandise_product_images",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "fil_storage_locator_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "files"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "files_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images_mpi_id_seq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "merchandise_products"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "merchandise_products_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "mpi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "mpi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "mpi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "mpi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "mpr_published_category_idx"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "files"
+                }
+              ]
+            },
+            {
+              "sequence": 3,
+              "ms": 736.813,
+              "session": "a",
+              "action": "commit-deletion"
+            },
+            {
+              "sequence": 4,
+              "ms": 737.171,
+              "session": "b",
+              "action": "reference/merchandise_product_images/error",
+              "code": "23503",
+              "constraint": "mpi_fil_id_fk"
+            },
+            {
+              "sequence": 5,
+              "ms": 737.869,
+              "session": "b",
+              "action": "rollback-after-fk-error"
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "deletedRows": 1,
+            "error": {
+              "code": "23503",
+              "constraint": "mpi_fil_id_fk"
+            },
+            "final": {
+              "files": 0,
+              "references": 0
+            }
+          },
+          "passed": true
+        },
+        {
+          "name": "files/routes/reference-first",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 743.091,
+              "session": "a",
+              "action": "reference/routes.rte_fil_gpx_id/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 743.859,
+              "session": "a",
+              "action": "reference/routes.rte_fil_gpx_id/completed",
+              "rowCount": 1
+            },
+            {
+              "sequence": 3,
+              "ms": 743.873,
+              "session": "b",
+              "action": "conditional-delete/issued"
+            },
+            {
+              "sequence": 4,
+              "ms": 745.98,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "conditional-delete",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "establishment_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "establishment_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "event_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "event_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "fil_storage_locator_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "files"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "files_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "organized_ride_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "organized_ride_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "route_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "route_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "routes"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "routes_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_catalogue_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_origin_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_responsibility_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_primary_uq"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "AccessExclusiveLock",
+                  "granted": true,
+                  "relation": "files"
+                }
+              ]
+            },
+            {
+              "sequence": 5,
+              "ms": 746.596,
+              "session": "a",
+              "action": "commit-reference"
+            },
+            {
+              "sequence": 6,
+              "ms": 746.82,
+              "session": "b",
+              "action": "conditional-delete/error",
+              "code": "23503",
+              "constraint": "rte_fil_gpx_id_fk"
+            },
+            {
+              "sequence": 7,
+              "ms": 747.01,
+              "session": "b",
+              "action": "rollback-after-fk-error"
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "error": {
+              "code": "23503",
+              "constraint": "rte_fil_gpx_id_fk"
+            },
+            "retryDeletedRows": 0,
+            "final": {
+              "files": 1,
+              "references": 1
+            }
+          },
+          "passed": true
+        },
+        {
+          "name": "files/routes/delete-first",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 752.03,
+              "session": "b",
+              "action": "reference/routes.rte_fil_gpx_id/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 753.151,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "reference/routes.rte_fil_gpx_id",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "fil_storage_locator_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "files"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowShareLock",
+                  "granted": true,
+                  "relation": "files_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "routes"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "routes_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "rte_catalogue_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "rte_origin_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "rte_responsibility_idx"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "files"
+                }
+              ]
+            },
+            {
+              "sequence": 3,
+              "ms": 753.487,
+              "session": "a",
+              "action": "commit-deletion"
+            },
+            {
+              "sequence": 4,
+              "ms": 753.605,
+              "session": "b",
+              "action": "reference/routes.rte_fil_gpx_id/error",
+              "code": "23503",
+              "constraint": "rte_fil_gpx_id_fk"
+            },
+            {
+              "sequence": 5,
+              "ms": 753.796,
+              "session": "b",
+              "action": "rollback-after-fk-error"
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "deletedRows": 1,
+            "error": {
+              "code": "23503",
+              "constraint": "rte_fil_gpx_id_fk"
+            },
+            "final": {
+              "files": 0,
+              "references": 0
+            }
+          },
+          "passed": true
+        },
+        {
+          "name": "files/two-cleaners-one-file",
+          "events": [
+            {
+              "sequence": 1,
+              "ms": 757.833,
+              "session": "b",
+              "action": "second-conditional-delete/issued"
+            },
+            {
+              "sequence": 2,
+              "ms": 795.862,
+              "session": "observer",
+              "action": "blocking-confirmed",
+              "operation": "second-conditional-delete",
+              "waiter": "b",
+              "blocker": "a",
+              "pid": 7180,
+              "state": "active",
+              "wait_event_type": "Lock",
+              "wait_event": "transactionid",
+              "blockers": [
+                32820
+              ],
+              "locks": [
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "esi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "establishment_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "establishment_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "event_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "event_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "evi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "fil_storage_locator_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "files"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "RowExclusiveLock",
+                  "granted": true,
+                  "relation": "files_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "merchandise_product_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "mpi_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "organized_ride_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "organized_ride_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "ori_primary_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "route_images"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "route_images_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "routes"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "routes_pkey"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_catalogue_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_origin_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rte_responsibility_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_content_file_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_content_position_uq"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_file_idx"
+                },
+                {
+                  "locktype": "relation",
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "relation": "rti_primary_uq"
+                },
+                {
+                  "locktype": "transactionid",
+                  "mode": "ShareLock",
+                  "granted": false,
+                  "relation": null
+                },
+                {
+                  "locktype": "tuple",
+                  "mode": "AccessExclusiveLock",
+                  "granted": true,
+                  "relation": "files"
+                }
+              ]
+            },
+            {
+              "sequence": 3,
+              "ms": 796.447,
+              "session": "a",
+              "action": "commit-first-cleaner"
+            },
+            {
+              "sequence": 4,
+              "ms": 796.526,
+              "session": "b",
+              "action": "second-conditional-delete/completed",
+              "rowCount": 0
+            },
+            {
+              "sequence": 5,
+              "ms": 796.787,
+              "session": "b",
+              "action": "commit-second-cleaner"
+            }
+          ],
+          "waits": 1,
+          "result": {
+            "eligibilityFalseDeletedRows": 0,
+            "firstDeletedRows": 1,
+            "secondDeletedRows": 0,
+            "totalCommittedDeletions": 1,
+            "final": {
+              "files": 0,
+              "references": 0
+            }
+          },
+          "passed": true
+        }
+      ],
+      "connections": {
+        "owner": {
+          "database": "caferacer_test",
+          "role": "caferacer_migrator",
+          "version": "18.6",
+          "pid": 29496
+        },
+        "a": {
+          "database": "caferacer_test",
+          "role": "caferacer_app",
+          "version": "18.6",
+          "pid": 32820
+        },
+        "b": {
+          "database": "caferacer_test",
+          "role": "caferacer_app",
+          "version": "18.6",
+          "pid": 7180
+        },
+        "observer": {
+          "database": "caferacer_test",
+          "role": "caferacer_app",
+          "version": "18.6",
+          "pid": 9780
+        }
+      },
+      "rowsBefore": {
+        "establishments": 0,
+        "service_types": 0,
+        "files": 0,
+        "merchandise_products": 0,
+        "users": 0,
+        "memberships": 0,
+        "membership_requests": 0,
+        "membership_periods": 0,
+        "establishment_services": 0,
+        "credit_accounts": 0,
+        "routes": 0,
+        "route_points": 0,
+        "events": 0,
+        "organized_rides": 0,
+        "parking_blocks": 0,
+        "reservations": 0,
+        "credit_movements": 0,
+        "operation_records": 0,
+        "establishment_images": 0,
+        "route_images": 0,
+        "event_images": 0,
+        "organized_ride_images": 0,
+        "merchandise_product_images": 0
+      },
+      "aclBefore": "59b7f84525b9cd0630e3a435ac108a3e407d43be76541cfaf3c2098cca477a3b",
+      "protectedTables": [
+        {
+          "table_name": "credit_movements",
+          "update": false
+        },
+        {
+          "table_name": "files",
+          "update": false
+        },
+        {
+          "table_name": "membership_periods",
+          "update": false
+        },
+        {
+          "table_name": "memberships",
+          "update": false
+        },
+        {
+          "table_name": "operation_records",
+          "update": false
+        }
+      ],
+      "passed": true,
+      "cleanup": {
+        "method": "Delete only recorded fixture IDs in reverse dependency order; no CASCADE or TRUNCATE",
+        "deleted": {
+          "merchandise_product_images": 1,
+          "organized_ride_images": 1,
+          "event_images": 1,
+          "route_images": 1,
+          "establishment_images": 1,
+          "operation_records": 3,
+          "credit_movements": 3,
+          "organized_rides": 1,
+          "events": 1,
+          "routes": 1,
+          "credit_accounts": 3,
+          "membership_periods": 3,
+          "membership_requests": 3,
+          "memberships": 3,
+          "users": 3,
+          "merchandise_products": 1,
+          "files": 6,
+          "establishments": 1
+        }
+      },
+      "rowsAfter": {
+        "establishments": 0,
+        "service_types": 0,
+        "files": 0,
+        "merchandise_products": 0,
+        "users": 0,
+        "memberships": 0,
+        "membership_requests": 0,
+        "membership_periods": 0,
+        "establishment_services": 0,
+        "credit_accounts": 0,
+        "routes": 0,
+        "route_points": 0,
+        "events": 0,
+        "organized_rides": 0,
+        "parking_blocks": 0,
+        "reservations": 0,
+        "credit_movements": 0,
+        "operation_records": 0,
+        "establishment_images": 0,
+        "route_images": 0,
+        "event_images": 0,
+        "organized_ride_images": 0,
+        "merchandise_product_images": 0
+      },
+      "aclAfter": "59b7f84525b9cd0630e3a435ac108a3e407d43be76541cfaf3c2098cca477a3b",
+      "permissionsAndSourcesUnchanged": true,
+      "finishedAt": "2026-11-05T23:14:58.182Z",
+      "summary": {
+        "cases": 16,
+        "passed": 16,
+        "failed": 0,
+        "observedLockWaits": 16,
+        "expectedForeignKeyErrors": 12,
+        "functionalRowsRemaining": 0
+      },
+      "limits": [
+        "Fixed fictitious full-month membership data; not complete business services or authorization tests.",
+        "File age eligibility is fictitious input; no Blob metadata, bytes or physical cleanup are accessed.",
+        "Observed schedules do not prove the complete global deadlock/locking protocol."
+      ]
+    }
+  ]
+}

@@ -2,17 +2,17 @@
 
 ## Estado del documento
 
-**Estado:** DISEÑO DOCUMENTAL DEL MODELO DE DATOS CERRADO Y REVISADO — IMPLEMENTACIÓN POSTGRESQL Y PRUEBAS PENDIENTES
+**Estado:** DISEÑO DOCUMENTAL CERRADO Y REVISADO — ESQUEMA Y PERMISOS APLICADOS LOCALMENTE; VALIDACIÓN TÉCNICA I00.2 REALIZADA; SERVICIOS FUNCIONALES PENDIENTES
 
 Los modelos conceptual y lógico-relacional están documentados y revisados. La especificación documental del diseño físico de las 23 tablas, 206 columnas y 51 relaciones confirmadas está completada y revisada. La revisión formal de normalización y dependencias funcionales se recoge en 4.5, incluida la excepción controlada a 3FN de `membership_requests`; el dictamen documental de integridad se recoge en 6.
 
-Se cierra la fase de diseño documental. La implementación en PostgreSQL, el DDL, las migraciones y las pruebas ejecutables de restricciones, transacciones, concurrencia y rendimiento siguen pendientes. Las dependencias técnicas se trasladan a las fases indicadas en 5.6; este cierre no acredita una base de datos implementada o probada.
+El diseño documental está cerrado. La migración inicial y la política SQL separada se han aplicado en `caferacer_test` y `caferacer_dev`, con comprobación del catálogo y de los permisos efectivos. En pruebas se han ejecutado restricciones, reversión y reconstrucción y una validación focalizada de coordinación concurrente. La [bitácora de I00.2](10_bitacora_de_desarrollo.md#i002--materialización-y-validación-local) recoge resultados y evidencias; los servicios funcionales, el protocolo global de concurrencia y el rendimiento siguen pendientes según 5.6.
 
 El modelo deberá representar los requisitos funcionales y las reglas de negocio ya establecidos, manteniendo la integridad de la información, la conservación de los históricos y las restricciones de acceso correspondientes.
 
 La documentación distingue entre decisiones confirmadas, propuestas técnicas y aspectos pendientes de definición.
 
-La implementación de la base de datos todavía no ha comenzado.
+El inventario funcional se conserva: 23 tablas, 206 columnas y 51 FK. La preparación local no acredita despliegue remoto ni implementación completa del backend.
 
 ---
 
@@ -274,10 +274,10 @@ La confirmación de una solicitud y los movimientos de créditos que corresponda
 **PENDIENTE:**
 
 - Implementación de las tablas definidas en el apartado 4.
-- Implementación de las claves y restricciones documentadas en el apartado 4.
+- Integración en los servicios de las claves y restricciones declarativas del apartado 4, ya materializadas; las invariantes transaccionales siguen pendientes.
 - Implementación de la relación definida entre solicitudes confirmadas y periodos generados.
 - Implementación de la comparación de fechas de cobertura y confirmación, con los tipos y extremos ya definidos.
-- Disponibilidad de `btree_gist`, materialización y pruebas de la exclusión de periodos propuesta en 5.3.3.
+- Exclusión de periodos materializada y probada localmente en I00.2; disponibilidad de `btree_gist` y verificaciones equivalentes pendientes por cada entorno remoto, según 5.3.3.
 - Integración transaccional con las asignaciones de créditos.
 
 **Trazabilidad:** R03, R04F02, CU-09 y CU-25.
@@ -364,17 +364,17 @@ Las comprobaciones de autorización se realizarán en el backend conforme a R02 
 #### 3.4.6. Aspectos pendientes
 
 - Implementación de establishments, service_types y establishment_services conforme al apartado 4.
-- Materialización y pruebas del diseño físico de establecimientos y servicios definido en 5.1.5–5.1.7 y 5.3.5; coordenadas obligatorias para locales activos confirmadas en 5.3.5.
+- Integración de establecimientos y servicios del diseño físico ya materializado en 5.1.5–5.1.7; coordenadas de locales activos comprobadas en SQL, con sus operaciones funcionales pendientes.
 - Implementación de la disponibilidad operativa del servicio concreto.
 - Implementación de restricciones y autorización entre establecimientos y servicios; unicidad funcional de denominación de tipos confirmada en 5.3.5.
-- Datos concretos de los establecimientos ficticios y composición inicial del catálogo de tipos; horarios descriptivos opcionales definidos en 5.1.5.
+- Base mínima ficticia de establecimientos preparada y validada en pruebas según 5.6; ampliar los datos y concretar el catálogo de tipos cuando lo requieran los incrementos funcionales. Los horarios descriptivos opcionales se conservan según 5.1.5.
 - Implementación de las asociaciones de archivos definidas en D05 y en el apartado 4.
 
 **Trazabilidad:** R02, R05, R09, R10, CU-01, CU-16 y CU-23.
 
 ### 3.5. Créditos
 
-**Estado:** MODELO CONCEPTUAL CONSOLIDADO (D02) — MODELO LÓGICO EN EL APARTADO 4 — IMPLEMENTACIÓN PENDIENTE
+**Estado:** MODELO CONCEPTUAL CONSOLIDADO (D02) — MODELO LÓGICO EN EL APARTADO 4 — ESQUEMA LOCAL MATERIALIZADO EN I00.2; SERVICIOS PENDIENTES
 
 CafeRacer utilizará un modelo común de cuentas y movimientos de créditos para usuarios registrados y establecimientos.
 
@@ -509,10 +509,10 @@ Los movimientos funcionales complementarán el registro administrativo común de
 
 #### 3.5.7. Aspectos pendientes
 
-- Implementación del XOR de titularidad definido en credit_accounts.
-- Implementación de las claves y restricciones de integridad definidas en el apartado 4.
+- Integración en los servicios del XOR de titularidad de `credit_accounts`, ya materializado y probado en SQL.
+- Integración en los servicios de las claves y restricciones declarativas del apartado 4, ya materializadas; las invariantes transaccionales siguen pendientes.
 - Implementación de la actualización transaccional del saldo actual y del saldo resultante de cada movimiento.
-- Materialización y pruebas del UUID v4 generado por el cliente y validado por el backend según API-135, del índice identificador–sentido de 5.3.8 y de la pareja completa con importes iguales de 5.4.4.
+- Generación cliente y validación backend del UUID v4 de API-135 y pareja completa de transferencia con importes iguales según 5.4.4 pendientes; tipo UUID, versión y variante e índice identificador–sentido ya probados en SQL.
 - Materialización del bloqueo de cuenta y del orden ascendente de las dos cuentas en transferencias de 5.4.3–5.4.4; concreción y pruebas de la coordinación conjunta con reservas y auditoría según AT-21. El orden común de 5.4.11 continúa propuesto y pendiente de validación.
 - Implementación del control de reintentos por acumulado mensual en asignaciones y mediante las referencias de reserva en consumos y devoluciones.
 - Mecanismos que apliquen los créditos enteros y el redondeo confirmado sobre el acumulado por usuario y mes.
@@ -706,15 +706,15 @@ La protección de las características esenciales del recorrido se determinará 
 
 No será necesario almacenar una entidad o estado independiente para representar el bloqueo.
 
-Los mecanismos relacionales para garantizar estas restricciones se definen en el apartado 4 y se concretan físicamente en el 5; su materialización y pruebas permanecen pendientes.
+Los mecanismos relacionales para garantizar estas restricciones se definen en el apartado 4 y se concretan físicamente en el 5; su materialización declarativa y pruebas SQL locales están acreditadas en I00.2; los servicios y sus pruebas funcionales permanecen pendientes.
 
 #### 3.6.9. Aspectos pendientes
 
-- Implementación de routes conforme al apartado 4.
-- Implementación de las claves y restricciones de integridad definidas en el apartado 4.
-- Implementación de route_points y sus restricciones de coordenadas, orden y recorrido completo.
-- Implementación de las referencias diferenciadas de origen y responsabilidad.
-- Materialización de las transiciones irreversibles de gestión central y de la protección del recorrido de 5.4.6; distancia en kilómetros con `NUMERIC(10,2)` y duración positiva en minutos con `INTEGER` confirmadas en 5.1.10; materialización y pruebas pendientes.
+- Integración de `routes` en los servicios conforme al apartado 4; esquema SQL materializado.
+- Integración en los servicios de las claves y restricciones declarativas del apartado 4, ya materializadas; las invariantes transaccionales siguen pendientes.
+- Integración de `route_points`: coordenadas y unicidades materializadas; recorrido completo y su protección pendientes en los servicios.
+- Integración de las referencias diferenciadas de origen y responsabilidad ya materializadas; transiciones y autorización pendientes.
+- Las transiciones irreversibles de gestión central y la protección del recorrido de 5.4.6 siguen pendientes en los servicios. Los tipos de distancia en kilómetros, duración en minutos y sus restricciones de 5.1.10 están materializados y probados en SQL local.
 - Validaciones de publicación y retirada.
 - Comprobaciones de protección mediante las relaciones con salidas organizadas y reservas confirmadas.
 - Integración de los cambios administrativos con el registro común de trazabilidad.
@@ -725,7 +725,7 @@ No se contempla un sistema independiente de solicitudes de aprobación, modifica
 
 ### 3.7. Eventos, salidas organizadas y aparcamiento
 
-**Estado:** MODELO CONCEPTUAL CONFIRMADO — MODELO LÓGICO EN EL APARTADO 4 — IMPLEMENTACIÓN PENDIENTE
+**Estado:** MODELO CONCEPTUAL CONFIRMADO — MODELO LÓGICO EN EL APARTADO 4 — ESQUEMA LOCAL MATERIALIZADO EN I00.2; SERVICIOS PENDIENTES
 
 CafeRacer distinguirá tres tipos de recursos vinculados a los establecimientos: eventos, salidas organizadas y bloques de aparcamiento.
 
@@ -832,10 +832,10 @@ Las modificaciones y cancelaciones deberán comprobarse en el backend y mantener
 
 #### 3.7.6. Aspectos pendientes de implementación
 
-- Implementación de los atributos definidos en el apartado 4.
-- Implementación de las cardinalidades y obligatoriedad confirmadas.
-- Implementación de los estados y modalidades documentados.
-- Implementación y pruebas de la coordinación de capacidad de 5.4.7 y de la exclusión condicionada de bloques de 5.3.11; comprobar `btree_gist`. Cierre exclusivo de inscripción confirmado en 5.3.10; materialización y pruebas pendientes.
+- Integración en los servicios de los atributos del apartado 4, ya materializados en SQL.
+- Integración de las cardinalidades y obligatoriedad confirmadas; las garantías declarativas están materializadas en SQL.
+- Integración funcional de estados y modalidades; sus dominios SQL están materializados.
+- La coordinación funcional de capacidad de 5.4.7 sigue pendiente. La exclusión de bloques de 5.3.11 y los CHECK de cierre de inscripción están materializados y probados en SQL local; no acreditan todavía el control de apertura ni el aforo del servicio.
 - Implementación de los vínculos definidos con el modelo común de reservas.
 - Control de concurrencia y operaciones transaccionales.
 
@@ -843,7 +843,7 @@ Las modificaciones y cancelaciones deberán comprobarse en el backend y mantener
 
 ### 3.8. Reservas
 
-**Estado:** MODELO CONCEPTUAL CONFIRMADO (D01) — MODELO LÓGICO EN EL APARTADO 4 — IMPLEMENTACIÓN PENDIENTE
+**Estado:** MODELO CONCEPTUAL CONFIRMADO (D01) — MODELO LÓGICO EN EL APARTADO 4 — ESQUEMA LOCAL MATERIALIZADO EN I00.2; SERVICIOS PENDIENTES
 
 CafeRacer utilizará una entidad conceptual común Reserva para gestionar las plazas reservadas por usuarios registrados en eventos, salidas organizadas y bloques de aparcamiento.
 
@@ -915,11 +915,11 @@ Las reservas canceladas permanecerán almacenadas y no impedirán realizar poste
 
 Cada reserva deberá conservar la identificación histórica del establecimiento al que estaba asociado el recurso en el momento de su confirmación, con independencia de las modificaciones posteriores del recurso.
 
-La FK obligatoria `rsv_est_historical_id` queda confirmada en 4.1.15 y 5.1.15: se valida contra el recurso al confirmar y se conserva inmutable después. Su materialización y pruebas siguen pendientes.
+La FK obligatoria `rsv_est_historical_id` queda confirmada en 4.1.15 y 5.1.15: se valida contra el recurso al confirmar y se conserva inmutable después. La FK y su protección por permisos están materializadas; la validación funcional contra el recurso y sus pruebas siguen pendientes.
 
 La representación relacional utilizará referencias que permitan garantizar la integridad de las asociaciones y su exclusividad.
 
-Los mecanismos técnicos se definen en los apartados 4 y 5 para PostgreSQL; su materialización y pruebas permanecen pendientes.
+Los mecanismos técnicos se definen en los apartados 4 y 5 para PostgreSQL; su materialización declarativa y pruebas SQL locales están acreditadas en I00.2; los servicios y sus pruebas funcionales permanecen pendientes.
 
 #### 3.8.3. Exclusividad y control de capacidad
 
@@ -1037,12 +1037,12 @@ Las operaciones relevantes quedarán sujetas a las reglas de trazabilidad de R12
 
 #### 3.8.8. Aspectos pendientes
 
-- Implementación de las tres FK excluyentes definidas en reservations.
-- Implementación de las claves y restricciones de integridad definidas en el apartado 4.
-- Implementación de la unicidad condicionada y coherencia de cancelación de 5.3.12; la FK histórica obligatoria queda confirmada en 5.1.15, con implementación pendiente.
+- Integración de las tres FK excluyentes de `reservations`, ya materializadas y probadas en SQL.
+- Integración en los servicios de las claves y restricciones declarativas del apartado 4, ya materializadas; las invariantes transaccionales siguen pendientes.
+- Implementación de la unicidad condicionada y coherencia de cancelación de 5.3.12; la FK histórica obligatoria queda confirmada en 5.1.15, materializada y protegida por permisos, con integración funcional pendiente.
 - Control transaccional de capacidad y concurrencia.
-- Implementación de las referencias definidas desde credit_movements.
-- Implementación del origen de cancelación y responsable definidos en el apartado 4.
+- Integración de los movimientos y sus referencias ya materializadas, con sus efectos transaccionales.
+- Integración de los flujos de cancelación con origen y responsable; dominios y coherencia de fila ya materializados.
 - Coordinación de cancelaciones múltiples y devoluciones.
 - Implementación de consultas según los permisos.
 
@@ -1050,7 +1050,7 @@ Las operaciones relevantes quedarán sujetas a las reglas de trazabilidad de R12
 
 ### 3.9. Merchandising
 
-**Estado:** MODELO CONCEPTUAL CONSOLIDADO — MODELO LÓGICO EN EL APARTADO 4 — IMPLEMENTACIÓN PENDIENTE
+**Estado:** MODELO CONCEPTUAL CONSOLIDADO — MODELO LÓGICO EN EL APARTADO 4 — ESQUEMA LOCAL MATERIALIZADO EN I00.2; SERVICIOS PENDIENTES
 
 CafeRacer dispondrá de un catálogo global de productos de merchandising, común para todos los establecimientos de la franquicia.
 
@@ -1210,10 +1210,10 @@ Esta información no requerirá almacenar cantidades disponibles ni relaciones d
 
 #### 3.9.8. Aspectos pendientes
 
-- Materialización y pruebas de `merchandise_products`, concretada en 5.1.16 y 5.3.14.
-- Implementación de los códigos de categoría y estados ya definidos en 5.3.14.
-- Implementación de las características descriptivas como `TEXT` opcional, sin variantes comerciales.
-- Materialización y pruebas de precios `NUMERIC(12,2)` positivos, con validación de entrada de dos decimales.
+- Integración de `merchandise_products` en los servicios; diseño físico de 5.1.16 y 5.3.14 materializado y probado en SQL.
+- Integración de los códigos de categoría y estados de 5.3.14; dominios SQL materializados.
+- Integración de las características descriptivas, ya materializadas como `TEXT` opcional, sin variantes comerciales.
+- Implementación y pruebas de la validación de entrada de dos decimales; almacenamiento `NUMERIC(12,2)` y rango positivo ya probados en SQL.
 - Restricciones de publicación y validación.
 - Implementación de las asociaciones de imágenes definidas en el apartado 4.
 - Restricciones de integridad y estados.
@@ -1348,8 +1348,8 @@ El registro común no sustituirá los mecanismos habituales de registro técnico
 
 #### 3.10.8. Aspectos pendientes
 
-- Implementación de operation_records conforme al apartado 4.
-- Implementación de las claves y restricciones documentadas en el apartado 4.
+- Integración de `operation_records` en el mecanismo común del backend; tabla materializada según el apartado 4.
+- Integración en los servicios de las claves y restricciones declarativas del apartado 4, ya materializadas; las invariantes transaccionales siguen pendientes.
 - Implementación de las referencias al responsable y la distinción de sistema definidas en el apartado 4.
 - Implementación de las FK específicas y su XOR, con el cargo al establecimiento como principal de la transferencia promocional.
 - Implementación y pruebas de los 15 códigos confirmados y del mecanismo común de 5.3.16, con resumen `TEXT` y objetos `JSONB` de cambios mínimos.
@@ -1446,9 +1446,9 @@ Se confirma que los archivos físicos se conservarán fuera de PostgreSQL median
 **PENDIENTE:**
 
 - Configuración y materialización del almacenamiento privado Vercel Blob, confirmado en AT-10, conforme al despliegue de AT-11 y la separación de entornos de AT-18.
-- Materialización y pruebas de los siete metadatos y localizador único confirmados en 5.3.15, sin cambiar las ocho columnas existentes.
-- Implementación de las cinco asociaciones específicas definidas en el apartado 4.
-- Implementación de la unicidad de principal, archivo y posición por contenido.
+- Integración con almacenamiento real de los siete metadatos y localizador único de 5.3.15; sus ocho columnas y restricciones SQL están materializadas.
+- Integración de las cinco asociaciones específicas del apartado 4, ya materializadas en SQL.
+- Integración de las unicidades de principal, archivo y posición ya materializadas, con las reglas entre filas del servicio.
 - Validación de formatos y tamaños de archivo.
 - Gestión técnica de sustituciones y archivos sin uso.
 - Mecanismo de entrega segura de archivos GPX.
@@ -1643,11 +1643,11 @@ La relación entre periodo y movimiento admite cero o un periodo por movimiento 
 
 ## 4. Modelo lógico y relacional
 
-**Estado:** MODELO LÓGICO-RELACIONAL DOCUMENTADO Y REVISADO — IMPLEMENTACIÓN PENDIENTE
+**Estado:** MODELO LÓGICO-RELACIONAL DOCUMENTADO Y REVISADO — ESQUEMA LOCAL MATERIALIZADO EN I00.2; SERVICIOS PENDIENTES
 
 La base acordada comprende 18 tablas principales y cinco tablas asociativas de imágenes, para un total inicial de 23 tablas. Se mantienen D01–D08 y las decisiones lógicas confirmadas: cuentas y reservas comunes con titularidad o recurso excluyentes, saldo almacenado, movimientos inmutables, referencias de créditos desde los movimientos, imágenes mediante asociaciones específicas y GPX opcional desde la ruta.
 
-El inventario, nombres de tablas, prefijos, claves primarias y decisiones funcionales recogidas están confirmados. Los tipos y representaciones de los atributos están concretados y revisados en 5.1–5.2, sin introducir límites funcionales nuevos. Las concreciones pendientes de diseño detallado, configuración, despliegue, implementación y pruebas se identifican en 5.6. No existe implementación, SQL ni migraciones de este esquema.
+El inventario, nombres de tablas, prefijos, claves primarias y decisiones funcionales recogidas están confirmados. Los tipos y representaciones de los atributos están concretados y revisados en 5.1–5.2, sin introducir límites funcionales nuevos. Las concreciones pendientes de diseño detallado, configuración, despliegue, implementación y pruebas se identifican en 5.6. El esquema está materializado mediante la migración inicial aplicada en desarrollo y pruebas; los servicios funcionales siguen pendientes.
 
 ### 4.1. Transformación de entidades en tablas
 
@@ -1772,7 +1772,7 @@ Representa el catálogo común de tipos de servicio.
 | `stp_id`       | BIGINT GENERATED ALWAYS AS IDENTITY | O · PK   | Identificación del tipo                      |
 | `stp_name`     | TEXT                                | O        | Denominación controlada del tipo de servicio |
 
-La composición inicial del catálogo permanece **PENDIENTE** para la demostración. La unicidad de su denominación está confirmada y se concreta en 5.3.5 mediante índice funcional; su materialización y pruebas siguen pendientes. No se incorpora un módulo independiente de administración de tipos.
+La composición inicial del catálogo permanece **PENDIENTE** para la demostración. El índice único funcional de denominación de 5.3.5 está materializado y probado en I00.2. No se incorpora un módulo independiente de administración de tipos.
 
 #### 4.1.7. `establishment_services`
 
@@ -2142,16 +2142,16 @@ El orden será único en cada ruta. Salida y llegada ocuparán respectivamente l
 
 #### 4.3.7. Concreción de cardinalidades
 
-| Asociación                                      | Concreción disponible                                                                                                                                       | Estado                                                                                    |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Reserva–movimientos                             | FK desde cada consumo o devolución a una reserva; por reserva, cero o un consumo y cero o una devolución, obligatorios cuando proceda                       | Relaciones confirmadas; diseño físico en 5; materialización y pruebas pendientes          |
-| Devolución–consumo                              | Cada devolución se vincula a un consumo; un consumo admite como máximo una devolución ordinaria                                                             | Regla confirmada                                                                          |
-| Transferencia                                   | Pareja de cargo y abono por operación, sin otra tabla                                                                                                       | Confirmado; UUID nativo v4 en 5.3.8, pendiente de implementación                          |
-| Periodo–asignaciones                            | Un periodo asociado por abono de membresía; cero o varios abonos por periodo. Cobertura acumulada por usuario y mes, con selección determinista del periodo | Confirmado; FK obligatoria en asignaciones, sin unicidad que impida varios abonos válidos |
-| Contenido–asociación de imagen                  | Cero o varias asociaciones por contenido; cada asociación tiene un contenido y un archivo                                                                   | Confirmado                                                                                |
-| Archivo–contenidos o rutas con GPX              | Un archivo puede participar en cero o varios contenidos; cada ruta tiene cero o un GPX                                                                      | Reutilización confirmada                                                                  |
-| Usuario–movimientos o registros con responsable | Se identifica al responsable cuando procede y uno en cada registro humano; FK confirmada sin unicidad sobre usuario                                         | Relación confirmada; implementación pendiente                                             |
-| Registro–recurso principal                      | Exactamente un recurso por registro; cada recurso admite cero o varios registros                                                                            | Confirmado, mediante FK específicas y XOR                                                 |
+| Asociación                                      | Concreción disponible                                                                                                                                       | Estado                                                                                      |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Reserva–movimientos                             | FK desde cada consumo o devolución a una reserva; por reserva, cero o un consumo y cero o una devolución, obligatorios cuando proceda                       | FK e índices materializados en I00.2; efectos funcionales y pruebas de servicios pendientes |
+| Devolución–consumo                              | Cada devolución se vincula a un consumo; un consumo admite como máximo una devolución ordinaria                                                             | Regla confirmada                                                                            |
+| Transferencia                                   | Pareja de cargo y abono por operación, sin otra tabla                                                                                                       | Confirmado; UUID nativo v4 en 5.3.8, pendiente de implementación                            |
+| Periodo–asignaciones                            | Un periodo asociado por abono de membresía; cero o varios abonos por periodo. Cobertura acumulada por usuario y mes, con selección determinista del periodo | Confirmado; FK obligatoria en asignaciones, sin unicidad que impida varios abonos válidos   |
+| Contenido–asociación de imagen                  | Cero o varias asociaciones por contenido; cada asociación tiene un contenido y un archivo                                                                   | Confirmado                                                                                  |
+| Archivo–contenidos o rutas con GPX              | Un archivo puede participar en cero o varios contenidos; cada ruta tiene cero o un GPX                                                                      | Reutilización confirmada                                                                    |
+| Usuario–movimientos o registros con responsable | Se identifica al responsable cuando procede y uno en cada registro humano; FK confirmada sin unicidad sobre usuario                                         | Relación confirmada; implementación pendiente                                               |
+| Registro–recurso principal                      | Exactamente un recurso por registro; cada recurso admite cero o varios registros                                                                            | Confirmado, mediante FK específicas y XOR                                                   |
 
 Se mantienen exactamente las 23 tablas. Las decisiones confirmadas no requieren nuevas entidades de pagos, transferencias, auditoría por tipo ni lugares. Cualquier necesidad adicional se informará como incidencia antes de cambiar el catálogo.
 
@@ -2178,7 +2178,7 @@ Un `CHECK` con resultado nulo no sustituye a `NOT NULL`. Los XOR exigirán exact
 
 #### 4.4.2. Unicidad condicionada y ausencia de solapamientos
 
-| Regla                                              | Propuesta de garantía                                                                              |
+| Regla                                              | Garantía prevista                                                                                  |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Una solicitud pendiente por usuario                | Índice único parcial sobre usuario para solicitudes pendientes                                     |
 | Una reserva confirmada por usuario y evento        | Índice único parcial sobre usuario y evento para confirmadas con esa FK informada                  |
@@ -2188,12 +2188,12 @@ Un `CHECK` con resultado nulo no sustituye a `NOT NULL`. Los XOR exigirán exact
 | Como máximo una imagen principal por contenido     | Índice único parcial sobre FK del contenido cuando el indicador de principal sea verdadero         |
 | Como máximo una salida y una llegada por ruta      | Unicidad parcial por ruta para cada función extrema                                                |
 | Orden de galería                                   | Unicidad por contenido y posición, incluida la principal                                           |
-| Periodos sin solapamiento por membresía            | Propuesta GiST con `daterange` y `btree_gist` en 5.3.3; disponibilidad e implementación pendientes |
-| Bloques no cancelados sin solapamiento por local   | Exclusión GiST condicionada con `tstzrange` en 5.3.11; materialización y pruebas pendientes        |
+| Periodos sin solapamiento por membresía            | GiST de 5.3.3 materializado y probado localmente en I00.2                                          |
+| Bloques no cancelados sin solapamiento por local   | Exclusión GiST de 5.3.11 materializada y probada localmente en I00.2                               |
 
 Los [índices únicos parciales](https://www.postgresql.org/docs/current/indexes-partial.html) impiden duplicidades en el subconjunto definido. No garantizan existencia obligatoria ni aforo.
 
-Las [restricciones de exclusión sobre intervalos](https://www.postgresql.org/docs/current/rangetypes.html#RANGETYPES-CONSTRAINT) permiten expresar ausencia de solapamiento. Para los periodos de membresía, la propuesta física se concreta en 5.3.3, pendiente de verificar `btree_gist` y materializarla. Para bloques de aparcamiento, la exclusión condicionada con `tstzrange` se desarrolla en 5.3.11; disponibilidad de `btree_gist`, materialización y pruebas permanecen **PENDIENTES**. Los periodos de membresía ya usan DATE e intervalo de inicio inclusivo y fin exclusivo; los instantes de actividades y bloques usan TIMESTAMPTZ, sin extrapolarles reglas de cierre de membresía. Periodos y bloques consecutivos deberán coexistir conforme a sus reglas; una consulta previa aislada no garantiza esto frente a concurrencia.
+Las [restricciones de exclusión sobre intervalos](https://www.postgresql.org/docs/18/rangetypes.html#RANGETYPES-CONSTRAINT) materializan la ausencia de solapamientos: `daterange` por membresía y `tstzrange` condicionado para bloques no cancelados, con `btree_gist` 1.8 instalado en ambos entornos locales. En `caferacer_test` se comprobaron solapamientos, intervalos consecutivos, membresías o locales distintos y bloques cancelados. Se conservan DATE e intervalo `[inicio, fin)` para periodos y TIMESTAMPTZ para bloques. Las pruebas y sus límites se recogen en la bitácora.
 
 #### 4.4.3. Comprobaciones entre tablas y transiciones
 
@@ -2222,7 +2222,7 @@ Toda modificación de créditos deberá registrar el movimiento con su saldo res
 
 La capacidad se calculará contando únicamente reservas confirmadas. La comprobación del aforo y la confirmación de la reserva deberán coordinarse sobre el recurso para impedir que dos solicitudes ocupen la última plaza. Las reducciones de capacidad, cancelaciones de recursos y modificaciones de disponibilidad participarán en la misma estrategia de concurrencia.
 
-El bloqueo de cuenta y la consulta del acumulado de asignaciones están confirmados en 4.3.3. **PENDIENTE DE IMPLEMENTACIÓN:** materialización de ese bloqueo y de la visibilidad de las lecturas; materialización del bloqueo de las demás operaciones de cuentas y del orden ascendente en transferencias previstos en 5.4.3–5.4.4; concreciones de coordinación con recursos y reintentos según AT-21, con aislamiento inicial `READ COMMITTED` confirmado y corrección pendiente de comprobar. Al crear intervalos sin fila previa que bloquear, como dos bloques nuevos, habrá que coordinarse sobre el establecimiento o usar una restricción que impida solapamiento. La [documentación de bloqueos de PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html) describe mecanismos disponibles; el protocolo global entre recursos sigue abierto, sin alterar las reglas de cuentas documentadas en 5.4.
+El bloqueo de cuenta y la consulta del acumulado de asignaciones están confirmados en 4.3.3. I00.2 ha probado la espera sobre la cuenta y la relectura posterior en los casos acotados de 5.4.1; los servicios de créditos, las transferencias y el protocolo global de 5.4.11 siguen pendientes de implementación y pruebas. Se mantiene `READ COMMITTED` y la coordinación con recursos y reintentos de AT-21. La exclusión GiST protege los nuevos bloques aunque no exista una fila previa del intervalo; no sustituye las demás comprobaciones funcionales.
 
 La autorización se comprobará en el backend: identidad, estado de cuenta, rol, local asignado, acceso al recurso y membresía cuando proceda. Una FK válida no acredita permisos. La vigencia se evaluará al confirmar y su expiración posterior no invalidará reservas exclusivas confirmadas. Las comprobaciones sensibles a concurrencia conservarán su validez hasta completar la operación.
 
@@ -2230,13 +2230,13 @@ La autorización se comprobará en el backend: identidad, estado de cuenta, rol,
 
 | Prioridad | Detalle técnico pendiente                                                                                                                                                                                                                                                     |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1         | Implementación y pruebas del bloqueo de cuenta y de las lecturas del acumulado; granularidad, selección del periodo y prevención de duplicados ya definidas en 4.3.3                                                                                                          |
-| 2         | Materialización y pruebas de metadatos, localizador y auditoría confirmados en 5.6; configuración y datos de demostración. Las 23 tablas tienen concreción documental consolidada                                                                                             |
-| 3         | Implementación del UUID v4 nativo compartido, del índice identificador–sentido y de la pareja transaccional de 5.3.8 y 5.4.4; los motivos administrativos ya están aprobados                                                                                                  |
+| 1         | Integración y pruebas funcionales del bloqueo de cuenta y de las lecturas del acumulado; mecanismo focalizado probado en I00.2 y reglas de granularidad, periodo y duplicados conservadas en 4.3.3                                                                            |
+| 2         | Integración con almacenamiento y servicios de los metadatos, localizador y auditoría ya materializados en SQL; configuración y datos de demostración pendientes                                                                                                               |
+| 3         | Pareja transaccional de transferencia y generación/validación del cliente según 5.3.8 y 5.4.4 pendientes; UUID nativo, variante y versión, índice identificador–sentido y motivos ya materializados                                                                           |
 | 4         | Configuración e integración de Vercel Blob privado según AT-10 y pruebas de sustitución/limpieza de 5.4.14; proveedor, metadatos, opacidad y unicidad ya confirmados                                                                                                          |
-| 5         | Implementar la codificación y representación mínima confirmadas en 5.3.16: resumen TEXT y objetos JSONB; mecanismo común, auditoría única, XOR y minimización de datos                                                                                                        |
+| 5         | Mecanismo común de auditoría, minimización e inserción única pendientes; resumen TEXT, objetos JSONB, códigos y XOR ya materializados                                                                                                                                         |
 | 6         | Implementación y pruebas de las transiciones irreversibles de gestión de rutas y su auditoría, sin marcador adicional de primera publicación                                                                                                                                  |
-| 7         | Protocolo de bloqueo, materialización de las exclusiones de 5.3.3 y 5.3.11, disparadores y posibles comprobaciones adicionales; materialización de las 51 FK bajo el criterio `NO ACTION` y validación del orden común propuesto en 5.4.11, respetando conservación histórica |
+| 7         | Validación del protocolo global y de los bloqueos implícitos bajo NO ACTION, sin diferimiento; exclusiones y 51 FK ya materializadas. Cualquier necesidad adicional deberá justificarse sin alterar las decisiones confirmadas                                                |
 
 Argon2id se selecciona en 5.5; biblioteca, parámetros e integración continúan pendientes. AT-09 confirma sesiones de servidor con `express-session` y persistencia PostgreSQL mediante `connect-pg-simple`; AT-19 concreta la estrategia CSRF. Su configuración e implementación siguen pendientes. La futura tabla técnica de sesiones, prevista en AT-09 y coordinada mediante Dbmate, es ajena al catálogo de 23 tablas funcionales y no modifica este modelo.
 
@@ -2344,7 +2344,7 @@ No se detectan otras anomalías estructurales de inserción, modificación o eli
 
 ### 4.6. Diagrama de la base de datos
 
-**Estado:** DIAGRAMA LÓGICO ELABORADO Y REVISADO — ESPECIFICACIÓN FÍSICA DOCUMENTAL COMPLETADA Y REVISADA; IMPLEMENTACIÓN PENDIENTE
+**Estado:** DIAGRAMA LÓGICO ELABORADO Y REVISADO — ESPECIFICACIÓN FÍSICA DOCUMENTAL COMPLETADA Y REVISADA; ESQUEMA LOCAL MATERIALIZADO EN I00.2; SERVICIOS PENDIENTES
 
 El siguiente diagrama representa el modelo lógico-relacional actual de CafeRacer: 23 tablas, 206 atributos y 51 referencias mediante claves foráneas, todas correspondientes a relaciones confirmadas.
 
@@ -2356,17 +2356,17 @@ La representación conserva los nombres y tipos lógicos del apartado 4.1, con i
 
 Los siete metadatos de `files`, `rpt_name` y la FK `reservations.rsv_est_historical_id` están confirmados, sin marcas `†`; la relación histórica permanece continua. Los tipos de `orc_previous_values` y `orc_new_values` se representan como `JSONB`. Las dependencias de despliegue, implementación y validación se mantienen en el texto y no como propuestas de atributos del diagrama.
 
-Se ha revisado la correspondencia documental y gráfica del diagrama, incluidas sus cardinalidades y la coherencia cromática con el modelo conceptual. La revisión formal de normalización y dependencias funcionales está documentada en 4.5 y la de integridad en 6. Los cuatro bloques del apartado 5 completan la especificación documental de las 23 tablas y 206 columnas. F01 y F02 se resuelven sin cambios estructurales ni modificaciones de los diagramas. El SQL, la implementación de integridad y concurrencia y las pruebas de la aplicación siguen pendientes conforme a 4.4.5 y 5.6; esta revisión no acredita su ejecución en una base de datos real.
+Se ha revisado la correspondencia documental y gráfica del diagrama, sus cardinalidades y la coherencia cromática con el modelo conceptual. La normalización y la integridad documental se recogen en 4.5 y 6. El esquema físico de las 23 tablas se ha materializado en I00.2 sin cambiar los diagramas ni el inventario. Las pruebas SQL y los mecanismos concretos de coordinación disponen de evidencia; la integridad transaccional completa y las pruebas funcionales siguen pendientes según 5.6.
 
 ---
 
 ## 5. Diseño físico en PostgreSQL
 
-**Estado:** ESPECIFICACIÓN DOCUMENTAL DE LAS 23 TABLAS COMPLETADA Y REVISADA — DDL, MIGRACIONES, IMPLEMENTACIÓN Y PRUEBAS PENDIENTES
+**Estado:** ESPECIFICACIÓN FÍSICA MATERIALIZADA — CATÁLOGO Y PERMISOS VERIFICADOS EN DESARROLLO Y PRUEBAS LOCALES
 
-El primer bloque concreta `users`, `memberships`, `membership_requests` y `membership_periods` (35 columnas). El segundo añade `establishments`, `service_types`, `establishment_services`, `credit_accounts` y `credit_movements` (40 columnas). El tercero desarrolla `routes`, `route_points`, `events`, `organized_rides`, `parking_blocks` y `reservations` (70 columnas). El cuarto desarrolla `merchandise_products`, `files`, `operation_records` y las cinco asociaciones de imágenes (61 columnas). La cobertura documental abarca las 23 tablas, 206 columnas y 51 relaciones, ahora confirmadas. Las concreciones aprobadas de tipos de rutas, su nombre opcional de punto y la FK histórica de reservas se incorporan sin cambiar ese inventario. La especificación ha sido revisada documentalmente junto con los dictámenes de 4.5 y 6; no equivale a SQL implementado ni a pruebas ejecutadas.
+El primer bloque concreta `users`, `memberships`, `membership_requests` y `membership_periods` (35 columnas). El segundo añade `establishments`, `service_types`, `establishment_services`, `credit_accounts` y `credit_movements` (40 columnas). El tercero desarrolla `routes`, `route_points`, `events`, `organized_rides`, `parking_blocks` y `reservations` (70 columnas). El cuarto desarrolla `merchandise_products`, `files`, `operation_records` y las cinco asociaciones de imágenes (61 columnas). La cobertura documental abarca las 23 tablas, 206 columnas y 51 relaciones, ahora confirmadas. Las concreciones aprobadas de tipos de rutas, su nombre opcional de punto y la FK histórica de reservas se incorporan sin cambiar ese inventario. La especificación y los dictámenes de 4.5 y 6 se conservan; la materialización y las verificaciones ejecutadas se registran separadamente en I00.2.
 
-Las concreciones siguientes constituyen la especificación física revisada; las propuestas técnicas identificadas expresamente se trasladan a diseño detallado, implementación y verificación según 5.6 y las decisiones de arquitectura. No son elementos implementados o probados en PostgreSQL. No se generan DDL, migraciones ni scripts SQL. Las expresiones breves identifican criterios que deberán materializarse y verificarse durante la implementación.
+Las concreciones siguientes constituyen la especificación física revisada. Su DDL se conserva en la [migración inicial](../backend/db/migrations/20261105195930_initial_schema.sql), aplicada en los dos entornos locales mediante Dbmate. La [política de permisos](../backend/db/security/app-privileges.sql) permanece separada. Los servicios y las propuestas expresamente pendientes se trasladan a sus fases de implementación y verificación según 5.6 y arquitectura.
 
 **Trazabilidad:** primer bloque, R01–R03, R04F02, R12 y CU-06 a CU-09, CU-24 y CU-25; segundo bloque, R02, R04, R05, R10, R12 y CU-01, CU-10, CU-14, CU-16, CU-22, CU-23 y CU-26; tercero, R02–R04, R06–R10, R12 y CU-03, CU-11 a CU-15, CU-17 a CU-21 y CU-27; cuarto, R02, R05–R08, R11, R12 y CU-05, CU-15 a CU-19, CU-23, CU-27, CU-28 y CU-29. Se mantienen D01–D08, en particular D02, D03, D04 y D06.
 
@@ -2606,14 +2606,14 @@ En las cinco asociaciones no se fijan valores por defecto salvo identidad: princ
 - Las cadenas se representan con `TEXT`, sin límites arbitrarios de longitud. Los conjuntos cerrados se expresan con `TEXT` y restricciones `CHECK`, sin tipos `ENUM` propios de PostgreSQL ni nuevas tablas de catálogo.
 - Los textos obligatorios combinan `NOT NULL` y un `CHECK` de presencia de al menos un carácter no blanco; se rechazan cadenas vacías o compuestas solo por blancos. Los textos opcionales del esquema admiten `NULL`, pero, si se informan, deberán contener al menos un carácter no blanco. Esta regla no supone recortar ni transformar una contraseña antes de obtener su hash.
 - `DATE` representa calendario; `TIMESTAMPTZ`, instantes. Se mantiene la referencia UTC y se utiliza explícitamente `Europe/Madrid` para el calendario de membresías y los cambios de mes. No se deduce el mes local de la configuración accidental de una conexión. Las fechas e instantes del bloque deben ser finitos.
-- `NUMERIC(12,2)` queda adoptado para los cuatro importes monetarios históricos de `membership_requests`: tarifas total y mensual e importes estimado y confirmado. Se utiliza también para el precio de merchandising de 5.1.16; no se aplica a créditos. Su materialización y las pruebas de precisión, rango y cálculo continúan pendientes; no lo está la elección del tipo. La precisión es un límite técnico, no un nuevo límite funcional aprobado. Los importes presentes serán finitos y no negativos; las tarifas serán positivas y se excluirá expresamente `NaN`.
+- `NUMERIC(12,2)` queda adoptado para los cuatro importes monetarios históricos de `membership_requests`: tarifas total y mensual e importes estimado y confirmado. Se utiliza también para el precio de merchandising de 5.1.16; no se aplica a créditos. El tipo y sus límites físicos están materializados y disponen de pruebas SQL; el cálculo funcional continúa pendiente de implementación y verificación. La precisión es un límite técnico, no un nuevo límite funcional aprobado. Los importes presentes serán finitos y no negativos; las tarifas serán positivas y se excluirá expresamente `NaN`.
 - Los créditos se almacenan como `INTEGER`, sin decimales. El backend rechazará entradas fraccionarias antes de su conversión, sin confundirlas con el redondeo del cálculo proporcional automático. Comprobará también el rango representable al calcular saldos; un desbordamiento deberá rechazar y revertir la operación, no truncar ni modificar parcialmente los datos.
 
 El backend calculará los importes con aritmética decimal y redondeará solo el resultado final a dos decimales, conforme al alcance. El almacenamiento con escala dos puede redondear entradas con más decimales y no demuestra que el algoritmo haya evitado redondeos intermedios. El tratamiento y los límites físicos se contrastarán con la [documentación de `NUMERIC`](https://www.postgresql.org/docs/current/datatype-numeric.html).
 
 ### 5.3. Restricciones, índices y unicidad
 
-Los mecanismos siguientes se documentan para las 23 tablas; su existencia y eficacia reales quedan pendientes de implementación y pruebas. Un `CHECK` que produzca `NULL` no rechaza una fila: las condiciones de presencia deben utilizar comprobaciones explícitas de nulidad, según la [documentación de restricciones](https://www.postgresql.org/docs/current/ddl-constraints.html).
+Los mecanismos declarativos siguientes están materializados para las 23 tablas. El catálogo, las restricciones y los permisos se han contrastado en I00.2; las pruebas SQL no sustituyen los servicios de 5.4. Un `CHECK` que produzca `NULL` no rechaza una fila: las condiciones de presencia utilizan comprobaciones explícitas de nulidad, conforme a la [documentación de restricciones](https://www.postgresql.org/docs/18/ddl-constraints.html).
 
 #### 5.3.1. Identidad, correo y asignación administrativa
 
@@ -2631,7 +2631,7 @@ Se documentan como restricciones de PostgreSQL:
 
 - Unicidad de `memberships.mbr_usr_id`, además de su FK obligatoria.
 - Dominio de `mrq_status`: únicamente `pending` y `confirmed`. No se añaden estados de rechazo, cancelación ni pago.
-- Dominio común de `mrq_plan` y `mpe_plan`: `monthly`, `quarterly`, `semiannual` y `annual`; correspondencia de `mrq_plan_months` con 1, 3, 6 y 12, respectivamente, mediante `CHECK` de la fila. Es la garantía prevista para la excepción controlada a 3FN documentada en 4.5.3; su materialización y pruebas siguen pendientes.
+- Dominio común de `mrq_plan` y `mpe_plan`: `monthly`, `quarterly`, `semiannual` y `annual`; correspondencia de `mrq_plan_months` con 1, 3, 6 y 12, respectivamente, mediante `CHECK` de la fila. Es la garantía prevista para la excepción controlada a 3FN documentada en 4.5.3; su materialización y pruebas SQL locales están realizadas en I00.2.
 - Índice único parcial sobre `mrq_usr_id` limitado a filas con `mrq_status = 'pending'`. Admite varias solicitudes confirmadas históricas del mismo usuario. La comprobación previa de CU-09 no sustituye al índice frente a concurrencia. Referencia: [índices únicos parciales](https://www.postgresql.org/docs/current/indexes-partial.html).
 - Versiones de condiciones positivas. Si existe `mrq_accepted_version`, será positiva y no superior a `mrq_conditions_version`. La versión aceptada y `mrq_accepted_at` estarán ambos presentes o ambos ausentes.
 - En estado `pending`, `mrq_confirmed_at`, `mrq_usr_confirmed_by_id` y `mrq_confirmed_amount_eur` estarán ausentes. En estado `confirmed`, estarán presentes junto con `mrq_accepted_version`, `mrq_accepted_at`, `mrq_reference_date` y `mrq_end_date`, y la versión aceptada coincidirá con la vigente.
@@ -2643,11 +2643,13 @@ La selección de las tarifas aprobadas, la referencia de calendario correcta, la
 
 #### 5.3.3. Periodos y propuesta de exclusión temporal
 
+**Estado del mecanismo:** ADOPTADO, MATERIALIZADO Y PROBADO LOCALMENTE EN I00.2. Se conserva el título del apartado para mantener las referencias de API-B03, sin modificar las reglas funcionales de membresía.
+
 Se documentan las dos FK obligatorias, la unicidad de `mpe_mrq_id`, el dominio de `mpe_plan` y las restricciones de fechas de 5.1.4. Las fechas serán finitas; no se admitirán intervalos vacíos o con extremos invertidos.
 
-Para impedir el solapamiento se propone una restricción de exclusión mediante GiST que combine la igualdad de `mpe_mbr_id` con el operador de solapamiento `&&` sobre la expresión `daterange(mpe_start_date, mpe_end_date, '[)')`. No se añade una columna de intervalo ni se modifica el catálogo de 206 columnas. Dos periodos de la misma membresía no podrán solaparse; el fin de uno puede coincidir con el inicio del siguiente porque el extremo superior es exclusivo. Periodos de membresías diferentes no se excluyen entre sí.
+Para impedir el solapamiento se adopta una restricción de exclusión mediante GiST que combine la igualdad de `mpe_mbr_id` con el operador de solapamiento `&&` sobre la expresión `daterange(mpe_start_date, mpe_end_date, '[)')`. No se añade una columna de intervalo ni se modifica el catálogo de 206 columnas. Dos periodos de la misma membresía no podrán solaparse; el fin de uno puede coincidir con el inicio del siguiente porque el extremo superior es exclusivo. Periodos de membresías diferentes no se excluyen entre sí.
 
-La propuesta depende de `btree_gist` para la comparación GiST de la clave `BIGINT`; no basta con que exista el tipo `daterange`. Deben verificarse su disponibilidad, los privilegios del entorno y la materialización de la exclusión antes de considerarla adoptada y probada. Véanse [restricciones sobre rangos](https://www.postgresql.org/docs/current/rangetypes.html#RANGETYPES-CONSTRAINT) y [`btree_gist`](https://www.postgresql.org/docs/current/btree-gist.html).
+El mecanismo adoptado utiliza `btree_gist` para la comparación GiST de la clave `BIGINT`; no basta con que exista el tipo `daterange`. Antes de aplicar el DDL deberán comprobarse su disponibilidad efectiva y los privilegios necesarios en cada entorno. La extensión y la exclusión se han materializado localmente; las pruebas acreditan únicamente los casos ejecutados en `caferacer_test`. Véanse [restricciones sobre rangos](https://www.postgresql.org/docs/current/rangetypes.html#RANGETYPES-CONSTRAINT) y [`btree_gist`](https://www.postgresql.org/docs/current/btree-gist.html).
 
 La exclusión no acredita que la solicitud esté confirmada ni que pertenezca al mismo usuario de la membresía; tampoco garantiza que toda membresía conserve al menos un periodo. Estas comprobaciones corresponden a 5.4. La política física de solapamientos de bloques de aparcamiento permanece fuera de este bloque.
 
@@ -2657,7 +2659,7 @@ Las 51 FK quedan cubiertas documentalmente con `ON DELETE NO ACTION` y `ON UPDAT
 
 Las PK representan identidad estable. Desactivar, retirar o cancelar no elimina datos. No se incorporan cascadas: una asociación auxiliar se elimina expresamente en una operación autorizada, sin borrar el contenido ni el archivo compartido. Las FK impiden eliminar una fila todavía referenciada, incluidos archivos desde las cinco asociaciones y desde `routes.rte_fil_gpx_id`. La conservación del histórico también se protege con permisos y operaciones de backend: que una fila no tenga referencias entrantes no autoriza su borrado ordinario.
 
-El orden de creación del esquema completo, sus dependencias e índices se materializará al implementar. No queda pendiente diseñar las FK de tablas todavía sin desarrollar. Cualquier necesidad futura de diferimiento deberá justificarse; no se confunde con las comprobaciones transaccionales adicionales entre filas ni se presupone para las referencias actuales. La eliminación de bytes externos y sus fallos no se resuelven con una FK, según 5.4.14.
+El orden de creación y la migración inicial única quedan concretados en [AT-05](06_arquitectura.md#52-at-05--gestión-de-migraciones-postgresql-con-dbmate); su materialización en `public` y sus pruebas SQL locales están acreditadas en I00.2. No queda pendiente diseñar las FK de tablas todavía sin desarrollar. Cualquier necesidad futura de diferimiento deberá justificarse; no se confunde con las comprobaciones transaccionales adicionales entre filas ni se presupone para las referencias actuales. La eliminación de bytes externos y sus fallos no se resuelven con una FK, según 5.4.14.
 
 #### 5.3.5. Establecimientos y servicios
 
@@ -2665,7 +2667,7 @@ Se exigirán `CHECK` de presencia para `est_trade_name`, `est_address` y `stp_na
 
 Las coordenadas se someterán a comprobaciones de fila: ambas nulas o ambas presentes, latitud entre −90 y 90 y longitud entre −180 y 180, extremos incluidos y sin valores especiales. Los rangos no sustituyen al control conjunto de nulidad. `NUMERIC(9,6)` fija el almacenamiento; deberán probarse precisión, redondeo y límites, también con validación de entrada antes de convertir valores.
 
-**DECISIÓN CONFIRMADA:** todo establecimiento activo tendrá ambas coordenadas. Se añade el `CHECK` condicional que exige su presencia cuando `est_active` es verdadero, junto con el control conjunto de nulidad y los rangos. Las columnas siguen siendo anulables para locales inactivos: no se convierte la obligación condicionada en `NOT NULL` global. Crear, activar o reactivar un local deberá respetar esta regla; su materialización y pruebas están pendientes.
+**DECISIÓN CONFIRMADA:** todo establecimiento activo tendrá ambas coordenadas. Se añade el `CHECK` condicional que exige su presencia cuando `est_active` es verdadero, junto con el control conjunto de nulidad y los rangos. Las columnas siguen siendo anulables para locales inactivos: no se convierte la obligación condicionada en `NOT NULL` global. El CHECK está materializado y probado en SQL; crear, activar o reactivar deberá respetarlo en los servicios pendientes.
 
 Para `service_types` se adopta el índice único funcional sobre `lower(btrim(stp_name))`, que impide denominaciones equivalentes por mayúsculas o espacios exteriores. La decisión está confirmada; la composición del catálogo inicial y la implementación siguen abiertas. Su aplicación prevé recortar blancos exteriores en la carga, rechazar blancos exteriores residuales mediante validación de fila y verificar el cotejamiento y los casos Unicode, como en 5.3.1; no se colapsan espacios internos ni se inventan equivalencias de nombres.
 
@@ -2759,7 +2761,7 @@ La estrategia física prevista combina en una exclusión GiST la igualdad de `pb
 
 Con inicio inclusivo y fin exclusivo, dos bloques consecutivos pueden coexistir. Los bloques cancelados quedan fuera de la exclusión y permiten reutilizar su franja, conservando sus reservas e historial. El control cubre inserciones y cambios de establecimiento, extremos o cancelación que pudieran producir solapamientos. No depende de la hora actual: finalizar una franja no convierte por sí solo el bloque en cancelado.
 
-La exclusión expresa una regla entre bloques y resuelve conflictos concurrentes de solapamiento, pero no el aforo de un bloque ni la cancelación conjunta de sus reservas. Su materialización, disponibilidad de la extensión, privilegios y pruebas siguen pendientes. Referencias: [exclusiones condicionadas](https://www.postgresql.org/docs/current/sql-createtable.html) y [`btree_gist`](https://www.postgresql.org/docs/current/btree-gist.html). No se presupone instalada la extensión.
+La exclusión expresa una regla entre bloques y resuelve conflictos concurrentes de solapamiento, pero no el aforo de un bloque ni la cancelación conjunta de sus reservas. Su materialización y pruebas locales se han realizado en I00.2; las comprobaciones se repetirán al preparar otros entornos. Referencias: [exclusiones condicionadas](https://www.postgresql.org/docs/current/sql-createtable.html) y [`btree_gist`](https://www.postgresql.org/docs/current/btree-gist.html). No se presupone instalada la extensión.
 
 #### 5.3.12. Reserva única, cancelación y referencia histórica
 
@@ -2871,6 +2873,8 @@ Al confirmar se exige una aceptación de la versión vigente y del mes local de 
 
 Las FK, unicidades y comprobaciones de fila no garantizan por sí solas la existencia del primer periodo de una membresía, un periodo para cada solicitud confirmada o la coincidencia de titulares entre tablas. El servicio transaccional debe preservar estas invariantes al finalizar la operación y proteger las posteriores modificaciones. El orden común propuesto en 5.4.11, los reintentos y la eventual necesidad de comprobaciones adicionales o disparadores se concretarán y validarán durante la implementación y sus pruebas conforme a AT-21. Se respetan las reglas de cuentas de 5.4.3–5.4.4 y el criterio de FK sin diferimiento de 5.3.4. No se simulan mediante `CHECK` con consultas a otras filas.
 
+**Concreción técnica I00.2, validada de forma focalizada:** con `READ COMMITTED`, las operaciones del mismo titular adquieren `FOR NO KEY UPDATE` sobre la fila de `users`, después sobre la solicitud y después sobre `credit_accounts`. La fila del usuario existe antes de la primera membresía. No se necesita ampliar los permisos de `memberships` ni `membership_periods`, que conservan lectura e inserción. La cobertura y los acumulados se consultan en nuevas sentencias después de adquirir el bloqueo de cuenta; tras una espera se releen estados y condiciones. Los tres casos ejecutados comprueban confirmación, reversión y espera sobre cuenta, con datos fijos de prueba y una sola membresía, periodo, asignación y auditoría final. No implementan el calendario, los permisos funcionales ni el servicio completo; el resto del protocolo global continúa pendiente.
+
 #### 5.4.2. Creación de titulares, establecimientos y servicios
 
 Crear un usuario registrado o un establecimiento y su cuenta de créditos formará una sola transacción. Primero se obtiene la identidad del titular y se crea su cuenta con saldo cero; si falla una parte, no se confirma ninguna. No se retrasa la creación hasta la primera consulta ni se introduce saldo inicial oculto o un movimiento de cantidad cero. Un incremento posterior deberá seguir la operación autorizada correspondiente, con movimiento y auditoría cuando proceda. Se preservará la titularidad al modificar datos para no reasignar el historial de una cuenta.
@@ -2961,7 +2965,7 @@ Se puede documentar un orden común sencillo para las raíces que protegen cada 
 
 1. Establecimientos y usuarios, incluidos actor y titulares afectados.
 2. Rutas y productos de merchandising.
-3. Solicitudes de membresía y membresías.
+3. Solicitudes de membresía. En los casos validados de I00.2 se coordina la membresía mediante usuario, solicitud y cuenta, sin bloquear directamente `memberships` ni `membership_periods`, según 5.4.1.
 4. Eventos, salidas, bloques de aparcamiento y reservas.
 5. Cuentas de créditos, siempre por `cac_id` ascendente.
 6. Archivos utilizados o candidatos a eliminación.
@@ -2988,6 +2992,8 @@ En una transferencia se registran cargo, abono y sus saldos junto con un solo re
 
 La conexión ordinaria no tendrá vías autorizadas de edición o borrado de registros comunes ni de movimientos confirmados. Su protección combinará privilegios PostgreSQL y operaciones controladas del backend, con separación entre tareas de despliegue y uso ordinario. Una corrección se registra mediante una nueva actuación funcional y su trazabilidad procedente. Las FK no sustituyen esos controles de inmutabilidad.
 
+**Materialización local I00.2:** `caferacer_app` dispone de `SELECT` e `INSERT`, sin `UPDATE`, `DELETE` ni `TRUNCATE`, en `credit_movements` y `operation_records`. Esta protección está probada en SQL; la autorización por actor y la inserción única del registro funcional siguen correspondiendo al backend. La matriz completa y sus límites se recogen en AT-18, sin duplicarla aquí.
+
 Únicamente el administrador general consultará el registro común, con comprobación en el backend y acceso de solo lectura; una cuenta técnica de escritura no otorga a gestores o usuarios permiso de consulta. Los históricos funcionales conservan sus permisos propios. Quedan por concretar credenciales, roles técnicos y matriz de campos mínimos por operación durante el diseño detallado y la implementación conforme a AT-06 y AT-18, y verificarlos mediante las pruebas de autorización.
 
 #### 5.4.14. Sustituciones, archivos compartidos y borrado físico
@@ -2999,6 +3005,8 @@ Retirar una asociación elimina únicamente esa relación, previa autorización 
 La estrategia prevista para limpiar archivos sin uso coordina la fila de `files`, comprueba ausencia de referencias, elimina la fila de metadatos y confirma antes de intentar eliminar los bytes externos. Si apareció una referencia válida, se rechaza el borrado; no se elimina el archivo para forzar la operación. Tras confirmar, una nueva asociación ya no puede referenciar el `fil_id` eliminado. Los localizadores no se reutilizarán. Si falla la eliminación física, quedará un objeto sin uso que podrá limpiarse mediante una tarea técnica controlada y reintentable; no se rompe una referencia funcional. No se eliminan primero los bytes de un archivo aún registrado y referenciado.
 
 Al cargar o sustituir, la validación de un objeto temporal privado precedería a la confirmación de metadatos y asociaciones. Un fallo de base de datos puede dejar bytes temporales o sin referencia, cuya limpieza es responsabilidad técnica. PostgreSQL y un almacenamiento externo no forman por sí solos una transacción atómica. Con Vercel Blob confirmado en AT-10 y Pino en AT-20, la gestión de temporales, el registro técnico de fallos, la recuperación y las pruebas de estos escenarios deben concretarse durante implementación y despliegue; no se añade una tabla de tareas, un estado persistente ni un gestor multimedia avanzado.
+
+**Concreción técnica I00.2, validada de forma focalizada:** la limpieza utiliza `DELETE` condicionado por elegibilidad y `NOT EXISTS` sobre las cinco asociaciones y `routes.rte_fil_gpx_id`, con `RETURNING`. El propio borrado coordina la fila sin conceder `UPDATE` en `files`. En las seis vías, si la referencia confirma primero, el borrado que había esperado puede fallar con `23503`; debe revertirse esa transacción y consultar de nuevo, conservando el archivo referenciado. Si confirma primero el borrado, la nueva referencia espera y falla por FK. Dos limpiadores concurrentes obtienen una y cero filas eliminadas, respectivamente. Solo se intenta borrar los bytes después de confirmar la eliminación efectiva de metadatos. La elegibilidad y antigüedad mínima de 24 horas de API-273 fueron entradas ficticias del ensayo: obtener metadatos fiables de Blob, eliminar bytes y recuperar fallos siguen pendientes.
 
 #### 5.4.15. Revisión transversal de las invariantes
 
@@ -3030,7 +3038,7 @@ Permanecen pendientes la configuración e integración del contexto autenticado 
 
 ### 5.6. Decisiones consolidadas y dependencias reales
 
-La especificación documental de las **23 tablas y 206 columnas**, con **51 relaciones confirmadas**, está completada y revisada. Los modelos conceptual y lógico-relacional, la especificación física, la revisión formal de normalización de 4.5 y los mecanismos previstos de integridad de 6 permiten cerrar la fase de diseño documental. F01 queda resuelto mediante la excepción controlada a 3FN, F02 mediante la conversión a informativo sin reservas confirmadas y R01 mediante la explicitación de claves y criterios. La arquitectura se concreta mediante AT-01–AT-21 en el [documento 06](06_arquitectura.md). El DDL y las migraciones, la implementación PostgreSQL y las pruebas ejecutables siguen pendientes en las fases siguientes.
+La especificación de las **23 tablas y 206 columnas**, con **51 FK**, se conserva y está materializada en PostgreSQL 18.6 local. La migración y la política separada están aplicadas en desarrollo y pruebas; el catálogo de desarrollo coincide con el validado en pruebas. F01, F02 y R01 siguen resueltos documentalmente sin alterar D01–D08 ni AT-01–AT-21. La [bitácora](10_bitacora_de_desarrollo.md#i002--materialización-y-validación-local) centraliza comandos, resultados y evidencias; las dependencias restantes se delimitan a continuación.
 
 | Decisión confirmada                          | Concreción                                                                                                                                                      |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -3043,32 +3051,34 @@ La especificación documental de las **23 tablas y 206 columnas**, con **51 rela
 | Excepción de normalización F01               | Se conservan `mrq_plan` y `mrq_plan_months`; no hay 3FN estricta en `membership_requests`. Justificación y `CHECK` previsto en 4.5.3 y 5.3.2                    |
 | Conversión de eventos F02                    | Sin reservas confirmadas puede pasar a informativo conservando las canceladas y sus referencias; campos de reserva ausentes y validación transaccional en 5.4.7 |
 
-| Dependencia pendiente                                | Fase responsable                              | Qué debe resolver o comprobar                                                                                                                                                                                                            |
-| ---------------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend y acceso a PostgreSQL                        | Diseño detallado e implementación             | Node.js 24 LTS, Express 5, SQL directo con `pg`, Dbmate y PostgreSQL 18 en Neon Free confirmados; concretar configuración y reparto preciso de garantías entre servicios, privilegios y posibles disparadores                            |
-| Configuración del almacenamiento privado             | Implementación y despliegue                   | Concretar claves opacas, espacio de nombres, permisos, temporales y recuperación de cargas, sustituciones y limpieza en Vercel Blob privado, confirmado en AT-10                                                                         |
-| Formatos, tamaños, MIME y parsers de archivos        | Diseño detallado e implementación             | Elegir bibliotecas e implementar y verificar la política de API-B11: formatos, límites, contenido real, GPX seguro, dimensiones y errores                                                                                                |
-| Orden común de bloqueos propuesto                    | Diseño detallado, implementación y pruebas    | Validar la propuesta con `READ COMMITTED` inicial y la estrategia de AT-21; revisar bloqueos implícitos y visibilidad tras esperas y comprobar todos los flujos de 5.4.11, incluidas operaciones múltiples y archivos compartidos        |
-| Reintentos y respuestas ambiguas tras confirmar      | Concreción técnica e implementación           | Implementar y verificar los contratos de duplicados y recuperación definidos en el documento 09 con las identidades y estados existentes, sin ejecución única universal ni nuevas columnas                                               |
-| Restricciones, índices y acciones referenciales      | Implementación y pruebas                      | Preparar instancia y orden de creación; generar DDL y migraciones en otra iteración y verificar las 51 FK sin diferimiento, unicidades, XOR y CHECK de calendario, modalidad–duración y objetos JSONB                                    |
-| Exclusiones temporales                               | Despliegue, implementación y pruebas          | Comprobar disponibilidad de `btree_gist`, operadores y privilegios; materializar y probar periodos y bloques solapados, consecutivos y cancelados                                                                                        |
-| Tipos numéricos y tiempos decididos                  | Implementación y pruebas                      | Verificar precisión, rango, valores especiales, kilómetros, minutos, precios, créditos, redondeos y límites exactos de inscripción y cancelación                                                                                         |
-| Correo y denominaciones                              | Configuración, despliegue y pruebas           | Fijar cotejamiento compatible con la comparación acordada; probar blancos, Unicode y concurrencia sin reabrir la unicidad confirmada                                                                                                     |
-| Índices y rendimiento                                | Implementación y pruebas                      | Contrastar consultas y planes con el volumen esperado; no añadir índices JSONB sin una consulta justificada                                                                                                                              |
-| Autenticación, sesiones y seguridad                  | Diseño detallado, implementación y despliegue | Sesiones de servidor persistidas en PostgreSQL y estrategia CSRF confirmadas en AT-09 y AT-19; concretar biblioteca y parámetros de Argon2id, cookies, credenciales y roles técnicos; comprobar autorización y separación de privilegios |
-| Mecanismo común de auditoría                         | Diseño detallado, implementación y pruebas    | Concretar la matriz mínima de campos permitidos y comprobar origen, principal, minimización, inserción única, reversión conjunta e inmutabilidad                                                                                         |
-| Integridad y transacciones de negocio                | Implementación y pruebas                      | Ejecutar los escenarios del RFTP y las invariantes de 5.4.15: membresías y asignaciones, saldos e historial, aforo, duplicados, cancelaciones, conversión a informativo y recuperación ante fallos                                       |
-| Datos iniciales de demostración                      | Preparación de datos y pruebas                | Concretar establecimientos, tipos de servicio, productos, imágenes, horarios y costes sin crear entidades ni requisitos adicionales                                                                                                      |
+| Dependencia pendiente                                | Fase responsable                              | Qué debe resolver o comprobar                                                                                                                                                                                                                                          |
+| ---------------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend y acceso a PostgreSQL                        | Diseño detallado e implementación             | `pg`, migración y permisos locales disponibles; implementar repositorios y servicios, integración del pool y reparto de garantías sin ampliar el modelo                                                                                                                |
+| Configuración del almacenamiento privado             | Implementación y despliegue                   | Concretar claves opacas, espacio de nombres, permisos, temporales y recuperación de cargas, sustituciones y limpieza en Vercel Blob privado, confirmado en AT-10                                                                                                       |
+| Formatos, tamaños, MIME y parsers de archivos        | Diseño detallado e implementación             | Elegir bibliotecas e implementar y verificar la política de API-B11: formatos, límites, contenido real, GPX seguro, dimensiones y errores                                                                                                                              |
+| Orden común de bloqueos propuesto                    | Diseño detallado, implementación y pruebas    | Validar la propuesta con `READ COMMITTED` inicial y la estrategia de AT-21; revisar bloqueos implícitos y visibilidad tras esperas y comprobar todos los flujos de 5.4.11, incluidas operaciones múltiples y archivos compartidos                                      |
+| Reintentos y respuestas ambiguas tras confirmar      | Concreción técnica e implementación           | Implementar y verificar los contratos de duplicados y recuperación definidos en el documento 09 con las identidades y estados existentes, sin ejecución única universal ni nuevas columnas                                                                             |
+| Restricciones, índices y acciones referenciales      | Integración y pruebas funcionales             | DDL, 51 FK, unicidades, XOR y CHECK materializados y probados localmente; verificar su integración y el tratamiento de errores de los servicios                                                                                                                        |
+| Exclusiones temporales                               | Despliegue y pruebas de integración           | GiST y `btree_gist` probados localmente; comprobar disponibilidad y privilegios en otros entornos y su integración funcional                                                                                                                                           |
+| Tipos numéricos y tiempos decididos                  | Implementación y pruebas                      | Verificar precisión, rango, valores especiales, kilómetros, minutos, precios, créditos, redondeos y límites exactos de inscripción y cancelación                                                                                                                       |
+| Correo y denominaciones                              | Configuración remota y pruebas funcionales    | `Spanish_Spain.1252` local probado con mayúsculas, acentos, formas Unicode y blancos exteriores; validar otros entornos y la normalización de entrada del backend                                                                                                      |
+| Índices y rendimiento                                | Implementación y pruebas                      | Contrastar consultas y planes con el volumen esperado; no añadir índices JSONB sin una consulta justificada                                                                                                                                                            |
+| Autenticación, sesiones y seguridad                  | Diseño detallado, implementación y despliegue | Sesiones de servidor persistidas en PostgreSQL y estrategia CSRF confirmadas en AT-09 y AT-19; concretar biblioteca y parámetros de Argon2id, cookies, credenciales y roles técnicos; comprobar autorización y separación de privilegios                               |
+| Mecanismo común de auditoría                         | Diseño detallado, implementación y pruebas    | Concretar la matriz mínima de campos permitidos y comprobar origen, principal, minimización, inserción única, reversión conjunta e inmutabilidad                                                                                                                       |
+| Integridad y transacciones de negocio                | Implementación y pruebas                      | Ejecutar los escenarios del RFTP y las invariantes de 5.4.15: membresías y asignaciones, saldos e historial, aforo, duplicados, cancelaciones, conversión a informativo y recuperación ante fallos                                                                     |
+| Datos iniciales de demostración                      | Preparación de datos y pruebas                | Base mínima de dos establecimientos ficticios y sus cuentas a cero preparada y validada con rollback en pruebas, sin carga en desarrollo; catálogo de servicios, productos, imágenes, horarios y costes pendiente según las necesidades de los incrementos funcionales |
 
-**Paso a las siguientes fases:** la revisión formal está documentada y sus observaciones de cierre están resueltas sin alterar el inventario. Las dependencias anteriores se reservan para diseño detallado, configuración, despliegue, implementación y pruebas conforme a AT-01–AT-21; no son decisiones funcionales nuevamente pendientes. El cierre documental no acredita restricciones ejecutadas, concurrencia correcta ni rendimiento medido en PostgreSQL.
+La [carga mínima de integración](11_entorno_local.md#5-datos-ficticios-mínimos-de-integración) respeta 5.1.5, 5.1.8 y 5.4.2: un establecimiento activo con coordenadas y otro inactivo con valores opcionales ausentes; cada titular y su cuenta se insertan atómicamente, con identidades generadas y sin movimientos de importe cero. Los ejemplos no fijan un catálogo comercial ni incorporan nuevas reglas. La validación SQL no acredita los servicios de consulta de API-B01 ni su interfaz.
 
-Las pruebas de implementación permanecen **PENDIENTES**. Se conservan las previstas en los cuatro bloques y se concretan especialmente: localizador repetido o público y archivos referenciados; ejecución de los 15 códigos mediante el mismo mecanismo; objetos JSONB válidos o ausentes, rechazo de raíz array/escalar/JSON null, campos no modificados o sensibles y tratamiento común entre entidades; auditoría única y reversión conjunta; apertura inclusiva, cierre exclusivo, cierre igual al inicio válido y cierre posterior al inicio inválido para evento reservable y salida; conservación de las condiciones propias de aparcamiento. Se verificarán además las invariantes de 5.4.15, concurrencia, reintentos y fallos de almacenamiento. La conversión a informativo se comprobará mediante las pruebas existentes ajustadas de R07F03T02 y R07F04T02: canceladas conservadas, rechazo con confirmadas, campos ausentes, nuevas reservas rechazadas y concurrencia sin estados incompatibles. Son escenarios futuros, no pruebas ejecutadas.
+**Paso a las siguientes fases:** la revisión formal y la preparación SQL local están realizadas sin alterar el inventario. Las dependencias restantes corresponden a servicios, configuración remota y pruebas funcionales conforme a AT-01–AT-21; no reabren decisiones confirmadas. Los mecanismos focalizados de I00.2 no acreditan concurrencia global correcta ni rendimiento medido.
+
+Las pruebas funcionales completas permanecen **PENDIENTES**. La preparación SQL y los ensayos focalizados de I00.2 están acreditados en la bitácora; la planificación siguiente se conserva para los servicios, incluso cuando ya existen pruebas aisladas de sus restricciones. Se conservan las previstas en los cuatro bloques y se concretan especialmente: localizador repetido o público y archivos referenciados; ejecución de los 15 códigos mediante el mismo mecanismo; objetos JSONB válidos o ausentes, rechazo de raíz array/escalar/JSON null, campos no modificados o sensibles y tratamiento común entre entidades; auditoría única y reversión conjunta; apertura inclusiva, cierre exclusivo, cierre igual al inicio válido y cierre posterior al inicio inválido para evento reservable y salida; conservación de las condiciones propias de aparcamiento. Se verificarán además las invariantes de 5.4.15, concurrencia, reintentos y fallos de almacenamiento. La conversión a informativo se comprobará mediante las pruebas existentes ajustadas de R07F03T02 y R07F04T02: canceladas conservadas, rechazo con confirmadas, campos ausentes, nuevas reservas rechazadas y concurrencia sin estados incompatibles. Son escenarios futuros, no pruebas ejecutadas.
 
 ---
 
 ## 6. Integridad y reglas de negocio
 
-**Estado:** MECANISMOS PREVISTOS REVISADOS DOCUMENTALMENTE — MATERIALIZACIÓN Y PRUEBAS PENDIENTES
+**Estado:** INTEGRIDAD DOCUMENTAL REVISADA — RESTRICCIONES Y PERMISOS SQL VERIFICADOS LOCALMENTE; SERVICIOS Y CONCURRENCIA GLOBAL PENDIENTES
 
 La revisión ha contrastado las 51 relaciones confirmadas, sus extremos, PK de destino, tipos compatibles, nulabilidad y cardinalidades con 4.1–4.4, 5.3–5.5 y los diagramas consolidados. No se detectan referencias inexistentes ni incompatibilidades estructurales que exijan cambiar las 23 tablas, 206 columnas o 51 relaciones. La conversión de eventos aclara el significado temporal de una relación existente; no la elimina ni añade otra.
 
@@ -3076,7 +3086,7 @@ La revisión ha contrastado las 51 relaciones confirmadas, sus extremos, PK de d
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | PK, FK y conservación histórica    | Identidades estables y referencias compatibles; las 51 FK tienen `NO ACTION` en actualización y borrado, sin diferimiento, según 5.3.4. Una FK no acredita permisos ni impide por sí sola editar históricos o borrar filas sin referencias.                                                     |
 | Unicidades y condiciones XOR       | Titular de cuenta, recurso de reserva y principal de auditoría son exclusivos y obligatorios. Se distinguen claves globales de índices únicos parciales; estos garantizan máximos, no existencia, según 4.4.1–4.4.3.                                                                            |
-| Exclusiones temporales             | Intervalos no vacíos y `[inicio, fin)` coherentes; periodos consecutivos permitidos y bloques cancelados fuera de su exclusión. `btree_gist`, privilegios y ejecución de 5.3.3 y 5.3.11 siguen pendientes.                                                                                      |
+| Exclusiones temporales             | Intervalos `[inicio, fin)` y exclusiones materializados y probados localmente; periodos consecutivos permitidos y bloques cancelados fuera de su exclusión. La integración funcional y otros entornos siguen pendientes                                                                         |
 | Membresías y créditos              | Solicitud, titular, periodo y aceptación se coordinan al confirmar. Saldo, movimiento, pareja de transferencia y asignación acumulada requieren transacciones e inmutabilidad, no solo FK y CHECK, según 4.3.1–4.3.3 y 5.4.1–5.4.5.                                                             |
 | Reservas y capacidad               | XOR, unicidades de confirmadas y estados son coherentes. Aforo, plazos, membresía, consumo y reintegro requieren coordinación sobre recurso y cuenta. Las instantáneas históricas no se recalculan desde valores actuales, según 5.3.12 y 5.4.7–5.4.10.                                         |
 | Modalidad de eventos               | F02 queda resuelto: solo sin confirmadas puede convertirse a informativo; conserva canceladas y referencias, no admite nuevas reservas y deja ausentes sus campos de reserva. La concurrencia se controla en la transacción de 5.4.7.                                                           |
@@ -3086,13 +3096,13 @@ La revisión ha contrastado las 51 relaciones confirmadas, sus extremos, PK de d
 
 F01 se resuelve con la aceptación expresa de la excepción controlada a 3FN de 4.5.3; F02, con la regla funcional anterior y su reflejo en contexto, permisos, R07 y CU-17. R01 queda incorporado en los criterios, claves candidatas y dependencias de 4.5. No quedan incidencias sustanciales de aquella revisión abiertas en el diseño documental. Se conservan D01–D08.
 
-La normalización estructural revisa claves y dependencias; las restricciones declarativas controlan filas, referencias y conflictos expresables; los servicios transaccionales mantienen invariantes entre filas, estados y recursos. Se ha revisado documentalmente esa separación, sin sustituir las pruebas de ejecución. El orden común de bloqueos continúa siendo una propuesta técnica a validar y la eficacia real de restricciones, permisos, transacciones, reintentos y conciliación deberá acreditarse en las fases de 5.6.
+La normalización estructural revisa claves y dependencias; las restricciones declarativas controlan filas, referencias y conflictos expresables; los servicios transaccionales mantienen invariantes entre filas, estados y recursos. I00.2 aporta evidencia de las primeras y de mecanismos focalizados de coordinación, sin sustituir las pruebas completas de los servicios. El orden global, los reintentos y la conciliación conservan los pendientes de 5.6.
 
 ---
 
 ## 7. Trazabilidad del modelo de datos
 
-**Estado:** TRAZABILIDAD DOCUMENTAL ESTABLECIDA — CÓDIGO Y PRUEBAS PENDIENTES
+**Estado:** TRAZABILIDAD DOCUMENTAL ESTABLECIDA — PREPARACIÓN TRANSVERSAL I00.2 CON CÓDIGO Y EVIDENCIAS; COBERTURA FUNCIONAL PENDIENTE
 
 El modelo conserva referencias a los requisitos y casos de uso que justifican cada entidad y relación.
 
@@ -3129,7 +3139,7 @@ D01–D08 se mantienen. Su transformación lógica y las concreciones confirmada
 
 Los modelos conceptual y lógico-relacional y la especificación documental del diseño físico están completados y revisados. La revisión formal de normalización está documentada con la excepción controlada de `membership_requests` y los mecanismos previstos de integridad están revisados documentalmente. F01, F02 y R01 están incorporados; se mantienen D01–D08 y el inventario de 23 tablas, 206 columnas y 51 relaciones.
 
-Las decisiones generales de arquitectura están confirmadas en el documento 06; las dependencias reales de diseño detallado, configuración, despliegue, implementación y pruebas se asignan por fase en 5.6. Permanecen pendientes el DDL, las migraciones, la implementación PostgreSQL y las pruebas ejecutables de restricciones, integridad, transacciones, concurrencia y rendimiento. No se reabren como pendientes las decisiones funcionales y técnicas confirmadas.
+Las decisiones generales de arquitectura están confirmadas en el documento 06. El DDL, las migraciones y la política SQL local están materializados y verificados con el alcance de I00.2. Las dependencias restantes de 5.6 incluyen servicios, autorización, calendario y cálculos, integridad transaccional completa, protocolo global de concurrencia, configuración remota, rendimiento y datos de demostración. No se reabren decisiones funcionales y técnicas confirmadas.
 
 Los valores de configuración y datos de demostración todavía no determinados se completarán en las fases responsables indicadas en 5.6.
 

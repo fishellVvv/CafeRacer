@@ -2,7 +2,7 @@
 
 **Proyecto:** CafeRacer — TFG de Desarrollo de Aplicaciones Web
 
-**Estado:** DISEÑO DOCUMENTAL REALIZADO — I00.1 IMPLEMENTADO Y VERIFICADO LOCALMENTE; REVISIÓN FINAL Y COMMIT PENDIENTES.
+**Estado:** DISEÑO DOCUMENTAL REALIZADO — I00.1 VERIFICADO; ESQUEMA, PERMISOS Y VALIDACIÓN TÉCNICA LOCAL DE I00.2 REALIZADOS; CIERRE PENDIENTE
 
 ## 1. Metodología de planificación y estimación
 
@@ -44,7 +44,7 @@ Git acredita el versionado de esos entregables y permite consultar su evolución
 
 I00–I06 organizan la preparación técnica, las funcionalidades y los servicios transversales. Su desglose se conserva en 4; la prioridad y las dependencias se recogen en 5.
 
-La implementación ha comenzado con la preparación técnica local de I00.1, cuyo resultado se recoge en [7.2.1](#721-seguimiento-de-implementación). Las funcionalidades de negocio, las migraciones, la infraestructura remota y el despliegue permanecen pendientes. Las verificaciones técnicas de I00.1 no acreditan la ejecución de las pruebas funcionales previstas.
+La implementación comprende la preparación React/Vite–Express de I00.1 y el esquema y permisos PostgreSQL locales de I00.2, con sus resultados en [7.2.1](#721-seguimiento-de-implementación). Se han probado restricciones SQL y mecanismos focalizados de concurrencia; las funcionalidades de negocio, su verificación completa, la infraestructura remota y el despliegue permanecen pendientes.
 
 La memoria está actualizada hasta la definición y el diseño previo a la implementación. Su actualización, el Gantt y la defensa requieren preparación y evaluación propias. Su esfuerzo global definitivo no queda resuelto por las estimaciones de diseño e implementación.
 
@@ -264,7 +264,7 @@ Cada fase, requisito o bloque se evaluará mediante:
 - Cobertura de requisitos, casos de uso y pruebas, con sus evidencias.
 - Diferencias relevantes, causas conocidas y ajustes justificados de alcance o prioridades.
 
-El diseño documental ya dispone de los entregables de 2.1. La implementación cuenta con los resultados locales de I00.1; no se asignan porcentajes de avance ni duraciones reales sin evidencia.
+El diseño documental dispone de los entregables de 2.1. La implementación cuenta con los resultados técnicos locales de I00.1 e I00.2; no se asignan porcentajes de avance ni duraciones reales sin evidencia.
 
 #### 7.2.1. Seguimiento de implementación
 
@@ -273,10 +273,11 @@ El seguimiento conserva el desglose y las estimaciones iniciales de 4.1. Las con
 | Incremento | Estado acreditado | Horas estimadas por bloque de trabajo | Dedicación real acreditada | Pendientes de cierre |
 | --- | --- | ---: | --- | --- |
 | I00.1 | Implementado y verificado localmente; correcciones técnicas aceptadas | 5 | Pendiente de aportar | Revisión final del registro y commit del usuario; fechas de ejecución pendientes de confirmar |
+| I00.2 | Migración y permisos aplicados en desarrollo y pruebas; restricciones, reversión y reconstrucción verificadas; 16 casos concurrentes focalizados; `schema.sql` generado; recorrido integral desde `caferacer_repro` vacía con carga persistente mínima y verificación como aplicación | 6 | Pendiente de aportar | Revisión final, confirmación de cierre y commit del usuario; creación administrativa previa de roles y bases no automatizada completamente; carga en desarrollo no ejecutada |
 
-El resultado cubre la base React/Vite–Express y la comunicación técnica local. No acredita funcionalidades del RFTP ni casos de uso completos. I00.2, I00.3 y los incrementos funcionales posteriores permanecen pendientes. El aviso moderado de `minimatch` en dependencias de desarrollo sigue abierto para seguimiento, con el alcance recogido en la bitácora.
+El resultado de I00.1 cubre React/Vite–Express y comunicación técnica local. I00.2 aporta la base PostgreSQL, fixtures SQL reproducibles, evidencia de restricciones, permisos y dos mecanismos de coordinación, y un [procedimiento local con datos mínimos](11_entorno_local.md). Los comandos, incidencias y límites se recogen en la [bitácora de I00.2](10_bitacora_de_desarrollo.md#i002--materialización-y-validación-local); no acreditan funciones ni casos de uso completos. La revisión y el cierre de I00.2 requieren confirmación del usuario; I00.3 y los incrementos funcionales siguen pendientes, incluido completar el catálogo de demostración según sus necesidades. Se conservan el alcance y las estimaciones iniciales; el aviso moderado de desarrollo de `minimatch` sigue abierto.
 
-Las 5 horas de I00.1 expresan esfuerzo estimado, no dedicación real, plazo de ejecución ni capacidad temporal disponible. Sin dedicación acreditada no se calcula desviación de esfuerzo ni coste real, y no se reconstruyen fechas de sesiones individuales.
+Las 5 horas de I00.1 y las 6 de I00.2 expresan esfuerzo estimado por bloque, no dedicación real, plazo de ejecución ni capacidad temporal disponible. Sin dedicación acreditada no se calcula desviación de esfuerzo ni coste real, y no se reconstruyen fechas de sesiones individuales.
 
 ### 7.3. Riesgos y tratamiento de desviaciones
 
