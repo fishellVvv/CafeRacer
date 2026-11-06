@@ -1,4 +1,5 @@
 import ApiHealthStatus from "../diagnostics/ApiHealthStatus.jsx";
+import { Link } from "react-router";
 import styles from "../../styles/TechnicalPage.module.css";
 
 export default function HomePage() {
@@ -8,6 +9,7 @@ export default function HomePage() {
       <div className={styles.panel}>
         <h1 className={styles.heading}>CafeRacer</h1>
         <ApiHealthStatus />
+        <Link className={styles.actionLink} to="/establecimientos">Ver establecimientos</Link>
       </div>
     </main>
   );

@@ -1,0 +1,107 @@
+.container {
+  inline-size: min(calc(100% - 2 * var(--page-gutter)), var(--container-wide));
+  margin-inline: auto;
+}
+
+.introduction {
+  padding-block: var(--space-64);
+  background-color: var(--color-background);
+}
+
+.pageTitle,
+.sectionTitle {
+  color: var(--color-text-display);
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  text-transform: uppercase;
+}
+
+.pageTitle {
+  font-size: var(--font-size-page);
+}
+
+.lead {
+  max-inline-size: var(--container-narrow);
+  margin-block-start: var(--space-24);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-introduction);
+}
+
+.results {
+  padding-block: var(--space-32) var(--space-64);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-block-end: var(--space-24);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-activity-meta);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: "";
+  inline-size: var(--space-32);
+  border-block-start: var(--stroke-accent) solid var(--color-accent);
+}
+
+.sectionHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin-block-end: var(--space-40);
+}
+
+.sectionTitle {
+  font-size: var(--font-size-section);
+}
+
+.count {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-activity-meta);
+  text-transform: uppercase;
+}
+
+.resultContent {
+  min-block-size: calc(2 * var(--size-card-feature-height));
+}
+
+.list {
+  display: grid;
+  gap: var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.updateStatus {
+  min-block-size: var(--space-24);
+  margin-block-end: var(--space-16);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-card-description);
+}
+
+.announcement {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .resultContent {
+    min-block-size: var(--size-card-feature-height);
+  }
+
+  .introduction {
+    padding-block: var(--space-96) var(--space-80);
+  }
+}

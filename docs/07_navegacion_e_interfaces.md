@@ -10,7 +10,7 @@ Su objetivo es proporcionar una referencia estable para implementar el frontend 
 
 El cierre documental del 01/11/2026 registra la aprobación definitiva por el autor de ambos mapas de navegación y del diseño visual representativo realizado en Figma. Se distinguen las decisiones funcionales confirmadas, los valores utilizados en las maquetas, los recursos gráficos provisionales y las concreciones técnicas y verificaciones todavía pendientes. Las maquetas actuales constituyen la referencia visual previa a la implementación.
 
-La existencia de este documento no acredita interfaces implementadas, pruebas ejecutadas ni funcionalidades verificadas.
+La existencia de este documento no acredita por sí sola interfaces implementadas, pruebas ejecutadas ni funcionalidades verificadas. La materialización posterior del listado público en I01.3 se describe en [3.11 de arquitectura](06_arquitectura.md#311-listado-público-de-i013) y sus [evidencias](10_bitacora_de_desarrollo.md#i013--listado-público-react-de-establecimientos), con alcance parcial de IF-02 y revisión visual pendiente; no modifica el diseño aprobado ni completa proximidad, imágenes o IF-03.
 
 ---
 
@@ -582,7 +582,7 @@ La comprobación de sesión, su ausencia o expiración, la cuenta desactivada, e
 
 ## 6. Layouts y navegación compartida
 
-**Estado:** L-01–L-06 CONFIRMADAS Y DOCUMENTADAS — COMPOSICIÓN VISUAL DETALLADA E IMPLEMENTACIÓN PENDIENTES.
+**Estado:** L-01–L-06 CONFIRMADAS Y DOCUMENTADAS — ESTRUCTURA PÚBLICA PARCIAL EN I01.3; RESTO DE IMPLEMENTACIÓN Y VERIFICACIÓN PENDIENTES.
 
 Se define la estructura común de las áreas, coherente con las interfaces y rutas de 3 y 4. Según [AT-13, AT-14 y AT-15](06_arquitectura.md#34-at-13--renderizado-y-enrutamiento-del-frontend), se utilizarán React Router declarativo con `BrowserRouter`, rutas anidadas, organización por funcionalidades y elementos reutilizables. Estas decisiones no fijan todavía carpetas, nombres o inventario definitivo de componentes React, endpoints ni rutas adicionales.
 
