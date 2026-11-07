@@ -1,0 +1,498 @@
+{
+  "runs": [
+    {
+      "startedAt": "2026-11-07T18:52:04.149Z",
+      "node": "v24.22.2",
+      "cases": [
+        {
+          "name": "Preflight: local test identity, migration, 23 empty tables and existing privileges",
+          "passed": true
+        },
+        {
+          "name": "Empty persisted catalogue is 200 items [], health is preserved",
+          "passed": true
+        },
+        {
+          "name": "A failing test body still deletes only its recorded fixtures and restores all 23 tables",
+          "passed": true
+        },
+        {
+          "name": "R05F02T01: principal fields, two schedules, nulls, states, coordinates and same-type services persist",
+          "passed": true
+        },
+        {
+          "name": "API-43: active filter, case-insensitive ties, numeric id tie-break and exactly five typed public fields",
+          "passed": true
+        },
+        {
+          "name": "API-10–13/44: exact complete detail, repeated names/types, null names last, all availabilities, nested BIGINT",
+          "passed": true
+        },
+        {
+          "name": "Optional fields remain explicit null; an independent establishment has services []",
+          "passed": true
+        },
+        {
+          "name": "Inactive and verified nonexistent identities produce indistinguishable public 404 bodies",
+          "passed": true
+        },
+        {
+          "name": "Changing only fixture active flags yields a real empty collection, then restores their state",
+          "passed": true
+        },
+        {
+          "name": "Malformed, noncanonical, out-of-range and URL-encoding inputs fail before real SQL",
+          "passed": true
+        },
+        {
+          "name": "Unsupported query parameters are rejected on both endpoints, with no SQL or invented filters",
+          "passed": true
+        }
+      ],
+      "sources": {
+        "test": "476d456f7639db8b6f9b6dcbab7a01aefb9b0d6ed5f94fdad9cda5e051fad78a",
+        "sandbox": "45df514ad1df6bc9934afb7c58e7242b3e28be8eee63eaeee8d3d45ed6cb9996",
+        "fixtures": "8587effcf4300e8a4bc833e4fcffbd8c5280f0a73dba2ae6713cd0e9e63bc431",
+        "migration": "ecedd360b7760278e6cdef402d1f4c74b4319ef268ce5c5baff285543914d177"
+      },
+      "requests": [
+        {
+          "path": "/establishments",
+          "status": 200
+        },
+        {
+          "path": "/health",
+          "status": 200
+        },
+        {
+          "path": "/establishments",
+          "status": 200
+        },
+        {
+          "path": "/establishments/9007199254740993",
+          "status": 200
+        },
+        {
+          "path": "/establishments/9223372036854775807",
+          "status": 200
+        },
+        {
+          "path": "/establishments/27",
+          "status": 200
+        },
+        {
+          "path": "/establishments/28",
+          "status": 404
+        },
+        {
+          "path": "/establishments/9223372036854775806",
+          "status": 404
+        },
+        {
+          "path": "/establishments",
+          "status": 200
+        },
+        {
+          "path": "/establishments",
+          "status": 200
+        },
+        {
+          "path": "/establishments/0",
+          "status": 400
+        },
+        {
+          "path": "/establishments/01",
+          "status": 400
+        },
+        {
+          "path": "/establishments/-1",
+          "status": 400
+        },
+        {
+          "path": "/establishments/%2B1",
+          "status": 400
+        },
+        {
+          "path": "/establishments/1.0",
+          "status": 400
+        },
+        {
+          "path": "/establishments/1e2",
+          "status": 400
+        },
+        {
+          "path": "/establishments/abc",
+          "status": 400
+        },
+        {
+          "path": "/establishments/%201",
+          "status": 400
+        },
+        {
+          "path": "/establishments/1%0A",
+          "status": 400
+        },
+        {
+          "path": "/establishments/%D9%A1",
+          "status": 400
+        },
+        {
+          "path": "/establishments/9223372036854775808",
+          "status": 400
+        },
+        {
+          "path": "/establishments/9999999999999999999999999",
+          "status": 400
+        },
+        {
+          "path": "/establishments/%",
+          "status": 400
+        },
+        {
+          "path": "/establishments/%ZZ",
+          "status": 400
+        },
+        {
+          "path": "/establishments/%C3%28",
+          "status": 400
+        },
+        {
+          "path": "/establishments/%FF",
+          "status": 400
+        },
+        {
+          "path": "/establishments?page=1",
+          "status": 400
+        },
+        {
+          "path": "/establishments/9007199254740993?page=1",
+          "status": 400
+        },
+        {
+          "path": "/establishments?page=1&page=2",
+          "status": 400
+        },
+        {
+          "path": "/establishments/9007199254740993?page=1&page=2",
+          "status": 400
+        },
+        {
+          "path": "/establishments?filter[name]=x",
+          "status": 400
+        },
+        {
+          "path": "/establishments/9007199254740993?filter[name]=x",
+          "status": 400
+        },
+        {
+          "path": "/establishments?__proto__=x",
+          "status": 400
+        },
+        {
+          "path": "/establishments/9007199254740993?__proto__=x",
+          "status": 400
+        },
+        {
+          "path": "/establishments?flag",
+          "status": 400
+        },
+        {
+          "path": "/establishments/9007199254740993?flag",
+          "status": 400
+        }
+      ],
+      "database": {
+        "identity": {
+          "database": "caferacer_test",
+          "role": "caferacer_app",
+          "version": "18.6",
+          "port": 5433,
+          "loopback": true
+        },
+        "privileges": {
+          "create_schema": false,
+          "read_migrations": false,
+          "read_functional": true
+        },
+        "tablesChecked": 23,
+        "rowsUnchanged": true,
+        "catalogueUnchanged": true,
+        "privilegesUnchanged": true,
+        "dataSha256": "cabf3b418e0b5ce3ac3a61a75547f1ec82b3e7ee0f6e6be3ed0fec741009c4fe",
+        "catalogueSha256": "8a04239d5f4cff3410ab7e14571d2fb6b5e2d5a2332d79ab3bc60ab917f2a718",
+        "aclSha256": "4c3b7d8589677ee6c5ee0b3b8f5eae27d68118e713ef8cc29208e1d8d3df8f0b",
+        "sequencesChanged": [
+          {
+            "name": "credit_accounts_cac_id_seq",
+            "before": "28",
+            "after": "40"
+          },
+          {
+            "name": "establishment_services_esv_id_seq",
+            "before": "6",
+            "after": "16"
+          },
+          {
+            "name": "establishments_est_id_seq",
+            "before": "20",
+            "after": "28"
+          },
+          {
+            "name": "service_types_stp_id_seq",
+            "before": "12",
+            "after": "14"
+          }
+        ]
+      },
+      "finishedAt": "2026-11-07T18:52:04.727Z",
+      "passed": true
+    },
+    {
+      "startedAt": "2026-11-07T18:59:19.569Z",
+      "node": "v24.22.2",
+      "cases": [
+        {
+          "name": "Preflight: local test identity, migration, 23 empty tables and existing privileges",
+          "passed": true
+        },
+        {
+          "name": "Empty persisted catalogue is 200 items [], health is preserved",
+          "passed": true
+        },
+        {
+          "name": "A failing test body still deletes only its recorded fixtures and restores all 23 tables",
+          "passed": true
+        },
+        {
+          "name": "R05F02T01: principal fields, two schedules, nulls, states, coordinates and same-type services persist",
+          "passed": true
+        },
+        {
+          "name": "API-43: active filter, case-insensitive ties, numeric id tie-break and exactly five typed public fields",
+          "passed": true
+        },
+        {
+          "name": "API-10–13/44: exact complete detail, repeated names/types, null names last, all availabilities, nested BIGINT",
+          "passed": true
+        },
+        {
+          "name": "Optional fields remain explicit null; an independent establishment has services []",
+          "passed": true
+        },
+        {
+          "name": "Inactive and verified nonexistent identities produce indistinguishable public 404 bodies",
+          "passed": true
+        },
+        {
+          "name": "Changing only fixture active flags yields a real empty collection, then restores their state",
+          "passed": true
+        },
+        {
+          "name": "Malformed, noncanonical, out-of-range and URL-encoding inputs fail before real SQL",
+          "passed": true
+        },
+        {
+          "name": "Unsupported query parameters are rejected on both endpoints, with no SQL or invented filters",
+          "passed": true
+        }
+      ],
+      "sources": {
+        "test": "99e02a33fcbc648c6e69150e18a17fa666401213b880234eca3cb8d69874c77f",
+        "sandbox": "f0e8c9c403c3a83edcd48f0c9f3cd75d2b56884858a9c2ad1aed5e983f31f2ac",
+        "fixtures": "6dd2a2691cf468a80a144676fc4fe88adb869227e6200ff08d855ab17ef66e15",
+        "migration": "ecedd360b7760278e6cdef402d1f4c74b4319ef268ce5c5baff285543914d177"
+      },
+      "requests": [
+        {
+          "path": "/establishments",
+          "status": 200
+        },
+        {
+          "path": "/health",
+          "status": 200
+        },
+        {
+          "path": "/establishments",
+          "status": 200
+        },
+        {
+          "path": "/establishments/9007199254740993",
+          "status": 200
+        },
+        {
+          "path": "/establishments/9223372036854775807",
+          "status": 200
+        },
+        {
+          "path": "/establishments/47",
+          "status": 200
+        },
+        {
+          "path": "/establishments/48",
+          "status": 404
+        },
+        {
+          "path": "/establishments/9223372036854775806",
+          "status": 404
+        },
+        {
+          "path": "/establishments",
+          "status": 200
+        },
+        {
+          "path": "/establishments",
+          "status": 200
+        },
+        {
+          "path": "/establishments/0",
+          "status": 400
+        },
+        {
+          "path": "/establishments/01",
+          "status": 400
+        },
+        {
+          "path": "/establishments/-1",
+          "status": 400
+        },
+        {
+          "path": "/establishments/%2B1",
+          "status": 400
+        },
+        {
+          "path": "/establishments/1.0",
+          "status": 400
+        },
+        {
+          "path": "/establishments/1e2",
+          "status": 400
+        },
+        {
+          "path": "/establishments/abc",
+          "status": 400
+        },
+        {
+          "path": "/establishments/%201",
+          "status": 400
+        },
+        {
+          "path": "/establishments/1%0A",
+          "status": 400
+        },
+        {
+          "path": "/establishments/%D9%A1",
+          "status": 400
+        },
+        {
+          "path": "/establishments/9223372036854775808",
+          "status": 400
+        },
+        {
+          "path": "/establishments/9999999999999999999999999",
+          "status": 400
+        },
+        {
+          "path": "/establishments/%",
+          "status": 400
+        },
+        {
+          "path": "/establishments/%ZZ",
+          "status": 400
+        },
+        {
+          "path": "/establishments/%C3%28",
+          "status": 400
+        },
+        {
+          "path": "/establishments/%FF",
+          "status": 400
+        },
+        {
+          "path": "/establishments?page=1",
+          "status": 400
+        },
+        {
+          "path": "/establishments/9007199254740993?page=1",
+          "status": 400
+        },
+        {
+          "path": "/establishments?page=1&page=2",
+          "status": 400
+        },
+        {
+          "path": "/establishments/9007199254740993?page=1&page=2",
+          "status": 400
+        },
+        {
+          "path": "/establishments?filter[name]=x",
+          "status": 400
+        },
+        {
+          "path": "/establishments/9007199254740993?filter[name]=x",
+          "status": 400
+        },
+        {
+          "path": "/establishments?__proto__=x",
+          "status": 400
+        },
+        {
+          "path": "/establishments/9007199254740993?__proto__=x",
+          "status": 400
+        },
+        {
+          "path": "/establishments?flag",
+          "status": 400
+        },
+        {
+          "path": "/establishments/9007199254740993?flag",
+          "status": 400
+        }
+      ],
+      "database": {
+        "identity": {
+          "database": "caferacer_test",
+          "role": "caferacer_app",
+          "version": "18.6",
+          "port": 5433,
+          "loopback": true
+        },
+        "privileges": {
+          "create_schema": false,
+          "read_migrations": false,
+          "read_functional": true
+        },
+        "tablesChecked": 23,
+        "rowsUnchanged": true,
+        "catalogueUnchanged": true,
+        "privilegesUnchanged": true,
+        "dataSha256": "cabf3b418e0b5ce3ac3a61a75547f1ec82b3e7ee0f6e6be3ed0fec741009c4fe",
+        "catalogueSha256": "8a04239d5f4cff3410ab7e14571d2fb6b5e2d5a2332d79ab3bc60ab917f2a718",
+        "aclSha256": "4c3b7d8589677ee6c5ee0b3b8f5eae27d68118e713ef8cc29208e1d8d3df8f0b",
+        "sequencesChanged": [
+          {
+            "name": "credit_accounts_cac_id_seq",
+            "before": "58",
+            "after": "70"
+          },
+          {
+            "name": "establishment_services_esv_id_seq",
+            "before": "31",
+            "after": "41"
+          },
+          {
+            "name": "establishments_est_id_seq",
+            "before": "40",
+            "after": "48"
+          },
+          {
+            "name": "service_types_stp_id_seq",
+            "before": "17",
+            "after": "19"
+          }
+        ]
+      },
+      "finishedAt": "2026-11-07T18:59:20.101Z",
+      "passed": true
+    }
+  ]
+}

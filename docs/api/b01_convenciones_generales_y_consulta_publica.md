@@ -1052,7 +1052,7 @@ Las comprobaciones técnicas complementarias abarcarán estructuras y tipos JSON
 
 El recorrido de interfaz distinguirá carga, resultados, vacío, validación, recurso no disponible y fallo técnico conforme a [EI-01](../07_navegacion_e_interfaces.md#101-ei-01--criterios-comunes-y-responsabilidades) y los estados de consulta del apartado 10 de `07`. Las funciones privadas y la proximidad conservan sus propias condiciones y quedan fuera de este incremento.
 
-Se mantiene **Requisito → Función → Tarea → Prueba → Código → Commit**. **Código y commits de implementación: PENDIENTES** en todas las filas mientras no existan evidencias; los commits de documentación no acreditan implementación ni pruebas de aplicación.
+Se mantiene **Requisito → Función → Tarea → Prueba → Código → Commit**. La [bitácora de I01.5](../10_bitacora_de_desarrollo.md#i015--integración-y-pruebas-del-recorrido-público) relaciona la ejecución posterior con estas pruebas y los commits funcionales existentes de I01.1–I01.4, sin alterar la cobertura prevista ni atribuir resultados al diseño documental. La referencia del commit de I01.5 permanece pendiente.
 
 ### API-48 · Datos de prueba y criterios de cierre
 
@@ -1083,12 +1083,12 @@ El escenario ilustrativo de API-46 permite preparar tres activos, un caso inacti
 4. Los fallos técnicos usan las respuestas y el diagnóstico seguro acordados, sin convertirlos en resultados vacíos ni asumir reintentos seguros de operaciones sensibles.
 5. La interfaz diferencia los estados ya definidos en `07` y conserva las exclusiones de imágenes, proximidad, administración y funciones privadas. La cobertura se registra conforme a API-47, sin declarar completo R05F02.
 
-**Preparación y niveles de verificación pendientes de ejecución:**
+**Niveles de verificación previstos y seguimiento de ejecución:**
 
 - Integración HTTP, persistencia y preparación de datos: PostgreSQL 18 real, independiente y aislado de producción, conforme a [AT-17](../06_arquitectura.md#92-at-17--estrategia-de-pruebas); Vitest y Supertest según sus responsabilidades. Las consultas simuladas no acreditan persistencia ni restricciones SQL.
 - Componentes React: Vitest y React Testing Library comprobarán la presentación y las interacciones observables; estas comprobaciones no sustituyen la integración con PostgreSQL.
 - Recorrido E2E: Playwright comprobará el recorrido seleccionado en navegador real; se diferenciará de las pruebas HTTP y de componentes.
-- Quedan pendientes configuración, comandos, preparación efectiva de datos, código de aplicación y de pruebas, ejecución, resultados y sus referencias a código y commits. La concreción técnica del cotejamiento y las consultas deberá respetar los órdenes documentados.
+- La configuración, comandos, preparación aislada y resultados de I01.5 se recogen en el [procedimiento local](../11_entorno_local.md#9-integración-pública-aislada-de-i015) y la bitácora, distinguiendo PostgreSQL real, errores controlados, componentes y Chrome. Se mantienen los órdenes y exclusiones documentados; el resultado no acredita imágenes, funciones privadas, conformidad WCAG completa o despliegue.
 
 **Criterio de cierre documental:** revisar conjuntamente los siete apartados, conservar las decisiones confirmadas, disponer de ejemplos coherentes y de la matriz de cobertura prevista y resolver o delimitar justificadamente los pendientes. El dominio de API-37, los contratos de otros bloques y la configuración o ejecución de implementación y pruebas no equivalen a un pendiente de definición del alcance documental de API-B01.
 

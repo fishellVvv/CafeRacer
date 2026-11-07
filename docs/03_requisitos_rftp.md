@@ -1397,7 +1397,7 @@ El modelo deberá permitir distinguir entre:
 
 Cada establecimiento deberá disponer de la información de ubicación necesaria para identificarlo y utilizar posteriormente la funcionalidad de geolocalización.
 
-La representación relacional de estos datos está definida en el apartado 4 del [modelo de datos](05_modelo_de_datos.md), conforme a D06, y concretada físicamente en el apartado 5; su implementación permanece pendiente.
+La representación relacional de estos datos está definida en el apartado 4 del [modelo de datos](05_modelo_de_datos.md), conforme a D06, y materializada físicamente en I00.2. Las pruebas de persistencia y consulta pública de I01.5 se registran en la [bitácora](10_bitacora_de_desarrollo.md#i015--integración-y-pruebas-del-recorrido-público), con la cobertura parcial de imágenes delimitada por API-47; no se declara completo R05F02.
 
 - **R05F02T01P01:** almacenar un establecimiento y comprobar que se conservan sus datos principales
 - **R05F02T01P02:** comprobar que pueden registrarse distintos horarios e imágenes y servicios concretos de un mismo tipo para diferentes establecimientos, conservando sus nombres, descripciones y disponibilidades

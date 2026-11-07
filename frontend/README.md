@@ -11,7 +11,7 @@ Ejecutar desde la raíz del repositorio:
 - `npm run lint`: revisar frontend y backend con ESLint.
 - `npm run lint --workspace=frontend`: revisar únicamente este workspace.
 - `npm run build`: generar el frontend en `frontend/dist/`.
-- `npm test`: ejecutar una vez las pruebas automatizadas del frontend.
+- `npm test`: ejecutar una vez las pruebas automatizadas de ambos workspaces, sin exigir PostgreSQL.
 - `npm run test:watch --workspace=frontend`: ejecutar las pruebas en modo interactivo durante el desarrollo.
 
 ## Preparación parcial de I00.3
@@ -48,7 +48,7 @@ Los dos archivos de pruebas iniciales del módulo añadieron 46 casos focalizado
 
 Los componentes de detalle, servicios y estados usan CSS Modules y los tokens existentes. La composición adapta IF-03 a datos reales de la API, con presentación, servicios e información práctica, sin imágenes definitivas, mapas, agenda ni aparcamiento. Omite bloques nulos y etiquetas vacías; mantiene todos los servicios y su orden, usa el tipo cuando no hay nombre propio e indica textualmente la indisponibilidad. No rediseña IF-02 ni modifica proveedores, backend o dependencias.
 
-Se añaden 35 pruebas del cliente HTTP y 19 de la página, con dobles controlados, y se adapta la navegación de IF-02. `npm test` ejecuta 117 pruebas satisfactorias y omite las dos lecturas reales optativas. La nueva comprobación real de IF-03 se activa de forma independiente, desde la raíz en PowerShell:
+Se añaden 35 pruebas del cliente HTTP y 19 de la página, con dobles controlados, y se adapta la navegación de IF-02. En I01.4 se ejecutaron 117 pruebas satisfactorias del frontend y se omitieron las dos lecturas reales optativas; el estado posterior se recoge en el apartado de I01.5. La nueva comprobación real de IF-03 se activa de forma independiente, desde la raíz en PowerShell:
 
 ```powershell
 $env:CAFERACER_LIVE_DETAIL = '1'
@@ -59,7 +59,7 @@ try {
 }
 ```
 
-Requiere el catálogo aprobado de tres locales en `caferacer_dev` y la configuración privada local existente del backend y Dbmate. Comprueba destino, rol y coincidencia de host/puerto antes de consultar; utiliza `caferacer_app`, solo lecturas y servidores temporales que cierra al terminar. Recorre listado → tres fichas → listado, valida un `400` y un `404` real y compara recuentos/huellas de las 23 tablas antes y después. Escribe únicamente su [evidencia propia](tests/evidence/establishment-detail-live.results.json), sin ejecutar semillas ni modificar sus evidencias históricas. Con `CAFERACER_LIVE_DETAIL=1`, la suite completa da 118 pruebas satisfactorias y omite la prueba histórica del catálogo. El renderizado se realiza en jsdom con HTTP genuino; no acredita revisión visual en navegador ni la batería aislada de I01.5. Los [resultados actuales](../docs/10_bitacora_de_desarrollo.md#i014--ficha-pública-react-de-establecimiento) detallan las limitaciones.
+Requiere el catálogo aprobado de tres locales en `caferacer_dev` y la configuración privada local existente del backend y Dbmate. Comprueba destino, rol y coincidencia de host/puerto antes de consultar; utiliza `caferacer_app`, solo lecturas y servidores temporales que cierra al terminar. Recorre listado → tres fichas → listado, valida un `400` y un `404` real y compara recuentos/huellas de las 23 tablas antes y después. Escribe únicamente su [evidencia propia](tests/evidence/establishment-detail-live.results.json), sin ejecutar semillas ni modificar sus evidencias históricas. En la ejecución histórica de I01.4, `CAFERACER_LIVE_DETAIL=1` dio 118 pruebas satisfactorias del frontend y omitió la prueba histórica del catálogo. El renderizado se realiza en jsdom con HTTP genuino; no acredita revisión visual en navegador ni la batería aislada de I01.5. Los [resultados actuales](../docs/10_bitacora_de_desarrollo.md#i014--ficha-pública-react-de-establecimiento) detallan las limitaciones.
 
 ## Comprobación con el catálogo persistido
 
@@ -70,3 +70,11 @@ El catálogo aprobado de Sevilla, Málaga y Granada está cargado en desarrollo 
 Vitest 5.1.0 comparte `vite.config.js` con Vite y utiliza jsdom 29.1.1, compatible con Node.js 24.x. React Testing Library, sus utilidades DOM, `user-event` y los matchers de `jest-dom` permiten comprobar comportamiento visible. `src/test/setup.js` limpia el DOM y restaura los dobles de prueba después de cada caso; los tests se sitúan junto al código probado y aíslan la caché de consultas.
 
 Los 17 casos iniciales de `App.test.jsx`, `features/diagnostics/ApiHealthStatus.test.jsx` y `features/diagnostics/health.test.js` cubren inicio, rutas desconocidas, regreso mediante `Link`, historial atrás/adelante, carga, éxito, errores HTTP/red/JSON y cancelación al desmontar. Utilizan los proveedores reales de navegación y respuestas HTTP controladas dentro de las pruebas; no requieren Express ni PostgreSQL. La interceptación del enlace y el historial se comprueban en DOM simulado: no equivalen a una prueba E2E ni acreditan ausencia de recargas en navegador real. La comunicación HTTP real por proxy se verificó en la preparación anterior; la comprobación interactiva en navegador real continúa pendiente, sin resultado manual aportado por el usuario para esta unidad. La documentación estable y los resultados se encuentran en [docs/](../docs/00_indice.md).
+
+## Integración aislada y navegador de I01.5
+
+`EstablishmentsPage.postgres.test.jsx` añade cuatro pruebas React con HTTP genuino sobre `caferacer_test`: vacío real, listado → ficha BIGINT → listado en caché, datos opcionales/servicios ausentes y rechazo indistinguible de inactivos/inexistentes. Reutiliza los estados técnicos, reintentos, cancelación y cambios entre IDs ya cubiertos con dobles; no duplica esas baterías ni induce fallos en PostgreSQL. El backend incorpora Vitest y Supertest, y `npm test` desde la raíz revisa ambos workspaces: 134 pruebas ordinarias satisfactorias y 16 omitidas deliberadamente. La activación de integración da 148 satisfactorias y omite las dos lecturas históricas de desarrollo.
+
+`e2e/establishments.spec.js` y `playwright.config.js` comprueban el recorrido en Chrome real con Playwright 1.65.0, contextos temporales y viewports 1440 × 900 y 390 × 844. Los dos casos ejecutados verifican datos persistidos, servicios indisponibles, nulos, errores directos, semántica básica, enlace de salto por teclado, fuentes y ausencia de desbordamiento. La navegación listado → ficha → listado conserva el documento y reutiliza la caché. El modo de desarrollo mantiene StrictMode: sus cancelaciones/remontajes iniciales pueden producir solicitudes repetidas; la comprobación de caché mide el retorno sin nuevas lecturas y no afirma una única petición para todos los montajes.
+
+La configuración de destino, fixtures confirmadas y limpieza selectiva es común con las pruebas HTTP del backend, sin sustituir el pool real ni usar desarrollo. El [procedimiento local](../docs/11_entorno_local.md#9-integración-pública-aislada-de-i015) contiene requisitos, comandos de activación y límites de recuperación; no ejecutar estas pruebas en paralelo con otros escritores de la base. `npm run test:e2e --workspace=frontend` requiere activación explícita mediante `CAFERACER_POSTGRES_INTEGRATION=1` y Chrome instalado; los informes temporales se ignoran. Se conservan [evidencia React](tests/evidence/establishments-postgres.results.json), [evidencia Chrome](tests/evidence/establishments-browser.results.json) y dos capturas de fixtures. No modifica las semillas ni evidencias I00–I01.4, datos de desarrollo, componentes de producto o CSS. Revisión estética definitiva, auditoría WCAG completa, CLS y otros navegadores permanecen pendientes; no se atribuyen verificaciones manuales al usuario.

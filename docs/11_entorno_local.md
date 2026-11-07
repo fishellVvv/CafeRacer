@@ -222,3 +222,49 @@ Los resultados históricos se conservan como pruebas de la versión identificada
 Se han ejecutado las etapas `verify` del arnés estructural, permisos de pruebas y materialización de desarrollo y reproducción, con `PGOPTIONS=-c default_transaction_read_only=on` en los procesos. Los cuatro comandos terminaron correctamente, leyendo los JSON compactados y añadiendo únicamente sus nuevas etapas de verificación a los archivos de resultados. PostgreSQL mantuvo el esquema, permisos y contenidos existentes; no se utilizaron modos de aplicación ni pruebas con fixtures. Las comparaciones de catálogo anterior/posterior a la reconstrucción y de idempotencia también se comprobaron sobre las evidencias existentes, sin repetir esas operaciones SQL.
 
 La validación del formato incluye lectura heredada, codificación determinista, reconstrucción completa y rechazo de referencias ausentes, alteradas o circulares y versiones desconocidas. ESLint conserva las mismas reglas de JavaScript y ahora cubre también `.mjs` mediante `**/*.{js,mjs}`; `npm run lint` desde la raíz comprueba ambos workspaces y aplica efectivamente las 64 reglas configuradas a los siete módulos `.mjs` actuales del backend.
+
+## 9. Integración pública aislada de I01.5
+
+Las pruebas de API-B01 utilizan exclusivamente la base local existente `caferacer_test`, PostgreSQL 18, migración `20261105195930` y permisos de I00.2. No aprovisionan bases, ejecutan migraciones, modifican ACL ni necesitan privilegios administrativos. Requieren las 23 tablas funcionales vacías y ausencia de otros escritores durante el recorrido. Ante datos u objetos inesperados, el preflight se detiene sin autorizarlos como fixtures ni borrarlos.
+
+### 9.1. Conexiones y aislamiento
+
+El [validador de destino](../backend/tests/support/postgres-target.mjs) obtiene host, puerto y conexión de migrador exclusivamente de `backend/.env.dbmate.test`. Reutiliza solo el usuario/contraseña de aplicación de `backend/.env`, comprobando que su host y puerto coinciden; sustituye explícitamente su destino de desarrollo por `caferacer_test` en memoria. No cambia esos archivos. Rechaza roles distintos, destinos no locales, opciones URI adicionales y configuraciones TLS diferentes de la conexión local documentada. El pool temporal se importa después de retirar variables `PG*` y `DATABASE_URL` heredadas e instalar la configuración de pruebas; después comprueba su identidad real como `caferacer_app`. La configuración previa del proceso se restaura al cerrar.
+
+El [sandbox](../backend/tests/support/postgres-sandbox.mjs) verifica con conexiones independientes ambos roles, versión 18, IP loopback, puerto, catálogo, versión de migración, 23 tablas, 206 columnas y 51 FK. Obtiene recuentos y huellas del contenido de las 23 tablas y del esquema/ACL, y verifica SELECT funcional sin CREATE de esquema ni lectura de `schema_migrations` para la aplicación. Un bloqueo consultivo de sesión evita solapar estos arneses; no sustituye la ausencia de escritores ajenos.
+
+Las [fixtures](../backend/tests/support/establishments-fixtures.mjs) son distintas del catálogo de demostración: seis establecimientos, seis cuentas a cero, dos tipos y seis servicios, identificados por marcador propio y PK capturadas. Incluyen cinco activos, un inactivo, empates de nombre, horarios distintos, nulos, coordenadas límite y servicios repetidos/no disponibles. Las identidades superiores a la precisión segura de Number se introducen únicamente como migrador mediante `OVERRIDING SYSTEM VALUE`, sin modificar secuencias ni ampliar permisos de aplicación. Los demás identificadores se generan normalmente.
+
+Una transacción de preparación sin confirmar no sería visible para las conexiones independientes del pool en READ COMMITTED, según [PostgreSQL 18](https://www.postgresql.org/docs/18/transaction-iso.html#XACT-READ-COMMITTED). La carga se confirma atómicamente y las consultas reales se ejecutan con el rol de aplicación. La limpieza compensatoria en `finally`, mediante otra transacción, comprueba el marcador y elimina únicamente las PK registradas, en orden referencial inverso. Preparación y limpieza toman bloqueos de tabla acotados; no se usan DROP, TRUNCATE, borrados generales ni reinicio de identidades. Se ha probado un fallo deliberado del cuerpo de prueba para verificar la limpieza. Un cierre forzado del sistema/proceso puede impedir `finally`: ante restos, el siguiente preflight se detendrá y requerirá revisión manual, sin recuperaciones destructivas automáticas.
+
+### 9.2. Comandos y resultados
+
+Ejecutar secuencialmente desde la raíz. El primer comando comprueba destino y estado sin insertar fixtures; continuar únicamente tras código cero:
+
+```powershell
+node backend/tests/establishments-preflight.mjs
+npm test
+$env:CAFERACER_POSTGRES_INTEGRATION = '1'
+try {
+  npm test
+  npm run test:e2e --workspace=frontend
+} finally {
+  Remove-Item Env:CAFERACER_POSTGRES_INTEGRATION
+}
+```
+
+La suite ordinaria ejecuta frontend y backend mediante Vitest y no requiere PostgreSQL: 117 pruebas de frontend y 17 de backend satisfactorias; cuatro pruebas React y diez HTTP/SQL de integración se omiten, además de las dos lecturas históricas de desarrollo. Con la variable de integración, se ejecutan también esas catorce pruebas: 121 de frontend y 27 de backend satisfactorias. No activar `CAFERACER_LIVE_DEMO` ni `CAFERACER_LIVE_DETAIL` en este recorrido para conservar sus evidencias históricas y evitar conexiones a desarrollo. Los arneses históricos de Node se conservan y se verifican separadamente sin conexión SQL:
+
+```powershell
+node --test backend/tests/establishments-http.test.mjs backend/db/seeds/establishments-demo.test.mjs
+```
+
+La batería anterior da 58 resultados satisfactorios, incluido el contenedor HTTP. Las nuevas pruebas backend utilizan Vitest 5.1.0 y Supertest 7.3.2; componentes conserva React Testing Library y jsdom. E2E utiliza Playwright 1.65.0 con el canal `chrome`, navegador instalado previamente, perfil temporal y contextos independientes, sin descargar navegadores ni usar la sesión personal. Se ha ejecutado en Chrome 156.0.8078.80 con viewports 1440 × 900 y 390 × 844. Si ese canal no está disponible, E2E fallará y deberá registrarse como no acreditado; jsdom no lo sustituye. Playwright documenta el [uso de Chrome instalado](https://playwright.dev/docs/browsers#google-chrome--microsoft-edge).
+
+### 9.3. Evidencias y límites
+
+Los resultados se anexan a evidencias propias: [HTTP/PostgreSQL](../backend/tests/evidence/establishments-postgres.results.json), [React/HTTP/PostgreSQL en jsdom](../frontend/tests/evidence/establishments-postgres.results.json) y [Chrome real](../frontend/tests/evidence/establishments-browser.results.json), con casos, procedencia SHA-256 y comprobación final de conservación. Las capturas de [escritorio](../frontend/tests/evidence/establishments-desktop.png) y [móvil](../frontend/tests/evidence/establishments-mobile.png) corresponden a fixtures ficticias y se actualizan al ejecutar E2E; no son imágenes del producto ni patrones de comparación píxel a píxel. Los informes temporales de Playwright se excluyen de Git.
+
+Cada recorrido termina con las 23 tablas en su estado anterior, sin cambiar esquema, versión de migración ni permisos. Solo pueden avanzar las cuatro secuencias de las entidades de fixtures, cuyos valores anterior/posterior se registran; no se reinician. La conservación se comprueba sobre `caferacer_test`: estos arneses no se conectan a desarrollo, reproducción o servicios remotos. Los errores `500`/`503` se provocan mediante un doble controlado del pool y se comprueba la serialización real de Pino, sin interrumpir PostgreSQL. Los estados técnicos, reintentos y cancelación de React reutilizan las pruebas controladas existentes; no se presentan como fallos inducidos en la base real.
+
+La [bitácora de I01.5](10_bitacora_de_desarrollo.md#i015--integración-y-pruebas-del-recorrido-público) registra cobertura RFTP/API-47, incidencias y resultados. El navegador verifica navegación sin recarga al volver al listado, caché, presentación, fuentes, semántica básica, enlace de salto y ausencia de desbordamiento horizontal en dos anchuras. No equivale a aprobación estética definitiva de IF-02/IF-03, auditoría WCAG completa, lector de pantalla, zoom al 200 %, medición de CLS, dispositivos físicos o matriz multinavegador. Imágenes, proximidad, funciones privadas, despliegue y CI quedan fuera del incremento.
