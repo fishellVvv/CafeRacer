@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { BrowserRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../App.jsx";
+import { makeEstablishmentDetail } from "../../test/establishment.js";
 
 const first = { id: "9223372036854775807", tradeName: "Zeta ficticio", address: "Dirección de prueba Z",
   latitude: 40.416775, longitude: -3.70379 };
@@ -102,8 +103,10 @@ describe("IF-02 with controlled HTTP responses", () => {
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
-  it("navigates with React Router to the exact BIGINT URL without implementing a detail page", async () => {
-    const mock = respond([first]); renderPage();
+  it("navigates to the exact BIGINT detail URL and back through cached history", async () => {
+    const mock = vi.fn().mockImplementation(async url => Response.json(url === "/api/v1/establishments"
+      ? { items: [first] } : makeEstablishmentDetail({ ...first })));
+    vi.stubGlobal("fetch", mock); renderPage();
     const link = await screen.findByRole("link", { name: `Ver establecimiento: ${first.tradeName}` });
     let click;
     document.addEventListener("click", (event) => { click = event; }, { once: true });
@@ -112,11 +115,11 @@ describe("IF-02 with controlled HTTP responses", () => {
     expect(click.defaultPrevented).toBe(true);
     expect(window.document).toBe(originalDocument);
     expect(window.location.pathname).toBe(`/establecimientos/${first.id}`);
-    expect(screen.getByRole("heading", { name: "Página no encontrada" })).toBeVisible();
-    expect(mock).toHaveBeenCalledTimes(1);
+    expect(await screen.findByRole("heading", { name: first.tradeName, level: 1 })).toBeVisible();
+    expect(mock).toHaveBeenCalledTimes(2);
     await act(async () => { window.history.back(); });
     expect(await screen.findByRole("heading", { name: first.tradeName })).toBeVisible();
-    expect(mock).toHaveBeenCalledTimes(1);
+    expect(mock).toHaveBeenCalledTimes(2);
   });
 
   it("exposes landmarks, an active navigation link, a skip target and keyboard access", async () => {

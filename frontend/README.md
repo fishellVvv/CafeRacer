@@ -16,7 +16,7 @@ Ejecutar desde la raíz del repositorio:
 
 ## Preparación parcial de I00.3
 
-Se utilizan React Router 8.5.1 en modo declarativo y TanStack Query 5.106.1. `src/main.jsx` monta los proveedores de `src/app/Providers.jsx`, con un `QueryClient` estable y `BrowserRouter`; `src/App.jsx` conserva `/` y el fallback `*` y añade el listado `/establecimientos` de I01.3 bajo el layout público. La ruta de inicio conserva la pantalla técnica temporal. Las URL desconocidas muestran una página no encontrada con un `Link` de regreso al inicio.
+Se utilizan React Router 8.5.1 en modo declarativo y TanStack Query 5.106.1. `src/main.jsx` monta los proveedores de `src/app/Providers.jsx`, con un `QueryClient` estable y `BrowserRouter`; `src/App.jsx` conserva `/` y el fallback `*` y añade el listado `/establecimientos` de I01.3 y la ficha `/establecimientos/:establecimientoId` de I01.4 bajo el layout público. La ruta de inicio conserva la pantalla técnica temporal. Las URL desconocidas muestran una página no encontrada con un `Link` de regreso al inicio.
 
 El código se agrupa por funcionalidades en `src/features/`, con preparación técnica en `home/` y `diagnostics/`, y consulta pública en `establishments/`. El diagnóstico consulta `GET /api/v1/health` con TanStack Query y `fetch`, conserva `Accept: application/json` y valida mínimamente la respuesta. La señal de cancelación de la consulta se transmite a `fetch`. El diagnóstico conserva su política local; I01.3 concreta por separado la del listado, sin cambiar las opciones globales. Durante el desarrollo, el proxy de Vite redirige `/api` a `http://localhost:3000`.
 
@@ -38,9 +38,28 @@ Antonio y Manrope se sirven desde `public/fonts/`, con precarga, `font-display: 
 
 La consulta `['establishments', 'list']` conserva datos públicos en memoria con `staleTime: 60_000`, sin reintentos automáticos, sondeo ni recarga al recuperar el foco. Mantiene los valores predeterminados de montaje, reconexión y recogida de caché de TanStack Query; el reintento manual es un GET seguro y se bloquean activaciones duplicadas mientras se consulta. Los estados diferencian skeleton, éxito, vacío, fallo y actualización fallida con listado anterior identificado como tal.
 
-`src/components/layout/PublicLayout.jsx` aporta cabecera, pie, región principal y enlace de salto al contenido. Solo enlaza Inicio y Establecimientos; no anticipa controles de autenticación ni secciones futuras. Las tarjetas muestran nombre y dirección y reservan espacio para ausencia de imagen. El nombre CafeRacer se presenta como texto hasta disponer del recurso del logotipo, sin recrearlo. La composición parte de IF-02 y de los tokens vigentes, con tarjetas verticales en móvil y horizontales desde `48rem`. Las tarjetas enlazan a la URL de detalle, que conserva el fallback de página no encontrada hasta I01.4; no existe ficha provisional.
+`src/components/layout/PublicLayout.jsx` aporta cabecera, pie, región principal y enlace de salto al contenido. Solo enlaza Inicio y Establecimientos; no anticipa controles de autenticación ni secciones futuras. Las tarjetas muestran nombre y dirección y reservan espacio para ausencia de imagen. El nombre CafeRacer se presenta como texto hasta disponer del recurso del logotipo, sin recrearlo. La composición parte de IF-02 y de los tokens vigentes, con tarjetas verticales en móvil y horizontales desde `48rem`. Sus enlaces montan la ficha de I01.4; se conserva la composición del listado, cuya revisión estética definitiva está pendiente.
 
-Los dos archivos de pruebas del módulo añaden 46 casos focalizados con respuestas controladas; `npm test` ejecuta 63 pruebas en total. La función HTTP se ha comprobado realmente por un proxy Vite temporal contra Express y PostgreSQL vacío, sin modificar datos. El shell HTML no acredita renderizado: la revisión visual de escritorio/móvil, teclado en navegador, zoom, tecnologías de asistencia y CLS siguen pendientes por indisponibilidad del host de acceso al navegador. Los [resultados y límites](../docs/10_bitacora_de_desarrollo.md#i013--listado-público-react-de-establecimientos) se registran en la bitácora.
+Los dos archivos de pruebas iniciales del módulo añadieron 46 casos focalizados con respuestas controladas a las 17 pruebas técnicas anteriores. La función HTTP se comprobó inicialmente por un proxy Vite temporal contra Express y PostgreSQL vacío, sin modificar datos. El shell HTML no acredita renderizado: la revisión visual de escritorio/móvil, teclado en navegador, zoom, tecnologías de asistencia y CLS siguen pendientes por indisponibilidad del host de acceso al navegador. Los [resultados históricos y límites](../docs/10_bitacora_de_desarrollo.md#i013--listado-público-react-de-establecimientos) se conservan en la bitácora.
+
+## Ficha pública de I01.4
+
+`EstablishmentDetailPage` consulta `GET /api/v1/establishments/:id` mediante `getEstablishment`; conserva el identificador string, valida las once propiedades y los servicios y separa cada ficha en la caché `['establishments', 'detail', id]`. Reutiliza la política local del listado, transmite la cancelación y ofrece retorno por `Link`. Distingue carga, errores `400`/`404`, fallos técnicos con reintento y actualización fallida con datos anteriores; un `400`/`404` posterior oculta el contenido en caché. Los mensajes públicos no reproducen detalles internos de errores.
+
+Los componentes de detalle, servicios y estados usan CSS Modules y los tokens existentes. La composición adapta IF-03 a datos reales de la API, con presentación, servicios e información práctica, sin imágenes definitivas, mapas, agenda ni aparcamiento. Omite bloques nulos y etiquetas vacías; mantiene todos los servicios y su orden, usa el tipo cuando no hay nombre propio e indica textualmente la indisponibilidad. No rediseña IF-02 ni modifica proveedores, backend o dependencias.
+
+Se añaden 35 pruebas del cliente HTTP y 19 de la página, con dobles controlados, y se adapta la navegación de IF-02. `npm test` ejecuta 117 pruebas satisfactorias y omite las dos lecturas reales optativas. La nueva comprobación real de IF-03 se activa de forma independiente, desde la raíz en PowerShell:
+
+```powershell
+$env:CAFERACER_LIVE_DETAIL = '1'
+try {
+  npm run test --workspace=frontend -- src/features/establishments/EstablishmentDetailPage.live.test.jsx
+} finally {
+  Remove-Item Env:CAFERACER_LIVE_DETAIL
+}
+```
+
+Requiere el catálogo aprobado de tres locales en `caferacer_dev` y la configuración privada local existente del backend y Dbmate. Comprueba destino, rol y coincidencia de host/puerto antes de consultar; utiliza `caferacer_app`, solo lecturas y servidores temporales que cierra al terminar. Recorre listado → tres fichas → listado, valida un `400` y un `404` real y compara recuentos/huellas de las 23 tablas antes y después. Escribe únicamente su [evidencia propia](tests/evidence/establishment-detail-live.results.json), sin ejecutar semillas ni modificar sus evidencias históricas. Con `CAFERACER_LIVE_DETAIL=1`, la suite completa da 118 pruebas satisfactorias y omite la prueba histórica del catálogo. El renderizado se realiza en jsdom con HTTP genuino; no acredita revisión visual en navegador ni la batería aislada de I01.5. Los [resultados actuales](../docs/10_bitacora_de_desarrollo.md#i014--ficha-pública-react-de-establecimiento) detallan las limitaciones.
 
 ## Comprobación con el catálogo persistido
 
