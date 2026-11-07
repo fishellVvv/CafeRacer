@@ -1,0 +1,158 @@
+[
+  {
+    "establishment": {
+      "est_trade_name": "CafeRacer Sevilla",
+      "est_address": "Avenida de Miraflores, 18-20, 41008 Sevilla",
+      "est_active": true,
+      "est_description": "CafeRacer Sevilla ocupa la antigua Fábrica de Vidrio La Trinidad, un espacio donde el patrimonio industrial se encuentra con la cultura del motociclismo. Entre ladrillo visto, estructuras metálicas y amplias naves, conviven una cafetería, exposiciones y encuentros moteros, en un ambiente que combina tradición y modernidad.",
+      "est_latitude": "37.399770",
+      "est_longitude": "-5.979540",
+      "est_opening_hours": "Domingo a jueves: 06:00–02:00. Viernes, sábados y vísperas de festivo: 06:00–03:00.",
+      "est_contact_phone": "+34 954 22 22 22",
+      "est_contact_email": "sevilla@caferacer.leadfrg.club",
+      "est_operational_notices": null
+    },
+    "services": [
+      {
+        "type": "Cafetería",
+        "name": "CafeRacer Coffee Bar",
+        "description": "Cafés, desayunos, bebidas y zona de encuentro motero durante todo el día.",
+        "available": true
+      },
+      {
+        "type": "Terraza",
+        "name": "Patio La Trinidad",
+        "description": "Terraza integrada en el antiguo recinto industrial, con mesas y espacio de descanso.",
+        "available": true
+      },
+      {
+        "type": "Espacio cultural",
+        "name": "Nave Central",
+        "description": "Espacio polivalente para conciertos, exposiciones, presentaciones y actividades culturales.",
+        "available": true
+      },
+      {
+        "type": "Restaurante",
+        "name": "El Horno",
+        "description": "Cocina informal con hamburguesas, parrilla y platos para compartir.",
+        "available": true
+      },
+      {
+        "type": "Música y vinilos",
+        "name": "33 RPM",
+        "description": "Espacio dedicado a discos de vinilo, música clásica y contemporánea y artículos musicales.",
+        "available": true
+      },
+      {
+        "type": "Exposición de motocicletas",
+        "name": "Motor Hall",
+        "description": "Exposición de motocicletas clásicas, café racer, scrambler y modelos de marcas colaboradoras.",
+        "available": true
+      }
+    ]
+  },
+  {
+    "establishment": {
+      "est_trade_name": "CafeRacer Málaga",
+      "est_address": "Calle Maestranza, 6, 29016 Málaga",
+      "est_active": true,
+      "est_description": "CafeRacer Málaga ocupa la antigua sede de Sevillana de Electricidad, en pleno barrio de La Malagueta. El edificio recupera su pasado industrial para convertirse en un espacio dedicado a la cultura custom y al motociclismo, donde conviven una cafetería, un patio interior, un estudio de tatuajes, una barbería y una exposición de motocicletas. Un punto de encuentro urbano que combina la historia eléctrica de Málaga con el estilo y la personalidad del mundo de las dos ruedas.",
+      "est_latitude": "36.719007",
+      "est_longitude": "-4.410460",
+      "est_opening_hours": "Domingo a jueves: 08:00–01:00. Viernes, sábados y vísperas de festivo: 08:00–02:00.",
+      "est_contact_phone": "+34 952 22 22 22",
+      "est_contact_email": "malaga@caferacer.leadfrg.club",
+      "est_operational_notices": null
+    },
+    "services": [
+      {
+        "type": "Cafetería",
+        "name": "Volt Coffee Bar",
+        "description": "Cafés, desayunos, bebidas y aperitivos en un ambiente inspirado en las antiguas centrales eléctricas.",
+        "available": true
+      },
+      {
+        "type": "Terraza",
+        "name": "Patio de la Luz",
+        "description": "Patio interior acondicionado como terraza, con mesas, zonas de descanso y ambiente motero.",
+        "available": true
+      },
+      {
+        "type": "Espacio cultural",
+        "name": "Sala de Máquinas",
+        "description": "Espacio polivalente para exposiciones, encuentros moteros, charlas y actuaciones culturales.",
+        "available": true
+      },
+      {
+        "type": "Estudio de tatuajes",
+        "name": "Black Spark Tattoo",
+        "description": "Estudio especializado en tatuajes personalizados, con especial atención a los estilos tradicionales y la cultura motera.",
+        "available": true
+      },
+      {
+        "type": "Barbería",
+        "name": "Pistón Barber Shop",
+        "description": "Barbería de estética clásica dedicada al corte de cabello y arreglo de barba.",
+        "available": true
+      },
+      {
+        "type": "Exposición de motocicletas",
+        "name": "Voltage Garage",
+        "description": "Espacio de exposición de motocicletas custom, café racer y scrambler, con modelos clásicos y preparaciones especiales.",
+        "available": true
+      }
+    ]
+  },
+  {
+    "establishment": {
+      "est_trade_name": "CafeRacer Granada",
+      "est_address": "Calle Agustina de Aragón, 2, 18005 Granada",
+      "est_active": true,
+      "est_description": "CafeRacer Granada ocupa la antigua Fábrica de Harinas El Capitán, en el barrio de Fígares. Sus naves de ladrillo y su pasado industrial dan forma a un punto de encuentro donde conviven una cafetería, un restaurante, una librería y un espacio dedicado a la música en vinilo. Entre patios, exposiciones y encuentros moteros, el establecimiento combina la tradición industrial granadina con una nueva forma de disfrutar de la gastronomía, la lectura y la cultura de las dos ruedas.",
+      "est_latitude": "37.167950",
+      "est_longitude": "-3.600250",
+      "est_opening_hours": "Domingo a jueves: 08:00–01:00. Viernes, sábados y vísperas de festivo: 08:00–02:00.",
+      "est_contact_phone": "+34 958 22 22 22",
+      "est_contact_email": "granada@caferacer.leadfrg.club",
+      "est_operational_notices": null
+    },
+    "services": [
+      {
+        "type": "Cafetería",
+        "name": "Road Café",
+        "description": "Cafés de especialidad, desayunos, repostería y bebidas en un ambiente de inspiración industrial.",
+        "available": true
+      },
+      {
+        "type": "Terraza",
+        "name": "Patio del Molino",
+        "description": "Patio interior acondicionado como terraza, con mesas y zonas de descanso para disfrutar del ambiente motero.",
+        "available": true
+      },
+      {
+        "type": "Espacio cultural",
+        "name": "Sala de las Cerchas",
+        "description": "Espacio polivalente para exposiciones, presentaciones de libros, encuentros y pequeñas actuaciones culturales.",
+        "available": true
+      },
+      {
+        "type": "Restaurante",
+        "name": "La Mesa del Capitán",
+        "description": "Restaurante de cocina mediterránea y productos locales, con especial atención a los platos para compartir.",
+        "available": true
+      },
+      {
+        "type": "Librería",
+        "name": "Página y Pistón",
+        "description": "Librería especializada en viajes, fotografía, diseño, literatura y publicaciones relacionadas con el motociclismo.",
+        "available": true
+      },
+      {
+        "type": "Música y vinilos",
+        "name": "Surco 33",
+        "description": "Espacio dedicado a discos de vinilo, ediciones especiales y cultura musical de distintas épocas.",
+        "available": true
+      }
+    ]
+  }
+]

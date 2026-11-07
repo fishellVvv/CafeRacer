@@ -318,7 +318,7 @@ El catálogo será común para toda la aplicación.
 
 No será necesario implementar una administración independiente de tipos de servicio.
 
-Los valores iniciales se definirán al preparar los datos de demostración, respetando los servicios contemplados en el alcance del proyecto.
+Los nueve tipos iniciales de demostración están confirmados en 5.8.4 de contexto, respetando los servicios contemplados en el alcance del proyecto.
 
 #### 3.4.3. Servicios concretos de cada establecimiento
 
@@ -367,7 +367,7 @@ Las comprobaciones de autorización se realizarán en el backend conforme a R02 
 - Integración de establecimientos y servicios del diseño físico ya materializado en 5.1.5–5.1.7; coordenadas de locales activos comprobadas en SQL, con sus operaciones funcionales pendientes.
 - Implementación de la disponibilidad operativa del servicio concreto.
 - Implementación de restricciones y autorización entre establecimientos y servicios; unicidad funcional de denominación de tipos confirmada en 5.3.5.
-- Base mínima ficticia de establecimientos preparada y validada en pruebas según 5.6; ampliar los datos y concretar el catálogo de tipos cuando lo requieran los incrementos funcionales. Los horarios descriptivos opcionales se conservan según 5.1.5.
+- Semilla mínima validada en pruebas según 5.6 y catálogo separado de tres establecimientos, nueve tipos y dieciocho servicios aprobado y cargado en desarrollo; recursos adicionales de demostración pendientes. Los horarios descriptivos opcionales se conservan según 5.1.5.
 - Implementación de las asociaciones de archivos definidas en D05 y en el apartado 4.
 
 **Trazabilidad:** R02, R05, R09, R10, CU-01, CU-16 y CU-23.
@@ -1772,7 +1772,7 @@ Representa el catálogo común de tipos de servicio.
 | `stp_id`       | BIGINT GENERATED ALWAYS AS IDENTITY | O · PK   | Identificación del tipo                      |
 | `stp_name`     | TEXT                                | O        | Denominación controlada del tipo de servicio |
 
-La composición inicial del catálogo permanece **PENDIENTE** para la demostración. El índice único funcional de denominación de 5.3.5 está materializado y probado en I00.2. No se incorpora un módulo independiente de administración de tipos.
+Los nueve tipos del [catálogo de demostración](01_contexto_y_alcance.md#584-catálogo-común-de-los-tres-establecimientos) están confirmados y cargados en desarrollo. Se reutilizan los seis tipos iniciales de Sevilla y se añaden Estudio de tatuajes, Barbería y Librería para completar las asociaciones de Málaga y Granada. No se fija mediante esta selección un dominio cerrado de tipos en el esquema. El índice único funcional de denominación de 5.3.5 está materializado y probado en I00.2. No se incorpora un módulo independiente de administración de tipos.
 
 #### 4.1.7. `establishment_services`
 
@@ -2438,7 +2438,7 @@ Las 11 columnas de 4.1.5 se concretan sin repetir su finalidad lógica:
 
 #### 5.1.6. `service_types`
 
-`stp_id` será PK identity y `stp_name`, `TEXT NOT NULL`, sin valor por defecto y con presencia de texto no blanco. La unicidad funcional confirmada se documenta en 5.3.5. Los valores iniciales del catálogo se decidirán al preparar la demostración; no se añade un módulo de mantenimiento ni otra tabla.
+`stp_id` será PK identity y `stp_name`, `TEXT NOT NULL`, sin valor por defecto y con presencia de texto no blanco. La unicidad funcional confirmada se documenta en 5.3.5. Los nueve valores iniciales se concretan para los tres locales en 5.8.4 de contexto. No se añade un módulo de mantenimiento ni otra tabla.
 
 #### 5.1.7. `establishment_services`
 
@@ -2669,7 +2669,7 @@ Las coordenadas se someterán a comprobaciones de fila: ambas nulas o ambas pres
 
 **DECISIÓN CONFIRMADA:** todo establecimiento activo tendrá ambas coordenadas. Se añade el `CHECK` condicional que exige su presencia cuando `est_active` es verdadero, junto con el control conjunto de nulidad y los rangos. Las columnas siguen siendo anulables para locales inactivos: no se convierte la obligación condicionada en `NOT NULL` global. El CHECK está materializado y probado en SQL; crear, activar o reactivar deberá respetarlo en los servicios pendientes.
 
-Para `service_types` se adopta el índice único funcional sobre `lower(btrim(stp_name))`, que impide denominaciones equivalentes por mayúsculas o espacios exteriores. La decisión está confirmada; la composición del catálogo inicial y la implementación siguen abiertas. Su aplicación prevé recortar blancos exteriores en la carga, rechazar blancos exteriores residuales mediante validación de fila y verificar el cotejamiento y los casos Unicode, como en 5.3.1; no se colapsan espacios internos ni se inventan equivalencias de nombres.
+Para `service_types` se adopta el índice único funcional sobre `lower(btrim(stp_name))`, que impide denominaciones equivalentes por mayúsculas o espacios exteriores. La unicidad está materializada en I00.2; los nueve tipos y dieciocho servicios de la demostración están cargados sin cambiar sus restricciones. Su aplicación prevé recortar blancos exteriores en la carga, rechazar blancos exteriores residuales mediante validación de fila y verificar el cotejamiento y los casos Unicode, como en 5.3.1; no se colapsan espacios internos ni se inventan equivalencias de nombres.
 
 Para consultar los servicios de un local se prevé un índice B-tree no único sobre `(esv_est_id, esv_id)`, que permite filtrar por establecimiento y recorrer sus servicios con un orden estable. No se convierte la disponibilidad en identidad ni se impide que dos servicios compartan tipo o nombre. No se duplicarán los índices de PK; otros índices de FK o filtros se justificarán con las consultas reales y sus planes durante la implementación.
 
@@ -3066,7 +3066,7 @@ La especificación de las **23 tablas y 206 columnas**, con **51 FK**, se conser
 | Autenticación, sesiones y seguridad                  | Diseño detallado, implementación y despliegue | Sesiones de servidor persistidas en PostgreSQL y estrategia CSRF confirmadas en AT-09 y AT-19; concretar biblioteca y parámetros de Argon2id, cookies, credenciales y roles técnicos; comprobar autorización y separación de privilegios                               |
 | Mecanismo común de auditoría                         | Diseño detallado, implementación y pruebas    | Concretar la matriz mínima de campos permitidos y comprobar origen, principal, minimización, inserción única, reversión conjunta e inmutabilidad                                                                                                                       |
 | Integridad y transacciones de negocio                | Implementación y pruebas                      | Ejecutar los escenarios del RFTP y las invariantes de 5.4.15: membresías y asignaciones, saldos e historial, aforo, duplicados, cancelaciones, conversión a informativo y recuperación ante fallos                                                                     |
-| Datos iniciales de demostración                      | Preparación de datos y pruebas                | Base mínima de dos establecimientos ficticios y sus cuentas a cero preparada y validada con rollback en pruebas, sin carga en desarrollo; catálogo de servicios, productos, imágenes, horarios y costes pendiente según las necesidades de los incrementos funcionales |
+| Datos iniciales de demostración                      | Preparación de datos y pruebas                | Semilla mínima validada en pruebas; catálogo independiente de tres locales, nueve tipos, dieciocho servicios, horarios y cuentas a cero cargado en desarrollo. Productos, imágenes, actividades y costes adicionales pendientes                                        |
 
 La [carga mínima de integración](11_entorno_local.md#5-datos-ficticios-mínimos-de-integración) respeta 5.1.5, 5.1.8 y 5.4.2: un establecimiento activo con coordenadas y otro inactivo con valores opcionales ausentes; cada titular y su cuenta se insertan atómicamente, con identidades generadas y sin movimientos de importe cero. Los ejemplos no fijan un catálogo comercial ni incorporan nuevas reglas. La validación SQL no acredita los servicios de consulta de API-B01 ni su interfaz.
 

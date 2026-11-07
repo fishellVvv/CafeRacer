@@ -989,7 +989,62 @@ Los tres establecimientos compartirán los elementos básicos definidos para la 
 
 [PENDIENTE]
 
-Las direcciones exactas, coordenadas, horarios, servicios concretos, imágenes y demás datos específicos de cada establecimiento se definirán posteriormente al preparar los datos iniciales de demostración.
+Los datos y servicios de los tres establecimientos se concretan en 5.8.1–5.8.4 y están cargados en desarrollo. Permanecen pendientes las imágenes y los recursos funcionales adicionales todavía no aprobados; no se completan mediante datos inventados.
+
+#### 5.8.1 CafeRacer Sevilla · Primer establecimiento aprobado
+
+[CONFIRMADO]
+
+Se confirma CafeRacer Sevilla en Avenida de Miraflores, 18-20, 41008 Sevilla, activo y con coordenadas `37.399770`, `-5.979540`. Su descripción se sitúa en la antigua Fábrica de Vidrio La Trinidad. El horario descriptivo aprobado es «Domingo a jueves: 06:00–02:00. Viernes, sábados y vísperas de festivo: 06:00–03:00.», con teléfono `+34 954 22 22 22`, correo `sevilla@caferacer.leadfrg.club` y avisos operativos nulos. Los diez valores informados, incluida la descripción literal, y los textos de sus servicios se conservan íntegros en el [manifiesto versionado](../backend/db/seeds/establishments-demo.json); el identificador lo genera PostgreSQL.
+
+| Tipo común | Servicio concreto disponible |
+| --- | --- |
+| Cafetería | CafeRacer Coffee Bar |
+| Terraza | Patio La Trinidad |
+| Espacio cultural | Nave Central |
+| Restaurante | El Horno |
+| Música y vinilos | 33 RPM |
+| Exposición de motocicletas | Motor Hall |
+
+Se conserva una cuenta del establecimiento con saldo inicial cero conforme al modelo. Aparcamiento y merchandising mantienen sus propios modelos; la oficina es un espacio interno. Esta distribución no crea nuevos servicios funcionales, reservas ni recursos adicionales en la carga. La ubicación y los contactos pertenecen a la franquicia ficticia; el dominio se declara no registrado ni configurado en los datos aprobados y no se habilita correo. La [carga técnica](11_entorno_local.md#51-establecimientos-aprobados-de-demostración) se limita a desarrollo y sus [resultados](10_bitacora_de_desarrollo.md#datos-de-demostración--caferacer-sevilla) no cierran I01 ni la integración completa.
+
+#### 5.8.2 CafeRacer Málaga · Datos aprobados
+
+[CONFIRMADO]
+
+La sede ficticia de CafeRacer Málaga se sitúa en la antigua sede de Sevillana de Electricidad / Endesa, en La Malagueta: Calle Maestranza, 6, 29016 Málaga. Se aprueban estado activo, coordenadas `36.719007`, `-4.410460`, teléfono `+34 952 22 22 22`, correo `malaga@caferacer.leadfrg.club` y avisos operativos nulos. El horario descriptivo es «Domingo a jueves: 08:00–01:00. Viernes, sábados y vísperas de festivo: 08:00–02:00.». La descripción literal y los textos de servicios se conservan en el [manifiesto](../backend/db/seeds/establishments-demo.json).
+
+Las coordenadas son una referencia aproximada del conjunto histórico, no de la entrada exacta; no se infiere precisión adicional de sus seis decimales almacenados. Sus servicios disponibles se relacionan en 5.8.4.
+
+#### 5.8.3 CafeRacer Granada · Datos aprobados
+
+[CONFIRMADO]
+
+La sede ficticia de CafeRacer Granada se sitúa en la antigua Fábrica de Harinas El Capitán, en Fígares, identificada en la propuesta como actual sede del CEIP Profesor Tierno Galván: Calle Agustina de Aragón, 2, 18005 Granada. Se aprueban estado activo, coordenadas `37.167950`, `-3.600250`, teléfono `+34 958 22 22 22`, correo `granada@caferacer.leadfrg.club` y avisos operativos nulos. Comparte exactamente el horario de Málaga. La cafetería se denomina definitivamente **Road Café**; sustituye la propuesta anterior «Grano Coffee Bar».
+
+Las coordenadas son una referencia aproximada del recinto histórico y no de una entrada exacta. La descripción literal y los textos de sus seis servicios se conservan en el manifiesto; la relación con el catálogo común se recoge a continuación.
+
+#### 5.8.4 Catálogo común de los tres establecimientos
+
+[CONFIRMADO]
+
+La demostración comprende tres establecimientos activos, nueve tipos distintos, dieciocho servicios concretos disponibles y tres cuentas de establecimiento con saldo inicial cero. Los tipos comunes se reutilizan, sin duplicarlos por local. La tabla indica el nombre del servicio asociado; «—» significa que no existe esa asociación, no que un servicio registrado esté temporalmente indisponible.
+
+| Tipo común | Sevilla | Málaga | Granada |
+| --- | --- | --- | --- |
+| Cafetería | CafeRacer Coffee Bar | Volt Coffee Bar | Road Café |
+| Terraza | Patio La Trinidad | Patio de la Luz | Patio del Molino |
+| Espacio cultural | Nave Central | Sala de Máquinas | Sala de las Cerchas |
+| Restaurante | El Horno | — | La Mesa del Capitán |
+| Música y vinilos | 33 RPM | — | Surco 33 |
+| Exposición de motocicletas | Motor Hall | Voltage Garage | — |
+| Estudio de tatuajes | — | Black Spark Tattoo | — |
+| Barbería | — | Pistón Barber Shop | — |
+| Librería | — | — | Página y Pistón |
+
+Los tres locales contemplan aparcamiento para motos, merchandising y oficina de gestión, sin añadir por ello registros a `establishment_services`. Aparcamiento y merchandising mantienen sus modelos propios y la oficina es interna. No se cargan imágenes, actividades, rutas, bloques, productos, usuarios ni reservas.
+
+Las sedes y actividades son ficticias; los edificios reales conservan sus usos actuales y no se presentan como sustituidos en la realidad. Correos y teléfonos son datos de demostración, sin garantizar que existan o estén habilitados; no se prueban comunicaciones externas. La [carga local](11_entorno_local.md#51-establecimientos-aprobados-de-demostración) y su [verificación](10_bitacora_de_desarrollo.md#datos-de-demostración--catálogo-completo-de-establecimientos) no completan IF-03 ni I01.5.
 
 ### 5.9 Geolocalización de establecimientos
 
@@ -1291,6 +1346,6 @@ La primera versión del contexto y alcance queda definida. Los siguientes puntos
 
 - costes en créditos de eventos, salidas y bloques de aparcamiento utilizados como datos de demostración
 - identificación concreta de los eventos de demostración que serán generales o exclusivos para miembros
-- direcciones, coordenadas, horarios, servicios, imágenes y demás datos definitivos de los establecimientos ficticios de Sevilla, Málaga y Granada
+- imágenes y recursos adicionales todavía no aprobados de los tres establecimientos; sus datos y servicios de demostración están concretados en 5.8.1–5.8.4
 
 Estos valores deberán concretarse durante la preparación de los datos iniciales de demostración, respetando los requisitos y reglas de negocio ya definidos.

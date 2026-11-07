@@ -120,7 +120,7 @@ Tras regenerar, revisar el diff del archivo completo y contrastarlo con el catá
 
 La [carga SQL](../backend/db/seeds/minimal-demo.sql) y su [ejecutor](../backend/db/seeds/minimal-demo.mjs) preparan exclusivamente dos establecimientos ficticios y sus dos cuentas de créditos con saldo cero. Uno está activo con coordenadas; el otro está inactivo y conserva las coordenadas y descripción opcionales a `NULL`. No representan locales reales; nombres, direcciones y coordenadas son ejemplos de integración. Las identidades se generan en PostgreSQL y la cuenta se crea junto con su titular en una misma transacción, conforme a 5.4.2 del modelo, sin movimientos de cero créditos ni auditoría funcional inventada.
 
-La selección prepara R05F02, CU-02 y las futuras consultas de API-B01: lectura de datos públicos, filtro de activos y opciones ausentes. No crea usuarios, secretos, tipos de servicio, asociaciones, productos ni archivos. El catálogo completo, horarios, costes e imágenes se concretarán cuando los incrementos funcionales los necesiten. La carga técnica no sustituye los servicios autorizados del backend ni acredita ejecución HTTP o interfaz funcional.
+La selección prepara R05F02, CU-02 y las futuras consultas de API-B01: lectura de datos públicos, filtro de activos y opciones ausentes. No crea usuarios, secretos, tipos de servicio, asociaciones, productos ni archivos. Los establecimientos, horarios y servicios aprobados se concretan posteriormente en 5.1; costes, imágenes y recursos de los demás ámbitos se prepararán cuando sus incrementos lo requieran. La carga técnica no sustituye los servicios autorizados del backend ni acredita ejecución HTTP o interfaz funcional.
 
 Validación reversible, exclusivamente en pruebas:
 
@@ -136,7 +136,38 @@ La carga persistente en desarrollo requiere una decisión explícita del operado
 node backend/db/seeds/minimal-demo.mjs load --confirm-empty-development
 ```
 
-El modo de desarrollo no se ha ejecutado: no hay datos de demostración cargados en `caferacer_dev`. La carga persistente sí se ha ejecutado en la base independiente de reproducción mediante la opción del apartado 7. El mecanismo rechaza bases no vacías, sin borrar, sustituir ni duplicar registros. Las posteriores ejecuciones no son un upsert; tras una carga confirmada, deben conservarse los datos y revisarse cualquier evolución. Para repetir la comprobación sin persistencia se utiliza `validate` en pruebas. No hay mecanismo de borrado de demostración en desarrollo.
+El modo de desarrollo de esta semilla mínima no se ha ejecutado. La carga independiente posterior de Sevilla del apartado 5.1 sí incorpora datos aprobados a `caferacer_dev`; no utiliza ni modifica `minimal-demo.sql`, su ejecutor o evidencias. La carga persistente sí se ha ejecutado en la base independiente de reproducción mediante la opción del apartado 7. El mecanismo rechaza bases no vacías, sin borrar, sustituir ni duplicar registros. Las posteriores ejecuciones no son un upsert; tras una carga confirmada, deben conservarse los datos y revisarse cualquier evolución. Para repetir la comprobación sin persistencia se utiliza `validate` en pruebas. No hay mecanismo de borrado de demostración en desarrollo.
+
+### 5.1. Establecimientos aprobados de demostración
+
+La semilla independiente consta de un [manifiesto JSON](../backend/db/seeds/establishments-demo.json), su [ejecutor](../backend/db/seeds/establishments-demo.mjs), [pruebas de guardas](../backend/db/seeds/establishments-demo.test.mjs) y [evidencias SQL](../backend/db/seeds/establishments-demo.results.json). El manifiesto contiene Sevilla, Málaga y Granada, activos, con seis servicios cada uno y nueve tipos comunes, según el [catálogo aprobado](01_contexto_y_alcance.md#584-catálogo-común-de-los-tres-establecimientos). La ampliación reutiliza los seis tipos originales de Sevilla y añade solo Estudio de tatuajes, Barbería y Librería. Los datos e identificadores previos se conservan; cualquier ampliación futura requiere aprobación y revisión de sus expectativas.
+
+El ejecutor solo acepta la URI privada de `backend/.env.dbmate` con destino local `caferacer_dev` y usuario `caferacer_migrator`; comprueba identidad real, PostgreSQL 18 y versión de migración antes de operar. No permite seleccionar otra base por argumentos. El rol técnico prepara el catálogo inicial porque la aplicación no tiene `INSERT` en `service_types`; no se alteran privilegios, roles, esquema ni migración. La preparación no es una operación administrativa de negocio ni genera actores, movimientos de cero créditos o auditoría funcional ficticia.
+
+Ejecutar desde la raíz, con la base disponible y sin otros escritores. Continuar únicamente tras código cero:
+
+```powershell
+node --test backend/db/seeds/establishments-demo.test.mjs
+node backend/db/seeds/establishments-demo.mjs validate
+node backend/db/seeds/establishments-demo.mjs load --confirm-development
+node backend/db/seeds/establishments-demo.mjs verify
+```
+
+`validate` aplica y comprueba el conjunto dentro de una transacción que termina en `ROLLBACK`, exclusivamente en desarrollo; puede consumir identidades y no las reinicia. `load` confirma establecimiento, cuenta a cero, tipos y servicios como una unidad `READ COMMITTED`. Ambos toman `SHARE ROW EXCLUSIVE` sobre las cuatro tablas implicadas, con espera máxima de dos segundos y sentencias de diez segundos; se liberan al terminar y permiten consultas normales, conforme a los [bloqueos de PostgreSQL 18](https://www.postgresql.org/docs/18/explicit-locking.html). Es protección técnica de la semilla, no el protocolo global de concurrencia de los servicios.
+
+Los tipos se buscan con la normalización existente `lower(btrim(stp_name))` y se reutilizan sin renombrarlos. Se generan todas las identidades. Si el establecimiento ya existe con sus datos, cuenta y servicios exactos, no se inserta nada; si hay ambigüedad, discrepancias o carga parcial, se rechaza sin reparar ni sobrescribir. No se supone unicidad funcional del nombre del establecimiento ni del servicio. Se comparan recuentos y huellas SHA-256 de las 23 tablas, excluyendo únicamente las filas recién insertadas, para comprobar que los registros anteriores permanecen intactos. No se guardan sus contenidos en la evidencia.
+
+`verify` utiliza una transacción SQL de solo lectura y comprueba los tres locales secuencialmente sobre la misma conexión, sin consultas concurrentes dentro de un cliente `pg`. Todos los modos registran su ejecución y hashes en la evidencia nueva; no escriben sobre las evidencias mínimas históricas. Ante un error se intenta revertir y no se reintenta automáticamente; si falla la confirmación y su resultado es incierto, revisar con `verify` antes de cualquier nueva carga. Una futura modificación funcional de Sevilla puede hacer que la semilla rechace la recarga; no se utilizará para restablecer saldos ni sobrescribir datos editados.
+
+La prueba optativa [SQL/API/React](../frontend/src/features/establishments/EstablishmentsPage.live.test.jsx) lee exclusivamente el desarrollo local como `caferacer_app`, abre servidores efímeros y renderiza React en jsdom con respuestas HTTP genuinas por proxy. Comprueba las tres fichas API y tarjetas, los recuentos 3/9/18/3, los datos aprobados y el orden del listado y sus servicios; no es revisión visual ni la batería aislada de I01.5. Desde una terminal PowerShell en la raíz:
+
+```powershell
+$env:CAFERACER_LIVE_DEMO = '1'
+npm test
+Remove-Item Env:CAFERACER_LIVE_DEMO
+```
+
+Sin esa variable, `npm test` omite deliberadamente la prueba real y no necesita PostgreSQL; las 63 pruebas controladas se conservan. La prueba exige el catálogo completo aprobado y tres locales activos; las expectativas de orden son Granada, Málaga y Sevilla, con identificadores obtenidos de PostgreSQL, sin fijarlos manualmente. Las [evidencias HTTP](../backend/db/seeds/establishments-demo.http.results.json) conservan el fallo inicial y las ejecuciones de Sevilla, seguidas de las del catálogo completo, con sus hashes de manifiesto y prueba. No se atribuyen resultados anteriores al manifiesto ampliado ni al nuevo arnés. Los resultados distinguen la [primera carga de Sevilla](10_bitacora_de_desarrollo.md#datos-de-demostración--caferacer-sevilla) y la [ampliación posterior](10_bitacora_de_desarrollo.md#datos-de-demostración--catálogo-completo-de-establecimientos). El estado comprobado es Sevilla con ID `2`, Málaga con `5` y Granada con `6`, tres cuentas a cero, nueve tipos y dieciocho servicios disponibles; esos identificadores son resultados de identidades generadas, no precondiciones del cargador. La repetición completa no inserta ni modifica filas. Los bloques históricos de evidencia se conservan y las nuevas ejecuciones se añaden. No se conectó a pruebas, reproducción o entornos remotos. El dominio y los contactos son ficticios y no se prueban servicios de correo.
 
 ## 6. Evidencias y aspectos pendientes
 

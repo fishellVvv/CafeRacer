@@ -4580,13 +4580,10 @@ No reabren la definición de requisitos, funciones, tareas y pruebas previstas. 
 
 ### 4.5 Establecimientos y datos de demostración
 
-- direcciones
-- coordenadas
-- horarios
-- servicios concretos
-- imágenes
-- resto de datos definitivos de los establecimientos ficticios de Sevilla, Málaga y Granada
-- implementación y pruebas de los campos obligatorios y validaciones de establecimientos definidos en 5.1.5 y 5.3.5 del modelo de datos; las concreciones de interfaz siguen pendientes
+Los datos de Sevilla, Málaga y Granada y el [catálogo común de nueve tipos y dieciocho servicios](01_contexto_y_alcance.md#584-catálogo-común-de-los-tres-establecimientos) están confirmados y cargados en desarrollo, con comprobaciones SQL/API/React puntuales. No se reabren requisitos, funciones ni pruebas RFTP; esta carga no declara completa la integración de I01.5. Permanecen pendientes:
+
+- imágenes y recursos adicionales de demostración todavía no aprobados
+- implementación y verificación completa de las operaciones y validaciones de establecimientos de 5.1.5 y 5.3.5 del modelo; ficha React, revisión visual y cobertura funcional restante
 
 ### 4.6 Trazabilidad
 

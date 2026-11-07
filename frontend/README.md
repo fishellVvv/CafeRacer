@@ -42,6 +42,10 @@ La consulta `['establishments', 'list']` conserva datos públicos en memoria con
 
 Los dos archivos de pruebas del módulo añaden 46 casos focalizados con respuestas controladas; `npm test` ejecuta 63 pruebas en total. La función HTTP se ha comprobado realmente por un proxy Vite temporal contra Express y PostgreSQL vacío, sin modificar datos. El shell HTML no acredita renderizado: la revisión visual de escritorio/móvil, teclado en navegador, zoom, tecnologías de asistencia y CLS siguen pendientes por indisponibilidad del host de acceso al navegador. Los [resultados y límites](../docs/10_bitacora_de_desarrollo.md#i013--listado-público-react-de-establecimientos) se registran en la bitácora.
 
+## Comprobación con el catálogo persistido
+
+El catálogo aprobado de Sevilla, Málaga y Granada está cargado en desarrollo mediante un [procedimiento independiente](../docs/11_entorno_local.md#51-establecimientos-aprobados-de-demostración). `EstablishmentsPage.live.test.jsx` comprueba los recuentos de tres locales/nueve tipos/dieciocho servicios/tres cuentas, el listado ordenado, las tres fichas API y sus tarjetas React con respuestas genuinas a través de Vite y Express temporales, como `caferacer_app`, sin insertar ni actualizar datos. Requiere activación explícita mediante `CAFERACER_LIVE_DEMO=1` en el proceso; se omite por defecto para que la suite ordinaria no dependa de una base local. Los comandos PowerShell, resultados y límites se recogen en entorno local y bitácora. La comprobación en jsdom no acredita inspección visual ni completa I01.4/I01.5.
+
 ## Pruebas iniciales
 
 Vitest 5.1.0 comparte `vite.config.js` con Vite y utiliza jsdom 29.1.1, compatible con Node.js 24.x. React Testing Library, sus utilidades DOM, `user-event` y los matchers de `jest-dom` permiten comprobar comportamiento visible. `src/test/setup.js` limpia el DOM y restaura los dobles de prueba después de cada caso; los tests se sitúan junto al código probado y aíslan la caché de consultas.

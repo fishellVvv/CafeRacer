@@ -1,0 +1,259 @@
+{
+  "runs": [
+    {
+      "passed": false,
+      "stage": "setup-before-database",
+      "failureCode": "ERR_INVALID_URL_SCHEME",
+      "recordedAt": "2026-11-07T13:01:28.654Z",
+      "testSha256": "6da14a4953834b8cd43cb087b02b60c40c7187b728612a2047c460b2dc0b615c",
+      "checks": [],
+      "cleanupFailure": "The URL must be of scheme file"
+    },
+    {
+      "passed": true,
+      "checks": [
+        "SQL: ten approved values plus generated id, account at zero, six exact services",
+        "HTTP 200: five-property list, numeric coordinates, generated string id and single active venue",
+        "HTTP 200: eleven-property detail, exact texts/null, six services ordered by API-44",
+        "React/jsdom: persisted venue heading, address and exact detail href, genuine HTTP fetch",
+        "SQL after HTTP/React: approved fixture and identities unchanged; no SQL writes in this test"
+      ],
+      "startedAt": "2026-11-07T13:01:35.692Z",
+      "identity": {
+        "database": "caferacer_dev",
+        "role": "caferacer_app"
+      },
+      "sql": {
+        "id": "2",
+        "accountId": "2",
+        "serviceIds": [
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12"
+        ]
+      },
+      "finishedAt": "2026-11-07T13:01:37.561Z",
+      "fixtureSha256": "fad31dbc0531e3d864c9f782ef48c7a51c204ffd6d3e0f9e81f667492557f6c5",
+      "testSha256": "fdfdd575f4c9ebc1cb1ae607247f2e0f3aa035220159ff7da764349ad2ef14d1",
+      "browserRendered": false,
+      "rendering": "React DOM in jsdom with genuine Vite proxy, Express and PostgreSQL responses"
+    },
+    {
+      "passed": true,
+      "checks": [
+        "SQL: ten approved values plus generated id, account at zero, six exact services",
+        "HTTP 200: five-property list, numeric coordinates, generated string id and single active venue",
+        "HTTP 200: eleven-property detail, exact texts/null, six services ordered by API-44",
+        "React/jsdom: persisted venue heading, address and exact detail href, genuine HTTP fetch",
+        "SQL after HTTP/React: approved fixture and identities unchanged; no SQL writes in this test"
+      ],
+      "startedAt": "2026-11-07T13:04:20.637Z",
+      "identity": {
+        "database": "caferacer_dev",
+        "role": "caferacer_app"
+      },
+      "sql": {
+        "id": "2",
+        "accountId": "2",
+        "serviceIds": [
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12"
+        ]
+      },
+      "finishedAt": "2026-11-07T13:04:22.009Z",
+      "fixtureSha256": "fad31dbc0531e3d864c9f782ef48c7a51c204ffd6d3e0f9e81f667492557f6c5",
+      "testSha256": "a6edf4f78b260e3ad400203fcb5757fb96a97141edbea440812b577c9ac56b41",
+      "browserRendered": false,
+      "rendering": "React DOM in jsdom with genuine Vite proxy, Express and PostgreSQL responses"
+    },
+    {
+      "passed": true,
+      "checks": [
+        "SQL: ten approved values plus generated id, account at zero, six exact services",
+        "HTTP 200: five-property list, numeric coordinates, generated string id and single active venue",
+        "HTTP 200: eleven-property detail, exact texts/null, six services ordered by API-44",
+        "React/jsdom: persisted venue heading, address and exact detail href, genuine HTTP fetch",
+        "SQL after HTTP/React: approved fixture and identities unchanged; no SQL writes in this test"
+      ],
+      "startedAt": "2026-11-07T13:09:54.827Z",
+      "identity": {
+        "database": "caferacer_dev",
+        "role": "caferacer_app"
+      },
+      "sql": {
+        "id": "2",
+        "accountId": "2",
+        "serviceIds": [
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12"
+        ]
+      },
+      "finishedAt": "2026-11-07T13:09:55.949Z",
+      "fixtureSha256": "fad31dbc0531e3d864c9f782ef48c7a51c204ffd6d3e0f9e81f667492557f6c5",
+      "testSha256": "7da2a20bfd605391ee9985fb333ce7dbe483d1623ce81e0a460b639c198ec438",
+      "browserRendered": false,
+      "rendering": "React DOM in jsdom with genuine Vite proxy, Express and PostgreSQL responses"
+    },
+    {
+      "passed": true,
+      "checks": [
+        "SQL: three active venues, nine exact types, eighteen available services and three accounts at zero",
+        "HTTP 200: three five-property summaries in API-43 order, numeric coordinates and generated string ids",
+        "HTTP 200: CafeRacer Sevilla, eleven properties and six exact services ordered by API-44",
+        "HTTP 200: CafeRacer Málaga, eleven properties and six exact services ordered by API-44",
+        "HTTP 200: CafeRacer Granada, eleven properties and six exact services ordered by API-44",
+        "React/jsdom: all three persisted cards and exact detail hrefs in API order, genuine HTTP fetch",
+        "SQL after HTTP/React: all fixtures, identities and catalogue counts unchanged; no SQL writes in this test"
+      ],
+      "startedAt": "2026-11-07T16:45:46.828Z",
+      "identity": {
+        "database": "caferacer_dev",
+        "role": "caferacer_app"
+      },
+      "sql": [
+        {
+          "id": "2",
+          "accountId": "2",
+          "serviceIds": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ]
+        },
+        {
+          "id": "5",
+          "accountId": "5",
+          "serviceIds": [
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30"
+          ]
+        },
+        {
+          "id": "6",
+          "accountId": "6",
+          "serviceIds": [
+            "31",
+            "32",
+            "33",
+            "34",
+            "35",
+            "36"
+          ]
+        }
+      ],
+      "counts": {
+        "establishments": 3,
+        "active": 3,
+        "types": 9,
+        "services": 18,
+        "available": 18,
+        "accounts": 3,
+        "zeroBalances": 3
+      },
+      "scope": "three-establishments",
+      "listOrder": [
+        "CafeRacer Granada",
+        "CafeRacer Málaga",
+        "CafeRacer Sevilla"
+      ],
+      "finishedAt": "2026-11-07T16:45:48.175Z",
+      "fixtureSha256": "e8c1737764c76be65f15c9621d49a379815f86b9914e2d90505732500cb64c1a",
+      "testSha256": "8ab4178a37c123908a001c5c15ffbcc5e15d7ea308f473813d9fe0a74a386bd7",
+      "browserRendered": false,
+      "rendering": "React DOM in jsdom with genuine Vite proxy, Express and PostgreSQL responses"
+    },
+    {
+      "passed": true,
+      "checks": [
+        "SQL: three active venues, nine exact types, eighteen available services and three accounts at zero",
+        "HTTP 200: three five-property summaries in API-43 order, numeric coordinates and generated string ids",
+        "HTTP 200: CafeRacer Sevilla, eleven properties and six exact services ordered by API-44",
+        "HTTP 200: CafeRacer Málaga, eleven properties and six exact services ordered by API-44",
+        "HTTP 200: CafeRacer Granada, eleven properties and six exact services ordered by API-44",
+        "React/jsdom: all three persisted cards and exact detail hrefs in API order, genuine HTTP fetch",
+        "SQL after HTTP/React: all fixtures, identities and catalogue counts unchanged; no SQL writes in this test"
+      ],
+      "startedAt": "2026-11-07T16:47:42.762Z",
+      "identity": {
+        "database": "caferacer_dev",
+        "role": "caferacer_app"
+      },
+      "sql": [
+        {
+          "id": "2",
+          "accountId": "2",
+          "serviceIds": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ]
+        },
+        {
+          "id": "5",
+          "accountId": "5",
+          "serviceIds": [
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30"
+          ]
+        },
+        {
+          "id": "6",
+          "accountId": "6",
+          "serviceIds": [
+            "31",
+            "32",
+            "33",
+            "34",
+            "35",
+            "36"
+          ]
+        }
+      ],
+      "counts": {
+        "establishments": 3,
+        "active": 3,
+        "types": 9,
+        "services": 18,
+        "available": 18,
+        "accounts": 3,
+        "zeroBalances": 3
+      },
+      "scope": "three-establishments",
+      "listOrder": [
+        "CafeRacer Granada",
+        "CafeRacer Málaga",
+        "CafeRacer Sevilla"
+      ],
+      "finishedAt": "2026-11-07T16:47:44.593Z",
+      "fixtureSha256": "e8c1737764c76be65f15c9621d49a379815f86b9914e2d90505732500cb64c1a",
+      "testSha256": "8ab4178a37c123908a001c5c15ffbcc5e15d7ea308f473813d9fe0a74a386bd7",
+      "browserRendered": false,
+      "rendering": "React DOM in jsdom with genuine Vite proxy, Express and PostgreSQL responses"
+    }
+  ]
+}
