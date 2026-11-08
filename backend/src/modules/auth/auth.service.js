@@ -1,0 +1,31 @@
+import { randomBytes } from "node:crypto";
+import { findUserByEmail, findSessionUser } from "../users/users.repository.js";
+import { hashPassword, verifyPassword } from "../../security/passwords.js";
+
+export class InvalidCredentialsError extends Error {}
+
+const toSessionUser = user => ({ id: user.usr_id, name: user.usr_name,
+  administrativeRole: user.usr_administrative_role, managedEstablishmentId: user.usr_est_managed_id });
+let dummyHash;
+
+export async function authenticate({ email, password }) {
+  // One process-local random dummy hash prevents skipping Argon2 for unknown accounts.
+  // Initialize on the first attempt, whether or not the account exists. Never persist it.
+  dummyHash ??= hashPassword(randomBytes(32).toString("base64url"));
+  const [user, fallback] = await Promise.all([findUserByEmail(email), dummyHash]);
+  const matches = await verifyPassword(user?.usr_password_hash ?? fallback, password);
+  if (!matches || !user?.usr_active) throw new InvalidCredentialsError();
+  return toSessionUser(user);
+}
+
+export async function currentSessionUser(previous) {
+  if (!previous || typeof previous.id !== "string" || !/^[1-9]\d{0,18}$/u.test(previous.id) ||
+      BigInt(previous.id) > 9223372036854775807n) return null;
+  const user = await findSessionUser(previous.id);
+  if (!user?.usr_active) return null;
+  const current = toSessionUser(user);
+  // Do not silently upgrade an old session after an administrative context change.
+  if (current.administrativeRole !== previous.administrativeRole ||
+      current.managedEstablishmentId !== previous.managedEstablishmentId) return null;
+  return current;
+}

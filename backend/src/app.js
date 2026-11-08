@@ -15,6 +15,7 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore } = 
   app.use(requestContext);
   app.use(sessionBoundary({ config: sessionConfig, pool: sessionPool, store: sessionStore }));
   app.use("/api/v1/users", usersRouter);
+  app.use("/api/v1/auth", authRouter);
   app.use(express.json());
 
   app.get("/api/v1/health", (req, res) => {
@@ -22,7 +23,6 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore } = 
   });
 
   app.use("/api/v1/establishments", establishmentsRouter);
-  app.use("/api/v1/auth", authRouter);
 
   app.use((_req, _res, next) => {
     next(new HttpError(404, "No se ha encontrado el recurso solicitado."));

@@ -4,6 +4,7 @@ import { HttpError } from '../http/http-error.js';
 
 export const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS']);
 const querySchema = z.strictObject({});
+export const createCsrfToken = () => randomBytes(32).toString('base64url');
 export const csrfFailure = () => new HttpError(403, 'No se ha podido verificar la seguridad de la solicitud.');
 
 export function verifyOrigin(req, origin) {
@@ -35,7 +36,7 @@ export function issueCsrf(req, res, next) {
       detail: 'Parámetro de consulta no admitido.' })),
   });
   if (!req.session.csrfToken) {
-    req.session.csrfToken = randomBytes(32).toString('base64url');
+    req.session.csrfToken = createCsrfToken();
     req.session.createdAt = Date.now();
     // Report success only after PostgreSQL has acknowledged persistence.
     return req.session.save(error => error ? next(error) : res.json({ csrfToken: req.session.csrfToken }));

@@ -1,23 +1,15 @@
 import { z } from "zod";
 import { HttpError } from "../../http/http-error.js";
+import { emailSchema, passwordSchema } from "../../security/credentials.validation.js";
 
 // PostgreSQL TEXT cannot represent NUL. Do not impose undocumented contact limits.
 const text = z.string().refine(value => /\S/u.test(value) && !value.includes("\0"));
-const password = z.string().superRefine((value, context) => {
-  // Count Unicode code points; preserve the exact password, including whitespace.
-  const length = [...value].length;
-  if (length < 15 || length > 128) context.addIssue({
-    code: "custom",
-    params: { publicCode: length < 15 ? "too_short" : "too_long" },
-    message: "La contraseña debe contener entre 15 y 128 caracteres.",
-  });
-});
 const registrationSchema = z.strictObject({
   name: text,
   lastName: text,
   phone: text,
-  email: z.string().trim().pipe(z.email()),
-  password,
+  email: emailSchema,
+  password: passwordSchema,
 });
 const pointer = key => "/" + key.replaceAll("~", "~0").replaceAll("/", "~1");
 

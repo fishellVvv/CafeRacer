@@ -10,7 +10,7 @@ export function sessionDeadline(session) {
   return Math.min(lastActivityAt + IDLE_LIMIT, authenticatedAt + ABSOLUTE_LIMIT);
 }
 
-// Call only after successful authentication/regeneration in the next stage.
+// Call only after successful authentication and session regeneration.
 export function startAuthenticatedLifetime(session, now = Date.now()) {
   session.createdAt ??= now;
   session.authenticatedAt = now;
@@ -27,8 +27,9 @@ export function recordSessionActivity(session, now = Date.now()) {
 
 export function enforceSessionLifetime(req, _res, next) {
   const now = Date.now();
-  if (req.session.createdAt === undefined && req.session.csrfToken === undefined) return next();
-  const deadline = sessionDeadline(req.session);
+  if (req.session.createdAt === undefined && req.session.csrfToken === undefined &&
+      req.session.user === undefined && req.session.authenticatedAt === undefined) return next();
+  const deadline = req.session.user && req.session.authenticatedAt === undefined ? 0 : sessionDeadline(req.session);
   if (now >= deadline) return req.session.regenerate(next);
   req.session.cookie.maxAge = deadline - now;
   next();

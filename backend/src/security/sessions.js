@@ -17,9 +17,9 @@ export function createSessionStore(pool) {
 export function sessionBoundary({ config, pool, store } = {}) {
   let middleware;
   return (req, res, next) => {
-    const csrfEndpoint = /^\/api\/v1\/auth\/csrf\/?(?:\?|$)/i.test(req.originalUrl);
+    const sessionEndpoint = /^\/api\/v1\/auth\/(?:csrf|session)\/?(?:\?|$)/i.test(req.originalUrl);
     // Existing anonymous public reads need neither a session nor a database round trip.
-    if (safeMethods.has(req.method) && !csrfEndpoint) return next();
+    if (safeMethods.has(req.method) && !sessionEndpoint) return next();
     res.set('Cache-Control', 'no-store');
     try {
       const settings = config ?? sessionConfiguration();

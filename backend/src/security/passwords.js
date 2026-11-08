@@ -14,3 +14,7 @@ export const passwordOptions = Object.freeze({
 export function hashPassword(password) {
   return argon2.hash(password, passwordOptions);
 }
+
+export function verifyPassword(hash, password) {
+  return argon2.verify(hash, password);
+}
