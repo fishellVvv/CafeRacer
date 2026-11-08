@@ -1,9 +1,21 @@
 import { HttpError } from "../../http/http-error.js";
-import { registerUser, DuplicateEmailError, getProfile, editProfile, ProfileAuthenticationError, changeEmail, changePassword, IncorrectPasswordError } from "./users.service.js";
+import { registerUser, DuplicateEmailError, getProfile, editProfile, ProfileAuthenticationError, changeEmail, changePassword, IncorrectPasswordError, listUsers, getUser } from "./users.service.js";
 import { updateProfileSession } from "./users.repository.js";
-import { validateRegistration, validateRegistrationQuery, validateProfile, validateEmailChange, validatePasswordChange } from "./users.validation.js";
+import { validateRegistration, validateRegistrationQuery, validateProfile, validateEmailChange, validatePasswordChange, validateAdminUsersQuery } from "./users.validation.js";
+import { validateId } from "../../http/validation.js";
 import { recordSessionActivity } from "../../security/session-lifetime.js";
 import { saveSession } from "../../security/session-persistence.js";
+
+export async function listAdminUsers(req, res) {
+  res.json(await listUsers(validateAdminUsersQuery(req)));
+}
+
+export async function getAdminUser(req, res) {
+  validateRegistrationQuery(req);
+  const user = await getUser(validateId(req.params.id));
+  if (!user) throw new HttpError(404, "No se ha encontrado el usuario solicitado.");
+  res.json(user);
+}
 
 export async function createUser(req, res) {
   const id = await req.runAccountRequest(async client => {

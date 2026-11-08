@@ -15,6 +15,12 @@ const profileSchema = z.strictObject({ name: text.optional(), lastName: text.opt
   .refine(value => Object.keys(value).length > 0);
 const emailChangeSchema = z.strictObject({ currentPassword: passwordSchema, newEmail: emailSchema });
 const passwordChangeSchema = z.strictObject({ currentPassword: passwordSchema, newPassword: passwordSchema });
+const positiveInteger = z.string().regex(/^\d+$/u).transform(Number)
+  .refine(value => Number.isSafeInteger(value) && value > 0);
+const adminUsersQuerySchema = z.strictObject({
+  page: positiveInteger.optional().default(1),
+  pageSize: positiveInteger.refine(value => value <= 100).optional().default(20),
+});
 const pointer = key => "/" + key.replaceAll("~", "~0").replaceAll("/", "~1");
 
 export function validateRegistration(body) {
@@ -58,5 +64,22 @@ export function validateRegistrationQuery(req) {
   if (query.size) throw new HttpError(400, "Esta operación no admite parámetros de consulta.", {
     errors: [...new Set(query.keys())].map(field => ({ source: "query", field,
       code: "unknown_field", detail: "Parámetro de consulta no admitido." })),
+  });
+}
+
+export function validateAdminUsersQuery(req) {
+  const questionMark = req.originalUrl.indexOf("?");
+  const params = new URLSearchParams(questionMark === -1 ? "" : req.originalUrl.slice(questionMark + 1));
+  // Preserve repeated values so strict Zod validation rejects them rather than choosing one.
+  const query = Object.fromEntries([...new Set(params.keys())].map(key => {
+    const values = params.getAll(key);
+    return [key, values.length === 1 ? values[0] : values];
+  }));
+  const result = adminUsersQuerySchema.safeParse(query);
+  if (result.success) return result.data;
+  throw new HttpError(400, "Los parámetros de paginación no son válidos.", {
+    errors: result.error.issues.flatMap(issue => issue.code === "unrecognized_keys"
+      ? issue.keys.map(field => ({ source: "query", field, code: "unknown_field", detail: "Parámetro de consulta no admitido." }))
+      : [{ source: "query", field: issue.path[0], code: "invalid_value", detail: "Se requiere un entero positivo dentro del intervalo admitido." }]),
   });
 }

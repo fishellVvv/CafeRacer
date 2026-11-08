@@ -26,6 +26,22 @@ export async function findSessionUser(id) {
   return row;
 }
 
+const adminUserColumns = `usr_id, usr_name, usr_last_name, usr_phone, usr_email,
+  usr_active, usr_administrative_role, usr_est_managed_id`;
+
+export async function findAdminUsers({ page, pageSize }) {
+  const offset = (BigInt(page - 1) * BigInt(pageSize)).toString();
+  const { rows } = await pool.query(`SELECT ${adminUserColumns} FROM public.users
+    ORDER BY usr_id ASC LIMIT $1 OFFSET $2`, [pageSize + 1, offset]);
+  return rows;
+}
+
+export async function findAdminUser(id) {
+  const { rows: [row] } = await pool.query(`SELECT ${adminUserColumns}
+    FROM public.users WHERE usr_id=$1`, [id]);
+  return row;
+}
+
 export async function findOwnProfile(context) {
   const { rows: [row] } = await pool.query(`
     SELECT usr_id, usr_name, usr_last_name, usr_phone, usr_email

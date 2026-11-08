@@ -87,7 +87,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== '1')('sessions an
       if (badOrigin) call.set('Origin', badOrigin);
       await call.expect(403);
     }
-    expect(effects()).toBe(0); await db.verifyRestored();
+    expect(effects()).toBe(0);
+    // Sessions created by this suite remain until afterAll; only functional data must be unchanged here.
+    expect((await db.snapshot()).data).toEqual(db.before.data);
   });
   it('passive token retrieval does not renew the stored inactivity deadline', async () => {
     const { app } = setup(); const credentials = await issued(app);

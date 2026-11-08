@@ -1,5 +1,6 @@
 import { Router, json } from "express";
-import { createUser, getOwnProfile, patchOwnProfile, changeOwnEmail, changeOwnPassword } from "./users.controller.js";
+import { createUser, getOwnProfile, patchOwnProfile, changeOwnEmail, changeOwnPassword, listAdminUsers, getAdminUser } from "./users.controller.js";
+import { requireGeneralAdministrator } from "../../middleware/authorization.js";
 
 export const usersRouter = Router();
 // Valid JSON scalars/arrays fail Zod with 422; malformed JSON remains 400.
@@ -8,3 +9,8 @@ usersRouter.get("/me", getOwnProfile);
 usersRouter.patch("/me", json({ strict: false }), patchOwnProfile);
 usersRouter.post("/me/email-change", json({ strict: false }), changeOwnEmail);
 usersRouter.post("/me/password-change", json({ strict: false }), changeOwnPassword);
+
+export const adminUsersRouter = Router();
+adminUsersRouter.use(requireGeneralAdministrator);
+adminUsersRouter.get("/", listAdminUsers);
+adminUsersRouter.get("/:id", getAdminUser);

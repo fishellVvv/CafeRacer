@@ -1,14 +1,25 @@
 import { hashPassword, verifyPassword } from "../../security/passwords.js";
-import { insertUser, findOwnProfile, updateOwnProfile, lockOwnCredentials, lockOwnSession, updateOwnEmail, updateOwnPassword, deleteUserSessions } from "./users.repository.js";
+import { insertUser, findOwnProfile, updateOwnProfile, lockOwnCredentials, lockOwnSession, updateOwnEmail, updateOwnPassword, deleteUserSessions, findAdminUsers, findAdminUser } from "./users.repository.js";
 import { insertUserCreditAccount } from "../credits/credits.repository.js";
 import { pool } from "../../db/pool.js";
 import { isSessionContext } from "../auth/auth.service.js";
-import { toAccountProfile } from "./users.mapper.js";
+import { toAccountProfile, toAdminUser } from "./users.mapper.js";
 import { sessionDeadline } from "../../security/session-lifetime.js";
 
 export class DuplicateEmailError extends Error {}
 export class ProfileAuthenticationError extends Error {}
 export class IncorrectPasswordError extends Error {}
+
+export async function listUsers(pagination) {
+  const rows = await findAdminUsers(pagination);
+  return { items: rows.slice(0, pagination.pageSize).map(toAdminUser),
+    pagination: { ...pagination, hasNextPage: rows.length > pagination.pageSize } };
+}
+
+export async function getUser(id) {
+  const row = await findAdminUser(id);
+  return row ? toAdminUser(row) : null;
+}
 
 export async function registerUser(data, transactionClient) {
   const passwordHash = await hashPassword(data.password);
