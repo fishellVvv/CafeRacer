@@ -1,8 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import { getCsrf } from "../../../auth/auth.js";
-import { anonymousSession, replaceSession, sessionKey } from "../../../auth/session.js";
+import { useLayoutEffect, useRef, useState } from "react";
+import { useCredentialChange } from "../useCredentialChange.js";
 import { changeEmail, validateEmailChange } from "./email-change.js";
 import formStyles from "../ProfilePage.module.css";
 import styles from "./EmailChange.module.css";
@@ -13,31 +10,17 @@ const fields = [
 ];
 
 export default function EmailChange({ profile, disabled, onActiveChange, beginSessionTransition, cancelSessionTransition }) {
-  const client = useQueryClient(), navigate = useNavigate();
-  const [open, setOpen] = useState(false), [pending, setPending] = useState(false), [feedback, setFeedback] = useState(null), [errors, setErrors] = useState({});
-  const form = useRef(null), message = useRef(null), toggle = useRef(null), busy = useRef(false), request = useRef(null), operation = useRef(null);
+  const { pending, busy, run } = useCredentialChange({ userId: profile.id, beginSessionTransition, cancelSessionTransition });
+  const [open, setOpen] = useState(false), [feedback, setFeedback] = useState(null), [errors, setErrors] = useState({});
+  const form = useRef(null), message = useRef(null), toggle = useRef(null);
   const opened = useRef(false);
-  useEffect(() => () => {
-    request.current?.abort();
-    const current = operation.current;
-    if (current?.submitted) void replaceSession(client, null, { expected: current.session });
-  }, [client]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const first = fields.find(field => errors[field.name]);
     if (first) form.current?.elements.namedItem(first.name)?.focus();
     else if (feedback) message.current?.focus();
     else if (open) { opened.current = true; form.current?.elements.namedItem("newEmail")?.focus(); }
     else if (opened.current) toggle.current?.focus();
   }, [open, errors, feedback]);
-
-  async function leave(notice, value, source) {
-    operation.current.submitted = false;
-    // The boundary yields navigation until cleanup finishes, preserving the safe notice.
-    beginSessionTransition();
-    if (await replaceSession(client, value, { expected: source })) {
-      navigate("/iniciar-sesion", { replace: true, state: { notice } });
-    } else cancelSessionTransition();
-  }
 
   async function submit(event) {
     event.preventDefault();
@@ -49,25 +32,12 @@ export default function EmailChange({ profile, disabled, onActiveChange, beginSe
       values.currentPassword = "";
       setFeedback("Revisa los campos indicados e introduce de nuevo la contraseña."); return;
     }
-    busy.current = true; setPending(true); setFeedback(null);
-    const controller = new AbortController(), source = client.getQueryData(sessionKey);
-    request.current = controller; operation.current = { submitted: false, session: source };
-    const current = () => !controller.signal.aborted && source?.authenticated && source.user.id === profile.id && client.getQueryData(sessionKey) === source;
+    setFeedback(null);
     try {
-      {
-        const csrfToken = await getCsrf({ signal: controller.signal });
-        if (!current()) return;
-        operation.current.submitted = true;
-        await changeEmail(profile.id, values, { csrfToken, signal: controller.signal });
-      }
-      if (current()) await leave("email-updated", anonymousSession, source);
-    } catch (error) {
-      if (!current()) return;
-      if (error.uncertain || (operation.current.submitted && error.name === "AbortError")) {
-        await leave("email-change-uncertain", null, source); return;
-      }
-      operation.current.submitted = false;
-      if (error.status === 401) { await leave("email-change-auth-required", anonymousSession, source); return; }
+      const error = await run(options => changeEmail(profile.id, values, options), {
+        success: "email-updated", uncertain: "email-change-uncertain", unauthenticated: "email-change-auth-required",
+      });
+      if (!error) return;
       setErrors(error.status === 409 ? { newEmail: "Ya existe una cuenta con ese correo electrónico." } : error.fieldErrors ?? {});
       setFeedback(error.status === 403
         ? "No se ha podido autorizar el cambio. Comprueba la contraseña actual y la sesión, e introduce de nuevo la contraseña antes de intentarlo."
@@ -75,8 +45,7 @@ export default function EmailChange({ profile, disabled, onActiveChange, beginSe
           : error.status === 422 ? "El servidor ha rechazado los datos. Revísalos e introduce de nuevo la contraseña."
             : "No se ha podido preparar el cambio. Revisa la conexión e introduce de nuevo la contraseña antes de intentarlo.");
     } finally {
-      values.currentPassword = ""; busy.current = false;
-      if (!controller.signal.aborted) setPending(false);
+      values.currentPassword = "";
     }
   }
 

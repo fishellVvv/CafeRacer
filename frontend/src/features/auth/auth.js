@@ -14,8 +14,13 @@ export function validateContact(values) {
 export function validateCredentials(values) {
   const errors = {};
   if (typeof values.email !== "string" || values.email.includes("\0") || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(values.email.trim())) errors.email = credentialMessages.email;
-  if (typeof values.password !== "string" || [...values.password].length < 15 || [...values.password].length > 128) errors.password = credentialMessages.password;
+  const passwordError = validatePassword(values.password);
+  if (passwordError) errors.password = passwordError;
   return errors;
+}
+
+export function validatePassword(value) {
+  if (typeof value !== "string" || [...value].length < 15 || [...value].length > 128) return credentialMessages.password;
 }
 
 export function isIdentifier(value) {

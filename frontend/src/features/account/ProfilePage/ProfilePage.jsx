@@ -6,6 +6,7 @@ import { anonymousSession, replaceSession, sessionKey } from "../../auth/session
 import { editableFields, profileKey, profileOptions, updateProfile } from "./profile.js";
 import styles from "./ProfilePage.module.css";
 import EmailChange from "./EmailChange/EmailChange.jsx";
+import PasswordChange from "./PasswordChange/PasswordChange.jsx";
 
 const fields = [
   { name: "name", label: "Nombre", autoComplete: "given-name" },
@@ -17,7 +18,7 @@ export default function ProfilePage() {
   const user = useOutletContext(), client = useQueryClient();
   const query = useQuery(profileOptions(user.id));
   const [mode, setMode] = useState("reading"), [feedback, setFeedback] = useState(null), [errors, setErrors] = useState({});
-  const [emailEditing, setEmailEditing] = useState(false);
+  const [activeCredential, setActiveCredential] = useState(null);
   const form = useRef(null), message = useRef(null), request = useRef(null), busy = useRef(false), editButton = useRef(null);
   const mounted = useRef(true);
   const session = client.getQueryData(sessionKey);
@@ -126,10 +127,14 @@ export default function ProfilePage() {
           <dl className={styles.details}>{fields.map(field => <div key={field.name}>
             <dt>{field.label}</dt><dd>{query.data[field.name]}</dd>
           </div>)}</dl>
-          <button ref={editButton} className={styles.button} type="button" disabled={emailEditing}
+          <button ref={editButton} className={styles.button} type="button" disabled={!!activeCredential}
             onClick={() => { setMode("editing"); setFeedback(null); }}>Editar perfil</button>
         </> : <button className={styles.button} type="button" onClick={check}>Comprobar datos</button>}
-        <EmailChange profile={query.data} disabled={mode !== "reading"} onActiveChange={setEmailEditing}
+        <EmailChange profile={query.data} disabled={mode !== "reading" || activeCredential === "password"}
+          onActiveChange={active => setActiveCredential(active ? "email" : null)}
+          beginSessionTransition={user.beginSessionTransition} cancelSessionTransition={user.cancelSessionTransition} />
+        <PasswordChange userId={user.id} disabled={mode !== "reading" || activeCredential === "email"}
+          onActiveChange={active => setActiveCredential(active ? "password" : null)}
           beginSessionTransition={user.beginSessionTransition} cancelSessionTransition={user.cancelSessionTransition} />
       </>}
   </section>;

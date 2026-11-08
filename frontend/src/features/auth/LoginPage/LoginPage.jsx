@@ -15,12 +15,16 @@ const notices = {
   "email-updated": "El correo electrónico se ha actualizado. Vuelve a iniciar sesión con el nuevo correo.",
   "email-change-uncertain": "No se ha podido confirmar el cambio de correo. Comprueba la sesión antes de continuar. Si ya no está activa, intenta acceder con el nuevo correo; si no funciona, prueba con el anterior. No se repetirá el cambio automáticamente.",
   "email-change-auth-required": "La sesión ya no está activa. Vuelve a iniciar sesión para consultar tu perfil.",
+  "password-updated": "La contraseña se ha actualizado. Vuelve a iniciar sesión con tu nueva contraseña.",
+  "password-change-uncertain": "No se ha podido confirmar el cambio de contraseña. Comprueba la sesión antes de continuar. Si ya no está activa, intenta acceder con la nueva contraseña; si no funciona, prueba con la anterior. No se repetirá el cambio automáticamente.",
+  "password-change-auth-required": "La sesión ya no está activa. Vuelve a iniciar sesión para consultar tu perfil.",
 };
 
 export default function LoginPage() {
   const client = useQueryClient(), session = useSession();
   const location = useLocation(), notice = Object.hasOwn(notices, location.state?.notice) ? location.state.notice : null;
-  const uncertain = notice === "email-change-uncertain";
+  const uncertain = ["email-change-uncertain", "password-change-uncertain"].includes(notice);
+  const successNotice = ["email-updated", "password-updated"].includes(notice);
   const [loggedIn, setLoggedIn] = useState(false);
   const noticeMessage = useRef(null);
   const form = useRef(null), message = useRef(null), request = useRef(null), busy = useRef(false);
@@ -113,9 +117,10 @@ export default function LoginPage() {
         <p className={styles.introduction}>Accede con tu correo electrónico y contraseña.</p>
       </header>
       <div className={styles.panel}>
-        {notice && <p ref={noticeMessage} tabIndex={-1} role={notice === "email-updated" ? "status" : "alert"}
-          className={`${styles.message} ${notice === "email-updated" ? styles.success : styles.error}`}>{notices[notice]}</p>}
-        {authenticated && uncertain && <p className={styles.alternative}>La sesión sigue activa. <Link to="/cuenta/perfil">Comprobar el correo en mi perfil</Link> antes de solicitar otro cambio.</p>}
+        {notice && <p ref={noticeMessage} tabIndex={-1} role={successNotice ? "status" : "alert"}
+          className={`${styles.message} ${successNotice ? styles.success : styles.error}`}>{notices[notice]}</p>}
+        {authenticated && uncertain && <p className={styles.alternative}>La sesión sigue activa. {notice === "password-change-uncertain" && "Esta consulta no confirma si la contraseña cambió. "}
+          <Link to="/cuenta/perfil">{notice === "password-change-uncertain" ? "Volver a mi perfil" : "Comprobar el correo en mi perfil"}</Link> antes de solicitar otro cambio.</p>}
         {visibleFeedback && <div ref={message} tabIndex={-1} role="alert"
           className={`${styles.message} ${styles.error}`}>
           <h2 className={styles.messageTitle}>Revisa el acceso</h2>

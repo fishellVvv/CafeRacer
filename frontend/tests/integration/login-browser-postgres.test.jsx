@@ -36,6 +36,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       ["emailChange", new URL("../../src/features/account/ProfilePage/EmailChange/EmailChange.jsx", import.meta.url)],
       ["emailTransport", new URL("../../src/features/account/ProfilePage/EmailChange/email-change.js", import.meta.url)],
       ["emailStyles", new URL("../../src/features/account/ProfilePage/EmailChange/EmailChange.module.css", import.meta.url)],
+      ["credentialChange", new URL("../../src/features/account/ProfilePage/useCredentialChange.js", import.meta.url)],
+      ["passwordChange", new URL("../../src/features/account/ProfilePage/PasswordChange/PasswordChange.jsx", import.meta.url)],
+      ["passwordTransport", new URL("../../src/features/account/ProfilePage/PasswordChange/password-change.js", import.meta.url)],
+      ["passwordStyles", new URL("../../src/features/account/ProfilePage/PasswordChange/PasswordChange.module.css", import.meta.url)],
       ["routes", new URL("../../src/app/App/App.jsx", import.meta.url)],
       ["login", new URL("../../src/features/auth/LoginPage/login.js", import.meta.url)],
       ["transport", new URL("../../src/features/auth/auth.js", import.meta.url)],
@@ -365,6 +369,107 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
         evidence.run.emailChange = { realPostgreSQL: true, confirmedChange: true, bothSessionsRevoked: true,
           viewports: [1440, 390], generic403: true, committedResponseLost: true, explicitGetRecovery: true,
           successfulPosts: 2, rejectedPosts: 1, automaticPostRetries: 0 };
+      });
+    } finally { await page.close(); await otherContext.close(); }
+  }, 30000);
+
+  it("changes password from IF-14 and recovers through GET after a real 204 acknowledgement is withheld", async () => {
+    const page = await context.newPage(), otherContext = await browser.newContext(), other = await otherContext.newPage();
+    const replacement = "  clave nueva e\u0301 ficticia 🔒  ", finalPassword = "  clave final e\u0301 ficticia 🔑  ";
+    let posts = 0;
+    page.on("request", request => { if (new URL(request.url()).pathname === "/api/v1/users/me/password-change" && request.method() === "POST") posts++; });
+    const signIn = async target => {
+      await target.goto(origin + "/iniciar-sesion"); await target.getByRole("form", { name: "Inicio de sesión" }).waitFor();
+      await target.getByLabel("Correo electrónico", { exact: true }).fill(recoveredEmail);
+      await target.getByLabel("Contraseña", { exact: true }).fill(password);
+      await target.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+      await target.getByRole("heading", { name: "Hola, Eva perfil 李." }).waitFor();
+    };
+    const openForm = async () => {
+      await page.getByRole("link", { name: "Perfil", exact: true }).click();
+      await page.getByRole("button", { name: "Cambiar contraseña", exact: true }).click();
+    };
+    try {
+      await evidence.check("IF-14 password form: mutually exclusive editing, generic real 403, cleared fields, keyboard and responsive presentation", async () => {
+        await signIn(page); await signIn(other); await openForm();
+        expect(await page.getByRole("button", { name: "Editar perfil" }).isDisabled()).toBe(true);
+        expect(await page.getByRole("button", { name: "Cambiar correo electrónico" }).isDisabled()).toBe(true);
+        await page.getByRole("button", { name: "Confirmar cambio de contraseña" }).click();
+        expect(await page.getByLabel("Contraseña actual").evaluate(el => el === document.activeElement)).toBe(true);
+        await page.getByLabel("Contraseña actual").fill("contraseña equivocada");
+        await page.getByLabel("Contraseña nueva").fill(replacement);
+        const failure = page.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/users/me/password-change");
+        await page.getByRole("button", { name: "Confirmar cambio de contraseña" }).click();
+        expect((await failure).status()).toBe(403);
+        await page.getByRole("alert").filter({ hasText: "Comprueba la contraseña actual y la sesión" }).waitFor();
+        expect(await page.getByLabel("Contraseña actual").inputValue()).toBe(""); expect(await page.getByLabel("Contraseña nueva").inputValue()).toBe("");
+        for (const width of [1440, 390]) {
+          await page.setViewportSize({ width, height: 900 }); await page.evaluate(() => document.fonts.ready);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+          await page.getByLabel("Contraseña actual").focus(); await page.keyboard.press("Tab");
+          expect(await page.getByLabel("Contraseña nueva").evaluate(el => el === document.activeElement)).toBe(true);
+          expect((await page.getByLabel("Contraseña nueva").boundingBox()).height).toBeGreaterThanOrEqual(width < 768 ? 48 : 40);
+          await page.screenshot({ path: fileURLToPath(new URL(`./password-change-${width}.png`, resultFile("login-browser-postgres", "frontend"))), fullPage: true });
+        }
+      });
+      await evidence.check("a real empty 204 updates only the hash, revokes both sessions, redirects with confirmation and requires the exact new password", async () => {
+        const before = (await db.owner.query("SELECT * FROM public.users WHERE usr_email=$1", [recoveredEmail])).rows[0];
+        expect((await db.owner.query("SELECT sid FROM public.http_sessions WHERE sess->'user'->>'id'=$1", [before.usr_id])).rows).toHaveLength(2);
+        await page.getByLabel("Contraseña actual").fill(password); await page.getByLabel("Contraseña nueva").fill(replacement);
+        // Chrome exposes no resource body for 204. Inspect the real upstream response,
+        // then deliver it unchanged to the browser (one POST, no controlled response double).
+        let upstream;
+        await page.route("**/api/v1/users/me/password-change", async route => {
+          const response = await route.fetch();
+          upstream = { status: response.status(), bodyLength: (await response.body()).length };
+          await route.fulfill({ response });
+        });
+        const changed = page.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/users/me/password-change");
+        await page.getByRole("button", { name: "Confirmar cambio de contraseña" }).click();
+        expect((await changed).status()).toBe(204); expect(upstream).toEqual({ status: 204, bodyLength: 0 });
+        await page.unroute("**/api/v1/users/me/password-change");
+        await page.getByText("La contraseña se ha actualizado. Vuelve a iniciar sesión con tu nueva contraseña.", { exact: true }).waitFor();
+        await page.getByRole("form", { name: "Inicio de sesión" }).waitFor();
+        expect(new URL(page.url()).pathname).toBe("/iniciar-sesion");
+        expect((await context.cookies()).some(cookie => cookie.name === "caferacer.sid")).toBe(false);
+        const stored = (await db.owner.query("SELECT * FROM public.users WHERE usr_id=$1", [before.usr_id])).rows[0];
+        expect(stored).toEqual({ ...before, usr_password_hash: expect.stringMatching(/^\$argon2id\$/u) });
+        expect(stored.usr_password_hash).not.toBe(before.usr_password_hash);
+        expect((await db.owner.query("SELECT sid FROM public.http_sessions WHERE sess->'user'->>'id'=$1", [before.usr_id])).rows).toHaveLength(0);
+        await other.reload(); await other.getByRole("form", { name: "Inicio de sesión" }).waitFor();
+        await page.getByLabel("Correo electrónico", { exact: true }).fill(recoveredEmail);
+        await page.getByLabel("Contraseña", { exact: true }).fill(password);
+        await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+        await page.getByRole("alert").filter({ hasText: "No se ha podido iniciar sesión con los datos facilitados." }).waitFor();
+        await page.getByLabel("Contraseña", { exact: true }).fill(replacement);
+        await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+        await page.getByRole("heading", { name: "Hola, Eva perfil 李." }).waitFor(); expect(posts).toBe(2);
+      });
+      await evidence.check("controlled loss of a committed 204 keeps the outcome uncertain; explicit GET and manual login recover without repeating the POST", async () => {
+        await openForm(); await page.getByLabel("Contraseña actual").fill(replacement); await page.getByLabel("Contraseña nueva").fill(finalPassword);
+        let acknowledged = false;
+        await page.route("**/api/v1/users/me/password-change", async route => {
+          const response = await route.fetch(); acknowledged = response.status() === 204; await route.abort("failed");
+        });
+        await page.getByRole("button", { name: "Confirmar cambio de contraseña" }).click();
+        await page.getByText(/No se ha podido confirmar el cambio de contraseña/u).waitFor();
+        expect(acknowledged).toBe(true); expect(posts).toBe(3);
+        expect(await page.getByText(/La contraseña se ha actualizado/u).count()).toBe(0);
+        expect(await page.getByRole("form", { name: "Inicio de sesión" }).count()).toBe(0);
+        const check = page.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/auth/session");
+        await page.getByRole("button", { name: "Comprobar sesión", exact: true }).click();
+        expect(await (await check).json()).toEqual({ authenticated: false, user: null });
+        await page.getByRole("form", { name: "Inicio de sesión" }).waitFor(); expect(posts).toBe(3);
+        await page.unroute("**/api/v1/users/me/password-change");
+        await page.getByLabel("Correo electrónico", { exact: true }).fill(recoveredEmail);
+        await page.getByLabel("Contraseña", { exact: true }).fill(finalPassword);
+        await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+        await page.getByRole("heading", { name: "Hola, Eva perfil 李." }).waitFor();
+        expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 });
+        await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click(); await page.getByText("Sesión cerrada.", { exact: true }).waitFor();
+        evidence.run.passwordChange = { realPostgreSQL: true, empty204: true, bothSessionsRevoked: true, oldPasswordRejected: true,
+          exactNewPasswordAccepted: true, viewports: [1440, 390], generic403: true, committedResponseLost: true,
+          explicitGetRecovery: true, successfulPosts: 2, rejectedPosts: 1, automaticPostRetries: 0 };
       });
     } finally { await page.close(); await otherContext.close(); }
   }, 30000);
