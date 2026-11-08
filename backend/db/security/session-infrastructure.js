@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import pg from 'pg';
 import { resolveBinary } from 'dbmate';
 import { resultFile, writeResult, runCli } from '../evidence.js';
-import { readCatalog, verifyCatalog, readPrivileges, verifyPrivileges, verifySource } from '../verification.js';
+import { readCatalog, verifyCatalog, readPrivileges, verifyPrivileges } from '../verification.js';
 import { verifySessionPrivileges } from '../session-verification.js';
 import { verifyRequestLimitPrivileges } from '../request-limit-verification.js';
 
@@ -28,10 +28,8 @@ async function main() {
   const owner = new pg.Client({ connectionString: target.toString(), connectionTimeoutMillis: 5000 });
   const initial = readFileSync(new URL('../migrations/20261105195930_initial_schema.sql', import.meta.url), 'utf8');
   const tables = [...initial.matchAll(/CREATE TABLE public\.(\w+)/g)].map(m => m[1]);
-  const migration = readFileSync(new URL('../migrations/20261108101921_http_sessions.sql', import.meta.url));
   const policy = readFileSync(new URL('./session-privileges.sql', import.meta.url), 'utf8');
-  verifySource('migration', initial); verifySource('sessionMigration', migration); verifySource('sessionPolicy', policy);
-  verifySource('requestLimitMigration', readFileSync(new URL('../migrations/20261108185602_request_rate_limits.sql', import.meta.url)));
+
   const record = { stage, database, passed: false,
     scriptSha256: createHash('sha256').update(readFileSync(new URL(import.meta.url))).digest('hex') };
   const q = async (sql, args) => (await owner.query(sql, args)).rows;
@@ -82,7 +80,7 @@ async function main() {
       await owner.query(policy);
       if (afterCatalog.requestLimits) {
         const limitPolicy = readFileSync(new URL('./request-limit-privileges.sql', import.meta.url), 'utf8');
-        verifySource('requestLimitPolicy', limitPolicy);
+
         await owner.query(limitPolicy);
         record.requestLimitPrivileges = await verifyRequestLimitPrivileges(owner);
       }

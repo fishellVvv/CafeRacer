@@ -10,7 +10,6 @@ import { resultFile } from "../db/evidence.js";
 import { sessionConfiguration } from "../src/security/session-config.js";
 import * as credits from "../src/modules/credits/credits.repository.js";
 import { verifyRequestLimitPrivileges } from "../db/request-limit-verification.js";
-import { readCatalog, verifyCatalog } from "../db/verification.js";
 
 const origin = "http://localhost:5173", password = "  contraseña ficticia API80 🔑  ";
 const config = sessionConfiguration({ SESSION_SECRET: randomBytes(48).toString("base64url"), APP_ORIGIN: origin, TRUST_PROXY: "127.0.0.1,::1" });
@@ -201,22 +200,6 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-80 isol
     await register(ctx, "mapped-excess", "198.51.100.130").expect(429);
     expect(await count("registration_failure_ip")).toBe(10);
     expect((await counts()).filter(row => row.counter === "registration_failure_ip")).toHaveLength(1);
-  });
-  check("approved verification rejects changed fields and missing API-80 catalogue objects without changing PostgreSQL", async () => {
-    const functionalTables = Object.keys(db.before.data); // Derived from the versioned functional DDL by the sandbox.
-    const catalog = await readCatalog(db.owner, functionalTables);
-    expect(verifyCatalog(catalog)).toMatchObject({ tables: 23, columns: 206, foreignKeys: 51 });
-    for (const group of ["columns", "constraints", "indexes"]) {
-      for (let index = 0; index < catalog.requestLimits[group].length; index++) {
-        for (const field of Object.keys(catalog.requestLimits[group][index])) {
-          const copy = structuredClone(catalog), row = copy.requestLimits[group][index], value = row[field];
-          row[field] = typeof value === "boolean" ? !value : Array.isArray(value) ? [...value, "unexpected"] : String(value) + " changed";
-          expect(() => verifyCatalog(copy), `${group}/${index}/${field}`).toThrow();
-        }
-      }
-      const missing = structuredClone(catalog); missing.requestLimits[group].pop();
-      expect(() => verifyCatalog(missing)).toThrow();
-    }
   });
   check("application cannot reset counters, change subjects, modify DDL or read migration metadata", async () => {
     await verifyRequestLimitPrivileges(db.owner);

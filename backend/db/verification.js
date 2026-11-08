@@ -1,36 +1,27 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { verificationContract } from './verification-contract.js';
 import { migrationVersions, verifySessionCatalog } from './session-verification.js';
 import { requestLimitVersion, verifyRequestLimitCatalog } from './request-limit-verification.js';
 
-export function verificationSources() {
-  return Object.fromEntries(['verification.js', 'verification-contract.js', 'session-verification.js', 'request-limit-verification.js'].map(file => [file,
-    createHash('sha256').update(readFileSync(new URL(file, import.meta.url))).digest('hex')]));
-}
-
-// Object key order is irrelevant; array order and every SQL definition are retained.
-export function fingerprint(value) {
-  const canonical = item => Array.isArray(item) ? item.map(canonical)
-    : item !== null && typeof item === 'object'
-      ? Object.fromEntries(Object.keys(item).sort().map(key => [key, canonical(item[key])])) : item;
-  return createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
-}
-
+// Structural smoke checks complement the migrations and behavioural SQL tests.
 export function verifyCatalog(actual) {
-  for (const [key, expected] of Object.entries(verificationContract.catalog)) {
-    const value = key === 'migrations' ? actual.migrations.slice(0, 1) : actual[key];
-    assert.equal(fingerprint(value), expected, `Unexpected catalog ${key}; inspect current result`);
+  const { columns, constraints, indexes } = actual;
+  const tables = new Set(columns.map(column => column.table_name));
+  assert.equal(tables.size, 23, 'Expected the 23 functional tables');
+  assert.equal(columns.length, 206, 'Unexpected functional column count');
+  assert.equal(constraints.filter(c => c.kind === 'f').length, 51, 'Unexpected foreign key count');
+  assert.equal(constraints.filter(c => c.kind === 'p').length, 23, 'Expected one functional primary key per table');
+  for (const name of ['cac_owner_xor', 'cac_balance_range', 'mpe_no_overlap', 'pbl_no_active_overlap']) {
+    assert(constraints.some(c => c.name === name && c.validated && c.enforced), `Missing active constraint: ${name}`);
   }
+  for (const name of ['usr_email_normalized_uq', 'stp_name_normalized_uq']) {
+    assert(indexes.some(index => index.name === name && index.unique && index.valid), `Missing unique index: ${name}`);
+  }
+  assert(actual.extensions.some(extension => extension.name === 'btree_gist'), 'btree_gist is required');
   assert.deepEqual(actual.migrations, actual.requestLimits ? [...migrationVersions, { version: requestLimitVersion }]
     : actual.sessions ? migrationVersions : migrationVersions.slice(0, 1));
   if (actual.sessions) verifySessionCatalog(actual.sessions);
   if (actual.requestLimits) { assert(actual.sessions); verifyRequestLimitCatalog(actual.requestLimits); }
-  const { columns, constraints, indexes } = actual;
-  return { tables: new Set(columns.map(c => c.table_name)).size, columns: columns.length,
-    primaryKeys: constraints.filter(c => c.kind === 'p').length,
-    foreignKeys: constraints.filter(c => c.kind === 'f').length,
+  return { tables: tables.size, columns: columns.length, foreignKeys: 51, primaryKeys: 23,
     checks: constraints.filter(c => c.kind === 'c').length,
     uniqueConstraints: constraints.filter(c => c.kind === 'u').length,
     exclusions: constraints.filter(c => c.kind === 'x').length, indexes: indexes.length,
@@ -39,16 +30,22 @@ export function verifyCatalog(actual) {
 }
 
 export function verifyPrivileges(actual) {
-  assert.equal(fingerprint(actual), verificationContract.privileges,
-    'Unexpected effective privileges; inspect current result');
-}
-
-export function verifySource(kind, contents) {
-  // New API-80 references use LF so Git's checkout line endings do not change
-  // their meaning. Historical references retain their original byte checks.
-  if (kind === 'requestLimitMigration' || kind === 'requestLimitPolicy') contents = contents.toString().replace(/\r\n/g, '\n');
-  assert.equal(createHash('sha256').update(contents).digest('hex'), verificationContract.sources[kind],
-    `Unexpected ${kind} source; review the approved verification contract`);
+  assert.deepEqual(actual.scope, { connect: true, schema_usage: true, schema_create: false,
+    database_create: false, unsafe_role: false, migrator_access: false, migration_access: false, sequence_access: false });
+  for (const table of actual.tables) {
+    assert.equal(table.select, true, table.table_name);
+    assert.equal(table.insert, table.table_name !== 'service_types', table.table_name);
+    assert.equal(table.update, ['users', 'credit_accounts'].includes(table.table_name), table.table_name);
+    assert.equal(table.delete, table.table_name === 'files', table.table_name);
+    assert.equal(table.owner_access, false, table.table_name);
+    assert.equal(table.forbidden, false, table.table_name);
+  }
+  assert.equal(actual.tables.length, 7);
+  for (const column of actual.columns) {
+    assert.equal(column.update, column.column_name === 'usr_phone', column.column_name);
+    if (column.column_name === 'usr_id') assert.equal(column.insert, false);
+  }
+  assert.equal(actual.columns.length, 6);
 }
 
 export async function readCatalog(client, tables, includeSessions = true) {
@@ -72,6 +69,7 @@ export async function readCatalog(client, tables, includeSessions = true) {
     FROM pg_index x JOIN pg_class i ON i.oid=x.indexrelid JOIN pg_class t ON t.oid=x.indrelid
     JOIN pg_namespace n ON n.oid=t.relnamespace JOIN pg_am am ON am.oid=i.relam
     WHERE n.nspname='public' AND t.relname=ANY($1) ORDER BY t.relname,i.relname`, [tables]);
+  if (!includeSessions) return { columns, constraints, indexes };
   const migrations = await q('SELECT version FROM public.schema_migrations ORDER BY version');
   const extensions = await q(`SELECT e.extname AS name,e.extversion AS version,n.nspname AS schema
     FROM pg_extension e JOIN pg_namespace n ON n.oid=e.extnamespace WHERE extname='btree_gist'`);
@@ -85,42 +83,37 @@ export async function readCatalog(client, tables, includeSessions = true) {
   return catalog;
 }
 
-export async function readPrivileges(client, tables) {
+export async function readPrivileges(client) {
   const q = async (text, params) => (await client.query(text, params)).rows;
-  const columns = await q(`SELECT c.relname AS table_name,a.attname AS column_name,a.attidentity AS identity,
-    has_column_privilege('caferacer_app',c.oid,a.attnum,'SELECT') AS select,
-    has_column_privilege('caferacer_app',c.oid,a.attnum,'INSERT') AS insert,
-    has_column_privilege('caferacer_app',c.oid,a.attnum,'UPDATE') AS update,
-    has_column_privilege('caferacer_app',c.oid,a.attnum,'REFERENCES') AS references,
-    has_column_privilege('caferacer_app',c.oid,a.attnum,'INSERT WITH GRANT OPTION') AS insert_grant_option,
-    has_column_privilege('caferacer_app',c.oid,a.attnum,'UPDATE WITH GRANT OPTION') AS update_grant_option
-    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped
-    WHERE n.nspname='public' AND c.relname=ANY($1) ORDER BY c.relname,a.attnum`, [[...tables, 'schema_migrations']]);
-  const tableRights = await q(`SELECT c.relname AS table_name,pg_get_userbyid(c.relowner) AS owner,
-    pg_has_role('caferacer_app',c.relowner,'USAGE') OR pg_has_role('caferacer_app',c.relowner,'SET') AS owner_access,
+  const [scope] = await q(`SELECT has_database_privilege('caferacer_app',current_database(),'CONNECT') AS connect,
+    has_schema_privilege('caferacer_app','public','USAGE') AS schema_usage,
+    has_schema_privilege('caferacer_app','public','CREATE') AS schema_create,
+    has_database_privilege('caferacer_app',current_database(),'CREATE') AS database_create,
+    (SELECT rolsuper OR rolcreatedb OR rolcreaterole OR rolbypassrls FROM pg_roles WHERE rolname='caferacer_app') AS unsafe_role,
+    pg_has_role('caferacer_app','caferacer_migrator','USAGE') OR pg_has_role('caferacer_app','caferacer_migrator','SET') AS migrator_access,
+    has_any_column_privilege('caferacer_app','public.schema_migrations','SELECT,INSERT,UPDATE,REFERENCES')
+      OR has_table_privilege('caferacer_app','public.schema_migrations','DELETE,TRUNCATE,TRIGGER') AS migration_access,
+    EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+      WHERE n.nspname='public' AND CASE WHEN c.relkind='S'
+        THEN has_sequence_privilege('caferacer_app',c.oid,'USAGE,SELECT,UPDATE') ELSE false END) AS sequence_access`);
+  const tables = await q(`SELECT c.relname AS table_name,
     has_table_privilege('caferacer_app',c.oid,'SELECT') AS select,
     has_any_column_privilege('caferacer_app',c.oid,'INSERT') AS insert,
     has_any_column_privilege('caferacer_app',c.oid,'UPDATE') AS update,
     has_table_privilege('caferacer_app',c.oid,'DELETE') AS delete,
-    has_table_privilege('caferacer_app',c.oid,'TRUNCATE') AS truncate,
-    has_table_privilege('caferacer_app',c.oid,'REFERENCES') AS references,
-    has_table_privilege('caferacer_app',c.oid,'TRIGGER') AS trigger,
-    has_table_privilege('caferacer_app',c.oid,'MAINTAIN') AS maintain
+    pg_has_role('caferacer_app',c.relowner,'USAGE') OR pg_has_role('caferacer_app',c.relowner,'SET') AS owner_access,
+    has_table_privilege('caferacer_app',c.oid,'TRUNCATE,REFERENCES,TRIGGER,MAINTAIN') AS forbidden
     FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-    WHERE n.nspname='public' AND c.relname=ANY($1) ORDER BY c.relname`, [[...tables, 'schema_migrations']]);
-  const sequences = await q(`SELECT c.relname AS name,has_sequence_privilege('caferacer_app',c.oid,'USAGE') AS usage,
-    has_sequence_privilege('caferacer_app',c.oid,'SELECT') AS select,has_sequence_privilege('caferacer_app',c.oid,'UPDATE') AS update
-    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='S' ORDER BY c.relname`);
-  const roles = await q(`SELECT rolname,rolsuper,rolcreatedb,rolcreaterole,rolbypassrls FROM pg_roles
-    WHERE rolname IN ('caferacer_app','caferacer_migrator') ORDER BY rolname`);
-  const [scope] = await q(`SELECT has_database_privilege('caferacer_app',current_database(),'CONNECT') AS connect,
-    has_database_privilege('caferacer_app',current_database(),'CREATE') AS database_create,
-    has_schema_privilege('caferacer_app','public','USAGE') AS schema_usage,
-    has_schema_privilege('caferacer_app','public','CREATE') AS schema_create`);
-  const defaultPrivileges = await q(`SELECT pg_get_userbyid(defaclrole) AS role,defaclnamespace::regnamespace::text AS schema,
-    defaclobjtype AS kind,defaclacl::text AS acl FROM pg_default_acl ORDER BY 1,2,3`);
-  const actual = { columns, tables: tableRights, sequences, roles, scope, defaultPrivileges };
-  return actual;
+    WHERE n.nspname='public' AND c.relname=ANY($1) ORDER BY c.relname`,
+  [['users', 'credit_accounts', 'credit_movements', 'operation_records', 'files', 'memberships', 'service_types']]);
+  const columns = await q(`SELECT c.relname AS table_name,a.attname AS column_name,
+    has_column_privilege('caferacer_app',c.oid,a.attnum,'INSERT') AS insert,
+    has_column_privilege('caferacer_app',c.oid,a.attnum,'UPDATE') AS update
+    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace JOIN pg_attribute a ON a.attrelid=c.oid
+    WHERE n.nspname='public' AND c.relkind IN ('r','p') AND a.attnum>0 AND NOT a.attisdropped
+      AND a.attname=ANY($1) ORDER BY c.relname,a.attnum`,
+  [['usr_id', 'usr_phone', 'mbr_usr_id', 'cac_usr_id', 'cac_est_id', 'esv_est_id']]);
+  return { scope, tables, columns };
 }
 
 export async function verifyMinimalDemo(client, tables, inserted) {

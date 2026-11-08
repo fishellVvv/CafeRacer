@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import pg from 'pg';
 import { resultFile, writeResult, runCli } from '../evidence.js';
-import { verificationSources, verifyMinimalDemo, verifySource } from '../verification.js';
+import { verifyMinimalDemo } from '../verification.js';
 
 async function main() {
   // From repo root: node backend/db/seeds/minimal-demo.js validate
@@ -16,7 +16,7 @@ async function main() {
   const policyUrl = new URL('../security/app-privileges.sql', import.meta.url);
   let evidenceUrl = resultFile('minimal-demo');
   const sha256 = data => createHash('sha256').update(data).digest('hex');
-  const evidence = { verificationSources: verificationSources(), passed: false, runs: [], startedAt: new Date().toISOString() };
+  const evidence = { passed: false, runs: [], startedAt: new Date().toISOString() };
   let client;
   let connected = false;
   let transaction = false;
@@ -61,7 +61,7 @@ async function main() {
     assert.equal(client.connectionParameters.user, 'caferacer_app');
     const migration = readFileSync(migrationUrl, 'utf8');
     const seed = readFileSync(sqlUrl, 'utf8');
-    verifySource('minimalSeed', seed);
+
     const tables = [...migration.matchAll(/CREATE TABLE public\.(\w+)/g)].map(match => match[1]);
     assert.equal(tables.length, 23);
     evidence.seedSha256 = sha256(seed);

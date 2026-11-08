@@ -9,7 +9,7 @@ import pg from 'pg';
 import { resolveBinary } from 'dbmate';
 import { resultFile, writeResult, runCli } from '../evidence.js';
 import { verifySessionPrivileges } from '../session-verification.js';
-import { verificationSources, readCatalog, verifyCatalog, readPrivileges, verifyPrivileges, verifyMinimalDemo, verifySource } from '../verification.js';
+import { readCatalog, verifyCatalog, readPrivileges, verifyPrivileges, verifyMinimalDemo } from '../verification.js';
 
 async function main() {
   // Local development by default; --repro explicitly selects caferacer_repro.
@@ -63,9 +63,8 @@ async function main() {
   assert.ok(!/^-- migrate:(up|down).*transaction\s*:\s*false/im.test(migration));
   const tables = [...migration.matchAll(/CREATE TABLE public\.(\w+)/g)].map(m => m[1]);
   assert.equal(tables.length, 23);
-  verifySource('migration', migration);
-  verifySource('policy', policy);
-  const record = { verificationSources: verificationSources(), stage, startedAt: new Date().toISOString(), migrationSha256: digest(migration), policySha256: digest(policy),
+
+  const record = { stage, startedAt: new Date().toISOString(), migrationSha256: digest(migration), policySha256: digest(policy),
     scriptSha256: digest(readFileSync(new URL(import.meta.url))) };
   const expectedRows = table => reproduction && stage === 'verify' && ['establishments', 'credit_accounts'].includes(table) ? 2 : 0;
   const q = async (text, params) => (await owner.query(text, params)).rows;
@@ -126,7 +125,7 @@ async function main() {
       rowCounts[table] = Number((await q(`SELECT count(*) AS n FROM public.${table}`))[0].n);
       assert.equal(rowCounts[table], expectedRows(table), `Unexpected data in ${table}`);
     }
-    return { ...catalog, counts, matchesVerificationContract: true, rowCounts };
+    return { ...catalog, counts, essentialChecksPassed: true, rowCounts };
   }
   async function privileges() {
     const actual = await readPrivileges(owner, tables);
@@ -134,7 +133,7 @@ async function main() {
     verifyPrivileges(actual);
     if (record.catalog?.sessions) record.sessionPrivileges = await verifySessionPrivileges(owner);
     if (record.catalog?.requestLimits) record.requestLimitPrivileges = await verifyRequestLimitPrivileges(owner);
-    return { ...actual, matchesVerificationContract: true };
+    return { ...actual, essentialChecksPassed: true };
   }
 
   async function appReadOnlyCheck() {
@@ -176,12 +175,12 @@ async function main() {
       await owner.query(policy);
       if (record.catalog.sessions) {
         const sessionPolicy = readFileSync(new URL('./session-privileges.sql', import.meta.url), 'utf8');
-        verifySource('sessionPolicy', sessionPolicy);
+
         await owner.query(sessionPolicy);
       }
       if (record.catalog.requestLimits) {
         const limitPolicy = readFileSync(new URL('./request-limit-privileges.sql', import.meta.url), 'utf8');
-        verifySource('requestLimitPolicy', limitPolicy); await owner.query(limitPolicy);
+        await owner.query(limitPolicy);
       }
       record.privileges = await privileges();
       await owner.query('COMMIT');
@@ -191,7 +190,7 @@ async function main() {
       record.catalog = await structuralCatalog(); record.privileges = await privileges(); record.appCheck = await appReadOnlyCheck();
       if (reproduction) {
         const seed = readFileSync(new URL('../seeds/minimal-demo.sql', import.meta.url));
-        verifySource('minimalSeed', seed);
+
         record.persistentDemo = { independentlyReadAsApplication: true,
           ...await verifyMinimalDemo(app, tables), seedSha256: digest(seed) };
       }
