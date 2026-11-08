@@ -140,7 +140,7 @@ async function main() {
   async function emptyData() {
     const objects = await q(owner, `SELECT relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname='public' AND relkind IN ('r','p','v','m','f') ORDER BY relname`);
-    assert.deepEqual(objects.map(r => r.relname), [...tables, 'schema_migrations', ...(objects.some(t => t.relname === 'http_sessions') ? ['http_sessions'] : [])].sort());
+    assert.deepEqual(objects.map(r => r.relname), [...tables, 'schema_migrations', ...(objects.some(t => t.relname === 'http_sessions') ? ['http_sessions'] : []), ...(objects.some(t => t.relname === 'request_rate_limits') ? ['request_rate_limits'] : [])].sort());
     const counts = {};
     for (const table of tables) {
       counts[table] = Number((await q(owner, `SELECT count(*) AS n FROM public.${identifier(table)}`))[0].n);

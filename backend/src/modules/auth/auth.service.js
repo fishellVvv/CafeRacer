@@ -10,27 +10,27 @@ const toSessionUser = user => ({ id: user.usr_id, name: user.usr_name,
   administrativeRole: user.usr_administrative_role, managedEstablishmentId: user.usr_est_managed_id });
 let dummyHash;
 
-export async function authenticate({ email, password }, establishSession) {
+export async function authenticate({ email, password }, establishSession, transactionClient) {
   // One process-local random dummy hash prevents skipping Argon2 for unknown accounts.
   // Initialize on the first attempt, whether or not the account exists. Never persist it.
   dummyHash ??= hashPassword(randomBytes(32).toString("base64url"));
-  const [user, fallback] = await Promise.all([findUserByEmail(email), dummyHash]);
+  const [user, fallback] = await Promise.all([findUserByEmail(email, transactionClient), dummyHash]);
   const matches = await verifyPassword(user?.usr_password_hash ?? fallback, password);
   if (!matches || !user?.usr_active) throw new InvalidCredentialsError();
-  const client = await pool.connect();
+  const client = transactionClient ?? await pool.connect();
   try {
-    await client.query("BEGIN");
+    if (!transactionClient) await client.query("BEGIN");
     // Serialize session creation with credential changes; recheck after any lock wait.
     const current = await lockLoginUser(client, user, email);
     if (!current) throw new InvalidCredentialsError();
     const context = toSessionUser(current);
     await establishSession(context, client);
-    await client.query("COMMIT");
+    if (!transactionClient) await client.query("COMMIT");
     return context;
   } catch (error) {
-    await client.query("ROLLBACK");
+    if (!transactionClient) await client.query("ROLLBACK");
     throw error;
-  } finally { client.release(); }
+  } finally { if (!transactionClient) client.release(); }
 }
 
 export function isSessionContext(previous) {

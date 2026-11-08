@@ -80,7 +80,7 @@ async function main() {
     const actualTables = await query(`SELECT c.relname FROM pg_class c
       JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname`);
-    assert.deepEqual(actualTables.map(row => row.relname), [...tables, 'schema_migrations', ...(actualTables.some(t => t.relname === 'http_sessions') ? ['http_sessions'] : [])].sort());
+    assert.deepEqual(actualTables.map(row => row.relname), [...tables, 'schema_migrations', ...(actualTables.some(t => t.relname === 'http_sessions') ? ['http_sessions'] : []), ...(actualTables.some(t => t.relname === 'request_rate_limits') ? ['request_rate_limits'] : [])].sort());
     const counts = async () => {
       const result = {};
       for (const table of tables) {

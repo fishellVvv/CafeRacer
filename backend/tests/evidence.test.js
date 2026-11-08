@@ -53,6 +53,18 @@ it('rejects changed SQL sources against an independently pinned reference', () =
   expect(() => verifySource('minimalSeed', Buffer.concat([sql, Buffer.from('\n-- changed')]))).toThrow();
 });
 
+it('preserves approved API-80 SQL references across checkout line endings while rejecting changed SQL', () => {
+  for (const [kind, file] of [
+    ['requestLimitMigration', '../db/migrations/20261108185602_request_rate_limits.sql'],
+    ['requestLimitPolicy', '../db/security/request-limit-privileges.sql'],
+  ]) {
+    const sql = readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(() => verifySource(kind, sql)).not.toThrow();
+    expect(() => verifySource(kind, sql.replace(/\n/g, '\r\n'))).not.toThrow();
+    expect(() => verifySource(kind, sql + '\n-- changed')).toThrow();
+  }
+});
+
 it('replaces a stale success when CLI setup fails without exposing the private cause', async () => {
   const previous = process.exitCode;
   vi.spyOn(console, 'error').mockImplementation(() => {});

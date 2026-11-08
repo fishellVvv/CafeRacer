@@ -7,12 +7,16 @@ import { authRouter } from "./modules/auth/auth.routes.js";
 import { usersRouter } from "./modules/users/users.routes.js";
 import { pool } from "./db/pool.js";
 import { sessionBoundary } from "./security/sessions.js";
+import { createRequestLimiter } from "./security/request-limits.js";
+import { requestLimitRepository } from "./security/request-limits.repository.js";
+import { accountRequestLimits, accountRequestLimitErrors } from "./middleware/account-request-limits.js";
 
-export function createApp({ sessionConfig, sessionPool = pool, sessionStore } = {}) {
+export function createApp({ sessionConfig, sessionPool = pool, sessionStore, requestLimiter = createRequestLimiter(requestLimitRepository(sessionPool)) } = {}) {
   const app = express();
   if (sessionConfig?.trustProxy) app.set('trust proxy', sessionConfig.trustProxy);
 
   app.use(requestContext);
+  app.use(accountRequestLimits(requestLimiter));
   app.use(sessionBoundary({ config: sessionConfig, pool: sessionPool, store: sessionStore }));
   app.use("/api/v1/users", usersRouter);
   app.use("/api/v1/auth", authRouter);
@@ -28,6 +32,7 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore } = 
     next(new HttpError(404, "No se ha encontrado el recurso solicitado."));
   });
 
+  app.use(accountRequestLimitErrors);
   app.use(errorHandler);
   return app;
 }

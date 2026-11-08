@@ -9,6 +9,7 @@ const titles = {
   413: "Contenido demasiado grande",
   415: "Tipo de contenido no admitido",
   422: "Contenido no procesable",
+  429: "Demasiadas solicitudes",
   500: "Error interno del servidor",
   503: "Servicio no disponible",
 };
@@ -26,10 +27,7 @@ export function errorHandler(error, req, res, next) {
   if (res.headersSent) return next(error);
 
   const expected = error instanceof HttpError && Object.hasOwn(titles, error.status);
-  const parserStatus = Object.hasOwn(parserErrors, error?.type)
-    ? parserErrors[error.type] : undefined;
-  const status = expected ? error.status
-    : parserStatus ?? (temporaryDatabaseErrors.has(error?.code) ? 503 : 500);
+  const status = errorStatus(error);
 
   if (status >= 500) {
     req.log.error({ event: "http.request.failed", err: error, status });
@@ -47,4 +45,10 @@ export function errorHandler(error, req, res, next) {
 
   if (expected && error.errors) problem.errors = error.errors;
   res.status(status).type("application/problem+json").json(problem);
+}
+
+export function errorStatus(error) {
+  if (error instanceof HttpError && Object.hasOwn(titles, error.status)) return error.status;
+  return Object.hasOwn(parserErrors, error?.type) ? parserErrors[error.type]
+    : temporaryDatabaseErrors.has(error?.code) ? 503 : 500;
 }

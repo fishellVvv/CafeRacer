@@ -6,18 +6,16 @@ import { recordSessionActivity } from "../../security/session-lifetime.js";
 import { saveSession } from "../../security/session-persistence.js";
 
 export async function createUser(req, res) {
-  if (!req.is("application/json")) throw new HttpError(415, "Se requiere contenido JSON.");
-  validateRegistrationQuery(req);
-  const data = validateRegistration(req.body);
-  let id;
-  try {
-    id = await registerUser(data);
-  } catch (error) {
-    if (error instanceof DuplicateEmailError) {
-      throw new HttpError(409, "Ya existe una cuenta con ese correo electrónico.");
+  const id = await req.runAccountRequest(async client => {
+    if (!req.is("application/json")) throw new HttpError(415, "Se requiere contenido JSON.");
+    validateRegistrationQuery(req);
+    const data = validateRegistration(req.body);
+    try { return await registerUser(data, client); }
+    catch (error) {
+      if (error instanceof DuplicateEmailError) throw new HttpError(409, "Ya existe una cuenta con ese correo electrónico.");
+      throw error;
     }
-    throw error;
-  }
+  });
   // Registration never authenticates the anonymous CSRF session.
   res.status(201).json({ id });
 }

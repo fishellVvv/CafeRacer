@@ -7,6 +7,7 @@ import { readTestTarget } from "./postgres-target.js";
 import { repoPath } from "./paths.js";
 import { readCatalog, verifyCatalog, readPrivileges, verifyPrivileges } from "../../db/verification.js";
 import { verifySessionPrivileges } from "../../db/session-verification.js";
+import { verifyRequestLimitPrivileges } from "../../db/request-limit-verification.js";
 
 const migration = readFileSync(repoPath("backend/db/migrations/20261105195930_initial_schema.sql"), "utf8");
 const tables = [...migration.matchAll(/CREATE TABLE public\.(\w+)\s*\(\s*(\w+)\s/gu)]
@@ -72,7 +73,8 @@ export class PostgresSandbox {
     const catalog = await readCatalog(this.owner, tables.map(t => t.table));
     verifyCatalog(catalog); verifyPrivileges(await readPrivileges(this.owner, tables.map(t => t.table)));
     if (catalog.sessions) await verifySessionPrivileges(this.owner);
-    assert.deepEqual(objects.map(r => r.relname), [...tables.map(t => t.table), "schema_migrations", ...(catalog.sessions ? ["http_sessions"] : [])].sort());
+    if (catalog.requestLimits) await verifyRequestLimitPrivileges(this.owner);
+    assert.deepEqual(objects.map(r => r.relname), [...tables.map(t => t.table), "schema_migrations", ...(catalog.sessions ? ["http_sessions"] : []), ...(catalog.requestLimits ? ["request_rate_limits"] : [])].sort());
     const { rows: versions } = await this.owner.query("SELECT version FROM public.schema_migrations ORDER BY version");
     assert.deepEqual(versions, catalog.migrations);
     const data = {};
@@ -91,7 +93,7 @@ export class PostgresSandbox {
     const { rows: acl } = await this.owner.query(`SELECT c.relname,c.relkind,c.relacl::text,c.relowner::regrole::text AS owner
       FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' ORDER BY c.relname`);
     const { rows: sequences } = await this.owner.query("SELECT sequencename,last_value FROM pg_sequences WHERE schemaname='public' ORDER BY sequencename");
-    assert.equal(columns.filter(c => !["schema_migrations", "http_sessions"].includes(c.relname)).length, 206);
+    assert.equal(columns.filter(c => !["schema_migrations", "http_sessions", "request_rate_limits"].includes(c.relname)).length, 206);
     assert.equal(constraints.filter(c => c.contype === "f").length, 51);
     return { data, catalogueSha256: hash({ columns, constraints, indexes, versions }), aclSha256: hash(acl), sequences };
   }
@@ -165,6 +167,11 @@ export class PostgresSandbox {
       catalogueSha256: after.catalogueSha256, aclSha256: after.aclSha256,
       sequencesChanged: after.sequences.filter((s, i) => s.last_value !== this.before.sequences[i].last_value)
         .map(s => ({ name: s.sequencename, before: this.before.sequences.find(b => b.sequencename === s.sequencename).last_value, after: s.last_value })) };
+  }
+
+  async clearRequestLimits() {
+    assert(this.before && this.locked, "An exclusively owned test sandbox is required");
+    await this.owner.query("DELETE FROM public.request_rate_limits");
   }
 
   async close() {

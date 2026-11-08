@@ -89,7 +89,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-66/67/7
       app = createApp({ sessionConfig: config, sessionPool: pool, sessionStore: store });
     });
   });
-  beforeEach(() => { logs = []; vi.spyOn(logger[pino.symbols.streamSym], "write").mockImplementation(line => logs.push(JSON.parse(line))); });
+  beforeEach(async () => {
+    await db.clearRequestLimits(); logs = []; vi.spyOn(logger[pino.symbols.streamSym], "write").mockImplementation(line => logs.push(JSON.parse(line))); });
   afterAll(async () => {
     try {
       if (store) await store.close(); if (pool) await pool.end();
@@ -103,6 +104,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-66/67/7
           await db.owner.query("DELETE FROM public.users WHERE usr_id=ANY($1::bigint[])", [[...users]]);
           await db.owner.query("COMMIT");
         } catch (error) { await db.owner.query("ROLLBACK"); throw error; }
+        await db.clearRequestLimits();
         evidence.run.database = await db.verifyRestored({ registeredUsers: true });
         evidence.run.technicalRowsRemaining = (await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n;
         expect(evidence.run.technicalRowsRemaining).toBe(0);

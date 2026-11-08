@@ -3,7 +3,7 @@ import session from "express-session";
 import argon2 from "argon2";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createApp } from "../src/app.js";
+import { createTestApp as createApp } from "./support/test-app.js";
 import { pool } from "../src/db/pool.js";
 import { logger } from "../src/logging/logger.js";
 import { sessionConfiguration } from "../src/security/session-config.js";

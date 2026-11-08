@@ -3,6 +3,8 @@
 export const verificationContract = Object.freeze({
   "format": 1,
   "sources": {
+    "requestLimitMigration": "69dff5ee6c79d4b54e609309fbb4c95e87ebdff7dc4d49b46ca6e4aa030feacf",
+    "requestLimitPolicy": "c1ea934303ff238d1094e98fa9b80fd658b85eb632d19ebc1bd1b55e8ee8fbc9",
     "sessionMigration": "fc80e4d6b4bfe200782ab8bba2b3b7f4fa5099fbce2bc1bba2ee4365da1e3cff",
     "sessionPolicy": "a791615d805ca8a3828f4a9c51ef0201f87495ffbb0ca6e9e08228f0ee34699c",
     "migration": "ecedd360b7760278e6cdef402d1f4c74b4319ef268ce5c5baff285543914d177",

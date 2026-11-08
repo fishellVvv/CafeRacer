@@ -1,3 +1,4 @@
+import { requestLimitVersion, verifyRequestLimitPrivileges } from "../request-limit-verification.js";
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -88,14 +89,14 @@ async function main() {
   async function emptyData() {
     const actual = await q(`SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname`);
-    assert.deepEqual(actual.map(r => r.relname), [...tables, 'schema_migrations', ...(actual.some(t => t.relname === 'http_sessions') ? ['http_sessions'] : [])].sort(), 'Unexpected public objects');
+    assert.deepEqual(actual.map(r => r.relname), [...tables, 'schema_migrations', ...(actual.some(t => t.relname === 'http_sessions') ? ['http_sessions'] : []), ...(actual.some(t => t.relname === 'request_rate_limits') ? ['request_rate_limits'] : [])].sort(), 'Unexpected public objects');
     const counts = {};
     for (const table of tables) {
       assert.match(table, /^[a-z_]+$/);
       counts[table] = Number((await q(`SELECT count(*) AS n FROM public.${table}`))[0].n);
       assert.equal(counts[table], 0, `Unexpected data in ${table}; refusing fixture tests`);
     }
-    assert.deepEqual(await q('SELECT version FROM public.schema_migrations ORDER BY version'), actual.some(t => t.relname === 'http_sessions') ? migrationVersions : migrationVersions.slice(0, 1));
+    assert.deepEqual(await q('SELECT version FROM public.schema_migrations ORDER BY version'), actual.some(t => t.relname === 'request_rate_limits') ? [...migrationVersions, {version: requestLimitVersion}] : actual.some(t => t.relname === 'http_sessions') ? migrationVersions : migrationVersions.slice(0, 1));
     return counts;
   }
   async function readPrivileges() {
@@ -192,6 +193,11 @@ async function main() {
         verifySource('sessionPolicy', sessionPolicy);
         await owner.query(sessionPolicy); await verifySessionPrivileges(owner);
       }
+      if ((await q("SELECT to_regclass('public.request_rate_limits') IS NOT NULL AS present"))[0].present) {
+        const limitPolicy = readFileSync(new URL('./request-limit-privileges.sql', import.meta.url), 'utf8');
+        verifySource('requestLimitPolicy', limitPolicy); await owner.query(limitPolicy);
+        await verifyRequestLimitPrivileges(owner);
+      }
       result.after = await readPrivileges();
       verifyPrivileges(result.after);
       await owner.query('COMMIT');
@@ -205,6 +211,10 @@ async function main() {
       }
     }
     if (sessionsInstalled) result.sessionPrivileges = await verifySessionPrivileges(owner);
+    if ((await q("SELECT to_regclass('public.request_rate_limits') IS NOT NULL AS present"))[0].present) {
+      result.requestLimitPrivileges = await verifyRequestLimitPrivileges(owner);
+    }
+
     result.rowsAfter = await emptyData();
     result.passed = true;
   } catch (error) {

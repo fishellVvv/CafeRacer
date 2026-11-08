@@ -4,7 +4,7 @@ import process from "node:process";
 import argon2 from "argon2";
 import pino from "pino";
 import request from "supertest";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { PostgresSandbox } from "./support/postgres-sandbox.js";
 import { installTestEnvironment } from "./support/postgres-target.js";
 import { integrationEvidence } from "./support/integration-evidence.js";
@@ -56,6 +56,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R01F01 regi
       evidence.run.hashProfile = { algorithm: "argon2id", memoryKiB: 65536, iterations: 3, lanes: 4, saltBytes: 16, tagBytes: 32 };
     });
   });
+  beforeEach(async () => { await db.clearRequestLimits(); });
   afterAll(async () => {
     try {
       if (store) await store.close();
@@ -71,6 +72,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R01F01 regi
           await db.owner.query("DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[])", [[...ownedSessions]]);
           await db.owner.query("COMMIT");
         } catch (error) { await db.owner.query("ROLLBACK"); throw error; }
+        await db.clearRequestLimits();
         evidence.run.database = await db.verifyRestored({ registeredUsers: true });
         const remaining = (await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n;
         expect(remaining).toBe(0); evidence.run.technicalRowsRemaining = remaining;

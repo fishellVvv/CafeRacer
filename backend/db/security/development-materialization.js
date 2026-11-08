@@ -1,3 +1,4 @@
+import { verifyRequestLimitPrivileges } from "../request-limit-verification.js";
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -132,6 +133,7 @@ async function main() {
     record.privileges = actual;
     verifyPrivileges(actual);
     if (record.catalog?.sessions) record.sessionPrivileges = await verifySessionPrivileges(owner);
+    if (record.catalog?.requestLimits) record.requestLimitPrivileges = await verifyRequestLimitPrivileges(owner);
     return { ...actual, matchesVerificationContract: true };
   }
 
@@ -176,6 +178,10 @@ async function main() {
         const sessionPolicy = readFileSync(new URL('./session-privileges.sql', import.meta.url), 'utf8');
         verifySource('sessionPolicy', sessionPolicy);
         await owner.query(sessionPolicy);
+      }
+      if (record.catalog.requestLimits) {
+        const limitPolicy = readFileSync(new URL('./request-limit-privileges.sql', import.meta.url), 'utf8');
+        verifySource('requestLimitPolicy', limitPolicy); await owner.query(limitPolicy);
       }
       record.privileges = await privileges();
       await owner.query('COMMIT');

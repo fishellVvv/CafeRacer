@@ -10,25 +10,28 @@ const regenerate = req => new Promise((resolve, reject) =>
   req.session.regenerate(error => error ? reject(error) : resolve()));
 
 export async function login(req, res) {
-  if (!req.is("application/json")) throw new HttpError(415, "Se requiere contenido JSON.");
-  validateAuthQuery(req);
-  const data = validateLogin(req.body);
   let user;
   try {
-    user = await authenticate(data, async (current, client) => {
-      // Save the regenerated session in the same transaction holding the user lock.
-      await regenerateSession(req, sid => deleteSession(client, sid));
-      startAuthenticatedLifetime(req.session);
-      req.session.user = current;
-      req.session.csrfToken = createCsrfToken();
-      await saveSession(req, (sid, session) => insertAuthenticatedSession(client, sid, session));
+    user = await req.runAccountRequest(async transactionClient => {
+      if (!req.is("application/json")) throw new HttpError(415, "Se requiere contenido JSON.");
+      validateAuthQuery(req);
+      const data = validateLogin(req.body);
+      try {
+        return await authenticate(data, async (current, client) => {
+          await regenerateSession(req, sid => deleteSession(client, sid));
+          startAuthenticatedLifetime(req.session);
+          req.session.user = current;
+          req.session.csrfToken = createCsrfToken();
+          await saveSession(req, (sid, session) => insertAuthenticatedSession(client, sid, session));
+        }, transactionClient);
+      } catch (error) {
+        if (error instanceof InvalidCredentialsError) throw new HttpError(401, "No se ha podido iniciar sesión con los datos facilitados.");
+        throw error;
+      }
     });
   } catch (error) {
     // Never implicitly persist after rollback or an uncertain COMMIT.
     req.session = null;
-    if (error instanceof InvalidCredentialsError) {
-      throw new HttpError(401, "No se ha podido iniciar sesión con los datos facilitados.");
-    }
     throw error;
   }
   // A regenerated SID otherwise triggers another save at res.end. This terminal

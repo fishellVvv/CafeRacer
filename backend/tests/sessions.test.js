@@ -3,7 +3,7 @@ import session from 'express-session';
 import { afterEach, describe, expect, it } from 'vitest';
 import { sessionConfiguration } from '../src/security/session-config.js';
 import { IDLE_LIMIT, ABSOLUTE_LIMIT, sessionDeadline, startAuthenticatedLifetime, recordSessionActivity } from '../src/security/session-lifetime.js';
-import { createApp } from '../src/app.js';
+import { createTestApp as createApp } from './support/test-app.js';
 import { createSessionStore } from '../src/security/sessions.js';
 import { sessionProbe } from './support/session-probe.js';
 

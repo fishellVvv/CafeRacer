@@ -9,6 +9,7 @@ import { resolveBinary } from 'dbmate';
 import { resultFile, writeResult, runCli } from '../evidence.js';
 import { readCatalog, verifyCatalog, readPrivileges, verifyPrivileges, verifySource } from '../verification.js';
 import { verifySessionPrivileges } from '../session-verification.js';
+import { verifyRequestLimitPrivileges } from '../request-limit-verification.js';
 
 async function main() {
   const stage = process.argv[2];
@@ -30,6 +31,7 @@ async function main() {
   const migration = readFileSync(new URL('../migrations/20261108101921_http_sessions.sql', import.meta.url));
   const policy = readFileSync(new URL('./session-privileges.sql', import.meta.url), 'utf8');
   verifySource('migration', initial); verifySource('sessionMigration', migration); verifySource('sessionPolicy', policy);
+  verifySource('requestLimitMigration', readFileSync(new URL('../migrations/20261108185602_request_rate_limits.sql', import.meta.url)));
   const record = { stage, database, passed: false,
     scriptSha256: createHash('sha256').update(readFileSync(new URL(import.meta.url))).digest('hex') };
   const q = async (sql, args) => (await owner.query(sql, args)).rows;
@@ -49,7 +51,7 @@ async function main() {
     assert.equal(identity.database, database); assert.equal(identity.role, 'caferacer_migrator'); assert.match(identity.version, /^18\./);
     const catalog = await readCatalog(owner, tables); verifyCatalog(catalog);
     const actualTables = await q("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname");
-    assert.deepEqual(actualTables.map(t => t.relname), [...tables, 'schema_migrations', ...(catalog.sessions ? ['http_sessions'] : [])].sort());
+    assert.deepEqual(actualTables.map(t => t.relname), [...tables, 'schema_migrations', ...(catalog.sessions ? ['http_sessions'] : []), ...(catalog.requestLimits ? ['request_rate_limits'] : [])].sort());
     verifyPrivileges(await readPrivileges(owner, tables));
     record.before = await functionalData();
     if (stage === 'migrate' || stage === 'dump') {
@@ -78,9 +80,18 @@ async function main() {
       await owner.query(`SELECT set_config('caferacer.expected_database',$1,true),
         set_config('caferacer.migrator_role','caferacer_migrator',true),set_config('caferacer.app_role','caferacer_app',true)`, [database]);
       await owner.query(policy);
+      if (afterCatalog.requestLimits) {
+        const limitPolicy = readFileSync(new URL('./request-limit-privileges.sql', import.meta.url), 'utf8');
+        verifySource('requestLimitPolicy', limitPolicy);
+        await owner.query(limitPolicy);
+        record.requestLimitPrivileges = await verifyRequestLimitPrivileges(owner);
+      }
       record.privileges = await verifySessionPrivileges(owner);
       await owner.query('COMMIT');
-    } else if (stage !== 'migrate') record.privileges = await verifySessionPrivileges(owner);
+    } else if (stage !== 'migrate') {
+      record.privileges = await verifySessionPrivileges(owner);
+      if (afterCatalog.requestLimits) record.requestLimitPrivileges = await verifyRequestLimitPrivileges(owner);
+    }
     verifyPrivileges(await readPrivileges(owner, tables));
     record.after = await functionalData(); assert.deepEqual(record.after, record.before);
     record.functionalDataUnchanged = true; record.migrations = afterCatalog.migrations;

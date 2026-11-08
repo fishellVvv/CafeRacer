@@ -3,9 +3,10 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { verificationContract } from './verification-contract.js';
 import { migrationVersions, verifySessionCatalog } from './session-verification.js';
+import { requestLimitVersion, verifyRequestLimitCatalog } from './request-limit-verification.js';
 
 export function verificationSources() {
-  return Object.fromEntries(['verification.js', 'verification-contract.js', 'session-verification.js'].map(file => [file,
+  return Object.fromEntries(['verification.js', 'verification-contract.js', 'session-verification.js', 'request-limit-verification.js'].map(file => [file,
     createHash('sha256').update(readFileSync(new URL(file, import.meta.url))).digest('hex')]));
 }
 
@@ -22,8 +23,10 @@ export function verifyCatalog(actual) {
     const value = key === 'migrations' ? actual.migrations.slice(0, 1) : actual[key];
     assert.equal(fingerprint(value), expected, `Unexpected catalog ${key}; inspect current result`);
   }
-  assert.deepEqual(actual.migrations, actual.sessions ? migrationVersions : migrationVersions.slice(0, 1));
+  assert.deepEqual(actual.migrations, actual.requestLimits ? [...migrationVersions, { version: requestLimitVersion }]
+    : actual.sessions ? migrationVersions : migrationVersions.slice(0, 1));
   if (actual.sessions) verifySessionCatalog(actual.sessions);
+  if (actual.requestLimits) { assert(actual.sessions); verifyRequestLimitCatalog(actual.requestLimits); }
   const { columns, constraints, indexes } = actual;
   return { tables: new Set(columns.map(c => c.table_name)).size, columns: columns.length,
     primaryKeys: constraints.filter(c => c.kind === 'p').length,
@@ -41,6 +44,9 @@ export function verifyPrivileges(actual) {
 }
 
 export function verifySource(kind, contents) {
+  // New API-80 references use LF so Git's checkout line endings do not change
+  // their meaning. Historical references retain their original byte checks.
+  if (kind === 'requestLimitMigration' || kind === 'requestLimitPolicy') contents = contents.toString().replace(/\r\n/g, '\n');
   assert.equal(createHash('sha256').update(contents).digest('hex'), verificationContract.sources[kind],
     `Unexpected ${kind} source; review the approved verification contract`);
 }
@@ -73,6 +79,8 @@ export async function readCatalog(client, tables, includeSessions = true) {
   if (includeSessions) {
     const [{ present }] = await q("SELECT to_regclass('public.http_sessions') IS NOT NULL AS present");
     catalog.sessions = present ? await readCatalog(client, ['http_sessions'], false) : null;
+    const [{ present: limits }] = await q("SELECT to_regclass('public.request_rate_limits') IS NOT NULL AS present");
+    catalog.requestLimits = limits ? await readCatalog(client, ['request_rate_limits'], false) : null;
   }
   return catalog;
 }

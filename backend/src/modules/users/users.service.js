@@ -10,25 +10,25 @@ export class DuplicateEmailError extends Error {}
 export class ProfileAuthenticationError extends Error {}
 export class IncorrectPasswordError extends Error {}
 
-export async function registerUser(data) {
+export async function registerUser(data, transactionClient) {
   const passwordHash = await hashPassword(data.password);
-  const client = await pool.connect();
+  const client = transactionClient ?? await pool.connect();
   try {
-    await client.query("BEGIN");
+    if (!transactionClient) await client.query("BEGIN");
     const id = await insertUser(client, data, passwordHash);
     await insertUserCreditAccount(client, id);
-    await client.query("COMMIT");
+    if (!transactionClient) await client.query("COMMIT");
     return id;
   } catch (error) {
     // Do not retry an uncertain COMMIT or expose driver details to the client.
-    await client.query("ROLLBACK");
+    if (!transactionClient) await client.query("ROLLBACK");
     // The normalized unique index also arbitrates concurrent registrations.
     if (error.code === "23505" && error.constraint === "usr_email_normalized_uq") {
       throw new DuplicateEmailError();
     }
     throw error;
   } finally {
-    client.release();
+    if (!transactionClient) client.release();
   }
 }
 

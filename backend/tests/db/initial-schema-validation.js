@@ -9,6 +9,7 @@ import { resolveBinary } from 'dbmate';
 import { resultFile, writeResult, runCli } from '../../db/evidence.js';
 import { verificationSources, verifyCatalog, verifySource, readCatalog, readPrivileges, verifyPrivileges } from '../../db/verification.js';
 import { migrationVersions, verifySessionPrivileges } from '../../db/session-verification.js';
+import { requestLimitVersion, verifyRequestLimitPrivileges } from '../../db/request-limit-verification.js';
 
 async function main() {
   // Deliberately limited to the disposable, local I00.2 test database.
@@ -63,13 +64,13 @@ async function main() {
     const found = await relations();
     const actual = found.filter(r => ['r', 'p', 'v', 'm', 'f'].includes(r.kind));
     assert.deepEqual(actual.map(r => `${r.schema}.${r.name}`).sort(),
-      [...tables, 'schema_migrations', ...(actual.some(t => t.name === 'http_sessions') ? ['http_sessions'] : [])].map(t => `public.${t}`).sort(), 'Unexpected tables/views');
+      [...tables, 'schema_migrations', ...(actual.some(t => t.name === 'http_sessions') ? ['http_sessions'] : []), ...(actual.some(t => t.name === 'request_rate_limits') ? ['request_rate_limits'] : [])].map(t => `public.${t}`).sort(), 'Unexpected tables/views');
     const counts = {};
     for (const table of tables) {
       counts[table] = Number((await q(`SELECT count(*) AS n FROM public.${identifier(table)}`))[0].n);
       assert.equal(counts[table], 0, `Refusing to proceed: ${table} contains data`);
     }
-    assert.deepEqual(await q('SELECT version FROM public.schema_migrations ORDER BY version'), actual.some(t => t.name === 'http_sessions') ? migrationVersions : [{ version }]);
+    assert.deepEqual(await q('SELECT version FROM public.schema_migrations ORDER BY version'), actual.some(t => t.name === 'request_rate_limits') ? [...migrationVersions, { version: requestLimitVersion }] : actual.some(t => t.name === 'http_sessions') ? migrationVersions : [{ version }]);
     return counts;
   }
 
@@ -177,8 +178,8 @@ async function main() {
     assert.equal(constraints.find(c => c.name === 'pbl_no_active_overlap')?.definition,
       "EXCLUDE USING gist (pbl_est_id WITH =, tstzrange(pbl_starts_at, pbl_ends_at, '[)'::text) WITH &&) WHERE (pbl_cancelled = false)");
     const migrations = await q('SELECT version FROM public.schema_migrations ORDER BY version');
-    const sessions = (await readCatalog(client, tables)).sessions;
-    assert.deepEqual(migrations, sessions ? migrationVersions : [{ version }]);
+    const { sessions, requestLimits } = await readCatalog(client, tables);
+    assert.deepEqual(migrations, requestLimits ? [...migrationVersions, { version: requestLimitVersion }] : sessions ? migrationVersions : [{ version }]);
     const extensions = await q(`SELECT e.extname AS name,e.extversion AS version,n.nspname AS schema
       FROM pg_extension e JOIN pg_namespace n ON n.oid=e.extnamespace WHERE extname='btree_gist'`);
     assert.deepEqual(extensions, [{ name: 'btree_gist', version: '1.8', schema: 'public' }]);
@@ -198,9 +199,9 @@ async function main() {
       has_sequence_privilege('caferacer_app',c.oid,'UPDATE') AS update
       FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname='public' AND c.relkind='S' ORDER BY c.relname`);
-    Object.assign(result.catalog, { counts, migrations, extensions, sessions });
-    verifyCatalog({ columns, constraints, indexes, migrations, extensions, sessions });
-    return { counts, columns, constraints, indexes, migrations, extensions, sessions, appPrivileges, appSequencePrivileges,
+    Object.assign(result.catalog, { counts, migrations, extensions, sessions, requestLimits });
+    verifyCatalog({ columns, constraints, indexes, migrations, extensions, sessions, requestLimits });
+    return { counts, columns, constraints, indexes, migrations, extensions, sessions, requestLimits, appPrivileges, appSequencePrivileges,
       appRoleSettable: (await q(`SELECT pg_has_role(current_user,'caferacer_app','SET') AS allowed`))[0].allowed };
   }
 
@@ -717,8 +718,14 @@ async function main() {
       const before = await catalog();
       assert.ok(before.sessions, 'Apply the current additive migrations before a complete reconstruction');
       result.before = before;
+      if (before.requestLimits) {
+        assert.equal(Number((await q('SELECT count(*) AS n FROM public.request_rate_limits'))[0].n), 0, 'Refusing reconstruction of existing counters');
+      }
       if (before.sessions) {
         assert.equal(Number((await q('SELECT count(*) AS n FROM public.http_sessions'))[0].n), 0, 'Refusing reconstruction of existing sessions');
+      }
+      if (before.requestLimits) dbmate('rollback');
+      if (before.sessions) {
         dbmate('rollback');
       }
       dbmate('rollback');
@@ -728,7 +735,7 @@ async function main() {
       dbmate('migrate');
       result.catalog = await catalog();
       result.rowCounts = await requireEmptyFunctionalData();
-      for (const key of ['columns', 'constraints', 'indexes', 'migrations', 'extensions', 'sessions']) {
+      for (const key of ['columns', 'constraints', 'indexes', 'migrations', 'extensions', 'sessions', 'requestLimits']) {
         assert.deepEqual(result.catalog[key], before[key], key);
       }
       await client.query('BEGIN');
@@ -742,6 +749,12 @@ async function main() {
         await client.query(sessionPolicy);
         await verifySessionPrivileges(client);
       }
+      if (result.catalog.requestLimits) {
+        const limitPolicy = readFileSync(new URL('../../db/security/request-limit-privileges.sql', import.meta.url), 'utf8');
+        verifySource('requestLimitPolicy', limitPolicy);
+        await client.query(limitPolicy);
+        await verifyRequestLimitPrivileges(client);
+      }
       result.privileges = await readPrivileges(client, tables);
       verifyPrivileges(result.privileges);
       assert.deepEqual(result.privileges, beforePrivileges);
@@ -749,6 +762,9 @@ async function main() {
       result.reconstructionIdentical = true;
     } else if (stage === 'down') {
       result.rowCountsBefore = await requireEmptyFunctionalData();
+      if ((await q("SELECT to_regclass('public.request_rate_limits') IS NOT NULL AS present"))[0].present) {
+        assert.equal(Number((await q('SELECT count(*) AS n FROM public.request_rate_limits'))[0].n), 0, 'Refusing deletion of existing counters');
+      }
       if ((await q("SELECT to_regclass('public.http_sessions') IS NOT NULL AS present"))[0].present) {
         assert.equal(Number((await q('SELECT count(*) AS n FROM public.http_sessions'))[0].n), 0, 'Refusing deletion of existing sessions');
       }

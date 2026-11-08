@@ -80,7 +80,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
       await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_email=$1", [address("inactive")]);
     });
   });
-  beforeEach(() => {
+  beforeEach(async () => {
+    await db.clearRequestLimits();
     const insert = authRepository.insertAuthenticatedSession;
     vi.spyOn(authRepository, "insertAuthenticatedSession").mockImplementation((client, id, value) => {
       sessions.add(id); return insert(client, id, value);
@@ -106,6 +107,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
           await db.owner.query("DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[])", [[...sessions]]);
           await db.owner.query("COMMIT");
         } catch (error) { await db.owner.query("ROLLBACK"); throw error; }
+        await db.clearRequestLimits();
         evidence.run.database = await db.verifyRestored({ registeredUsers: true });
         evidence.run.technicalRowsRemaining = (await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n;
         expect(evidence.run.technicalRowsRemaining).toBe(0);

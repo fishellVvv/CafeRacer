@@ -2,7 +2,7 @@ import request from "supertest";
 import session from "express-session";
 import pino from "pino";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
-import { createApp } from "../src/app.js";
+import { createTestApp as createApp } from "./support/test-app.js";
 import { pool } from "../src/db/pool.js";
 import { logger } from "../src/logging/logger.js";
 import { sessionConfiguration } from "../src/security/session-config.js";
