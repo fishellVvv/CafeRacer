@@ -1,6 +1,6 @@
 # 12 · Política de evidencias y verificación
 
-**Estado:** POLÍTICA REVISADA. Simplificación de las herramientas auxiliares pendiente de ejecución.
+**Estado:** política vigente; simplificación ejecutada en `4c4c370`, `29d1bd2` y `57973bb`, conforme a la revisión inicial de `5b2e73e`.
 
 ## 1. Criterios generales
 
@@ -33,7 +33,7 @@ En PostgreSQL se conservarán las verificaciones necesarias para demostrar que l
 
 No se exigirá mantener huellas SHA-256 del catálogo completo, contratos criptográficos de verificación ni comprobaciones exhaustivas de cada columna, índice o privilegio como condición general para desarrollar nuevas funcionalidades.
 
-Los verificadores existentes podrán simplificarse o retirarse mediante una refactorización específica, conservando las comprobaciones relevantes y la seguridad de los procedimientos de migración.
+Los verificadores actuales mantienen comprobaciones estructurales y de permisos relevantes, pruebas focalizadas de restricciones y mecanismos SQL concurrentes y las protecciones de destino y limpieza. Se retiraron los contratos criptográficos, los grandes arneses independientes y las pruebas heredadas redundantes; Dbmate sigue gestionando las migraciones.
 
 Las operaciones destructivas de prueba solo podrán realizarse sobre una base aislada y expresamente autorizada. Los procedimientos deben proteger los datos, las credenciales y los entornos que no formen parte de la intervención.
 
@@ -41,7 +41,7 @@ Las operaciones destructivas de prueba solo podrán realizarse sobre una base ai
 
 Las pruebas se ejecutarán conforme a AT-17 y a las instrucciones operativas de `AGENTS.md`, seleccionando las comprobaciones pertinentes para cada cambio.
 
-Los resultados rutinarios se conservarán, cuando sea necesario, en las ubicaciones temporales `test-results/`, excluidas de Git. No se requiere generar un informe persistente por cada ejecución.
+Vitest y Playwright comunican directamente resultados y errores; los ejecutores CLI utilizan salida breve y códigos de salida. No se generan informes JSON personalizados, hashes de fuentes ni capturas propias por rutina. Los artefactos temporales de las herramientas permanecen en `test-results/`, excluidos de Git.
 
 La [bitácora de desarrollo](10_bitacora_de_desarrollo.md) registrará de forma concisa:
 
@@ -52,12 +52,8 @@ La [bitácora de desarrollo](10_bitacora_de_desarrollo.md) registrará de forma 
 
 Los informes históricos conservan su valor como evidencia de las ejecuciones originales. No demuestran por sí mismos el estado de versiones posteriores.
 
-## 5. Aplicación y transición
+## 5. Aplicación
 
-Esta política sustituye las obligaciones anteriores de verificación exhaustiva, pero no elimina automáticamente las herramientas ya implementadas.
+La [guía del entorno local](11_entorno_local.md) describe los procedimientos operativos conservados. La [bitácora de simplificación](10_bitacora_de_desarrollo.md#simplificación-de-verificadores-pruebas-y-evidencias) registra commits, resultados comunicados y límites, sin alterar las ejecuciones históricas.
 
-La simplificación del código auxiliar se realizará de forma controlada, sin modificar las funcionalidades, la arquitectura, el modelo de datos ni las reglas de negocio confirmadas.
-
-La [guía del entorno local](11_entorno_local.md) deberá adaptarse a los procedimientos de verificación que finalmente se conserven. Hasta entonces, sus descripciones históricas no constituyen una exigencia de perpetuar la infraestructura existente.
-
-Las decisiones técnicas y la estrategia general de pruebas permanecen definidas en [AT-17](06_arquitectura.md#92-at-17--estrategia-de-pruebas). La presente política concreta su aplicación proporcionada y la conservación de evidencias.
+Se mantienen funcionalidades, arquitectura, modelo de datos, reglas de negocio y estrategia de [AT-17](06_arquitectura.md#92-at-17--estrategia-de-pruebas). La retirada de infraestructura auxiliar no supone el cierre de los incrementos funcionales pendientes.

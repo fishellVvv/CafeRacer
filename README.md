@@ -5,7 +5,7 @@
 **Alumno:** Víctor García Vigil  
 **Tutor:** José Manuel Prieto Gordo  
 **Curso:** 2026  
-**Estado:** Definición funcional consolidada · Diseños de datos y arquitectura cerrados documentalmente · Diseño previo de navegación e interfaces cerrado y aprobado · I00.1 e I00.2 versionados · Base frontend de I00.3 versionada, con revisión visual pendiente · API pública y listado/ficha React de I01.1–I01.5 implementados, con integración aislada y Chrome verificados en su alcance · Resto funcional y despliegue pendientes
+**Estado:** Definición funcional consolidada · Diseños de datos y arquitectura cerrados documentalmente · Diseño previo de navegación e interfaces cerrado y aprobado · I00.1 e I00.2 versionados · Base frontend de I00.3 versionada, con revisión visual pendiente · API pública y listado/ficha React de I01.1–I01.5 implementados, con integración aislada y Chrome verificados en su alcance · Registro, sesiones, perfil y cambios de credenciales React/API de I02 implementados; autorización por roles, administración, cierre de I02 y despliegue pendientes
 
 ## Descripción
 
@@ -102,7 +102,7 @@ Ejecutar desde la raíz del repositorio:
 npm run dev
 ```
 
-La configuración privada del backend incluye ahora `SESSION_SECRET` y `APP_ORIGIN`, además de PostgreSQL; puede prepararse desde [backend/.env.example](./backend/.env.example). El arranque valida el secreto y la política de origen/cookies. La tabla técnica de sesiones debe estar migrada y tener sus permisos aplicados según la [guía de sesiones y CSRF](./docs/11_entorno_local.md#10-sesiones-postgresql-y-csrf-primera-etapa-de-i02).
+La configuración privada del backend incluye ahora `SESSION_SECRET` y `APP_ORIGIN`, además de PostgreSQL; puede prepararse desde [backend/.env.example](./backend/.env.example). El arranque valida el secreto y la política de origen/cookies. Las tablas técnicas de sesiones y limitación de solicitudes deben estar migradas y tener sus permisos aplicados según la [guía de sesiones y CSRF](./docs/11_entorno_local.md#10-sesiones-postgresql-y-csrf-primera-etapa-de-i02).
 
 Este comando utiliza `concurrently` para iniciar Vite y Express desde una sola terminal. El proxy de desarrollo redirige `/api` a `http://localhost:3000`; el puerto del backend, configurable con `PORT`, debe coincidir con ese destino. Vite muestra en la terminal la URL del frontend. El arranque no aplica migraciones ni carga datos.
 
@@ -115,16 +115,16 @@ Este comando utiliza `concurrently` para iniciar Vite y Express desde una sola t
 | `npm run build` | Generar el frontend en `frontend/dist/` |
 | `npm run preview --workspace=frontend` | Servir localmente el frontend ya compilado |
 | `npm test` | Ejecutar las pruebas ordinarias de ambos workspaces, sin activar PostgreSQL |
-| `npm run test --workspace=frontend` | Ejecutar solo las pruebas del frontend |
-| `npm run test --workspace=backend` | Ejecutar solo las pruebas del backend |
+| `npm run test --workspace=frontend` | Ejecutar solo las pruebas ordinarias del frontend |
+| `npm run test --workspace=backend` | Ejecutar solo las pruebas ordinarias del backend |
 | `npm run test:watch --workspace=frontend` | Ejecutar Vitest en modo interactivo |
 | `npm run test:e2e --workspace=frontend` | Ejecutar Playwright; requiere la activación y el entorno indicados abajo |
 
-Las pruebas ordinarias utilizan Vitest; React Testing Library y jsdom comprueban componentes con cachés aisladas y respuestas controladas, y Supertest comprueba HTTP de Express. Las pruebas con PostgreSQL real se activan expresamente mediante `CAFERACER_POSTGRES_INTEGRATION=1`; usan exclusivamente `caferacer_test` y limpieza selectiva de fixtures. Playwright utiliza Chrome instalado y contextos temporales. Los requisitos, comandos completos, evidencias y límites están en el [procedimiento de integración aislada](./docs/11_entorno_local.md#9-integración-pública-aislada-de-i015).
+Las pruebas ordinarias utilizan Vitest; React Testing Library y jsdom comprueban componentes con cachés aisladas y respuestas controladas, y Supertest comprueba HTTP de Express. Las pruebas con PostgreSQL real se activan expresamente mediante `CAFERACER_POSTGRES_INTEGRATION=1`; usan exclusivamente `caferacer_test` y limpieza selectiva de fixtures. Ejecutar secuencialmente las suites que comparten esa base, siguiendo la guía; no activar la variable para una ejecución indiscriminada en paralelo. Playwright utiliza Chrome instalado y contextos temporales. Los requisitos, comandos completos, evidencias y límites están en el [procedimiento de integración aislada](./docs/11_entorno_local.md#9-integración-pública-aislada-de-i015).
 
-Las comprobaciones históricas optativas `CAFERACER_LIVE_DEMO=1` y `CAFERACER_LIVE_DETAIL=1` leen el catálogo aprobado de `caferacer_dev` y generan sus propias evidencias; no deben activarse en el recorrido aislado. Se documentan en [catálogo persistido](./docs/11_entorno_local.md#51-establecimientos-aprobados-de-demostración) y [ficha React](./docs/10_bitacora_de_desarrollo.md#i014--ficha-pública-react-de-establecimiento). El seguimiento de resultados pertenece a la bitácora, evitando duplicar aquí recuentos históricos o presentar pruebas de jsdom como E2E.
+El cargador y las guardas del [catálogo ficticio](./docs/11_entorno_local.md#51-establecimientos-aprobados-de-demostración) siguen disponibles; la integración pública utiliza exclusivamente la base aislada de pruebas. Los resultados e incidencias relevantes se resumen en la bitácora.
 
-La organización de componentes, auxiliares y módulos sigue las [convenciones físicas confirmadas](./docs/06_arquitectura.md#convenciones-físicas-confirmadas); las pruebas generales permanecen separadas en `frontend/tests/` y `backend/tests/`. La [política de evidencias](./docs/12_auditoria_de_evidencias.md) conserva pruebas y entradas versionadas; los resultados corrientes se sobrescriben en `<workspace>/test-results/<suite>/latest.json`, excluidos de Git. Playwright utiliza `frontend/test-results/playwright/`. Los quince resultados históricos retirados se recuperan desde el commit y las rutas originales documentadas, sin archivos externos.
+La organización sigue las [convenciones físicas confirmadas](./docs/06_arquitectura.md#convenciones-físicas-confirmadas). Vitest y Playwright muestran sus resultados directamente, sin informes personalizados; los artefactos temporales se excluyen de Git mediante `test-results/`. La [política de evidencias](./docs/12_auditoria_de_evidencias.md) conserva pruebas y entradas versionadas y permite recuperar resultados históricos desde Git.
 
 ## Documentación
 
@@ -141,11 +141,11 @@ Actualmente la documentación principal incluye:
 - [`03_requisitos_rftp.md`](./docs/03_requisitos_rftp.md) — requisitos, funciones, tareas y pruebas previstas
 - [`04_casos_de_uso.md`](./docs/04_casos_de_uso.md) — 29 casos de uso documentados y sus diagramas UML
 - [`05_modelo_de_datos.md`](./docs/05_modelo_de_datos.md) — diseño documental cerrado de los modelos conceptual, lógico-relacional y físico, revisión de normalización e integridad y diagramas
-- [`06_arquitectura.md`](./docs/06_arquitectura.md) — AT-01–AT-21 y concreciones locales de infraestructura, frontend y consulta pública; resto funcional y despliegue pendientes
+- [`06_arquitectura.md`](./docs/06_arquitectura.md) — AT-01–AT-21 y concreciones locales de infraestructura, consulta pública e identidad propia; roles, administración y despliegue pendientes
 - [`07_navegacion_e_interfaces.md`](./docs/07_navegacion_e_interfaces.md) — inventario de 34 interfaces, navegación y diseño representativo en Figma; 12 maquetas de escritorio, cuatro móviles y 41 componentes de diseño
-- [Planificación y evaluación del esfuerzo](./docs/08_planificacion_y_seguimiento.md) — fases, estimaciones, dependencias y seguimiento de I00 e I01; dedicación real pendiente
-- [`09_contratos_api.md`](./docs/09_contratos_api.md) — API-B01–API-B12 definidos documentalmente y revisión transversal cerrada en API-B13; consultas públicas verificadas y resto funcional pendiente
-- [`10_bitacora_de_desarrollo.md`](./docs/10_bitacora_de_desarrollo.md) — ejecución, resultados y límites por incremento; registros de I00 e I01, con dedicación real pendiente
+- [Planificación y evaluación del esfuerzo](./docs/08_planificacion_y_seguimiento.md) — fases, estimaciones, dependencias y seguimiento de I00, I01 e I02 parcial; dedicación real pendiente
+- [`09_contratos_api.md`](./docs/09_contratos_api.md) — API-B01–API-B12 definidos documentalmente y revisión transversal cerrada en API-B13; consulta pública e identidad propia implementadas parcialmente; resto funcional pendiente
+- [`10_bitacora_de_desarrollo.md`](./docs/10_bitacora_de_desarrollo.md) — ejecución, resultados y límites por incremento; registros de I00, I01 e infraestructura de I02, con dedicación real pendiente
 - [Entorno PostgreSQL local](./docs/11_entorno_local.md) — aprovisionamiento, conexiones privadas, migraciones, permisos, datos ficticios e integración pública aislada
 
 Los diagramas y sus fuentes editables se almacenan en [`docs/diagrams/`](./docs/diagrams/). La arquitectura incluye el [diagrama UML de componentes](./docs/diagrams/architecture/components.svg) ([fuente editable](./docs/diagrams/architecture/components.drawio)) y el [diagrama UML de despliegue y comunicaciones](./docs/diagrams/architecture/deployment.svg) ([fuente editable](./docs/diagrams/architecture/deployment.drawio)), ambos elaborados y revisados documentalmente.

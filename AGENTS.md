@@ -65,7 +65,7 @@ Follow the confirmed physical conventions in [AT-14](docs/06_arquitectura.md#con
 
 Version the tests, migrations, fixtures, seeds and input data needed for reproducibility. Keep routine results disposable and ignored, using the existing `test-results/` locations; do not introduce archives, historical snapshots or custom evidence systems. Relevant results can be summarized in the development log and traced to code, tests and Git.
 
-The historical evidence policy in [docs/12](docs/12_auditoria_de_evidencias.md) records previous work and will be aligned with the proportionate approach. It does not require perpetuating exhaustive catalogue fingerprints, SHA-256 verification contracts or exhaustive column-by-column privilege tests. Do not remove existing test machinery automatically: simplify it in a separately approved, scoped refactor.
+The [evidence policy](docs/12_auditoria_de_evidencias.md) defines proportionate checks and historical recovery through Git. The completed simplification removed catalogue fingerprint contracts, custom evidence reporters and redundant legacy runners. Preserve relevant behavioural, permission and integrity coverage when changing tests; do not recreate those auxiliary systems by default.
 
 Keep safeguards for migration destinations, credentials and destructive operations. Run destructive database tests only in an explicitly authorized isolated test database. CLI modules must not connect or mutate data merely because they are imported.
 
