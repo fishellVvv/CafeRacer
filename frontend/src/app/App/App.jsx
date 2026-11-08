@@ -4,12 +4,14 @@ import HomePage from "../../features/home/HomePage/HomePage.jsx";
 import PublicLayout from "./PublicLayout/PublicLayout.jsx";
 import EstablishmentsPage from "../../features/establishments/EstablishmentsPage/EstablishmentsPage.jsx";
 import EstablishmentDetailPage from "../../features/establishments/EstablishmentDetailPage/EstablishmentDetailPage.jsx";
+import RegistrationPage from "../../features/auth/RegistrationPage/RegistrationPage.jsx";
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route element={<PublicLayout />}>
+        <Route path="/registro" element={<RegistrationPage />} />
         <Route path="/establecimientos" element={<EstablishmentsPage />} />
         <Route path="/establecimientos/:establecimientoId" element={<EstablishmentDetailPage />} />
       </Route>

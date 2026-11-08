@@ -1,0 +1,167 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { BrowserRouter } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import App from "../../../app/App/App.jsx";
+
+const csrf = "x".repeat(43), freshCsrf = "y".repeat(43);
+const values = { name: "Ángela 李", lastName: "Muñoz", phone: "+34 (000) 123-456", email: "person@example.test", password: "  contraseña ficticia 🔑  " };
+const labels = { name: "Nombre", lastName: "Apellidos", phone: "Teléfono", email: "Correo electrónico", password: "Contraseña" };
+let client;
+beforeEach(() => {
+  window.history.replaceState(null, "", "/registro");
+  client = new QueryClient();
+});
+afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); });
+const page = () => render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
+function fill(overrides = {}) {
+  for (const [name, value] of Object.entries({ ...values, ...overrides })) {
+    fireEvent.change(screen.getByLabelText(labels[name]), { target: { value } });
+  }
+}
+const submit = () => userEvent.setup().click(screen.getByRole("button", { name: "Crear cuenta" }));
+const response = (status, errors = []) => Response.json({ type: "about:blank", status, title: "private-marker", detail: "SELECT private-marker", errors },
+  { status, headers: { "Content-Type": "application/problem+json" } });
+const mockCsrf = () => Response.json({ csrfToken: csrf });
+
+describe("IF-11 registration with controlled HTTP responses", () => {
+  it("renders in the public layout, labels required fields and links only to existing routes", () => {
+    vi.stubGlobal("fetch", vi.fn()); page();
+    expect(screen.getByRole("heading", { name: "Crear una cuenta", level: 1 })).toBeVisible();
+    expect(screen.getByRole("main")).toContainElement(screen.getByRole("form", { name: "Registro de usuario" }));
+    expect(screen.getByRole("link", { name: "Crear cuenta" })).toHaveAttribute("aria-current", "page");
+    for (const [name, label] of Object.entries(labels)) {
+      expect(screen.getByLabelText(label)).toBeRequired();
+      expect(screen.getByLabelText(label)).toHaveAttribute("name", name);
+    }
+    expect(screen.getByLabelText("Contraseña")).toHaveAttribute("type", "password");
+    expect(screen.getByLabelText("Contraseña")).toHaveAttribute("autocomplete", "new-password");
+    expect(screen.getByLabelText("Teléfono")).toHaveAttribute("type", "tel");
+    for (const link of screen.getAllByRole("link")) expect(["/", "/registro", "/establecimientos", "#contenido"]).toContain(link.getAttribute("href"));
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("validates before HTTP, associates errors and focuses the first invalid field", async () => {
+    vi.stubGlobal("fetch", vi.fn()); page(); await submit();
+    expect(screen.getByRole("alert")).toHaveTextContent("Revisa los campos indicados");
+    expect(screen.getByLabelText("Nombre")).toHaveFocus();
+    for (const label of Object.values(labels)) {
+      const input = screen.getByLabelText(label);
+      expect(input).toHaveAttribute("aria-invalid", "true");
+      expect(input).toHaveAccessibleDescription();
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("confirms registration without login, navigation, cached credentials or persistent application storage", async () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+    const fetch = vi.fn().mockResolvedValueOnce(mockCsrf()).mockResolvedValueOnce(Response.json({ id: "25" }, { status: 201 }));
+    vi.stubGlobal("fetch", fetch); page(); fill(); await submit();
+    expect(await screen.findByRole("heading", { name: "Cuenta creada" })).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("Todavía no has iniciado sesión");
+    expect(screen.getByRole("status")).toHaveFocus();
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Explorar establecimientos" })).toHaveAttribute("href", "/establecimientos");
+    expect(window.location.pathname).toBe("/registro");
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/csrf", "/api/v1/users"]);
+    expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual(values);
+    expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll()).toHaveLength(0);
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
+  it("prevents duplicate submit events during token acquisition and POST, with no automatic retry", async () => {
+    let resolveCsrf, resolvePost;
+    const fetch = vi.fn().mockImplementationOnce(() => new Promise(resolve => { resolveCsrf = resolve; }))
+      .mockImplementationOnce(() => new Promise(resolve => { resolvePost = resolve; }));
+    vi.stubGlobal("fetch", fetch); page(); fill();
+    const form = screen.getByRole("form");
+    fireEvent.submit(form); fireEvent.submit(form);
+    expect(fetch).toHaveBeenCalledOnce(); expect(screen.getByRole("button", { name: "Enviando…" })).toBeDisabled();
+    expect(form).toHaveAttribute("aria-busy", "true"); expect(screen.getByLabelText("Contraseña")).toHaveValue("");
+    await act(async () => { resolveCsrf(mockCsrf()); });
+    fireEvent.submit(form); expect(fetch).toHaveBeenCalledTimes(2);
+    await act(async () => { resolvePost(Response.json({ id: "1" }, { status: 201 })); });
+    expect(await screen.findByRole("heading", { name: "Cuenta creada" })).toBeVisible();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("maps safe 422 errors to fields, retains non-secret inputs and clears the password", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(mockCsrf()).mockResolvedValueOnce(response(422, [
+      { source: "body", field: "/phone", detail: "private-marker" },
+    ])));
+    page(); fill(); await submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Revisa los datos del formulario");
+    expect(screen.getByLabelText("Teléfono")).toHaveFocus();
+    expect(screen.getByLabelText("Teléfono")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("Nombre")).toHaveValue(values.name);
+    expect(screen.getByLabelText("Contraseña")).toHaveValue("");
+    expect(document.body).not.toHaveTextContent("private-marker");
+    expect(screen.getByRole("button", { name: "Crear cuenta" })).toBeEnabled();
+  });
+
+  it("presents duplicate email 409 accessibly without an unavailable login link", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(mockCsrf()).mockResolvedValueOnce(response(409)));
+    page(); fill(); await submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent("ese correo electrónico");
+    expect(screen.getByLabelText("Correo electrónico")).toHaveFocus();
+    expect(screen.getByLabelText("Correo electrónico")).toHaveAccessibleDescription("Ya existe una cuenta con este correo electrónico.");
+    expect(screen.queryByRole("link", { name: /iniciar sesión/i })).not.toBeInTheDocument();
+  });
+
+  it("recovers CSRF only on the next explicit submission and never replays the rejected mutation", async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(mockCsrf()).mockResolvedValueOnce(response(403))
+      .mockResolvedValueOnce(Response.json({ csrfToken: freshCsrf })).mockResolvedValueOnce(Response.json({ id: "2" }, { status: 201 }));
+    vi.stubGlobal("fetch", fetch); page(); fill(); await submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent("seguridad del envío");
+    expect(fetch).toHaveBeenCalledTimes(2);
+    fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: values.password } });
+    await submit(); expect(await screen.findByRole("heading", { name: "Cuenta creada" })).toBeVisible();
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/csrf", "/api/v1/users", "/api/v1/auth/csrf", "/api/v1/users"]);
+    expect(fetch.mock.calls[3][1].headers["X-CSRF-Token"]).toBe(freshCsrf);
+  });
+
+  it("can recover an initial connection failure without sending POST until another explicit submit", async () => {
+    const fetch = vi.fn().mockRejectedValueOnce(new TypeError("private-marker")).mockResolvedValueOnce(mockCsrf())
+      .mockResolvedValueOnce(Response.json({ id: "3" }, { status: 201 }));
+    vi.stubGlobal("fetch", fetch); page(); fill(); await submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Revisa la conexión");
+    expect(fetch).toHaveBeenCalledOnce(); expect(document.body).not.toHaveTextContent("private-marker");
+    fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: values.password } });
+    await submit(); expect(await screen.findByRole("heading", { name: "Cuenta creada" })).toBeVisible();
+  });
+
+  it.each(["network", "server", "malformed"])("does not retry or claim failure without effects for uncertain POST outcome: %s", async mode => {
+    const fetch = vi.fn().mockResolvedValueOnce(mockCsrf());
+    if (mode === "network") fetch.mockRejectedValueOnce(new TypeError("private-marker"));
+    else fetch.mockResolvedValueOnce(mode === "server" ? response(503) : Response.json({ id: 3 }, { status: 201 }));
+    vi.stubGlobal("fetch", fetch); page(); fill(); await submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent("La cuenta podría haberse creado");
+    expect(screen.getByRole("button", { name: "Crear cuenta" })).toBeDisabled();
+    fireEvent.submit(screen.getByRole("form")); expect(fetch).toHaveBeenCalledTimes(2);
+    expect(screen.getByLabelText("Contraseña")).toHaveValue(""); expect(document.body).not.toHaveTextContent("private-marker");
+    expect(client.getMutationCache().getAll()).toHaveLength(0);
+  });
+
+  it("aborts an in-flight request on unmount without keeping a token across page instances", async () => {
+    let resolveCsrf;
+    const fetch = vi.fn().mockImplementationOnce(() => new Promise(resolve => { resolveCsrf = resolve; }))
+      .mockResolvedValueOnce(mockCsrf()).mockResolvedValueOnce(Response.json({ id: "1" }, { status: 201 }));
+    vi.stubGlobal("fetch", fetch); const view = page(); fill(); fireEvent.submit(screen.getByRole("form"));
+    const signal = fetch.mock.calls[0][1].signal;
+    view.unmount(); expect(signal.aborted).toBe(true);
+    await act(async () => { resolveCsrf(mockCsrf()); });
+    expect(fetch).toHaveBeenCalledOnce();
+    page(); fill(); await submit(); expect(await screen.findByRole("heading", { name: "Cuenta creada" })).toBeVisible();
+    expect(fetch.mock.calls[1][0]).toBe("/api/v1/auth/csrf");
+  });
+
+  it("reaches registration through client navigation in the public header", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ items: [] })));
+    window.history.replaceState(null, "", "/establecimientos"); page();
+    const documentBefore = window.document;
+    await userEvent.setup().click(within(screen.getByRole("navigation", { name: "Navegación principal" })).getByRole("link", { name: "Crear cuenta" }));
+    expect(window.location.pathname).toBe("/registro"); expect(window.document).toBe(documentBefore);
+    expect(screen.getByRole("heading", { name: "Crear una cuenta" })).toBeVisible();
+  });
+});

@@ -8,8 +8,9 @@ export default function PublicLayout() {
       <header className={styles.header}>
         <div className={styles.bar}>
           <Link className={styles.brand} to="/" aria-label="CafeRacer · Inicio">CafeRacer</Link>
-          <nav aria-label="Navegación principal">
+          <nav className={styles.navigation} aria-label="Navegación principal">
             <NavLink className={styles.navLink} to="/establecimientos">Establecimientos</NavLink>
+            <NavLink className={styles.navLink} to="/registro">Crear cuenta</NavLink>
           </nav>
         </div>
       </header>

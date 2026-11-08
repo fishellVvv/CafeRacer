@@ -47,6 +47,7 @@
   outline-offset: calc(-1 * var(--space-4));
 }
 
+.navigation,
 .footerNav {
   display: flex;
   flex-wrap: wrap;
