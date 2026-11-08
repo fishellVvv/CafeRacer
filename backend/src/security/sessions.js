@@ -25,9 +25,12 @@ export function sessionBoundary({ config, pool, store } = {}) {
       const settings = config ?? sessionConfiguration();
       if (settings.secure && !req.secure) throw csrfFailure();
       verifyOrigin(req, settings.origin);
+      const cookieOptions = { httpOnly: true, secure: settings.secure, sameSite: 'lax', path: '/' };
+      // Reuse the configured name/attributes for removal; never copy maxAge or expires.
+      res.locals.sessionCookie = { name: settings.cookieName, options: cookieOptions };
       middleware ??= session({ name: settings.cookieName, secret: settings.secret,
         store: store ?? createSessionStore(pool), resave: false, saveUninitialized: false, rolling: false,
-        cookie: { httpOnly: true, secure: settings.secure, sameSite: 'lax', path: '/', maxAge: IDLE_LIMIT } });
+        cookie: { ...cookieOptions, maxAge: IDLE_LIMIT } });
       middleware(req, res, error => {
         if (error) return next(error);
         enforceSessionLifetime(req, res, error => {

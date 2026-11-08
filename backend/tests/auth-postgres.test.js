@@ -244,4 +244,99 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(JSON.stringify(response.body)).not.toContain("private database marker");
     expect((await context.agent.get("/api/v1/auth/session").expect(200)).body).toEqual({ authenticated: false, user: null });
   });
+
+  async function readyToLogout() {
+    const context = await authenticated();
+    context.token = (await context.agent.get("/api/v1/auth/csrf").expect(200)).body.csrfToken;
+    return context;
+  }
+  const logout = context => context.agent.post("/api/v1/auth/logout").set("Origin", origin).set("X-CSRF-Token", context.token);
+
+  check("logout deletes the PostgreSQL row, clears the local cookie and returns only 204; the old cookie cannot recover identity", async () => {
+    const context = await readyToLogout(), before = (await db.snapshot()).data;
+    expect(await sessionRow(context.authenticatedCookie)).toBeDefined();
+    const response = await logout(context).expect(204).expect("Cache-Control", "no-store");
+    expect(response.text).toBe(""); expect(response.headers["content-type"]).toBeUndefined();
+    const removed = response.headers["set-cookie"][0];
+    expect(removed).toMatch(/^caferacer\.sid=;/u);
+    expect(removed).toContain("Expires=Thu, 01 Jan 1970");
+    expect(removed).toContain("Path=/"); expect(removed).toContain("HttpOnly"); expect(removed).toContain("SameSite=Lax");
+    expect(removed).not.toMatch(/Domain=|Max-Age=|; Secure/u);
+    expect(await sessionRow(context.authenticatedCookie)).toBeUndefined();
+    const recovered = await request(app).get("/api/v1/auth/session").set("Cookie", context.authenticatedCookie).expect(200);
+    expect(recovered.body).toEqual({ authenticated: false, user: null });
+    await request(app).post("/api/v1/auth/logout").set("Origin", origin).set("Cookie", context.authenticatedCookie)
+      .set("X-CSRF-Token", context.token).expect(403);
+    expect((await db.snapshot()).data).toEqual(before);
+  });
+
+  check("logout leaves another independently authenticated session of the same user intact", async () => {
+    const first = await readyToLogout(), second = await authenticated();
+    const preserved = await sessionRow(second.authenticatedCookie);
+    await logout(first).expect(204);
+    expect(await sessionRow(first.authenticatedCookie)).toBeUndefined();
+    const response = await second.agent.get("/api/v1/auth/session").expect(200);
+    expect(response.body).toEqual({ authenticated: true, user: second.response.body.user });
+    expect(await sessionRow(second.authenticatedCookie)).toEqual(preserved);
+  });
+
+  check("rejected logout CSRF or origins leave the exact PostgreSQL session and all functional data unchanged", async () => {
+    const context = await readyToLogout(), foreign = await anonymous();
+    const preserved = await sessionRow(context.authenticatedCookie), before = (await db.snapshot()).data;
+    const destroy = vi.spyOn(store, "destroy"), sql = vi.spyOn(pool, "query");
+    for (const token of [undefined, "incorrect", foreign.token]) {
+      const call = context.agent.post("/api/v1/auth/logout").set("Origin", origin);
+      if (token) call.set("X-CSRF-Token", token);
+      await call.expect(403).expect("Content-Type", /application\/problem\+json/u);
+    }
+    for (const unauthorized of [undefined, "https://attacker.test"]) {
+      const call = context.agent.post("/api/v1/auth/logout").set("X-CSRF-Token", context.token);
+      if (unauthorized) call.set("Origin", unauthorized);
+      await call.expect(403);
+    }
+    expect(destroy).not.toHaveBeenCalled();
+    expect(sql.mock.calls.some(([query]) => String(query).includes("FROM public.users"))).toBe(false);
+    expect(await sessionRow(context.authenticatedCookie)).toEqual(preserved);
+    expect((await db.snapshot()).data).toEqual(before);
+  });
+
+  check("anonymous logout with valid CSRF returns 401, while missing context/token returns 403 without deleting any session", async () => {
+    const context = await anonymous(), preserved = await sessionRow(context.cookie);
+    const destroy = vi.spyOn(store, "destroy");
+    const response = await logout(context).expect(401).expect("Content-Type", /application\/problem\+json/u);
+    expect(response.headers["cache-control"]).toBe("no-store");
+    expect(response.headers["set-cookie"]).toBeUndefined();
+    await request(app).post("/api/v1/auth/logout").set("Origin", origin).expect(403);
+    expect(destroy).not.toHaveBeenCalled(); expect(await sessionRow(context.cookie)).toEqual(preserved);
+  });
+
+  for (const mode of ["idle", "absolute"]) check(`logout cannot use a ${mode}-expired PostgreSQL session or its previous token`, async () => {
+    const context = await readyToLogout(), data = await sessionRow(context.authenticatedCookie), now = Date.now();
+    data.sess.createdAt = now - ABSOLUTE_LIMIT - 1000;
+    data.sess.authenticatedAt = mode === "absolute" ? data.sess.createdAt : now - IDLE_LIMIT - 5000;
+    data.sess.lastActivityAt = mode === "idle" ? now - IDLE_LIMIT - 1000 : now - 1000;
+    data.sess.cookie.expires = new Date(now + IDLE_LIMIT).toISOString();
+    await db.owner.query("UPDATE public.http_sessions SET sess=$1::json,expire=$2 WHERE sid=$3",
+      [JSON.stringify(data.sess), new Date(now + IDLE_LIMIT), data.sid]);
+    await logout(context).expect(403);
+    expect(await sessionRow(context.authenticatedCookie)).toBeUndefined();
+    context.token = (await context.agent.get("/api/v1/auth/csrf")).body.csrfToken;
+    await logout(context).expect(401);
+  });
+
+  for (const deleted of [false, true]) check(`controlled logout store failure ${deleted ? "after actual PostgreSQL deletion" : "before deletion"} never reports success or retries`, async () => {
+    const context = await readyToLogout();
+    const original = store.destroy.bind(store);
+    const failure = () => Object.assign(new Error("private logout persistence marker"), { code: "57P03" });
+    const destroy = vi.spyOn(store, "destroy").mockImplementationOnce((id, callback) => {
+      if (!deleted) return callback(failure());
+      // Real DELETE followed by an injected lost acknowledgement; this is not a real outage.
+      original(id, error => callback(error ?? failure()));
+    });
+    const response = await logout(context).expect(503).expect("Content-Type", /application\/problem\+json/u);
+    expect(response.headers["set-cookie"]).toBeUndefined(); expect(destroy).toHaveBeenCalledOnce();
+    expect(JSON.stringify([response.body, logs])).not.toContain("private logout persistence marker");
+    expect(Boolean(await sessionRow(context.authenticatedCookie))).toBe(!deleted);
+    expect((await context.agent.get("/api/v1/auth/session").expect(200)).body.authenticated).toBe(!deleted);
+  });
 });

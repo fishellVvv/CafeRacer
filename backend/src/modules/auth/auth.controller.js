@@ -46,3 +46,16 @@ export async function getSession(req, res) {
   // A passive read never calls recordSessionActivity or changes the stored context.
   res.json({ authenticated: true, user });
 }
+
+export async function logout(req, res) {
+  validateAuthQuery(req);
+  // Origin, lifetime and CSRF have already been checked by the session boundary.
+  if (!req.session.user || !await currentSessionUser(req.session.user)) {
+    throw new HttpError(401, "Se requiere una sesión autenticada válida.");
+  }
+  await new Promise((resolve, reject) => req.session.destroy(error => error ? reject(error) : resolve()));
+  // Do not report success or clear the browser cookie before storage acknowledges deletion.
+  const cookie = res.locals.sessionCookie;
+  res.clearCookie(cookie.name, cookie.options);
+  res.status(204).end();
+}

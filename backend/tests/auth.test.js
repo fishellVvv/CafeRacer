@@ -16,6 +16,12 @@ const context = { id: "9223372036854775807", name: "Eva 李", administrativeRole
 let hash, row, store, app, agent, token, cookie, query, logs;
 const login = (body = credentials) => agent.post("/api/v1/auth/login").set("Origin", origin)
   .set("X-CSRF-Token", token).send(body);
+const logout = () => agent.post("/api/v1/auth/logout").set("Origin", origin).set("X-CSRF-Token", token);
+async function readyToLogout() {
+  const response = await login().expect(200);
+  cookie = response.headers["set-cookie"][0].split(";")[0];
+  token = (await agent.get("/api/v1/auth/csrf").expect(200)).body.csrfToken;
+}
 const stored = async () => new Promise((resolve, reject) =>
   store.all((error, rows) => error ? reject(error) : resolve(rows)));
 const problem = response => {
@@ -199,5 +205,111 @@ describe("API-57/59 login and session HTTP with controlled SQL/store", () => {
     const recovery = await agent.get("/api/v1/auth/session").expect(503); problem(recovery);
     expect(recovery.body).not.toHaveProperty("authenticated");
     expect(JSON.stringify([lookup.body, recovery.body, logs])).not.toMatch(/private (account lookup|session recovery)/u);
+  });
+
+  it("logout destroys only the authenticated session, clears the local cookie and returns an empty 204", async () => {
+    await readyToLogout();
+    const destroy = vi.spyOn(store, "destroy");
+    const response = await logout().expect(204).expect("Cache-Control", "no-store");
+    expect(response.text).toBe(""); expect(response.headers["content-type"]).toBeUndefined();
+    const removed = response.headers["set-cookie"][0];
+    expect(removed).toMatch(/^caferacer\.sid=;/u);
+    expect(removed).toContain("Expires=Thu, 01 Jan 1970");
+    expect(removed).toContain("Path=/"); expect(removed).toContain("HttpOnly"); expect(removed).toContain("SameSite=Lax");
+    expect(removed).not.toMatch(/Domain=|Max-Age=|; Secure/u);
+    expect(destroy).toHaveBeenCalledOnce(); expect(await stored()).toEqual({});
+    expect((await request(app).get("/api/v1/auth/session").set("Cookie", cookie).expect(200)).body)
+      .toEqual({ authenticated: false, user: null });
+    problem(await request(app).post("/api/v1/auth/logout").set("Origin", origin).set("Cookie", cookie)
+      .set("X-CSRF-Token", token).expect(403));
+  });
+
+  it("logout rejects missing, incorrect and foreign CSRF or origin before invalidation or account lookup", async () => {
+    await readyToLogout();
+    const before = await stored(), destroy = vi.spyOn(store, "destroy"); query.mockClear();
+    const foreign = (await request(app).get("/api/v1/auth/csrf")).body.csrfToken;
+    for (const value of [undefined, "incorrect", foreign]) {
+      const call = agent.post("/api/v1/auth/logout").set("Origin", origin);
+      if (value) call.set("X-CSRF-Token", value);
+      problem(await call.expect(403));
+    }
+    problem(await agent.post("/api/v1/auth/logout").set("Origin", "https://attacker.test")
+      .set("X-CSRF-Token", token).expect(403));
+    expect(destroy).not.toHaveBeenCalled(); expect(query).not.toHaveBeenCalled();
+    const id = Object.keys(before)[0]; expect((await stored())[id]).toEqual(before[id]);
+    expect((await agent.get("/api/v1/auth/session")).body.authenticated).toBe(true);
+  });
+
+  it("logout rejects an anonymous session with valid CSRF as 401 without destroying its context", async () => {
+    const before = await stored(), destroy = vi.spyOn(store, "destroy");
+    const response = await logout().expect(401); problem(response);
+    expect(response.headers["set-cookie"]).toBeUndefined();
+    expect(destroy).not.toHaveBeenCalled(); expect(query).not.toHaveBeenCalled();
+    expect(await stored()).toEqual(before);
+    problem(await request(app).post("/api/v1/auth/logout").set("Origin", origin).expect(403));
+  });
+
+  it.each(["inactive", "missing", "role"])("logout rechecks %s authentication state and rejects without false success", async state => {
+    await readyToLogout();
+    if (state === "inactive") row.usr_active = false;
+    if (state === "missing") query.mockResolvedValueOnce({ rows: [] });
+    if (state === "role") row.usr_administrative_role = "general_administrator";
+    const destroy = vi.spyOn(store, "destroy");
+    problem(await logout().expect(401)); expect(destroy).not.toHaveBeenCalled();
+  });
+
+  it("logout preserves another authenticated session of the same account", async () => {
+    await readyToLogout();
+    const other = request.agent(app);
+    const initial = (await other.get("/api/v1/auth/csrf")).body.csrfToken;
+    await other.post("/api/v1/auth/login").set("Origin", origin).set("X-CSRF-Token", initial).send(credentials).expect(200);
+    await logout().expect(204);
+    expect((await other.get("/api/v1/auth/session").expect(200)).body).toEqual({ authenticated: true, user: context });
+    expect(Object.values(await stored()).filter(value => value.user)).toHaveLength(1);
+  });
+
+  it.each(["idle", "absolute"])("logout rejects a %s-expired session and its stale CSRF; a refreshed anonymous token still requires login", async mode => {
+    await readyToLogout();
+    const [id, data] = Object.entries(await stored())[0], now = Date.now();
+    data.createdAt = now - ABSOLUTE_LIMIT - 1000;
+    data.authenticatedAt = mode === "absolute" ? data.createdAt : now - IDLE_LIMIT - 5000;
+    data.lastActivityAt = mode === "idle" ? now - IDLE_LIMIT - 1000 : now - 1000;
+    data.cookie.expires = new Date(now + IDLE_LIMIT).toISOString();
+    await new Promise(resolve => store.set(id, data, resolve));
+    problem(await logout().expect(403));
+    expect((await stored())[id]).toBeUndefined();
+    token = (await agent.get("/api/v1/auth/csrf")).body.csrfToken;
+    problem(await logout().expect(401));
+  });
+
+  it.each([["57P03", 503], ["XX000", 500]])("logout reports destroy failure %s safely without clearing the cookie or retrying", async (code, status) => {
+    await readyToLogout();
+    const before = await stored();
+    const destroy = vi.spyOn(store, "destroy").mockImplementationOnce((_id, callback) =>
+      callback(Object.assign(new Error("private logout driver detail"), { code })));
+    const response = await logout().expect(status); problem(response);
+    expect(response.headers["set-cookie"]).toBeUndefined(); expect(destroy).toHaveBeenCalledOnce();
+    expect(await stored()).toEqual(before);
+    expect(JSON.stringify([response.body, logs])).not.toContain("private logout driver detail");
+    expect((await agent.get("/api/v1/auth/session")).body.authenticated).toBe(true);
+  });
+
+  it("logout uses the production __Host- cookie and matching secure removal attributes", async () => {
+    const settings = sessionConfiguration({ NODE_ENV: "production", SESSION_SECRET: config.secret,
+      APP_ORIGIN: "https://example.test", TRUST_PROXY: "127.0.0.1/32" });
+    const production = createApp({ sessionConfig: settings, sessionStore: store });
+    const initial = await request(production).get("/api/v1/auth/csrf").set("X-Forwarded-Proto", "https").expect(200);
+    const response = await request(production).post("/api/v1/auth/login").set("X-Forwarded-Proto", "https")
+      .set("Origin", settings.origin).set("Cookie", initial.headers["set-cookie"][0].split(";")[0])
+      .set("X-CSRF-Token", initial.body.csrfToken).send(credentials).expect(200);
+    const signed = response.headers["set-cookie"][0].split(";")[0];
+    const current = await request(production).get("/api/v1/auth/csrf").set("X-Forwarded-Proto", "https").set("Cookie", signed).expect(200);
+    const closed = await request(production).post("/api/v1/auth/logout").set("X-Forwarded-Proto", "https")
+      .set("Origin", settings.origin).set("Cookie", signed).set("X-CSRF-Token", current.body.csrfToken).expect(204);
+    const removed = closed.headers["set-cookie"][0];
+    expect(removed).toMatch(/^__Host-caferacer\.sid=;/u);
+    expect(removed).toContain("Secure"); expect(removed).toContain("HttpOnly");
+    expect(removed).toContain("SameSite=Lax"); expect(removed).toContain("Path=/");
+    expect(removed).not.toMatch(/Domain=|Max-Age=/u);
   });
 });
