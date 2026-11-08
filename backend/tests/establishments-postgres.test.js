@@ -1,18 +1,18 @@
 import process from "node:process";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { PostgresSandbox } from "./support/postgres-sandbox.mjs";
-import { startPublicApi } from "./support/public-api.mjs";
-import { integrationEvidence } from "./support/integration-evidence.mjs";
+import { PostgresSandbox } from "./support/postgres-sandbox.js";
+import { startPublicApi } from "./support/public-api.js";
+import { integrationEvidence } from "./support/integration-evidence.js";
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-48 with isolated PostgreSQL 18", () => {
   let db, api, evidence, fixtures;
   const ids = new Set();
   beforeAll(async () => {
-    evidence = integrationEvidence(new URL("./evidence/establishments-postgres.results.json", import.meta.url), [
+    evidence = integrationEvidence(new URL("../test-results/establishments-postgres/latest.json", import.meta.url), [
       ["test", new URL("./establishments-postgres.test.js", import.meta.url)],
-      ["sandbox", new URL("./support/postgres-sandbox.mjs", import.meta.url)],
-      ["fixtures", new URL("./support/establishments-fixtures.mjs", import.meta.url)],
+      ["sandbox", new URL("./support/postgres-sandbox.js", import.meta.url)],
+      ["fixtures", new URL("./support/establishments-fixtures.js", import.meta.url)],
       ["migration", new URL("../db/migrations/20261105195930_initial_schema.sql", import.meta.url)],
     ]);
     await evidence.check("Preflight: local test identity, migration, 23 empty tables and existing privileges", async () => {

@@ -1,0 +1,49 @@
+.message {
+  display: flex;
+  align-items: start;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-24);
+  border: var(--stroke-default) solid var(--color-error-border);
+  border-radius: var(--radius-8);
+  color: var(--color-status-description);
+  background-color: var(--color-error-background);
+  font-size: var(--font-size-status-description);
+}
+
+.icon {
+  flex: none;
+  inline-size: var(--size-icon-status);
+  block-size: var(--size-icon-status);
+  color: var(--color-error-text);
+}
+
+.errorTitle {
+  margin-block-end: var(--space-4);
+  color: var(--color-error-text);
+  font-size: var(--font-size-status-title);
+  font-weight: var(--font-weight-semibold);
+}
+
+.retry {
+  min-block-size: var(--size-control-48);
+  margin-block-start: var(--space-16);
+  padding: var(--space-8) var(--space-24);
+  border: var(--stroke-default) solid var(--color-action-primary);
+  border-radius: var(--radius-8);
+  color: var(--color-on-action-primary);
+  background-color: var(--color-action-primary);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.retry:hover:not(:disabled) {
+  background-color: var(--color-action-primary-hover);
+}
+
+.retry:active:not(:disabled) {
+  text-decoration: underline;
+}
+
+.retry:disabled {
+  cursor: wait;
+}

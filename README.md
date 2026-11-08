@@ -83,6 +83,47 @@ Las decisiones y sus detalles pendientes se recogen en [Arquitectura técnica](.
 
 Las migraciones Dbmate son la fuente de verdad del esquema. [`backend/db/schema.sql`](./backend/db/schema.sql) se genera automáticamente y se versiona como representación del resultado; no debe editarse manualmente. Su regeneración desde pruebas se describe en el [procedimiento local](./docs/11_entorno_local.md#41-generación-y-versionado-de-schemasql); la política de permisos permanece separada.
 
+## Entorno local y workspaces
+
+Se utiliza Node.js 24.x y un único lockfile para los workspaces npm `frontend` y `backend`. En una copia nueva, ejecutar `npm ci` desde la raíz para reproducir las dependencias. La configuración privada de PostgreSQL y el aprovisionamiento local se describen en [entorno local](./docs/11_entorno_local.md); los archivos `.env` no se versionan.
+
+| Workspace | Organización actual |
+| --- | --- |
+| [`frontend/`](./frontend/) | React/Vite; proveedores en `src/app/`, funcionalidades en `src/features/` y layout público en `src/app/App/PublicLayout/`. Estilos globales y tokens en `src/styles/`, CSS Modules junto a las vistas y recursos estáticos en `public/`. Pruebas de componentes junto al código, E2E en `tests/e2e/` y artefactos temporales en `test-results/` |
+| [`backend/`](./backend/) | Express y PostgreSQL; código en `src/`, con `app.js` separado del arranque en `server.js`; migraciones, esquema, permisos y semillas en `db/`; pruebas HTTP e integración en `tests/` |
+
+El frontend conserva `/` como pantalla técnica con diagnóstico de `/api/v1/health`, `/establecimientos` para el listado, `/establecimientos/:establecimientoId` para la ficha y un estado para rutas desconocidas. React Router declarativo y TanStack Query coordinan navegación y consultas mediante `fetch` y su señal de cancelación. El tema oscuro, los tokens y CSS Modules se detallan en [arquitectura](./docs/06_arquitectura.md#310-base-visual-inicial-de-i003); Antonio y Manrope se sirven localmente, con [procedencia y licencias](./frontend/public/fonts/README.md).
+
+### Arranque y comandos
+
+Ejecutar desde la raíz del repositorio:
+
+```powershell
+npm run dev
+```
+
+Este comando utiliza `concurrently` para iniciar Vite y Express desde una sola terminal. El proxy de desarrollo redirige `/api` a `http://localhost:3000`; el puerto del backend, configurable con `PORT`, debe coincidir con ese destino. Vite muestra en la terminal la URL del frontend. El arranque no aplica migraciones ni carga datos.
+
+| Comando | Finalidad |
+| --- | --- |
+| `npm run dev:frontend` | Iniciar solo Vite |
+| `npm run dev:backend` | Iniciar solo Express, cargando `backend/.env` y observando cambios |
+| `npm run lint` | Revisar ambos workspaces con ESLint |
+| `npm run lint --workspace=frontend` | Revisar solo el frontend |
+| `npm run build` | Generar el frontend en `frontend/dist/` |
+| `npm run preview --workspace=frontend` | Servir localmente el frontend ya compilado |
+| `npm test` | Ejecutar las pruebas ordinarias de ambos workspaces, sin activar PostgreSQL |
+| `npm run test --workspace=frontend` | Ejecutar solo las pruebas del frontend |
+| `npm run test --workspace=backend` | Ejecutar solo las pruebas del backend |
+| `npm run test:watch --workspace=frontend` | Ejecutar Vitest en modo interactivo |
+| `npm run test:e2e --workspace=frontend` | Ejecutar Playwright; requiere la activación y el entorno indicados abajo |
+
+Las pruebas ordinarias utilizan Vitest; React Testing Library y jsdom comprueban componentes con cachés aisladas y respuestas controladas, y Supertest comprueba HTTP de Express. Las pruebas con PostgreSQL real se activan expresamente mediante `CAFERACER_POSTGRES_INTEGRATION=1`; usan exclusivamente `caferacer_test` y limpieza selectiva de fixtures. Playwright utiliza Chrome instalado y contextos temporales. Los requisitos, comandos completos, evidencias y límites están en el [procedimiento de integración aislada](./docs/11_entorno_local.md#9-integración-pública-aislada-de-i015).
+
+Las comprobaciones históricas optativas `CAFERACER_LIVE_DEMO=1` y `CAFERACER_LIVE_DETAIL=1` leen el catálogo aprobado de `caferacer_dev` y generan sus propias evidencias; no deben activarse en el recorrido aislado. Se documentan en [catálogo persistido](./docs/11_entorno_local.md#51-establecimientos-aprobados-de-demostración) y [ficha React](./docs/10_bitacora_de_desarrollo.md#i014--ficha-pública-react-de-establecimiento). El seguimiento de resultados pertenece a la bitácora, evitando duplicar aquí recuentos históricos o presentar pruebas de jsdom como E2E.
+
+La organización de componentes, auxiliares y módulos sigue las [convenciones físicas confirmadas](./docs/06_arquitectura.md#convenciones-físicas-confirmadas); las pruebas generales permanecen separadas en `frontend/tests/` y `backend/tests/`. La [política de evidencias](./docs/12_auditoria_de_evidencias.md) conserva pruebas y entradas versionadas; los resultados corrientes se sobrescriben en `<workspace>/test-results/<suite>/latest.json`, excluidos de Git. Playwright utiliza `frontend/test-results/playwright/`. Los quince resultados históricos retirados se recuperan desde el commit y las rutas originales documentadas, sin archivos externos.
+
 ## Documentación
 
 La documentación técnica y funcional estable del proyecto se encuentra en [`docs/`](./docs/).
@@ -98,12 +139,12 @@ Actualmente la documentación principal incluye:
 - [`03_requisitos_rftp.md`](./docs/03_requisitos_rftp.md) — requisitos, funciones, tareas y pruebas previstas
 - [`04_casos_de_uso.md`](./docs/04_casos_de_uso.md) — 29 casos de uso documentados y sus diagramas UML
 - [`05_modelo_de_datos.md`](./docs/05_modelo_de_datos.md) — diseño documental cerrado de los modelos conceptual, lógico-relacional y físico, revisión de normalización e integridad y diagramas
-- [`06_arquitectura.md`](./docs/06_arquitectura.md) — diseño documental de arquitectura cerrado y revisado, con AT-01–AT-21 y concreciones locales de I00.1 e I00.2; servicios y despliegue pendientes
+- [`06_arquitectura.md`](./docs/06_arquitectura.md) — AT-01–AT-21 y concreciones locales de infraestructura, frontend y consulta pública; resto funcional y despliegue pendientes
 - [`07_navegacion_e_interfaces.md`](./docs/07_navegacion_e_interfaces.md) — inventario de 34 interfaces, navegación y diseño representativo en Figma; 12 maquetas de escritorio, cuatro móviles y 41 componentes de diseño
-- [Planificación y evaluación del esfuerzo](./docs/08_planificacion_y_seguimiento.md) — fases, estimaciones agregadas, dependencias, prioridades y seguimiento de los resultados locales de I00.1 e I00.2; dedicación real pendiente
-- [`09_contratos_api.md`](./docs/09_contratos_api.md) — API-B01–API-B12 definidos documentalmente, API-01–API-290 confirmadas y revisión transversal cerrada en API-B13; implementación y pruebas pendientes
-- [`10_bitacora_de_desarrollo.md`](./docs/10_bitacora_de_desarrollo.md) — registro de ejecución y evidencias por incremento; I00.1 e I00.2 registrados, con dedicación real pendiente
-- [Entorno PostgreSQL local](./docs/11_entorno_local.md) — aprovisionamiento, conexiones privadas, migraciones, permisos y carga mínima validada de datos ficticios; revisión y cierre de I00.2 pendientes
+- [Planificación y evaluación del esfuerzo](./docs/08_planificacion_y_seguimiento.md) — fases, estimaciones, dependencias y seguimiento de I00 e I01; dedicación real pendiente
+- [`09_contratos_api.md`](./docs/09_contratos_api.md) — API-B01–API-B12 definidos documentalmente y revisión transversal cerrada en API-B13; consultas públicas verificadas y resto funcional pendiente
+- [`10_bitacora_de_desarrollo.md`](./docs/10_bitacora_de_desarrollo.md) — ejecución, resultados y límites por incremento; registros de I00 e I01, con dedicación real pendiente
+- [Entorno PostgreSQL local](./docs/11_entorno_local.md) — aprovisionamiento, conexiones privadas, migraciones, permisos, datos ficticios e integración pública aislada
 
 Los diagramas y sus fuentes editables se almacenan en [`docs/diagrams/`](./docs/diagrams/). La arquitectura incluye el [diagrama UML de componentes](./docs/diagrams/architecture/components.svg) ([fuente editable](./docs/diagrams/architecture/components.drawio)) y el [diagrama UML de despliegue y comunicaciones](./docs/diagrams/architecture/deployment.svg) ([fuente editable](./docs/diagrams/architecture/deployment.drawio)), ambos elaborados y revisados documentalmente.
 
@@ -115,11 +156,11 @@ La memoria académica sigue la plantilla oficial del centro y está actualizada 
 
 El proyecto recibió autorización del tutor para comenzar su desarrollo el **27 de septiembre de 2026**.
 
-El trabajo seguirá un proceso iterativo: **definición → documentación → diseño → implementación → pruebas → revisión → commit → actualización documental**
+El trabajo seguirá un proceso iterativo: **definición → documentación → diseño → implementación → pruebas → revisión → actualización documental → commit y publicación por el usuario**
 
 La trazabilidad se mantendrá mediante la relación: **Requisito → Función → Tarea → Prueba → Código → Commit**
 
-El usuario registrará y publicará los cambios mediante Git, utilizando mensajes de commit basados en Conventional Commits. Los agentes no realizarán staging, commits ni push sin autorización expresa.
+El usuario ejecuta manualmente `git add`, `git commit` y `git push`, utilizando mensajes basados en Conventional Commits. Estas operaciones no forman parte del trabajo de los agentes.
 
 Las instrucciones operativas para agentes que trabajen sobre el repositorio se encuentran en [`AGENTS.md`](./AGENTS.md).
 

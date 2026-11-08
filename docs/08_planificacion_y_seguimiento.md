@@ -295,6 +295,8 @@ Las desviaciones compararán valores y resultados correspondientes al mismo alca
 
 Los ajustes editoriales no son desviaciones de ejecución. No se inventarán resultados para completar comparaciones ni se confundirá una previsión con una garantía de cumplimiento.
 
+La intervención transversal de gestión de evidencias desacopla los verificadores de resultados históricos, conserva las entradas ejecutables y traslada las salidas corrientes a directorios ignorados. La política y la recuperación desde Git se mantienen en el [documento 12](12_auditoria_de_evidencias.md); sus comprobaciones actuales se registran en la [bitácora](10_bitacora_de_desarrollo.md#política-de-evidencias-y-verificaciones-independientes). No añade funcionalidades, incrementos ni horas reales y no modifica estimaciones o cierres pendientes.
+
 ## 8. Evaluación final y presupuesto
 
 ### 8.1. Planificación inicial y final

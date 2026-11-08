@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { makeEstablishmentDetail } from "../../test/establishment.js";
+import { makeEstablishmentDetail } from "../../../tests/fixtures/establishment.js";
 import { getEstablishment } from "./establishments.js";
 
 const detail = makeEstablishmentDetail();

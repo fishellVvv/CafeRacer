@@ -80,23 +80,23 @@ La [migración inicial](../backend/db/migrations/20261105195930_initial_schema.s
 Solo sobre `caferacer_dev` nueva y vacía:
 
 ```powershell
-node backend/db/security/development-materialization.mjs preflight
-node backend/db/security/development-materialization.mjs migrate
-node backend/db/security/development-materialization.mjs permissions
-node backend/db/security/development-materialization.mjs verify
+node backend/db/security/development-materialization.js preflight
+node backend/db/security/development-materialization.js migrate
+node backend/db/security/development-materialization.js permissions
+node backend/db/security/development-materialization.js verify
 ```
 
 Solo sobre `caferacer_test` nueva y vacía:
 
 ```powershell
-node backend/db/tests/initial-schema-validation.mjs preflight
-node backend/db/tests/initial-schema-validation.mjs migrate
-node backend/db/security/app-privileges.mjs apply
-node backend/db/tests/initial-schema-validation.mjs verify
-node backend/db/security/app-privileges.mjs verify
+node backend/tests/db/initial-schema-validation.js preflight
+node backend/tests/db/initial-schema-validation.js migrate
+node backend/db/security/app-privileges.js apply
+node backend/tests/db/initial-schema-validation.js verify
+node backend/db/security/app-privileges.js verify
 ```
 
-Ejecutar cada etapa únicamente si la anterior termina con código cero. Los controles rechazan destinos o roles distintos y contenido inesperado. La etapa de desarrollo `verify` contrasta el catálogo y permisos con las evidencias validadas de pruebas y efectúa lecturas como aplicación. Estos verificadores comprueban la base funcional vacía: ejecutarlos antes de cualquier carga mínima. Las bases actuales ya están materializadas; no repetir sobre ellas las etapas de preparación que exigen ausencia de tablas.
+Ejecutar cada etapa únicamente si la anterior termina con código cero. Los controles rechazan destinos o roles distintos y contenido inesperado. La etapa de desarrollo `verify` contrasta el catálogo y permisos con el contrato técnico independiente aprobado y efectúa lecturas como aplicación. Estos verificadores comprueban la base funcional vacía: ejecutarlos antes de cualquier carga mínima. Las bases actuales ya están materializadas; no repetir sobre ellas las etapas de preparación que exigen ausencia de tablas.
 
 El catálogo esperado consta de 23 tablas y 206 columnas funcionales, 51 FK y versión `20261105195930` en `schema_migrations`. El acceso de aplicación a esta última permanece denegado, igual que DDL y acceso explícito a secuencias. La matriz detallada y sus pruebas se mantienen en AT-18 y en la bitácora, sin duplicarlas aquí.
 
@@ -118,48 +118,48 @@ Tras regenerar, revisar el diff del archivo completo y contrastarlo con el catá
 
 ## 5. Datos ficticios mínimos de integración
 
-La [carga SQL](../backend/db/seeds/minimal-demo.sql) y su [ejecutor](../backend/db/seeds/minimal-demo.mjs) preparan exclusivamente dos establecimientos ficticios y sus dos cuentas de créditos con saldo cero. Uno está activo con coordenadas; el otro está inactivo y conserva las coordenadas y descripción opcionales a `NULL`. No representan locales reales; nombres, direcciones y coordenadas son ejemplos de integración. Las identidades se generan en PostgreSQL y la cuenta se crea junto con su titular en una misma transacción, conforme a 5.4.2 del modelo, sin movimientos de cero créditos ni auditoría funcional inventada.
+La [carga SQL](../backend/db/seeds/minimal-demo.sql) y su [ejecutor](../backend/db/seeds/minimal-demo.js) preparan exclusivamente dos establecimientos ficticios y sus dos cuentas de créditos con saldo cero. Uno está activo con coordenadas; el otro está inactivo y conserva las coordenadas y descripción opcionales a `NULL`. No representan locales reales; nombres, direcciones y coordenadas son ejemplos de integración. Las identidades se generan en PostgreSQL y la cuenta se crea junto con su titular en una misma transacción, conforme a 5.4.2 del modelo, sin movimientos de cero créditos ni auditoría funcional inventada.
 
 La selección prepara R05F02, CU-02 y las futuras consultas de API-B01: lectura de datos públicos, filtro de activos y opciones ausentes. No crea usuarios, secretos, tipos de servicio, asociaciones, productos ni archivos. Los establecimientos, horarios y servicios aprobados se concretan posteriormente en 5.1; costes, imágenes y recursos de los demás ámbitos se prepararán cuando sus incrementos lo requieran. La carga técnica no sustituye los servicios autorizados del backend ni acredita ejecución HTTP o interfaz funcional.
 
 Validación reversible, exclusivamente en pruebas:
 
 ```powershell
-node backend/db/seeds/minimal-demo.mjs validate
+node backend/db/seeds/minimal-demo.js validate
 ```
 
-Utiliza la conexión real de aplicación y `READ COMMITTED`. Comprueba la base vacía antes de insertar; realiza dos cargas completas con comprobación y `ROLLBACK`, y una tercera con fallo de restricción provocado (`23514`) y reversión completa. También rechaza una segunda carga dentro de la misma transacción al detectar filas existentes. Cada ronda termina con las 23 tablas sin datos. Los [resultados](../backend/db/seeds/minimal-demo.results.json) no contienen credenciales ni URI. El rollback revierte las filas, pero puede consumir valores de identidad; no se reinician secuencias ni se amplían privilegios por este motivo.
+Utiliza la conexión real de aplicación y `READ COMMITTED`. Comprueba la base vacía antes de insertar; realiza dos cargas completas con comprobación y `ROLLBACK`, y una tercera con fallo de restricción provocado (`23514`) y reversión completa. También rechaza una segunda carga dentro de la misma transacción al detectar filas existentes. Cada ronda termina con las 23 tablas sin datos. Los [resultados](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/db/seeds/minimal-demo.results.json) no contienen credenciales ni URI. El rollback revierte las filas, pero puede consumir valores de identidad; no se reinician secuencias ni se amplían privilegios por este motivo.
 
 La carga persistente en desarrollo requiere una decisión explícita del operador sobre una base vacía y sin escritores concurrentes:
 
 ```powershell
-node backend/db/seeds/minimal-demo.mjs load --confirm-empty-development
+node backend/db/seeds/minimal-demo.js load --confirm-empty-development
 ```
 
 El modo de desarrollo de esta semilla mínima no se ha ejecutado. La carga independiente posterior de Sevilla del apartado 5.1 sí incorpora datos aprobados a `caferacer_dev`; no utiliza ni modifica `minimal-demo.sql`, su ejecutor o evidencias. La carga persistente sí se ha ejecutado en la base independiente de reproducción mediante la opción del apartado 7. El mecanismo rechaza bases no vacías, sin borrar, sustituir ni duplicar registros. Las posteriores ejecuciones no son un upsert; tras una carga confirmada, deben conservarse los datos y revisarse cualquier evolución. Para repetir la comprobación sin persistencia se utiliza `validate` en pruebas. No hay mecanismo de borrado de demostración en desarrollo.
 
 ### 5.1. Establecimientos aprobados de demostración
 
-La semilla independiente consta de un [manifiesto JSON](../backend/db/seeds/establishments-demo.json), su [ejecutor](../backend/db/seeds/establishments-demo.mjs), [pruebas de guardas](../backend/db/seeds/establishments-demo.test.mjs) y [evidencias SQL](../backend/db/seeds/establishments-demo.results.json). El manifiesto contiene Sevilla, Málaga y Granada, activos, con seis servicios cada uno y nueve tipos comunes, según el [catálogo aprobado](01_contexto_y_alcance.md#584-catálogo-común-de-los-tres-establecimientos). La ampliación reutiliza los seis tipos originales de Sevilla y añade solo Estudio de tatuajes, Barbería y Librería. Los datos e identificadores previos se conservan; cualquier ampliación futura requiere aprobación y revisión de sus expectativas.
+La semilla independiente consta de un [manifiesto JSON](../backend/db/seeds/establishments-demo.json), su [ejecutor](../backend/db/seeds/establishments-demo.js), [pruebas de guardas](../backend/db/seeds/establishments-demo.test.js) y [evidencias SQL](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/db/seeds/establishments-demo.results.json). El manifiesto contiene Sevilla, Málaga y Granada, activos, con seis servicios cada uno y nueve tipos comunes, según el [catálogo aprobado](01_contexto_y_alcance.md#584-catálogo-común-de-los-tres-establecimientos). La ampliación reutiliza los seis tipos originales de Sevilla y añade solo Estudio de tatuajes, Barbería y Librería. Los datos e identificadores previos se conservan; cualquier ampliación futura requiere aprobación y revisión de sus expectativas.
 
 El ejecutor solo acepta la URI privada de `backend/.env.dbmate` con destino local `caferacer_dev` y usuario `caferacer_migrator`; comprueba identidad real, PostgreSQL 18 y versión de migración antes de operar. No permite seleccionar otra base por argumentos. El rol técnico prepara el catálogo inicial porque la aplicación no tiene `INSERT` en `service_types`; no se alteran privilegios, roles, esquema ni migración. La preparación no es una operación administrativa de negocio ni genera actores, movimientos de cero créditos o auditoría funcional ficticia.
 
 Ejecutar desde la raíz, con la base disponible y sin otros escritores. Continuar únicamente tras código cero:
 
 ```powershell
-node --test backend/db/seeds/establishments-demo.test.mjs
-node backend/db/seeds/establishments-demo.mjs validate
-node backend/db/seeds/establishments-demo.mjs load --confirm-development
-node backend/db/seeds/establishments-demo.mjs verify
+node --test backend/db/seeds/establishments-demo.test.js
+node backend/db/seeds/establishments-demo.js validate
+node backend/db/seeds/establishments-demo.js load --confirm-development
+node backend/db/seeds/establishments-demo.js verify
 ```
 
 `validate` aplica y comprueba el conjunto dentro de una transacción que termina en `ROLLBACK`, exclusivamente en desarrollo; puede consumir identidades y no las reinicia. `load` confirma establecimiento, cuenta a cero, tipos y servicios como una unidad `READ COMMITTED`. Ambos toman `SHARE ROW EXCLUSIVE` sobre las cuatro tablas implicadas, con espera máxima de dos segundos y sentencias de diez segundos; se liberan al terminar y permiten consultas normales, conforme a los [bloqueos de PostgreSQL 18](https://www.postgresql.org/docs/18/explicit-locking.html). Es protección técnica de la semilla, no el protocolo global de concurrencia de los servicios.
 
 Los tipos se buscan con la normalización existente `lower(btrim(stp_name))` y se reutilizan sin renombrarlos. Se generan todas las identidades. Si el establecimiento ya existe con sus datos, cuenta y servicios exactos, no se inserta nada; si hay ambigüedad, discrepancias o carga parcial, se rechaza sin reparar ni sobrescribir. No se supone unicidad funcional del nombre del establecimiento ni del servicio. Se comparan recuentos y huellas SHA-256 de las 23 tablas, excluyendo únicamente las filas recién insertadas, para comprobar que los registros anteriores permanecen intactos. No se guardan sus contenidos en la evidencia.
 
-`verify` utiliza una transacción SQL de solo lectura y comprueba los tres locales secuencialmente sobre la misma conexión, sin consultas concurrentes dentro de un cliente `pg`. Todos los modos registran su ejecución y hashes en la evidencia nueva; no escriben sobre las evidencias mínimas históricas. Ante un error se intenta revertir y no se reintenta automáticamente; si falla la confirmación y su resultado es incierto, revisar con `verify` antes de cualquier nueva carga. Una futura modificación funcional de Sevilla puede hacer que la semilla rechace la recarga; no se utilizará para restablecer saldos ni sobrescribir datos editados.
+`verify` utiliza una transacción SQL de solo lectura y comprueba los tres locales secuencialmente sobre la misma conexión, sin consultas concurrentes dentro de un cliente `pg`. Todos los modos sobrescriben su resultado corriente y hashes en `backend/test-results/establishments-demo/latest.json`, sin leer ni ampliar un historial. Ante un error se intenta revertir y no se reintenta automáticamente; si falla la confirmación y su resultado es incierto, revisar con `verify` antes de cualquier nueva carga. Una futura modificación funcional de Sevilla puede hacer que la semilla rechace la recarga; no se utilizará para restablecer saldos ni sobrescribir datos editados.
 
-La prueba optativa [SQL/API/React](../frontend/src/features/establishments/EstablishmentsPage.live.test.jsx) lee exclusivamente el desarrollo local como `caferacer_app`, abre servidores efímeros y renderiza React en jsdom con respuestas HTTP genuinas por proxy. Comprueba las tres fichas API y tarjetas, los recuentos 3/9/18/3, los datos aprobados y el orden del listado y sus servicios; no es revisión visual ni la batería aislada de I01.5. Desde una terminal PowerShell en la raíz:
+La prueba optativa [SQL/API/React](../frontend/tests/integration/establishments-demo.test.jsx) lee exclusivamente el desarrollo local como `caferacer_app`, abre servidores efímeros y renderiza React en jsdom con respuestas HTTP genuinas por proxy. Comprueba las tres fichas API y tarjetas, los recuentos 3/9/18/3, los datos aprobados y el orden del listado y sus servicios; no es revisión visual ni la batería aislada de I01.5. Desde una terminal PowerShell en la raíz:
 
 ```powershell
 $env:CAFERACER_LIVE_DEMO = '1'
@@ -167,61 +167,77 @@ npm test
 Remove-Item Env:CAFERACER_LIVE_DEMO
 ```
 
-Sin esa variable, `npm test` omite deliberadamente la prueba real y no necesita PostgreSQL; las 63 pruebas controladas se conservan. La prueba exige el catálogo completo aprobado y tres locales activos; las expectativas de orden son Granada, Málaga y Sevilla, con identificadores obtenidos de PostgreSQL, sin fijarlos manualmente. Las [evidencias HTTP](../backend/db/seeds/establishments-demo.http.results.json) conservan el fallo inicial y las ejecuciones de Sevilla, seguidas de las del catálogo completo, con sus hashes de manifiesto y prueba. No se atribuyen resultados anteriores al manifiesto ampliado ni al nuevo arnés. Los resultados distinguen la [primera carga de Sevilla](10_bitacora_de_desarrollo.md#datos-de-demostración--caferacer-sevilla) y la [ampliación posterior](10_bitacora_de_desarrollo.md#datos-de-demostración--catálogo-completo-de-establecimientos). El estado comprobado es Sevilla con ID `2`, Málaga con `5` y Granada con `6`, tres cuentas a cero, nueve tipos y dieciocho servicios disponibles; esos identificadores son resultados de identidades generadas, no precondiciones del cargador. La repetición completa no inserta ni modifica filas. Los bloques históricos de evidencia se conservan y las nuevas ejecuciones se añaden. No se conectó a pruebas, reproducción o entornos remotos. El dominio y los contactos son ficticios y no se prueban servicios de correo.
+Sin esa variable, `npm test` omite deliberadamente la prueba real y no necesita PostgreSQL; las 63 pruebas controladas se conservan. La prueba exige el catálogo completo aprobado y tres locales activos; las expectativas de orden son Granada, Málaga y Sevilla, con identificadores obtenidos de PostgreSQL, sin fijarlos manualmente. Las [evidencias HTTP](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/db/seeds/establishments-demo.http.results.json) conservan el fallo inicial y las ejecuciones de Sevilla, seguidas de las del catálogo completo, con sus hashes de manifiesto y prueba. No se atribuyen resultados anteriores al manifiesto ampliado ni al nuevo arnés. Los resultados distinguen la [primera carga de Sevilla](10_bitacora_de_desarrollo.md#datos-de-demostración--caferacer-sevilla) y la [ampliación posterior](10_bitacora_de_desarrollo.md#datos-de-demostración--catálogo-completo-de-establecimientos). El estado comprobado es Sevilla con ID `2`, Málaga con `5` y Granada con `6`, tres cuentas a cero, nueve tipos y dieciocho servicios disponibles; esos identificadores son resultados de identidades generadas, no precondiciones del cargador. La repetición completa no inserta ni modifica filas. Los bloques históricos se recuperan desde Git; cada ejecución actual sustituye `frontend/test-results/establishments-demo-http/latest.json`. No se conectó a pruebas, reproducción o entornos remotos. El dominio y los contactos son ficticios y no se prueban servicios de correo.
 
 ## 6. Evidencias y aspectos pendientes
 
 La validación mínima se ha ejecutado sobre `caferacer_test` con los permisos existentes, sin modificar migración, política, roles ni bases de desarrollo. Se han verificado tres transacciones revertidas, los cuatro registros relacionados en cada ronda, el filtro de activos, valores opcionales, saldo cero, generación de identidades sin privilegios de secuencia, rechazo de recarga y ausencia final de filas.
 
-Las baterías estructural, de privilegios y de concurrencia y la materialización previa de desarrollo conservan sus evidencias enlazadas en la bitácora. No se repiten pruebas de reversión ni de concurrencia para este procedimiento. El recorrido integral y la carga persistente del apartado 7 están ejecutados; la creación administrativa de roles y bases no se ha automatizado completamente y el aprovisionamiento remoto permanece pendiente. La revisión del usuario, la confirmación de cierre, el commit y la dedicación real permanecen pendientes; las 6 horas de I00.2 siguen siendo una estimación.
+Las baterías estructural, de privilegios y de concurrencia y la materialización previa de desarrollo conservan sus evidencias enlazadas en la bitácora. La preparación original de este procedimiento no repitió reversión ni concurrencia; las ejecuciones posteriores se identifican separadamente en la bitácora. El recorrido integral y la carga persistente del apartado 7 están ejecutados; la creación administrativa de roles y bases no se ha automatizado completamente y el aprovisionamiento remoto permanece pendiente. La revisión del usuario, la confirmación de cierre, el commit y la dedicación real permanecen pendientes; las 6 horas de I00.2 siguen siendo una estimación.
 
 ## 7. Reproducción integral en una base independiente
 
 El usuario creó manualmente `caferacer_repro` con propietario `caferacer_migrator`. La comprobación inicial como migrador confirmó PostgreSQL 18.6, UTF8, proveedor `libc`, `LC_COLLATE` y `LC_CTYPE` `Spanish_Spain.1252`, `public` propiedad de `pg_database_owner`, ausencia de relaciones y objetos personalizados y disponibilidad de `btree_gist` 1.8. No se utilizaron credenciales administrativas ni se modificaron roles, contraseñas, desarrollo o pruebas. La creación previa de roles y bases sigue siendo un requisito administrativo explícito del apartado 2.
 
-Los ejecutores admiten únicamente destinos locales enumerados: el modo normal conserva desarrollo o pruebas, y `--repro` o `--confirm-empty-reproduction` seleccionan expresamente `caferacer_repro`. No aceptan un nombre de base arbitrario. Reutilizan host, puerto y credenciales existentes; el cambio de destino ocurre en memoria y se comprueban base y usuario antes de operar. La política SQL y la carga SQL se reutilizan sin modificaciones. Los resultados se escriben en archivos separados de las evidencias de desarrollo y pruebas.
+Los ejecutores admiten únicamente destinos locales enumerados: el modo normal conserva desarrollo o pruebas, y `--repro` o `--confirm-empty-reproduction` seleccionan expresamente `caferacer_repro`. No aceptan un nombre de base arbitrario. Reutilizan host, puerto y credenciales existentes; el cambio de destino ocurre en memoria y se comprueban base y usuario antes de operar. La política SQL y la carga SQL se reutilizan sin modificaciones. Los resultados corrientes de reproducción se sobrescriben en suites separadas de desarrollo y pruebas dentro de `backend/test-results/`.
 
 Sobre una `caferacer_repro` previamente preparada y vacía, sin escritores concurrentes, ejecutar desde la raíz y continuar solo si cada comando termina con código cero:
 
 ```powershell
-node backend/db/security/development-materialization.mjs preflight --repro
-node backend/db/security/development-materialization.mjs migrate --repro
-node backend/db/security/development-materialization.mjs permissions --repro
-node backend/db/seeds/minimal-demo.mjs load --confirm-empty-reproduction
-node backend/db/security/development-materialization.mjs verify --repro
+node backend/db/security/development-materialization.js preflight --repro
+node backend/db/security/development-materialization.js migrate --repro
+node backend/db/security/development-materialization.js permissions --repro
+node backend/db/seeds/minimal-demo.js load --confirm-empty-reproduction
+node backend/db/security/development-materialization.js verify --repro
 ```
 
 Estas cinco operaciones se han ejecutado satisfactoriamente. Dbmate aplicó una vez la migración `20261105195930`, con transacciones, bloqueo de migración y sin regenerar `schema.sql`. El catálogo coincide íntegramente con el validado en pruebas: 23 tablas, 206 columnas, 51 FK, 23 PK, 152 CHECK, 16 UNIQUE, dos exclusiones GiST, 79 índices, 23 identidades y cuatro valores predeterminados. Se aplicó y confirmó la política existente; sus privilegios efectivos coinciden con los previamente validados, sin ampliación ni permisos de secuencia o acceso a `schema_migrations` para la aplicación.
 
 La carga confirmó una transacción como `caferacer_app` con dos establecimientos y dos cuentas a cero; no insertó filas en las otras 21 tablas. La verificación posterior abrió conexiones nuevas y comprobó las 23 tablas, la relación titular–cuenta, los estados activo/inactivo, coordenadas y valores opcionales, confirmando la persistencia y la lectura real por la aplicación. No se repitieron las baterías extensivas ni se realizaron reversiones.
 
-Las [evidencias de materialización](../backend/db/security/reproduction-materialization.results.json) conservan preflight, migración, permisos y comprobación final; la [evidencia de carga](../backend/db/seeds/minimal-demo.repro.results.json) identifica la transacción confirmada y los hashes de los archivos utilizados, sin credenciales. La base se conserva con la migración, los permisos y las cuatro filas ficticias. No repetir preparación ni carga sobre ella: `preflight` y el cargador rechazan contenido existente. Puede repetirse únicamente `verify --repro` para comprobar el estado conservado. Una nueva prueba desde vacío exige preparación independiente y autorización explícita; no hay borrado ni restablecimiento automático de bases.
+Las [evidencias de materialización](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/db/security/reproduction-materialization.results.json) conservan preflight, migración, permisos y comprobación final; la [evidencia de carga](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/db/seeds/minimal-demo.repro.results.json) identifica la transacción confirmada y los hashes de los archivos utilizados, sin credenciales. La base se conserva con la migración, los permisos y las cuatro filas ficticias. No repetir preparación ni carga sobre ella: `preflight` y el cargador rechazan contenido existente. Puede repetirse únicamente `verify --repro` para comprobar el estado conservado. Una nueva prueba desde vacío exige preparación independiente y autorización explícita; no hay borrado ni restablecimiento automático de bases.
 
 ## 8. Formato y procedencia de las evidencias
 
-La limpieza previa al commit conserva todos los archivos de I00.2. Los cuatro JSON de mayor tamaño utilizan el formato `caferacer-evidence-v1`: `evidence` contiene el registro lógico completo y `snapshots` almacena una sola copia de las instantáneas idénticas. Las referencias `$snapshot` identifican el SHA-256 de `JSON.stringify` del valor expandido. El [lector y escritor común](../backend/db/evidence.mjs) reconstruye los datos, verifica sus referencias y admite también el JSON anterior sin envoltorio. Los tres ejecutores afectados solo adaptan la entrada y salida de evidencias; no cambian sus consultas, casos, destinos ni restricciones. Las evidencias pequeñas de semillas y concurrencia mantienen su formato anterior.
+La [política aprobada](12_auditoria_de_evidencias.md) mantiene versionadas las pruebas, herramientas y entradas. Los quince JSON y capturas históricos se retiran del árbol actual tras verificar su recuperación exacta desde Git. Los enlaces históricos de esta guía apuntan al commit conservado; no son entradas de los ejecutores ni salidas corrientes. No se crean archivos externos ni carpetas de archivo.
 
-No se han descartado etapas, fallos, casos individuales, marcas técnicas, versiones ni hashes históricos. La comparación profunda del contenido reconstruido con los originales y sus huellas canónicas acredita la conservación íntegra de las 33 etapas previas y sus cuatro resultados fallidos. La deduplicación física no convierte un fallo en éxito ni sustituye el hash del código ejecutado por el de una versión posterior. Los resúmenes y listas `pending` conservados son instantáneas de su fase; por ejemplo, el pendiente de permisos del resumen estructural precede a las pruebas posteriores de seguridad y no describe el estado global actual de I00.2.
+Los resultados actuales utilizan JSON ordinario, sin codec de instantáneas ni anexado de ejecuciones. Se sobrescribe `<workspace>/test-results/<suite>/latest.json`; las rondas y etapas que pertenezcan a una misma ejecución sí se conservan juntas. Las suites estructural, permisos, bloqueos, materialización de desarrollo/reproducción y semillas utilizan nombres propios. La semilla mínima separa `minimal-demo`, `minimal-demo-dev` y `minimal-demo-repro`. Las integraciones HTTP y React utilizan `establishments-postgres` en su workspace; las lecturas optativas de desarrollo, `establishments-demo-http` y `establishment-detail-live` en frontend. Playwright utiliza exclusivamente `frontend/test-results/playwright/`, incluido su `latest.json` y capturas; no limpia resultados de las demás suites. La regla existente `test-results/` los excluye de Git.
 
-Para consultar una evidencia compactada desde la raíz, sin conectarse a PostgreSQL:
+El [contrato técnico](../backend/db/verification-contract.js) contiene únicamente referencias independientes: hashes de las fuentes SQL y huellas deterministas de columnas, restricciones, índices, migraciones, extensión y privilegios efectivos. Se proyectó desde las últimas verificaciones satisfactorias conservadas en Git, antes de consultar la base actual. La serialización ordena claves de objetos y conserva orden de arrays y textos SQL completos; no elimina diferencias de expresiones, predicados o literales. Los [verificadores compartidos](../backend/db/verification.js) mantienen el alcance de las comparaciones anteriores y calculan los recuentos actuales. No regenerar el contrato automáticamente desde la base inspeccionada ni ajustar sus huellas para aceptar una discrepancia: revisar primero su causa y las decisiones vigentes. PostgreSQL 18 y `btree_gist` 1.8 siguen siendo las referencias locales; cambios de representación o entorno requieren revisión.
 
-```powershell
-node --input-type=module -e "import {readEvidence} from './backend/db/evidence.mjs'; const e=readEvidence('backend/db/tests/initial-schema-validation.results.json'); console.log(e.stages.map(s=>({stage:s.stage,passed:s.passed,harness:s.harnessSha256})));"
-```
+`verify --repro` lee directamente las 23 tablas y los dos titulares/cuentas esperados como aplicación. No necesita `minimal-demo.repro.results.json` ni el hash histórico del cargador; comprueba la fuente SQL de la semilla y los datos actuales. Esto acredita el estado conservado, no una fecha ni una ejecución de carga concreta. Los ejecutores solo abren conexiones y escriben resultados al invocarlos como CLI, no al importarlos.
 
-Los consumidores deben utilizar `readEvidence` en lugar de acceder directamente al registro mediante `JSON.parse`. La escritura utiliza `writeEvidence` y vuelve a deduplicar las instantáneas, manteniendo las etapas. No se deben editar manualmente las referencias ni los hashes para aparentar otra ejecución.
+La salida corriente conserva casos y fallos útiles, hashes de las fuentes aplicables, alcance y resultado de limpieza. Un fallo de escritura produce código de salida distinto de cero sin revelar rutas privadas. Antes de repetir una ejecución que necesite investigación, puede exportarse explícitamente su resultado por decisión justificada del operador; no existe archivado automático ni se versiona por defecto. La bitácora resume comandos, resultados, incidencias y límites, evitando duplicar los informes.
 
 ### 8.1. Limitación de procedencia del arnés estructural
 
 La última batería histórica de 1.030 casos registra el arnés SHA-256 `b1c2aca2d29806ae70532f43bea38fa6078cd33ef2721b641ac4ecea92eaabc2`. La última verificación histórica del catálogo registra `358d68e8680ad534911f975a769c3c4ad54b58a0e76ba2d100c3d6c4a3394d7c`, que coincidía con el archivo disponible antes de esta limpieza. El archivo todavía no dispone de historial en Git y la búsqueda en el repositorio no localizó una copia del arnés anterior; las comprobaciones de finales de línea y BOM tampoco explican la diferencia. No se puede reconstruir exactamente qué cambió ni demostrar si afectó a las garantías de la batería. La coincidencia del hash de la migración y las verificaciones actuales de catálogo no sustituyen esa correspondencia de código.
 
-Los resultados históricos se conservan como pruebas de la versión identificada en cada entrada, sin atribuir los 1.030 casos a versiones posteriores. La adaptación de entrada y salida realizada en esta limpieza produce otra huella de arnés. Sus comprobaciones actuales son estáticas y de lectura del catálogo; no se ha vuelto a ejecutar la batería, la reversión, la reconstrucción ni ninguna carga. La relación exacta con el arnés antiguo permanece como limitación explícita para la revisión de cierre, sin deducir una corrección ni un defecto funcional que no estén acreditados.
+Los resultados históricos se recuperan desde Git como pruebas de la versión identificada en cada entrada, sin atribuir los 1.030 casos a versiones posteriores. La adaptación de entrada y salida de aquella limpieza produjo otra huella; entonces se realizaron comprobaciones estáticas y de lectura, sin repetir batería ni reconstrucción. La implementación posterior de la política de evidencias sí ejecuta el arnés actual y registra separadamente sus resultados en la bitácora. Esa nueva ejecución no demuestra la correspondencia exacta con el arnés antiguo ni reconstruye qué cambió.
 
 ### 8.2. Comprobaciones actuales de compatibilidad
 
-Se han ejecutado las etapas `verify` del arnés estructural, permisos de pruebas y materialización de desarrollo y reproducción, con `PGOPTIONS=-c default_transaction_read_only=on` en los procesos. Los cuatro comandos terminaron correctamente, leyendo los JSON compactados y añadiendo únicamente sus nuevas etapas de verificación a los archivos de resultados. PostgreSQL mantuvo el esquema, permisos y contenidos existentes; no se utilizaron modos de aplicación ni pruebas con fixtures. Las comparaciones de catálogo anterior/posterior a la reconstrucción y de idempotencia también se comprobaron sobre las evidencias existentes, sin repetir esas operaciones SQL.
+La implementación de la política compara las referencias históricas recuperadas de Git con los nuevos verificadores y añade pruebas negativas de catálogo, ACL y semilla. La [bitácora](10_bitacora_de_desarrollo.md#política-de-evidencias-y-verificaciones-independientes) distingue las alteraciones en memoria de los cambios SQL realmente ejecutados y revertidos, y registra las baterías actuales sin atribuirlas al arnés histórico.
 
-La validación del formato incluye lectura heredada, codificación determinista, reconstrucción completa y rechazo de referencias ausentes, alteradas o circulares y versiones desconocidas. ESLint conserva las mismas reglas de JavaScript y ahora cubre también `.mjs` mediante `**/*.{js,mjs}`; `npm run lint` desde la raíz comprueba ambos workspaces y aplica efectivamente las 64 reglas configuradas a los siete módulos `.mjs` actuales del backend.
+Para comprobar estructura, permisos y datos mínimos de forma reversible sobre una `caferacer_test` aislada, vacía y autorizada, ejecutar secuencialmente y continuar solo tras código cero:
+
+```powershell
+node backend/tests/establishments-preflight.js
+node backend/tests/db/initial-schema-validation.js verify
+node backend/tests/db/initial-schema-validation.js test
+node backend/db/security/app-privileges.js verify
+node backend/db/security/app-privileges.js test
+node backend/db/seeds/minimal-demo.js validate
+node backend/tests/db/transaction-locks-validation.js run
+```
+
+La etapa de permisos `test` comprueba dos aplicaciones de la política en una misma transacción revertida; `verify` no concede permisos ni declara probada la idempotencia. La reconstrucción es una operación explícita y destructiva sobre el esquema de pruebas, nunca sobre desarrollo o una base con datos que deban conservarse:
+
+```powershell
+node backend/tests/db/initial-schema-validation.js cycle
+```
+
+`cycle` exige `caferacer_test` vacía, esquema y permisos conformes; adquiere el bloqueo de sesión compartido con las integraciones. Compara el catálogo anterior y posterior, comprueba la reversión, reconstruye mediante Dbmate sin volcado y restaura únicamente la política SQL ya aprobada, verificando la igualdad de privilegios. No crea ni elimina bases. Un fallo después de la reversión puede dejar el recorrido incompleto: conservar el informe y revisar antes de cualquier recuperación; no hay reintento automático. Las etapas individuales `down` y `rebuild` siguen disponibles, pero no acreditan por separado una comparación entre ejecuciones.
 
 ## 9. Integración pública aislada de I01.5
 
@@ -229,11 +245,11 @@ Las pruebas de API-B01 utilizan exclusivamente la base local existente `caferace
 
 ### 9.1. Conexiones y aislamiento
 
-El [validador de destino](../backend/tests/support/postgres-target.mjs) obtiene host, puerto y conexión de migrador exclusivamente de `backend/.env.dbmate.test`. Reutiliza solo el usuario/contraseña de aplicación de `backend/.env`, comprobando que su host y puerto coinciden; sustituye explícitamente su destino de desarrollo por `caferacer_test` en memoria. No cambia esos archivos. Rechaza roles distintos, destinos no locales, opciones URI adicionales y configuraciones TLS diferentes de la conexión local documentada. El pool temporal se importa después de retirar variables `PG*` y `DATABASE_URL` heredadas e instalar la configuración de pruebas; después comprueba su identidad real como `caferacer_app`. La configuración previa del proceso se restaura al cerrar.
+El [validador de destino](../backend/tests/support/postgres-target.js) obtiene host, puerto y conexión de migrador exclusivamente de `backend/.env.dbmate.test`. Reutiliza solo el usuario/contraseña de aplicación de `backend/.env`, comprobando que su host y puerto coinciden; sustituye explícitamente su destino de desarrollo por `caferacer_test` en memoria. No cambia esos archivos. Rechaza roles distintos, destinos no locales, opciones URI adicionales y configuraciones TLS diferentes de la conexión local documentada. El pool temporal se importa después de retirar variables `PG*` y `DATABASE_URL` heredadas e instalar la configuración de pruebas; después comprueba su identidad real como `caferacer_app`. La configuración previa del proceso se restaura al cerrar.
 
-El [sandbox](../backend/tests/support/postgres-sandbox.mjs) verifica con conexiones independientes ambos roles, versión 18, IP loopback, puerto, catálogo, versión de migración, 23 tablas, 206 columnas y 51 FK. Obtiene recuentos y huellas del contenido de las 23 tablas y del esquema/ACL, y verifica SELECT funcional sin CREATE de esquema ni lectura de `schema_migrations` para la aplicación. Un bloqueo consultivo de sesión evita solapar estos arneses; no sustituye la ausencia de escritores ajenos.
+El [sandbox](../backend/tests/support/postgres-sandbox.js) verifica con conexiones independientes ambos roles, versión 18, IP loopback, puerto, catálogo, versión de migración, 23 tablas, 206 columnas y 51 FK. Obtiene recuentos y huellas del contenido de las 23 tablas y del esquema/ACL, y verifica SELECT funcional sin CREATE de esquema ni lectura de `schema_migrations` para la aplicación. Un bloqueo consultivo de sesión evita solapar estos arneses; no sustituye la ausencia de escritores ajenos.
 
-Las [fixtures](../backend/tests/support/establishments-fixtures.mjs) son distintas del catálogo de demostración: seis establecimientos, seis cuentas a cero, dos tipos y seis servicios, identificados por marcador propio y PK capturadas. Incluyen cinco activos, un inactivo, empates de nombre, horarios distintos, nulos, coordenadas límite y servicios repetidos/no disponibles. Las identidades superiores a la precisión segura de Number se introducen únicamente como migrador mediante `OVERRIDING SYSTEM VALUE`, sin modificar secuencias ni ampliar permisos de aplicación. Los demás identificadores se generan normalmente.
+Las [fixtures](../backend/tests/support/establishments-fixtures.js) son distintas del catálogo de demostración: seis establecimientos, seis cuentas a cero, dos tipos y seis servicios, identificados por marcador propio y PK capturadas. Incluyen cinco activos, un inactivo, empates de nombre, horarios distintos, nulos, coordenadas límite y servicios repetidos/no disponibles. Las identidades superiores a la precisión segura de Number se introducen únicamente como migrador mediante `OVERRIDING SYSTEM VALUE`, sin modificar secuencias ni ampliar permisos de aplicación. Los demás identificadores se generan normalmente.
 
 Una transacción de preparación sin confirmar no sería visible para las conexiones independientes del pool en READ COMMITTED, según [PostgreSQL 18](https://www.postgresql.org/docs/18/transaction-iso.html#XACT-READ-COMMITTED). La carga se confirma atómicamente y las consultas reales se ejecutan con el rol de aplicación. La limpieza compensatoria en `finally`, mediante otra transacción, comprueba el marcador y elimina únicamente las PK registradas, en orden referencial inverso. Preparación y limpieza toman bloqueos de tabla acotados; no se usan DROP, TRUNCATE, borrados generales ni reinicio de identidades. Se ha probado un fallo deliberado del cuerpo de prueba para verificar la limpieza. Un cierre forzado del sistema/proceso puede impedir `finally`: ante restos, el siguiente preflight se detendrá y requerirá revisión manual, sin recuperaciones destructivas automáticas.
 
@@ -242,7 +258,7 @@ Una transacción de preparación sin confirmar no sería visible para las conexi
 Ejecutar secuencialmente desde la raíz. El primer comando comprueba destino y estado sin insertar fixtures; continuar únicamente tras código cero:
 
 ```powershell
-node backend/tests/establishments-preflight.mjs
+node backend/tests/establishments-preflight.js
 npm test
 $env:CAFERACER_POSTGRES_INTEGRATION = '1'
 try {
@@ -253,17 +269,17 @@ try {
 }
 ```
 
-La suite ordinaria ejecuta frontend y backend mediante Vitest y no requiere PostgreSQL: 117 pruebas de frontend y 17 de backend satisfactorias; cuatro pruebas React y diez HTTP/SQL de integración se omiten, además de las dos lecturas históricas de desarrollo. Con la variable de integración, se ejecutan también esas catorce pruebas: 121 de frontend y 27 de backend satisfactorias. No activar `CAFERACER_LIVE_DEMO` ni `CAFERACER_LIVE_DETAIL` en este recorrido para conservar sus evidencias históricas y evitar conexiones a desarrollo. Los arneses históricos de Node se conservan y se verifican separadamente sin conexión SQL:
+La suite ordinaria ejecuta frontend y backend mediante Vitest y no requiere PostgreSQL: 117 pruebas de frontend y 23 de backend satisfactorias; se omiten cuatro pruebas React, diez HTTP/SQL y catorce de verificación del contrato sobre PostgreSQL, además de las dos lecturas optativas de desarrollo. Con la variable de integración se ejecutan esos recorridos: 121 de frontend y 47 de backend satisfactorias. Las catorce pruebas del contrato incluyen cambios transaccionales de prueba revertidos; no activar este modo sobre bases que deban conservar datos. No activar `CAFERACER_LIVE_DEMO` ni `CAFERACER_LIVE_DETAIL` en este recorrido: seleccionan comprobaciones independientes sobre desarrollo, no las fixtures aisladas. Los arneses históricos de Node se conservan y se verifican separadamente sin conexión SQL:
 
 ```powershell
-node --test backend/tests/establishments-http.test.mjs backend/db/seeds/establishments-demo.test.mjs
+node --test backend/tests/establishments-http.test.js backend/db/seeds/establishments-demo.test.js
 ```
 
 La batería anterior da 58 resultados satisfactorios, incluido el contenedor HTTP. Las nuevas pruebas backend utilizan Vitest 5.1.0 y Supertest 7.3.2; componentes conserva React Testing Library y jsdom. E2E utiliza Playwright 1.65.0 con el canal `chrome`, navegador instalado previamente, perfil temporal y contextos independientes, sin descargar navegadores ni usar la sesión personal. Se ha ejecutado en Chrome 156.0.8078.80 con viewports 1440 × 900 y 390 × 844. Si ese canal no está disponible, E2E fallará y deberá registrarse como no acreditado; jsdom no lo sustituye. Playwright documenta el [uso de Chrome instalado](https://playwright.dev/docs/browsers#google-chrome--microsoft-edge).
 
 ### 9.3. Evidencias y límites
 
-Los resultados se anexan a evidencias propias: [HTTP/PostgreSQL](../backend/tests/evidence/establishments-postgres.results.json), [React/HTTP/PostgreSQL en jsdom](../frontend/tests/evidence/establishments-postgres.results.json) y [Chrome real](../frontend/tests/evidence/establishments-browser.results.json), con casos, procedencia SHA-256 y comprobación final de conservación. Las capturas de [escritorio](../frontend/tests/evidence/establishments-desktop.png) y [móvil](../frontend/tests/evidence/establishments-mobile.png) corresponden a fixtures ficticias y se actualizan al ejecutar E2E; no son imágenes del producto ni patrones de comparación píxel a píxel. Los informes temporales de Playwright se excluyen de Git.
+Los resultados históricos se recuperan desde Git: [HTTP/PostgreSQL](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/tests/evidence/establishments-postgres.results.json), [React/HTTP/PostgreSQL en jsdom](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/frontend/tests/evidence/establishments-postgres.results.json) y [Chrome real](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/frontend/tests/evidence/establishments-browser.results.json), con casos, procedencia SHA-256 y comprobación final de conservación. Las capturas de [escritorio](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/frontend/tests/evidence/establishments-desktop.png) y [móvil](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/frontend/tests/evidence/establishments-mobile.png) corresponden a fixtures ficticias y se recuperan desde Git; las nuevas capturas se sobrescriben dentro de `frontend/test-results/playwright/`; no son imágenes del producto ni patrones de comparación píxel a píxel. Los resultados corrientes de HTTP/PostgreSQL y React/PostgreSQL se sobrescriben en su suite `test-results/establishments-postgres/latest.json`; Chrome utiliza `test-results/playwright/latest.json`. Todos se excluyen de Git.
 
 Cada recorrido termina con las 23 tablas en su estado anterior, sin cambiar esquema, versión de migración ni permisos. Solo pueden avanzar las cuatro secuencias de las entidades de fixtures, cuyos valores anterior/posterior se registran; no se reinician. La conservación se comprueba sobre `caferacer_test`: estos arneses no se conectan a desarrollo, reproducción o servicios remotos. Los errores `500`/`503` se provocan mediante un doble controlado del pool y se comprueba la serialización real de Pino, sin interrumpir PostgreSQL. Los estados técnicos, reintentos y cancelación de React reutilizan las pruebas controladas existentes; no se presentan como fallos inducidos en la base real.
 

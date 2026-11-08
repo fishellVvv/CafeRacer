@@ -57,6 +57,16 @@ Avoid unnecessary complexity, overengineering, speculative abstractions and depe
 
 Do not expand the project scope just because an implementation idea seems attractive.
 
+## Repository structure
+
+Follow the confirmed physical conventions in [AT-14](docs/06_arquitectura.md#convenciones-físicas-confirmadas), [AT-06](docs/06_arquitectura.md#41-at-06--organización-interna-del-backend-por-módulos-funcionales), AT-16 and AT-17 before adding or moving files. They define component ownership and colocation, shared ancestors, responsibility-based backend modules, `.js` ESM files (`.jsx` for React) and separate frontend/backend test support. The technical documentation is the stable source; do not create alternative layouts or duplicate helpers to avoid imports.
+
+The [evidence policy](docs/12_auditoria_de_evidencias.md) is approved. Version executable tests, validators, migrations, fixtures, seeds and required input data. Routine results belong in ignored `<workspace>/test-results/<suite>/latest.json`, overwritten on each execution; Playwright owns `frontend/test-results/playwright/`. Never accumulate or automatically version routine reports or screenshots. Exceptional retention requires an explicit justification and user review.
+
+Verification must use independently approved technical references and direct checks, never historical execution reports as operational inputs. Preserve exhaustive catalogue and effective-privilege checks; do not replace them with counts or generate expectations from the inspected database. Review changes to `backend/db/verification-contract.js` explicitly. CLI modules must not connect, read private configuration or write results merely because they are imported. Destructive reconstruction and privilege tests require an authorized isolated test database.
+
+Recover removed historical results from the documented Git commit and original path; do not create archive folders or rewrite historical hashes. Current runs identify their actual sources and limits, without being attributed to earlier harnesses. Preserve relevant conclusions and incidents in the development log, with commands and results, rather than duplicating execution reports.
+
 ## Traceability
 
 Maintain traceability whenever possible: **Requirement → Function → Task → Test → Code → Commit**

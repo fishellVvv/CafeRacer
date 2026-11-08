@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import process from "node:process";
-import { installTestEnvironment, testTarget } from "./support/postgres-target.mjs";
+import { installTestEnvironment, testTarget } from "./support/postgres-target.js";
 
 // Synthetic credentials for pure validation only; never a usable local connection.
 const syntheticUri = new URL("postgres://localhost:5432/caferacer_test?sslmode=disable");

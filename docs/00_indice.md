@@ -23,6 +23,7 @@ La documentación contenida en `docs/` constituye la referencia interna estable 
 | [`09_contratos_api.md`](09_contratos_api.md)                             | Índice de contratos API, seguimiento y decisiones; desarrollo por bloques en `api/`       | Contratos consolidados; consultas públicas verificadas en I01.5; resto funcional pendiente             |
 | [`10_bitacora_de_desarrollo.md`](10_bitacora_de_desarrollo.md)           | Ejecución de incrementos, concreciones técnicas y evidencias del desarrollo               | Activa; I00 e I01.1–I01.5 registrados; revisión final y dedicación real pendientes                     |
 | [`11_entorno_local.md`](11_entorno_local.md)                             | Reproducción PostgreSQL local, conexiones privadas, migraciones, permisos y datos mínimos | Reproducción local y pruebas públicas aisladas verificadas; preparación administrativa previa manual   |
+| [`12_auditoria_de_evidencias.md`](12_auditoria_de_evidencias.md)         | Política de resultados, referencias independientes y recuperación histórica               | Política aprobada e implementada; revisión del usuario pendiente                                       |
 
 ### Archivos de bloques API
 

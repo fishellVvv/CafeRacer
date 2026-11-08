@@ -6,8 +6,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     environmentOptions: { jsdom: { url: "http://localhost:5173" } },
-    setupFiles: ["./src/test/setup.js"],
-    include: ["src/**/*.test.{js,jsx}"],
+    setupFiles: ["./tests/setup.js"],
+    include: ["src/**/*.test.{js,jsx}", "tests/integration/**/*.test.jsx"],
   },
   server: {
     proxy: {

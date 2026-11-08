@@ -22,6 +22,19 @@ yarn-error.log*
 # Configuración local del editor
 .vscode/
 
+# Generados y configuraciones locales específicos del frontend
+frontend/**/dist-ssr/
+frontend/**/logs
+frontend/**/pnpm-debug.log*
+frontend/**/lerna-debug.log*
+frontend/**/*.local
+frontend/**/.idea
+frontend/**/*.suo
+frontend/**/*.ntvs*
+frontend/**/*.njsproj
+frontend/**/*.sln
+frontend/**/*.sw?
+
 # Archivos del sistema
 .DS_Store
 Thumbs.db

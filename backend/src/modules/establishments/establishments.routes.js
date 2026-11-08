@@ -1,7 +1,6 @@
 import { Router } from "express";
 import { HttpError } from "../../http/http-error.js";
-import { listEstablishments } from "./list-establishments.controller.js";
-import { getEstablishment } from "./get-establishment.controller.js";
+import { listEstablishments, getEstablishment } from "./establishments.controller.js";
 
 export const establishmentsRouter = Router();
 
