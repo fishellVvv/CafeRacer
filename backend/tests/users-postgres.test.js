@@ -1,5 +1,4 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { performance } from "node:perf_hooks";
 import process from "node:process";
 import argon2 from "argon2";
 import pino from "pino";
@@ -7,13 +6,12 @@ import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { PostgresSandbox } from "./support/postgres-sandbox.js";
 import { installTestEnvironment } from "./support/postgres-target.js";
-import { integrationEvidence } from "./support/integration-evidence.js";
-import { resultFile } from "../db/evidence.js";
+
 import { sessionConfiguration } from "../src/security/session-config.js";
 import * as credits from "../src/modules/credits/credits.repository.js";
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R01F01 registration with isolated PostgreSQL 18", () => {
-  let db, pool, store, app, evidence, restore, agent, token, logger, logs;
+  let db, pool, store, app, restore, agent, token, logger, logs;
   const ownedSessions = new Set(), emails = new Set();
   const marker = "registration-" + randomUUID();
   const origin = "http://localhost:5173";
@@ -22,41 +20,28 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R01F01 regi
   const body = address => ({ name: "Ángela 李", lastName: "Prueba ficticia", phone: "+34 (000) 123-456", email: address, password });
   const post = (payload, client = agent, csrf = token) => client.post("/api/v1/users")
     .set("Origin", origin).set("X-CSRF-Token", csrf).send(payload);
-  const check = (name, fn) => it(name, () => evidence.check(name, fn));
+
   beforeAll(async () => {
-    evidence = integrationEvidence(resultFile("users-postgres"), [
-      ["test", new URL(import.meta.url)],
-      ...["routes", "controller", "service", "repository", "validation"].map(name =>
-        [name, new URL(`../src/modules/users/users.${name}.js`, import.meta.url)]),
-      ["credits", new URL("../src/modules/credits/credits.repository.js", import.meta.url)],
-      ["passwords", new URL("../src/security/passwords.js", import.meta.url)],
-      ["app", new URL("../src/app.js", import.meta.url)],
-      ["errors", new URL("../src/middleware/error-handler.js", import.meta.url)],
-      ["sandbox", new URL("./support/postgres-sandbox.js", import.meta.url)],
-      ["dependencies", new URL("../package.json", import.meta.url)],
-    ]);
-    await evidence.check("preflight: caferacer_test, application role, approved schema/permissions and empty functional/session tables", async () => {
-      db = await new PostgresSandbox().open();
-      expect((await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n).toBe(0);
-      restore = installTestEnvironment(db.config.app);
-      ({ pool } = await import("../src/db/pool.js"));
-      expect((await pool.query("SELECT current_database() AS database,current_user AS role")).rows[0])
-        .toEqual({ database: "caferacer_test", role: "caferacer_app" });
-      const { createApp } = await import("../src/app.js");
-      const { createSessionStore } = await import("../src/security/sessions.js");
-      ({ logger } = await import("../src/logging/logger.js"));
-      store = createSessionStore(pool);
-      const set = store.set.bind(store);
-      store.set = (sid, data, callback) => { ownedSessions.add(sid); set(sid, data, callback); };
-      app = createApp({ sessionConfig: sessionConfiguration({
-        SESSION_SECRET: randomBytes(48).toString("base64url"), APP_ORIGIN: origin,
-      }), sessionPool: pool, sessionStore: store });
-      agent = request.agent(app);
-      token = (await agent.get("/api/v1/auth/csrf").expect(200)).body.csrfToken;
-      evidence.run.hashProfile = { algorithm: "argon2id", memoryKiB: 65536, iterations: 3, lanes: 4, saltBytes: 16, tagBytes: 32 };
-    });
+    db = await new PostgresSandbox().open();
+    expect((await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n).toBe(0);
+    restore = installTestEnvironment(db.config.app);
+    ({ pool } = await import("../src/db/pool.js"));
+    expect((await pool.query("SELECT current_database() AS database,current_user AS role")).rows[0])
+      .toEqual({ database: "caferacer_test", role: "caferacer_app" });
+    const { createApp } = await import("../src/app.js");
+    const { createSessionStore } = await import("../src/security/sessions.js");
+    ({ logger } = await import("../src/logging/logger.js"));
+    store = createSessionStore(pool);
+    const set = store.set.bind(store);
+    store.set = (sid, data, callback) => { ownedSessions.add(sid); set(sid, data, callback); };
+    app = createApp({ sessionConfig: sessionConfiguration({
+      SESSION_SECRET: randomBytes(48).toString("base64url"), APP_ORIGIN: origin,
+    }), sessionPool: pool, sessionStore: store });
+    agent = request.agent(app);
+    token = (await agent.get("/api/v1/auth/csrf").expect(200)).body.csrfToken;
+
   });
-  beforeEach(async () => { await db.clearRequestLimits(); });
+  beforeEach(async () => { await db.clearRequestLimits({ emails: [...emails] }); });
   afterAll(async () => {
     try {
       if (store) await store.close();
@@ -72,18 +57,18 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R01F01 regi
           await db.owner.query("DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[])", [[...ownedSessions]]);
           await db.owner.query("COMMIT");
         } catch (error) { await db.owner.query("ROLLBACK"); throw error; }
-        await db.clearRequestLimits();
-        evidence.run.database = await db.verifyRestored({ registeredUsers: true });
+        await db.clearRequestLimits({ emails: [...emails] });
+        await db.verifyRestored({ registeredUsers: true });
         const remaining = (await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n;
-        expect(remaining).toBe(0); evidence.run.technicalRowsRemaining = remaining;
+        expect(remaining).toBe(0);
       }
-    } finally { if (restore) restore(); if (db) await db.close(); evidence?.save(); }
+    } finally { if (restore) restore(); if (db) await db.close(); }
   });
 
-  check("persists a public account and a zero balance atomically through caferacer_app, returning only id", async () => {
-    const address = email("persist"), started = performance.now();
+  it("persists a public account and a zero balance atomically through caferacer_app, returning only id", async () => {
+    const address = email("persist");
     const response = await post(body(` \t${address}\n`)).expect(201).expect("Cache-Control", "no-store");
-    evidence.run.registrationMilliseconds = Math.round(performance.now() - started);
+
     expect(Object.keys(response.body)).toEqual(["id"]);
     expect(response.body.id).toMatch(/^[1-9]\d*$/u);
     expect(response.headers.location).toBeUndefined();
@@ -101,7 +86,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R01F01 regi
     }
   });
 
-  check("stores Argon2id with independent random salts and verifies exact, unmodified passwords", async () => {
+  it("stores Argon2id with independent random salts and verifies exact, unmodified passwords", async () => {
     await post(body(email("salt-a"))).expect(201);
     await post(body(email("salt-b"))).expect(201);
     const { rows } = await db.application.query("SELECT usr_password_hash AS hash FROM public.users WHERE usr_email=ANY($1::text[]) ORDER BY usr_email",
@@ -118,7 +103,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R01F01 regi
     }
   });
 
-  check("rejects normalized email duplicates (including inactive accounts) with safe 409 and no second credit account", async () => {
+  it("rejects normalized email duplicates (including inactive accounts) with safe 409 and no second credit account", async () => {
     const address = email("duplicate");
     const first = await post(body(address)).expect(201);
     for (const variant of [address, ` \t${address.toUpperCase()}\n`]) {
@@ -131,7 +116,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R01F01 regi
     expect((await db.application.query("SELECT count(*)::int AS n FROM public.credit_accounts WHERE cac_usr_id=$1", [first.body.id])).rows[0].n).toBe(1);
   });
 
-  check("two independent HTTP sessions racing for the same email yield exactly one 201 and one 409", async () => {
+  it("two independent HTTP sessions racing for the same email yield exactly one 201 and one 409", async () => {
     const address = email("concurrent"), second = request.agent(app);
     const secondToken = (await second.get("/api/v1/auth/csrf")).body.csrfToken;
     const results = await Promise.all([post(body(address)), post(body(address.toUpperCase()), second, secondToken)]);
@@ -140,7 +125,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R01F01 regi
       JOIN public.credit_accounts a ON a.cac_usr_id=u.usr_id WHERE lower(btrim(u.usr_email))=lower(btrim($1))`, [address])).rows[0].n).toBe(1);
   });
 
-  check("a controlled invalid credit INSERT causes a real CHECK failure and rolls back the already inserted user", async () => {
+  it("a controlled invalid credit INSERT causes a real CHECK failure and rolls back the already inserted user", async () => {
     const address = email("rollback");
     vi.spyOn(credits, "insertUserCreditAccount").mockImplementationOnce(async (client, id) => {
       await client.query("INSERT INTO public.credit_accounts(cac_usr_id,cac_balance) VALUES($1,-1)", [id]);
@@ -150,8 +135,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R01F01 regi
     expect((await db.application.query("SELECT count(*)::int AS n FROM public.credit_accounts WHERE cac_balance<0")).rows[0].n).toBe(0);
   });
 
-  check("invalid bodies, forbidden fields, CSRF tokens and origins have no functional effects", async () => {
-    const before = (await db.snapshot()).data;
+  it("invalid bodies, forbidden fields, CSRF tokens and origins have no functional effects", async () => {
+    const before = (await db.snapshot(["users", "credit_accounts"])).data;
     const address = email("rejected");
     await post({ ...body(address), administrativeRole: "general_administrator" }).expect(422);
     const missing = body(address); delete missing.password;
@@ -161,10 +146,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R01F01 regi
     const foreign = (await request(app).get("/api/v1/auth/csrf")).body.csrfToken;
     await post(body(address), agent, foreign).expect(403);
     await agent.post("/api/v1/users").set("Origin", "https://attacker.test").set("X-CSRF-Token", token).send(body(address)).expect(403);
-    expect((await db.snapshot()).data).toEqual(before);
+    expect((await db.snapshot(["users", "credit_accounts"])).data).toEqual(before);
   });
 
-  check("registration leaves every technical session anonymous, reuses CSRF and exposes no credentials in responses or actual logs", async () => {
+  it("registration leaves every technical session anonymous, reuses CSRF and exposes no credentials in responses or actual logs", async () => {
     logs = [];
     vi.spyOn(logger[pino.symbols.streamSym], "write").mockImplementation(line => logs.push(JSON.parse(line)));
     const response = await post(body(email("safe"))).expect(201);

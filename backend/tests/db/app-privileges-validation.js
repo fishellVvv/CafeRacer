@@ -2,14 +2,11 @@ import assert from 'node:assert/strict';
 
 // Representative application operations, all in a reversible test transaction.
 export async function validateApplicationOperations({ app }) {
-  const cases = [];
   async function check(name, sql, values = [], expected) {
-    const entry = { name, passed: false }; cases.push(entry);
     await app.query('SAVEPOINT permission_case');
     try {
-      if (expected) await assert.rejects(() => app.query(sql, values), { code: expected });
+      if (expected) await assert.rejects(() => app.query(sql, values), { code: expected }, name);
       else await app.query(sql, values);
-      entry.passed = true;
     } finally {
       await app.query('ROLLBACK TO SAVEPOINT permission_case');
       await app.query('RELEASE SAVEPOINT permission_case');
@@ -23,7 +20,6 @@ export async function validateApplicationOperations({ app }) {
     assert.match(user.usr_id, /^[1-9]\d*$/u);
     const { rows: [account] } = await app.query('INSERT INTO public.credit_accounts (cac_usr_id) VALUES ($1) RETURNING cac_id,cac_balance', [user.usr_id]);
     assert.equal(account.cac_balance, 0);
-    cases.push({ name: 'identity-inserts-without-sequence-grants', passed: true });
     await check('profile-update', 'UPDATE public.users SET usr_phone=$1 WHERE usr_id=$2', ['changed', user.usr_id]);
     await check('identity-update-denied', 'UPDATE public.users SET usr_id=DEFAULT WHERE usr_id=$1', [user.usr_id], '42501');
     await check('credit-owner-update-denied', 'UPDATE public.credit_accounts SET cac_usr_id=cac_usr_id WHERE cac_id=$1', [account.cac_id], '42501');
@@ -52,6 +48,4 @@ export async function validateApplicationOperations({ app }) {
     await check('user-coordination-lock', 'SELECT usr_id FROM public.users WHERE usr_id=$1 FOR UPDATE', [user.usr_id]);
     await check('membership-lock-denied', 'SELECT mbr_id FROM public.memberships FOR UPDATE', [], '42501');
   } finally { await app.query('ROLLBACK'); }
-  return { summary: { total: cases.length, passed: cases.length, failed: 0 }, cases,
-    isolation: 'BEGIN; SAVEPOINT per case; all fixture rows rolled back' };
 }

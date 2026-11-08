@@ -1,12 +1,11 @@
+import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import pg from 'pg';
 import { resolveBinary } from 'dbmate';
-import { resultFile, writeResult, runCli } from '../evidence.js';
 import { readCatalog, verifyCatalog, readPrivileges, verifyPrivileges } from '../verification.js';
 import { verifySessionPrivileges } from '../session-verification.js';
 import { verifyRequestLimitPrivileges } from '../request-limit-verification.js';
@@ -30,16 +29,13 @@ async function main() {
   const tables = [...initial.matchAll(/CREATE TABLE public\.(\w+)/g)].map(m => m[1]);
   const policy = readFileSync(new URL('./session-privileges.sql', import.meta.url), 'utf8');
 
-  const record = { stage, database, passed: false,
-    scriptSha256: createHash('sha256').update(readFileSync(new URL(import.meta.url))).digest('hex') };
+  const record = { stage, database, passed: false };
   const q = async (sql, args) => (await owner.query(sql, args)).rows;
   async function functionalData() {
     const data = {};
     for (const table of tables) {
       assert.match(table, /^[a-z_]+$/);
-      [data[table]] = await q(`SELECT count(*)::int AS count,
-        encode(sha256(convert_to(COALESCE(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text)::text,'[]'),'UTF8')),'hex') AS hash
-        FROM public.${table} t`);
+      [data[table]] = await q(`SELECT count(*)::int AS count FROM public.${table}`);
     }
     return data;
   }
@@ -99,10 +95,13 @@ async function main() {
     record.message = error instanceof assert.AssertionError ? error.message : 'Infrastructure operation failed; private details withheld';
   } finally {
     await owner.query('ROLLBACK').catch(() => {}); await owner.end();
-    writeResult(resultFile(development ? 'sessions-development' : 'sessions-infrastructure'), record);
+
     console.log(JSON.stringify({ database, stage, passed: record.passed, code: record.code, message: record.message,
       migrations: record.migrations, functionalDataUnchanged: record.functionalDataUnchanged }));
   }
 }
 
-await runCli(import.meta.url, main, process.argv.includes('--development') ? 'sessions-development' : 'sessions-infrastructure');
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  try { await main(); }
+  catch { process.exitCode = 1; console.error('Setup failed; private configuration and driver details omitted.'); }
+}

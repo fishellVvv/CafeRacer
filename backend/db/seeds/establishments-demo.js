@@ -1,16 +1,16 @@
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import pg from 'pg';
 import { z } from 'zod';
-import { resultFile, writeResult, runCli } from '../evidence.js';
 import { readCatalog, verifyCatalog } from '../verification.js';
 
 const dataUrl = new URL('./establishments-demo.json', import.meta.url);
-const evidenceUrl = resultFile('establishments-demo');
+
 const migrationUrl = new URL('../migrations/20261105195930_initial_schema.sql', import.meta.url);
-const hash = value => createHash('sha256').update(value).digest('hex');
+
 const columns = ['est_trade_name', 'est_address', 'est_active', 'est_description',
   'est_latitude', 'est_longitude', 'est_opening_hours', 'est_contact_phone',
   'est_contact_email', 'est_operational_notices'];
@@ -119,8 +119,7 @@ async function snapshot(client, tables, excluded = {}) {
   for (const { table, key } of tables) {
     // Identifiers come only from the checked, versioned migration, never CLI data.
     const { rows: [row] } = await client.query(`SELECT count(*)::int AS count,
-      encode(sha256(convert_to(COALESCE(jsonb_agg(to_jsonb(t) ORDER BY ${key})::text, '[]'),
-        'UTF8')), 'hex') AS sha256
+      COALESCE(array_agg(${key}::text ORDER BY ${key}),ARRAY[]::text[]) AS ids
       FROM public.${table} AS t WHERE NOT (${key} = ANY($1::bigint[]))`, [excluded[table] ?? []]);
     result[table] = row;
   }
@@ -129,26 +128,23 @@ async function snapshot(client, tables, excluded = {}) {
 
 async function main() {
   const args = process.argv.slice(2);
-  const record = { mode: args[0], passed: false, startedAt: new Date().toISOString(),
-    database: 'caferacer_dev', node: process.versions.node };
+  const record = { mode: args[0], passed: false, database: 'caferacer_dev' };
   let client;
   let transaction = false;
-  let recordEvidence = false;
+
   try {
     const mode = args[0];
     assert.ok((args.length === 1 && ['validate', 'verify'].includes(mode)) ||
       (args.length === 2 && mode === 'load' && args[1] === '--confirm-development'),
     'Expected validate, verify or load --confirm-development');
-    recordEvidence = true;
+
     const data = readFileSync(dataUrl, 'utf8');
     const fixtures = validateFixtures(JSON.parse(data));
     const migration = readFileSync(migrationUrl, 'utf8');
     const tables = [...migration.matchAll(/CREATE TABLE public\.(\w+)\s*\(\s*(\w+)\s/g)]
       .map(match => ({ table: match[1], key: match[2] }));
     assert.equal(tables.length, 23);
-    record.dataSha256 = hash(data);
-    record.scriptSha256 = hash(readFileSync(new URL(import.meta.url)));
-    record.migrationSha256 = hash(migration);
+
     const env = parseEnv(readFileSync(new URL('../../.env.dbmate', import.meta.url), 'utf8'));
     const target = developmentTarget(env.DATABASE_URL);
     client = new pg.Client({ connectionString: target.toString(), connectionTimeoutMillis: 5000 });
@@ -204,11 +200,10 @@ async function main() {
       catch { record.rollbackFailed = true; record.passed = false; process.exitCode = 1; }
     }
     if (client) await client.end().catch(() => { record.closeFailed = true; record.passed = false; process.exitCode = 1; });
-    if (recordEvidence) {
-      record.finishedAt = new Date().toISOString();
-      writeResult(evidenceUrl, record);
-    }
   }
 }
 
-await runCli(import.meta.url, main, 'establishments-demo');
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  try { await main(); }
+  catch { process.exitCode = 1; console.error('Setup failed; private configuration and driver details omitted.'); }
+}

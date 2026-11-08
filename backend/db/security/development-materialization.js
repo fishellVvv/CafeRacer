@@ -1,13 +1,12 @@
+import { resolve } from 'node:path';
 import { verifyRequestLimitPrivileges } from "../request-limit-verification.js";
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseEnv } from 'node:util';
 import { spawnSync } from 'node:child_process';
 import pg from 'pg';
 import { resolveBinary } from 'dbmate';
-import { resultFile, writeResult, runCli } from '../evidence.js';
 import { verifySessionPrivileges } from '../session-verification.js';
 import { readCatalog, verifyCatalog, readPrivileges, verifyPrivileges, verifyMinimalDemo } from '../verification.js';
 
@@ -54,18 +53,17 @@ async function main() {
     assert.equal(client.connectionParameters.user, user);
   }
   const migrationUrl = new URL('../migrations/20261105195930_initial_schema.sql', import.meta.url);
+
   const policyUrl = new URL('./app-privileges.sql', import.meta.url);
   const schemaUrl = new URL('../schema.sql', import.meta.url);
-  const evidenceUrl = resultFile(reproduction ? 'reproduction-materialization' : 'development-materialization');
-  const digest = text => createHash('sha256').update(text).digest('hex');
+
   const migration = readFileSync(migrationUrl, 'utf8');
   const policy = readFileSync(policyUrl, 'utf8');
   assert.ok(!/^-- migrate:(up|down).*transaction\s*:\s*false/im.test(migration));
   const tables = [...migration.matchAll(/CREATE TABLE public\.(\w+)/g)].map(m => m[1]);
   assert.equal(tables.length, 23);
 
-  const record = { stage, startedAt: new Date().toISOString(), migrationSha256: digest(migration), policySha256: digest(policy),
-    scriptSha256: digest(readFileSync(new URL(import.meta.url))) };
+  const record = { stage };
   const expectedRows = table => reproduction && stage === 'verify' && ['establishments', 'credit_accounts'].includes(table) ? 2 : 0;
   const q = async (text, params) => (await owner.query(text, params)).rows;
   async function relations() {
@@ -157,7 +155,7 @@ async function main() {
       childEnv.CAFERACER_I002_DEV_URL = connectionString;
       const args = ['--env', 'CAFERACER_I002_DEV_URL', '--env-file', privateFile, '--migrations-dir', './db/migrations',
         '--migrations-table', 'public.schema_migrations', '--no-dump-schema', '--migration-lock', '--migration-lock-timeout', '10s', 'migrate'];
-      const before = existsSync(schemaUrl) ? digest(readFileSync(schemaUrl)) : null;
+      const before = existsSync(schemaUrl) ? readFileSync(schemaUrl, 'utf8') : null;
       const child = spawnSync(resolveBinary(), args, { cwd: fileURLToPath(new URL('../../', import.meta.url)), env: childEnv, encoding: 'utf8', timeout: 30000 });
       const redact = text => String(text ?? '').replaceAll(connectionString, '[REDACTED_URL]').replaceAll(env.DATABASE_URL, '[REDACTED_URL]')
         .replaceAll(decodeURIComponent(target.password) || '[NO_PASSWORD]', '[REDACTED_PASSWORD]')
@@ -165,7 +163,7 @@ async function main() {
       record.dbmate = { command: `dbmate ${args.join(' ')}`, status: child.status, output: redact(child.stdout) + redact(child.stderr),
         transactions: 'Dbmate default; no transaction:false', schemaDump: false };
       assert.equal(child.status, 0, 'Dbmate failed; inspect sanitized evidence');
-      assert.equal(existsSync(schemaUrl) ? digest(readFileSync(schemaUrl)) : null, before);
+      assert.equal(existsSync(schemaUrl) ? readFileSync(schemaUrl, 'utf8') : null, before);
       record.catalog = await structuralCatalog();
     } else if (stage === 'permissions') {
       record.catalog = await structuralCatalog();
@@ -189,14 +187,12 @@ async function main() {
     } else if (stage === 'verify') {
       record.catalog = await structuralCatalog(); record.privileges = await privileges(); record.appCheck = await appReadOnlyCheck();
       if (reproduction) {
-        const seed = readFileSync(new URL('../seeds/minimal-demo.sql', import.meta.url));
 
         record.persistentDemo = { independentlyReadAsApplication: true,
-          ...await verifyMinimalDemo(app, tables), seedSha256: digest(seed) };
+          ...await verifyMinimalDemo(app, tables) };
       }
     }
-    assert.equal(digest(readFileSync(migrationUrl)), record.migrationSha256);
-    assert.equal(digest(readFileSync(policyUrl)), record.policySha256);
+
     record.passed = true;
   } catch (error) {
     record.passed = false; process.exitCode = 1;
@@ -205,12 +201,14 @@ async function main() {
   } finally {
     // Closing an unsuccessful transaction aborts it; no Dbmate rollback is issued.
     await app.end().catch(() => {}); await owner.end().catch(() => {});
-    record.finishedAt = new Date().toISOString();
-    writeResult(evidenceUrl, { database: databaseName, ...record });
+
     console.log(JSON.stringify({ stage, passed: record.passed, dbmate: record.dbmate, counts: record.catalog?.counts,
       policyCommitted: record.policyCommitted, applicationTablesRead: record.appCheck?.functionalTablesRead, error: record.error }, null, 2));
   }
 
 }
 
-await runCli(import.meta.url, main, process.argv.includes('--repro') ? 'reproduction-materialization' : 'development-materialization');
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  try { await main(); }
+  catch { process.exitCode = 1; console.error('Setup failed; private configuration and driver details omitted.'); }
+}

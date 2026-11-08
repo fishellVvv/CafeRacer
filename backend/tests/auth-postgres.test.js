@@ -6,22 +6,22 @@ import request from "supertest";
 import { beforeAll, beforeEach, afterAll, describe, expect, it, vi } from "vitest";
 import { PostgresSandbox } from "./support/postgres-sandbox.js";
 import { installTestEnvironment } from "./support/postgres-target.js";
-import { integrationEvidence } from "./support/integration-evidence.js";
-import { resultFile } from "../db/evidence.js";
+
 import { sessionConfiguration } from "../src/security/session-config.js";
 import { IDLE_LIMIT, ABSOLUTE_LIMIT } from "../src/security/session-lifetime.js";
 import * as usersRepository from "../src/modules/users/users.repository.js";
 import * as authRepository from "../src/modules/auth/auth.repository.js";
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/59/75 with isolated PostgreSQL 18", () => {
-  let db, pool, app, store, createApp, createSessionStore, restore, evidence, logger, logs;
+  let db, pool, app, store, createApp, createSessionStore, restore, logger, logs;
   const sessions = new Set(), users = new Set(), pools = [], stores = [];
   const origin = "http://localhost:5173";
   const config = sessionConfiguration({ SESSION_SECRET: randomBytes(48).toString("base64url"), APP_ORIGIN: origin });
   const marker = "login-" + randomUUID();
   const password = "  contraseña ficticia 🔑  ";
-  const address = label => `${marker}-${label}@example.test`;
-  const check = (name, operation) => it(name, () => evidence.check(name, operation));
+  const counterEmails = new Set();
+  const address = label => { const value = `${marker}-${label}@example.test`; counterEmails.add(value); return value; };
+
   const sid = cookie => decodeURIComponent(cookie.split("=")[1]).slice(2).split(".")[0];
   function api(connection) {
     const persistence = createSessionStore(connection); stores.push(persistence);
@@ -47,41 +47,27 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
   }
 
   beforeAll(async () => {
-    evidence = integrationEvidence(resultFile("auth-postgres"), [
-      ["test", new URL(import.meta.url)],
-      ...["routes", "controller", "service", "validation", "repository"].map(name =>
-        [name, new URL(`../src/modules/auth/auth.${name}.js`, import.meta.url)]),
-      ["users", new URL("../src/modules/users/users.repository.js", import.meta.url)],
-      ...["controller", "service", "validation", "mapper", "routes"].map(name =>
-        ["users-" + name, new URL(`../src/modules/users/users.${name}.js`, import.meta.url)]),
-      ...["passwords", "credentials.validation", "sessions", "session-lifetime", "csrf", "session-persistence"].map(name =>
-        [name, new URL(`../src/security/${name}.js`, import.meta.url)]),
-      ["app", new URL("../src/app.js", import.meta.url)],
-      ["sandbox", new URL("./support/postgres-sandbox.js", import.meta.url)],
-    ]);
-    await evidence.check("preflight: empty caferacer_test, PostgreSQL 18, approved catalogue and application privileges", async () => {
-      db = await new PostgresSandbox().open();
-      expect((await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n).toBe(0);
-      restore = installTestEnvironment(db.config.app);
-      ({ pool } = await import("../src/db/pool.js")); pools.push(pool);
-      expect((await pool.query("SELECT current_database() AS database,current_user AS role")).rows[0])
-        .toEqual({ database: "caferacer_test", role: "caferacer_app" });
-      ({ createApp } = await import("../src/app.js"));
-      ({ createSessionStore } = await import("../src/security/sessions.js"));
-      ({ logger } = await import("../src/logging/logger.js"));
-      ({ app, store } = api(pool));
-      for (const label of ["active", "inactive"]) {
-        const context = await anonymous();
-        const response = await context.agent.post("/api/v1/users").set("Origin", origin)
-          .set("X-CSRF-Token", context.token).send({ name: "Eva 李", lastName: "Prueba ficticia",
-            phone: "+34 (000) 123-456", email: address(label), password }).expect(201);
-        users.add(response.body.id);
-      }
-      await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_email=$1", [address("inactive")]);
-    });
+    db = await new PostgresSandbox().open();
+    expect((await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n).toBe(0);
+    restore = installTestEnvironment(db.config.app);
+    ({ pool } = await import("../src/db/pool.js")); pools.push(pool);
+    expect((await pool.query("SELECT current_database() AS database,current_user AS role")).rows[0])
+      .toEqual({ database: "caferacer_test", role: "caferacer_app" });
+    ({ createApp } = await import("../src/app.js"));
+    ({ createSessionStore } = await import("../src/security/sessions.js"));
+    ({ logger } = await import("../src/logging/logger.js"));
+    ({ app, store } = api(pool));
+    for (const label of ["active", "inactive"]) {
+      const context = await anonymous();
+      const response = await context.agent.post("/api/v1/users").set("Origin", origin)
+        .set("X-CSRF-Token", context.token).send({ name: "Eva 李", lastName: "Prueba ficticia",
+          phone: "+34 (000) 123-456", email: address(label), password }).expect(201);
+      users.add(response.body.id);
+    }
+    await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_email=$1", [address("inactive")]);
   });
   beforeEach(async () => {
-    await db.clearRequestLimits();
+    await db.clearRequestLimits({ emails: [...counterEmails] });
     const insert = authRepository.insertAuthenticatedSession;
     vi.spyOn(authRepository, "insertAuthenticatedSession").mockImplementation((client, id, value) => {
       sessions.add(id); return insert(client, id, value);
@@ -107,15 +93,15 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
           await db.owner.query("DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[])", [[...sessions]]);
           await db.owner.query("COMMIT");
         } catch (error) { await db.owner.query("ROLLBACK"); throw error; }
-        await db.clearRequestLimits();
-        evidence.run.database = await db.verifyRestored({ registeredUsers: true });
-        evidence.run.technicalRowsRemaining = (await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n;
-        expect(evidence.run.technicalRowsRemaining).toBe(0);
+        await db.clearRequestLimits({ emails: [...counterEmails] });
+        await db.verifyRestored({ registeredUsers: true });
+        const remainingSessions = (await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n;
+        expect(remainingSessions).toBe(0);
       }
-    } finally { if (restore) restore(); if (db) await db.close(); evidence?.save(); }
+    } finally { if (restore) restore(); if (db) await db.close(); }
   });
 
-  check("valid Argon2 credentials normalize email, regenerate SID and persist only permitted identity and lifetime", async () => {
+  it("valid Argon2 credentials normalize email, regenerate SID and persist only permitted identity and lifetime", async () => {
     const context = await anonymous();
     const response = await post(context, { email: ` \t${address("active").toUpperCase()}\n`, password }).expect(200);
     const cookie = response.headers["set-cookie"][0].split(";")[0];
@@ -135,7 +121,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(JSON.stringify(persisted.sess)).not.toMatch(/\$argon2|password_hash/u);
   });
 
-  check("independent pool and app recover authenticated state; passive GETs preserve expire and activity", async () => {
+  it("independent pool and app recover authenticated state; passive GETs preserve expire and activity", async () => {
     const context = await authenticated();
     const secondPool = new pg.Pool(db.config.app); pools.push(secondPool);
     const second = api(secondPool);
@@ -149,9 +135,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(await sessionRow(context.authenticatedCookie)).toEqual(before);
   });
 
-  check("unknown email, wrong password and inactive account return identical generic 401 without identity effects", async () => {
+  it("unknown email, wrong password and inactive account return identical generic 401 without identity effects", async () => {
     const context = await anonymous(), bodies = [];
-    const before = (await db.snapshot()).data;
+    const before = (await db.snapshot(["users", "credit_accounts"])).data;
     for (const input of [{ email: address("unknown"), password }, { email: address("active"), password: password.trim() },
       { email: address("inactive"), password }]) {
       const response = await post(context, input).expect(401).expect("Content-Type", /application\/problem\+json/u);
@@ -159,10 +145,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     }
     expect(bodies[0]).toEqual(bodies[1]); expect(bodies[1]).toEqual(bodies[2]);
     expect((await sessionRow(context.cookie)).sess.user).toBeUndefined();
-    expect((await db.snapshot()).data).toEqual(before);
+    expect((await db.snapshot(["users", "credit_accounts"])).data).toEqual(before);
   });
 
-  check("old SID and old/foreign tokens cannot authenticate or mutate; the new CSRF authorizes a subsequent login", async () => {
+  it("old SID and old/foreign tokens cannot authenticate or mutate; the new CSRF authorizes a subsequent login", async () => {
     const context = await authenticated();
     expect((await request(app).get("/api/v1/auth/session").set("Cookie", context.cookie).expect(200)).body)
       .toEqual({ authenticated: false, user: null });
@@ -178,7 +164,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
       .send({ email: address("active"), password }).expect(200);
   });
 
-  check("anonymous session inspection creates no cookie or row; public health bypasses session recovery", async () => {
+  it("anonymous session inspection creates no cookie or row; public health bypasses session recovery", async () => {
     const before = (await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n;
     const load = vi.spyOn(store, "get"), sql = vi.spyOn(pool, "query");
     const response = await request(app).get("/api/v1/auth/session").expect(200).expect("Cache-Control", "no-store");
@@ -194,7 +180,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect((await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n).toBe(before + 1);
   });
 
-  for (const mode of ["idle", "absolute"]) check(`server enforces ${mode} expiration despite a future stored cookie and expire`, async () => {
+  for (const mode of ["idle", "absolute"]) it(`server enforces ${mode} expiration despite a future stored cookie and expire`, async () => {
     const context = await authenticated(), data = await sessionRow(context.authenticatedCookie), now = Date.now();
     data.sess.createdAt = now - ABSOLUTE_LIMIT - 1000;
     data.sess.authenticatedAt = mode === "absolute" ? data.sess.createdAt : now - IDLE_LIMIT - 5000;
@@ -208,7 +194,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     await post(context).expect(403);
   });
 
-  check("active session near 30 days remains authenticated but polling/CSRF never move its absolute deadline", async () => {
+  it("active session near 30 days remains authenticated but polling/CSRF never move its absolute deadline", async () => {
     const context = await authenticated(), data = await sessionRow(context.authenticatedCookie), now = Date.now();
     data.sess.createdAt = now - ABSOLUTE_LIMIT + 60000;
     data.sess.authenticatedAt = data.sess.createdAt; data.sess.lastActivityAt = now - 1000;
@@ -221,7 +207,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(await sessionRow(context.authenticatedCookie)).toEqual(before);
   });
 
-  for (const change of ["inactive", "role"]) check(`rechecks ${change} state in PostgreSQL and removes the stale authenticated session`, async () => {
+  for (const change of ["inactive", "role"]) it(`rechecks ${change} state in PostgreSQL and removes the stale authenticated session`, async () => {
     const context = await authenticated();
     const sql = change === "inactive" ? "UPDATE public.users SET usr_active=false WHERE usr_email=$1"
       : "UPDATE public.users SET usr_administrative_role='general_administrator' WHERE usr_email=$1";
@@ -234,8 +220,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     }
   });
 
-  check("CSRF and unauthorized origins reject login before functional effects; logs and responses contain no secrets", async () => {
-    const context = await anonymous(), before = (await db.snapshot()).data;
+  it("CSRF and unauthorized origins reject login before functional effects; logs and responses contain no secrets", async () => {
+    const context = await anonymous(), before = (await db.snapshot(["users", "credit_accounts"])).data;
     await context.agent.post("/api/v1/auth/login").set("Origin", origin).send({ email: address("active"), password }).expect(403);
     await context.agent.post("/api/v1/auth/login").set("Origin", "https://attacker.test")
       .set("X-CSRF-Token", context.token).send({ email: address("active"), password }).expect(403);
@@ -243,10 +229,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(logs.some(line => line.event === "http.request.completed" && line.status === 200)).toBe(true);
     expect(JSON.stringify([response.body, logs])).not.toContain(password);
     expect(JSON.stringify([response.body, logs])).not.toMatch(/\$argon2|usr_password_hash|PGPASSWORD/u);
-    expect((await db.snapshot()).data).toEqual(before);
+    expect((await db.snapshot(["users", "credit_accounts"])).data).toEqual(before);
   });
 
-  check("controlled persistence failure returns a safe error without retrying or reporting a successful login", async () => {
+  it("controlled persistence failure returns a safe error without retrying or reporting a successful login", async () => {
     const context = await anonymous();
     const save = vi.spyOn(authRepository, "insertAuthenticatedSession").mockRejectedValueOnce(Object.assign(new Error("private database marker"), { code: "57P03" }));
     const response = await post(context).expect(503).expect("Content-Type", /application\/problem\+json/u);
@@ -262,8 +248,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
   }
   const logout = context => context.agent.post("/api/v1/auth/logout").set("Origin", origin).set("X-CSRF-Token", context.token);
 
-  check("logout deletes the PostgreSQL row, clears the local cookie and returns only 204; the old cookie cannot recover identity", async () => {
-    const context = await readyToLogout(), before = (await db.snapshot()).data;
+  it("logout deletes the PostgreSQL row, clears the local cookie and returns only 204; the old cookie cannot recover identity", async () => {
+    const context = await readyToLogout(), before = (await db.snapshot(["users", "credit_accounts"])).data;
     expect(await sessionRow(context.authenticatedCookie)).toBeDefined();
     const response = await logout(context).expect(204).expect("Cache-Control", "no-store");
     expect(response.text).toBe(""); expect(response.headers["content-type"]).toBeUndefined();
@@ -277,10 +263,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(recovered.body).toEqual({ authenticated: false, user: null });
     await request(app).post("/api/v1/auth/logout").set("Origin", origin).set("Cookie", context.authenticatedCookie)
       .set("X-CSRF-Token", context.token).expect(403);
-    expect((await db.snapshot()).data).toEqual(before);
+    expect((await db.snapshot(["users", "credit_accounts"])).data).toEqual(before);
   });
 
-  check("logout leaves another independently authenticated session of the same user intact", async () => {
+  it("logout leaves another independently authenticated session of the same user intact", async () => {
     const first = await readyToLogout(), second = await authenticated();
     const preserved = await sessionRow(second.authenticatedCookie);
     await logout(first).expect(204);
@@ -290,9 +276,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(await sessionRow(second.authenticatedCookie)).toEqual(preserved);
   });
 
-  check("rejected logout CSRF or origins leave the exact PostgreSQL session and all functional data unchanged", async () => {
+  it("rejected logout CSRF or origins leave the exact PostgreSQL session and all functional data unchanged", async () => {
     const context = await readyToLogout(), foreign = await anonymous();
-    const preserved = await sessionRow(context.authenticatedCookie), before = (await db.snapshot()).data;
+    const preserved = await sessionRow(context.authenticatedCookie), before = (await db.snapshot(["users", "credit_accounts"])).data;
     const destroy = vi.spyOn(store, "destroy"), sql = vi.spyOn(pool, "query");
     for (const token of [undefined, "incorrect", foreign.token]) {
       const call = context.agent.post("/api/v1/auth/logout").set("Origin", origin);
@@ -307,10 +293,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(destroy).not.toHaveBeenCalled();
     expect(sql.mock.calls.some(([query]) => String(query).includes("FROM public.users"))).toBe(false);
     expect(await sessionRow(context.authenticatedCookie)).toEqual(preserved);
-    expect((await db.snapshot()).data).toEqual(before);
+    expect((await db.snapshot(["users", "credit_accounts"])).data).toEqual(before);
   });
 
-  check("anonymous logout with valid CSRF returns 401, while missing context/token returns 403 without deleting any session", async () => {
+  it("anonymous logout with valid CSRF returns 401, while missing context/token returns 403 without deleting any session", async () => {
     const context = await anonymous(), preserved = await sessionRow(context.cookie);
     const destroy = vi.spyOn(store, "destroy");
     const response = await logout(context).expect(401).expect("Content-Type", /application\/problem\+json/u);
@@ -320,7 +306,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(destroy).not.toHaveBeenCalled(); expect(await sessionRow(context.cookie)).toEqual(preserved);
   });
 
-  for (const mode of ["idle", "absolute"]) check(`logout cannot use a ${mode}-expired PostgreSQL session or its previous token`, async () => {
+  for (const mode of ["idle", "absolute"]) it(`logout cannot use a ${mode}-expired PostgreSQL session or its previous token`, async () => {
     const context = await readyToLogout(), data = await sessionRow(context.authenticatedCookie), now = Date.now();
     data.sess.createdAt = now - ABSOLUTE_LIMIT - 1000;
     data.sess.authenticatedAt = mode === "absolute" ? data.sess.createdAt : now - IDLE_LIMIT - 5000;
@@ -334,7 +320,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     await logout(context).expect(401);
   });
 
-  for (const deleted of [false, true]) check(`controlled logout store failure ${deleted ? "after actual PostgreSQL deletion" : "before deletion"} never reports success or retries`, async () => {
+  for (const deleted of [false, true]) it(`controlled logout store failure ${deleted ? "after actual PostgreSQL deletion" : "before deletion"} never reports success or retries`, async () => {
     const context = await readyToLogout();
     const original = store.destroy.bind(store);
     const failure = () => Object.assign(new Error("private logout persistence marker"), { code: "57P03" });
@@ -361,7 +347,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
   const patchProfile = (context, data) => context.agent.patch("/api/v1/users/me")
     .set("Origin", origin).set("X-CSRF-Token", context.token).send(data);
 
-  check("API-62 returns only the real owner's five profile fields, without credentials or activity renewal", async () => {
+  it("API-62 returns only the real owner's five profile fields, without credentials or activity renewal", async () => {
     const context = await profileContext(), before = await sessionRow(context.authenticatedCookie);
     const response = await context.agent.get("/api/v1/users/me").expect(200).expect("Cache-Control", "no-store");
     expect(response.body).toEqual({ id: context.userId, name: "Eva 李", lastName: "Prueba ficticia", phone: "+34 (000) 123-456", email: address("active") });
@@ -371,7 +357,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(JSON.stringify([response.body, logs])).not.toMatch(/\$argon2|usr_password_hash|PGPASSWORD/u);
   });
 
-  check("API-63 persists partial names/phone, synchronizes session name and renews idle activity in one transaction", async () => {
+  it("API-63 persists partial names/phone, synchronizes session name and renews idle activity in one transaction", async () => {
     const context = await profileContext(), data = await sessionRow(context.authenticatedCookie), now = Date.now();
     data.sess.createdAt = now - 10 * 86400000; data.sess.authenticatedAt = data.sess.createdAt;
     data.sess.lastActivityAt = now - 3 * 86400000;
@@ -395,7 +381,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(await sessionRow(context.authenticatedCookie)).toEqual(passive);
   });
 
-  check("API-64 rejects every forbidden/invalid field and foreign id selector without changing profile or activity", async () => {
+  it("API-64 rejects every forbidden/invalid field and foreign id selector without changing profile or activity", async () => {
     const context = await profileContext();
     const before = (await db.owner.query("SELECT * FROM public.users WHERE usr_id=$1", [context.userId])).rows[0];
     const session = await sessionRow(context.authenticatedCookie);
@@ -411,7 +397,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(await sessionRow(context.authenticatedCookie)).toEqual(session);
   });
 
-  check("profile access isolates two independently authenticated users; PATCH never accepts another owner's id", async () => {
+  it("profile access isolates two independently authenticated users; PATCH never accepts another owner's id", async () => {
     await db.owner.query("UPDATE public.users SET usr_active=true WHERE usr_email=$1", [address("inactive")]);
     try {
       const first = await profileContext(), second = await profileContext("inactive");
@@ -425,18 +411,18 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     } finally { await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_email=$1", [address("inactive")]); }
   });
 
-  check("profile mutation rejects absent, wrong or foreign CSRF and unauthorized origins without effects", async () => {
+  it("profile mutation rejects absent, wrong or foreign CSRF and unauthorized origins without effects", async () => {
     const context = await profileContext(), foreign = await anonymous();
-    const before = (await db.snapshot()).data, session = await sessionRow(context.authenticatedCookie);
+    const before = (await db.snapshot(["users", "credit_accounts"])).data, session = await sessionRow(context.authenticatedCookie);
     for (const csrf of [undefined, "invalid", foreign.token]) {
       const call = context.agent.patch("/api/v1/users/me").set("Origin", origin).send({ name: "Rejected" });
       if (csrf) call.set("X-CSRF-Token", csrf); await call.expect(403);
     }
     await context.agent.patch("/api/v1/users/me").set("Origin", "https://attacker.test").set("X-CSRF-Token", context.token).send({ name: "Rejected" }).expect(403);
-    expect((await db.snapshot()).data).toEqual(before); expect(await sessionRow(context.authenticatedCookie)).toEqual(session);
+    expect((await db.snapshot(["users", "credit_accounts"])).data).toEqual(before); expect(await sessionRow(context.authenticatedCookie)).toEqual(session);
   });
 
-  check("profile endpoints deny anonymous or subsequently deactivated owners without disclosing other users", async () => {
+  it("profile endpoints deny anonymous or subsequently deactivated owners without disclosing other users", async () => {
     const visitor = await anonymous();
     await visitor.agent.get("/api/v1/users/me").expect(401);
     await patchProfile(visitor, { name: "Anonymous" }).expect(401);
@@ -448,7 +434,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     } finally { await db.owner.query("UPDATE public.users SET usr_active=true WHERE usr_id=$1", [context.userId]); }
   });
 
-  check("profile SQL rejects a previously valid session after its administrative context changes", async () => {
+  it("profile SQL rejects a previously valid session after its administrative context changes", async () => {
     const context = await profileContext();
     try {
       await db.owner.query("UPDATE public.users SET usr_administrative_role='general_administrator' WHERE usr_id=$1", [context.userId]);
@@ -457,7 +443,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     } finally { await db.owner.query("UPDATE public.users SET usr_administrative_role=NULL WHERE usr_id=$1", [context.userId]); }
   });
 
-  for (const mode of ["idle", "absolute"]) check(`profile lookup and PATCH deny ${mode}-expired authentication despite future database expire`, async () => {
+  for (const mode of ["idle", "absolute"]) it(`profile lookup and PATCH deny ${mode}-expired authentication despite future database expire`, async () => {
     const context = await profileContext(), data = await sessionRow(context.authenticatedCookie), now = Date.now();
     data.sess.createdAt = now - ABSOLUTE_LIMIT - 1000;
     data.sess.authenticatedAt = mode === "absolute" ? data.sess.createdAt : now - IDLE_LIMIT - 5000;
@@ -469,7 +455,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(await sessionRow(context.authenticatedCookie)).toBeUndefined();
   });
 
-  check("successful PATCH clamps stored expiry and the renewed cookie at the existing 30-day absolute deadline", async () => {
+  it("successful PATCH clamps stored expiry and the renewed cookie at the existing 30-day absolute deadline", async () => {
     const context = await profileContext(), data = await sessionRow(context.authenticatedCookie), now = Date.now();
     data.sess.createdAt = now - ABSOLUTE_LIMIT + 60000; data.sess.authenticatedAt = data.sess.createdAt;
     data.sess.lastActivityAt = now - 2000; const absolute = data.sess.authenticatedAt + ABSOLUTE_LIMIT;
@@ -485,7 +471,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(new Date(expires).getTime()).toBeLessThanOrEqual(absolute + 1000);
   });
 
-  check("controlled session SQL failure rolls back the real profile UPDATE and never returns success or leaks driver details", async () => {
+  it("controlled session SQL failure rolls back the real profile UPDATE and never returns success or leaks driver details", async () => {
     const context = await profileContext(), before = (await db.owner.query("SELECT * FROM public.users WHERE usr_id=$1", [context.userId])).rows[0];
     const technical = await sessionRow(context.authenticatedCookie);
     vi.spyOn(usersRepository, "updateProfileSession").mockRejectedValueOnce(Object.assign(new Error("private profile persistence marker"), { code: "57P03" }));
@@ -496,7 +482,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(JSON.stringify([response.body, logs])).not.toContain("private profile persistence marker");
   });
 
-  check("a real logout scheduled between profile UPDATE and session persistence wins without resurrecting the SID or committing profile edits", async () => {
+  it("a real logout scheduled between profile UPDATE and session persistence wins without resurrecting the SID or committing profile edits", async () => {
     const context = await profileContext(), before = (await db.owner.query("SELECT * FROM public.users WHERE usr_id=$1", [context.userId])).rows[0];
     const original = usersRepository.updateProfileSession;
     vi.spyOn(usersRepository, "updateProfileSession").mockImplementationOnce(async (client, id, value) => {

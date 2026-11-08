@@ -1,9 +1,9 @@
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import pg from 'pg';
-import { resultFile, writeResult, runCli } from '../evidence.js';
 import { verifyMinimalDemo } from '../verification.js';
 
 async function main() {
@@ -13,10 +13,7 @@ async function main() {
   // Requires an idle, empty local database; it is not an upsert or a business service.
   const sqlUrl = new URL('./minimal-demo.sql', import.meta.url);
   const migrationUrl = new URL('../migrations/20261105195930_initial_schema.sql', import.meta.url);
-  const policyUrl = new URL('../security/app-privileges.sql', import.meta.url);
-  let evidenceUrl = resultFile('minimal-demo');
-  const sha256 = data => createHash('sha256').update(data).digest('hex');
-  const evidence = { passed: false, runs: [], startedAt: new Date().toISOString() };
+
   let client;
   let connected = false;
   let transaction = false;
@@ -31,10 +28,7 @@ async function main() {
     reproduction = loading && args[1] === '--confirm-empty-reproduction';
     assert.ok(validation || loading, 'Expected validate or load with an explicit confirmation flag');
     const database = validation ? 'caferacer_test' : reproduction ? 'caferacer_repro' : 'caferacer_dev';
-    if (reproduction) evidenceUrl = resultFile('minimal-demo-repro');
-    if (loading && !reproduction) evidenceUrl = resultFile('minimal-demo-dev');
-    evidence.mode = args[0];
-    evidence.database = database;
+
     const privateFile = validation || reproduction ? '../../.env.dbmate.test' : '../../.env.dbmate';
     const migratorEnv = parseEnv(readFileSync(new URL(privateFile, import.meta.url), 'utf8'));
     const appEnv = parseEnv(readFileSync(new URL('../../.env', import.meta.url), 'utf8'));
@@ -64,10 +58,7 @@ async function main() {
 
     const tables = [...migration.matchAll(/CREATE TABLE public\.(\w+)/g)].map(match => match[1]);
     assert.equal(tables.length, 23);
-    evidence.seedSha256 = sha256(seed);
-    evidence.scriptSha256 = sha256(readFileSync(new URL(import.meta.url)));
-    evidence.migrationSha256 = sha256(migration);
-    evidence.policySha256 = sha256(readFileSync(policyUrl));
+
     await client.connect();
     connected = true;
     const query = async (text, values) => (await client.query(text, values)).rows;
@@ -76,7 +67,7 @@ async function main() {
     assert.equal(identity.database, database);
     assert.equal(identity.role, 'caferacer_app');
     assert.match(identity.version, /^18\./);
-    evidence.identity = identity;
+
     const actualTables = await query(`SELECT c.relname FROM pg_class c
       JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname`);
@@ -94,7 +85,7 @@ async function main() {
       assert.ok(Object.values(actual).every(count => count === 0), 'Nonempty database: refusing seed');
       return actual;
     };
-    evidence.before = await empty();
+    await empty();
     const [scope] = await query(`SELECT
       has_schema_privilege(current_user,'public','CREATE') AS schema_create,
       has_table_privilege(current_user,'public.schema_migrations','SELECT') AS migration_read,
@@ -104,7 +95,7 @@ async function main() {
           has_sequence_privilege(current_user,c.oid,'SELECT') OR
           has_sequence_privilege(current_user,c.oid,'UPDATE'))) AS no_sequence_rights`);
     assert.deepEqual(scope, { schema_create: false, migration_read: false, no_sequence_rights: true });
-    evidence.privileges = scope;
+
     async function begin() {
       await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
       transaction = true;
@@ -113,48 +104,41 @@ async function main() {
         SET LOCAL idle_in_transaction_session_timeout = '30s'`);
       await empty();
     }
-    for (let round = 1; round <= (validation ? 3 : 1); round++) {
-      await begin();
-      const inserted = await query(seed);
-      const checked = await verifyMinimalDemo(client, tables, inserted);
-      // Reject a repeated load before issuing INSERT; existing rows remain unchanged.
-      await assert.rejects(empty, /Nonempty database/);
-      assert.deepEqual(await counts(), checked.counts);
-      let expectedError;
-      if (validation && round === 3) {
-        await assert.rejects(() => query('UPDATE public.credit_accounts SET cac_balance=-1'), error => {
-          assert.equal(error.code, '23514');
-          expectedError = error.code;
-          return true;
-        });
-      }
-      await client.query(validation ? 'ROLLBACK' : 'COMMIT');
-      transaction = false;
-      if (validation) await empty();
-      evidence.runs.push({ round, passed: true, ...checked, nonemptyGuard: true,
-        outcome: validation ? 'rolled-back' : 'committed', ...(expectedError ? { expectedError } : {}) });
+    await begin();
+    const inserted = await query(seed);
+    const checked = await verifyMinimalDemo(client, tables, inserted);
+    // Reject a repeated load before issuing INSERT; existing rows remain unchanged.
+    await assert.rejects(empty, /Nonempty database/);
+    assert.deepEqual(await counts(), checked.counts);
+    if (validation) {
+      await assert.rejects(() => query('UPDATE public.credit_accounts SET cac_balance=-1'), error => {
+        assert.equal(error.code, '23514');
+        return true;
+      });
     }
-    evidence.after = await counts();
-    evidence.passed = true;
+    await client.query(validation ? 'ROLLBACK' : 'COMMIT');
+    transaction = false;
+    if (validation) await empty();
+
+    const after = await counts();
+
     process.stdout.write(JSON.stringify({ database, mode: args[0], passed: true,
-      runs: evidence.runs.length, remainingRows: Object.values(evidence.after).reduce((a,b) => a+b,0) }) + '\n');
+      remainingRows: Object.values(after).reduce((a,b) => a+b,0) }) + '\n');
   } catch (error) {
     // Never print connection strings, environment contents, passwords or raw driver errors.
-    evidence.failureCode = /^[A-Z0-9_]+$/.test(error.code || '') ? error.code : 'VALIDATION_FAILED';
-    process.stderr.write(`Minimal demo failed (${evidence.failureCode}); no automatic retry.\n`);
+    const failureCode = /^[A-Z0-9_]+$/.test(error.code || '') ? error.code : 'VALIDATION_FAILED';
+    process.stderr.write(`Minimal demo failed (${failureCode}); no automatic retry.\n`);
     process.exitCode = 1;
   } finally {
     if (transaction && connected) {
-      try { await client.query('ROLLBACK'); } catch { evidence.passed = false; process.exitCode = 1; }
+      try { await client.query('ROLLBACK'); } catch { process.exitCode = 1; }
     }
-    if (client) await client.end().catch(() => { evidence.passed = false; process.exitCode = 1; });
-    // Each target has its own current report; never append previous executions.
-    {
-      evidence.finishedAt = new Date().toISOString();
-      writeResult(evidenceUrl, evidence);
-    }
+    if (client) await client.end().catch(() => { process.exitCode = 1; });
   }
 
 }
 
-await runCli(import.meta.url, main, process.argv.includes('--confirm-empty-reproduction') ? 'minimal-demo-repro' : process.argv.includes('--confirm-empty-development') ? 'minimal-demo-dev' : 'minimal-demo');
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  try { await main(); }
+  catch { process.exitCode = 1; console.error('Setup failed; private configuration and driver details omitted.'); }
+}

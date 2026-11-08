@@ -5,8 +5,7 @@ import request from "supertest";
 import { beforeAll, beforeEach, afterAll, describe, expect, it, vi } from "vitest";
 import { PostgresSandbox } from "./support/postgres-sandbox.js";
 import { installTestEnvironment } from "./support/postgres-target.js";
-import { integrationEvidence } from "./support/integration-evidence.js";
-import { resultFile } from "../db/evidence.js";
+
 import { sessionConfiguration } from "../src/security/session-config.js";
 import { IDLE_LIMIT, ABSOLUTE_LIMIT } from "../src/security/session-lifetime.js";
 import * as usersRepository from "../src/modules/users/users.repository.js";
@@ -19,11 +18,12 @@ const gate = () => { let resolve; const promise = new Promise(done => { resolve 
 const sid = cookie => decodeURIComponent(cookie.split("=")[1]).slice(2).split(".")[0];
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/76 email changes with isolated PostgreSQL 18", () => {
-  let db, pool, app, store, restore, evidence, logger, logs;
+  let db, pool, app, store, restore, logger, logs;
   const users = new Set(), sessions = new Set();
   const marker = "email-change-" + randomUUID();
-  const address = label => `${marker}-${label}@example.test`;
-  const check = (name, operation) => it(name, () => evidence.check(name, operation), 15000);
+  const counterEmails = new Set();
+  const address = label => { const value = `${marker}-${label}@example.test`; counterEmails.add(value); return value; };
+
   async function anonymous() {
     const agent = request.agent(app), response = await agent.get("/api/v1/auth/csrf").expect(200);
     const cookie = response.headers["set-cookie"][0].split(";")[0]; sessions.add(sid(cookie));
@@ -64,29 +64,19 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
   }
 
   beforeAll(async () => {
-    evidence = integrationEvidence(resultFile("email-change-postgres"), [
-      ["test", new URL(import.meta.url)],
-      ...["controller", "service", "repository", "validation", "routes", "mapper"].map(name =>
-        ["users-" + name, new URL(`../src/modules/users/users.${name}.js`, import.meta.url)]),
-      ...["controller", "service", "repository"].map(name => ["auth-" + name, new URL(`../src/modules/auth/auth.${name}.js`, import.meta.url)]),
-      ...["passwords", "session-persistence", "sessions", "session-lifetime", "csrf"].map(name => [name, new URL(`../src/security/${name}.js`, import.meta.url)]),
-      ["sandbox", new URL("./support/postgres-sandbox.js", import.meta.url)],
-    ]);
-    await evidence.check("preflight: empty caferacer_test, approved catalogue and unchanged application privileges", async () => {
-      db = await new PostgresSandbox().open();
-      expect((await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n).toBe(0);
-      restore = installTestEnvironment(db.config.app);
-      ({ pool } = await import("../src/db/pool.js"));
-      ({ logger } = await import("../src/logging/logger.js"));
-      const { createApp } = await import("../src/app.js"), { createSessionStore } = await import("../src/security/sessions.js");
-      store = createSessionStore(pool);
-      const set = store.set.bind(store);
-      store.set = (id, value, done) => { sessions.add(id); set(id, value, done); };
-      app = createApp({ sessionConfig: config, sessionPool: pool, sessionStore: store });
-    });
+    db = await new PostgresSandbox().open();
+    expect((await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n).toBe(0);
+    restore = installTestEnvironment(db.config.app);
+    ({ pool } = await import("../src/db/pool.js"));
+    ({ logger } = await import("../src/logging/logger.js"));
+    const { createApp } = await import("../src/app.js"), { createSessionStore } = await import("../src/security/sessions.js");
+    store = createSessionStore(pool);
+    const set = store.set.bind(store);
+    store.set = (id, value, done) => { sessions.add(id); set(id, value, done); };
+    app = createApp({ sessionConfig: config, sessionPool: pool, sessionStore: store });
   });
   beforeEach(async () => {
-    await db.clearRequestLimits();
+    await db.clearRequestLimits({ emails: [...counterEmails] });
     logs = []; vi.spyOn(logger[pino.symbols.streamSym], "write").mockImplementation(line => logs.push(JSON.parse(line)));
   });
   afterAll(async () => {
@@ -102,15 +92,15 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
           await db.owner.query("DELETE FROM public.users WHERE usr_id=ANY($1::bigint[])", [[...users]]);
           await db.owner.query("COMMIT");
         } catch (error) { await db.owner.query("ROLLBACK"); throw error; }
-        await db.clearRequestLimits();
-        evidence.run.database = await db.verifyRestored({ registeredUsers: true });
-        evidence.run.technicalRowsRemaining = (await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n;
-        expect(evidence.run.technicalRowsRemaining).toBe(0);
+        await db.clearRequestLimits({ emails: [...counterEmails] });
+        await db.verifyRestored({ registeredUsers: true });
+        const remainingSessions = (await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n;
+        expect(remainingSessions).toBe(0);
       }
-    } finally { if (restore) restore(); if (db) await db.close(); evidence?.save(); }
+    } finally { if (restore) restore(); if (db) await db.close(); }
   });
 
-  check("commits normalized email and all-session invalidation, clears cookie, preserves unrelated/anonymous sessions and permits a fresh login", async () => {
+  it("commits normalized email and all-session invalidation, clears cookie, preserves unrelated/anonymous sessions and permits a fresh login", async () => {
     const user = await fixture("success"), other = await fixture("unrelated");
     const first = await login(user), second = await login(user), stranger = await login(other), visitor = await anonymous();
     const before = await row(user), foreign = await sessionRows(other);
@@ -128,9 +118,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
     await old.agent.post("/api/v1/auth/login").set("Origin", origin).set("X-CSRF-Token", old.token).send({ email: user.email, password }).expect(401);
     expect(JSON.stringify([response.body, logs])).not.toContain(password);
     expect(JSON.stringify([response.body, logs])).not.toMatch(/\$argon2|usr_password_hash|csrfToken|caferacer\.sid/u);
-  });
+  }, 15000);
 
-  check("wrong password and normalized duplicate email leave both account and all sessions unchanged", async () => {
+  it("wrong password and normalized duplicate email leave both account and all sessions unchanged", async () => {
     const user = await fixture("rejected"), duplicate = await fixture("duplicate"), first = await login(user);
     await login(user); const before = await row(user), technical = await sessionRows(user);
     const bad = await change(first, address("unused"), "contraseña equivocada").expect(403);
@@ -140,9 +130,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
       expect(response.headers["set-cookie"]).toBeUndefined(); expect(response.headers["cache-control"]).toBe("no-store");
     }
     expect(await row(user)).toEqual(before); expect(await sessionRows(user)).toEqual(technical);
-  });
+  }, 15000);
 
-  check("strict validation, CSRF and origin failures do not modify credentials or invalidate sessions", async () => {
+  it("strict validation, CSRF and origin failures do not modify credentials or invalidate sessions", async () => {
     const user = await fixture("validation"), context = await login(user), foreign = await anonymous();
     const before = await row(user), technical = await sessionRows(user);
     for (const token of [undefined, "wrong", foreign.token]) {
@@ -154,9 +144,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
     await context.agent.post(path).set("Origin", origin).set("X-CSRF-Token", context.token)
       .send({ currentPassword: password, newEmail: address("blocked"), id: user.id }).expect(422);
     expect(await row(user)).toEqual(before); expect(await sessionRows(user)).toEqual(technical);
-  });
+  }, 15000);
 
-  check("inactive account and changed administrative context cannot edit email even with a valid stored session", async () => {
+  it("inactive account and changed administrative context cannot edit email even with a valid stored session", async () => {
     const user = await fixture("inactive"), context = await login(user), before = await row(user);
     for (const sql of ["usr_active=false", "usr_administrative_role='general_administrator'"]) {
       await db.owner.query(`UPDATE public.users SET ${sql} WHERE usr_id=$1`, [user.id]);
@@ -165,9 +155,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
       await db.owner.query("UPDATE public.users SET usr_active=true,usr_administrative_role=NULL WHERE usr_id=$1", [user.id]);
     }
     expect(await row(user)).toEqual(before);
-  });
+  }, 15000);
 
-  for (const mode of ["idle", "absolute"]) check(`${mode} expiry rejects the mutation before credential effects despite a still-valid cookie`, async () => {
+  for (const mode of ["idle", "absolute"]) it(`${mode} expiry rejects the mutation before credential effects despite a still-valid cookie`, async () => {
     const user = await fixture("expired-" + mode), context = await login(user), before = await row(user);
     const data = (await sessionRows(user))[0].sess, now = Date.now();
     data.createdAt = now - ABSOLUTE_LIMIT - 5000;
@@ -176,9 +166,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
     await db.owner.query("UPDATE public.http_sessions SET sess=$1::json WHERE sid=$2", [JSON.stringify(data), sid(context.cookie)]);
     await change(context, address("expired-new-" + mode)).expect(403);
     expect(await row(user)).toEqual(before); expect(await sessionRows(user)).toEqual([]); await anonymousCookie(context.cookie);
-  });
+  }, 15000);
 
-  check("revalidates stored session lifetime after user-row coordination rather than trusting the loaded HTTP session", async () => {
+  it("revalidates stored session lifetime after user-row coordination rather than trusting the loaded HTTP session", async () => {
     const user = await fixture("expired-after-load"), context = await login(user), before = await row(user);
     const original = usersRepository.lockOwnSession;
     vi.spyOn(usersRepository, "lockOwnSession").mockImplementationOnce(async (...args) => {
@@ -189,9 +179,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
     });
     await change(context, address("expired-after-load-new")).expect(401); expect(await row(user)).toEqual(before);
     await anonymousCookie(context.cookie, { regenerated: true });
-  });
+  }, 15000);
 
-  for (const afterDelete of [false, true]) check(`failure ${afterDelete ? "after" : "before"} session deletion rolls back real email/session SQL without implicit saves`, async () => {
+  for (const afterDelete of [false, true]) it(`failure ${afterDelete ? "after" : "before"} session deletion rolls back real email/session SQL without implicit saves`, async () => {
     const user = await fixture("rollback-" + afterDelete), first = await login(user); await login(user);
     const before = await row(user), technical = await sessionRows(user), original = usersRepository.deleteUserSessions;
     vi.spyOn(usersRepository, "deleteUserSessions").mockImplementationOnce(async (client, id) => {
@@ -201,9 +191,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
     const response = await change(first, address("rolled-back-" + afterDelete)).expect(503);
     expect(response.headers["set-cookie"]).toBeUndefined(); expect(await row(user)).toEqual(before); expect(await sessionRows(user)).toEqual(technical);
     expect(JSON.stringify([response.body, logs])).not.toMatch(/private persistence marker|\$argon2/u);
-  });
+  }, 15000);
 
-  for (const committed of [false, true]) check(`COMMIT acknowledgement failure (${committed ? "committed" : "not committed"}) never causes a retry or session resurrection`, async () => {
+  for (const committed of [false, true]) it(`COMMIT acknowledgement failure (${committed ? "committed" : "not committed"}) never causes a retry or session resurrection`, async () => {
     const user = await fixture("commit-" + committed), context = await login(user), before = await row(user), technical = await sessionRows(user);
     const connect = pool.connect.bind(pool); let commits = 0;
     vi.spyOn(pool, "connect").mockImplementation(callback => {
@@ -229,9 +219,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
       expect((await row(user)).usr_email).toBe(address("commit-new-true")); expect(await sessionRows(user)).toEqual([]);
       await anonymousCookie(context.cookie);
     } else { expect(await row(user)).toEqual(before); expect(await sessionRows(user)).toEqual(technical); }
-  });
+  }, 15000);
 
-  check("same-user concurrent changes yield one success and one invalidated session, without partial updates", async () => {
+  it("same-user concurrent changes yield one success and one invalidated session, without partial updates", async () => {
     const user = await fixture("same-user"), first = await login(user), second = await login(user);
     // Both HTTP requests must pass CSRF before either invalidates their stored sessions.
     const lock = usersRepository.lockOwnCredentials, ready = gate(); let entered = 0;
@@ -245,9 +235,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
     expect((await row(user)).usr_email).toBe(results.find(result => result.status === 200).body.email);
     expect(await sessionRows(user)).toEqual([]); await anonymousCookie(first.cookie); await anonymousCookie(second.cookie);
     await change(second, address("same-replay")).expect(403);
-  });
+  }, 15000);
 
-  check("concurrent different users targeting the same normalized email are arbitrated by PostgreSQL uniqueness", async () => {
+  it("concurrent different users targeting the same normalized email are arbitrated by PostgreSQL uniqueness", async () => {
     const one = await fixture("unique-one"), two = await fixture("unique-two"), first = await login(one), second = await login(two);
     const original = usersRepository.updateOwnEmail, held = gate(), release = gate(), attempted = gate();
     vi.spyOn(usersRepository, "updateOwnEmail").mockImplementation(async (client, id, email) => {
@@ -268,9 +258,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
     expect((await winner).status).toBe(200); expect((await loser).status).toBe(409);
     expect((await row(two)).usr_email).toBe(two.email); expect(await sessionRows(two)).toHaveLength(1);
     expect(await sessionRows(one)).toHaveLength(0);
-  });
+  }, 15000);
 
-  check("a login verified before email change cannot persist afterward using the old email", async () => {
+  it("a login verified before email change cannot persist afterward using the old email", async () => {
     const user = await fixture("late-login"), context = await login(user), visitor = await anonymous();
     const original = authRepository.lockLoginUser, verified = gate(), release = gate();
     vi.spyOn(authRepository, "lockLoginUser").mockImplementationOnce(async (...args) => {
@@ -283,9 +273,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
     finally { release.resolve(); }
     const response = await pending; expect(response.status).toBe(401); expect(response.headers["set-cookie"]).toBeUndefined();
     expect(await sessionRows(user)).toEqual([]);
-  });
+  }, 15000);
 
-  check("email change waits for an in-flight login transaction and invalidates its newly persisted session too", async () => {
+  it("email change waits for an in-flight login transaction and invalidates its newly persisted session too", async () => {
     const user = await fixture("early-login"), context = await login(user), visitor = await anonymous();
     const originalInsert = authRepository.insertAuthenticatedSession, originalLock = usersRepository.lockOwnCredentials;
     const implicitSave = vi.spyOn(store, "set"), implicitDestroy = vi.spyOn(store, "destroy");
@@ -305,9 +295,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
     expect((await changing).status).toBe(200); expect(await sessionRows(user)).toEqual([]);
     expect(implicitSave).not.toHaveBeenCalled(); expect(implicitDestroy).not.toHaveBeenCalled();
     await anonymousCookie(response.headers["set-cookie"][0].split(";")[0]);
-  });
+  }, 15000);
 
-  check("a loaded profile PATCH after invalidation cannot UPSERT the deleted SID or commit its personal edits", async () => {
+  it("a loaded profile PATCH after invalidation cannot UPSERT the deleted SID or commit its personal edits", async () => {
     const user = await fixture("late-profile"), context = await login(user), before = await row(user);
     const original = usersRepository.updateOwnProfile, loaded = gate(), release = gate();
     vi.spyOn(usersRepository, "updateOwnProfile").mockImplementationOnce(async (...args) => {
@@ -319,9 +309,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
     finally { release.resolve(); }
     const response = await pending; expect(response.status).toBe(401); expect(response.headers["set-cookie"]).toBeUndefined();
     expect((await row(user)).usr_name).toBe(before.usr_name); expect(await sessionRows(user)).toEqual([]);
-  });
+  }, 15000);
 
-  check("email change waits for an earlier profile transaction and removes its updated session without losing the confirmed profile edit", async () => {
+  it("email change waits for an earlier profile transaction and removes its updated session without losing the confirmed profile edit", async () => {
     const user = await fixture("early-profile"), context = await login(user);
     const originalSave = usersRepository.updateProfileSession, originalLock = usersRepository.lockOwnCredentials;
     const held = gate(), release = gate(), attempted = gate();
@@ -338,9 +328,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
     expect((await patch).status).toBe(200); expect((await changing).status).toBe(200);
     expect((await row(user)).usr_name).toBe("Perfil confirmado"); expect(await sessionRows(user)).toEqual([]);
     await anonymousCookie(context.cookie);
-  });
+  }, 15000);
 
-  check("a logout winning before locked-session revalidation prevents the email change without recreating its SID", async () => {
+  it("a logout winning before locked-session revalidation prevents the email change without recreating its SID", async () => {
     const user = await fixture("logout"), context = await login(user), before = await row(user);
     const original = usersRepository.lockOwnSession, loaded = gate(), release = gate();
     vi.spyOn(usersRepository, "lockOwnSession").mockImplementationOnce(async (...args) => {
@@ -351,9 +341,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
       await request(app).post("/api/v1/auth/logout").set("Origin", origin).set("Cookie", context.cookie).set("X-CSRF-Token", context.token).expect(204);
     } finally { release.resolve(); }
     expect((await pending).status).toBe(401); expect(await row(user)).toEqual(before); expect(await sessionRows(user)).toEqual([]);
-  });
+  }, 15000);
 
-  check("production cookie removal under a trusted HTTPS proxy also invalidates a session recovered by an independent store", async () => {
+  it("production cookie removal under a trusted HTTPS proxy also invalidates a session recovered by an independent store", async () => {
     const user = await fixture("production"), local = await login(user);
     const { createApp } = await import("../src/app.js"), { createSessionStore } = await import("../src/security/sessions.js");
     const independentStore = createSessionStore(db.application);
@@ -376,5 +366,5 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
       const state = await request(production).get("/api/v1/auth/session").set("X-Forwarded-Proto", "https").set("Cookie", cookie).expect(200);
       expect(state.body).toEqual({ authenticated: false, user: null });
     } finally { await independentStore.close(); }
-  });
+  }, 15000);
 });

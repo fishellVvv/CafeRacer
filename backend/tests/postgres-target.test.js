@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import process from "node:process";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { installTestEnvironment, testTarget } from "./support/postgres-target.js";
 
 // Synthetic credentials for pure validation only; never a usable local connection.
@@ -8,6 +10,21 @@ syntheticUri.username = "caferacer_migrator"; syntheticUri.password = "fictional
 const migration = { DATABASE_URL: syntheticUri.toString() };
 const app = { PGHOST: "localhost", PGPORT: "5432", PGDATABASE: "caferacer_dev",
   PGUSER: "caferacer_app", PGPASSWORD: "fictional" };
+
+it("imports operational CLI modules without reading credentials, writing or connecting", () => {
+  const script = `
+    import fs from 'node:fs'; import pg from 'pg';
+    import { syncBuiltinESMExports } from 'node:module';
+    const read = fs.readFileSync;
+    fs.readFileSync = (path, ...args) => { if (String(path).includes('.env')) throw new Error('Private read on import'); return read(path, ...args); };
+    fs.writeFileSync = () => { throw new Error('Write on import'); }; syncBuiltinESMExports();
+    pg.Client.prototype.connect = () => { throw new Error('Connection on import'); };
+    for (const file of ['security/development-materialization.js','security/session-infrastructure.js','security/app-privileges.js','seeds/minimal-demo.js','seeds/establishments-demo.js']) await import(new URL('./backend/db/' + file, 'file:///' + process.cwd().replaceAll('\\\\','/') + '/'));
+    console.log('imports-safe');
+  `;
+  expect(execFileSync(process.execPath, ['--input-type=module', '-e', script],
+    { cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8' }).trim()).toBe('imports-safe');
+});
 
 describe("isolated integration target guards, without PostgreSQL", () => {
   it("uses the explicit test destination and only reuses application credentials", () => {

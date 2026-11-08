@@ -6,36 +6,28 @@ import { BrowserRouter } from "react-router";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import App from "../../src/app/App/App.jsx";
 import { PostgresSandbox } from "../../../backend/tests/support/postgres-sandbox.js";
-import { integrationEvidence } from "../../../backend/tests/support/integration-evidence.js";
+
 import { startPublicFrontend } from "../support/public-frontend.js";
-import { repoPath } from "../../../backend/tests/support/paths.js";
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-02/03 through real isolated PostgreSQL", () => {
-  let db, frontend, fixtures, evidence, client;
+  let db, frontend, fixtures, client;
+  const requests = [];
+
   const nativeFetch = globalThis.fetch;
   beforeAll(async () => {
-    evidence = integrationEvidence(repoPath("frontend/test-results/establishments-postgres/latest.json"), [
-      ["test", repoPath("frontend/tests/integration/establishments-postgres.test.jsx")],
-      ["fixtures", repoPath("backend/tests/support/establishments-fixtures.js")],
-      ["sandbox", repoPath("backend/tests/support/postgres-sandbox.js")],
-    ]);
-    evidence.run.rendering = "React DOM/jsdom; genuine HTTP, Vite, Express and PostgreSQL 18";
-    evidence.run.requests = [];
-    await evidence.check("Test preflight and temporary servers", async () => {
-      db = await new PostgresSandbox().open(); frontend = await startPublicFrontend(db.config.app);
-    });
+    db = await new PostgresSandbox().open(); frontend = await startPublicFrontend(db.config.app);
   }, 20000);
   afterEach(() => { client?.clear(); window.history.replaceState(null, "", "/"); });
   afterAll(async () => {
     try {
       if (frontend) await frontend.close();
-      if (db?.before) { await db.cleanup(); evidence.run.database = await db.verifyRestored(); }
-    } finally { if (db) await db.close(); evidence?.save(); }
+      if (db?.before) { await db.cleanup(); await db.verifyRestored(); }
+    } finally { if (db) await db.close(); }
   });
   function renderPage(path = "/establecimientos") {
     vi.stubGlobal("fetch", async (url, options) => {
       const response = await nativeFetch(new URL(url, frontend.origin), options);
-      evidence.run.requests.push({ path: url, status: response.status }); return response;
+      requests.push({ path: url, status: response.status }); return response;
     });
     client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
     // Public-feature scope: use an anonymous header; authentication has its own real browser/SQL test.
@@ -46,15 +38,15 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-02/03 th
   async function navigate(path) {
     await act(async () => { window.history.pushState(null, "", path); window.dispatchEvent(new PopStateEvent("popstate")); });
   }
-  const check = (name, fn) => it(name, () => evidence.check(name, fn));
-  check("Persisted empty list renders empty, never technical error", async () => {
+
+  it("Persisted empty list renders empty, never technical error", async () => {
     renderPage();
     expect(await screen.findByRole("heading", { name: "Todavía no hay establecimientos disponibles" })).toBeVisible();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
   describe("Committed test catalogue", () => {
     beforeAll(async () => { fixtures = await db.load(); });
-    check("Active list → matching BIGINT detail with unavailable services → cached list", async () => {
+    it("Active list → matching BIGINT detail with unavailable services → cached list", async () => {
       const user = userEvent.setup(); renderPage();
       const list = await screen.findByRole("list", { name: "Establecimientos" });
       expect(within(list).getAllByRole("listitem")).toHaveLength(5);
@@ -72,11 +64,11 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-02/03 th
         .toEqual(["Barra", "Barra", "Terraza", fixtures.types.coffee.stp_name, "Lecturas"]);
       await user.click(screen.getByRole("link", { name: /Volver a establecimientos/ }));
       expect(await screen.findByRole("list", { name: "Establecimientos" })).toBeVisible();
-      expect(evidence.run.requests.filter(r => r.path === "/api/v1/establishments")).toHaveLength(2); // previous empty test + this mount
+      expect(requests.filter(r => r.path === "/api/v1/establishments")).toHaveLength(2); // previous empty test + this mount
       expect(screen.getAllByRole("main")).toHaveLength(1);
       expect(screen.getByRole("link", { name: "Saltar al contenido" })).toHaveAttribute("href", "#contenido");
     });
-    check("Different persisted ids show their own nulls and empty services without prior detail", async () => {
+    it("Different persisted ids show their own nulls and empty services without prior detail", async () => {
       renderPage(`/establecimientos/${fixtures.venues.full.est_id}`);
       await screen.findByRole("heading", { name: fixtures.venues.full.est_trade_name, level: 1 });
       await navigate(`/establecimientos/${fixtures.venues.nulls.est_id}`);
@@ -89,7 +81,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-02/03 th
       expect(await screen.findByText("No hay servicios informados para este establecimiento.")).toBeVisible();
       expect(screen.queryByRole("list", { name: "Servicios del establecimiento" })).not.toBeInTheDocument();
     });
-    check("Persisted inactive and nonexistent routes have the same public unavailable state", async () => {
+    it("Persisted inactive and nonexistent routes have the same public unavailable state", async () => {
       renderPage(`/establecimientos/${fixtures.venues.inactive.est_id}`);
       expect(await screen.findByRole("heading", { name: "Establecimiento no disponible" })).toBeVisible();
       expect(screen.queryByText(fixtures.venues.inactive.est_trade_name)).not.toBeInTheDocument();

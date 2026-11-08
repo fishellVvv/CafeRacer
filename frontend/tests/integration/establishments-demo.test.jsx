@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
-import { resultFile, writeResult } from "../../../backend/db/evidence.js";
+
 import { basename, resolve } from "node:path";
 import process from "node:process";
 import { parseEnv } from "node:util";
@@ -17,8 +17,7 @@ import App from "../../src/app/App/App.jsx";
 describe.skipIf(process.env.CAFERACER_LIVE_DEMO !== "1")("persisted demo catalogue via HTTP and React", () => {
   const frontendRoot = basename(process.cwd()) === "frontend" ? process.cwd() : resolve(process.cwd(), "frontend");
   const fixtureUrl = resolve(frontendRoot, "../backend/db/seeds/establishments-demo.json");
-  const evidenceUrl = resultFile("establishments-demo-http", "frontend");
-  const report = { passed: false, checks: [], startedAt: new Date().toISOString() };
+
   let pool, api, vite, origin, fixtures, stored, countsBefore;
   const nativeFetch = globalThis.fetch;
   const venueOrder = ["CafeRacer Granada", "CafeRacer Málaga", "CafeRacer Sevilla"];
@@ -42,7 +41,7 @@ describe.skipIf(process.env.CAFERACER_LIVE_DEMO !== "1")("persisted demo catalog
       ({ pool } = await import("../../../backend/src/db/pool.js"));
       const { rows: [identity] } = await pool.query("SELECT current_database() AS database, current_user AS role");
       assert.equal(identity.database, "caferacer_dev"); assert.equal(identity.role, "caferacer_app");
-      report.identity = identity;
+
       fixtures = JSON.parse(readFileSync(fixtureUrl, "utf8"));
       stored = [];
       for (const fixture of fixtures) stored.push(await verifyFixture(pool, fixture));
@@ -51,10 +50,7 @@ describe.skipIf(process.env.CAFERACER_LIVE_DEMO !== "1")("persisted demo catalog
         services: 18, available: 18, accounts: 3, zeroBalances: 3 });
       const { rows: types } = await pool.query("SELECT stp_name FROM public.service_types");
       expect(types.map(t => t.stp_name).sort()).toEqual([...typeOrder].sort());
-      report.sql = stored;
-      report.counts = countsBefore;
-      report.scope = "three-establishments";
-      report.checks.push("SQL: three active venues, nine exact types, eighteen available services and three accounts at zero");
+
       const { default: app } = await import("../../../backend/src/app.js");
       api = app.listen(0, "127.0.0.1"); await once(api, "listening");
       vite = await createServer({
@@ -65,8 +61,8 @@ describe.skipIf(process.env.CAFERACER_LIVE_DEMO !== "1")("persisted demo catalog
       await vite.listen(); origin = `http://127.0.0.1:${vite.httpServer.address().port}`;
     } catch {
       // Vitest prints nested causes: do not retain private driver/configuration errors.
-      report.failureCode = "LIVE_DEMO_SETUP_FAILED";
-      throw new Error(`Live demo setup failed (${report.failureCode}); private details omitted.`);
+
+      throw new Error(`Live demo setup failed (${"LIVE_DEMO_SETUP_FAILED"}); private details omitted.`);
     }
   });
 
@@ -74,13 +70,7 @@ describe.skipIf(process.env.CAFERACER_LIVE_DEMO !== "1")("persisted demo catalog
     if (vite) await vite.close();
     if (api) await new Promise(resolve => api.close(resolve));
     if (pool) await pool.end();
-    report.finishedAt = new Date().toISOString();
-    report.fixtureSha256 = createHash("sha256").update(readFileSync(fixtureUrl)).digest("hex");
-    report.testSha256 = createHash("sha256").update(readFileSync(resolve(frontendRoot,
-      "tests/integration/establishments-demo.test.jsx"))).digest("hex");
-    report.browserRendered = false;
-    report.rendering = "React DOM in jsdom with genuine Vite proxy, Express and PostgreSQL responses";
-    if (!writeResult(evidenceUrl, report)) throw new Error("Demo result could not be written");
+
   });
 
   it("reads the ordered list, all three details and all persisted React cards", async () => {
@@ -93,8 +83,7 @@ describe.skipIf(process.env.CAFERACER_LIVE_DEMO !== "1")("persisted demo catalog
       return { id: stored[index].id, tradeName: name, address: venue.est_address,
         latitude: Number(venue.est_latitude), longitude: Number(venue.est_longitude) };
     }));
-    report.listOrder = list.items.map(item => item.tradeName);
-    report.checks.push("HTTP 200: three five-property summaries in API-43 order, numeric coordinates and generated string ids");
+
     for (const [index, fixture] of fixtures.entries()) {
       const detailResponse = await nativeFetch(`${origin}/api/v1/establishments/${stored[index].id}`);
       expect(detailResponse.status).toBe(200);
@@ -118,7 +107,7 @@ describe.skipIf(process.env.CAFERACER_LIVE_DEMO !== "1")("persisted demo catalog
         expect(service.id).toMatch(/^[1-9]\d*$/u);
         expect(service.type.id).toBe(rows.find(row => row.esv_id === service.id)?.esv_stp_id);
       }
-      report.checks.push(`HTTP 200: ${fixture.establishment.est_trade_name}, eleven properties and six exact services ordered by API-44`);
+
     }
     const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
     // Public-feature scope: use an anonymous header; authentication has its own real browser/SQL test.
@@ -135,9 +124,9 @@ describe.skipIf(process.env.CAFERACER_LIVE_DEMO !== "1")("persisted demo catalog
       }
       const cards = screen.getByRole("list", { name: "Establecimientos" });
       expect(within(cards).getAllByRole("heading").map(h => h.textContent)).toEqual(venueOrder);
-      report.checks.push("React/jsdom: all three persisted cards and exact detail hrefs in API order, genuine HTTP fetch");
+
       await verifyFixturesUnchanged();
-      report.passed = true;
+
     } finally { unmount(); client.clear(); window.history.replaceState(null, "", "/"); }
   });
 
@@ -147,7 +136,7 @@ describe.skipIf(process.env.CAFERACER_LIVE_DEMO !== "1")("persisted demo catalog
       expect(await verifyFixture(pool, fixture)).toEqual(stored[index]);
     }
     expect(await catalogueCounts()).toEqual(countsBefore);
-    report.checks.push("SQL after HTTP/React: all fixtures, identities and catalogue counts unchanged; no SQL writes in this test");
+
   }
 
   async function catalogueCounts() {

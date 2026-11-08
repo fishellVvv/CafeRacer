@@ -13,13 +13,12 @@ import { issueCsrf } from '../src/security/csrf.js';
 import { logger } from '../src/logging/logger.js';
 import { PostgresSandbox } from './support/postgres-sandbox.js';
 import { sessionProbe } from './support/session-probe.js';
-import { integrationEvidence } from './support/integration-evidence.js';
-import { resultFile } from '../db/evidence.js';
+
 import { readCatalog, verifyCatalog } from '../db/verification.js';
 import { verifySessionPrivileges } from '../db/session-verification.js';
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== '1')('sessions and CSRF with isolated PostgreSQL', () => {
-  let db, evidence;
+  let db;
   const owned = new Set(), pools = [], stores = [];
   const origin = 'http://localhost:5173';
   const config = sessionConfiguration({ SESSION_SECRET: randomBytes(48).toString('base64url'), APP_ORIGIN: origin });
@@ -34,25 +33,11 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== '1')('sessions an
     const response = await request(app).get('/api/v1/auth/csrf').expect(200);
     return { token: response.body.csrfToken, cookie: response.headers['set-cookie'][0].split(';')[0] };
   }
-  const check = (name, operation) => it(name, () => evidence.check(name, operation));
+
   beforeAll(async () => {
-    evidence = integrationEvidence(resultFile('sessions-postgres'), [
-      ['test', new URL(import.meta.url)],
-      ['sessions', new URL('../src/security/sessions.js', import.meta.url)],
-      ['csrf', new URL('../src/security/csrf.js', import.meta.url)],
-      ['lifetime', new URL('../src/security/session-lifetime.js', import.meta.url)],
-      ['configuration', new URL('../src/security/session-config.js', import.meta.url)],
-      ['app', new URL('../src/app.js', import.meta.url)],
-      ['logger', new URL('../src/logging/logger.js', import.meta.url)],
-      ['policy', new URL('../db/security/session-privileges.sql', import.meta.url)],
-      ['verification', new URL('../db/session-verification.js', import.meta.url)],
-      ['migration', new URL('../db/migrations/20261108101921_http_sessions.sql', import.meta.url)],
-    ]);
-    await evidence.check('isolated local identity, unchanged functional schema and session infrastructure', async () => {
-      db = new PostgresSandbox(); await db.open();
-      expect((await db.owner.query('SELECT count(*)::int AS n FROM public.http_sessions')).rows[0].n).toBe(0);
-      await verifySessionPrivileges(db.owner);
-    });
+    db = new PostgresSandbox(); await db.open();
+    expect((await db.owner.query('SELECT count(*)::int AS n FROM public.http_sessions')).rows[0].n).toBe(0);
+    await verifySessionPrivileges(db.owner);
   });
   afterAll(async () => {
     try {
@@ -62,13 +47,12 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== '1')('sessions an
         await db.owner.query('ROLLBACK');
         await db.owner.query('DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[])', [[...owned]]);
         expect((await db.owner.query('SELECT count(*)::int AS n FROM public.http_sessions')).rows[0].n).toBe(0);
-        evidence.run.database = await db.verifyRestored();
-        evidence.run.technicalRowsRemaining = 0;
+        await db.verifyRestored();
       }
-    } finally { if (db) await db.close(); evidence?.save(); }
+    } finally { if (db) await db.close(); }
   });
 
-  check('persists and recovers an anonymous session through independent pools and app instances', async () => {
+  it('persists and recovers an anonymous session through independent pools and app instances', async () => {
     const first = setup();
     const app = createApp({ sessionConfig: config, sessionPool: first.pool, sessionStore: first.store });
     const credentials = await issued(app);
@@ -81,7 +65,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== '1')('sessions an
     expect(rows.some(row => row.sess.csrfToken === credentials.token && row.sess.authenticatedAt === undefined)).toBe(true);
   });
   for (const method of ['post', 'put', 'patch', 'delete']) {
-    check(`real stored session: ${method} accepts only the matching token before the mutation sink`, async () => {
+    it(`real stored session: ${method} accepts only the matching token before the mutation sink`, async () => {
       const { app, effects } = setup();
       const own = await issued(app), other = await issued(app);
       for (const token of [undefined, 'bad', 'x'.repeat(43), other.token]) {
@@ -96,7 +80,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== '1')('sessions an
       expect(effects()).toBe(1);
     });
   }
-  check('rejects unauthorized origins and missing provenance without functional effects', async () => {
+  it('rejects unauthorized origins and missing provenance without functional effects', async () => {
     const { app, effects } = setup(); const credentials = await issued(app);
     for (const badOrigin of [undefined, 'null', 'https://attacker.test']) {
       const call = request(app).post('/probe').set('Cookie', credentials.cookie).set('X-CSRF-Token', credentials.token);
@@ -105,20 +89,20 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== '1')('sessions an
     }
     expect(effects()).toBe(0); await db.verifyRestored();
   });
-  check('passive token retrieval does not renew the stored inactivity deadline', async () => {
+  it('passive token retrieval does not renew the stored inactivity deadline', async () => {
     const { app } = setup(); const credentials = await issued(app);
     const before = (await db.owner.query('SELECT sid,expire FROM public.http_sessions ORDER BY sid')).rows;
     await request(app).get('/api/v1/auth/csrf').set('Cookie', credentials.cookie).expect(200);
     expect((await db.owner.query('SELECT sid,expire FROM public.http_sessions ORDER BY sid')).rows).toEqual(before);
   });
-  check('a tampered cookie cannot recover the stored session or authorize a mutation', async () => {
+  it('a tampered cookie cannot recover the stored session or authorize a mutation', async () => {
     const { app, effects } = setup(); const credentials = await issued(app);
     await request(app).post('/probe').set('Cookie', credentials.cookie + 'invalid')
       .set('Origin', origin).set('X-CSRF-Token', credentials.token).expect(403);
     const fresh = await request(app).get('/api/v1/auth/csrf').set('Cookie', credentials.cookie + 'invalid').expect(200);
     expect(fresh.body.csrfToken).not.toBe(credentials.token); expect(effects()).toBe(0);
   });
-  check('persists a production session with Secure, HttpOnly, SameSite and __Host cookie constraints', async () => {
+  it('persists a production session with Secure, HttpOnly, SameSite and __Host cookie constraints', async () => {
     const { store } = setup();
     const production = sessionConfiguration({ SESSION_SECRET: config.secret, NODE_ENV: 'production',
       APP_ORIGIN: 'https://caferacer.test', TRUST_PROXY: '127.0.0.1,::1' });
@@ -131,7 +115,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== '1')('sessions an
     expect(response.headers['set-cookie'][0]).not.toContain('Domain=');
     expect(Object.keys(response.body)).toEqual(['csrfToken']);
   });
-  check('server checks both idle and absolute deadlines independently of an unexpired store row', async () => {
+  it('server checks both idle and absolute deadlines independently of an unexpired store row', async () => {
     const { app } = setup();
     for (const absolute of [false, true]) {
       const credentials = await issued(app);
@@ -148,7 +132,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== '1')('sessions an
         .set('Origin', origin).set('X-CSRF-Token', credentials.token).expect(403);
     }
   });
-  check('regeneration invalidates the old ID and token (test sink, no login implementation)', async () => {
+  it('regeneration invalidates the old ID and token (test sink, no login implementation)', async () => {
     const { app } = setup();
     app.post('/rotate', (req, res, next) => req.session.regenerate(error => error ? next(error) : issueCsrf(req, res, next)));
     const old = await issued(app);
@@ -156,14 +140,14 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== '1')('sessions an
     expect(fresh.body.csrfToken).not.toBe(old.token);
     await request(app).post('/probe').set('Cookie', old.cookie).set('Origin', origin).set('X-CSRF-Token', old.token).expect(403);
   });
-  check('denies identity updates, DDL, TRUNCATE and migration metadata as application', async () => {
+  it('denies identity updates, DDL, TRUNCATE and migration metadata as application', async () => {
     for (const sql of [
       "UPDATE public.http_sessions SET sid='forbidden' WHERE false",
       'ALTER TABLE public.http_sessions ADD forbidden text',
       'TRUNCATE public.http_sessions', 'SELECT * FROM public.schema_migrations',
     ]) await expect(db.application.query(sql)).rejects.toMatchObject({ code: '42501' });
   });
-  check('repairs controlled session ACL drift and applies the technical policy idempotently in rollback', async () => {
+  it('repairs controlled session ACL drift and applies the technical policy idempotently in rollback', async () => {
     const sql = readFileSync(new URL('../db/security/session-privileges.sql', import.meta.url), 'utf8');
     await db.owner.query('BEGIN');
     try {
@@ -175,7 +159,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== '1')('sessions an
       await db.owner.query(sql); expect(await verifySessionPrivileges(db.owner)).toEqual(first);
     } finally { await db.owner.query('ROLLBACK'); }
   });
-  check('rejects technical schema drift using explicit DDL expectations and rolls it back', async () => {
+  it('rejects technical schema drift using explicit DDL expectations and rolls it back', async () => {
     await db.owner.query('BEGIN');
     try {
       await db.owner.query('DROP INDEX public.http_sessions_expire_idx');
@@ -184,13 +168,13 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== '1')('sessions an
       expect(() => verifyCatalog(actual)).toThrow();
     } finally { await db.owner.query('ROLLBACK'); }
   });
-  check('prunes an expired technical fixture without affecting functional rows', async () => {
+  it('prunes an expired technical fixture without affecting functional rows', async () => {
     const { app, store } = setup(); const credentials = await issued(app);
     await db.owner.query('UPDATE public.http_sessions SET expire=now()-interval \'1 day\' WHERE sess->>\'csrfToken\'=$1', [credentials.token]);
     await new Promise((resolve, reject) => store.pruneSessions(error => error ? reject(error) : resolve()));
     expect((await db.owner.query('SELECT count(*)::int AS n FROM public.http_sessions WHERE sess->>\'csrfToken\'=$1', [credentials.token])).rows[0].n).toBe(0);
   });
-  check('serializes store failures safely (controlled fault, not a real PostgreSQL outage)', async () => {
+  it('serializes store failures safely (controlled fault, not a real PostgreSQL outage)', async () => {
     const { app, store } = setup(); const credentials = await issued(app);
     const logs = [], marker = 'private-session-marker';
     const stream = vi.spyOn(logger[pino.symbols.streamSym], 'write').mockImplementation(line => logs.push(JSON.parse(line)));

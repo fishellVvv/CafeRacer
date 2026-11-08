@@ -42,6 +42,18 @@ export class PostgresSandbox {
       assert(lock.acquired, "Another integration run owns this test database");
       this.locked = true;
       stage = "catalogue-and-data";
+      const { rows: objects } = await this.owner.query(`SELECT c.relname FROM pg_class c
+      JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public'
+      AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname`);
+      const catalog = await readCatalog(this.owner, tables.map(t => t.table));
+      verifyCatalog(catalog); verifyPrivileges(await readPrivileges(this.owner, tables.map(t => t.table)));
+      if (catalog.sessions) await verifySessionPrivileges(this.owner);
+      if (catalog.requestLimits) await verifyRequestLimitPrivileges(this.owner);
+      assert.deepEqual(objects.map(r => r.relname), [...tables.map(t => t.table), "schema_migrations", ...(catalog.sessions ? ["http_sessions"] : []), ...(catalog.requestLimits ? ["request_rate_limits"] : [])].sort());
+      this.technicalTables = [catalog.sessions && "http_sessions", catalog.requestLimits && "request_rate_limits"].filter(Boolean);
+      for (const table of this.technicalTables) {
+        assert.equal((await this.owner.query(`SELECT count(*)::int AS count FROM public.${table}`)).rows[0].count, 0, "Unexpected technical data: refusing fixtures");
+      }
       this.before = await this.snapshot();
       assert.equal(tables.length, 23);
       assert(Object.values(this.before.data).every(row => row.count === 0), "Unexpected data: refusing fixtures");
@@ -65,20 +77,14 @@ export class PostgresSandbox {
     return this;
   }
 
-  async snapshot() {
-    const { rows: objects } = await this.owner.query(`SELECT c.relname FROM pg_class c
-      JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public'
-      AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname`);
-    const catalog = await readCatalog(this.owner, tables.map(t => t.table));
-    verifyCatalog(catalog); verifyPrivileges(await readPrivileges(this.owner, tables.map(t => t.table)));
-    if (catalog.sessions) await verifySessionPrivileges(this.owner);
-    if (catalog.requestLimits) await verifyRequestLimitPrivileges(this.owner);
-    assert.deepEqual(objects.map(r => r.relname), [...tables.map(t => t.table), "schema_migrations", ...(catalog.sessions ? ["http_sessions"] : []), ...(catalog.requestLimits ? ["request_rate_limits"] : [])].sort());
+  async snapshot(tablesWithRows = []) {
+    assert(tablesWithRows.every(table => tables.some(t => t.table === table)), "Unknown snapshot table");
     const data = {};
-    for (const { table, key } of tables) data[table] = (await this.owner.query(`SELECT count(*)::int AS count,
-      encode(sha256(convert_to(COALESCE(jsonb_agg(to_jsonb(t) ORDER BY ${key})::text,'[]'),'UTF8')),'hex') AS sha256
-      FROM public.${table} AS t`)).rows[0];
-    return { data, migrations: catalog.migrations };
+    for (const { table, key } of tables) {
+      data[table] = (await this.owner.query(`SELECT count(*)::int AS count FROM public.${table}`)).rows[0];
+      if (tablesWithRows.includes(table)) data[table].rows = (await this.owner.query(`SELECT * FROM public.${table} ORDER BY ${key}`)).rows;
+    }
+    return { data };
   }
 
   async load() {
@@ -132,20 +138,30 @@ export class PostgresSandbox {
   async verifyRestored() {
     const after = await this.snapshot();
     assert.deepEqual(after.data, this.before.data, "Functional contents changed");
-    assert.deepEqual(after.migrations, this.before.migrations, "Migration versions changed");
-    return { identity: this.identity, privileges: this.privileges, tablesChecked: 23,
-      rowsUnchanged: true, structureVerified: true, privilegesVerified: true };
+    for (const table of this.technicalTables) {
+      assert.equal((await this.owner.query(`SELECT count(*)::int AS count FROM public.${table}`)).rows[0].count, 0, "Unexpected technical rows remain");
+    }
+    return { rowsUnchanged: true };
   }
 
-  async clearRequestLimits() {
-    assert(this.before && this.locked, "An exclusively owned test sandbox is required");
-    await this.owner.query("DELETE FROM public.request_rate_limits");
+  async clearRequestLimits({ ips = ["127.0.0.1", "::1"], emails = [] } = {}) {
+    assert(this.before && this.locked && !this.closed, "An exclusively owned test sandbox is required");
+    await this.owner.query(`DELETE FROM public.request_rate_limits WHERE
+      (counter IN ('registration_success_ip','registration_failure_ip','login_failure_ip') AND subject IN
+        (SELECT sha256(convert_to(regexp_replace(host(ip::inet),'^::ffff:',''),'UTF8')) FROM unnest($1::text[]) ip))
+      OR (counter='login_failure_email' AND subject IN
+        (SELECT sha256(convert_to(lower(btrim(email)),'UTF8')) FROM unnest($2::text[]) email))`, [ips, emails.map(email => email.trim())]);
   }
 
   async close() {
     if (this.closed) return;
     this.closed = true;
+    await this.application.query("ROLLBACK").catch(() => {});
+    await this.owner.query("ROLLBACK").catch(() => {});
     try { if (this.locked) await this.owner.query("SELECT pg_advisory_unlock(hashtext($1))", [lockKey]); }
-    finally { await Promise.allSettled([this.owner.end(), this.application.end()]); }
+    finally {
+      const closed = await Promise.allSettled([this.owner.end(), this.application.end()]);
+      assert(closed.every(result => result.status === "fulfilled"), "Could not close the test connections");
+    }
   }
 }

@@ -1,12 +1,11 @@
+import { pathToFileURL } from 'node:url';
 import { requestLimitVersion, verifyRequestLimitPrivileges } from "../request-limit-verification.js";
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { resolve } from 'node:path';
 import pg from 'pg';
 import { validateApplicationOperations } from '../../tests/db/app-privileges-validation.js';
-import { resultFile, writeResult, runCli } from '../evidence.js';
 import { readPrivileges as readEffectivePrivileges, verifyPrivileges } from '../verification.js';
 import { migrationVersions, verifySessionPrivileges } from '../session-verification.js';
 
@@ -51,12 +50,9 @@ async function main() {
   }
   const policySql = readFileSync(new URL('./app-privileges.sql', import.meta.url), 'utf8');
   const migrationSql = readFileSync(new URL('../migrations/20261105195930_initial_schema.sql', import.meta.url), 'utf8');
-  const evidenceFile = resultFile('app-privileges-validation');
-  const digest = text => createHash('sha256').update(text).digest('hex');
+
   const tables = [...migrationSql.matchAll(/CREATE TABLE public\.(\w+)/g)].map(m => m[1]);
-  const result = { stage, startedAt: new Date().toISOString(),
-    scriptSha256: digest(readFileSync(new URL(import.meta.url))),
-    policySha256: digest(policySql), migrationSha256: digest(migrationSql) };
+  const result = { stage };
 
   const q = async (text, values) => (await owner.query(text, values)).rows;
   async function identity(client, expectedRole) {
@@ -84,7 +80,6 @@ async function main() {
   }
 
   async function validatePolicyGuards() {
-    const checks = [];
     const settings = async database => owner.query(`SELECT set_config('caferacer.expected_database',$1,true),
       set_config('caferacer.migrator_role','caferacer_migrator',true),
       set_config('caferacer.app_role','caferacer_app',true)`, [database]);
@@ -92,9 +87,7 @@ async function main() {
     try {
       await settings('forbidden_target');
       await assert.rejects(() => owner.query(policySql), { code: 'P0001' });
-      checks.push({ name: 'refuses-wrong-expected-database-without-changing-database', passed: true });
     } finally { await owner.query('ROLLBACK'); }
-    return checks;
   }
 
   try {
@@ -127,8 +120,8 @@ async function main() {
     } else if (stage !== 'preflight') {
       verifyPrivileges(result.before);
       if (stage === 'test') {
-        result.tests = await validateApplicationOperations({ app });
-        result.policyChecks = await validatePolicyGuards();
+        await validateApplicationOperations({ app });
+        await validatePolicyGuards();
       }
     }
     if (sessionsInstalled) result.sessionPrivileges = await verifySessionPrivileges(owner);
@@ -142,17 +135,18 @@ async function main() {
     result.passed = false;
     result.error = { code: error.code ?? 'LOCAL_ERROR', constraint: error.constraint ?? null,
       message: error instanceof assert.AssertionError || !error.code || error.code === '42703' ? error.message : 'Database operation failed; details withheld' };
-    if (error.validationResults) result.tests = error.validationResults;
     process.exitCode = 1;
   } finally {
     await app.query('ROLLBACK').catch(() => {}); await owner.query('ROLLBACK').catch(() => {});
     await app.end().catch(() => {}); await owner.end().catch(() => {});
-    result.finishedAt = new Date().toISOString();
-    writeResult(evidenceFile, { database: 'caferacer_test', ...result });
+
     console.log(JSON.stringify({ stage, passed: result.passed, committed: result.committed,
-      idempotencyVerified: result.idempotencyVerified, tests: result.tests?.summary, error: result.error }, null, 2));
+      error: result.error }, null, 2));
   }
 
 }
 
-await runCli(import.meta.url, main, 'app-privileges-validation');
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  try { await main(); }
+  catch { process.exitCode = 1; console.error('Setup failed; private configuration and driver details omitted.'); }
+}

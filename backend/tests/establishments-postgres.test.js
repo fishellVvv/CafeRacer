@@ -3,28 +3,19 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { PostgresSandbox } from "./support/postgres-sandbox.js";
 import { startPublicApi } from "./support/public-api.js";
-import { integrationEvidence } from "./support/integration-evidence.js";
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-48 with isolated PostgreSQL 18", () => {
-  let db, api, evidence, fixtures;
+  let db, api, fixtures;
+
   const ids = new Set();
   beforeAll(async () => {
-    evidence = integrationEvidence(new URL("../test-results/establishments-postgres/latest.json", import.meta.url), [
-      ["test", new URL("./establishments-postgres.test.js", import.meta.url)],
-      ["sandbox", new URL("./support/postgres-sandbox.js", import.meta.url)],
-      ["fixtures", new URL("./support/establishments-fixtures.js", import.meta.url)],
-      ["migration", new URL("../db/migrations/20261105195930_initial_schema.sql", import.meta.url)],
-    ]);
-    await evidence.check("Preflight: local test identity, migration, 23 empty tables and existing privileges", async () => {
-      db = await new PostgresSandbox().open(); api = await startPublicApi(db.config.app);
-      evidence.run.requests = [];
-    });
+    db = await new PostgresSandbox().open(); api = await startPublicApi(db.config.app);
   });
   afterAll(async () => {
     try {
       if (api) await api.close();
-      if (db?.before) { await db.cleanup(); evidence.run.database = await db.verifyRestored(); }
-    } finally { if (db) await db.close(); evidence?.save(); }
+      if (db?.before) { await db.cleanup(); await db.verifyRestored(); }
+    } finally { if (db) await db.close(); }
   });
 
   async function get(path, status) {
@@ -34,20 +25,18 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-48 with
     const id = response.headers["x-request-id"];
     expect(id).toMatch(/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/u);
     expect(ids.has(id)).toBe(false); ids.add(id);
-    evidence.run.requests.push({ path, status });
     if (status >= 400) {
       expect(response.body).toMatchObject({ type: "about:blank", status, title: expect.any(String), detail: expect.any(String) });
       expect(JSON.stringify(response.body)).not.toMatch(/SELECT|password|connectionString|stack|untrusted-integration-marker/u);
     }
     return response.body;
   }
-  const check = (name, fn) => it(name, () => evidence.check(name, fn));
 
-  check("Empty persisted catalogue is 200 items [], health is preserved", async () => {
+  it("Empty persisted catalogue is 200 items [], health is preserved", async () => {
     expect(await get("/establishments", 200)).toEqual({ items: [] });
     expect(await get("/health", 200)).toEqual({ status: "ok" });
   });
-  check("A failing test body still deletes only its recorded fixtures and restores all 23 tables", async () => {
+  it("A failing test body still deletes only its recorded fixtures and restores all 23 tables", async () => {
     const failure = new Error("Controlled fixture-body failure");
     async function failingBody() {
       try { await db.load(); throw failure; }
@@ -61,7 +50,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-48 with
     beforeAll(async () => { fixtures = await db.load(); });
     afterAll(async () => { await db.cleanup(); });
 
-    check("R05F02T01: principal fields, two schedules, nulls, states, coordinates and same-type services persist", async () => {
+    it("R05F02T01: principal fields, two schedules, nulls, states, coordinates and same-type services persist", async () => {
       const { venues, services } = fixtures;
       const { rows } = await db.application.query("SELECT * FROM public.establishments ORDER BY est_id");
       expect(rows).toHaveLength(6);
@@ -72,7 +61,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-48 with
       expect(venues.tieA.est_opening_hours).toBe("Domingos, 10:00–14:00");
       expect(venues.full.est_opening_hours).not.toBe(venues.tieA.est_opening_hours);
     });
-    check("API-43: active filter, case-insensitive ties, numeric id tie-break and exactly five typed public fields", async () => {
+    it("API-43: active filter, case-insensitive ties, numeric id tie-break and exactly five typed public fields", async () => {
       const body = await get("/establishments", 200);
       expect(Object.keys(body)).toEqual(["items"]);
       expect(body.items.map(v => v.id)).toEqual(db.activeIds());
@@ -84,7 +73,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-48 with
       }
       expect(body.items.map(v => v.id)).toContain("9223372036854775807");
     });
-    check("API-10–13/44: exact complete detail, repeated names/types, null names last, all availabilities, nested BIGINT", async () => {
+    it("API-10–13/44: exact complete detail, repeated names/types, null names last, all availabilities, nested BIGINT", async () => {
       const { venues: v, services: s, types } = fixtures;
       const body = await get(`/establishments/${v.full.est_id}`, 200);
       expect(Object.keys(body).sort()).toEqual(["id", "tradeName", "address", "latitude", "longitude", "description",
@@ -104,7 +93,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-48 with
       expect(body.services.at(-1).type).toEqual({ id: "9007199254740995", name: types.books.stp_name });
       expect(body.services[3]).toMatchObject({ name: null, description: null });
     });
-    check("Optional fields remain explicit null; an independent establishment has services []", async () => {
+    it("Optional fields remain explicit null; an independent establishment has services []", async () => {
       const nulls = await get(`/establishments/${fixtures.venues.nulls.est_id}`, 200);
       for (const field of ["description", "openingHours", "contactPhone", "contactEmail", "operationalNotices"]) expect(nulls[field]).toBeNull();
       expect(nulls.id).toBe("9223372036854775807");
@@ -112,17 +101,17 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-48 with
       expect(nulls.services[0]).toMatchObject({ name: null, description: null, available: false });
       expect(await get(`/establishments/${fixtures.venues.empty.est_id}`, 200)).toMatchObject({ services: [], latitude: 90, longitude: -180 });
     });
-    check("Inactive and verified nonexistent identities produce indistinguishable public 404 bodies", async () => {
+    it("Inactive and verified nonexistent identities produce indistinguishable public 404 bodies", async () => {
       const inactive = await get(`/establishments/${fixtures.venues.inactive.est_id}`, 404);
       const absent = await get("/establishments/9223372036854775806", 404);
       expect(inactive).toEqual(absent);
     });
-    check("Changing only fixture active flags yields a real empty collection, then restores their state", async () => {
+    it("Changing only fixture active flags yields a real empty collection, then restores their state", async () => {
       try { await db.setActive(false); expect(await get("/establishments", 200)).toEqual({ items: [] }); }
       finally { await db.setActive(true); }
       expect((await get("/establishments", 200)).items.map(v => v.id)).toEqual(db.activeIds());
     });
-    check("Malformed, noncanonical, out-of-range and URL-encoding inputs fail before real SQL", async () => {
+    it("Malformed, noncanonical, out-of-range and URL-encoding inputs fail before real SQL", async () => {
       const query = vi.spyOn(api.pool, "query");
       try {
         for (const [value, code] of [["0", "out_of_range"], ["01", "invalid_format"], ["-1", "invalid_format"],
@@ -138,7 +127,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-48 with
         expect(query).not.toHaveBeenCalled();
       } finally { query.mockRestore(); }
     });
-    check("Unsupported query parameters are rejected on both endpoints, with no SQL or invented filters", async () => {
+    it("Unsupported query parameters are rejected on both endpoints, with no SQL or invented filters", async () => {
       const query = vi.spyOn(api.pool, "query");
       try {
         for (const suffix of ["?page=1", "?page=1&page=2", "?filter[name]=x", "?__proto__=x", "?flag"]) {
