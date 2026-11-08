@@ -5,6 +5,7 @@ import { getCsrf, validateContact } from "../../auth/auth.js";
 import { anonymousSession, replaceSession, sessionKey } from "../../auth/session.js";
 import { editableFields, profileKey, profileOptions, updateProfile } from "./profile.js";
 import styles from "./ProfilePage.module.css";
+import EmailChange from "./EmailChange/EmailChange.jsx";
 
 const fields = [
   { name: "name", label: "Nombre", autoComplete: "given-name" },
@@ -16,6 +17,7 @@ export default function ProfilePage() {
   const user = useOutletContext(), client = useQueryClient();
   const query = useQuery(profileOptions(user.id));
   const [mode, setMode] = useState("reading"), [feedback, setFeedback] = useState(null), [errors, setErrors] = useState({});
+  const [emailEditing, setEmailEditing] = useState(false);
   const form = useRef(null), message = useRef(null), request = useRef(null), busy = useRef(false), editButton = useRef(null);
   const mounted = useRef(true);
   const session = client.getQueryData(sessionKey);
@@ -124,10 +126,11 @@ export default function ProfilePage() {
           <dl className={styles.details}>{fields.map(field => <div key={field.name}>
             <dt>{field.label}</dt><dd>{query.data[field.name]}</dd>
           </div>)}</dl>
-          <button ref={editButton} className={styles.button} type="button" onClick={() => { setMode("editing"); setFeedback(null); }}>Editar perfil</button>
+          <button ref={editButton} className={styles.button} type="button" disabled={emailEditing}
+            onClick={() => { setMode("editing"); setFeedback(null); }}>Editar perfil</button>
         </> : <button className={styles.button} type="button" onClick={check}>Comprobar datos</button>}
-        <div className={styles.email}><h3>Correo electrónico</h3><p>{query.data.email}</p>
-          <p className={styles.hint}>El correo electrónico no se modifica en este formulario.</p></div>
+        <EmailChange profile={query.data} disabled={mode !== "reading"} onActiveChange={setEmailEditing}
+          beginSessionTransition={user.beginSessionTransition} cancelSessionTransition={user.cancelSessionTransition} />
       </>}
   </section>;
 }

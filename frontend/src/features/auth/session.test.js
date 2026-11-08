@@ -10,6 +10,20 @@ const user = { id: "25", name: "Eva", administrativeRole: null, managedEstablish
 const authenticated = { authenticated: true, user };
 
 describe("shared in-memory session and identity boundaries", () => {
+  it("a guarded cleanup does not replace another identity or cancel its private queries", async () => {
+    const client = new QueryClient();
+    client.setQueryData(sessionKey, authenticated);
+    const expected = client.getQueryData(sessionKey);
+    const next = { authenticated: true, user: { ...user, id: "26" } };
+    const cancel = client.cancelQueries.bind(client);
+    vi.spyOn(client, "cancelQueries").mockImplementationOnce(async options => {
+      await cancel(options);
+      client.setQueryData(sessionKey, next); client.setQueryData(["private", "26"], "new-user-data");
+    });
+    expect(await replaceSession(client, anonymousSession, { expected })).toBe(false);
+    expect(client.getQueryData(sessionKey)).toEqual(next); expect(client.getQueryData(["private", "26"])).toBe("new-user-data");
+    expect(await replaceSession(client, null, { expected })).toBe(false); client.clear();
+  });
   it("deduplicates consumers and performs no focus/reconnect polling or retry", async () => {
     const client = new QueryClient();
     const fetch = vi.fn().mockImplementation(async () => Response.json(authenticated)); vi.stubGlobal("fetch", fetch);

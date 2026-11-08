@@ -3,7 +3,7 @@ import { authJson, AuthRequestError, contactMessages, isIdentifier, isObject, va
 export const profileKey = userId => ["private", "profile", userId];
 export const editableFields = ["name", "lastName", "phone"];
 
-function accountProfile(status, data, userId, mutation = false) {
+export function accountProfile(status, data, userId, mutation = false) {
   if (status !== 200 || !isObject(data) || Object.keys(data).sort().join(",") !== "email,id,lastName,name,phone" ||
       !isIdentifier(data.id) || data.id !== userId || Object.keys(validateContact(data)).length ||
       typeof data.email !== "string" || !data.email.trim() || data.email.includes("\0")) {

@@ -9,6 +9,8 @@ export default function AccountPage() {
   const client = useQueryClient(), session = useSession({ enabled: false });
   const location = useLocation();
   const [verification, setVerification] = useState({ state: "pending" });
+  const [transitionKey, setTransitionKey] = useState(null);
+  const leaving = transitionKey === location.key;
   const busy = useRef(true), heading = useRef(null), error = useRef(null), request = useRef(null);
 
   useEffect(() => {
@@ -42,13 +44,13 @@ export default function AccountPage() {
     finally { if (!controller.signal.aborted) busy.current = false; }
   }
 
-  if (verification.state === "ready" && verification.entryKey === location.key && session.known && !session.authenticated) {
+  if (!leaving && verification.state === "ready" && verification.entryKey === location.key && session.known && !session.authenticated) {
     return <Navigate to="/iniciar-sesion" replace />;
   }
-  const pending = verification.entryKey !== location.key || verification.state === "pending" || session.isFetching;
+  const pending = leaving || verification.entryKey !== location.key || verification.state === "pending" || session.isFetching;
   return <section className={styles.page} aria-labelledby="account-title">
     <h1 id="account-title" ref={heading} tabIndex={-1} className={styles.title}>Mi cuenta</h1>
-    {pending ? <p role="status" className={styles.status}>Comprobando la sesión para acceder a Mi cuenta…</p>
+    {pending ? <p role="status" className={styles.status}>{leaving ? "Actualizando el acceso…" : "Comprobando la sesión para acceder a Mi cuenta…"}</p>
       : !valid ? <div className={styles.error}>
         <p ref={error} tabIndex={-1} role="alert">No se ha podido confirmar tu acceso a Mi cuenta. Comprueba la sesión antes de continuar.</p>
         <button type="button" className={styles.retry} onClick={retry}>Comprobar sesión</button>
@@ -57,7 +59,8 @@ export default function AccountPage() {
           <NavLink end to="/cuenta" className={styles.navLink}>Resumen</NavLink>
           <NavLink to="/cuenta/perfil" className={styles.navLink}>Perfil</NavLink>
         </nav>
-        <Outlet context={session.data.user} />
+        <Outlet context={{ ...session.data.user, beginSessionTransition: () => setTransitionKey(location.key),
+          cancelSessionTransition: () => setTransitionKey(null) }} />
       </div>}
   </section>;
 }

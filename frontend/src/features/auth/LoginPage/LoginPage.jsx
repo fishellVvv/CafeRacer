@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, Navigate } from "react-router";
+import { Link, Navigate, useLocation } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { getCsrf, validateCredentials } from "../auth.js";
 import { useSession } from "../useSession.js";
@@ -11,14 +11,24 @@ const fields = [
   { name: "email", label: "Correo electrónico", type: "email", autoComplete: "username" },
   { name: "password", label: "Contraseña", type: "password", autoComplete: "current-password" },
 ];
+const notices = {
+  "email-updated": "El correo electrónico se ha actualizado. Vuelve a iniciar sesión con el nuevo correo.",
+  "email-change-uncertain": "No se ha podido confirmar el cambio de correo. Comprueba la sesión antes de continuar. Si ya no está activa, intenta acceder con el nuevo correo; si no funciona, prueba con el anterior. No se repetirá el cambio automáticamente.",
+  "email-change-auth-required": "La sesión ya no está activa. Vuelve a iniciar sesión para consultar tu perfil.",
+};
 
 export default function LoginPage() {
   const client = useQueryClient(), session = useSession();
+  const location = useLocation(), notice = Object.hasOwn(notices, location.state?.notice) ? location.state.notice : null;
+  const uncertain = notice === "email-change-uncertain";
+  const [loggedIn, setLoggedIn] = useState(false);
+  const noticeMessage = useRef(null);
   const form = useRef(null), message = useRef(null), request = useRef(null), busy = useRef(false);
   const [mode, setMode] = useState("idle");
   const [feedback, setFeedback] = useState(null);
   const [errors, setErrors] = useState({});
   useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => { if (notice) noticeMessage.current?.focus(); }, [notice]);
   useEffect(() => {
     if (!feedback && !session.authenticated) return;
     const first = fields.find(field => errors[field.name]);
@@ -59,6 +69,7 @@ export default function LoginPage() {
       await replaceSession(client);
       try {
         const current = await refreshSession(client);
+        if (!controller.signal.aborted && current.authenticated) setLoggedIn(true);
         if (!controller.signal.aborted && !current.authenticated) setFeedback({ kind: "error", text: "No hay una sesión autenticada. Puedes iniciar sesión de nuevo." });
       } catch {
         if (!controller.signal.aborted) setFeedback({ kind: "error", text: "No se ha podido comprobar la sesión. Revisa la conexión y comprueba su estado antes de continuar." });
@@ -93,7 +104,7 @@ export default function LoginPage() {
   const phase = submitting ? "submitting"
     : mode === "checking" || (session.isFetching && !session.known) ? "checking" : session.known ? "form" : "unknown";
   const visibleFeedback = feedback ?? (session.isError ? { kind: "error", text: "No se ha podido comprobar la sesión. Revisa la conexión y comprueba su estado antes de continuar." } : null);
-  if (authenticated) return <Navigate to="/cuenta" replace />;
+  if (authenticated && (!uncertain || loggedIn)) return <Navigate to="/cuenta" replace />;
   return (
     <section className={styles.page} aria-labelledby="login-title">
       <header className={styles.heading}>
@@ -102,6 +113,9 @@ export default function LoginPage() {
         <p className={styles.introduction}>Accede con tu correo electrónico y contraseña.</p>
       </header>
       <div className={styles.panel}>
+        {notice && <p ref={noticeMessage} tabIndex={-1} role={notice === "email-updated" ? "status" : "alert"}
+          className={`${styles.message} ${notice === "email-updated" ? styles.success : styles.error}`}>{notices[notice]}</p>}
+        {authenticated && uncertain && <p className={styles.alternative}>La sesión sigue activa. <Link to="/cuenta/perfil">Comprobar el correo en mi perfil</Link> antes de solicitar otro cambio.</p>}
         {visibleFeedback && <div ref={message} tabIndex={-1} role="alert"
           className={`${styles.message} ${styles.error}`}>
           <h2 className={styles.messageTitle}>Revisa el acceso</h2>
@@ -109,7 +123,7 @@ export default function LoginPage() {
         </div>}
         {phase === "checking" && <p role="status">Comprobando sesión…</p>}
         {phase === "unknown" && <button type="button" className={styles.submit} onClick={checkSession}>Comprobar sesión</button>}
-        {(phase === "form" || submitting) && <form ref={form} onSubmit={submit} noValidate aria-label="Inicio de sesión" aria-busy={submitting}>
+        {!authenticated && (phase === "form" || submitting) && <form ref={form} onSubmit={submit} noValidate aria-label="Inicio de sesión" aria-busy={submitting}>
           <p className={styles.required}>Todos los campos son obligatorios.</p>
           <fieldset disabled={submitting} className={styles.fields}>
             <legend className={styles.legend}>Datos de acceso</legend>

@@ -37,11 +37,16 @@ async function clearPrivateQueries(client) {
   client.getMutationCache().clear();
 }
 
-export async function replaceSession(client, value = null) {
+export async function replaceSession(client, value = null, { expected } = {}) {
   // null is an internal unknown state, never a claim that logout succeeded.
+  const current = () => expected === undefined || client.getQueryData(sessionKey) === expected;
+  if (!current()) return false;
   await client.cancelQueries({ queryKey: sessionKey, exact: true });
+  if (!current()) return false;
   await clearPrivateQueries(client);
+  if (!current()) return false;
   client.setQueryData(sessionKey, value);
+  return true;
 }
 
 export function sessionOptions(client) {
