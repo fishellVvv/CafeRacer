@@ -59,3 +59,35 @@ export async function updateProfileSession(client, sid, session) {
   `, [JSON.stringify(session), expires, sid, session.user.id, Math.floor(Date.now() / 1000)]);
   return rowCount === 1;
 }
+
+export async function lockOwnCredentials(client, context) {
+  const { rows: [row] } = await client.query(`
+    SELECT usr_id,usr_password_hash FROM public.users
+    WHERE usr_id=$1 AND usr_active=true
+      AND usr_administrative_role IS NOT DISTINCT FROM $2::text
+      AND usr_est_managed_id IS NOT DISTINCT FROM $3::bigint
+    FOR UPDATE
+  `, [context.id, context.administrativeRole, context.managedEstablishmentId]);
+  return row;
+}
+
+export async function lockOwnSession(client, sid, userId) {
+  const { rows: [row] } = await client.query(`
+    SELECT sess FROM public.http_sessions WHERE sid=$1 AND sess->'user'->>'id'=$2
+      AND expire>=to_timestamp($3) FOR UPDATE
+  `, [sid, userId, Math.floor(Date.now() / 1000)]);
+  return row?.sess;
+}
+
+export async function updateOwnEmail(client, userId, email) {
+  // Called only while holding the active owner's row and current session locks.
+  const { rows: [row] } = await client.query(`
+    UPDATE public.users SET usr_email=$2 WHERE usr_id=$1
+    RETURNING usr_id,usr_name,usr_last_name,usr_phone,usr_email
+  `, [userId, email]);
+  return row;
+}
+
+export async function deleteUserSessions(client, userId) {
+  await client.query("DELETE FROM public.http_sessions WHERE sess->'user'->>'id'=$1", [userId]);
+}

@@ -45,6 +45,17 @@ beforeEach(async () => {
   token = initial.body.csrfToken; cookie = initial.headers["set-cookie"][0].split(";")[0];
   // Controlled SQL only; the separate PostgreSQL suite exercises the actual repositories.
   query = vi.spyOn(pool, "query").mockImplementation(async () => ({ rows: [row] }));
+  vi.spyOn(pool, "connect").mockImplementation(async () => ({
+    query: async (sql, values) => {
+      if (sql.includes("INSERT INTO public.http_sessions")) {
+        await new Promise((resolve, reject) => store.set(values[0], JSON.parse(values[1]), error => error ? reject(error) : resolve()));
+      }
+      if (sql.includes("DELETE FROM public.http_sessions")) {
+        await new Promise((resolve, reject) => store.destroy(values[0], error => error ? reject(error) : resolve()));
+      }
+      return { rows: [row] };
+    }, release: vi.fn(),
+  }));
 });
 afterEach(() => store.clear());
 

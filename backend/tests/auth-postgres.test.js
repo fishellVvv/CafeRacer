@@ -11,6 +11,7 @@ import { resultFile } from "../db/evidence.js";
 import { sessionConfiguration } from "../src/security/session-config.js";
 import { IDLE_LIMIT, ABSOLUTE_LIMIT } from "../src/security/session-lifetime.js";
 import * as usersRepository from "../src/modules/users/users.repository.js";
+import * as authRepository from "../src/modules/auth/auth.repository.js";
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/59/75 with isolated PostgreSQL 18", () => {
   let db, pool, app, store, createApp, createSessionStore, restore, evidence, logger, logs;
@@ -48,12 +49,12 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
   beforeAll(async () => {
     evidence = integrationEvidence(resultFile("auth-postgres"), [
       ["test", new URL(import.meta.url)],
-      ...["routes", "controller", "service", "validation"].map(name =>
+      ...["routes", "controller", "service", "validation", "repository"].map(name =>
         [name, new URL(`../src/modules/auth/auth.${name}.js`, import.meta.url)]),
       ["users", new URL("../src/modules/users/users.repository.js", import.meta.url)],
       ...["controller", "service", "validation", "mapper", "routes"].map(name =>
         ["users-" + name, new URL(`../src/modules/users/users.${name}.js`, import.meta.url)]),
-      ...["passwords", "credentials.validation", "sessions", "session-lifetime", "csrf"].map(name =>
+      ...["passwords", "credentials.validation", "sessions", "session-lifetime", "csrf", "session-persistence"].map(name =>
         [name, new URL(`../src/security/${name}.js`, import.meta.url)]),
       ["app", new URL("../src/app.js", import.meta.url)],
       ["sandbox", new URL("./support/postgres-sandbox.js", import.meta.url)],
@@ -80,6 +81,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     });
   });
   beforeEach(() => {
+    const insert = authRepository.insertAuthenticatedSession;
+    vi.spyOn(authRepository, "insertAuthenticatedSession").mockImplementation((client, id, value) => {
+      sessions.add(id); return insert(client, id, value);
+    });
     logs = [];
     vi.spyOn(logger[pino.symbols.streamSym], "write").mockImplementation(line => logs.push(JSON.parse(line)));
   });
@@ -241,7 +246,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
 
   check("controlled persistence failure returns a safe error without retrying or reporting a successful login", async () => {
     const context = await anonymous();
-    const save = vi.spyOn(store, "set").mockImplementationOnce((_id, _data, callback) => callback(Object.assign(new Error("private database marker"), { code: "57P03" })));
+    const save = vi.spyOn(authRepository, "insertAuthenticatedSession").mockRejectedValueOnce(Object.assign(new Error("private database marker"), { code: "57P03" }));
     const response = await post(context).expect(503).expect("Content-Type", /application\/problem\+json/u);
     expect(response.headers["set-cookie"]).toBeUndefined(); expect(save).toHaveBeenCalledOnce();
     expect(JSON.stringify(response.body)).not.toContain("private database marker");

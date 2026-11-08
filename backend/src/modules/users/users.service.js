@@ -1,12 +1,14 @@
-import { hashPassword } from "../../security/passwords.js";
-import { insertUser, findOwnProfile, updateOwnProfile } from "./users.repository.js";
+import { hashPassword, verifyPassword } from "../../security/passwords.js";
+import { insertUser, findOwnProfile, updateOwnProfile, lockOwnCredentials, lockOwnSession, updateOwnEmail, deleteUserSessions } from "./users.repository.js";
 import { insertUserCreditAccount } from "../credits/credits.repository.js";
 import { pool } from "../../db/pool.js";
 import { isSessionContext } from "../auth/auth.service.js";
 import { toAccountProfile } from "./users.mapper.js";
+import { sessionDeadline } from "../../security/session-lifetime.js";
 
 export class DuplicateEmailError extends Error {}
 export class ProfileAuthenticationError extends Error {}
+export class IncorrectPasswordError extends Error {}
 
 export async function registerUser(data) {
   const passwordHash = await hashPassword(data.password);
@@ -51,6 +53,32 @@ export async function editProfile(context, changes, synchronizeSession) {
     return profile;
   } catch (error) {
     await client.query("ROLLBACK");
+    throw error;
+  } finally { client.release(); }
+}
+
+export async function changeEmail(context, sid, { currentPassword, newEmail }) {
+  if (!isSessionContext(context)) throw new ProfileAuthenticationError();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    // Same user-first order as login/profile; concurrent logout cannot resurrect this SID.
+    const owner = await lockOwnCredentials(client, context);
+    if (!owner) throw new ProfileAuthenticationError();
+    const session = await lockOwnSession(client, sid, context.id);
+    if (!session || session.authenticatedAt === undefined || !isSessionContext(session.user) ||
+        session.user.administrativeRole !== context.administrativeRole ||
+        session.user.managedEstablishmentId !== context.managedEstablishmentId ||
+        Date.now() >= sessionDeadline(session)) throw new ProfileAuthenticationError();
+    if (!await verifyPassword(owner.usr_password_hash, currentPassword)) throw new IncorrectPasswordError();
+    const updated = await updateOwnEmail(client, context.id, newEmail);
+    if (Date.now() >= sessionDeadline(session)) throw new ProfileAuthenticationError();
+    await deleteUserSessions(client, context.id);
+    await client.query("COMMIT");
+    return toAccountProfile(updated);
+  } catch (error) {
+    await client.query("ROLLBACK");
+    if (error.code === "23505" && error.constraint === "usr_email_normalized_uq") throw new DuplicateEmailError();
     throw error;
   } finally { client.release(); }
 }

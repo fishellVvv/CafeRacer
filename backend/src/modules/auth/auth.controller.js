@@ -3,6 +3,8 @@ import { createCsrfToken } from "../../security/csrf.js";
 import { startAuthenticatedLifetime } from "../../security/session-lifetime.js";
 import { authenticate, currentSessionUser, InvalidCredentialsError } from "./auth.service.js";
 import { validateLogin, validateAuthQuery } from "./auth.validation.js";
+import { insertAuthenticatedSession, deleteSession } from "./auth.repository.js";
+import { saveSession, regenerateSession } from "../../security/session-persistence.js";
 
 const regenerate = req => new Promise((resolve, reject) =>
   req.session.regenerate(error => error ? reject(error) : resolve()));
@@ -13,25 +15,25 @@ export async function login(req, res) {
   const data = validateLogin(req.body);
   let user;
   try {
-    user = await authenticate(data);
+    user = await authenticate(data, async (current, client) => {
+      // Save the regenerated session in the same transaction holding the user lock.
+      await regenerateSession(req, sid => deleteSession(client, sid));
+      startAuthenticatedLifetime(req.session);
+      req.session.user = current;
+      req.session.csrfToken = createCsrfToken();
+      await saveSession(req, (sid, session) => insertAuthenticatedSession(client, sid, session));
+    });
   } catch (error) {
+    // Never implicitly persist after rollback or an uncertain COMMIT.
+    req.session = null;
     if (error instanceof InvalidCredentialsError) {
       throw new HttpError(401, "No se ha podido iniciar sesión con los datos facilitados.");
     }
     throw error;
   }
-  // Destroy the previous ID before assigning identity or a fresh CSRF token.
-  await regenerate(req);
-  startAuthenticatedLifetime(req.session);
-  req.session.user = user;
-  req.session.csrfToken = createCsrfToken();
-  try {
-    await new Promise((resolve, reject) => req.session.save(error => error ? reject(error) : resolve()));
-  } catch (error) {
-    // Do not retry a failed/uncertain save implicitly while sending the error response.
-    req.session = null;
-    throw error;
-  }
+  // A regenerated SID otherwise triggers another save at res.end. This terminal
+  // response is already committed; never UPSERT a SID invalidated in the meantime.
+  req.session.save = done => { done?.(); return req.session; };
   res.json({ user });
 }
 
