@@ -144,13 +144,15 @@ export class PostgresSandbox {
     } catch (error) { await this.owner.query("ROLLBACK"); throw error; }
   }
 
-  async verifyRestored() {
+  async verifyRestored({ registeredUsers = false } = {}) {
     const after = await this.snapshot();
     assert.deepEqual(after.data, this.before.data, "Functional contents changed");
     assert.equal(after.catalogueSha256, this.before.catalogueSha256, "Schema or migration changed");
     assert.equal(after.aclSha256, this.before.aclSha256, "Privileges changed");
     const fixtureSequences = new Set(["establishments_est_id_seq", "credit_accounts_cac_id_seq",
       "service_types_stp_id_seq", "establishment_services_esv_id_seq"]);
+    // Registration uses the real identity; cleanup must never rewind a sequence.
+    if (registeredUsers) fixtureSequences.add("users_usr_id_seq");
     for (const sequence of after.sequences) {
       const previous = this.before.sequences.find(s => s.sequencename === sequence.sequencename);
       if (sequence.last_value !== previous.last_value) {

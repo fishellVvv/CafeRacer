@@ -4,6 +4,7 @@ import { errorHandler } from "./middleware/error-handler.js";
 import { requestContext } from "./middleware/request-context.js";
 import { establishmentsRouter } from "./modules/establishments/establishments.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
+import { usersRouter } from "./modules/users/users.routes.js";
 import { pool } from "./db/pool.js";
 import { sessionBoundary } from "./security/sessions.js";
 
@@ -13,6 +14,7 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore } = 
 
   app.use(requestContext);
   app.use(sessionBoundary({ config: sessionConfig, pool: sessionPool, store: sessionStore }));
+  app.use("/api/v1/users", usersRouter);
   app.use(express.json());
 
   app.get("/api/v1/health", (req, res) => {

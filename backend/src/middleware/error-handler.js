@@ -5,8 +5,10 @@ const titles = {
   401: "Autenticación requerida",
   403: "Acceso denegado",
   404: "No encontrado",
+  409: "Conflicto",
   413: "Contenido demasiado grande",
   415: "Tipo de contenido no admitido",
+  422: "Contenido no procesable",
   500: "Error interno del servidor",
   503: "Servicio no disponible",
 };
