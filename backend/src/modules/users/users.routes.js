@@ -1,5 +1,5 @@
 import { Router, json } from "express";
-import { createUser, getOwnProfile, patchOwnProfile, changeOwnEmail, changeOwnPassword, listAdminUsers, getAdminUser } from "./users.controller.js";
+import { createUser, getOwnProfile, patchOwnProfile, changeOwnEmail, changeOwnPassword, listAdminUsers, getAdminUser, patchAdministration } from "./users.controller.js";
 import { requireGeneralAdministrator } from "../../middleware/authorization.js";
 
 export const usersRouter = Router();
@@ -14,3 +14,4 @@ export const adminUsersRouter = Router();
 adminUsersRouter.use(requireGeneralAdministrator);
 adminUsersRouter.get("/", listAdminUsers);
 adminUsersRouter.get("/:id", getAdminUser);
+adminUsersRouter.patch("/:id/administration", json({ strict: false }), patchAdministration);

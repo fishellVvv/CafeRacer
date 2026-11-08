@@ -5,6 +5,27 @@ import { validateRegistration, validateRegistrationQuery, validateProfile, valid
 import { validateId } from "../../http/validation.js";
 import { recordSessionActivity } from "../../security/session-lifetime.js";
 import { saveSession } from "../../security/session-persistence.js";
+import { changeAdministration, AdministrationConflictError, UserNotFoundError, InvalidEstablishmentError } from "./users.service.js";
+import { validateAdministration } from "./users.validation.js";
+
+export async function patchAdministration(req, res) {
+  validateRegistrationQuery(req);
+  const id = validateId(req.params.id);
+  if (!req.is("application/json")) throw new HttpError(415, "Se requiere contenido JSON.");
+  const changes = validateAdministration(req.body);
+  try { res.json(await changeAdministration(req.session.user, req.sessionID, id, changes)); }
+  catch (error) {
+    // Never implicitly save a session invalidated while waiting for transaction locks.
+    req.session = null;
+    if (error instanceof ProfileAuthenticationError) throw new HttpError(401, "Se requiere una sesión autenticada válida.");
+    if (error instanceof AdministrationConflictError) throw new HttpError(409, "No puede retirarse ni sustituirse su propio rol de administrador general.");
+    if (error instanceof UserNotFoundError) throw new HttpError(404, "No se ha encontrado el usuario solicitado.");
+    if (error instanceof InvalidEstablishmentError) throw new HttpError(422, "El establecimiento asignado no existe.", {
+      errors: [{ source: "body", field: "/managedEstablishmentId", code: "invalid_value", detail: "Debe indicar un establecimiento existente." }],
+    });
+    throw error;
+  }
+}
 
 export async function listAdminUsers(req, res) {
   res.json(await listUsers(validateAdminUsersQuery(req)));

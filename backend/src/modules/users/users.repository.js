@@ -42,6 +42,25 @@ export async function findAdminUser(id) {
   return row;
 }
 
+export async function lockAdministrationUsers(client, actorId, targetId) {
+  // All user locks precede session locks, as in login and credential changes.
+  const { rows } = await client.query(`SELECT ${adminUserColumns} FROM public.users
+    WHERE usr_id=ANY($1::bigint[]) ORDER BY usr_id ASC FOR UPDATE`, [[actorId, targetId]]);
+  return rows;
+}
+
+export async function lockManagedEstablishment(client, id) {
+  const { rowCount } = await client.query("SELECT est_id FROM public.establishments WHERE est_id=$1 FOR KEY SHARE", [id]);
+  return rowCount === 1;
+}
+
+export async function updateAdministration(client, id, { administrativeRole, managedEstablishmentId }) {
+  const { rows: [row] } = await client.query(`UPDATE public.users
+    SET usr_administrative_role=$2,usr_est_managed_id=$3 WHERE usr_id=$1
+    RETURNING ${adminUserColumns}`, [id, administrativeRole, managedEstablishmentId]);
+  return row;
+}
+
 export async function findOwnProfile(context) {
   const { rows: [row] } = await pool.query(`
     SELECT usr_id, usr_name, usr_last_name, usr_phone, usr_email

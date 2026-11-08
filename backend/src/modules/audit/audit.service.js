@@ -1,0 +1,17 @@
+import { insertUserOperation } from "./audit.repository.js";
+
+// Central allowlist for the only administrative changes implemented so far.
+const administrationFields = ["administrativeRole", "managedEstablishmentId"];
+
+export async function recordAdministrationChange(client, actorId, previous, updated) {
+  const fields = administrationFields.filter(field => previous[field] !== updated[field]);
+  if (!fields.length) return;
+  // A combined role/assignment change is one role operation with both changed values.
+  const roleChanged = fields.includes("administrativeRole");
+  const operationType = roleChanged
+    ? updated.administrativeRole === null ? "clear_role" : "set_role"
+    : updated.managedEstablishmentId === null ? "clear_manager" : "set_manager";
+  await insertUserOperation(client, { actorId, userId: updated.id, operationType,
+    previousValues: Object.fromEntries(fields.map(field => [field, previous[field]])),
+    newValues: Object.fromEntries(fields.map(field => [field, updated[field]])) });
+}

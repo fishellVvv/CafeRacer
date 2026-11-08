@@ -2,7 +2,7 @@ import { z } from "zod";
 import { HttpError } from "./http-error.js";
 
 const maximumId = "9223372036854775807";
-const idSchema = z.string().superRefine((value, context) => {
+export const idSchema = z.string().superRefine((value, context) => {
   if (value.length === 0 || /\D/u.test(value) ||
     (value.length > 1 && value.startsWith("0"))) {
     context.addIssue({ code: "custom",

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { HttpError } from "../../http/http-error.js";
+import { idSchema } from "../../http/validation.js";
 import { emailSchema, passwordSchema } from "../../security/credentials.validation.js";
 
 // PostgreSQL TEXT cannot represent NUL. Do not impose undocumented contact limits.
@@ -15,6 +16,15 @@ const profileSchema = z.strictObject({ name: text.optional(), lastName: text.opt
   .refine(value => Object.keys(value).length > 0);
 const emailChangeSchema = z.strictObject({ currentPassword: passwordSchema, newEmail: emailSchema });
 const passwordChangeSchema = z.strictObject({ currentPassword: passwordSchema, newPassword: passwordSchema });
+const administrationSchema = z.strictObject({
+  administrativeRole: z.enum(["general_administrator", "establishment_manager"]).nullable(),
+  managedEstablishmentId: idSchema.nullable(),
+}).superRefine((value, context) => {
+  if (value.managedEstablishmentId !== null && value.administrativeRole !== "establishment_manager") {
+    context.addIssue({ code: "custom", path: ["managedEstablishmentId"],
+      message: "Solo un gestor puede tener un establecimiento asignado.", params: { publicCode: "invalid_value" } });
+  }
+});
 const positiveInteger = z.string().regex(/^\d+$/u).transform(Number)
   .refine(value => Number.isSafeInteger(value) && value > 0);
 const adminUsersQuerySchema = z.strictObject({
@@ -37,6 +47,10 @@ export function validateEmailChange(body) {
 
 export function validatePasswordChange(body) {
   return validateBody(passwordChangeSchema, body, "Los datos de cambio de contraseña no son válidos.");
+}
+
+export function validateAdministration(body) {
+  return validateBody(administrationSchema, body, "Los datos administrativos no son válidos.");
 }
 
 function validateBody(schema, body, detail) {
