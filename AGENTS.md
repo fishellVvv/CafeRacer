@@ -10,11 +10,11 @@ The stable project documentation is located in `docs/` and must be treated as th
 
 ## Primary instructions for agents
 
-Before modifying code or documentation or making any functional, technical or structural decision, review the affected documentation in `docs/`. Start with `docs/00_indice.md` to identify the current documents and their status.
+Before modifying code or documentation or making any functional, technical or structural decision, consult only the relevant sections of the affected documentation in `docs/`. Use `docs/00_indice.md` when needed to locate the applicable references. Reuse documentation already reviewed in the current context when it remains valid; do not repeat broad reviews for each intervention.
 
 Do not start implementing based only on assumptions, partial memory or inferred behaviour.
 
-If a task affects a feature, business rule, permission, entity, interface or workflow, first identify which stable documents apply and read them.
+If a task affects a feature, business rule, permission, entity, interface or workflow, first identify the applicable stable definitions and review any relevant sections not already available in the current context.
 
 At minimum, consider these documents when relevant:
 
@@ -65,7 +65,7 @@ The [evidence policy](docs/12_auditoria_de_evidencias.md) is approved. Version e
 
 Verification must use independently approved technical references and direct checks, never historical execution reports as operational inputs. Preserve exhaustive catalogue and effective-privilege checks; do not replace them with counts or generate expectations from the inspected database. Review changes to `backend/db/verification-contract.js` explicitly. CLI modules must not connect, read private configuration or write results merely because they are imported. Destructive reconstruction and privilege tests require an authorized isolated test database.
 
-Recover removed historical results from the documented Git commit and original path; do not create archive folders or rewrite historical hashes. Current runs identify their actual sources and limits, without being attributed to earlier harnesses. Preserve relevant conclusions and incidents in the development log, with commands and results, rather than duplicating execution reports.
+Recover removed historical results from the documented Git commit and original path; do not create archive folders or rewrite historical hashes. Current runs identify their actual sources and limits, without being attributed to earlier harnesses. At block closure, preserve relevant conclusions and incidents in the development log, with commands and results, rather than duplicating execution reports.
 
 ## Traceability
 
@@ -73,25 +73,43 @@ Maintain traceability whenever possible: **Requirement → Function → Task →
 
 When working on a change, identify the related requirement or use case if it is known.
 
-Use `docs/03_requisitos_rftp.md` and `docs/04_casos_de_uso.md` as the main references for this traceability. Connect implemented work to the relevant planned tests, actual code, execution evidence and user-created commits when they exist.
+Use `docs/03_requisitos_rftp.md` and `docs/04_casos_de_uso.md` as the main references for this traceability. Consolidate links between implemented work, planned tests, actual code, execution evidence and available user-created commits at block closure.
 
 ## Working method
 
-Use an iterative workflow: **definition → documentation → design → implementation → tests → review → documentation update → user commit and publication**
+Use bounded, verifiable changes within an iterative block: **definition → design → implementation → focused tests → review → block closure → user commit and publication**. Do not mix unrelated changes unless clearly necessary.
 
-When performing a task:
+### DEVELOPMENT (default)
 
-1. Understand the requested scope.
-2. Review the relevant `docs/` files.
-3. Identify impacted files and decisions.
-4. Implement only the requested change.
-5. Update tests when applicable.
-6. Review the result.
-7. Review the documentation impact before completing the task and update the documents that actually need changes within the same task.
-8. Validate changed Markdown and review documentary coherence and traceability.
-9. Report the documentation reviewed, the updates made and any pending decisions or references.
+- Consult only the documentation sections relevant to the requested change.
+- Implement the requested scope and add or update tests where necessary.
+- Run focused tests and other checks justified by the change's risk.
+- Do not automatically update the development log, planning, RFTP or other documents for each intermediate change. Update documentation when explicitly requested or necessary to prevent an unsafe or misleading instruction; otherwise consolidate it at block closure.
+- Do not routinely run full suites, E2E tests, database reconstructions, general audits or global documentation checks.
+- Finish with a brief summary of changes, checks and remaining work.
 
-Prefer bounded, verifiable functional increments. Do not mix unrelated changes in the same task unless clearly necessary. The user handles commits and publication under the Git policy below.
+### SMALL FIX
+
+- Use this mode for a narrowly scoped correction, unless the user requests another mode.
+- Apply only the requested correction and verify the result directly.
+- Avoid scope expansion, cross-cutting reviews and unnecessary documentation updates.
+- Report the correction, its verification and any blocker briefly.
+
+### BLOCK CLOSURE (only when explicitly requested)
+
+- Review the combined changes in the block.
+- Run the relevant integration, regression and security checks, reusing valid results under the common rules below.
+- Update the development log, planning, traceability and affected documents where needed to reflect the actual state.
+- Validate changed Markdown, relevant links and `git diff --check`.
+- Prepare a coherent logical unit for the user's manual commit; report evidence, limitations and remaining work.
+
+### Common rules
+
+- Preserve all confirmed functional and technical decisions. Stop and report contradictions or new decisions requiring approval before proceeding with dependent work.
+- No mode permits omitting checks necessary for security, authorization, integrity or migrations. Choose verification by risk, even when it exceeds the usual focused checks.
+- Reuse valid results for the same code state and relevant environment. Do not repeat costly checks unless changes, failures or unresolved risks invalidate their coverage; identify reused results accurately.
+- Keep the existing evidence and temporary-results policy in every mode.
+- The user controls staging, commits and publication under the Git policy below.
 
 ## Documentation rules
 
@@ -106,17 +124,17 @@ Before modifying a document in `docs/`:
 
 Do not present functionality, infrastructure or tests as implemented, executed or verified without evidence. Distinguish planned tests and documentary checks from application test results.
 
-If a decision or implementation change affects documentation, identify all affected documents and update them coherently within the authorized scope, preserving traceability. Report any discrepancy requiring a change to a confirmed decision before making that change; do not silently redefine it.
+Apply documentation updates according to the active operating mode and authorized scope. When updating related documents, preserve coherence and traceability without duplicating information. Report discrepancies requiring a change to a confirmed decision before making that change; do not silently redefine it.
 
-### Mandatory documentation review at task completion
+### Documentation review and block closure
 
-The final documentation impact review is mandatory for every task, including tasks where the conclusion is that no documentation changes are needed. Complete the necessary updates within the same task; do not defer them merely because the user has not created a commit yet.
+DEVELOPMENT and SMALL FIX do not require a separate final documentation review or automatic tracking updates. Mention known documentary follow-up briefly when relevant, without launching a broader review. Complete explicitly requested documentation work within the task.
 
-When implementing or verifying an increment, update [the development log](docs/10_bitacora_de_desarrollo.md) with the work actually performed, its evidence, limitations and remaining work. Distinguish current execution from historical results, controlled doubles, documentary checks and checks that have not been executed. Update other affected documents only where their decisions, references or current status need to change; do not update every document indiscriminately or duplicate detailed information across them.
+At BLOCK CLOSURE, review the block's documentation impact and update [the development log](docs/10_bitacora_de_desarrollo.md) with work actually performed, evidence, limitations and remaining work. Distinguish current execution, reused valid results, historical evidence, controlled doubles, documentary checks and unexecuted checks. Update planning, RFTP, traceability and other affected documents only where their content or status needs to change; do not update every document indiscriminately.
 
-If the task's commit does not exist yet, leave its reference pending or omit it. Add the reference in a later documentation update once the actual commit is available and verified. Never invent dates, recorded actual hours, test results or commit hashes, and never infer execution dates or effort from Git timestamps or estimates.
+Do not require documenting the task's own commit hash. If it does not exist yet, omit the reference or leave it pending. An available, verified reference may be added during a later substantive documentation update; never require a separate commit solely to record it. Never invent dates, recorded actual hours, test results or commit hashes, or infer execution dates or effort from Git timestamps or estimates.
 
-The final Codex summary for every task must state which documentation was reviewed, what was updated (or that no changes were necessary), and which references remain pending, including a commit reference when applicable.
+For BLOCK CLOSURE or explicitly requested documentation work, summarize the documentation reviewed and updated, validation results and any relevant pending references. Intermediate implementation summaries remain brief as specified by their mode.
 
 ### Documentation style and validation
 
@@ -216,13 +234,6 @@ Each commit should represent one logical unit of change.
 
 ## Agent behaviour expectations
 
-When asked to implement or modify something, do not jump directly into code if the relevant documentation has not been reviewed first.
-
-When useful, explicitly mention:
-
-- which `docs/` files were reviewed
-- which requirement or use case is affected
-- whether the change may require updating documentation
-- whether there are pending decisions or ambiguities
+Follow the selected operating mode and reuse valid context and verification results. Keep intermediate work focused; do not turn a small correction into a block closure. Mention affected requirements, documentary follow-up or pending decisions only when useful for understanding the change.
 
 If the request is underspecified and the missing detail could affect functional correctness, stop and ask for clarification or report the ambiguity instead of guessing.
