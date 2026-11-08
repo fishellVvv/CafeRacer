@@ -11,6 +11,7 @@ export default function PublicLayout() {
           <nav className={styles.navigation} aria-label="Navegación principal">
             <NavLink className={styles.navLink} to="/establecimientos">Establecimientos</NavLink>
             <NavLink className={styles.navLink} to="/registro">Crear cuenta</NavLink>
+            <NavLink className={styles.navLink} to="/iniciar-sesion">Iniciar sesión</NavLink>
           </nav>
         </div>
       </header>

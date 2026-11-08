@@ -1,0 +1,67 @@
+export const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+export const credentialMessages = { email: "Introduce un correo electrónico válido.",
+  password: "Utiliza entre 15 y 128 caracteres, sin recortar la contraseña." };
+
+export function validateCredentials(values) {
+  const errors = {};
+  if (typeof values.email !== "string" || values.email.includes("\0") || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(values.email.trim())) errors.email = credentialMessages.email;
+  if (typeof values.password !== "string" || [...values.password].length < 15 || [...values.password].length > 128) errors.password = credentialMessages.password;
+  return errors;
+}
+
+export function isIdentifier(value) {
+  const maximum = "9223372036854775807";
+  return typeof value === "string" && /^[1-9]\d*$/u.test(value) &&
+    (value.length < maximum.length || (value.length === maximum.length && value <= maximum));
+}
+
+export class AuthRequestError extends Error {
+  constructor(status, { fieldErrors = {}, uncertain = false } = {}) {
+    super("No se ha podido completar la solicitud.");
+    this.status = status;
+    this.fieldErrors = fieldErrors;
+    this.uncertain = uncertain;
+  }
+}
+
+// Only safe, allowlisted field messages leave this transport. Never retain raw problems.
+export async function authJson(url, options, { mutation = false, fieldMessages = {} } = {}) {
+  let response;
+  try { response = await fetch(url, { credentials: "same-origin", cache: "no-store", ...options }); }
+  catch (error) {
+    if (error.name === "AbortError") throw error;
+    throw new AuthRequestError(undefined, { uncertain: mutation });
+  }
+  const media = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (!response.ok) {
+    const fieldErrors = {};
+    if (response.status === 422 && media === "application/problem+json") {
+      try {
+        const problem = await response.json();
+        if (isObject(problem) && problem.status === 422 && Array.isArray(problem.errors)) {
+          for (const issue of problem.errors) {
+            if (isObject(issue) && issue.source === "body") {
+              const field = Object.keys(fieldMessages).find(name => issue.field === "/" + name);
+              if (field) fieldErrors[field] = fieldMessages[field];
+            }
+          }
+        }
+      } catch (error) { if (error.name === "AbortError") throw error; }
+    }
+    throw new AuthRequestError(response.status, { fieldErrors, uncertain: mutation && response.status >= 500 });
+  }
+  if (media !== "application/json") throw new AuthRequestError(undefined, { uncertain: mutation });
+  try { return { status: response.status, data: await response.json() }; }
+  catch (error) {
+    if (error.name === "AbortError") throw error;
+    throw new AuthRequestError(undefined, { uncertain: mutation });
+  }
+}
+
+export async function getCsrf({ signal }) {
+  const { status, data } = await authJson("/api/v1/auth/csrf", { headers: { Accept: "application/json" }, signal });
+  if (status !== 200 || !isObject(data) || typeof data.csrfToken !== "string" || !/^[A-Za-z0-9_-]{43}$/u.test(data.csrfToken)) {
+    throw new AuthRequestError();
+  }
+  return data.csrfToken;
+}

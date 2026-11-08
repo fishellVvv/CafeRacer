@@ -1,0 +1,190 @@
+.page {
+  inline-size: min(calc(100% - 2 * var(--page-gutter)), var(--container-narrow));
+  margin-inline: auto;
+  padding-block: var(--space-48) var(--space-64);
+}
+
+.heading {
+  margin-block-end: var(--space-32);
+}
+
+.eyebrow {
+  margin-block-end: var(--space-12);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+}
+
+.title {
+  color: var(--color-text-display);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-page);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  text-transform: uppercase;
+}
+
+.introduction {
+  margin-block-start: var(--space-16);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-introduction);
+}
+
+.panel {
+  padding: var(--space-24);
+  border: var(--stroke-default) solid var(--color-border);
+  border-radius: var(--radius-8);
+  background-color: var(--color-surface);
+}
+
+.required {
+  margin-block-end: var(--space-24);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-24);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  min-inline-size: 0;
+}
+
+.field label {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+}
+
+.field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--size-control-48);
+  padding: var(--space-8) var(--space-12);
+  border: var(--stroke-default) solid var(--color-border-control);
+  border-radius: var(--radius-8);
+  color: var(--color-text-primary);
+  background-color: var(--color-background);
+  font-size: var(--font-size-body);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--color-error-text);
+}
+
+.field input:disabled {
+  opacity: 0.7;
+}
+
+.hint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-hint);
+}
+
+.fieldError {
+  color: var(--color-error-text);
+  font-size: var(--font-size-label);
+}
+
+.message {
+  margin-block-end: var(--space-24);
+  padding: var(--space-16);
+  border: var(--stroke-default) solid;
+  border-radius: var(--radius-8);
+  font-size: var(--font-size-status-description);
+}
+
+.messageTitle {
+  margin-block-end: var(--space-8);
+  font-size: var(--font-size-status-title);
+  font-weight: var(--font-weight-semibold);
+}
+
+.error {
+  color: var(--color-error-text);
+  border-color: var(--color-error-border);
+  background-color: var(--color-error-background);
+}
+
+.success {
+  color: var(--color-success-text);
+  border-color: var(--color-success-border);
+  background-color: var(--color-success-background);
+}
+
+.progress {
+  min-block-size: var(--space-24);
+  margin-block: var(--space-16) var(--space-8);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
+}
+
+.submit,
+.actionLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--size-control-48);
+  inline-size: 100%;
+  padding: var(--space-8) var(--space-24);
+  border: var(--stroke-default) solid var(--color-action-primary);
+  border-radius: var(--radius-8);
+  color: var(--color-on-action-primary);
+  background-color: var(--color-action-primary);
+  font-size: var(--font-size-action);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.submit:hover:not(:disabled),
+.actionLink:hover {
+  background-color: var(--color-action-primary-hover);
+}
+
+.submit:active:not(:disabled) {
+  border-color: var(--color-accent);
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (min-width: 48rem) {
+  .page { padding-block-start: var(--space-64); }
+  .panel { padding: var(--space-32); }
+  .field input,
+  .submit,
+  .actionLink { min-block-size: var(--size-control-40); }
+  .submit,
+  .actionLink { inline-size: auto; }
+}
+
+.alternative {
+  margin-block-start: var(--space-24);
+  color: var(--color-text-secondary);
+}
+
+.alternative a {
+  color: var(--color-text-primary);
+  text-underline-offset: var(--space-4);
+}

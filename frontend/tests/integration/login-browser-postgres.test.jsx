@@ -1,0 +1,155 @@
+// @vitest-environment node
+import { createServer as httpServer } from "node:http";
+import { once } from "node:events";
+import { randomBytes, randomUUID } from "node:crypto";
+import process from "node:process";
+import { createServer } from "vite";
+import { chromium } from "@playwright/test";
+import { beforeAll, afterAll, describe, expect, it } from "vitest";
+import { PostgresSandbox } from "../../../backend/tests/support/postgres-sandbox.js";
+import { installTestEnvironment } from "../../../backend/tests/support/postgres-target.js";
+import { integrationEvidence } from "../../../backend/tests/support/integration-evidence.js";
+import { resultFile } from "../../../backend/db/evidence.js";
+import { repoPath } from "../../../backend/tests/support/paths.js";
+
+describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrome and isolated PostgreSQL", () => {
+  let db, pool, store, api, vite, browser, context, origin, restore, evidence;
+  const sessions = new Set(), requests = [];
+  const email = "login-browser-" + randomUUID() + "@example.test";
+  const password = "  contraseña ficticia 🔑  ";
+  const cookieId = value => decodeURIComponent(value).slice(2).split(".")[0];
+  const priorLogLevel = process.env.LOG_LEVEL;
+
+  beforeAll(async () => {
+    evidence = integrationEvidence(resultFile("login-browser-postgres", "frontend"), [
+      ["test", new URL(import.meta.url)],
+      ["page", new URL("../../src/features/auth/LoginPage/LoginPage.jsx", import.meta.url)],
+      ["login", new URL("../../src/features/auth/LoginPage/login.js", import.meta.url)],
+      ["transport", new URL("../../src/features/auth/auth.js", import.meta.url)],
+      ["styles", new URL("../../src/features/auth/AuthForm.module.css", import.meta.url)],
+    ]);
+    await evidence.check("preflight: approved schema/privileges, caferacer_test only, empty functional and session tables", async () => {
+      db = await new PostgresSandbox().open();
+      expect((await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n).toBe(0);
+      restore = installTestEnvironment(db.config.app);
+      process.env.LOG_LEVEL = "silent";
+      ({ pool } = await import("../../../backend/src/db/pool.js"));
+      expect((await pool.query("SELECT current_database() AS database,current_user AS role")).rows[0])
+        .toEqual({ database: "caferacer_test", role: "caferacer_app" });
+      api = httpServer(); api.listen(0, "127.0.0.1"); await once(api, "listening");
+      vite = await createServer({ root: repoPath("frontend"), configFile: repoPath("frontend/vite.config.js"),
+        logLevel: "silent", server: { host: "127.0.0.1", port: 0, open: false,
+          proxy: { "/api": { target: `http://127.0.0.1:${api.address().port}` } } } });
+      await vite.listen(); origin = `http://127.0.0.1:${vite.httpServer.address().port}`;
+      const { sessionConfiguration } = await import("../../../backend/src/security/session-config.js");
+      const { createSessionStore } = await import("../../../backend/src/security/sessions.js");
+      const { createApp } = await import("../../../backend/src/app.js");
+      store = createSessionStore(pool);
+      const set = store.set.bind(store);
+      store.set = (sid, data, callback) => { sessions.add(sid); set(sid, data, callback); };
+      api.on("request", createApp({ sessionConfig: sessionConfiguration({
+        SESSION_SECRET: randomBytes(48).toString("base64url"), APP_ORIGIN: origin,
+      }), sessionPool: pool, sessionStore: store }));
+      browser = await chromium.launch({ channel: "chrome", headless: true });
+      evidence.run.browser = browser.version(); context = await browser.newContext();
+    });
+  });
+  afterAll(async () => {
+    try {
+      if (browser) await browser.close();
+      if (vite) await vite.close();
+      if (api) await new Promise(resolve => api.close(resolve));
+      if (store) await store.close();
+      if (pool) await pool.end();
+      if (db?.before) {
+        await db.owner.query("BEGIN");
+        try {
+          const { rows } = await db.owner.query("SELECT usr_id,usr_name,usr_phone FROM public.users WHERE usr_email=$1", [email]);
+          for (const row of rows) expect(row).toMatchObject({ usr_name: "Eva ficticia", usr_phone: "+34 (000) 123-456" });
+          const ids = rows.map(row => row.usr_id);
+          await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[])", [ids]);
+          await db.owner.query("DELETE FROM public.users WHERE usr_id=ANY($1::bigint[])", [ids]);
+          await db.owner.query("DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[])", [[...sessions]]);
+          await db.owner.query("COMMIT");
+        } catch (error) { await db.owner.query("ROLLBACK"); throw error; }
+        evidence.run.database = await db.verifyRestored({ registeredUsers: true });
+        evidence.run.technicalRowsRemaining = (await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n;
+        expect(evidence.run.technicalRowsRemaining).toBe(0);
+      }
+    } finally {
+      if (restore) restore();
+      if (priorLogLevel === undefined) delete process.env.LOG_LEVEL; else process.env.LOG_LEVEL = priorLogLevel;
+      if (db) await db.close(); evidence?.save();
+    }
+  });
+
+  it("registers a fictitious fixture, authenticates with real cookies and recovers the persisted session on reload", async () => {
+    const page = await context.newPage(), errors = [];
+    page.on("pageerror", error => errors.push(error.name));
+    page.on("response", response => {
+      const path = new URL(response.url()).pathname;
+      if (path.startsWith("/api/")) requests.push({ path, method: response.request().method(), status: response.status() });
+    });
+    await evidence.check("responsive login in 1440 and 390 px, local fonts and error focus, without overflow", async () => {
+      evidence.run.viewports = [];
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(origin + "/iniciar-sesion");
+        await page.getByRole("form", { name: "Inicio de sesión" }).waitFor();
+        await page.evaluate(() => document.fonts.ready);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        expect(await page.evaluate(() => document.fonts.check("16px Manrope") && document.fonts.check("32px Antonio"))).toBe(true);
+        await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+        expect(await page.getByLabel("Correo electrónico").evaluate(el => el === document.activeElement)).toBe(true);
+        evidence.run.viewports.push({ width, noOverflow: true, errorFocus: true, fontsLoaded: true });
+      }
+    });
+    await evidence.check("real IF-11 fixture and implemented navigation to IF-12, without automatic authentication", async () => {
+      await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Crear cuenta" }).click();
+      for (const [label, value] of [["Nombre", "Eva ficticia"], ["Apellidos", "Prueba"], ["Teléfono", "+34 (000) 123-456"],
+        ["Correo electrónico", email], ["Contraseña", password]]) await page.getByLabel(label, { exact: true }).fill(value);
+      await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
+      await page.getByRole("heading", { name: "Cuenta creada" }).waitFor();
+      await page.getByRole("main").getByRole("link", { name: "Iniciar sesión", exact: true }).click();
+      await page.getByRole("form", { name: "Inicio de sesión" }).waitFor();
+    });
+    let beforeCookie, afterCookie;
+    await evidence.check("generic 401 for a real wrong password, followed by successful Argon2 login and SID/CSRF rotation", async () => {
+      await page.getByLabel("Correo electrónico").fill(email);
+      await page.getByLabel("Contraseña").fill("contraseña equivocada");
+      await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+      await page.getByRole("alert").filter({ hasText: "No se ha podido iniciar sesión con los datos facilitados." }).waitFor();
+      beforeCookie = (await context.cookies()).find(cookie => cookie.name === "caferacer.sid");
+      const old = (await db.owner.query("SELECT sess FROM public.http_sessions WHERE sid=$1", [cookieId(beforeCookie.value)])).rows[0].sess;
+      expect(old.user).toBeUndefined();
+      await page.getByLabel("Contraseña").fill(password);
+      await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+      await page.getByRole("heading", { name: "Sesión iniciada" }).waitFor();
+      expect(new URL(page.url()).pathname).toBe("/iniciar-sesion");
+      afterCookie = (await context.cookies()).find(cookie => cookie.name === "caferacer.sid");
+      expect(afterCookie.value).not.toBe(beforeCookie.value);
+      expect(afterCookie.httpOnly).toBe(true); expect(afterCookie.sameSite).toBe("Lax");
+      expect(afterCookie.expires * 1000).toBeGreaterThan(Date.now());
+      const row = (await db.owner.query("SELECT sess FROM public.http_sessions WHERE sid=$1", [cookieId(afterCookie.value)])).rows[0];
+      expect(row.sess.csrfToken).not.toBe(old.csrfToken);
+      expect(row.sess.user.name).toBe("Eva ficticia");
+      expect(JSON.stringify(row.sess)).not.toContain(password);
+      expect((await db.owner.query("SELECT sid FROM public.http_sessions WHERE sid=$1", [cookieId(beforeCookie.value)])).rows).toHaveLength(0);
+    });
+    await evidence.check("reload and a new page recover PostgreSQL session via GET only without extending activity or using persistent application storage", async () => {
+      const snapshot = async () => (await db.owner.query("SELECT sess,expire FROM public.http_sessions WHERE sid=$1", [cookieId(afterCookie.value)])).rows[0];
+      const before = await snapshot(), postCount = requests.filter(item => item.method === "POST").length;
+      await page.reload(); await page.getByRole("heading", { name: "Sesión iniciada" }).waitFor();
+      const second = await context.newPage(); await second.goto(origin + "/iniciar-sesion");
+      await second.getByRole("heading", { name: "Sesión iniciada" }).waitFor();
+      expect(await snapshot()).toEqual(before);
+      expect(requests.filter(item => item.method === "POST")).toHaveLength(postCount);
+      expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 });
+      expect(errors).toEqual([]);
+      evidence.run.requests = requests;
+      evidence.run.realCookies = true; evidence.run.realPostgreSQL = true;
+      evidence.run.backendModified = false;
+      await second.close();
+    });
+  }, 30000);
+});

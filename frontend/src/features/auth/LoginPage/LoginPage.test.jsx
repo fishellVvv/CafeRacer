@@ -1,0 +1,153 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { BrowserRouter } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import App from "../../../app/App/App.jsx";
+
+const csrf = "x".repeat(43), newCsrf = "y".repeat(43);
+const user = { id: "25", name: "Eva 李", administrativeRole: null, managedEstablishmentId: null };
+const credentials = { email: "person@example.test", password: "  contraseña ficticia 🔑  " };
+let client;
+beforeEach(() => { window.history.replaceState(null, "", "/iniciar-sesion"); client = new QueryClient(); });
+afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); });
+const anonymous = () => Response.json({ authenticated: false, user: null });
+const authenticated = () => Response.json({ authenticated: true, user });
+const token = value => Response.json({ csrfToken: value ?? csrf });
+const problem = (status, detail = "private-marker", errors = []) => Response.json({ status, detail, errors },
+  { status, headers: { "Content-Type": "application/problem+json" } });
+const page = () => render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
+async function fill() {
+  await screen.findByRole("form", { name: "Inicio de sesión" });
+  fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: credentials.email } });
+  fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: credentials.password } });
+}
+const submit = () => userEvent.setup().click(screen.getByRole("button", { name: "Iniciar sesión" }));
+function setup() {
+  const fetch = vi.fn().mockResolvedValueOnce(anonymous()); vi.stubGlobal("fetch", fetch); page(); return fetch;
+}
+
+describe("IF-12 with controlled HTTP", () => {
+  it("checks session before rendering credentials and offers only existing public routes", async () => {
+    const fetch = setup(); await screen.findByRole("form");
+    expect(screen.getByRole("heading", { name: "Iniciar sesión", level: 1 })).toBeVisible();
+    expect(screen.getByLabelText("Contraseña")).toHaveAttribute("autocomplete", "current-password");
+    expect(screen.getByLabelText("Correo electrónico")).toHaveAttribute("autocomplete", "username");
+    expect(within(screen.getByRole("main")).getByRole("link", { name: "Crear una cuenta" })).toHaveAttribute("href", "/registro");
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session"]);
+  });
+  it("validates locally with associated errors and first-error focus", async () => {
+    const fetch = setup(); await screen.findByRole("form"); await submit();
+    expect(screen.getByRole("alert")).toHaveTextContent("Revisa los campos indicados");
+    expect(screen.getByLabelText("Correo electrónico")).toHaveFocus();
+    expect(screen.getByLabelText("Contraseña")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("Contraseña")).toHaveAccessibleDescription();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+  it("recognizes login only after persisted-session confirmation, without navigation, private cache or persistent storage", async () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+    const fetch = setup().mockResolvedValueOnce(token()).mockResolvedValueOnce(Response.json({ user })).mockResolvedValueOnce(authenticated());
+    await fill(); await submit();
+    expect(await screen.findByRole("heading", { name: "Sesión iniciada" })).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("Hola, Eva 李."); expect(screen.getByRole("status")).toHaveFocus();
+    expect(window.location.pathname).toBe("/iniciar-sesion"); expect(screen.queryByRole("form")).not.toBeInTheDocument();
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/csrf", "/api/v1/auth/login", "/api/v1/auth/session"]);
+    expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll()).toHaveLength(0);
+    expect(setItem).not.toHaveBeenCalled(); expect(document.body).not.toHaveTextContent(csrf);
+    expect(screen.queryByRole("link", { name: /mi cuenta/i })).not.toBeInTheDocument();
+  });
+  it("recovers an existing cookie-backed session on a fresh mount without another login", async () => {
+    const fetch = vi.fn().mockImplementation(async () => authenticated()); vi.stubGlobal("fetch", fetch);
+    const first = page(); expect(await screen.findByRole("heading", { name: "Sesión iniciada" })).toBeVisible();
+    first.unmount(); page(); expect(await screen.findByRole("heading", { name: "Sesión iniciada" })).toBeVisible();
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/session"]);
+    expect(screen.queryByLabelText("Contraseña")).not.toBeInTheDocument();
+  });
+  it.each(["incorrect", "unknown", "inactive"])("shows the identical generic 401 regardless of server details: %s", async kind => {
+    setup().mockResolvedValueOnce(token()).mockResolvedValueOnce(problem(401, kind)); await fill(); await submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido iniciar sesión con los datos facilitados.");
+    expect(screen.getByLabelText("Contraseña")).toHaveValue("");
+    expect(screen.getByLabelText("Correo electrónico")).toHaveValue(credentials.email);
+    expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeEnabled();
+    expect(screen.getByRole("alert")).not.toHaveTextContent(kind);
+  });
+  it("maps 422 fields without exposing server detail", async () => {
+    setup().mockResolvedValueOnce(token()).mockResolvedValueOnce(problem(422, "private-marker", [{ source: "body", field: "/email", detail: "private-marker" }]));
+    await fill(); await submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Revisa los datos de acceso");
+    expect(screen.getByLabelText("Correo electrónico")).toHaveFocus();
+    expect(screen.getByLabelText("Correo electrónico")).toHaveAttribute("aria-invalid", "true");
+    expect(document.body).not.toHaveTextContent("private-marker");
+  });
+  it("reacquires CSRF only after explicit resubmission and discards the previous token", async () => {
+    const fetch = setup().mockResolvedValueOnce(token()).mockResolvedValueOnce(problem(403))
+      .mockResolvedValueOnce(token(newCsrf)).mockResolvedValueOnce(Response.json({ user })).mockResolvedValueOnce(authenticated());
+    await fill(); await submit(); expect(await screen.findByRole("alert")).toHaveTextContent("seguridad del envío");
+    expect(fetch).toHaveBeenCalledTimes(3);
+    fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: credentials.password } }); await submit();
+    expect(await screen.findByRole("heading", { name: "Sesión iniciada" })).toBeVisible();
+    expect(fetch.mock.calls[4][1].headers["X-CSRF-Token"]).toBe(newCsrf);
+    expect(fetch.mock.calls.filter(([url]) => url === "/api/v1/auth/login")).toHaveLength(2);
+  });
+  it("blocks repeated submit events during CSRF, login and the following session check", async () => {
+    let resolveToken, resolveLogin, resolveSession;
+    const fetch = setup().mockImplementationOnce(() => new Promise(resolve => { resolveToken = resolve; }))
+      .mockImplementationOnce(() => new Promise(resolve => { resolveLogin = resolve; }))
+      .mockImplementationOnce(() => new Promise(resolve => { resolveSession = resolve; }));
+    await fill(); const form = screen.getByRole("form"); fireEvent.submit(form); fireEvent.submit(form);
+    expect(fetch).toHaveBeenCalledTimes(2); expect(screen.getByRole("button", { name: "Enviando…" })).toBeDisabled();
+    await act(async () => { resolveToken(token()); }); fireEvent.submit(form); expect(fetch).toHaveBeenCalledTimes(3);
+    await act(async () => { resolveLogin(Response.json({ user })); }); fireEvent.submit(form); expect(fetch).toHaveBeenCalledTimes(4);
+    await act(async () => { resolveSession(authenticated()); });
+    expect(await screen.findByRole("heading", { name: "Sesión iniciada" })).toBeVisible();
+  });
+  it("recovers a lost POST response by reading session, never replaying credentials", async () => {
+    const fetch = setup().mockResolvedValueOnce(token()).mockRejectedValueOnce(new TypeError("private-marker"))
+      .mockResolvedValueOnce(authenticated());
+    await fill(); await submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Comprueba la sesión");
+    expect(screen.queryByRole("form")).not.toBeInTheDocument(); expect(fetch).toHaveBeenCalledTimes(3);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar sesión" }));
+    expect(await screen.findByRole("heading", { name: "Sesión iniciada" })).toBeVisible();
+    expect(fetch.mock.calls.filter(([url]) => url === "/api/v1/auth/login")).toHaveLength(1);
+    expect(document.body).not.toHaveTextContent("private-marker");
+  });
+  it("does not invent authentication when login succeeds but session lookup fails or returns anonymous", async () => {
+    const fetch = setup().mockResolvedValueOnce(token()).mockResolvedValueOnce(Response.json({ user }))
+      .mockRejectedValueOnce(new TypeError("offline")).mockResolvedValueOnce(anonymous());
+    await fill(); await submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido comprobar la sesión");
+    expect(screen.queryByRole("heading", { name: "Sesión iniciada" })).not.toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar sesión" }));
+    expect(await screen.findByRole("form")).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveTextContent("No hay una sesión autenticada");
+    expect(fetch.mock.calls.filter(([url]) => url === "/api/v1/auth/login")).toHaveLength(1);
+  });
+  it("retries initial session failure only on demand and aborts pending requests on unmount", async () => {
+    let resolveSession;
+    const fetch = vi.fn().mockRejectedValueOnce(new TypeError("offline"))
+      .mockImplementationOnce(() => new Promise(resolve => { resolveSession = resolve; }));
+    vi.stubGlobal("fetch", fetch); const view = page();
+    expect(await screen.findByRole("button", { name: "Comprobar sesión" })).toBeEnabled();
+    expect(fetch).toHaveBeenCalledOnce();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar sesión" }));
+    expect(fetch).toHaveBeenCalledTimes(2);
+    view.unmount(); expect(fetch.mock.calls[1][1].signal.aborted).toBe(true);
+    await act(async () => { resolveSession(authenticated()); });
+    expect(screen.queryByRole("heading", { name: "Sesión iniciada" })).not.toBeInTheDocument();
+  });
+  it("connects registration and its success to login via client-side navigation", async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(token()).mockResolvedValueOnce(Response.json({ id: "1" }, { status: 201 }))
+      .mockResolvedValueOnce(anonymous()); vi.stubGlobal("fetch", fetch);
+    window.history.replaceState(null, "", "/registro"); page();
+    expect(within(screen.getByRole("main")).getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/iniciar-sesion");
+    for (const [label, value] of [["Nombre", "Eva"], ["Apellidos", "Ríos"], ["Teléfono", "+34000"],
+      ["Correo electrónico", credentials.email], ["Contraseña", credentials.password]]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    await userEvent.setup().click(screen.getByRole("button", { name: "Crear cuenta" }));
+    await screen.findByRole("heading", { name: "Cuenta creada" });
+    const documentBefore = document;
+    await userEvent.setup().click(within(screen.getByRole("main")).getByRole("link", { name: "Iniciar sesión" }));
+    await waitFor(() => expect(window.location.pathname).toBe("/iniciar-sesion"));
+    expect(document).toBe(documentBefore); expect(await screen.findByRole("form")).toHaveAccessibleName("Inicio de sesión");
+  });
+});

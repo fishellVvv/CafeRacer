@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { getRegistrationCsrf, registerUser, validateRegistration } from "./registration.js";
+import { registerUser, validateRegistration } from "./registration.js";
+import { getCsrf } from "../auth.js";
 
 const token = "x".repeat(43);
 const values = { name: "Ángela 李", lastName: "Muñoz", phone: "+34 (000) 123-456",
@@ -9,7 +10,7 @@ const signal = new AbortController().signal;
 describe("API-B02 registration transport without mutation/query caching", () => {
   it("requests the token with same-origin cookies, no-store and cancellation", async () => {
     const fetch = vi.fn().mockResolvedValue(Response.json({ csrfToken: token })); vi.stubGlobal("fetch", fetch);
-    expect(await getRegistrationCsrf({ signal })).toBe(token);
+    expect(await getCsrf({ signal })).toBe(token);
     expect(fetch).toHaveBeenCalledWith("/api/v1/auth/csrf", { signal, credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } });
   });
 
@@ -26,7 +27,7 @@ describe("API-B02 registration transport without mutation/query caching", () => 
 
   it.each([{}, { csrfToken: "" }, { csrfToken: "bad" }, { csrfToken: 8 }])("rejects malformed CSRF response %j", async response => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(response)));
-    await expect(getRegistrationCsrf({ signal })).rejects.toMatchObject({ uncertain: false });
+    await expect(getCsrf({ signal })).rejects.toMatchObject({ uncertain: false });
   });
 
   it.each([{ id: 1 }, { id: "0" }, { id: "01" }, { id: "9223372036854775808" }, { id: "1", extra: "private" }])(
@@ -56,7 +57,7 @@ describe("API-B02 registration transport without mutation/query caching", () => 
 
   it("distinguishes failure before submission from an uncertain lost POST response", async () => {
     const fetch = vi.fn().mockRejectedValue(new TypeError("private network details")); vi.stubGlobal("fetch", fetch);
-    await expect(getRegistrationCsrf({ signal })).rejects.toMatchObject({ uncertain: false });
+    await expect(getCsrf({ signal })).rejects.toMatchObject({ uncertain: false });
     await expect(registerUser(values, { csrfToken: token, signal })).rejects.toMatchObject({ uncertain: true });
     expect(fetch).toHaveBeenCalledTimes(2);
   });

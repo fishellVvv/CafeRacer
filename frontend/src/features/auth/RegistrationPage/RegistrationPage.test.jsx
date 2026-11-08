@@ -38,7 +38,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     expect(screen.getByLabelText("Contraseña")).toHaveAttribute("type", "password");
     expect(screen.getByLabelText("Contraseña")).toHaveAttribute("autocomplete", "new-password");
     expect(screen.getByLabelText("Teléfono")).toHaveAttribute("type", "tel");
-    for (const link of screen.getAllByRole("link")) expect(["/", "/registro", "/establecimientos", "#contenido"]).toContain(link.getAttribute("href"));
+    for (const link of screen.getAllByRole("link")) expect(["/", "/registro", "/iniciar-sesion", "/establecimientos", "#contenido"]).toContain(link.getAttribute("href"));
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -100,13 +100,13 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     expect(screen.getByRole("button", { name: "Crear cuenta" })).toBeEnabled();
   });
 
-  it("presents duplicate email 409 accessibly without an unavailable login link", async () => {
+  it("presents duplicate email 409 accessibly and offers the implemented login route", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(mockCsrf()).mockResolvedValueOnce(response(409)));
     page(); fill(); await submit();
     expect(await screen.findByRole("alert")).toHaveTextContent("ese correo electrónico");
     expect(screen.getByLabelText("Correo electrónico")).toHaveFocus();
     expect(screen.getByLabelText("Correo electrónico")).toHaveAccessibleDescription("Ya existe una cuenta con este correo electrónico.");
-    expect(screen.queryByRole("link", { name: /iniciar sesión/i })).not.toBeInTheDocument();
+    expect(within(screen.getByRole("main")).getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/iniciar-sesion");
   });
 
   it("recovers CSRF only on the next explicit submission and never replays the rejected mutation", async () => {

@@ -5,6 +5,7 @@ import PublicLayout from "./PublicLayout/PublicLayout.jsx";
 import EstablishmentsPage from "../../features/establishments/EstablishmentsPage/EstablishmentsPage.jsx";
 import EstablishmentDetailPage from "../../features/establishments/EstablishmentDetailPage/EstablishmentDetailPage.jsx";
 import RegistrationPage from "../../features/auth/RegistrationPage/RegistrationPage.jsx";
+import LoginPage from "../../features/auth/LoginPage/LoginPage.jsx";
 
 function App() {
   return (
@@ -12,6 +13,7 @@ function App() {
       <Route path="/" element={<HomePage />} />
       <Route element={<PublicLayout />}>
         <Route path="/registro" element={<RegistrationPage />} />
+        <Route path="/iniciar-sesion" element={<LoginPage />} />
         <Route path="/establecimientos" element={<EstablishmentsPage />} />
         <Route path="/establecimientos/:establecimientoId" element={<EstablishmentDetailPage />} />
       </Route>

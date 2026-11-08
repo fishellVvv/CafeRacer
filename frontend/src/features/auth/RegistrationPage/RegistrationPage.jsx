@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { getRegistrationCsrf, registerUser, validateRegistration } from "./registration.js";
-import styles from "./RegistrationPage.module.css";
+import { registerUser, validateRegistration } from "./registration.js";
+import { getCsrf } from "../auth.js";
+import styles from "../AuthForm.module.css";
+import pageStyles from "./RegistrationPage.module.css";
 
 const fields = [
   { name: "name", label: "Nombre", type: "text", autoComplete: "given-name" },
@@ -43,7 +45,7 @@ export default function RegistrationPage() {
     const controller = new AbortController(); request.current = controller;
     form.current.elements.namedItem("password").value = "";
     try {
-      csrf.current ??= await getRegistrationCsrf({ signal: controller.signal });
+      csrf.current ??= await getCsrf({ signal: controller.signal });
       if (controller.signal.aborted) return;
       await registerUser(values, { csrfToken: csrf.current, signal: controller.signal });
       if (controller.signal.aborted) return;
@@ -90,12 +92,15 @@ export default function RegistrationPage() {
           <h2 className={styles.messageTitle}>{success ? "Cuenta creada" : "Revisa el registro"}</h2>
           <p>{feedback.text}</p>
         </div>}
-        {success ? <Link className={styles.actionLink} to="/establecimientos">Explorar establecimientos</Link>
+        {success ? <>
+          <Link className={styles.actionLink} to="/iniciar-sesion">Iniciar sesión</Link>
+          <p className={styles.alternative}><Link to="/establecimientos">Explorar establecimientos</Link></p>
+        </>
           : <form ref={form} onSubmit={submit} noValidate aria-label="Registro de usuario" aria-busy={pending}>
             <p className={styles.required}>Todos los campos son obligatorios.</p>
-            <fieldset disabled={pending} className={styles.fields}>
+            <fieldset disabled={pending} className={`${styles.fields} ${pageStyles.fields}`}>
               <legend className={styles.legend}>Datos de registro</legend>
-              {fields.map(field => <div key={field.name} className={styles.field}>
+              {fields.map(field => <div key={field.name} className={`${styles.field} ${pageStyles.field}`}>
                 <label htmlFor={`registration-${field.name}`}>{field.label}</label>
                 <input name={field.name} type={field.type} autoComplete={field.autoComplete} id={`registration-${field.name}`} required
                   aria-invalid={Boolean(errors[field.name])}
@@ -109,6 +114,7 @@ export default function RegistrationPage() {
               {pending ? "Enviando…" : "Crear cuenta"}
             </button>
           </form>}
+        {!success && <p className={styles.alternative}>¿Ya tienes una cuenta? <Link to="/iniciar-sesion">Iniciar sesión</Link></p>}
       </div>
     </section>
   );
