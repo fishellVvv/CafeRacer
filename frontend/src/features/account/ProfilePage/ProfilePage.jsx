@@ -1,0 +1,133 @@
+import { useEffect, useRef, useState } from "react";
+import { useOutletContext } from "react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getCsrf, validateContact } from "../../auth/auth.js";
+import { anonymousSession, replaceSession, sessionKey } from "../../auth/session.js";
+import { editableFields, profileKey, profileOptions, updateProfile } from "./profile.js";
+import styles from "./ProfilePage.module.css";
+
+const fields = [
+  { name: "name", label: "Nombre", autoComplete: "given-name" },
+  { name: "lastName", label: "Apellidos", autoComplete: "family-name" },
+  { name: "phone", label: "Teléfono", autoComplete: "tel", type: "tel" },
+];
+
+export default function ProfilePage() {
+  const user = useOutletContext(), client = useQueryClient();
+  const query = useQuery(profileOptions(user.id));
+  const [mode, setMode] = useState("reading"), [feedback, setFeedback] = useState(null), [errors, setErrors] = useState({});
+  const form = useRef(null), message = useRef(null), request = useRef(null), busy = useRef(false), editButton = useRef(null);
+  const mounted = useRef(true);
+  const session = client.getQueryData(sessionKey);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; request.current?.abort(); };
+  }, []);
+  useEffect(() => {
+    if (query.error?.status === 401 && session?.authenticated && session.user.id === user.id &&
+        client.getQueryData(sessionKey) === session) void replaceSession(client, anonymousSession);
+  }, [query.error, client, session, user.id]);
+  useEffect(() => {
+    const first = fields.find(field => errors[field.name]);
+    if (first) form.current?.elements.namedItem(first.name)?.focus();
+    else if (feedback) message.current?.focus();
+    else if (mode === "editing") form.current?.elements.namedItem("name")?.focus();
+    else if (mode === "reading") editButton.current?.focus();
+  }, [feedback, errors, mode]);
+
+  async function check() {
+    if (busy.current) return;
+    busy.current = true;
+    const sourceSession = client.getQueryData(sessionKey), sourceQuery = client.getQueryCache().find({ queryKey: profileKey(user.id), exact: true });
+    const result = await query.refetch();
+    busy.current = false;
+    if (result.isSuccess && mounted.current && sourceSession?.authenticated && client.getQueryData(sessionKey) === sourceSession &&
+        client.getQueryCache().find({ queryKey: profileKey(user.id), exact: true }) === sourceQuery) {
+      client.setQueryData(sessionKey, { ...sourceSession, user: { ...sourceSession.user, name: result.data.name } });
+      setMode("reading"); setErrors({});
+      setFeedback({ kind: "success", text: "Datos comprobados con el servidor." });
+    }
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    if (busy.current || mode !== "editing" || !query.data) return;
+    const values = Object.fromEntries(new FormData(form.current)), invalid = validateContact(values);
+    setErrors(invalid);
+    if (Object.keys(invalid).length) {
+      setFeedback({ kind: "error", text: "Revisa los campos indicados antes de guardar." }); return;
+    }
+    const changes = Object.fromEntries(editableFields.filter(field => values[field] !== query.data[field]).map(field => [field, values[field]]));
+    if (!Object.keys(changes).length) {
+      setFeedback({ kind: "error", text: "Modifica al menos un campo antes de guardar." }); return;
+    }
+    busy.current = true; setMode("saving"); setFeedback(null);
+    const controller = new AbortController(); request.current = controller;
+    const sourceSession = client.getQueryData(sessionKey), sourceQuery = client.getQueryCache().find({ queryKey: profileKey(user.id), exact: true });
+    // A cancelled/removed query or a replaced session cannot receive this operation's result.
+    const current = () => !controller.signal.aborted && sourceSession?.authenticated && sourceSession.user.id === user.id &&
+      client.getQueryData(sessionKey) === sourceSession &&
+      client.getQueryCache().find({ queryKey: profileKey(user.id), exact: true }) === sourceQuery;
+    try {
+      let updated;
+      {
+        const csrfToken = await getCsrf({ signal: controller.signal });
+        if (!current()) return;
+        updated = await updateProfile(user.id, changes, { csrfToken, signal: controller.signal });
+      }
+      if (!current()) return;
+      client.setQueryData(profileKey(user.id), updated);
+      client.setQueryData(sessionKey, { ...sourceSession, user: { ...sourceSession.user, name: updated.name } });
+      setMode("reading"); setFeedback({ kind: "success", text: "Perfil actualizado." });
+    } catch (error) {
+      if (!current()) return;
+      if (error.status === 401) { await replaceSession(client, anonymousSession); return; }
+      setMode(error.uncertain ? "uncertain" : "editing");
+      setErrors(error.fieldErrors ?? {});
+      setFeedback({ kind: "error", text: error.uncertain
+        ? "No se ha podido confirmar el guardado. Comprueba los datos antes de volver a editarlos."
+        : error.status === 403 ? "No se ha podido verificar la seguridad del envío. No se ha guardado este cambio. Puedes volver a intentarlo."
+          : error.status === 422 ? "Revisa los campos indicados. El servidor ha rechazado los datos."
+            : "No se ha podido preparar el guardado. Revisa la conexión y vuelve a intentarlo." });
+    } finally { busy.current = false; }
+  }
+
+  const editing = mode === "editing" || mode === "saving";
+  return <section className={styles.panel} aria-labelledby="profile-title">
+    <h2 id="profile-title" className={styles.title}>Perfil</h2>
+    {query.isFetching || query.isPending ? <p role="status">Cargando tu perfil…</p>
+      : query.isError ? <>
+        <p role="alert" className={styles.error}>No se ha podido consultar tu perfil. Comprueba la conexión o el acceso a tu cuenta.</p>
+        <button className={styles.button} type="button" onClick={check}>Comprobar datos</button>
+      </> : <>
+        {feedback && <p role={feedback.kind === "error" ? "alert" : "status"} ref={message} tabIndex={-1}
+          className={styles[feedback.kind]}>{feedback.text}</p>}
+        {editing ? <form ref={form} aria-label="Editar perfil" noValidate onSubmit={submit}>
+          <p className={styles.hint}>Todos los campos son obligatorios.</p>
+          <fieldset disabled={mode === "saving"} className={styles.fields}>
+            <legend className={styles.legend}>Datos personales</legend>
+            {fields.map(field => <div key={field.name} className={styles.field}>
+              <label htmlFor={"profile-" + field.name}>{field.label}</label>
+              <input id={"profile-" + field.name} name={field.name} type={field.type ?? "text"} autoComplete={field.autoComplete}
+                defaultValue={query.data[field.name]} required aria-invalid={!!errors[field.name]}
+                aria-describedby={errors[field.name] ? "profile-" + field.name + "-error" : undefined} />
+              {errors[field.name] && <p id={"profile-" + field.name + "-error"} className={styles.fieldError}>{errors[field.name]}</p>}
+            </div>)}
+          </fieldset>
+          <div className={styles.actions}>
+            <button className={styles.button} type="submit" disabled={mode === "saving"}>Guardar cambios</button>
+            <button className={styles.secondary} type="button" disabled={mode === "saving"}
+              onClick={() => { setMode("reading"); setErrors({}); setFeedback(null); }}>Cancelar</button>
+          </div>
+          {mode === "saving" && <p role="status">Guardando los cambios…</p>}
+        </form> : mode !== "uncertain" ? <>
+          <dl className={styles.details}>{fields.map(field => <div key={field.name}>
+            <dt>{field.label}</dt><dd>{query.data[field.name]}</dd>
+          </div>)}</dl>
+          <button ref={editButton} className={styles.button} type="button" onClick={() => { setMode("editing"); setFeedback(null); }}>Editar perfil</button>
+        </> : <button className={styles.button} type="button" onClick={check}>Comprobar datos</button>}
+        <div className={styles.email}><h3>Correo electrónico</h3><p>{query.data.email}</p>
+          <p className={styles.hint}>El correo electrónico no se modifica en este formulario.</p></div>
+      </>}
+  </section>;
+}

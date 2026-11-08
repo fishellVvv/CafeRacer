@@ -1,0 +1,19 @@
+.welcome {
+  min-inline-size: 0;
+  padding: var(--space-24);
+  border: var(--stroke-default) solid var(--color-border);
+  border-radius: var(--radius-8);
+  background-color: var(--color-surface);
+}
+
+.title {
+  margin-block-end: var(--space-16);
+  color: var(--color-text-display);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-bold);
+}
+
+@media (min-width: 48rem) {
+  .welcome { padding: var(--space-32); }
+}

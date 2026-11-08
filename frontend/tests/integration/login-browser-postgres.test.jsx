@@ -28,6 +28,11 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       ["page", new URL("../../src/features/auth/LoginPage/LoginPage.jsx", import.meta.url)],
       ["account", new URL("../../src/features/account/AccountPage/AccountPage.jsx", import.meta.url)],
       ["accountStyles", new URL("../../src/features/account/AccountPage/AccountPage.module.css", import.meta.url)],
+      ["summary", new URL("../../src/features/account/AccountSummaryPage/AccountSummaryPage.jsx", import.meta.url)],
+      ["profile", new URL("../../src/features/account/ProfilePage/ProfilePage.jsx", import.meta.url)],
+      ["profileTransport", new URL("../../src/features/account/ProfilePage/profile.js", import.meta.url)],
+      ["profileStyles", new URL("../../src/features/account/ProfilePage/ProfilePage.module.css", import.meta.url)],
+      ["routes", new URL("../../src/app/App/App.jsx", import.meta.url)],
       ["login", new URL("../../src/features/auth/LoginPage/login.js", import.meta.url)],
       ["transport", new URL("../../src/features/auth/auth.js", import.meta.url)],
       ["session", new URL("../../src/features/auth/session.js", import.meta.url)],
@@ -72,7 +77,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
         await db.owner.query("BEGIN");
         try {
           const { rows } = await db.owner.query("SELECT usr_id,usr_name,usr_phone FROM public.users WHERE usr_email=$1", [email]);
-          for (const row of rows) expect(row).toMatchObject({ usr_name: "Eva ficticia", usr_phone: "+34 (000) 123-456" });
+          for (const row of rows) {
+            expect(["Eva ficticia", "Eva perfil 李"]).toContain(row.usr_name);
+            expect(["+34 (000) 123-456", "+34 (000) ext. 9"]).toContain(row.usr_phone);
+          }
           const ids = rows.map(row => row.usr_id);
           await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[])", [ids]);
           await db.owner.query("DELETE FROM public.users WHERE usr_id=ANY($1::bigint[])", [ids]);
@@ -182,6 +190,58 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       afterCookie = (await context.cookies()).find(cookie => cookie.name === "caferacer.sid");
       evidence.run.accountSessionExpiry = true;
     });
+    await evidence.check("IF-14 real GET/PATCH, current CSRF, persistent profile and greeting, passive reads and responsive keyboard form", async () => {
+      const snapshot = async () => (await db.owner.query("SELECT sess,expire FROM public.http_sessions WHERE sid=$1", [cookieId(afterCookie.value)])).rows[0];
+      const before = await snapshot(), start = requests.length;
+      await page.getByRole("link", { name: "Perfil", exact: true }).click();
+      await page.getByRole("button", { name: "Editar perfil" }).waitFor();
+      expect(new URL(page.url()).pathname).toBe("/cuenta/perfil");
+      expect(await page.getByText(email, { exact: true }).isVisible()).toBe(true);
+      expect(requests.slice(start).filter(item => item.path === "/api/v1/auth/session")).toHaveLength(1);
+      expect(await snapshot()).toEqual(before);
+      mkdirSync(new URL("./", resultFile("login-browser-postgres", "frontend")), { recursive: true });
+      await page.getByRole("button", { name: "Editar perfil" }).click();
+      await page.getByLabel("Nombre", { exact: true }).fill("  ");
+      await page.getByRole("button", { name: "Guardar cambios" }).click();
+      expect(await page.getByLabel("Nombre", { exact: true }).evaluate(el => el === document.activeElement)).toBe(true);
+      await page.getByLabel("Nombre", { exact: true }).fill("Eva perfil 李");
+      await page.getByLabel("Apellidos", { exact: true }).fill("Prueba Muñoz");
+      await page.getByLabel("Teléfono", { exact: true }).fill("+34 (000) ext. 9");
+      evidence.run.profileViewports = [];
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.evaluate(() => document.fonts.ready);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        const input = page.getByLabel("Nombre", { exact: true });
+        await input.focus(); await page.keyboard.press("Tab");
+        expect(await page.getByLabel("Apellidos", { exact: true }).evaluate(el => el === document.activeElement)).toBe(true);
+        expect((await input.boundingBox()).height).toBeGreaterThanOrEqual(width < 768 ? 48 : 40);
+        await page.screenshot({ path: fileURLToPath(new URL(`./profile-${width}.png`, resultFile("login-browser-postgres", "frontend"))), fullPage: true });
+        evidence.run.profileViewports.push({ width, noOverflow: true, fieldFocus: true, keyboardOrder: true });
+      }
+      const patch = page.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/users/me" && response.request().method() === "PATCH");
+      await page.getByRole("button", { name: "Guardar cambios" }).click();
+      expect((await patch).status()).toBe(200);
+      expect((await patch).headers()["cache-control"]).toBe("no-store");
+      await page.getByText("Perfil actualizado.", { exact: true }).waitFor();
+      const after = await snapshot();
+      expect(after.sess.user.name).toBe("Eva perfil 李");
+      expect(after.sess.lastActivityAt).toBeGreaterThan(before.sess.lastActivityAt);
+      expect(after.sess.authenticatedAt).toBe(before.sess.authenticatedAt);
+      expect((await db.owner.query("SELECT usr_name,usr_last_name,usr_phone,usr_email FROM public.users WHERE usr_email=$1", [email])).rows)
+        .toEqual([{ usr_name: "Eva perfil 李", usr_last_name: "Prueba Muñoz", usr_phone: "+34 (000) ext. 9", usr_email: email }]);
+      await page.reload(); await page.getByRole("button", { name: "Editar perfil" }).waitFor();
+      expect(await page.getByText("Eva perfil 李", { exact: true }).isVisible()).toBe(true);
+      expect(await snapshot()).toEqual(after);
+      await page.getByRole("link", { name: "Resumen", exact: true }).click();
+      await page.getByRole("heading", { name: "Hola, Eva perfil 李." }).waitFor();
+      await page.getByRole("link", { name: "Perfil", exact: true }).click();
+      await page.getByRole("button", { name: "Editar perfil" }).waitFor();
+      expect(requests.slice(start).filter(item => item.method === "PATCH")).toHaveLength(1);
+      expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 });
+      expect(errors).toEqual([]);
+      evidence.run.profile = { persisted: true, passiveReads: true, activePatch: true, greetingUpdated: true, reload: true, noDuplicatePatch: true };
+    });
     await evidence.check("visual logout uses current CSRF, deletes only its PostgreSQL session and updates login and public navigation", async () => {
       mkdirSync(new URL("./", resultFile("login-browser-postgres", "frontend")), { recursive: true });
       for (const width of [1440, 390]) {
@@ -199,6 +259,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       const nav = page.getByRole("navigation", { name: "Navegación principal" });
       expect(await nav.getByRole("link", { name: "Iniciar sesión" }).isVisible()).toBe(true);
       expect(await page.getByText("Hola, Eva ficticia.").count()).toBe(0);
+      expect(await page.getByText(email, { exact: true }).count()).toBe(0);
+      expect(await page.getByRole("button", { name: "Editar perfil" }).count()).toBe(0);
       expect(new URL(page.url()).pathname).toBe("/iniciar-sesion");
       expect((await db.owner.query("SELECT sid FROM public.http_sessions WHERE sid=$1", [cookieId(afterCookie.value)])).rows).toHaveLength(0);
       expect((await context.cookies()).some(cookie => cookie.name === "caferacer.sid")).toBe(false);
@@ -211,6 +273,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       expect(await page.getByRole("button", { name: "Cerrar sesión", exact: true }).count()).toBe(0);
       evidence.run.visualLogout = true;
       evidence.run.accountEntry = true;
+      evidence.run.profileLogout = true;
     });
   }, 30000);
 });

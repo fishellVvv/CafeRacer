@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Navigate, NavLink, useLocation } from "react-router";
+import { Navigate, NavLink, Outlet, useLocation } from "react-router";
 import { useSession } from "../../auth/useSession.js";
 import { refreshSession } from "../../auth/session.js";
 import styles from "./AccountPage.module.css";
@@ -55,11 +55,9 @@ export default function AccountPage() {
       </div> : <div className={styles.layout}>
         <nav className={styles.navigation} aria-label="Navegación de Mi cuenta">
           <NavLink end to="/cuenta" className={styles.navLink}>Resumen</NavLink>
+          <NavLink to="/cuenta/perfil" className={styles.navLink}>Perfil</NavLink>
         </nav>
-        <section className={styles.welcome} aria-labelledby="account-welcome">
-          <h2 id="account-welcome" className={styles.welcomeTitle}>Hola, {session.data.user.name}.</h2>
-          <p>Has accedido a tu espacio personal.</p>
-        </section>
+        <Outlet context={session.data.user} />
       </div>}
   </section>;
 }

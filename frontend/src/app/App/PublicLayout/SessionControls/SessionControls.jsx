@@ -10,7 +10,7 @@ import styles from "./SessionControls.module.css";
 export default function SessionControls() {
   const location = useLocation();
   // The account boundary owns its mandatory entry check; the header only observes it.
-  const session = useSession({ enabled: !/^\/cuenta\/?$/i.test(location.pathname) }), client = useQueryClient();
+  const session = useSession({ enabled: !/^\/cuenta(?:\/|$)/i.test(location.pathname) }), client = useQueryClient();
   const lock = useRef(false), request = useRef(null), message = useRef(null);
   const [pending, setPending] = useState(false), [feedback, setFeedback] = useState(null);
   useEffect(() => () => request.current?.abort(), []);

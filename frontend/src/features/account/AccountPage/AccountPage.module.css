@@ -26,6 +26,8 @@
   min-inline-size: 0;
 }
 
+.navLink[aria-current="page"] { text-decoration: underline; }
+
 .navLink {
   display: flex;
   align-items: center;
@@ -37,23 +39,8 @@
   color: var(--color-text-primary);
   background-color: var(--color-header);
   font-weight: var(--font-weight-semibold);
+  text-decoration: none;
   text-underline-offset: var(--space-4);
-}
-
-.welcome {
-  min-inline-size: 0;
-  padding: var(--space-24);
-  border: var(--stroke-default) solid var(--color-border);
-  border-radius: var(--radius-8);
-  background-color: var(--color-surface);
-}
-
-.welcomeTitle {
-  margin-block-end: var(--space-16);
-  color: var(--color-text-display);
-  font-family: var(--font-family-heading);
-  font-size: var(--font-size-section);
-  font-weight: var(--font-weight-bold);
 }
 
 .status {
@@ -87,5 +74,5 @@
   .page { padding-block-start: var(--space-64); }
   .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
   .navigation { flex-direction: column; }
-  .welcome { padding: var(--space-32); }
+
 }

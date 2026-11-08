@@ -7,6 +7,8 @@ import EstablishmentDetailPage from "../../features/establishments/Establishment
 import RegistrationPage from "../../features/auth/RegistrationPage/RegistrationPage.jsx";
 import LoginPage from "../../features/auth/LoginPage/LoginPage.jsx";
 import AccountPage from "../../features/account/AccountPage/AccountPage.jsx";
+import AccountSummaryPage from "../../features/account/AccountSummaryPage/AccountSummaryPage.jsx";
+import ProfilePage from "../../features/account/ProfilePage/ProfilePage.jsx";
 
 function App() {
   return (
@@ -15,7 +17,10 @@ function App() {
       <Route element={<PublicLayout />}>
         <Route path="/registro" element={<RegistrationPage />} />
         <Route path="/iniciar-sesion" element={<LoginPage />} />
-        <Route path="/cuenta" element={<AccountPage />} />
+        <Route path="/cuenta" element={<AccountPage />}>
+          <Route index element={<AccountSummaryPage />} />
+          <Route path="perfil" element={<ProfilePage />} />
+        </Route>
         <Route path="/establecimientos" element={<EstablishmentsPage />} />
         <Route path="/establecimientos/:establecimientoId" element={<EstablishmentDetailPage />} />
       </Route>
