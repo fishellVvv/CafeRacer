@@ -11,10 +11,20 @@ const registrationSchema = z.strictObject({
   email: emailSchema,
   password: passwordSchema,
 });
+const profileSchema = z.strictObject({ name: text.optional(), lastName: text.optional(), phone: text.optional() })
+  .refine(value => Object.keys(value).length > 0);
 const pointer = key => "/" + key.replaceAll("~", "~0").replaceAll("/", "~1");
 
 export function validateRegistration(body) {
-  const result = registrationSchema.safeParse(body);
+  return validateBody(registrationSchema, body, "Los datos de registro no son válidos.");
+}
+
+export function validateProfile(body) {
+  return validateBody(profileSchema, body, "Los datos de perfil no son válidos.");
+}
+
+function validateBody(schema, body, detail) {
+  const result = schema.safeParse(body);
   if (result.success) return result.data;
   const errors = result.error.issues.flatMap(issue => {
     if (issue.code === "unrecognized_keys") return issue.keys.map(key => ({
@@ -24,13 +34,13 @@ export function validateRegistration(body) {
     const missing = issue.path.length && body !== null && typeof body === "object" &&
       !Object.hasOwn(body, issue.path[0]);
     const code = issue.params?.publicCode ?? (issue.code === "invalid_type"
-      ? missing ? "required" : "invalid_type" : "invalid_format");
+      ? missing ? "required" : "invalid_type" : issue.path.length === 0 ? "invalid_value" : "invalid_format");
     return [{ source: "body", field, code, detail: code === "required"
       ? "Dato obligatorio ausente." : field === "/password"
         ? "La contraseña debe ser una cadena de entre 15 y 128 caracteres."
         : "El dato no respeta el tipo o formato requerido." }];
   });
-  throw new HttpError(422, "Los datos de registro no son válidos.", { errors });
+  throw new HttpError(422, detail, { errors });
 }
 
 export function validateRegistrationQuery(req) {

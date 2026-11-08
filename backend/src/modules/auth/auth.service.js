@@ -18,9 +18,16 @@ export async function authenticate({ email, password }) {
   return toSessionUser(user);
 }
 
+export function isSessionContext(previous) {
+  const identifier = value => typeof value === "string" && /^[1-9]\d{0,18}$/u.test(value) && BigInt(value) <= 9223372036854775807n;
+  return Boolean(previous && identifier(previous.id) &&
+    [null, "establishment_manager", "general_administrator"].includes(previous.administrativeRole) &&
+    (previous.managedEstablishmentId === null ||
+      (previous.administrativeRole === "establishment_manager" && identifier(previous.managedEstablishmentId))));
+}
+
 export async function currentSessionUser(previous) {
-  if (!previous || typeof previous.id !== "string" || !/^[1-9]\d{0,18}$/u.test(previous.id) ||
-      BigInt(previous.id) > 9223372036854775807n) return null;
+  if (!isSessionContext(previous)) return null;
   const user = await findSessionUser(previous.id);
   if (!user?.usr_active) return null;
   const current = toSessionUser(user);

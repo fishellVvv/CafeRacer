@@ -1,9 +1,12 @@
 import { hashPassword } from "../../security/passwords.js";
-import { insertUser } from "./users.repository.js";
+import { insertUser, findOwnProfile, updateOwnProfile } from "./users.repository.js";
 import { insertUserCreditAccount } from "../credits/credits.repository.js";
 import { pool } from "../../db/pool.js";
+import { isSessionContext } from "../auth/auth.service.js";
+import { toAccountProfile } from "./users.mapper.js";
 
 export class DuplicateEmailError extends Error {}
+export class ProfileAuthenticationError extends Error {}
 
 export async function registerUser(data) {
   const passwordHash = await hashPassword(data.password);
@@ -25,4 +28,29 @@ export async function registerUser(data) {
   } finally {
     client.release();
   }
+}
+
+export async function getProfile(context) {
+  if (!isSessionContext(context)) throw new ProfileAuthenticationError();
+  const row = await findOwnProfile(context);
+  if (!row) throw new ProfileAuthenticationError();
+  return toAccountProfile(row);
+}
+
+export async function editProfile(context, changes, synchronizeSession) {
+  if (!isSessionContext(context)) throw new ProfileAuthenticationError();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const row = await updateOwnProfile(client, context, changes);
+    if (!row) throw new ProfileAuthenticationError();
+    const profile = toAccountProfile(row);
+    // The HTTP adapter synchronizes technical session state using this same connection.
+    await synchronizeSession(profile, client);
+    await client.query("COMMIT");
+    return profile;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally { client.release(); }
 }

@@ -25,3 +25,37 @@ export async function findSessionUser(id) {
   `, [id]);
   return row;
 }
+
+export async function findOwnProfile(context) {
+  const { rows: [row] } = await pool.query(`
+    SELECT usr_id, usr_name, usr_last_name, usr_phone, usr_email
+    FROM public.users WHERE usr_id=$1 AND usr_active=true
+      AND usr_administrative_role IS NOT DISTINCT FROM $2::text
+      AND usr_est_managed_id IS NOT DISTINCT FROM $3::bigint
+  `, [context.id, context.administrativeRole, context.managedEstablishmentId]);
+  return row;
+}
+
+export async function updateOwnProfile(client, context, changes) {
+  const { rows: [row] } = await client.query(`
+    UPDATE public.users SET usr_name=COALESCE($4::text,usr_name),
+      usr_last_name=COALESCE($5::text,usr_last_name), usr_phone=COALESCE($6::text,usr_phone)
+    WHERE usr_id=$1 AND usr_active=true
+      AND usr_administrative_role IS NOT DISTINCT FROM $2::text
+      AND usr_est_managed_id IS NOT DISTINCT FROM $3::bigint
+    RETURNING usr_id, usr_name, usr_last_name, usr_phone, usr_email
+  `, [context.id, context.administrativeRole, context.managedEstablishmentId,
+    changes.name ?? null, changes.lastName ?? null, changes.phone ?? null]);
+  return row;
+}
+
+export async function updateProfileSession(client, sid, session) {
+  // Match connect-pg-simple's JSON and timestamp representation, but never UPSERT.
+  // A competing logout either deletes after this transaction or makes it roll back.
+  const expires = Math.ceil(new Date(session.cookie.expires).getTime() / 1000);
+  const { rowCount } = await client.query(`
+    UPDATE public.http_sessions SET sess=$1::json,expire=to_timestamp($2)
+    WHERE sid=$3 AND sess->'user'->>'id'=$4 AND expire>=to_timestamp($5)
+  `, [JSON.stringify(session), expires, sid, session.user.id, Math.floor(Date.now() / 1000)]);
+  return rowCount === 1;
+}

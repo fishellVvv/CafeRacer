@@ -10,6 +10,7 @@ import { integrationEvidence } from "./support/integration-evidence.js";
 import { resultFile } from "../db/evidence.js";
 import { sessionConfiguration } from "../src/security/session-config.js";
 import { IDLE_LIMIT, ABSOLUTE_LIMIT } from "../src/security/session-lifetime.js";
+import * as usersRepository from "../src/modules/users/users.repository.js";
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/59/75 with isolated PostgreSQL 18", () => {
   let db, pool, app, store, createApp, createSessionStore, restore, evidence, logger, logs;
@@ -50,6 +51,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
       ...["routes", "controller", "service", "validation"].map(name =>
         [name, new URL(`../src/modules/auth/auth.${name}.js`, import.meta.url)]),
       ["users", new URL("../src/modules/users/users.repository.js", import.meta.url)],
+      ...["controller", "service", "validation", "mapper", "routes"].map(name =>
+        ["users-" + name, new URL(`../src/modules/users/users.${name}.js`, import.meta.url)]),
       ...["passwords", "credentials.validation", "sessions", "session-lifetime", "csrf"].map(name =>
         [name, new URL(`../src/security/${name}.js`, import.meta.url)]),
       ["app", new URL("../src/app.js", import.meta.url)],
@@ -338,5 +341,167 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(JSON.stringify([response.body, logs])).not.toContain("private logout persistence marker");
     expect(Boolean(await sessionRow(context.authenticatedCookie))).toBe(!deleted);
     expect((await context.agent.get("/api/v1/auth/session").expect(200)).body.authenticated).toBe(!deleted);
+  });
+
+  async function profileContext(label = "active") {
+    const context = await anonymous();
+    const response = await post(context, { email: address(label), password }).expect(200);
+    context.token = (await context.agent.get("/api/v1/auth/csrf")).body.csrfToken;
+    context.authenticatedCookie = response.headers["set-cookie"][0].split(";")[0];
+    context.userId = response.body.user.id;
+    return context;
+  }
+  const patchProfile = (context, data) => context.agent.patch("/api/v1/users/me")
+    .set("Origin", origin).set("X-CSRF-Token", context.token).send(data);
+
+  check("API-62 returns only the real owner's five profile fields, without credentials or activity renewal", async () => {
+    const context = await profileContext(), before = await sessionRow(context.authenticatedCookie);
+    const response = await context.agent.get("/api/v1/users/me").expect(200).expect("Cache-Control", "no-store");
+    expect(response.body).toEqual({ id: context.userId, name: "Eva 李", lastName: "Prueba ficticia", phone: "+34 (000) 123-456", email: address("active") });
+    expect(response.headers["set-cookie"]).toBeUndefined();
+    expect(await sessionRow(context.authenticatedCookie)).toEqual(before);
+    expect((await context.agent.get("/API/V1/USERS/ME/").expect(200)).body).toEqual(response.body);
+    expect(JSON.stringify([response.body, logs])).not.toMatch(/\$argon2|usr_password_hash|PGPASSWORD/u);
+  });
+
+  check("API-63 persists partial names/phone, synchronizes session name and renews idle activity in one transaction", async () => {
+    const context = await profileContext(), data = await sessionRow(context.authenticatedCookie), now = Date.now();
+    data.sess.createdAt = now - 10 * 86400000; data.sess.authenticatedAt = data.sess.createdAt;
+    data.sess.lastActivityAt = now - 3 * 86400000;
+    data.sess.cookie.expires = new Date(data.sess.lastActivityAt + IDLE_LIMIT).toISOString();
+    await db.owner.query("UPDATE public.http_sessions SET sess=$1::json,expire=to_timestamp($2) WHERE sid=$3",
+      [JSON.stringify(data.sess), Math.ceil(new Date(data.sess.cookie.expires).getTime() / 1000), data.sid]);
+    const response = await patchProfile(context, { name: "Nombre actualizado 李" }).expect(200).expect("Cache-Control", "no-store");
+    expect(response.body).toEqual({ id: context.userId, name: "Nombre actualizado 李", lastName: "Prueba ficticia", phone: "+34 (000) 123-456", email: address("active") });
+    expect(response.headers["set-cookie"][0]).toContain("HttpOnly");
+    const renewed = await sessionRow(context.authenticatedCookie);
+    expect(renewed.sess.user.name).toBe(response.body.name); expect(renewed.sess.csrfToken).toBe(context.token);
+    expect(renewed.sess.lastActivityAt).toBeGreaterThan(now - 1000);
+    expect(renewed.sess.authenticatedAt).toBe(data.sess.authenticatedAt);
+    expect(renewed.expire.getTime()).toBeGreaterThan(new Date(data.sess.cookie.expires).getTime());
+    expect((await context.agent.get("/api/v1/auth/session").expect(200)).body.user.name).toBe(response.body.name);
+    await patchProfile(context, { lastName: "Apellidos nuevos" }).expect(200);
+    const phone = await patchProfile(context, { phone: "+34 (000) 999-001" }).expect(200);
+    expect(phone.body).toMatchObject({ name: response.body.name, lastName: "Apellidos nuevos", phone: "+34 (000) 999-001", email: address("active") });
+    const passive = await sessionRow(context.authenticatedCookie);
+    await context.agent.get("/api/v1/users/me").expect(200);
+    expect(await sessionRow(context.authenticatedCookie)).toEqual(passive);
+  });
+
+  check("API-64 rejects every forbidden/invalid field and foreign id selector without changing profile or activity", async () => {
+    const context = await profileContext();
+    const before = (await db.owner.query("SELECT * FROM public.users WHERE usr_id=$1", [context.userId])).rows[0];
+    const session = await sessionRow(context.authenticatedCookie);
+    for (const data of [{}, { name: null }, { lastName: " \t" }, { phone: 34 }, { phone: "bad\0" }, { id: "other" },
+      { email: address("inactive") }, { password: "not-allowed" }, { administrativeRole: "general_administrator" },
+      { active: false }, { managedEstablishmentId: "1" }, { membership: true }, { balance: 1 }]) {
+      const response = await patchProfile(context, data).expect(422).expect("Content-Type", /application\/problem\+json/u);
+      expect(Array.isArray(response.body.errors)).toBe(true);
+    }
+    await context.agent.get("/api/v1/users/me?id=2").expect(400);
+    await context.agent.patch("/api/v1/users/me?id=2").set("Origin", origin).set("X-CSRF-Token", context.token).send({ name: "Forbidden selector" }).expect(400);
+    expect((await db.owner.query("SELECT * FROM public.users WHERE usr_id=$1", [context.userId])).rows[0]).toEqual(before);
+    expect(await sessionRow(context.authenticatedCookie)).toEqual(session);
+  });
+
+  check("profile access isolates two independently authenticated users; PATCH never accepts another owner's id", async () => {
+    await db.owner.query("UPDATE public.users SET usr_active=true WHERE usr_email=$1", [address("inactive")]);
+    try {
+      const first = await profileContext(), second = await profileContext("inactive");
+      const otherBefore = await second.agent.get("/api/v1/users/me").expect(200);
+      const current = await patchProfile(first, { name: "Titular A aislado" }).expect(200);
+      expect(current.body.id).toBe(first.userId); expect(current.body.id).not.toBe(second.userId);
+      const other = await second.agent.get("/api/v1/users/me").expect(200);
+      expect(other.body).toEqual(otherBefore.body);
+      await patchProfile(first, { id: second.userId, name: "Intento de reasignación" }).expect(422);
+      expect((await second.agent.get("/api/v1/users/me").expect(200)).body).toEqual(otherBefore.body);
+    } finally { await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_email=$1", [address("inactive")]); }
+  });
+
+  check("profile mutation rejects absent, wrong or foreign CSRF and unauthorized origins without effects", async () => {
+    const context = await profileContext(), foreign = await anonymous();
+    const before = (await db.snapshot()).data, session = await sessionRow(context.authenticatedCookie);
+    for (const csrf of [undefined, "invalid", foreign.token]) {
+      const call = context.agent.patch("/api/v1/users/me").set("Origin", origin).send({ name: "Rejected" });
+      if (csrf) call.set("X-CSRF-Token", csrf); await call.expect(403);
+    }
+    await context.agent.patch("/api/v1/users/me").set("Origin", "https://attacker.test").set("X-CSRF-Token", context.token).send({ name: "Rejected" }).expect(403);
+    expect((await db.snapshot()).data).toEqual(before); expect(await sessionRow(context.authenticatedCookie)).toEqual(session);
+  });
+
+  check("profile endpoints deny anonymous or subsequently deactivated owners without disclosing other users", async () => {
+    const visitor = await anonymous();
+    await visitor.agent.get("/api/v1/users/me").expect(401);
+    await patchProfile(visitor, { name: "Anonymous" }).expect(401);
+    const context = await profileContext();
+    try {
+      await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_id=$1", [context.userId]);
+      await context.agent.get("/api/v1/users/me").expect(401);
+      await patchProfile(context, { name: "Inactive" }).expect(401);
+    } finally { await db.owner.query("UPDATE public.users SET usr_active=true WHERE usr_id=$1", [context.userId]); }
+  });
+
+  check("profile SQL rejects a previously valid session after its administrative context changes", async () => {
+    const context = await profileContext();
+    try {
+      await db.owner.query("UPDATE public.users SET usr_administrative_role='general_administrator' WHERE usr_id=$1", [context.userId]);
+      await context.agent.get("/api/v1/users/me").expect(401);
+      await patchProfile(context, { name: "Stale context" }).expect(401);
+    } finally { await db.owner.query("UPDATE public.users SET usr_administrative_role=NULL WHERE usr_id=$1", [context.userId]); }
+  });
+
+  for (const mode of ["idle", "absolute"]) check(`profile lookup and PATCH deny ${mode}-expired authentication despite future database expire`, async () => {
+    const context = await profileContext(), data = await sessionRow(context.authenticatedCookie), now = Date.now();
+    data.sess.createdAt = now - ABSOLUTE_LIMIT - 1000;
+    data.sess.authenticatedAt = mode === "absolute" ? data.sess.createdAt : now - IDLE_LIMIT - 5000;
+    data.sess.lastActivityAt = mode === "idle" ? now - IDLE_LIMIT - 1000 : now - 1000;
+    await db.owner.query("UPDATE public.http_sessions SET sess=$1::json,expire=to_timestamp($2) WHERE sid=$3",
+      [JSON.stringify(data.sess), Math.ceil((now + IDLE_LIMIT) / 1000), data.sid]);
+    await context.agent.get("/api/v1/users/me").expect(401);
+    await patchProfile(context, { name: "Expired" }).expect(403);
+    expect(await sessionRow(context.authenticatedCookie)).toBeUndefined();
+  });
+
+  check("successful PATCH clamps stored expiry and the renewed cookie at the existing 30-day absolute deadline", async () => {
+    const context = await profileContext(), data = await sessionRow(context.authenticatedCookie), now = Date.now();
+    data.sess.createdAt = now - ABSOLUTE_LIMIT + 60000; data.sess.authenticatedAt = data.sess.createdAt;
+    data.sess.lastActivityAt = now - 2000; const absolute = data.sess.authenticatedAt + ABSOLUTE_LIMIT;
+    await db.owner.query("UPDATE public.http_sessions SET sess=$1::json,expire=to_timestamp($2) WHERE sid=$3",
+      [JSON.stringify(data.sess), Math.ceil(absolute / 1000), data.sid]);
+    const response = await patchProfile(context, { name: "Límite absoluto" }).expect(200);
+    const updated = await sessionRow(context.authenticatedCookie);
+    expect(updated.sess.authenticatedAt).toBe(data.sess.authenticatedAt);
+    expect(updated.sess.lastActivityAt).toBeGreaterThan(now - 1000);
+    expect(new Date(updated.sess.cookie.expires).getTime()).toBeLessThanOrEqual(absolute);
+    expect(updated.expire.getTime()).toBeLessThanOrEqual(absolute + 1000);
+    const expires = response.headers["set-cookie"][0].match(/Expires=([^;]+)/u)[1];
+    expect(new Date(expires).getTime()).toBeLessThanOrEqual(absolute + 1000);
+  });
+
+  check("controlled session SQL failure rolls back the real profile UPDATE and never returns success or leaks driver details", async () => {
+    const context = await profileContext(), before = (await db.owner.query("SELECT * FROM public.users WHERE usr_id=$1", [context.userId])).rows[0];
+    const technical = await sessionRow(context.authenticatedCookie);
+    vi.spyOn(usersRepository, "updateProfileSession").mockRejectedValueOnce(Object.assign(new Error("private profile persistence marker"), { code: "57P03" }));
+    const response = await patchProfile(context, { name: "Must roll back" }).expect(503);
+    expect(response.headers["set-cookie"]).toBeUndefined();
+    expect((await db.owner.query("SELECT * FROM public.users WHERE usr_id=$1", [context.userId])).rows[0]).toEqual(before);
+    expect(await sessionRow(context.authenticatedCookie)).toEqual(technical);
+    expect(JSON.stringify([response.body, logs])).not.toContain("private profile persistence marker");
+  });
+
+  check("a real logout scheduled between profile UPDATE and session persistence wins without resurrecting the SID or committing profile edits", async () => {
+    const context = await profileContext(), before = (await db.owner.query("SELECT * FROM public.users WHERE usr_id=$1", [context.userId])).rows[0];
+    const original = usersRepository.updateProfileSession;
+    vi.spyOn(usersRepository, "updateProfileSession").mockImplementationOnce(async (client, id, value) => {
+      await request(app).post("/api/v1/auth/logout").set("Origin", origin).set("Cookie", context.authenticatedCookie)
+        .set("X-CSRF-Token", context.token).expect(204);
+      return original(client, id, value);
+    });
+    const response = await patchProfile(context, { name: "Must not outlive logout" }).expect(401);
+    expect(response.headers["set-cookie"]).toBeUndefined();
+    expect(await sessionRow(context.authenticatedCookie)).toBeUndefined();
+    expect((await db.owner.query("SELECT * FROM public.users WHERE usr_id=$1", [context.userId])).rows[0]).toEqual(before);
+    expect((await request(app).get("/api/v1/auth/session").set("Cookie", context.authenticatedCookie).expect(200)).body)
+      .toEqual({ authenticated: false, user: null });
   });
 });
