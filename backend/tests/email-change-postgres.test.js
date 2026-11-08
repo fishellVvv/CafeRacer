@@ -231,10 +231,18 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-65/67/7
 
   check("same-user concurrent changes yield one success and one invalidated session, without partial updates", async () => {
     const user = await fixture("same-user"), first = await login(user), second = await login(user);
+    // Both HTTP requests must pass CSRF before either invalidates their stored sessions.
+    const lock = usersRepository.lockOwnCredentials, ready = gate(); let entered = 0;
+    vi.spyOn(usersRepository, "lockOwnCredentials").mockImplementation(async (...args) => {
+      if (++entered === 2) ready.resolve();
+      await ready.promise; return lock(...args);
+    });
     const results = await Promise.all([change(first, address("same-one")), change(second, address("same-two"))]);
+    expect(entered).toBe(2);
     expect(results.map(result => result.status).sort()).toEqual([200, 401]);
     expect((await row(user)).usr_email).toBe(results.find(result => result.status === 200).body.email);
     expect(await sessionRows(user)).toEqual([]); await anonymousCookie(first.cookie); await anonymousCookie(second.cookie);
+    await change(second, address("same-replay")).expect(403);
   });
 
   check("concurrent different users targeting the same normalized email are arbitrated by PostgreSQL uniqueness", async () => {

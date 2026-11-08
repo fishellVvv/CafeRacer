@@ -14,6 +14,7 @@ const registrationSchema = z.strictObject({
 const profileSchema = z.strictObject({ name: text.optional(), lastName: text.optional(), phone: text.optional() })
   .refine(value => Object.keys(value).length > 0);
 const emailChangeSchema = z.strictObject({ currentPassword: passwordSchema, newEmail: emailSchema });
+const passwordChangeSchema = z.strictObject({ currentPassword: passwordSchema, newPassword: passwordSchema });
 const pointer = key => "/" + key.replaceAll("~", "~0").replaceAll("/", "~1");
 
 export function validateRegistration(body) {
@@ -26,6 +27,10 @@ export function validateProfile(body) {
 
 export function validateEmailChange(body) {
   return validateBody(emailChangeSchema, body, "Los datos de cambio de correo no son válidos.");
+}
+
+export function validatePasswordChange(body) {
+  return validateBody(passwordChangeSchema, body, "Los datos de cambio de contraseña no son válidos.");
 }
 
 function validateBody(schema, body, detail) {

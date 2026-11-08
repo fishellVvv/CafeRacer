@@ -1,5 +1,5 @@
 import { hashPassword, verifyPassword } from "../../security/passwords.js";
-import { insertUser, findOwnProfile, updateOwnProfile, lockOwnCredentials, lockOwnSession, updateOwnEmail, deleteUserSessions } from "./users.repository.js";
+import { insertUser, findOwnProfile, updateOwnProfile, lockOwnCredentials, lockOwnSession, updateOwnEmail, updateOwnPassword, deleteUserSessions } from "./users.repository.js";
 import { insertUserCreditAccount } from "../credits/credits.repository.js";
 import { pool } from "../../db/pool.js";
 import { isSessionContext } from "../auth/auth.service.js";
@@ -58,6 +58,19 @@ export async function editProfile(context, changes, synchronizeSession) {
 }
 
 export async function changeEmail(context, sid, { currentPassword, newEmail }) {
+  return toAccountProfile(await changeCredentials(context, sid, currentPassword,
+    client => updateOwnEmail(client, context.id, newEmail)));
+}
+
+export async function changePassword(context, sid, { currentPassword, newPassword }) {
+  await changeCredentials(context, sid, currentPassword, async client => {
+    const hash = await hashPassword(newPassword);
+    await updateOwnPassword(client, context.id, hash);
+  });
+}
+
+// Both credential changes share the same authorization, lock order and atomic revocation.
+async function changeCredentials(context, sid, currentPassword, update) {
   if (!isSessionContext(context)) throw new ProfileAuthenticationError();
   const client = await pool.connect();
   try {
@@ -71,11 +84,11 @@ export async function changeEmail(context, sid, { currentPassword, newEmail }) {
         session.user.managedEstablishmentId !== context.managedEstablishmentId ||
         Date.now() >= sessionDeadline(session)) throw new ProfileAuthenticationError();
     if (!await verifyPassword(owner.usr_password_hash, currentPassword)) throw new IncorrectPasswordError();
-    const updated = await updateOwnEmail(client, context.id, newEmail);
+    const updated = await update(client);
     if (Date.now() >= sessionDeadline(session)) throw new ProfileAuthenticationError();
     await deleteUserSessions(client, context.id);
     await client.query("COMMIT");
-    return toAccountProfile(updated);
+    return updated;
   } catch (error) {
     await client.query("ROLLBACK");
     if (error.code === "23505" && error.constraint === "usr_email_normalized_uq") throw new DuplicateEmailError();

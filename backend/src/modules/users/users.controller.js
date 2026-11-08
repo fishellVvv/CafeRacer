@@ -1,7 +1,7 @@
 import { HttpError } from "../../http/http-error.js";
-import { registerUser, DuplicateEmailError, getProfile, editProfile, ProfileAuthenticationError, changeEmail, IncorrectPasswordError } from "./users.service.js";
+import { registerUser, DuplicateEmailError, getProfile, editProfile, ProfileAuthenticationError, changeEmail, changePassword, IncorrectPasswordError } from "./users.service.js";
 import { updateProfileSession } from "./users.repository.js";
-import { validateRegistration, validateRegistrationQuery, validateProfile, validateEmailChange } from "./users.validation.js";
+import { validateRegistration, validateRegistrationQuery, validateProfile, validateEmailChange, validatePasswordChange } from "./users.validation.js";
 import { recordSessionActivity } from "../../security/session-lifetime.js";
 import { saveSession } from "../../security/session-persistence.js";
 
@@ -62,16 +62,34 @@ export async function changeOwnEmail(req, res) {
   const data = validateEmailChange(req.body);
   let profile;
   try { profile = await changeEmail(req.session.user, req.sessionID, data); }
-  catch (error) {
-    req.session = null;
-    if (error instanceof ProfileAuthenticationError) throw new HttpError(401, "Se requiere una sesión autenticada válida.");
-    if (error instanceof IncorrectPasswordError) throw new HttpError(403, "La contraseña actual no es correcta.");
-    if (error instanceof DuplicateEmailError) throw new HttpError(409, "Ya existe una cuenta con ese correo electrónico.");
-    throw error;
-  }
+  catch (error) { credentialChangeError(req, error); }
+  clearCredentialSession(req, res);
+  res.json(profile);
+}
+
+export async function changeOwnPassword(req, res) {
+  validateRegistrationQuery(req);
+  if (!req.session.user) throw new HttpError(401, "Se requiere una sesión autenticada válida.");
+  if (!req.is("application/json")) throw new HttpError(415, "Se requiere contenido JSON.");
+  const data = validatePasswordChange(req.body);
+  try { await changePassword(req.session.user, req.sessionID, data); }
+  catch (error) { credentialChangeError(req, error); }
+  clearCredentialSession(req, res);
+  res.status(204).end();
+}
+
+function credentialChangeError(req, error) {
+  // Suppress implicit saves after rollback or an uncertain COMMIT, without retrying.
+  req.session = null;
+  if (error instanceof ProfileAuthenticationError) throw new HttpError(401, "Se requiere una sesión autenticada válida.");
+  if (error instanceof IncorrectPasswordError) throw new HttpError(403, "La contraseña actual no es correcta.");
+  if (error instanceof DuplicateEmailError) throw new HttpError(409, "Ya existe una cuenta con ese correo electrónico.");
+  throw error;
+}
+
+function clearCredentialSession(req, res) {
   // The transaction already deleted every authenticated SID. Do not save/destroy again.
   req.session = null;
   const cookie = res.locals.sessionCookie;
   res.clearCookie(cookie.name, cookie.options);
-  res.json(profile);
 }

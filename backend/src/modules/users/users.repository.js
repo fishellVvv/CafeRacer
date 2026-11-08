@@ -91,3 +91,8 @@ export async function updateOwnEmail(client, userId, email) {
 export async function deleteUserSessions(client, userId) {
   await client.query("DELETE FROM public.http_sessions WHERE sess->'user'->>'id'=$1", [userId]);
 }
+
+export async function updateOwnPassword(client, userId, passwordHash) {
+  // The credential transaction has already locked and authorized the active owner.
+  await client.query("UPDATE public.users SET usr_password_hash=$2 WHERE usr_id=$1", [userId, passwordHash]);
+}
