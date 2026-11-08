@@ -3,6 +3,8 @@ import { createServer as httpServer } from "node:http";
 import { once } from "node:events";
 import { randomBytes, randomUUID } from "node:crypto";
 import process from "node:process";
+import { mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { chromium } from "@playwright/test";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
@@ -24,6 +26,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
     evidence = integrationEvidence(resultFile("login-browser-postgres", "frontend"), [
       ["test", new URL(import.meta.url)],
       ["page", new URL("../../src/features/auth/LoginPage/LoginPage.jsx", import.meta.url)],
+      ["account", new URL("../../src/features/account/AccountPage/AccountPage.jsx", import.meta.url)],
+      ["accountStyles", new URL("../../src/features/account/AccountPage/AccountPage.module.css", import.meta.url)],
       ["login", new URL("../../src/features/auth/LoginPage/login.js", import.meta.url)],
       ["transport", new URL("../../src/features/auth/auth.js", import.meta.url)],
       ["session", new URL("../../src/features/auth/session.js", import.meta.url)],
@@ -127,8 +131,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       expect(old.user).toBeUndefined();
       await page.getByLabel("Contraseña").fill(password);
       await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
-      await page.getByRole("heading", { name: "Sesión iniciada" }).waitFor();
-      expect(new URL(page.url()).pathname).toBe("/iniciar-sesion");
+      await page.getByRole("heading", { name: "Hola, Eva ficticia." }).waitFor();
+      expect(new URL(page.url()).pathname).toBe("/cuenta");
       afterCookie = (await context.cookies()).find(cookie => cookie.name === "caferacer.sid");
       expect(afterCookie.value).not.toBe(beforeCookie.value);
       expect(afterCookie.httpOnly).toBe(true); expect(afterCookie.sameSite).toBe("Lax");
@@ -142,9 +146,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
     await evidence.check("reload and a new page recover PostgreSQL session via GET only without extending activity or using persistent application storage", async () => {
       const snapshot = async () => (await db.owner.query("SELECT sess,expire FROM public.http_sessions WHERE sid=$1", [cookieId(afterCookie.value)])).rows[0];
       const before = await snapshot(), postCount = requests.filter(item => item.method === "POST").length;
-      await page.reload(); await page.getByRole("heading", { name: "Sesión iniciada" }).waitFor();
-      const second = await context.newPage(); await second.goto(origin + "/iniciar-sesion");
-      await second.getByRole("heading", { name: "Sesión iniciada" }).waitFor();
+      await page.reload(); await page.getByRole("heading", { name: "Hola, Eva ficticia." }).waitFor();
+      const second = await context.newPage(); await second.goto(origin + "/cuenta");
+      await second.getByRole("heading", { name: "Hola, Eva ficticia." }).waitFor();
       expect(await snapshot()).toEqual(before);
       expect(requests.filter(item => item.method === "POST")).toHaveLength(postCount);
       expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 });
@@ -154,13 +158,40 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       evidence.run.backendModified = false;
       await second.close();
     });
+    await evidence.check("a cached authenticated header cannot enter /cuenta after real server-side idle expiry", async () => {
+      const nav = page.getByRole("navigation", { name: "Navegación principal" });
+      await nav.getByRole("link", { name: "Establecimientos", exact: true }).click();
+      await page.getByRole("heading", { name: "Nuestros establecimientos" }).waitFor();
+      const id = cookieId(afterCookie.value);
+      const data = (await db.owner.query("SELECT sess FROM public.http_sessions WHERE sid=$1", [id])).rows[0].sess;
+      const idle = 14 * 24 * 60 * 60 * 1000, now = Date.now();
+      data.createdAt = now - idle - 5000; data.authenticatedAt = data.createdAt;
+      data.lastActivityAt = now - idle - 1000;
+      await db.owner.query("UPDATE public.http_sessions SET sess=$1::json WHERE sid=$2", [JSON.stringify(data), id]);
+      // The client still has authenticated cached data; entry must consult the server again.
+      await nav.getByRole("link", { name: "Mi cuenta", exact: true }).click();
+      await page.getByRole("form", { name: "Inicio de sesión" }).waitFor();
+      expect(new URL(page.url()).pathname).toBe("/iniciar-sesion");
+      expect(await page.getByText("Hola, Eva ficticia.").count()).toBe(0);
+      expect((await db.owner.query("SELECT sid FROM public.http_sessions WHERE sid=$1", [id])).rows).toHaveLength(0);
+      await page.getByLabel("Correo electrónico").fill(email);
+      await page.getByLabel("Contraseña").fill(password);
+      await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+      await page.getByRole("heading", { name: "Hola, Eva ficticia." }).waitFor();
+      expect(new URL(page.url()).pathname).toBe("/cuenta");
+      afterCookie = (await context.cookies()).find(cookie => cookie.name === "caferacer.sid");
+      evidence.run.accountSessionExpiry = true;
+    });
     await evidence.check("visual logout uses current CSRF, deletes only its PostgreSQL session and updates login and public navigation", async () => {
+      mkdirSync(new URL("./", resultFile("login-browser-postgres", "frontend")), { recursive: true });
       for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 900 });
+        await page.evaluate(() => document.fonts.ready);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         const button = page.getByRole("navigation", { name: "Navegación principal" }).getByRole("button", { name: "Cerrar sesión" });
         expect(await button.isVisible()).toBe(true);
         expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(48);
+        await page.screenshot({ path: fileURLToPath(new URL(`./account-${width}.png`, resultFile("login-browser-postgres", "frontend"))), fullPage: true });
       }
       await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
       await page.getByText("Sesión cerrada.", { exact: true }).waitFor();
@@ -179,6 +210,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       await page.reload(); await page.getByRole("form", { name: "Inicio de sesión" }).waitFor();
       expect(await page.getByRole("button", { name: "Cerrar sesión", exact: true }).count()).toBe(0);
       evidence.run.visualLogout = true;
+      evidence.run.accountEntry = true;
     });
   }, 30000);
 });

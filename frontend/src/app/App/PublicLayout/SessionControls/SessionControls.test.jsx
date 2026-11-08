@@ -14,7 +14,7 @@ const problem = status => Response.json({ status, detail: "private-marker" }, { 
 let client;
 beforeEach(() => {
   client = new QueryClient(); client.setQueryData(sessionKey, authenticated);
-  window.history.replaceState(null, "", "/iniciar-sesion");
+  window.history.replaceState(null, "", "/registro");
 });
 afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); });
 const page = () => render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
@@ -29,16 +29,16 @@ describe("L-01 shared session and visual logout", () => {
     client.setQueryData(["private", "profile"], "private-marker");
     client.setQueryData(["establishments", "list"], { items: [] });
     page(); expect(nav().queryByRole("link", { name: "Iniciar sesión" })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Sesión iniciada" })).toBeVisible();
+    expect(nav().getByRole("link", { name: "Mi cuenta" })).toBeVisible();
     await logout(); expect(await screen.findByText("Sesión cerrada.")).toHaveFocus();
     expect(nav().getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/iniciar-sesion");
     expect(nav().getByRole("link", { name: "Crear cuenta" })).toBeVisible();
-    expect(screen.getByRole("form", { name: "Inicio de sesión" })).toBeVisible();
+    expect(screen.getByRole("form", { name: "Registro de usuario" })).toBeVisible();
     expect(screen.queryByText("Hola, Eva.")).not.toBeInTheDocument();
     expect(client.getQueryData(sessionKey)).toEqual(anonymous);
     expect(client.getQueryData(["private", "profile"])).toBeUndefined();
     expect(client.getQueryData(["establishments", "list"])).toEqual({ items: [] });
-    expect(window.location.pathname).toBe("/iniciar-sesion");
+    expect(window.location.pathname).toBe("/registro");
     expect(fetch.mock.calls.map(([path]) => path)).toEqual(["/api/v1/auth/csrf", "/api/v1/auth/logout"]);
     expect(fetch.mock.calls[1][1]).toMatchObject({ method: "POST", credentials: "same-origin", cache: "no-store", headers: { "X-CSRF-Token": csrf } });
     expect(persist).not.toHaveBeenCalled(); expect(JSON.stringify(client.getQueryData(sessionKey))).not.toContain(csrf);

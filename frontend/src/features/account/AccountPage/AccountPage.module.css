@@ -1,0 +1,91 @@
+.page {
+  inline-size: min(calc(100% - 2 * var(--page-gutter)), var(--container-wide));
+  margin-inline: auto;
+  padding-block: var(--space-48) var(--space-64);
+}
+
+.title {
+  margin-block-end: var(--space-32);
+  color: var(--color-text-display);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-page);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  text-transform: uppercase;
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-24);
+}
+
+.navigation {
+  display: flex;
+  align-items: start;
+  gap: var(--space-16);
+  min-inline-size: 0;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--size-control-48);
+  inline-size: 100%;
+  padding: var(--space-12) var(--space-16);
+  border-inline-start: var(--stroke-accent) solid var(--color-accent);
+  border-radius: var(--radius-8);
+  color: var(--color-text-primary);
+  background-color: var(--color-header);
+  font-weight: var(--font-weight-semibold);
+  text-underline-offset: var(--space-4);
+}
+
+.welcome {
+  min-inline-size: 0;
+  padding: var(--space-24);
+  border: var(--stroke-default) solid var(--color-border);
+  border-radius: var(--radius-8);
+  background-color: var(--color-surface);
+}
+
+.welcomeTitle {
+  margin-block-end: var(--space-16);
+  color: var(--color-text-display);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-bold);
+}
+
+.status {
+  color: var(--color-text-secondary);
+}
+
+.error {
+  max-inline-size: var(--container-narrow);
+  padding: var(--space-24);
+  border: var(--stroke-default) solid var(--color-error-border);
+  border-radius: var(--radius-8);
+  color: var(--color-error-text);
+  background-color: var(--color-error-background);
+}
+
+.retry {
+  min-block-size: var(--size-control-48);
+  margin-block-start: var(--space-24);
+  padding: var(--space-8) var(--space-24);
+  border: var(--stroke-default) solid var(--color-action-primary);
+  border-radius: var(--radius-8);
+  color: var(--color-on-action-primary);
+  background-color: var(--color-action-primary);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.retry:hover { background-color: var(--color-action-primary-hover); }
+
+@media (min-width: 48rem) {
+  .page { padding-block-start: var(--space-64); }
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
+  .navigation { flex-direction: column; }
+  .welcome { padding: var(--space-32); }
+}

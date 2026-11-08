@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, Navigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { getCsrf, validateCredentials } from "../auth.js";
 import { useSession } from "../useSession.js";
@@ -87,14 +87,13 @@ export default function LoginPage() {
     }
   }
 
-  // Provisional IF-12 result: /cuenta and authorized REC-02 return remain pending.
+  // Only /cuenta is implemented; general authorized REC-02 returns remain pending.
   const authenticated = session.authenticated;
   const submitting = mode === "submitting";
-  const phase = authenticated ? "authenticated" : submitting ? "submitting"
+  const phase = submitting ? "submitting"
     : mode === "checking" || (session.isFetching && !session.known) ? "checking" : session.known ? "form" : "unknown";
-  const user = authenticated ? session.data.user : null;
-  const visibleFeedback = authenticated ? { kind: "success", text: "Tu sesión está iniciada." }
-    : feedback ?? (session.isError ? { kind: "error", text: "No se ha podido comprobar la sesión. Revisa la conexión y comprueba su estado antes de continuar." } : null);
+  const visibleFeedback = feedback ?? (session.isError ? { kind: "error", text: "No se ha podido comprobar la sesión. Revisa la conexión y comprueba su estado antes de continuar." } : null);
+  if (authenticated) return <Navigate to="/cuenta" replace />;
   return (
     <section className={styles.page} aria-labelledby="login-title">
       <header className={styles.heading}>
@@ -103,15 +102,13 @@ export default function LoginPage() {
         <p className={styles.introduction}>Accede con tu correo electrónico y contraseña.</p>
       </header>
       <div className={styles.panel}>
-        {visibleFeedback && <div ref={message} tabIndex={-1} role={authenticated ? "status" : "alert"}
-          className={`${styles.message} ${authenticated ? styles.success : styles.error}`}>
-          <h2 className={styles.messageTitle}>{authenticated ? "Sesión iniciada" : "Revisa el acceso"}</h2>
+        {visibleFeedback && <div ref={message} tabIndex={-1} role="alert"
+          className={`${styles.message} ${styles.error}`}>
+          <h2 className={styles.messageTitle}>Revisa el acceso</h2>
           <p>{visibleFeedback.text}</p>
-          {authenticated && user && <p>Hola, {user.name}.</p>}
         </div>}
         {phase === "checking" && <p role="status">Comprobando sesión…</p>}
         {phase === "unknown" && <button type="button" className={styles.submit} onClick={checkSession}>Comprobar sesión</button>}
-        {authenticated && <Link className={styles.actionLink} to="/establecimientos">Explorar establecimientos</Link>}
         {(phase === "form" || submitting) && <form ref={form} onSubmit={submit} noValidate aria-label="Inicio de sesión" aria-busy={submitting}>
           <p className={styles.required}>Todos los campos son obligatorios.</p>
           <fieldset disabled={submitting} className={styles.fields}>
@@ -126,7 +123,7 @@ export default function LoginPage() {
           <p className={styles.progress} role="status">{submitting ? "Iniciando sesión…" : ""}</p>
           <button className={styles.submit} type="submit" disabled={submitting}>{submitting ? "Enviando…" : "Iniciar sesión"}</button>
         </form>}
-        {!authenticated && <p className={styles.alternative}>¿No tienes cuenta? <Link to="/registro">Crear una cuenta</Link></p>}
+        <p className={styles.alternative}>¿No tienes cuenta? <Link to="/registro">Crear una cuenta</Link></p>
       </div>
     </section>
   );

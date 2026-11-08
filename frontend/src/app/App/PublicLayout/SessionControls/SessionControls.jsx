@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { getCsrf } from "../../../../features/auth/auth.js";
 import { useSession } from "../../../../features/auth/useSession.js";
@@ -8,7 +8,9 @@ import layout from "../PublicLayout.module.css";
 import styles from "./SessionControls.module.css";
 
 export default function SessionControls() {
-  const session = useSession(), client = useQueryClient();
+  const location = useLocation();
+  // The account boundary owns its mandatory entry check; the header only observes it.
+  const session = useSession({ enabled: !/^\/cuenta\/?$/i.test(location.pathname) }), client = useQueryClient();
   const lock = useRef(false), request = useRef(null), message = useRef(null);
   const [pending, setPending] = useState(false), [feedback, setFeedback] = useState(null);
   useEffect(() => () => request.current?.abort(), []);
@@ -65,9 +67,11 @@ export default function SessionControls() {
 
   return <div className={styles.controls}>
     <div className={styles.actions}>
-      {session.authenticated ? <button className={`${layout.navLink} ${styles.button}`} type="button" onClick={logout} disabled={pending}>
+      {session.authenticated ? <>
+        <NavLink className={layout.navLink} to="/cuenta">Mi cuenta</NavLink>
+        <button className={`${layout.navLink} ${styles.button}`} type="button" onClick={logout} disabled={pending || session.isFetching}>
         {pending ? "Cerrando sesión…" : "Cerrar sesión"}
-      </button> : session.known ? <>
+      </button></> : session.known ? <>
         <NavLink className={layout.navLink} to="/registro">Crear cuenta</NavLink>
         <NavLink className={layout.navLink} to="/iniciar-sesion">Iniciar sesión</NavLink>
       </> : session.isPending || session.isFetching ? <span className={styles.waiting}>Comprobando acceso…</span>

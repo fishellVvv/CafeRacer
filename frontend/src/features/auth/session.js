@@ -60,10 +60,15 @@ export function sessionOptions(client) {
   };
 }
 
-export async function refreshSession(client) {
+export async function refreshSession(client, { signal } = {}) {
+  signal?.throwIfAborted();
   await client.cancelQueries({ queryKey: sessionKey, exact: true });
+  signal?.throwIfAborted();
   await client.invalidateQueries({ queryKey: sessionKey, exact: true, refetchType: "none" });
-  return client.fetchQuery(sessionOptions(client));
+  signal?.throwIfAborted();
+  const options = sessionOptions(client);
+  return client.fetchQuery({ ...options, queryFn: context => options.queryFn({ ...context,
+    signal: signal ? AbortSignal.any([signal, context.signal]) : context.signal }) });
 }
 
 export async function logoutSession({ csrfToken, signal }) {

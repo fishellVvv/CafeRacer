@@ -24,7 +24,10 @@ async function fill() {
 }
 const submit = () => userEvent.setup().click(screen.getByRole("button", { name: "Iniciar sesión" }));
 function setup() {
-  const fetch = vi.fn().mockResolvedValueOnce(anonymous()); vi.stubGlobal("fetch", fetch); page(); return fetch;
+  const fetch = vi.fn().mockImplementation(async path => {
+    if (path === "/api/v1/auth/session") return authenticated();
+    throw new Error("Unexpected request");
+  }).mockResolvedValueOnce(anonymous()); vi.stubGlobal("fetch", fetch); page(); return fetch;
 }
 
 describe("IF-12 with controlled HTTP", () => {
@@ -44,23 +47,23 @@ describe("IF-12 with controlled HTTP", () => {
     expect(screen.getByLabelText("Contraseña")).toHaveAccessibleDescription();
     expect(fetch).toHaveBeenCalledOnce();
   });
-  it("recognizes login only after persisted-session confirmation, without navigation, private cache or persistent storage", async () => {
+  it("navigates to /cuenta only after verified login and a fresh private entry check, without persistent storage", async () => {
     const setItem = vi.spyOn(Storage.prototype, "setItem");
-    const fetch = setup().mockResolvedValueOnce(token()).mockResolvedValueOnce(Response.json({ user })).mockResolvedValueOnce(authenticated());
+    const fetch = setup().mockResolvedValueOnce(token()).mockResolvedValueOnce(Response.json({ user })).mockImplementation(async path => { if (path === "/api/v1/auth/session") return authenticated(); throw new Error("Unexpected request"); });
     await fill(); await submit();
-    expect(await screen.findByRole("heading", { name: "Sesión iniciada" })).toBeVisible();
-    expect(screen.getByRole("status")).toHaveTextContent("Hola, Eva 李."); expect(screen.getByRole("status")).toHaveFocus();
-    expect(window.location.pathname).toBe("/iniciar-sesion"); expect(screen.queryByRole("form")).not.toBeInTheDocument();
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/csrf", "/api/v1/auth/login", "/api/v1/auth/session"]);
+    expect(await screen.findByRole("heading", { name: "Hola, Eva 李." })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Mi cuenta", level: 1 })).toHaveFocus();
+    expect(window.location.pathname).toBe("/cuenta"); expect(screen.queryByRole("form")).not.toBeInTheDocument();
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/csrf", "/api/v1/auth/login", "/api/v1/auth/session", "/api/v1/auth/session"]);
     expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll().map(query => query.queryKey)).toEqual([["auth", "session"]]);
     expect(setItem).not.toHaveBeenCalled(); expect(document.body).not.toHaveTextContent(csrf);
-    expect(screen.queryByRole("link", { name: /mi cuenta/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Mi cuenta", exact: true })).toHaveAttribute("href", "/cuenta");
   });
-  it("shares the known session across an immediate remount without another lookup or login", async () => {
+  it("a private destination rechecks its session on each entry without another login", async () => {
     const fetch = vi.fn().mockImplementation(async () => authenticated()); vi.stubGlobal("fetch", fetch);
-    const first = page(); expect(await screen.findByRole("heading", { name: "Sesión iniciada" })).toBeVisible();
-    first.unmount(); page(); expect(await screen.findByRole("heading", { name: "Sesión iniciada" })).toBeVisible();
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session"]);
+    const first = page(); expect(await screen.findByRole("heading", { name: "Hola, Eva 李." })).toBeVisible();
+    first.unmount(); page(); expect(await screen.findByRole("heading", { name: "Hola, Eva 李." })).toBeVisible();
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/session", "/api/v1/auth/session"]);
     expect(screen.queryByLabelText("Contraseña")).not.toBeInTheDocument();
   });
   it.each(["incorrect", "unknown", "inactive"])("shows the identical generic 401 regardless of server details: %s", async kind => {
@@ -85,7 +88,7 @@ describe("IF-12 with controlled HTTP", () => {
     await fill(); await submit(); expect(await screen.findByRole("alert")).toHaveTextContent("seguridad del envío");
     expect(fetch).toHaveBeenCalledTimes(3);
     fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: credentials.password } }); await submit();
-    expect(await screen.findByRole("heading", { name: "Sesión iniciada" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Hola, Eva 李." })).toBeVisible();
     expect(fetch.mock.calls[4][1].headers["X-CSRF-Token"]).toBe(newCsrf);
     expect(fetch.mock.calls.filter(([url]) => url === "/api/v1/auth/login")).toHaveLength(2);
   });
@@ -99,7 +102,7 @@ describe("IF-12 with controlled HTTP", () => {
     await act(async () => { resolveToken(token()); }); fireEvent.submit(form); expect(fetch).toHaveBeenCalledTimes(3);
     await act(async () => { resolveLogin(Response.json({ user })); }); fireEvent.submit(form); expect(fetch).toHaveBeenCalledTimes(4);
     await act(async () => { resolveSession(authenticated()); });
-    expect(await screen.findByRole("heading", { name: "Sesión iniciada" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Hola, Eva 李." })).toBeVisible();
   });
   it("recovers a lost POST response by reading session, never replaying credentials", async () => {
     const fetch = setup().mockResolvedValueOnce(token()).mockRejectedValueOnce(new TypeError("private-marker"))
@@ -108,7 +111,7 @@ describe("IF-12 with controlled HTTP", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Comprueba la sesión");
     expect(screen.queryByRole("form")).not.toBeInTheDocument(); expect(fetch).toHaveBeenCalledTimes(3);
     await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar sesión" }));
-    expect(await screen.findByRole("heading", { name: "Sesión iniciada" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Hola, Eva 李." })).toBeVisible();
     expect(fetch.mock.calls.filter(([url]) => url === "/api/v1/auth/login")).toHaveLength(1);
     expect(document.body).not.toHaveTextContent("private-marker");
   });
@@ -117,7 +120,7 @@ describe("IF-12 with controlled HTTP", () => {
       .mockRejectedValueOnce(new TypeError("offline")).mockResolvedValueOnce(anonymous());
     await fill(); await submit();
     expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido comprobar la sesión");
-    expect(screen.queryByRole("heading", { name: "Sesión iniciada" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Hola, Eva 李." })).not.toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar sesión" }));
     expect(await screen.findByRole("form")).toBeVisible();
     expect(screen.getByRole("alert")).toHaveTextContent("No hay una sesión autenticada");
@@ -134,7 +137,7 @@ describe("IF-12 with controlled HTTP", () => {
     expect(fetch).toHaveBeenCalledTimes(2);
     view.unmount(); expect(fetch.mock.calls[1][1].signal.aborted).toBe(true);
     await act(async () => { resolveSession(authenticated()); });
-    expect(screen.queryByRole("heading", { name: "Sesión iniciada" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Hola, Eva 李." })).not.toBeInTheDocument();
   });
   it("connects registration and its success to login via client-side navigation", async () => {
     const fetch = vi.fn().mockResolvedValueOnce(token()).mockResolvedValueOnce(Response.json({ id: "1" }, { status: 201 }))
