@@ -26,6 +26,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       ["page", new URL("../../src/features/auth/LoginPage/LoginPage.jsx", import.meta.url)],
       ["login", new URL("../../src/features/auth/LoginPage/login.js", import.meta.url)],
       ["transport", new URL("../../src/features/auth/auth.js", import.meta.url)],
+      ["session", new URL("../../src/features/auth/session.js", import.meta.url)],
+      ["hook", new URL("../../src/features/auth/useSession.js", import.meta.url)],
+      ["controls", new URL("../../src/app/App/PublicLayout/SessionControls/SessionControls.jsx", import.meta.url)],
       ["styles", new URL("../../src/features/auth/AuthForm.module.css", import.meta.url)],
     ]);
     await evidence.check("preflight: approved schema/privileges, caferacer_test only, empty functional and session tables", async () => {
@@ -150,6 +153,32 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       evidence.run.realCookies = true; evidence.run.realPostgreSQL = true;
       evidence.run.backendModified = false;
       await second.close();
+    });
+    await evidence.check("visual logout uses current CSRF, deletes only its PostgreSQL session and updates login and public navigation", async () => {
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        const button = page.getByRole("navigation", { name: "Navegación principal" }).getByRole("button", { name: "Cerrar sesión" });
+        expect(await button.isVisible()).toBe(true);
+        expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(48);
+      }
+      await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
+      await page.getByText("Sesión cerrada.", { exact: true }).waitFor();
+      await page.getByRole("form", { name: "Inicio de sesión" }).waitFor();
+      const nav = page.getByRole("navigation", { name: "Navegación principal" });
+      expect(await nav.getByRole("link", { name: "Iniciar sesión" }).isVisible()).toBe(true);
+      expect(await page.getByText("Hola, Eva ficticia.").count()).toBe(0);
+      expect(new URL(page.url()).pathname).toBe("/iniciar-sesion");
+      expect((await db.owner.query("SELECT sid FROM public.http_sessions WHERE sid=$1", [cookieId(afterCookie.value)])).rows).toHaveLength(0);
+      expect((await context.cookies()).some(cookie => cookie.name === "caferacer.sid")).toBe(false);
+      const old = await fetch(origin + "/api/v1/auth/session", { headers: { Cookie: "caferacer.sid=" + afterCookie.value } });
+      expect(await old.json()).toEqual({ authenticated: false, user: null });
+      expect(requests.filter(item => item.path === "/api/v1/auth/logout")).toEqual([
+        { path: "/api/v1/auth/logout", method: "POST", status: 204 },
+      ]);
+      await page.reload(); await page.getByRole("form", { name: "Inicio de sesión" }).waitFor();
+      expect(await page.getByRole("button", { name: "Cerrar sesión", exact: true }).count()).toBe(0);
+      evidence.run.visualLogout = true;
     });
   }, 30000);
 });

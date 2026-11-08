@@ -1,0 +1,78 @@
+import { QueryClient } from "@tanstack/react-query";
+import { renderHook, waitFor } from "@testing-library/react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { describe, expect, it, vi } from "vitest";
+import { createElement } from "react";
+import { useSession } from "./useSession.js";
+import { anonymousSession, replaceSession, sessionKey, sessionOptions } from "./session.js";
+
+const user = { id: "25", name: "Eva", administrativeRole: null, managedEstablishmentId: null };
+const authenticated = { authenticated: true, user };
+
+describe("shared in-memory session and identity boundaries", () => {
+  it("deduplicates consumers and performs no focus/reconnect polling or retry", async () => {
+    const client = new QueryClient();
+    const fetch = vi.fn().mockImplementation(async () => Response.json(authenticated)); vi.stubGlobal("fetch", fetch);
+    const wrapper = ({ children }) => createElement(QueryClientProvider, { client }, children);
+    const first = renderHook(useSession, { wrapper }), second = renderHook(useSession, { wrapper });
+    await waitFor(() => expect(first.result.current.authenticated).toBe(true));
+    expect(second.result.current.data).toEqual(authenticated); expect(fetch).toHaveBeenCalledOnce();
+    window.dispatchEvent(new Event("focus")); window.dispatchEvent(new Event("online"));
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(sessionOptions(client)).toMatchObject({ staleTime: Infinity, gcTime: 0, retry: false,
+      refetchOnWindowFocus: false, refetchOnReconnect: false, refetchInterval: false });
+    first.unmount(); second.unmount(); client.clear();
+  });
+
+  it("cancels private requests even when transport ignores abort, removes private mutations and retains only approved public queries", async () => {
+    const client = new QueryClient(); let resolveLate, signal;
+    client.setQueryData(sessionKey, authenticated);
+    client.setQueryData(["establishments", "list"], { items: [] });
+    client.setQueryData(["diagnostics", "health"], { status: "ok" });
+    client.setQueryData(["account", "profile"], { privateMarker: "previous-identity" });
+    await client.fetchQuery({ queryKey: ["establishments", "detail", "1"], meta: { private: true }, queryFn: async () => "private override" });
+    const pending = client.fetchQuery({ queryKey: ["private", "pending"], queryFn: context => {
+      signal = context.signal; return new Promise(resolve => { resolveLate = resolve; });
+    } }).catch(() => undefined);
+    client.getMutationCache().build(client, { mutationKey: ["private", "mutation"] });
+    await replaceSession(client, anonymousSession);
+    expect(signal.aborted).toBe(true);
+    resolveLate({ privateMarker: "late-previous-identity" }); await pending;
+    expect(client.getQueryData(sessionKey)).toEqual(anonymousSession);
+    expect(client.getQueryData(["private", "pending"])).toBeUndefined();
+    expect(client.getQueryData(["account", "profile"])).toBeUndefined();
+    expect(client.getQueryData(["establishments", "detail", "1"])).toBeUndefined();
+    expect(client.getQueryData(["establishments", "list"])).toEqual({ items: [] });
+    expect(client.getQueryData(["diagnostics", "health"])).toEqual({ status: "ok" });
+    expect(client.getMutationCache().getAll()).toHaveLength(0); client.clear();
+  });
+
+  it.each([anonymousSession, authenticated])("rejects a late session response %j instead of replacing the new identity's state", async oldState => {
+    const client = new QueryClient(); let resolveOld;
+    vi.stubGlobal("fetch", vi.fn().mockImplementationOnce(() => new Promise(resolve => { resolveOld = resolve; })));
+    const previous = client.fetchQuery(sessionOptions(client)).catch(() => undefined);
+    const next = { authenticated: true, user: { ...user, id: "26" } };
+    await replaceSession(client, next);
+    client.setQueryData(["private", "new-user"], "new-data");
+    resolveOld(Response.json(oldState)); await previous;
+    expect(client.getQueryData(sessionKey)).toEqual(next);
+    expect(client.getQueryData(["private", "new-user"])).toBe("new-data"); client.clear();
+  });
+
+  it("a late authenticated response cannot restore the identity after confirmed logout", async () => {
+    const client = new QueryClient(); let resolveOld;
+    vi.stubGlobal("fetch", vi.fn().mockImplementationOnce(() => new Promise(resolve => { resolveOld = resolve; })));
+    const previous = client.fetchQuery(sessionOptions(client)).catch(() => undefined);
+    await replaceSession(client, anonymousSession);
+    resolveOld(Response.json(authenticated)); await previous;
+    expect(client.getQueryData(sessionKey)).toEqual(anonymousSession); client.clear();
+  });
+
+  it("a confirmed anonymous response removes cached data from an expired session", async () => {
+    const client = new QueryClient();
+    client.setQueryData(sessionKey, authenticated); client.setQueryData(["private", "profile"], "expired-data");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(anonymousSession)));
+    const result = await sessionOptions(client).queryFn({ signal: new AbortController().signal });
+    expect(result).toEqual(anonymousSession); expect(client.getQueryData(["private", "profile"])).toBeUndefined(); client.clear();
+  });
+});

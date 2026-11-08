@@ -12,6 +12,8 @@ let client;
 beforeEach(() => {
   window.history.replaceState(null, "", "/registro");
   client = new QueryClient();
+  // This feature suite uses a known anonymous header; shared-session HTTP is tested separately.
+  client.setQueryData(["auth", "session"], { authenticated: false, user: null });
 });
 afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); });
 const page = () => render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
@@ -66,7 +68,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     expect(window.location.pathname).toBe("/registro");
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/csrf", "/api/v1/users"]);
     expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual(values);
-    expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll()).toHaveLength(0);
+    expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll().map(query => query.queryKey)).toEqual([["auth", "session"]]);
     expect(setItem).not.toHaveBeenCalled();
   });
 

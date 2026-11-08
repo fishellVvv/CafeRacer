@@ -52,15 +52,15 @@ describe("IF-12 with controlled HTTP", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Hola, Eva 李."); expect(screen.getByRole("status")).toHaveFocus();
     expect(window.location.pathname).toBe("/iniciar-sesion"); expect(screen.queryByRole("form")).not.toBeInTheDocument();
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/csrf", "/api/v1/auth/login", "/api/v1/auth/session"]);
-    expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll()).toHaveLength(0);
+    expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll().map(query => query.queryKey)).toEqual([["auth", "session"]]);
     expect(setItem).not.toHaveBeenCalled(); expect(document.body).not.toHaveTextContent(csrf);
     expect(screen.queryByRole("link", { name: /mi cuenta/i })).not.toBeInTheDocument();
   });
-  it("recovers an existing cookie-backed session on a fresh mount without another login", async () => {
+  it("shares the known session across an immediate remount without another lookup or login", async () => {
     const fetch = vi.fn().mockImplementation(async () => authenticated()); vi.stubGlobal("fetch", fetch);
     const first = page(); expect(await screen.findByRole("heading", { name: "Sesión iniciada" })).toBeVisible();
     first.unmount(); page(); expect(await screen.findByRole("heading", { name: "Sesión iniciada" })).toBeVisible();
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/session"]);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session"]);
     expect(screen.queryByLabelText("Contraseña")).not.toBeInTheDocument();
   });
   it.each(["incorrect", "unknown", "inactive"])("shows the identical generic 401 regardless of server details: %s", async kind => {
@@ -139,6 +139,7 @@ describe("IF-12 with controlled HTTP", () => {
   it("connects registration and its success to login via client-side navigation", async () => {
     const fetch = vi.fn().mockResolvedValueOnce(token()).mockResolvedValueOnce(Response.json({ id: "1" }, { status: 201 }))
       .mockResolvedValueOnce(anonymous()); vi.stubGlobal("fetch", fetch);
+    client.setQueryData(["auth", "session"], { authenticated: false, user: null });
     window.history.replaceState(null, "", "/registro"); page();
     expect(within(screen.getByRole("main")).getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/iniciar-sesion");
     for (const [label, value] of [["Nombre", "Eva"], ["Apellidos", "Ríos"], ["Teléfono", "+34000"],

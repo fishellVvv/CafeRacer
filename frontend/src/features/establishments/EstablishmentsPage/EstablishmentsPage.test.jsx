@@ -14,6 +14,8 @@ let client;
 beforeEach(() => {
   window.history.replaceState(null, "", "/establecimientos");
   client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+  // This feature suite uses a known anonymous header; shared-session HTTP is tested separately.
+  client.setQueryData(["auth", "session"], { authenticated: false, user: null });
 });
 afterEach(() => {
   client.clear();

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { getSession, loginUser } from "./login.js";
+import { loginUser } from "./login.js";
+import { getSession } from "../session.js";
 
 const user = { id: "9223372036854775807", name: "Eva 李", administrativeRole: null, managedEstablishmentId: null };
 const credentials = { email: " Person@example.test ", password: "  contraseña ficticia 🔑  " };

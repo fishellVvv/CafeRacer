@@ -25,7 +25,7 @@ export class AuthRequestError extends Error {
 }
 
 // Only safe, allowlisted field messages leave this transport. Never retain raw problems.
-export async function authJson(url, options, { mutation = false, fieldMessages = {} } = {}) {
+export async function authJson(url, options, { mutation = false, fieldMessages = {}, empty = false } = {}) {
   let response;
   try { response = await fetch(url, { credentials: "same-origin", cache: "no-store", ...options }); }
   catch (error) {
@@ -50,6 +50,7 @@ export async function authJson(url, options, { mutation = false, fieldMessages =
     }
     throw new AuthRequestError(response.status, { fieldErrors, uncertain: mutation && response.status >= 500 });
   }
+  if (empty && response.status === 204) return { status: 204, data: null };
   if (media !== "application/json") throw new AuthRequestError(undefined, { uncertain: mutation });
   try { return { status: response.status, data: await response.json() }; }
   catch (error) {

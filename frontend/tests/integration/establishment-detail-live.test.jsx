@@ -76,6 +76,8 @@ describe.skipIf(process.env.CAFERACER_LIVE_DETAIL !== "1")("IF-03 with existing 
       report.requests.push({ path: url, status: response.status }); return response;
     });
     const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+    // Public-feature scope: use an anonymous header; authentication has its own real browser/SQL test.
+    client.setQueryData(["auth", "session"], { authenticated: false, user: null });
     window.history.replaceState(null, "", "/establecimientos");
     const { unmount } = render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
     try {

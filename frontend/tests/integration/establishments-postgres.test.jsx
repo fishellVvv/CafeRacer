@@ -38,6 +38,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-02/03 th
       evidence.run.requests.push({ path: url, status: response.status }); return response;
     });
     client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+    // Public-feature scope: use an anonymous header; authentication has its own real browser/SQL test.
+    client.setQueryData(["auth", "session"], { authenticated: false, user: null });
     window.history.replaceState(null, "", path);
     return render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
   }

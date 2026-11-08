@@ -121,6 +121,8 @@ describe.skipIf(process.env.CAFERACER_LIVE_DEMO !== "1")("persisted demo catalog
       report.checks.push(`HTTP 200: ${fixture.establishment.est_trade_name}, eleven properties and six exact services ordered by API-44`);
     }
     const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+    // Public-feature scope: use an anonymous header; authentication has its own real browser/SQL test.
+    client.setQueryData(["auth", "session"], { authenticated: false, user: null });
     vi.stubGlobal("fetch", (url, options) => nativeFetch(new URL(url, origin), options));
     window.history.replaceState(null, "", "/establecimientos");
     const { unmount } = render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);

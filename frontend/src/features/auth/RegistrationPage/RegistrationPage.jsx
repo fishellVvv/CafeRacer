@@ -14,14 +14,14 @@ const fields = [
 ];
 
 export default function RegistrationPage() {
-  const form = useRef(null), message = useRef(null), csrf = useRef(null), request = useRef(null), sending = useRef(false);
+  const form = useRef(null), message = useRef(null), request = useRef(null), sending = useRef(false);
   const outcomeLocked = useRef(false);
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [errors, setErrors] = useState({});
   const [uncertain, setUncertain] = useState(false);
 
-  useEffect(() => () => { request.current?.abort(); csrf.current = null; }, []);
+  useEffect(() => () => request.current?.abort(), []);
   useEffect(() => {
     if (!feedback) return;
     const first = fields.find(field => errors[field.name]);
@@ -45,17 +45,15 @@ export default function RegistrationPage() {
     const controller = new AbortController(); request.current = controller;
     form.current.elements.namedItem("password").value = "";
     try {
-      csrf.current ??= await getCsrf({ signal: controller.signal });
+      const csrfToken = await getCsrf({ signal: controller.signal });
       if (controller.signal.aborted) return;
-      await registerUser(values, { csrfToken: csrf.current, signal: controller.signal });
+      await registerUser(values, { csrfToken, signal: controller.signal });
       if (controller.signal.aborted) return;
-      csrf.current = null;
       outcomeLocked.current = true;
       form.current.reset();
       setFeedback({ kind: "success", text: "Tu cuenta se ha creado correctamente. Todavía no has iniciado sesión." });
     } catch (error) {
       if (controller.signal.aborted) return;
-      if (error.status === 403) csrf.current = null;
       if (error.uncertain) {
         outcomeLocked.current = true;
         setUncertain(true);

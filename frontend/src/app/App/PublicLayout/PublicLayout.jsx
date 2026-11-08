@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from "react-router";
 import styles from "./PublicLayout.module.css";
+import SessionControls from "./SessionControls/SessionControls.jsx";
 
 export default function PublicLayout() {
   return (
@@ -10,8 +11,7 @@ export default function PublicLayout() {
           <Link className={styles.brand} to="/" aria-label="CafeRacer · Inicio">CafeRacer</Link>
           <nav className={styles.navigation} aria-label="Navegación principal">
             <NavLink className={styles.navLink} to="/establecimientos">Establecimientos</NavLink>
-            <NavLink className={styles.navLink} to="/registro">Crear cuenta</NavLink>
-            <NavLink className={styles.navLink} to="/iniciar-sesion">Iniciar sesión</NavLink>
+            <SessionControls />
           </nav>
         </div>
       </header>
