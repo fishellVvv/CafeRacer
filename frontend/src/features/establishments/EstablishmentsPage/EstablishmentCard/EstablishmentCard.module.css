@@ -1,35 +1,6 @@
-.card {
-  display: grid;
-  overflow: hidden;
-  min-inline-size: 0;
-  border: var(--stroke-default) solid var(--color-border);
-  border-radius: var(--radius-8);
-  background-color: var(--color-surface-card);
-}
-
 .imagePlaceholder {
-  display: grid;
-  place-items: center;
-  min-block-size: var(--size-card-feature-height);
   color: var(--color-text-secondary);
-  background-color: var(--color-image-placeholder);
   font-size: var(--font-size-card-description);
-}
-
-.information {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: start;
-  gap: var(--space-24) var(--space-16);
-  min-block-size: var(--size-card-feature-height);
-  padding: var(--space-24);
-}
-
-.information::before {
-  content: "";
-  inline-size: var(--space-32);
-  border-block-start: var(--stroke-accent) solid var(--color-accent);
-  align-self: center;
 }
 
 .position {
@@ -82,18 +53,6 @@
 }
 
 @media (min-width: 48rem) {
-  .card {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr);
-  }
-
-  .imagePlaceholder {
-    border-inline-end: var(--stroke-default) solid var(--color-border);
-  }
-
-  .information {
-    padding: var(--space-32) var(--space-40);
-  }
-
   .link {
     justify-self: end;
   }
