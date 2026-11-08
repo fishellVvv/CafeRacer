@@ -53,19 +53,33 @@ Prefer solutions that are:
 - academically justifiable
 - consistent with the documented scope
 
-Avoid unnecessary complexity, overengineering, speculative abstractions and dependencies that do not provide clear value.
+Avoid unnecessary complexity, overengineering, speculative abstractions and dependencies that do not provide clear value. Prefer the simplest solution that meets the approved requirements and identified risks. Additional sophistication requires a specific, explainable benefit.
 
-Do not expand the project scope just because an implementation idea seems attractive.
+CafeRacer is an academic demonstration, not a commercial production service. Preserve appropriate security and data integrity, but do not engineer for exceptional operational scenarios without a concrete project need.
+
+Do not expand the project scope just because an implementation idea seems attractive. Preserve the approved features, architecture, technologies, data model, interfaces and business rules; simplify supporting machinery rather than reducing the product.
 
 ## Repository structure
 
 Follow the confirmed physical conventions in [AT-14](docs/06_arquitectura.md#convenciones-físicas-confirmadas), [AT-06](docs/06_arquitectura.md#41-at-06--organización-interna-del-backend-por-módulos-funcionales), AT-16 and AT-17 before adding or moving files. They define component ownership and colocation, shared ancestors, responsibility-based backend modules, `.js` ESM files (`.jsx` for React) and separate frontend/backend test support. The technical documentation is the stable source; do not create alternative layouts or duplicate helpers to avoid imports.
 
-The [evidence policy](docs/12_auditoria_de_evidencias.md) is approved. Version executable tests, validators, migrations, fixtures, seeds and required input data. Routine results belong in ignored `<workspace>/test-results/<suite>/latest.json`, overwritten on each execution; Playwright owns `frontend/test-results/playwright/`. Never accumulate or automatically version routine reports or screenshots. Exceptional retention requires an explicit justification and user review.
+Version the tests, migrations, fixtures, seeds and input data needed for reproducibility. Keep routine results disposable and ignored, using the existing `test-results/` locations; do not introduce archives, historical snapshots or custom evidence systems. Relevant results can be summarized in the development log and traced to code, tests and Git.
 
-Verification must use independently approved technical references and direct checks, never historical execution reports as operational inputs. Preserve exhaustive catalogue and effective-privilege checks; do not replace them with counts or generate expectations from the inspected database. Review changes to `backend/db/verification-contract.js` explicitly. CLI modules must not connect, read private configuration or write results merely because they are imported. Destructive reconstruction and privilege tests require an authorized isolated test database.
+The historical evidence policy in [docs/12](docs/12_auditoria_de_evidencias.md) records previous work and will be aligned with the proportionate approach. It does not require perpetuating exhaustive catalogue fingerprints, SHA-256 verification contracts or exhaustive column-by-column privilege tests. Do not remove existing test machinery automatically: simplify it in a separately approved, scoped refactor.
 
-Recover removed historical results from the documented Git commit and original path; do not create archive folders or rewrite historical hashes. Current runs identify their actual sources and limits, without being attributed to earlier harnesses. At block closure, preserve relevant conclusions and incidents in the development log, with commands and results, rather than duplicating execution reports.
+Keep safeguards for migration destinations, credentials and destructive operations. Run destructive database tests only in an explicitly authorized isolated test database. CLI modules must not connect or mutate data merely because they are imported.
+
+## Testing and verification
+
+Follow [AT-17](docs/06_arquitectura.md#92-at-17--estrategia-de-pruebas) and use Vitest, Supertest, React Testing Library, Playwright and PostgreSQL where they provide evidence of relevant behaviour. No fixed test count, coverage target or requirement to test every feature at every level.
+
+Test important user flows, validation, role and ownership restrictions, business rules and data integrity. Use real PostgreSQL for material relational constraints, transactions and concurrency risks such as preventing double booking or incorrect credit balances. A double or mock is not evidence of real SQL behaviour.
+
+Choose a small, sufficient set of tests for each change. Reuse existing coverage instead of duplicating it. Run broader regression and E2E checks only when the change or a requested block closure warrants them. Do not routinely test remote infrastructure failures, uncertain commit acknowledgements or every hypothetical combination of faults.
+
+Do not introduce custom verification frameworks, cryptographic snapshots of the entire schema, exhaustive permission matrices or tests of the test harness without a demonstrated need. A correct migration, focused structural/permission checks and relevant integration tests are normally sufficient. Existing helpers may be simplified or removed when their coverage is redundant, while preserving meaningful security and integrity checks.
+
+If an implementation requires disproportionate auxiliary code or significantly exceeds the requested scope, stop and explain the trade-off before proceeding.
 
 ## Traceability
 
@@ -82,8 +96,8 @@ Use bounded, verifiable changes within an iterative block: **definition → desi
 ### DEVELOPMENT (default)
 
 - Consult only the documentation sections relevant to the requested change.
-- Implement the requested scope and add or update tests where necessary.
-- Run focused tests and other checks justified by the change's risk.
+- Implement only the requested scope; add or update tests for relevant behaviour and risks, not speculative cases.
+- Run focused tests and checks justified by the change's risk. Reuse valid existing evidence.
 - Do not automatically update the development log, planning, RFTP or other documents for each intermediate change. Update documentation when explicitly requested or necessary to prevent an unsafe or misleading instruction; otherwise consolidate it at block closure.
 - Do not routinely run full suites, E2E tests, database reconstructions, general audits or global documentation checks.
 - Finish with a brief summary of changes, checks and remaining work.
@@ -98,17 +112,17 @@ Use bounded, verifiable changes within an iterative block: **definition → desi
 ### BLOCK CLOSURE (only when explicitly requested)
 
 - Review the combined changes in the block.
-- Run the relevant integration, regression and security checks, reusing valid results under the common rules below.
-- Update the development log, planning, traceability and affected documents where needed to reflect the actual state.
+- Run only the integration, regression and security checks relevant to the block, reusing valid results.
+- Record a concise development-log entry and update planning, traceability or other documents only where the actual state requires it.
 - Validate changed Markdown, relevant links and `git diff --check`.
 - Prepare a coherent logical unit for the user's manual commit; report evidence, limitations and remaining work.
 
 ### Common rules
 
 - Preserve all confirmed functional and technical decisions. Stop and report contradictions or new decisions requiring approval before proceeding with dependent work.
-- No mode permits omitting checks necessary for security, authorization, integrity or migrations. Choose verification by risk, even when it exceeds the usual focused checks.
+- Preserve the checks necessary for security, authorization, relational integrity and migrations, proportionate to identifiable risks. Do not add exotic safeguards or exhaustive verification by default.
 - Reuse valid results for the same code state and relevant environment. Do not repeat costly checks unless changes, failures or unresolved risks invalidate their coverage; identify reused results accurately.
-- Keep the existing evidence and temporary-results policy in every mode.
+- Keep test outputs disposable and distinguish real execution from mocks, historical results and unexecuted checks.
 - The user controls staging, commits and publication under the Git policy below.
 
 ## Documentation rules
@@ -122,6 +136,8 @@ Before modifying a document in `docs/`:
 - avoid unnecessary duplication
 - preserve coherence with the rest of the project documentation
 
+Maintain one authoritative location for each definition or decision. In other documents, give brief context and an internal link instead of copying long explanations. Prefer concise, useful documentation over exhaustive implementation narratives; preserve unique decisions, constraints and traceability.
+
 Do not present functionality, infrastructure or tests as implemented, executed or verified without evidence. Distinguish planned tests and documentary checks from application test results.
 
 Apply documentation updates according to the active operating mode and authorized scope. When updating related documents, preserve coherence and traceability without duplicating information. Report discrepancies requiring a change to a confirmed decision before making that change; do not silently redefine it.
@@ -130,7 +146,7 @@ Apply documentation updates according to the active operating mode and authorize
 
 DEVELOPMENT and SMALL FIX do not require a separate final documentation review or automatic tracking updates. Mention known documentary follow-up briefly when relevant, without launching a broader review. Complete explicitly requested documentation work within the task.
 
-At BLOCK CLOSURE, review the block's documentation impact and update [the development log](docs/10_bitacora_de_desarrollo.md) with work actually performed, evidence, limitations and remaining work. Distinguish current execution, reused valid results, historical evidence, controlled doubles, documentary checks and unexecuted checks. Update planning, RFTP, traceability and other affected documents only where their content or status needs to change; do not update every document indiscriminately.
+At BLOCK CLOSURE, update [the development log](docs/10_bitacora_de_desarrollo.md) with a short entry covering what was implemented, the relevant checks actually run and their outcome, significant incidents or deviations, pending work and an available commit reference. Link to the authoritative details instead of reproducing test reports. Expand only when a decision or incident needs explanation. Update other documents only when their content or status genuinely changes.
 
 Do not require documenting the task's own commit hash. If it does not exist yet, omit the reference or leave it pending. An available, verified reference may be added during a later substantive documentation update; never require a separate commit solely to record it. Never invent dates, recorded actual hours, test results or commit hashes, or infer execution dates or effort from Git timestamps or estimates.
 
@@ -234,6 +250,6 @@ Each commit should represent one logical unit of change.
 
 ## Agent behaviour expectations
 
-Follow the selected operating mode and reuse valid context and verification results. Keep intermediate work focused; do not turn a small correction into a block closure. Mention affected requirements, documentary follow-up or pending decisions only when useful for understanding the change.
+Follow the selected operating mode and reuse valid context and verification results. Keep intermediate work focused; do not turn a small correction into a block closure. Do not turn an isolated failure into a broad audit or new defensive subsystem. Mention affected requirements, documentary follow-up or pending decisions only when useful for understanding the change.
 
 If the request is underspecified and the missing detail could affect functional correctness, stop and ask for clarification or report the ambiguity instead of guessing.

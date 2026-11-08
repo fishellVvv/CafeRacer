@@ -1,61 +1,63 @@
-# 12 · Auditoría de evidencias y resultados
+# 12 · Política de evidencias y verificación
 
-**Estado:** POLÍTICA APROBADA E IMPLEMENTADA — QUINCE EVIDENCIAS RETIRADAS Y RECUPERABLES DESDE GIT; VERIFICACIONES REGISTRADAS; REVISIÓN DEL USUARIO PENDIENTE.
+**Estado:** POLÍTICA REVISADA. Simplificación de las herramientas auxiliares pendiente de ejecución.
 
-La gestión distingue el código y las entradas reproducibles de los resultados de una ejecución. La memoria constituye el entregable académico principal; requisitos, pruebas ejecutables, bitácora y Git mantienen la trazabilidad sin exigir un archivo permanente por ejecución. La política no amplía funcionalidades, contratos ni requisitos y no cierra incrementos.
+## 1. Criterios generales
 
-## 1. Política de generación y conservación
+Las pruebas y evidencias de CafeRacer deben ser suficientes para acreditar el funcionamiento de la aplicación, sus reglas de negocio y las competencias de DAW, con una complejidad proporcionada a su finalidad académica.
 
-1. Versionar pruebas, herramientas, migraciones, políticas SQL, fixtures, semillas y datos de entrada necesarios. Mantener `backend/db/schema.sql` como representación generada y versionada conforme a AT-05; las migraciones siguen siendo la fuente de verdad. `establishments-demo.json` es una entrada, no una evidencia prescindible.
-2. Sobrescribir resultados corrientes en `<workspace>/test-results/<suite>/latest.json`, excluidos por la regla existente `test-results/`. Conservar dentro de cada ejecución sus casos, rondas, fallos, fuentes, alcance y comprobación final de limpieza; no leer ni anexar ejecuciones anteriores.
-3. Reservar `frontend/test-results/playwright/` para el resultado y las capturas E2E. Su limpieza automática no alcanza a las otras suites. Las capturas son artefactos de fixtures, no patrones de referencia visual.
-4. Conservar excepcionalmente un resultado solo mediante decisión explícita y justificada. Antes de repetir una ejecución fallida que deba investigarse, seleccionar y exportar expresamente el artefacto necesario; no hay archivado automático ni incorporación automática a Git. Esta intervención no crea copias externas ni carpetas históricas.
-5. Registrar en bitácora conclusiones, incidencias, comandos y límites, evitando duplicar informes completos. Una ejecución nueva identifica sus fuentes reales y no se atribuye a un arnés anterior.
+Se aplicarán los siguientes criterios:
+
+- Conservar en Git el código, las pruebas ejecutables, las migraciones, las semillas y los datos de entrada necesarios para reproducir comprobaciones.
+- Mantener los resultados rutinarios de pruebas como archivos temporales excluidos del repositorio.
+- Utilizar las herramientas establecidas en AT-17 según la naturaleza y el riesgo de cada funcionalidad.
+- Evitar pruebas redundantes, verificaciones exhaustivas sin justificación y sistemas auxiliares dedicados a comprobar otros verificadores.
+- Registrar los resultados e incidencias relevantes de forma resumida en la bitácora, sin reproducir informes completos.
+- No atribuir pruebas ejecutadas, funcionamiento real o despliegues sin evidencia verificable.
 
 ## 2. Inventario retirado y recuperación
 
-Los trece JSON y dos PNG sumaban 2601564 bytes. Antes de cada retirada se comprobó que el contenido íntegro coincidía byte a byte mediante SHA-256 con el objeto recuperado del commit `86e8724459955c3361d89abcea62e343b877691a`. No se reescribieron hashes, resultados ni fallos. Las tres evidencias SQL trasladadas durante la reorganización se recuperan desde sus rutas originales `backend/db/tests/`; los restantes archivos mantienen su ruta histórica. No se depende de que el traslado haya sido confirmado en Git.
+Durante el desarrollo se retiraron del árbol de trabajo quince archivos de resultados históricos: trece JSON y dos PNG, con un tamaño conjunto de 2.601.564 bytes.
 
-Todos los archivos de la tabla han sido retirados del árbol actual. Los enlaces conducen al contenido histórico; la última columna identifica la salida corriente ignorada, no una migración del historial.
+Su recuperación se comprobó frente al commit `86e8724459955c3361d89abcea62e343b877691a`. El [inventario histórico completo](https://github.com/fishellVvv/CafeRacer/blob/b14470f02c6b5c1aa213ad755f95bf528ecc02c3/docs/12_auditoria_de_evidencias.md#2-inventario-retirado-y-recuperación) conserva las rutas originales y las referencias de recuperación.
 
-| Archivo retirado del árbol actual | Contenido original en Git | Salida corriente |
-| --- | --- | --- |
-| `backend/tests/evidence/db/initial-schema-validation.results.json` | [Recuperar](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/db/tests/initial-schema-validation.results.json) | `backend/test-results/initial-schema-validation/latest.json` |
-| `backend/tests/evidence/db/app-privileges-validation.results.json` | [Recuperar](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/db/tests/app-privileges-validation.results.json) | `backend/test-results/app-privileges-validation/latest.json` |
-| `backend/tests/evidence/db/transaction-locks-validation.results.json` | [Recuperar](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/db/tests/transaction-locks-validation.results.json) | `backend/test-results/transaction-locks-validation/latest.json` |
-| `backend/db/security/development-materialization.results.json` | [Recuperar](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/db/security/development-materialization.results.json) | `backend/test-results/development-materialization/latest.json` |
-| `backend/db/security/reproduction-materialization.results.json` | [Recuperar](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/db/security/reproduction-materialization.results.json) | `backend/test-results/reproduction-materialization/latest.json` |
-| `backend/db/seeds/minimal-demo.results.json` | [Recuperar](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/db/seeds/minimal-demo.results.json) | `backend/test-results/minimal-demo/latest.json` |
-| `backend/db/seeds/minimal-demo.repro.results.json` | [Recuperar](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/db/seeds/minimal-demo.repro.results.json) | `backend/test-results/minimal-demo-repro/latest.json` |
-| `backend/db/seeds/establishments-demo.results.json` | [Recuperar](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/db/seeds/establishments-demo.results.json) | `backend/test-results/establishments-demo/latest.json` |
-| `backend/db/seeds/establishments-demo.http.results.json` | [Recuperar](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/db/seeds/establishments-demo.http.results.json) | `frontend/test-results/establishments-demo-http/latest.json` |
-| `backend/tests/evidence/establishments-postgres.results.json` | [Recuperar](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/tests/evidence/establishments-postgres.results.json) | `backend/test-results/establishments-postgres/latest.json` |
-| `frontend/tests/evidence/establishment-detail-live.results.json` | [Recuperar](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/frontend/tests/evidence/establishment-detail-live.results.json) | `frontend/test-results/establishment-detail-live/latest.json` |
-| `frontend/tests/evidence/establishments-postgres.results.json` | [Recuperar](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/frontend/tests/evidence/establishments-postgres.results.json) | `frontend/test-results/establishments-postgres/latest.json` |
-| `frontend/tests/evidence/establishments-browser.results.json` | [Recuperar](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/frontend/tests/evidence/establishments-browser.results.json) | `frontend/test-results/playwright/latest.json` |
-| `frontend/tests/evidence/establishments-desktop.png` | [Recuperar](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/frontend/tests/evidence/establishments-desktop.png) | `frontend/test-results/playwright/establishments-desktop.png` |
-| `frontend/tests/evidence/establishments-mobile.png` | [Recuperar](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/frontend/tests/evidence/establishments-mobile.png) | `frontend/test-results/playwright/establishments-mobile.png` |
+Este registro documenta una actuación pasada. No establece la obligación de mantener mecanismos adicionales de archivo, compresión, comprobación criptográfica o recuperación de resultados en futuras intervenciones.
 
-Para consultar contenido textual puede utilizarse `git show 86e8724459955c3361d89abcea62e343b877691a:ruta/original`; las rutas exactas figuran en los enlaces. La recuperación no requiere alterar ni reescribir historial. Para binarios debe emplearse una extracción que conserve los bytes, evitando redirecciones de texto que cambien codificación. El codec histórico también está en [Git](https://github.com/fishellVvv/CafeRacer/blob/86e8724459955c3361d89abcea62e343b877691a/backend/db/evidence.mjs): permite interpretar los cuatro JSON compactados `caferacer-evidence-v1`, incluidas sus referencias SHA-256. El módulo actual `backend/db/evidence.js` solo gestiona resultados corrientes y ejecución CLI segura.
+Git constituye el mecanismo de conservación del historial del proyecto. Los resultados temporales no necesitan versionarse ni archivarse sistemáticamente.
 
-## 3. Referencias y verificaciones independientes
+## 3. Verificación técnica
 
-La materialización ya no lee resultados históricos de esquema, permisos o carga mínima. El [contrato técnico](../backend/db/verification-contract.js) contiene las referencias SQL aprobadas y seis huellas: cinco conjuntos del catálogo y la matriz efectiva completa de permisos. Se proyectó de las últimas verificaciones satisfactorias conservadas en Git, sin obtener expectativas de la base inspeccionada. No contiene ejecuciones, fechas, puertos, procesos o instantáneas. Su modificación exige revisión explícita; no debe regenerarse para aceptar un estado inesperado.
+Las comprobaciones deben centrarse en los comportamientos y restricciones relevantes para cada incremento.
 
-El [módulo compartido](../backend/db/verification.js) consulta y valida columnas, tipos, nulabilidad, identidades, valores predeterminados, restricciones y sus definiciones/acciones, índices y predicados, migraciones y extensión. La comparación de permisos incluye columnas, tablas, propietarios, acceso efectivo al propietario, secuencias, atributos de ambos roles, ámbito y ACL predeterminadas. La serialización ordena claves de objetos y conserva todos los valores y el orden de arrays. Los recuentos se calculan del catálogo actual; no sustituyen la comparación exhaustiva. Las huellas son referencias de integridad, no firmas ni protección frente a la modificación conjunta del código y contrato.
+En PostgreSQL se conservarán las verificaciones necesarias para demostrar que las migraciones funcionan, que las restricciones importantes se aplican, que los permisos son adecuados y que las operaciones transaccionales mantienen la integridad de los datos.
 
-La reproducción comprueba directamente los datos mínimos y la fuente SQL, sin exigir un resultado histórico satisfactorio ni fijar el hash del cargador a una versión antigua. Se comparten las verificaciones de titulares, cuentas, datos públicos, nulos y recuentos. Esto prueba el estado persistente esperado; no reconstruye la cronología de su carga.
+No se exigirá mantener huellas SHA-256 del catálogo completo, contratos criptográficos de verificación ni comprobaciones exhaustivas de cada columna, índice o privilegio como condición general para desarrollar nuevas funcionalidades.
 
-La idempotencia se compara dentro de dos aplicaciones de la política en una transacción de pruebas revertida. La etapa explícita `cycle` compara catálogo anterior/posterior, comprueba `down`, ejecuta `up` mediante Dbmate y restaura la política validada en `caferacer_test` vacía. Las verificaciones ordinarias no declaran haber ejecutado estas operaciones. Se conservan guardas de destino y ausencia de datos, transacciones, bloqueo de migración, ausencia de volcado y limpieza. Los módulos CLI no leen configuración privada, conectan ni escriben al importarse.
+Los verificadores existentes podrán simplificarse o retirarse mediante una refactorización específica, conservando las comprobaciones relevantes y la seguridad de los procedimientos de migración.
 
-## 4. Verificación y límites
+Las operaciones destructivas de prueba solo podrán realizarse sobre una base aislada y expresamente autorizada. Los procedimientos deben proteger los datos, las credenciales y los entornos que no formen parte de la intervención.
 
-La [bitácora de esta intervención](10_bitacora_de_desarrollo.md#política-de-evidencias-y-verificaciones-independientes) recoge los resultados reales: comparación con las referencias de Git, alteraciones negativas en memoria, cambios SQL acotados y revertidos en pruebas, baterías estructurales/de permisos/concurrencia, reconstrucción, datos mínimos, integraciones y dos ejecuciones Chrome. La [guía local](11_entorno_local.md#8-formato-y-procedencia-de-las-evidencias) concentra los comandos operativos. Los informes locales actuales siguen siendo temporales y pueden ser sustituidos en la siguiente ejecución.
+## 4. Resultados y trazabilidad
 
-La [limitación histórica de procedencia](11_entorno_local.md#81-limitación-de-procedencia-del-arnés-estructural) permanece: no se ha recuperado el arnés exacto de los 1030 casos antiguos. La ejecución actual del código modificado se registra separadamente y no demuestra qué cambió entre versiones históricas. Tampoco se acredita el protocolo global de concurrencia, CI, despliegue ni automatización administrativa completa de roles y bases.
+Las pruebas se ejecutarán conforme a AT-17 y a las instrucciones operativas de `AGENTS.md`, seleccionando las comprobaciones pertinentes para cada cambio.
 
-La comparación del catálogo sigue vinculada a la representación de PostgreSQL 18 y `btree_gist` 1.8. Un cambio relevante de versión, entorno o esquema requiere revisar las referencias sin ignorar diferencias automáticamente. No se modifican migraciones aplicadas, política SQL, datos de entrada ni memoria académica. La memoria podrá incorporar la justificación de esta separación, los resultados reales y sus límites al actualizarse; no debe equiparar conservar un JSON con verificar la versión actual. El commit de la intervención permanece pendiente del usuario.
+Los resultados rutinarios se conservarán, cuando sea necesario, en las ubicaciones temporales `test-results/`, excluidas de Git. No se requiere generar un informe persistente por cada ejecución.
 
-## 5. Extensión técnica de sesiones en I02
+La [bitácora de desarrollo](10_bitacora_de_desarrollo.md) registrará de forma concisa:
 
-La infraestructura de sesiones conserva intactas las cinco huellas funcionales y la matriz de privilegios de I00.2. La validación de migraciones separa explícitamente el prefijo histórico y la cadena de dos versiones, exigiendo correspondencia entre versión técnica y tabla. `session-verification.js` contiene expectativas revisadas del DDL y de los privilegios técnicos; no se calculan desde la base inspeccionada. Los nuevos hashes fijan solo las fuentes SQL de sesiones. Las pruebas y verificadores distinguen las 23 tablas funcionales de las técnicas, rechazando objetos, versiones, índices o permisos inesperados. La aplicación de esta ampliación y sus pruebas se registran en la [bitácora](10_bitacora_de_desarrollo.md#i02--primera-etapa-infraestructura-de-sesiones-y-csrf), sin alterar evidencias antiguas ni atribuirles cobertura de sesiones. Los resultados de `sessions-postgres`, `sessions-infrastructure` y `sessions-development` siguen siendo salidas ignoradas y sobrescritas, sin tokens, cookies ni credenciales.
+- Funcionalidad o modificación realizada.
+- Comprobaciones relevantes ejecutadas y resultado.
+- Incidencias o decisiones significativas.
+- Trabajo pendiente y referencia de commit disponible.
+
+Los informes históricos conservan su valor como evidencia de las ejecuciones originales. No demuestran por sí mismos el estado de versiones posteriores.
+
+## 5. Aplicación y transición
+
+Esta política sustituye las obligaciones anteriores de verificación exhaustiva, pero no elimina automáticamente las herramientas ya implementadas.
+
+La simplificación del código auxiliar se realizará de forma controlada, sin modificar las funcionalidades, la arquitectura, el modelo de datos ni las reglas de negocio confirmadas.
+
+La [guía del entorno local](11_entorno_local.md) deberá adaptarse a los procedimientos de verificación que finalmente se conserven. Hasta entonces, sus descripciones históricas no constituyen una exigencia de perpetuar la infraestructura existente.
+
+Las decisiones técnicas y la estrategia general de pruebas permanecen definidas en [AT-17](06_arquitectura.md#92-at-17--estrategia-de-pruebas). La presente política concreta su aplicación proporcionada y la conservación de evidencias.

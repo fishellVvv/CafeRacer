@@ -1,5 +1,7 @@
 # 11 · Reproducción del entorno PostgreSQL local
 
+> **Nota sobre la política de verificación:** los procedimientos descritos en este documento reflejan la infraestructura actualmente implementada. La política vigente de pruebas y evidencias se establece en `AGENTS.md` y [docs/12](12_auditoria_de_evidencias.md), y no exige perpetuar los verificadores exhaustivos existentes. Durante la simplificación de las herramientas auxiliares se actualizarán los procedimientos afectados, manteniendo la seguridad de las operaciones sobre las bases de datos. Hasta entonces, las instrucciones de ejecución deben interpretarse conforme al código realmente disponible.
+
 **Estado:** REPRODUCCIÓN DE ESQUEMA, PERMISOS Y DATOS EJECUTADA DESDE UNA BASE LOCAL VACÍA; PREPARACIÓN ADMINISTRATIVA PREVIA MANUAL; REVISIÓN Y CIERRE DE I00.2 PENDIENTES.
 
 Este procedimiento reúne las concreciones locales de I00.2 sin sustituir el [modelo de datos](05_modelo_de_datos.md), AT-05, AT-18 y AT-21 de la [arquitectura](06_arquitectura.md) ni las [evidencias de ejecución](10_bitacora_de_desarrollo.md#i002--materialización-y-validación-local). La configuración se verificó en desarrollo y pruebas y se ha reproducido integralmente desde `caferacer_repro` vacía según el apartado 7. Los roles y esa base fueron preparados previamente por el usuario; no se acredita automatización administrativa completa ni aprovisionamiento desde un clúster vacío.
@@ -65,11 +67,11 @@ Consultar `pg_available_extension_versions` para confirmar `btree_gist` antes de
 
 Preparar localmente estos archivos, excluidos de Git mediante `.env` y `.env.*`:
 
-| Archivo | Contenido y destino |
-| --- | --- |
-| `backend/.env.dbmate` | `DATABASE_URL` local de `caferacer_dev` como `caferacer_migrator` |
-| `backend/.env.dbmate.test` | `DATABASE_URL` local de `caferacer_test` como `caferacer_migrator` |
-| `backend/.env` | `PGHOST`, `PGPORT`, `PGDATABASE=caferacer_dev`, `PGUSER=caferacer_app` y `PGPASSWORD` privada; conservar las variables de arranque del backend |
+| Archivo                    | Contenido y destino                                                                                                                            |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backend/.env.dbmate`      | `DATABASE_URL` local de `caferacer_dev` como `caferacer_migrator`                                                                              |
+| `backend/.env.dbmate.test` | `DATABASE_URL` local de `caferacer_test` como `caferacer_migrator`                                                                             |
+| `backend/.env`             | `PGHOST`, `PGPORT`, `PGDATABASE=caferacer_dev`, `PGUSER=caferacer_app` y `PGPASSWORD` privada; conservar las variables de arranque del backend |
 
 Los URI deben codificar correctamente los caracteres reservados de las credenciales y utilizar el destino local previsto. Los ejecutores restringen el host a loopback y las opciones del URI a `sslmode`; comprobar la configuración real de TLS local en lugar de copiar valores remotos. El host y puerto de la aplicación deben coincidir con los del migrador. Los ejecutores de pruebas y de carga mínima reconstruyen la conexión de aplicación sobre el destino de pruebas verificado y utilizan únicamente su usuario y contraseña de `.env`, sin heredar `PGDATABASE=caferacer_dev`. Las opciones explícitas de reproducción del apartado 7 validan primero ese URI de pruebas y sustituyen únicamente la base por `caferacer_repro`, sin conectarse a `caferacer_test` ni editar archivos privados. No mostrar archivos privados ni URI en salidas o registros.
 
