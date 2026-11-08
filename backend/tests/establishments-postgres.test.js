@@ -115,7 +115,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-48 with
       const query = vi.spyOn(api.pool, "query");
       try {
         for (const [value, code] of [["0", "out_of_range"], ["01", "invalid_format"], ["-1", "invalid_format"],
-          ["+1", "invalid_format"], ["1.0", "invalid_format"], ["1e2", "invalid_format"], ["abc", "invalid_format"],
+          ["+1", "invalid_format"], ["1.0", "invalid_format"], ["1e2", "invalid_format"], ["abc", "invalid_format"], ["1/2", "invalid_format"],
           [" 1", "invalid_format"], ["1\n", "invalid_format"], ["١", "invalid_format"],
           ["9223372036854775808", "out_of_range"], ["9999999999999999999999999", "out_of_range"]]) {
           const body = await get(`/establishments/${encodeURIComponent(value)}`, 400);
