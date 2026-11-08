@@ -2,6 +2,8 @@ import { HttpError } from "../http/http-error.js";
 
 const titles = {
   400: "Solicitud incorrecta",
+  401: "Autenticación requerida",
+  403: "Acceso denegado",
   404: "No encontrado",
   413: "Contenido demasiado grande",
   415: "Tipo de contenido no admitido",

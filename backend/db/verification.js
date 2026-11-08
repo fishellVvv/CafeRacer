@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { verificationContract } from './verification-contract.js';
+import { migrationVersions, verifySessionCatalog } from './session-verification.js';
 
 export function verificationSources() {
-  return Object.fromEntries(['verification.js', 'verification-contract.js'].map(file => [file,
+  return Object.fromEntries(['verification.js', 'verification-contract.js', 'session-verification.js'].map(file => [file,
     createHash('sha256').update(readFileSync(new URL(file, import.meta.url))).digest('hex')]));
 }
 
@@ -18,8 +19,11 @@ export function fingerprint(value) {
 
 export function verifyCatalog(actual) {
   for (const [key, expected] of Object.entries(verificationContract.catalog)) {
-    assert.equal(fingerprint(actual[key]), expected, `Unexpected catalog ${key}; inspect current result`);
+    const value = key === 'migrations' ? actual.migrations.slice(0, 1) : actual[key];
+    assert.equal(fingerprint(value), expected, `Unexpected catalog ${key}; inspect current result`);
   }
+  assert.deepEqual(actual.migrations, actual.sessions ? migrationVersions : migrationVersions.slice(0, 1));
+  if (actual.sessions) verifySessionCatalog(actual.sessions);
   const { columns, constraints, indexes } = actual;
   return { tables: new Set(columns.map(c => c.table_name)).size, columns: columns.length,
     primaryKeys: constraints.filter(c => c.kind === 'p').length,
@@ -41,7 +45,7 @@ export function verifySource(kind, contents) {
     `Unexpected ${kind} source; review the approved verification contract`);
 }
 
-export async function readCatalog(client, tables) {
+export async function readCatalog(client, tables, includeSessions = true) {
   const q = async (text, params) => (await client.query(text, params)).rows;
   const columns = await q(`SELECT c.relname AS table_name,a.attname AS column_name,format_type(a.atttypid,a.atttypmod) AS type,
     a.attnotnull AS not_null,a.attidentity AS identity,pg_get_expr(d.adbin,d.adrelid) AS default_value
@@ -66,6 +70,10 @@ export async function readCatalog(client, tables) {
   const extensions = await q(`SELECT e.extname AS name,e.extversion AS version,n.nspname AS schema
     FROM pg_extension e JOIN pg_namespace n ON n.oid=e.extnamespace WHERE extname='btree_gist'`);
   const catalog = { columns, constraints, indexes, migrations, extensions };
+  if (includeSessions) {
+    const [{ present }] = await q("SELECT to_regclass('public.http_sessions') IS NOT NULL AS present");
+    catalog.sessions = present ? await readCatalog(client, ['http_sessions'], false) : null;
+  }
   return catalog;
 }
 

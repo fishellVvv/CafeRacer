@@ -16,8 +16,11 @@ export const logger = pino({
     paths: [
       "password", "passwordHash", "token", "authorization", "cookie",
       "PGPASSWORD", "DATABASE_URL", "connectionString",
+      "csrfToken", "sessionID", "sid", "secret", "SESSION_SECRET", "session",
       "*.password", "*.passwordHash", "*.token", "*.authorization",
       "*.cookie", "*.connectionString",
+      "*.csrfToken", "*.sessionID", "*.sid", "*.secret", "*.SESSION_SECRET",
+      "headers[\"x-csrf-token\"]", "headers[\"set-cookie\"]", "headers.cookie",
     ],
     remove: true,
   },

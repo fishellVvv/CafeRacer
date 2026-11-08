@@ -3,22 +3,31 @@ import { HttpError } from "./http/http-error.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import { requestContext } from "./middleware/request-context.js";
 import { establishmentsRouter } from "./modules/establishments/establishments.routes.js";
+import { authRouter } from "./modules/auth/auth.routes.js";
+import { pool } from "./db/pool.js";
+import { sessionBoundary } from "./security/sessions.js";
 
-const app = express();
+export function createApp({ sessionConfig, sessionPool = pool, sessionStore } = {}) {
+  const app = express();
+  if (sessionConfig?.trustProxy) app.set('trust proxy', sessionConfig.trustProxy);
 
-app.use(requestContext);
-app.use(express.json());
+  app.use(requestContext);
+  app.use(sessionBoundary({ config: sessionConfig, pool: sessionPool, store: sessionStore }));
+  app.use(express.json());
 
-app.get("/api/v1/health", (req, res) => {
-  res.json({ status: "ok" });
-});
+  app.get("/api/v1/health", (req, res) => {
+    res.json({ status: "ok" });
+  });
 
-app.use("/api/v1/establishments", establishmentsRouter);
+  app.use("/api/v1/establishments", establishmentsRouter);
+  app.use("/api/v1/auth", authRouter);
 
-app.use((_req, _res, next) => {
-  next(new HttpError(404, "No se ha encontrado el recurso solicitado."));
-});
+  app.use((_req, _res, next) => {
+    next(new HttpError(404, "No se ha encontrado el recurso solicitado."));
+  });
 
-app.use(errorHandler);
+  app.use(errorHandler);
+  return app;
+}
 
-export default app;
+export default createApp();

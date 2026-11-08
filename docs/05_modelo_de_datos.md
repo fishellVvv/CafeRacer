@@ -176,7 +176,7 @@ No se considera necesario incorporar un histórico independiente de asignaciones
 - Implementación de los roles administrativos definidos en users.
 - Implementación de las claves y restricciones de asignación del apartado 4.
 - Implementación de la coherencia entre rol y establecimiento asignado, con el `CHECK` físico definido en 5.3.1.
-- Biblioteca, parámetros y pruebas de Argon2id, seleccionado en 5.5; configuración, integración y pruebas de las sesiones de servidor y CSRF confirmados en AT-09 y AT-19.
+- Biblioteca, parámetros y pruebas de Argon2id, seleccionado en 5.5; integración autenticada completa de las sesiones y CSRF de AT-09/AT-19; su infraestructura local parcial se recoge en 6.3 de arquitectura.
 - Implementación de la autorización en el backend.
 - Integración de los cambios administrativos con el registro común de trazabilidad.
 
@@ -2238,7 +2238,7 @@ La autorización se comprobará en el backend: identidad, estado de cuenta, rol,
 | 6         | Implementación y pruebas de las transiciones irreversibles de gestión de rutas y su auditoría, sin marcador adicional de primera publicación                                                                                                                                  |
 | 7         | Validación del protocolo global y de los bloqueos implícitos bajo NO ACTION, sin diferimiento; exclusiones y 51 FK ya materializadas. Cualquier necesidad adicional deberá justificarse sin alterar las decisiones confirmadas                                                |
 
-Argon2id se selecciona en 5.5; biblioteca, parámetros e integración continúan pendientes. AT-09 confirma sesiones de servidor con `express-session` y persistencia PostgreSQL mediante `connect-pg-simple`; AT-19 concreta la estrategia CSRF. Su configuración e implementación siguen pendientes. La futura tabla técnica de sesiones, prevista en AT-09 y coordinada mediante Dbmate, es ajena al catálogo de 23 tablas funcionales y no modifica este modelo.
+Argon2id se selecciona en 5.5; biblioteca, parámetros e integración continúan pendientes. AT-09 confirma sesiones de servidor con `express-session` y persistencia PostgreSQL mediante `connect-pg-simple`; AT-19 concreta la estrategia CSRF. La primera etapa de I02 implementa sesiones técnicas anónimas y CSRF, con pruebas HTTP/PostgreSQL aisladas. La tabla `public.http_sessions`, incorporada mediante una nueva migración Dbmate, es infraestructura ajena al catálogo de 23 tablas, 206 columnas y 51 relaciones funcionales; no modifica este modelo. Autenticación, autorización y ciclo de vida funcional completo permanecen pendientes, conforme a [AT-09 y AT-19](06_arquitectura.md#63-infraestructura-local-de-sesiones-y-csrf-primera-etapa-de-i02).
 
 ### 4.5. Normalización y control de redundancias
 

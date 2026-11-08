@@ -1,0 +1,40 @@
+import session from 'express-session';
+import connectPgSimple from 'connect-pg-simple';
+import { logger } from '../logging/logger.js';
+import { sessionConfiguration } from './session-config.js';
+import { enforceSessionLifetime, IDLE_LIMIT } from './session-lifetime.js';
+import { safeMethods, verifyOrigin, verifyCsrf, csrfFailure } from './csrf.js';
+
+const PgStore = connectPgSimple(session);
+
+export function createSessionStore(pool) {
+  if (!pool || typeof pool.query !== 'function') throw new Error('An explicit PostgreSQL pool is required');
+  return new PgStore({ pool, schemaName: 'public', tableName: 'http_sessions',
+    createTableIfMissing: false, disableTouch: true, pruneSessionInterval: 900,
+    errorLog: (_message, error) => logger.error({ event: 'session.store.failed', err: error }) });
+}
+
+export function sessionBoundary({ config, pool, store } = {}) {
+  let middleware;
+  return (req, res, next) => {
+    const csrfEndpoint = /^\/api\/v1\/auth\/csrf\/?(?:\?|$)/i.test(req.originalUrl);
+    // Existing anonymous public reads need neither a session nor a database round trip.
+    if (safeMethods.has(req.method) && !csrfEndpoint) return next();
+    res.set('Cache-Control', 'no-store');
+    try {
+      const settings = config ?? sessionConfiguration();
+      if (settings.secure && !req.secure) throw csrfFailure();
+      verifyOrigin(req, settings.origin);
+      middleware ??= session({ name: settings.cookieName, secret: settings.secret,
+        store: store ?? createSessionStore(pool), resave: false, saveUninitialized: false, rolling: false,
+        cookie: { httpOnly: true, secure: settings.secure, sameSite: 'lax', path: '/', maxAge: IDLE_LIMIT } });
+      middleware(req, res, error => {
+        if (error) return next(error);
+        enforceSessionLifetime(req, res, error => {
+          if (error) return next(error);
+          try { verifyCsrf(req); next(); } catch (failure) { next(failure); }
+        });
+      });
+    } catch (error) { next(error); }
+  };
+}

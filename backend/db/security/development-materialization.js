@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import pg from 'pg';
 import { resolveBinary } from 'dbmate';
 import { resultFile, writeResult, runCli } from '../evidence.js';
+import { verifySessionPrivileges } from '../session-verification.js';
 import { verificationSources, readCatalog, verifyCatalog, readPrivileges, verifyPrivileges, verifyMinimalDemo, verifySource } from '../verification.js';
 
 async function main() {
@@ -130,6 +131,7 @@ async function main() {
     const actual = await readPrivileges(owner, tables);
     record.privileges = actual;
     verifyPrivileges(actual);
+    if (record.catalog?.sessions) record.sessionPrivileges = await verifySessionPrivileges(owner);
     return { ...actual, matchesVerificationContract: true };
   }
 
@@ -170,6 +172,11 @@ async function main() {
       await owner.query(`SELECT set_config('caferacer.expected_database',$1,true),set_config('caferacer.migrator_role',$2,true),
         set_config('caferacer.app_role',$3,true)`, [databaseName, 'caferacer_migrator', 'caferacer_app']);
       await owner.query(policy);
+      if (record.catalog.sessions) {
+        const sessionPolicy = readFileSync(new URL('./session-privileges.sql', import.meta.url), 'utf8');
+        verifySource('sessionPolicy', sessionPolicy);
+        await owner.query(sessionPolicy);
+      }
       record.privileges = await privileges();
       await owner.query('COMMIT');
       record.policyCommitted = true;

@@ -98,7 +98,7 @@ node backend/db/security/app-privileges.js verify
 
 Ejecutar cada etapa únicamente si la anterior termina con código cero. Los controles rechazan destinos o roles distintos y contenido inesperado. La etapa de desarrollo `verify` contrasta el catálogo y permisos con el contrato técnico independiente aprobado y efectúa lecturas como aplicación. Estos verificadores comprueban la base funcional vacía: ejecutarlos antes de cualquier carga mínima. Las bases actuales ya están materializadas; no repetir sobre ellas las etapas de preparación que exigen ausencia de tablas.
 
-El catálogo esperado consta de 23 tablas y 206 columnas funcionales, 51 FK y versión `20261105195930` en `schema_migrations`. El acceso de aplicación a esta última permanece denegado, igual que DDL y acceso explícito a secuencias. La matriz detallada y sus pruebas se mantienen en AT-18 y en la bitácora, sin duplicarlas aquí.
+El catálogo funcional conserva 23 tablas, 206 columnas y 51 FK, con la migración inicial `20261105195930`. La primera etapa de I02 añade la versión técnica `20261108101921` y `public.http_sessions`, conforme al apartado 10; no se contabiliza como entidad funcional. Los verificadores reconocen explícitamente ambos estados, sin aceptar versiones u objetos desconocidos. El acceso de aplicación a esta última permanece denegado, igual que DDL y acceso explícito a secuencias. La matriz detallada y sus pruebas se mantienen en AT-18 y en la bitácora, sin duplicarlas aquí.
 
 ### 4.1. Generación y versionado de `schema.sql`
 
@@ -237,11 +237,11 @@ La etapa de permisos `test` comprueba dos aplicaciones de la política en una mi
 node backend/tests/db/initial-schema-validation.js cycle
 ```
 
-`cycle` exige `caferacer_test` vacía, esquema y permisos conformes; adquiere el bloqueo de sesión compartido con las integraciones. Compara el catálogo anterior y posterior, comprueba la reversión, reconstruye mediante Dbmate sin volcado y restaura únicamente la política SQL ya aprobada, verificando la igualdad de privilegios. No crea ni elimina bases. Un fallo después de la reversión puede dejar el recorrido incompleto: conservar el informe y revisar antes de cualquier recuperación; no hay reintento automático. Las etapas individuales `down` y `rebuild` siguen disponibles, pero no acreditan por separado una comparación entre ejecuciones.
+`cycle` exige `caferacer_test` con las dos migraciones actuales, tablas funcionales y sesiones vacías, esquema y permisos conformes; adquiere el bloqueo de sesión compartido con las integraciones. Compara el catálogo anterior y posterior, comprueba la reversión, reconstruye mediante Dbmate sin volcado y restaura las políticas SQL funcional y técnica aprobadas, verificando la igualdad de privilegios. No crea ni elimina bases. Un fallo después de la reversión puede dejar el recorrido incompleto: conservar el informe y revisar antes de cualquier recuperación; no hay reintento automático. Las etapas individuales `down` y `rebuild` siguen disponibles, pero no acreditan por separado una comparación entre ejecuciones.
 
 ## 9. Integración pública aislada de I01.5
 
-Las pruebas de API-B01 utilizan exclusivamente la base local existente `caferacer_test`, PostgreSQL 18, migración `20261105195930` y permisos de I00.2. No aprovisionan bases, ejecutan migraciones, modifican ACL ni necesitan privilegios administrativos. Requieren las 23 tablas funcionales vacías y ausencia de otros escritores durante el recorrido. Ante datos u objetos inesperados, el preflight se detiene sin autorizarlos como fixtures ni borrarlos.
+Las pruebas de API-B01 utilizan exclusivamente la base local existente `caferacer_test`, PostgreSQL 18 y la migración funcional de I00.2; tras I02 verifican además la tabla técnica y su migración/permisos, sin incorporarla a las fixtures funcionales. No aprovisionan bases, ejecutan migraciones, modifican ACL ni necesitan privilegios administrativos. Requieren las 23 tablas funcionales vacías y ausencia de otros escritores durante el recorrido. Ante datos u objetos inesperados, el preflight se detiene sin autorizarlos como fixtures ni borrarlos.
 
 ### 9.1. Conexiones y aislamiento
 
@@ -269,7 +269,7 @@ try {
 }
 ```
 
-La suite ordinaria ejecuta frontend y backend mediante Vitest y no requiere PostgreSQL: 117 pruebas de frontend y 23 de backend satisfactorias; se omiten cuatro pruebas React, diez HTTP/SQL y catorce de verificación del contrato sobre PostgreSQL, además de las dos lecturas optativas de desarrollo. Con la variable de integración se ejecutan esos recorridos: 121 de frontend y 47 de backend satisfactorias. Las catorce pruebas del contrato incluyen cambios transaccionales de prueba revertidos; no activar este modo sobre bases que deban conservar datos. No activar `CAFERACER_LIVE_DEMO` ni `CAFERACER_LIVE_DETAIL` en este recorrido: seleccionan comprobaciones independientes sobre desarrollo, no las fixtures aisladas. Los arneses históricos de Node se conservan y se verifican separadamente sin conexión SQL:
+La suite ordinaria ejecuta frontend y backend mediante Vitest y no requiere PostgreSQL: 117 pruebas de frontend y 34 de backend satisfactorias; se omiten cuatro pruebas React, diez HTTP/SQL, catorce del contrato y dieciséis de sesiones sobre PostgreSQL, además de las dos lecturas optativas de desarrollo. Con la variable de integración se ejecutan esos recorridos: 121 de frontend y 74 de backend satisfactorias. Las catorce pruebas del contrato incluyen cambios transaccionales de prueba revertidos; no activar este modo sobre bases que deban conservar datos. No activar `CAFERACER_LIVE_DEMO` ni `CAFERACER_LIVE_DETAIL` en este recorrido: seleccionan comprobaciones independientes sobre desarrollo, no las fixtures aisladas. Los arneses históricos de Node se conservan y se verifican separadamente sin conexión SQL:
 
 ```powershell
 node --test backend/tests/establishments-http.test.js backend/db/seeds/establishments-demo.test.js
@@ -284,3 +284,57 @@ Los resultados históricos se recuperan desde Git: [HTTP/PostgreSQL](https://git
 Cada recorrido termina con las 23 tablas en su estado anterior, sin cambiar esquema, versión de migración ni permisos. Solo pueden avanzar las cuatro secuencias de las entidades de fixtures, cuyos valores anterior/posterior se registran; no se reinician. La conservación se comprueba sobre `caferacer_test`: estos arneses no se conectan a desarrollo, reproducción o servicios remotos. Los errores `500`/`503` se provocan mediante un doble controlado del pool y se comprueba la serialización real de Pino, sin interrumpir PostgreSQL. Los estados técnicos, reintentos y cancelación de React reutilizan las pruebas controladas existentes; no se presentan como fallos inducidos en la base real.
 
 La [bitácora de I01.5](10_bitacora_de_desarrollo.md#i015--integración-y-pruebas-del-recorrido-público) registra cobertura RFTP/API-47, incidencias y resultados. El navegador verifica navegación sin recarga al volver al listado, caché, presentación, fuentes, semántica básica, enlace de salto y ausencia de desbordamiento horizontal en dos anchuras. No equivale a aprobación estética definitiva de IF-02/IF-03, auditoría WCAG completa, lector de pantalla, zoom al 200 %, medición de CLS, dispositivos físicos o matriz multinavegador. Imágenes, proximidad, funciones privadas, despliegue y CI quedan fuera del incremento.
+
+## 10. Sesiones PostgreSQL y CSRF: primera etapa de I02
+
+La [concreción de arquitectura](06_arquitectura.md#63-infraestructura-local-de-sesiones-y-csrf-primera-etapa-de-i02) separa esta preparación de login, registro, estado autenticado y autorización pendientes. `public.http_sessions` contiene tres columnas técnicas y dos índices, sin secuencias ni relaciones funcionales; `schema_migrations` registra las dos versiones. La migración inicial y los permisos funcionales no se modifican.
+
+### 10.1. Actualización aditiva y permisos
+
+Para una base local que ya tenga I00.2 materializado, utilizar el [ejecutor técnico](../backend/db/security/session-infrastructure.js), exclusivamente como migrador. Verifica destino, rol, versión, catálogo, privilegios funcionales y ausencia de objetos inesperados. No exige vaciar los datos funcionales para añadir infraestructura: obtiene sus recuentos/huellas antes y después y rechaza cualquier diferencia. No crea ni elimina bases ni ejecuta down. Ejecutar secuencialmente, continuando solo tras código cero:
+
+```powershell
+# Primero pruebas; --development selecciona explícitamente desarrollo local.
+node backend/db/security/session-infrastructure.js migrate
+node backend/db/security/session-infrastructure.js permissions
+node backend/db/security/session-infrastructure.js verify
+node backend/db/security/session-infrastructure.js migrate --development
+node backend/db/security/session-infrastructure.js permissions --development
+node backend/db/security/session-infrastructure.js verify --development
+```
+
+Estas etapas se han ejecutado en `caferacer_test` y `caferacer_dev`, preservando las 23 tablas y sus datos. Dbmate aplica solo la migración pendiente, con transacciones y bloqueo y sin volcado automático. La [política técnica](../backend/db/security/session-privileges.sql) utiliza los mismos parámetros de destino y roles que la funcional y se aplica en una transacción; concede lectura, inserción y borrado, con actualización exclusiva de contenido/caducidad. No concede DDL, delegación, secuencias ni acceso a migraciones. Para una base nueva vacía, el apartado 4 aplica las dos migraciones y el ejecutor de permisos aplica ambas políticas; la infraestructura de roles/bases sigue requiriendo preparación administrativa previa.
+
+El modo normal de los ejecutores existentes sigue dirigido a su base conocida; los verificadores admiten el prefijo histórico o la cadena actual y validan la correspondencia de la tabla técnica. `caferacer_repro` mantiene las cuatro filas ficticias y el estado histórico inicial: no se ha actualizado en esta etapa ni se ha repetido allí una reproducción desde vacío. Las consultas de verificación no afirman que una base con el prefijo anterior disponga de sesiones. La reversión y reconstrucción completas se han probado solamente en `caferacer_test` vacía; nunca ejecutar `cycle` sobre desarrollo o datos que deban conservarse.
+
+`schema.sql` se ha regenerado expresamente desde pruebas mediante `dump` del ejecutor, que exige `pg_dump` 18 en PATH, sin migraciones adicionales ni cambios de datos. La selección del binario 18.6 se realizó solo para el proceso, como en 4.1. El volcado conserva únicamente DDL y versiones; no incluye sesiones, secretos, propietarios o ACL. No editarlo manualmente:
+
+```powershell
+node backend/db/security/session-infrastructure.js dump
+```
+
+### 10.2. Configuración privada y arranque
+
+[backend/.env.example](../backend/.env.example) documenta los nombres de variables y no contiene credenciales. Además de los parámetros PostgreSQL de 3, `backend/.env` requiere `SESSION_SECRET` privado de al menos 32 bytes aleatorios criptográficos, estable entre reinicios. No imprimirlo ni registrarlo. La preparación local de esta etapa añadió un valor generado con node:crypto cuando no existía y `APP_ORIGIN=http://localhost:5173`, sin alterar credenciales PostgreSQL ni secretos existentes. El archivo permanece excluido de Git. En otros entornos el operador debe aprovisionar su propio secreto privado; no se copia el local ni se genera uno nuevo en cada arranque.
+
+`APP_ORIGIN` debe coincidir exactamente con el origen utilizado por React y su proxy; si Vite utiliza otra URL o puerto, alinear la configuración, sin habilitar comodines. En producción se exige un origen HTTPS explícito. La cookie local HTTP se llama `caferacer.sid`; en producción `__Host-caferacer.sid`, con Secure obligatorio, HttpOnly, SameSite=Lax, Path=/ y sin Domain. Los orígenes HTTPS exigen transporte seguro. `TRUST_PROXY` queda vacío para conexión directa; solo admite IP/CIDR explícitos y acotados de proxies conocidos. No usar true, número de saltos ni redes universales. La topología efectiva y los secretos de producción siguen pendientes de despliegue.
+
+`npm run dev` conserva el arranque conjunto; valida la configuración de sesión antes de escuchar. No crea tablas ni ejecuta migraciones. Las consultas públicas existentes no establecen sesiones. `GET /api/v1/auth/csrf` devuelve solo el token y puede establecer una sesión técnica persistida, sin autenticar. React todavía no integra este endpoint. Las mutaciones exigen el token y Origin válido; si Origin falta, se utiliza Referer del mismo origen. Sin procedencia suficiente se rechazan antes de efectos mediante RFC 9457. Los clientes técnicos de pruebas deben enviar esas cabeceras; no se desactiva la protección para facilitar comprobaciones.
+
+### 10.3. Pruebas y límites de esta etapa
+
+La suite ordinaria usa un almacén doble explícito y no requiere secretos privados ni PostgreSQL. La suite real se activa mediante la variable ya existente y exige la infraestructura actual, las 23 tablas funcionales vacías y ninguna sesión técnica ajena; usa pools independientes y elimina solo los identificadores de sesión creados por la propia prueba. No incorpora el token o la cookie al informe temporal:
+
+```powershell
+node backend/tests/establishments-preflight.js
+$env:CAFERACER_POSTGRES_INTEGRATION = '1'
+try {
+  npm test
+} finally {
+  Remove-Item Env:CAFERACER_POSTGRES_INTEGRATION
+}
+```
+
+El informe se sobrescribe en `backend/test-results/sessions-postgres/latest.json`, excluido de Git. Las herramientas técnicas utilizan `sessions-infrastructure` y `sessions-development` para sus resultados corrientes. Los casos reales prueban persistencia entre instancias, tokens, orígenes, cookies, permisos, caducidad y limpieza; los errores de almacén simulados se identifican como dobles controlados. Las rutas auxiliares de mutación y regeneración solo pertenecen a pruebas, no al producto. Las comprobaciones de producción utilizan un proxy loopback explícito para verificar cabeceras; no acreditan un despliegue TLS o Neon.
+
+Los campos técnicos de actividad preparan ambos límites de API-75, sin renovar por lecturas automáticas. La selección de acciones autenticadas que llamarán explícitamente a `recordSessionActivity` y la diferenciación de navegación frente a refrescos se integrarán con login/React. Las fechas pasadas de fixtures permiten probar la comprobación del servidor sin esperar días; no existe aún un recorrido autenticado real. La limpieza diferida del adaptador funciona mientras vive el proceso; su ejecución periódica en serverless no está acreditada. Login/logout, API-57, invalidación por cambios, Argon2id, limitación de solicitudes y autorización siguen pendientes. La [bitácora](10_bitacora_de_desarrollo.md#i02--primera-etapa-infraestructura-de-sesiones-y-csrf) conserva los resultados y limitaciones exactos.

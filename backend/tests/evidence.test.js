@@ -81,6 +81,7 @@ it('imports all CLI runners without reading private configuration, connecting or
     pg.Client.prototype.connect = () => { throw new Error('Connection during import'); };
     for (const file of [
       'backend/db/security/development-materialization.js', 'backend/db/security/app-privileges.js',
+      'backend/db/security/session-infrastructure.js',
       'backend/db/seeds/minimal-demo.js', 'backend/db/seeds/establishments-demo.js',
       'backend/tests/db/initial-schema-validation.js', 'backend/tests/db/transaction-locks-validation.js',
     ]) await import(new URL(file, 'file:///' + process.cwd().replaceAll('\\\\', '/') + '/'));

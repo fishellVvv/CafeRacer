@@ -7,6 +7,7 @@ import pg from 'pg';
 import { validateApplicationOperations } from '../../tests/db/app-privileges-validation.js';
 import { resultFile, writeResult, runCli } from '../evidence.js';
 import { verificationSources, readPrivileges as readEffectivePrivileges, verifyPrivileges as verifyContractPrivileges, verifySource } from '../verification.js';
+import { migrationVersions, verifySessionPrivileges } from '../session-verification.js';
 
 async function main() {
   // Only this local test target is authorized. Neither PGDATABASE from backend/.env
@@ -87,14 +88,14 @@ async function main() {
   async function emptyData() {
     const actual = await q(`SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname`);
-    assert.deepEqual(actual.map(r => r.relname), [...tables, 'schema_migrations'].sort(), 'Unexpected public objects');
+    assert.deepEqual(actual.map(r => r.relname), [...tables, 'schema_migrations', ...(actual.some(t => t.relname === 'http_sessions') ? ['http_sessions'] : [])].sort(), 'Unexpected public objects');
     const counts = {};
     for (const table of tables) {
       assert.match(table, /^[a-z_]+$/);
       counts[table] = Number((await q(`SELECT count(*) AS n FROM public.${table}`))[0].n);
       assert.equal(counts[table], 0, `Unexpected data in ${table}; refusing fixture tests`);
     }
-    assert.deepEqual(await q('SELECT version FROM public.schema_migrations'), [{ version: '20261105195930' }]);
+    assert.deepEqual(await q('SELECT version FROM public.schema_migrations ORDER BY version'), actual.some(t => t.relname === 'http_sessions') ? migrationVersions : migrationVersions.slice(0, 1));
     return counts;
   }
   async function readPrivileges() {
@@ -179,12 +180,18 @@ async function main() {
     result.connections = { migrator: await identity(owner, 'caferacer_migrator'), app: await identity(app, 'caferacer_app') };
     result.rowsBefore = await emptyData();
     result.before = await readPrivileges();
+    const sessionsInstalled = (await q("SELECT to_regclass('public.http_sessions') IS NOT NULL AS present"))[0].present;
     if (stage === 'apply') {
       await owner.query('BEGIN');
       await owner.query(`SELECT set_config('caferacer.expected_database',$1,true),
         set_config('caferacer.migrator_role',$2,true),set_config('caferacer.app_role',$3,true)`,
       ['caferacer_test', 'caferacer_migrator', 'caferacer_app']);
       await owner.query(policySql);
+      if (sessionsInstalled) {
+        const sessionPolicy = readFileSync(new URL('./session-privileges.sql', import.meta.url), 'utf8');
+        verifySource('sessionPolicy', sessionPolicy);
+        await owner.query(sessionPolicy); await verifySessionPrivileges(owner);
+      }
       result.after = await readPrivileges();
       verifyPrivileges(result.after);
       await owner.query('COMMIT');
@@ -197,6 +204,7 @@ async function main() {
         result.policyChecks = await validatePolicyGuards();
       }
     }
+    if (sessionsInstalled) result.sessionPrivileges = await verifySessionPrivileges(owner);
     result.rowsAfter = await emptyData();
     result.passed = true;
   } catch (error) {

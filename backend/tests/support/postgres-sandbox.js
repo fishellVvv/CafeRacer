@@ -5,6 +5,8 @@ import pg from "pg";
 import { insertFixtures } from "./establishments-fixtures.js";
 import { readTestTarget } from "./postgres-target.js";
 import { repoPath } from "./paths.js";
+import { readCatalog, verifyCatalog, readPrivileges, verifyPrivileges } from "../../db/verification.js";
+import { verifySessionPrivileges } from "../../db/session-verification.js";
 
 const migration = readFileSync(repoPath("backend/db/migrations/20261105195930_initial_schema.sql"), "utf8");
 const tables = [...migration.matchAll(/CREATE TABLE public\.(\w+)\s*\(\s*(\w+)\s/gu)]
@@ -67,9 +69,12 @@ export class PostgresSandbox {
     const { rows: objects } = await this.owner.query(`SELECT c.relname FROM pg_class c
       JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public'
       AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname`);
-    assert.deepEqual(objects.map(r => r.relname), [...tables.map(t => t.table), "schema_migrations"].sort());
+    const catalog = await readCatalog(this.owner, tables.map(t => t.table));
+    verifyCatalog(catalog); verifyPrivileges(await readPrivileges(this.owner, tables.map(t => t.table)));
+    if (catalog.sessions) await verifySessionPrivileges(this.owner);
+    assert.deepEqual(objects.map(r => r.relname), [...tables.map(t => t.table), "schema_migrations", ...(catalog.sessions ? ["http_sessions"] : [])].sort());
     const { rows: versions } = await this.owner.query("SELECT version FROM public.schema_migrations ORDER BY version");
-    assert.deepEqual(versions, [{ version: "20261105195930" }]);
+    assert.deepEqual(versions, catalog.migrations);
     const data = {};
     for (const { table, key } of tables) data[table] = (await this.owner.query(`SELECT count(*)::int AS count,
       encode(sha256(convert_to(COALESCE(jsonb_agg(to_jsonb(t) ORDER BY ${key})::text,'[]'),'UTF8')),'hex') AS sha256
@@ -86,7 +91,7 @@ export class PostgresSandbox {
     const { rows: acl } = await this.owner.query(`SELECT c.relname,c.relkind,c.relacl::text,c.relowner::regrole::text AS owner
       FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' ORDER BY c.relname`);
     const { rows: sequences } = await this.owner.query("SELECT sequencename,last_value FROM pg_sequences WHERE schemaname='public' ORDER BY sequencename");
-    assert.equal(columns.filter(c => c.relname !== "schema_migrations").length, 206);
+    assert.equal(columns.filter(c => !["schema_migrations", "http_sessions"].includes(c.relname)).length, 206);
     assert.equal(constraints.filter(c => c.contype === "f").length, 51);
     return { data, catalogueSha256: hash({ columns, constraints, indexes, versions }), aclSha256: hash(acl), sequences };
   }

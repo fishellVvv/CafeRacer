@@ -5,6 +5,7 @@ import { parseEnv } from 'node:util';
 import pg from 'pg';
 import { z } from 'zod';
 import { resultFile, writeResult, runCli } from '../evidence.js';
+import { readCatalog, verifyCatalog } from '../verification.js';
 
 const dataUrl = new URL('./establishments-demo.json', import.meta.url);
 const evidenceUrl = resultFile('establishments-demo');
@@ -160,8 +161,7 @@ async function main() {
     assert.equal(identity.role, 'caferacer_migrator');
     assert.match(identity.version, /^18\./u);
     record.identity = identity;
-    assert.deepEqual((await client.query('SELECT version FROM public.schema_migrations')).rows,
-      [{ version: '20261105195930' }]);
+    verifyCatalog(await readCatalog(client, tables.map(t => t.table)));
     await client.query(mode === 'verify' ? 'BEGIN READ ONLY' : 'BEGIN ISOLATION LEVEL READ COMMITTED');
     transaction = true;
     await client.query(`SET LOCAL search_path = pg_catalog, public;

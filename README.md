@@ -102,6 +102,8 @@ Ejecutar desde la raíz del repositorio:
 npm run dev
 ```
 
+La configuración privada del backend incluye ahora `SESSION_SECRET` y `APP_ORIGIN`, además de PostgreSQL; puede prepararse desde [backend/.env.example](./backend/.env.example). El arranque valida el secreto y la política de origen/cookies. La tabla técnica de sesiones debe estar migrada y tener sus permisos aplicados según la [guía de sesiones y CSRF](./docs/11_entorno_local.md#10-sesiones-postgresql-y-csrf-primera-etapa-de-i02).
+
 Este comando utiliza `concurrently` para iniciar Vite y Express desde una sola terminal. El proxy de desarrollo redirige `/api` a `http://localhost:3000`; el puerto del backend, configurable con `PORT`, debe coincidir con ese destino. Vite muestra en la terminal la URL del frontend. El arranque no aplica migraciones ni carga datos.
 
 | Comando | Finalidad |

@@ -17,7 +17,7 @@
 
 El bloque desarrolla los contratos de cuentas, sesiones y seguridad dentro del alcance confirmado de [R01 y R02](../03_requisitos_rftp.md#2-resumen-de-requisitos), [CU-06](../04_casos_de_uso.md#cu-06--registrarse-en-caferacer), [CU-07](../04_casos_de_uso.md#cu-07--gestionar-la-sesión-de-usuario), [CU-08](../04_casos_de_uso.md#cu-08--consultar-y-modificar-el-perfil-propio) y [CU-24](../04_casos_de_uso.md#cu-24--administrar-cuentas-y-roles-de-usuario). Sus interfaces relacionadas son IF-11, IF-12, IF-14 e IF-27 de `07` y el recorrido REC-02.
 
-Se conservan la separación entre cuenta, membresía y rol de [actores y permisos](../02_actores_y_permisos.md#1-modelo-general-de-acceso), la tabla `users` y las convenciones de API-B01. AT-07, AT-08, AT-09, AT-14, AT-19 y AT-20 condicionan los contratos; la [arquitectura](../06_arquitectura.md) mantiene sus concreciones de configuración, implementación y verificación pendientes. Este desarrollo no incorpora recuperación de contraseñas olvidadas ni modifica los efectos de CU-24.
+Se conservan la separación entre cuenta, membresía y rol de [actores y permisos](../02_actores_y_permisos.md#1-modelo-general-de-acceso), la tabla `users` y las convenciones de API-B01. AT-07, AT-08, AT-09, AT-14, AT-19 y AT-20 condicionan los contratos; la [arquitectura](../06_arquitectura.md) distingue la infraestructura local de sesiones/CSRF implementada en I02 de la autenticación funcional y el despliegue pendientes. Este desarrollo no incorpora recuperación de contraseñas olvidadas ni modifica los efectos de CU-24.
 
 API-62–API-81 concretan perfil propio, cambios de credenciales, administración y ciclo de vida y seguridad. Las remisiones anteriores de API-52 a API-B02.6 y de API-56, API-60 y API-61 a API-B02.7 quedan desarrolladas en API-68 y API-75–API-81, conservando sus decisiones. API-87 incorpora la protección funcional aprobada de administradores generales. API-B02.8 reúne las concreciones JSON, ejemplos, matriz y escenarios de API-82–API-86; su revisión diferencia definición documental y futuras comprobaciones de AT-21 y AT-17.
 
@@ -425,13 +425,15 @@ Se prohíbe registrar en logs técnicos o auditoría funcional:
 
 El diagnóstico técnico seguirá AT-20, con minimización de información sensible, manteniendo su separación de la auditoría funcional.
 
+La [primera etapa de I02](../06_arquitectura.md#63-infraestructura-local-de-sesiones-y-csrf-primera-etapa-de-i02) implementa la infraestructura de API-53–API-55 y prueba persistencia, cookies, CSRF y primitivas de caducidad. No implementa API-57, registro, login, logout ni la renovación por actividad autenticada real. Las pruebas de regeneración y límites utilizan sesiones técnicas y fixtures; no acreditan el recorrido funcional completo de API-56/API-75 ni resuelven API-76–API-80. Se mantienen los contratos y sus decisiones.
+
 ### Concreciones técnicas pendientes de implementación
 
-- Configurar y comprobar la persistencia de la cookie y del almacenamiento de sesiones, la coordinación de los dos límites temporales y la identificación de actividad real frente a peticiones automáticas, sin fijar aquí un protocolo adicional.
+- Integrar la infraestructura local de cookie/almacenamiento y los dos límites temporales con autenticación real; completar la identificación de actividad frente a peticiones automáticas y verificar el recorrido completo, sin darlo por resuelto por las pruebas técnicas.
 - Verificar la integración compartida de invalidación por credenciales y cambios administrativos con `connect-pg-simple`, y materializar la recuperación y limpieza segura en React.
 - Concretar umbrales, ventanas y mecanismo compartido de limitación de solicitudes, además de configurar y comprobar cabeceras de caché y exclusión de secretos en logs y auditoría.
 - Implementar y verificar la coordinación transaccional de cuentas, reservas, créditos y trazabilidad según el modelo y AT-21. El orden global de bloqueos conserva su estado de propuesta pendiente de validación.
-- Preparar las herramientas y entornos y ejecutar las pruebas pertinentes según AT-17, con PostgreSQL 18 aislado cuando corresponda. API-B02.8 recoge la definición documental de trazabilidad y verificación; no existen aquí evidencias de implementación ni resultados de pruebas ejecutadas.
+- Preparar las herramientas y entornos y ejecutar las pruebas pertinentes según AT-17, con PostgreSQL 18 aislado cuando corresponda. API-B02.8 recoge la definición documental de trazabilidad y verificación; la bitácora distingue las pruebas actuales de infraestructura de la cobertura funcional todavía pendiente.
 
 ## API-B02.8 · Trazabilidad y verificación
 

@@ -5,6 +5,7 @@ import { parseEnv } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import pg from 'pg';
 import { resultFile, writeResult, runCli } from '../../db/evidence.js';
+import { readCatalog, verifyCatalog } from '../../db/verification.js';
 
 async function main() {
   // Focal I00.2 validation, not backend services. Only local caferacer_test is allowed.
@@ -139,13 +140,13 @@ async function main() {
   async function emptyData() {
     const objects = await q(owner, `SELECT relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname='public' AND relkind IN ('r','p','v','m','f') ORDER BY relname`);
-    assert.deepEqual(objects.map(r => r.relname), [...tables, 'schema_migrations'].sort());
+    assert.deepEqual(objects.map(r => r.relname), [...tables, 'schema_migrations', ...(objects.some(t => t.relname === 'http_sessions') ? ['http_sessions'] : [])].sort());
     const counts = {};
     for (const table of tables) {
       counts[table] = Number((await q(owner, `SELECT count(*) AS n FROM public.${identifier(table)}`))[0].n);
       assert.equal(counts[table], 0, `Unexpected data remains in ${table}`);
     }
-    assert.deepEqual(await q(owner, 'SELECT version FROM public.schema_migrations'), [{ version: '20261105195930' }]);
+    verifyCatalog(await readCatalog(owner, tables));
     return counts;
   }
   async function membershipFixture() {

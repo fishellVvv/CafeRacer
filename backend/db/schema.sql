@@ -330,6 +330,17 @@ ALTER TABLE public.files ALTER COLUMN fil_id ADD GENERATED ALWAYS AS IDENTITY (
 
 
 --
+-- Name: http_sessions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.http_sessions (
+    sid character varying CONSTRAINT http_sessions_sid_nn NOT NULL,
+    sess json CONSTRAINT http_sessions_sess_nn NOT NULL,
+    expire timestamp(6) without time zone CONSTRAINT http_sessions_expire_nn NOT NULL
+);
+
+
+--
 -- Name: membership_periods; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1027,6 +1038,14 @@ ALTER TABLE ONLY public.files
 
 
 --
+-- Name: http_sessions http_sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.http_sessions
+    ADD CONSTRAINT http_sessions_pkey PRIMARY KEY (sid);
+
+
+--
 -- Name: memberships mbr_usr_id_uq; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1324,6 +1343,13 @@ CREATE UNIQUE INDEX evi_primary_uq ON public.event_images USING btree (evi_evt_i
 --
 
 CREATE INDEX evt_establishment_time_idx ON public.events USING btree (evt_est_id, evt_starts_at, evt_id);
+
+
+--
+-- Name: http_sessions_expire_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX http_sessions_expire_idx ON public.http_sessions USING btree (expire);
 
 
 --
@@ -1928,4 +1954,5 @@ ALTER TABLE ONLY public.users
 --
 
 INSERT INTO public.schema_migrations (version) VALUES
-    ('20261105195930');
+    ('20261105195930'),
+    ('20261108101921');
