@@ -1,6 +1,7 @@
 import request from 'supertest';
 import session from 'express-session';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as application from '../src/app.js';
 import { sessionConfiguration } from '../src/security/session-config.js';
 import { IDLE_LIMIT, ABSOLUTE_LIMIT, sessionDeadline, startAuthenticatedLifetime, recordSessionActivity } from '../src/security/session-lifetime.js';
 import { createTestApp as createApp } from './support/test-app.js';
@@ -112,5 +113,34 @@ describe('HTTP CSRF with a controlled store (no PostgreSQL)', () => {
     expect(cookie).toMatch(/^__Host-caferacer\.sid=/); expect(cookie).toContain('; Secure');
     expect(cookie).toContain('; HttpOnly'); expect(cookie).toContain('; SameSite=Lax');
     expect(cookie).toContain('; Path=/'); expect(cookie).not.toContain('Domain=');
+  });
+
+  it('initializes the Vercel entrypoint with the configured proxy and secure production sessions', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('SESSION_SECRET', secret);
+    vi.stubEnv('APP_ORIGIN', 'https://caferacer.test');
+    vi.stubEnv('TRUST_PROXY', '127.0.0.1,::1');
+    store = new session.MemoryStore();
+    const createApp = application.createApp;
+    // Keep the real entrypoint, configuration and HTTP middleware; only persistence is in memory.
+    const factory = vi.spyOn(application, 'createApp').mockImplementationOnce(options => createApp({ ...options, sessionStore: store }));
+    try {
+      const { default: app } = await import('../src/vercel.js');
+      expect(factory).toHaveBeenCalledWith({ sessionConfig: sessionConfiguration() });
+      expect(app.get('trust proxy')).toBe('127.0.0.1,::1');
+      const insecure = await request(app).get('/api/v1/auth/csrf').expect(403);
+      expect(insecure.headers['set-cookie']).toBeUndefined();
+      const initial = await request(app).get('/api/v1/auth/csrf').set('X-Forwarded-Proto', 'https').expect(200);
+      const cookie = initial.headers['set-cookie'][0];
+      expect(cookie).toMatch(/^__Host-caferacer\.sid=/);
+      for (const attribute of ['; Secure', '; HttpOnly', '; SameSite=Lax', '; Path=/']) expect(cookie).toContain(attribute);
+      expect(cookie).not.toContain('Domain=');
+      const continued = await request(app).get('/api/v1/auth/csrf').set('X-Forwarded-Proto', 'https')
+        .set('Cookie', cookie.split(';')[0]).expect(200);
+      expect(continued.body.csrfToken).toBe(initial.body.csrfToken);
+      // A forwarded header from a peer outside the configured proxy range remains untrusted.
+      app.set('trust proxy', '192.0.2.1/32');
+      await request(app).get('/api/v1/auth/csrf').set('X-Forwarded-Proto', 'https').expect(403);
+    } finally { factory.mockRestore(); vi.unstubAllEnvs(); }
   });
 });
