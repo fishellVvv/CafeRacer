@@ -1,6 +1,14 @@
 import { z } from "zod";
 import { HttpError } from "./http-error.js";
 
+export function validateEmptyQuery(req) {
+  const query = new URLSearchParams(req.originalUrl.split("?")[1] ?? "");
+  if (query.size) throw new HttpError(400, "Esta operación no admite parámetros de consulta.", {
+    errors: [...new Set(query.keys())].map(field => ({ source: "query", field,
+      code: "unknown_field", detail: "Parámetro de consulta no admitido." })),
+  });
+}
+
 const maximumId = "9223372036854775807";
 export const idSchema = z.string().superRefine((value, context) => {
   if (value.length === 0 || /\D/u.test(value) ||

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { HttpError } from "../../http/http-error.js";
 import { idSchema } from "../../http/validation.js";
+export { validateEmptyQuery as validateRegistrationQuery } from "../../http/validation.js";
 import { emailSchema, passwordSchema } from "../../security/credentials.validation.js";
 
 // PostgreSQL TEXT cannot represent NUL. Do not impose undocumented contact limits.
@@ -76,14 +77,6 @@ function validateBody(schema, body, detail) {
         : "El dato no respeta el tipo o formato requerido." }];
   });
   throw new HttpError(422, detail, { errors });
-}
-
-export function validateRegistrationQuery(req) {
-  const query = new URLSearchParams(req.originalUrl.split("?")[1] ?? "");
-  if (query.size) throw new HttpError(400, "Esta operación no admite parámetros de consulta.", {
-    errors: [...new Set(query.keys())].map(field => ({ source: "query", field,
-      code: "unknown_field", detail: "Parámetro de consulta no admitido." })),
-  });
 }
 
 export function validateAdminUsersQuery(req) {
