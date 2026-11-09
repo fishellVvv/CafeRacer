@@ -245,7 +245,7 @@ La cobertura pública conserva listado y ficha, validación previa a SQL, inacti
 
 ## 10. Sesiones PostgreSQL y CSRF: primera etapa de I02
 
-La [primera etapa de arquitectura](06_arquitectura.md#63-infraestructura-local-de-sesiones-y-csrf-primera-etapa-de-i02) introdujo `http_sessions`. El código actual incorpora además registro, login/logout, consulta de sesión, perfil y cambio de credenciales, sus interfaces React y los contadores compartidos de API-80. La [planificación](08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación) distingue este avance del cierre global de I02, la autorización por roles y la administración pendientes.
+La [primera etapa de arquitectura](06_arquitectura.md#63-infraestructura-local-de-sesiones-y-csrf-primera-etapa-de-i02) introdujo `http_sessions`. I02 incorpora registro, login/logout, perfil/credenciales, API-80, consultas administrativas, roles/asignaciones, reactivación e interfaces y retorno REC-02. El [seguimiento](08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación) diferencia el cierre local del alcance implementado de la desactivación completa I06.4, la asignación inicial manual y la infraestructura remota pendientes.
 
 ### 10.1. Actualización aditiva y permisos
 
@@ -276,11 +276,12 @@ Las suites ordinarias utilizan dobles explícitos. La integración real se activ
 ```powershell
 $env:CAFERACER_POSTGRES_INTEGRATION = '1'
 try {
-  npm run test --workspace=backend -- tests/sessions-postgres.test.js tests/auth-postgres.test.js
+  npm run test --workspace=backend -- tests/users-postgres.test.js tests/auth-postgres.test.js tests/sessions-postgres.test.js tests/request-limits-postgres.test.js tests/email-change-postgres.test.js tests/password-change-postgres.test.js tests/admin-users-postgres.test.js tests/administration-postgres.test.js
+  if ($LASTEXITCODE -ne 0) { throw "Backend integration failed" }
   npm run test --workspace=frontend -- tests/integration/login-browser-postgres.test.jsx
 } finally {
   Remove-Item Env:CAFERACER_POSTGRES_INTEGRATION
 }
 ```
 
-Existen suites específicas de registro, perfil integrado en autenticación, cambios de credenciales y limitación de solicitudes. Sus resultados comunicados se registran en la bitácora; esta guía no atribuye una nueva ejecución al código por enumerarlas. Los límites de 14 días de inactividad y 30 absolutos se integran en sesiones autenticadas; las consultas automáticas no renuevan actividad y las operaciones elegibles lo hacen explícitamente. Permanecen pendientes el retorno interno general de REC-02, el resumen completo de Mi cuenta, las funciones de roles/administración, la verificación conjunta de I02 y el comportamiento remoto de los temporizadores de limpieza. La limitación API-80 implementada no acredita por sí sola preparación para producción.
+I02.6 ejecuta las ocho suites backend anteriores y los tres recorridos de la suite Chrome existente; los resultados efectivos se registran en la [bitácora](10_bitacora_de_desarrollo.md#i026--verificación-conjunta-y-cierre-local-de-identidad). Las suites usan fixtures propias, nunca administradores persistentes de desarrollo; no se reconstruye la base ni se ejecutan migraciones. Quedan pendientes API-73/I06.4, la ejecución manual de la asignación del primer administrador, el resumen completo de Mi cuenta y las autorizaciones de módulos futuros, además de despliegue y limpieza remota. IF-27 sigue parcial respecto al cambio de estado y REC-02 solo admite sus tres rutas implementadas.

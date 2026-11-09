@@ -393,15 +393,17 @@ Las siguientes rutas quedan reservadas al administrador general con cuenta activ
 
 `/admin` muestra **IF-34**, como entrada habitual confirmada por P-03 y revisión de N-04; su contenido se concreta en 8.8. El acceso permanece reservado al administrador general, que conserva «Mi cuenta» y `/gestion` para elegir establecimiento. `/admin/establecimientos` mantiene IF-26 para administración estructural. Se reutilizan IF-19 para edición operativa y los elementos de IF-22 para rutas cuando corresponda, sin cambiar permisos ni operaciones locales.
 
+**Implementación parcial de IF-27 en I02:** `/admin/usuarios` permite consulta paginada y detalle, cambios de rol/asignación y reactivación con confirmación, CSRF y recuperación de resultados inciertos. La desactivación completa y su control de interfaz permanecen pendientes de I06.4. El acceso visible conduce directamente a esta pantalla mientras IF-34 siga sin implementar, sin alterar la entrada administrativa final prevista.
+
 ### 4.6. Navegación contextual y transiciones
 
 Los enlaces entre listados y fichas conservan el recurso seleccionado. Las entradas a aparcamiento pueden preseleccionar el establecimiento y los enlaces de eventos, salidas y bloques a la consulta común de reservas conservan el contexto del recurso. El servidor vuelve a comprobar existencia, estado, permisos y reglas de negocio; un filtro de navegación no es una autorización.
 
-El acceso privado sin sesión válida podrá conducir a `/iniciar-sesion` conservando un destino de retorno interno validado. Solo se admitirán destinos de navegación internos seguros: no redirecciones a dominios externos ni destinos relativos a otro origen, como `//otro-dominio`. El mecanismo y nombre del parámetro de retorno quedan pendientes de implementación y verificación.
+El acceso privado sin sesión válida conduce a `/iniciar-sesion` con el parámetro `returnTo`. La implementación verificada en I02 admite exclusivamente las rutas exactas `/cuenta`, `/cuenta/perfil` y `/admin/usuarios`; esta última exige el rol de administrador general confirmado por la sesión. Valores externos, absolutos, duplicados, malformados, rutas no implementadas o con consultas/fragmentos se descartan y utilizan `/cuenta`. Se decodifica una sola vez el parámetro, sin normalizar URLs o segmentos de ruta. Los demás destinos se incorporarán con sus respectivos bloques.
 
 Tras autenticarse, se podrá volver al destino original si continúa existiendo y el usuario está autorizado. **Volver al destino no ejecuta automáticamente la operación pendiente:** reservas, ajustes, transferencias y demás operaciones sensibles deben iniciarse o confirmarse expresamente conforme a sus casos de uso. No se reproducen mutaciones como efecto de una redirección o de recuperar la sesión.
 
-Los cambios de sesión, rol, asignación de establecimiento, membresía o estado de cuenta deberán reflejarse en las opciones y accesos disponibles. Se respetarán la consulta del estado actual al backend y el tratamiento de datos privados temporales de AT-14, incluida su limpieza al cerrar sesión o cambiar de identidad. La forma concreta de actualizar navegación y caché queda pendiente.
+Los cambios de sesión, rol, asignación de establecimiento, membresía o estado de cuenta deberán reflejarse en las opciones y accesos disponibles. I02 implementa la revalidación de entrada, navegación por sesión y limpieza de caché privada al perder o cambiar identidad, rol o asignación, conforme a AT-14. La integración de membresías y recursos todavía no implementados permanece pendiente.
 
 ### 4.7. Acceso protegido y estados especiales
 
@@ -1330,8 +1332,8 @@ Permanecen pendientes:
 
 - Verificación de carga visual, sustitución y rendimiento de las fuentes locales incorporadas en I00.3; aplicación de la base CSS a componentes y pantallas; recursos gráficos y recurso del logotipo definitivos, selección concreta de iconos y adopción técnica de Lucide como biblioteca propuesta; correspondencia cromática de `StatusBadge` neutral y materialización de estados e interacciones.
 - Verificación visual de las escalas CSS y de la interpolación inicial de `clamp()` documentada en arquitectura, breakpoints y adaptación responsive, incluidos objetivos táctiles, uso concreto de Container Queries y comportamiento móvil y accesible de notificaciones; comprobación de contraste, ampliación, movimiento reducido y estabilidad visual en navegador. Cualquier cambio de valores aprobados requerirá revisión previa.
-- Rutas secundarias todavía no cerradas e integración de sesiones, caché, errores y recuperación conforme a los [contratos de API](09_contratos_api.md) ya definidos; otros detalles expresamente abiertos en la documentación estable.
-- Implementación y ejecución de pruebas funcionales, de seguridad, responsive y de accesibilidad, combinando los métodos previstos en 9.3; no se registran como realizadas.
+- Rutas secundarias todavía no cerradas e integración de sesiones, caché, errores y recuperación de ámbitos no implementados conforme a los [contratos de API](09_contratos_api.md) ya definidos; I02 cubre las rutas privadas actuales y REC-02, sin resolver los detalles restantes.
+- Implementación y ejecución de pruebas funcionales, de seguridad, responsive y de accesibilidad de las interfaces restantes, combinando los métodos previstos en 9.3; las verificaciones locales de I02 no acreditan la conformidad global.
 
 El 01/11/2026 queda cerrado el diseño previo de navegación e interfaces, con ambos mapas y el diseño visual representativo revisados y aprobados por el autor. Los pendientes anteriores corresponden a su implementación y comprobación. No declara conformidad WCAG ni funcionalidades implementadas o verificadas.
 

@@ -4562,7 +4562,7 @@ No reabren la definición de requisitos, funciones, tareas y pruebas previstas. 
 ### 4.1 Cuenta y autenticación
 
 - decisión sobre la incorporación y funcionamiento de la recuperación de contraseña
-- implementación y pruebas de los estados de cuenta y roles ya concretados en 5.3.1 del [modelo de datos](05_modelo_de_datos.md#531-identidad-correo-y-asignación-administrativa), con configuración de sesiones según AT-09
+- desactivación completa en I06.4 y ejecución manual de la asignación inicial del primer administrador; las sesiones, roles/asignaciones y reactivación implementados están verificados en I02.6, sin acreditar permisos de módulos futuros
 
 ### 4.2 Membresía
 
@@ -4587,18 +4587,19 @@ Los datos de Sevilla, Málaga y Granada y el [catálogo común de nueve tipos y 
 
 ### 4.6 Trazabilidad
 
-- implementación y pruebas del mecanismo común de auditoría conforme a 5.3.16 y 5.4.13 del [modelo de datos](05_modelo_de_datos.md): los 15 códigos, resumen `TEXT`, objetos `JSONB`, FK específicas y registro único con cargo al establecimiento como principal de la transferencia ya están definidos; permanece pendiente concretar la matriz mínima de campos auditables
+- ampliación del mecanismo común de auditoría a las operaciones restantes conforme a 5.3.16 y 5.4.13 del [modelo de datos](05_modelo_de_datos.md): I02 implementa y verifica auditoría mínima y transaccional de roles/asignaciones y activaciones; los 15 códigos y sus principales están definidos, pero las demás operaciones y sus campos mínimos siguen pendientes
 
 ---
 
 ## 5. Seguimiento de implementación
 
-La relación con código y commits se completará durante el desarrollo.
+La cadena `R → F → T → P → Código → Commit` se consolida progresivamente con referencias existentes. El [cierre I02.6](10_bitacora_de_desarrollo.md#i026--verificación-conjunta-y-cierre-local-de-identidad) acredita la ejecución conjunta del alcance implementado; las pruebas previstas en cada tarea no se presentan como ejecutadas por el mero cierre documental.
 
-No se incluirán referencias hipotéticas antes de que exista una implementación real.
-
-La estructura prevista será:
-
-`R → F → T → P → Código → Commit`
-
-Las funciones, tareas y pruebas previstas ya están documentadas. Se incorporarán progresivamente las referencias al código, los commits y los resultados reales de ejecución conforme avance la implementación, sin presentar el trabajo previsto como realizado.
+| Requisito, función y tareas | Código y pruebas versionadas de referencia | Commits disponibles y límite |
+| --- | --- | --- |
+| R01F01T01–T03 · Registro | [users](../backend/src/modules/users/users.routes.js), [PostgreSQL](../backend/tests/users-postgres.test.js) y [React](../frontend/src/features/auth/RegistrationPage/RegistrationPage.test.jsx) | b6702cb, cdb4a52; sin privilegios administrativos desde el registro |
+| R02F01T01–T03, R02F02T01–T02, R02F03T01 · Sesión y cuenta activa | [auth](../backend/src/modules/auth/auth.routes.js), [sesiones](../backend/tests/sessions-postgres.test.js), [autenticación/perfil](../backend/tests/auth-postgres.test.js) y [límites](../backend/tests/request-limits-postgres.test.js) | b014227, 4f5ebb9, f22db1a, dad0574, b14470f; despliegue pendiente |
+| R01F02T01–T02, R01F03T01–T03, R01F04T01–T02 · Perfil y credenciales | [servicio](../backend/src/modules/users/users.service.js), [correo](../backend/tests/email-change-postgres.test.js), [contraseña](../backend/tests/password-change-postgres.test.js) y [Chrome](../frontend/tests/integration/login-browser-postgres.test.jsx) | a635b84, b03a656, c64f75d, df5046f, 52f5b88, c61cd36; recuperación de contraseña olvidada no definida |
+| R01F05T01, R02F05T01, R02F06T02 · Consulta y acceso administrativo | [controlador](../backend/src/modules/users/users.controller.js) y [pruebas](../backend/tests/admin-users-postgres.test.js) | 74cd2b7; cobertura limitada al ámbito de cuentas |
+| R02F04T01–T04, R01F05T02–T03, R12F01T02, R12F02T01, R12F04T01 · Roles, reactivación y auditoría | [servicio](../backend/src/modules/users/users.service.js), [auditoría](../backend/src/modules/audit/audit.service.js), [integración](../backend/tests/administration-postgres.test.js) e [IF-27](../frontend/src/features/admin/AdminUsersPage/AdminUsersPage.test.jsx) | d882f91, 5876f82, 6b0839c; desactivación completa en I06.4, permisos locales y demás auditorías pendientes |
+| R02F01T03 · Retorno REC-02 | [validación](../frontend/src/features/auth/auth.js) y [recorridos React](../frontend/src/features/auth/LoginPage/LoginPage.test.jsx) | 4c1f596; solo /cuenta, /cuenta/perfil y /admin/usuarios |
