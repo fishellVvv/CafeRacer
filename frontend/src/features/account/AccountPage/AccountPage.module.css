@@ -21,6 +21,7 @@
 
 .navigation {
   display: flex;
+  flex-wrap: wrap;
   align-items: start;
   gap: var(--space-16);
   min-inline-size: 0;
@@ -32,7 +33,7 @@
   display: flex;
   align-items: center;
   min-block-size: var(--size-control-48);
-  inline-size: 100%;
+  flex: 1 1 auto;
   padding: var(--space-12) var(--space-16);
   border-inline-start: var(--stroke-accent) solid var(--color-accent);
   border-radius: var(--radius-8);
@@ -74,5 +75,6 @@
   .page { padding-block-start: var(--space-64); }
   .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); }
   .navigation { flex-direction: column; }
+  .navLink { inline-size: 100%; }
 
 }

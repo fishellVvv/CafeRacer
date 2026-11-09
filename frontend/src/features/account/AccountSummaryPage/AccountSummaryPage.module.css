@@ -14,6 +14,14 @@
   font-weight: var(--font-weight-bold);
 }
 
+.credits { margin-block-start: var(--space-32); }
+.subtitle { font-weight: var(--font-weight-bold); margin-block-end: var(--space-16); }
+.balance { color: var(--color-accent-text); font-weight: var(--font-weight-bold); }
+.link { display: inline-flex; align-items: center; min-block-size: var(--size-control-48); margin-block-start: var(--space-16); color: var(--color-accent-text); text-underline-offset: var(--space-4); }
+.link:hover { color: var(--color-text-primary); }
+.retry { min-block-size: var(--size-control-48); margin-block-start: var(--space-16); padding: var(--space-8) var(--space-16); border: var(--stroke-default) solid var(--color-action-primary); border-radius: var(--radius-8); color: var(--color-on-action-primary); background: var(--color-action-primary); font-weight: var(--font-weight-bold); cursor: pointer; }
+.retry:hover { background: var(--color-action-primary-hover); }
+
 @media (min-width: 48rem) {
   .welcome { padding: var(--space-32); }
 }

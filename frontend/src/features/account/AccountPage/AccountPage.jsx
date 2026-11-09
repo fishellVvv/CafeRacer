@@ -59,6 +59,7 @@ export default function AccountPage() {
         <nav className={styles.navigation} aria-label="Navegación de Mi cuenta">
           <NavLink end to="/cuenta" className={styles.navLink}>Resumen</NavLink>
           <NavLink to="/cuenta/perfil" className={styles.navLink}>Perfil</NavLink>
+          <NavLink to="/cuenta/creditos" className={styles.navLink}>Créditos</NavLink>
         </nav>
         <Outlet context={{ ...session.data.user, beginSessionTransition: () => setTransitionKey(location.key),
           cancelSessionTransition: () => setTransitionKey(null) }} />

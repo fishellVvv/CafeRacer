@@ -9,7 +9,7 @@ const signal = new AbortController().signal, token = "x".repeat(43);
 
 describe("REC-02 returns limited to implemented private pages", () => {
   it("round-trips the implemented paths and checks current administrative permissions", () => {
-    for (const path of ["/cuenta", "/cuenta/perfil", "/admin/usuarios"]) {
+    for (const path of ["/cuenta", "/cuenta/perfil", "/cuenta/creditos", "/admin/usuarios"]) {
       const search = loginPath(path).slice("/iniciar-sesion".length);
       expect(new URLSearchParams(search).get("returnTo")).toBe(path);
       expect(loginReturnPath(search, { ...user, administrativeRole: "general_administrator" })).toBe(path);
@@ -22,7 +22,7 @@ describe("REC-02 returns limited to implemented private pages", () => {
     for (const value of ["https://attacker.test/cu enta", "https://attacker.test/cuenta", "http://localhost:5173/cuenta", "//attacker.test",
       "javascript:alert(1)", "data:text/html,unsafe", "\\attacker.test", "/\\attacker.test", "/cuenta/../admin/usuarios", "/cuenta/./perfil",
       "/cuenta/perfil/", "/CUENTA", "/cuenta?returnTo=//attacker.test", "/cuenta#confirmar", "/%63uenta", "%2Fcuenta",
-      "%252Fcuenta", " /cuenta", "/cuenta\n", "/cuenta\0", "/admin", "/cuenta/creditos", "/api/v1/admin/users/1/activate", ""]) {
+      "%252Fcuenta", " /cuenta", "/cuenta\n", "/cuenta\0", "/admin", "/cuenta/reservas", "/api/v1/admin/users/1/activate", ""]) {
       const search = "?" + new URLSearchParams({ returnTo: value });
       expect(loginReturnPath(search, { ...user, administrativeRole: "general_administrator" })).toBe("/cuenta");
     }

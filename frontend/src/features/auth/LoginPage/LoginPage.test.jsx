@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { BrowserRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../app/App/App.jsx";
+import { balanceKey } from "../../account/credits.js";
 
 const csrf = "x".repeat(43), newCsrf = "y".repeat(43);
 const user = { id: "25", name: "Eva 李", administrativeRole: null, managedEstablishmentId: null };
@@ -26,6 +27,7 @@ const submit = () => userEvent.setup().click(screen.getByRole("button", { name: 
 function setup() {
   const fetch = vi.fn().mockImplementation(async path => {
     if (path === "/api/v1/auth/session") return authenticated();
+    if (path === "/api/v1/credits/me") return Response.json({ balance: 0 });
     throw new Error("Unexpected request");
   }).mockResolvedValueOnce(anonymous()); vi.stubGlobal("fetch", fetch); page(); return fetch;
 }
@@ -33,6 +35,7 @@ function setup() {
 describe("IF-12 with controlled HTTP", () => {
   it.each([
     ["/cuenta", null, "/cuenta"], ["/cuenta/perfil", null, "/cuenta/perfil"],
+    ["/cuenta/creditos", null, "/cuenta/creditos"],
     ["/admin/usuarios", "general_administrator", "/admin/usuarios"],
     ["/admin/usuarios", null, "/cuenta"], ["/admin/usuarios", "establishment_manager", "/cuenta"],
   ])("returns from anonymous %s with verified role %s to %s without replaying operations", async (requested, administrativeRole, expected) => {
@@ -47,6 +50,8 @@ describe("IF-12 with controlled HTTP", () => {
         return Response.json({ user: { ...user, administrativeRole: "general_administrator" } });
       }
       if (path === "/api/v1/users/me") return Response.json({ id: user.id, name: user.name, lastName: "Ríos", phone: "+34 000", email: credentials.email });
+      if (path === "/api/v1/credits/me") return Response.json({ balance: 0 });
+      if (path.startsWith("/api/v1/credits/me/movements?")) return Response.json({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
       if (path.startsWith("/api/v1/admin/users?")) return Response.json({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
       throw new Error(`Unexpected request: ${options.method ?? "GET"}`);
     });
@@ -56,13 +61,14 @@ describe("IF-12 with controlled HTTP", () => {
     await submit(); await waitFor(() => expect(window.location.pathname).toBe(expected));
     if (expected === "/cuenta") await screen.findByRole("heading", { name: "Hola, Eva 李." });
     else if (expected === "/cuenta/perfil") await screen.findByText("+34 000");
+    else if (expected === "/cuenta/creditos") await screen.findByText("Todavía no tienes movimientos de créditos.");
     else await screen.findByText("No hay usuarios en esta página.");
     expect(fetch.mock.calls.filter(([, options]) => options.method && options.method !== "GET").map(([path]) => path)).toEqual(["/api/v1/auth/login"]);
     if (administrativeRole !== "general_administrator") expect(fetch.mock.calls.some(([path]) => path.startsWith("/api/v1/admin/users"))).toBe(false);
   });
 
   it.each([
-    "?returnTo=https%3A%2F%2Fattacker.test%2Fcuenta", "?returnTo=%2F%2Fattacker.test", "?returnTo=%2Fcuenta%2Fcreditos",
+    "?returnTo=https%3A%2F%2Fattacker.test%2Fcuenta", "?returnTo=%2F%2Fattacker.test", "?returnTo=%2Fcuenta%2Freservas",
     "?returnTo=%2Fcuenta%2Fperfil&returnTo=%2Fadmin%2Fusuarios",
   ])("uses /cuenta for an unsafe or unsupported return: %s", async search => {
     window.history.replaceState(null, "", "/iniciar-sesion" + search);
@@ -89,21 +95,25 @@ describe("IF-12 with controlled HTTP", () => {
   });
   it("navigates to /cuenta only after verified login and a fresh private entry check, without persistent storage", async () => {
     const setItem = vi.spyOn(Storage.prototype, "setItem");
-    const fetch = setup().mockResolvedValueOnce(token()).mockResolvedValueOnce(Response.json({ user })).mockImplementation(async path => { if (path === "/api/v1/auth/session") return authenticated(); throw new Error("Unexpected request"); });
+    const fetch = setup().mockResolvedValueOnce(token()).mockResolvedValueOnce(Response.json({ user })).mockImplementation(async path => {
+      if (path === "/api/v1/auth/session") return authenticated();
+      if (path === "/api/v1/credits/me") return Response.json({ balance: 0 });
+      throw new Error("Unexpected request");
+    });
     await fill(); await submit();
     expect(await screen.findByRole("heading", { name: "Hola, Eva 李." })).toBeVisible();
     expect(screen.getByRole("heading", { name: "Mi cuenta", level: 1 })).toHaveFocus();
     expect(window.location.pathname).toBe("/cuenta"); expect(screen.queryByRole("form")).not.toBeInTheDocument();
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/csrf", "/api/v1/auth/login", "/api/v1/auth/session", "/api/v1/auth/session"]);
-    expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll().map(query => query.queryKey)).toEqual([["auth", "session"]]);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/csrf", "/api/v1/auth/login", "/api/v1/auth/session", "/api/v1/auth/session", "/api/v1/credits/me"]);
+    expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll().map(query => query.queryKey)).toEqual([["auth", "session"], balanceKey(user.id)]);
     expect(setItem).not.toHaveBeenCalled(); expect(document.body).not.toHaveTextContent(csrf);
     expect(screen.getByRole("link", { name: "Mi cuenta", exact: true })).toHaveAttribute("href", "/cuenta");
   });
   it("a private destination rechecks its session on each entry without another login", async () => {
-    const fetch = vi.fn().mockImplementation(async () => authenticated()); vi.stubGlobal("fetch", fetch);
+    const fetch = vi.fn().mockImplementation(async path => path === "/api/v1/credits/me" ? Response.json({ balance: 0 }) : authenticated()); vi.stubGlobal("fetch", fetch);
     const first = page(); expect(await screen.findByRole("heading", { name: "Hola, Eva 李." })).toBeVisible();
     first.unmount(); page(); expect(await screen.findByRole("heading", { name: "Hola, Eva 李." })).toBeVisible();
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/session", "/api/v1/auth/session"]);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/session", "/api/v1/credits/me", "/api/v1/auth/session", "/api/v1/credits/me"]);
     expect(screen.queryByLabelText("Contraseña")).not.toBeInTheDocument();
   });
   it.each(["incorrect", "unknown", "inactive"])("shows the identical generic 401 regardless of server details: %s", async kind => {

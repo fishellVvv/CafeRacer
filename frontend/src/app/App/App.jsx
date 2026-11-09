@@ -9,6 +9,7 @@ import LoginPage from "../../features/auth/LoginPage/LoginPage.jsx";
 import AccountPage from "../../features/account/AccountPage/AccountPage.jsx";
 import AccountSummaryPage from "../../features/account/AccountSummaryPage/AccountSummaryPage.jsx";
 import ProfilePage from "../../features/account/ProfilePage/ProfilePage.jsx";
+import CreditsPage from "../../features/account/CreditsPage/CreditsPage.jsx";
 import AdminUsersPage from "../../features/admin/AdminUsersPage/AdminUsersPage.jsx";
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
         <Route path="/cuenta" element={<AccountPage />}>
           <Route index element={<AccountSummaryPage />} />
           <Route path="perfil" element={<ProfilePage />} />
+          <Route path="creditos" element={<CreditsPage />} />
         </Route>
         <Route path="/establecimientos" element={<EstablishmentsPage />} />
         <Route path="/establecimientos/:establecimientoId" element={<EstablishmentDetailPage />} />

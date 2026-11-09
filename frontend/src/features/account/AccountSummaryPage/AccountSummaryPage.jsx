@@ -1,10 +1,33 @@
-import { useOutletContext } from "react-router";
+import { useEffect } from "react";
+import { Link, useOutletContext } from "react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { anonymousSession, replaceSession, sessionKey } from "../../auth/session.js";
+import { balanceOptions } from "../credits.js";
 import styles from "./AccountSummaryPage.module.css";
 
 export default function AccountSummaryPage() {
-  const user = useOutletContext();
+  const user = useOutletContext(), client = useQueryClient();
+  const balance = useQuery(balanceOptions(user.id));
+  const session = client.getQueryData(sessionKey);
+  const unauthorized = balance.error?.status === 401;
+  useEffect(() => {
+    if (unauthorized && session?.authenticated && session.user.id === user.id) {
+      void replaceSession(client, anonymousSession, { expected: session });
+    }
+  }, [unauthorized, session, user.id, client]);
+
+  if (unauthorized) return <p role="status">Actualizando el acceso…</p>;
   return <section className={styles.welcome} aria-labelledby="account-welcome">
     <h2 id="account-welcome" className={styles.title}>Hola, {user.name}.</h2>
     <p>Has accedido a tu espacio personal.</p>
+    <section className={styles.credits} aria-labelledby="summary-credits">
+      <h3 id="summary-credits" className={styles.subtitle}>Créditos</h3>
+      {balance.isPending || balance.isFetching ? <p role="status">Cargando tu saldo…</p>
+        : balance.isError ? <>
+          <p role="alert">No se ha podido consultar tu saldo.</p>
+          <button type="button" className={styles.retry} onClick={() => balance.refetch()}>Reintentar saldo</button>
+        </> : <p className={styles.balance}>Saldo disponible: {new Intl.NumberFormat("es-ES").format(balance.data.balance)} créditos</p>}
+      <Link className={styles.link} to="/cuenta/creditos">Consultar historial de créditos</Link>
+    </section>
   </section>;
 }
