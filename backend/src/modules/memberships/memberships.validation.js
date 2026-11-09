@@ -3,6 +3,25 @@ import { HttpError } from "../../http/http-error.js";
 import { membershipPlans } from "./memberships.service.js";
 
 const quoteSchema = z.strictObject({ plan: z.enum(membershipPlans.map(plan => plan.code)) });
+const money = z.string().regex(/^\d+\.\d{2}$/u);
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u).refine(value =>
+  Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value);
+const requestSchema = z.strictObject({ plan: quoteSchema.shape.plan, acceptedConditions: z.strictObject({
+  months: z.number().int().positive(), totalPriceEur: money, monthlyPriceEur: money,
+  referenceDate: date, endDate: date, estimatedAmountEur: money,
+}) });
+const changeSchema = requestSchema.extend({ conditionsVersion: z.number().int().positive() });
+
+export function validateMembershipRequest(body, updating = false) {
+  const result = (updating ? changeSchema : requestSchema).safeParse(body);
+  if (result.success) return result.data;
+  const pointer = parts => parts.map(part => "/" + String(part).replaceAll("~", "~0").replaceAll("/", "~1")).join("");
+  throw new HttpError(422, "Los datos de la solicitud no son válidos.", {
+    errors: result.error.issues.flatMap(issue => issue.code === "unrecognized_keys"
+      ? issue.keys.map(key => ({ source: "body", field: pointer([...issue.path, key]), code: "unknown_field", detail: "Propiedad no admitida." }))
+      : [{ source: "body", field: pointer(issue.path), code: "invalid_value", detail: "El dato no respeta el tipo o formato requerido." }]),
+  });
+}
 
 export function validateQuoteQuery(req) {
   const params = new URLSearchParams(req.originalUrl.split("?")[1] ?? "");

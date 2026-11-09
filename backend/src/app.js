@@ -6,7 +6,7 @@ import { establishmentsRouter } from "./modules/establishments/establishments.ro
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { usersRouter, adminUsersRouter } from "./modules/users/users.routes.js";
 import { creditsRouter } from "./modules/credits/credits.routes.js";
-import { membershipPlansRouter, membershipsRouter } from "./modules/memberships/memberships.routes.js";
+import { membershipPlansRouter, membershipsRouter, membershipRequestsRouter } from "./modules/memberships/memberships.routes.js";
 import { pool } from "./db/pool.js";
 import { sessionBoundary } from "./security/sessions.js";
 import { createRequestLimiter } from "./security/request-limits.js";
@@ -26,6 +26,7 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore, req
   app.use("/api/v1/credits", creditsRouter);
   app.use("/api/v1/membership-plans", membershipPlansRouter);
   app.use("/api/v1/memberships", membershipsRouter);
+  app.use("/api/v1/membership-requests", membershipRequestsRouter);
   app.use(express.json());
 
   app.get("/api/v1/health", (req, res) => {

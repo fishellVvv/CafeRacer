@@ -9,11 +9,12 @@ import { hashPassword } from "../src/security/passwords.js";
 import * as authRepository from "../src/modules/auth/auth.repository.js";
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membership queries with isolated PostgreSQL", () => {
-  let db, restore, pool, app, store;
-  const users = new Map(), sessions = new Set(), requests = [], memberships = [], periods = [];
+  let db, restore, pool, app, store, repository;
+  const users = new Map(), sessions = new Set(), memberships = [], periods = [];
   const marker = "quote-" + randomUUID(), origin = "http://localhost:5173", password = "contraseña ficticia de membresía 🔑";
   const config = sessionConfiguration({ SESSION_SECRET: randomBytes(48).toString("base64url"), APP_ORIGIN: origin });
   const ownPath = "/api/v1/memberships/me", path = ownPath + "/quote", endpoint = path + "?plan=semiannual";
+  const requestsPath = "/api/v1/membership-requests";
   const email = label => `${marker}-${label}@example.test`;
   const tables = ["users", "memberships", "membership_requests", "membership_periods", "credit_accounts", "credit_movements", "operation_records"];
   const sessionRows = async () => (await db.owner.query("SELECT sid,sess,expire FROM public.http_sessions ORDER BY sid")).rows;
@@ -28,11 +29,32 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
     await agent.post("/api/v1/auth/login").set("Origin", origin).set("X-CSRF-Token", token).send({ email: email(label), password }).expect(200);
     return agent;
   }
+  async function requestContext(label, planCode = "semiannual") {
+    const agent = await login(label), token = (await agent.get("/api/v1/auth/csrf").expect(200)).body.csrfToken;
+    const { plan, ...acceptedConditions } = (await agent.get(`${path}?plan=${planCode}`).expect(200)).body;
+    return { agent, token, body: { plan, acceptedConditions } };
+  }
+  const post = (context, body = context.body) => context.agent.post(requestsPath)
+    .set("Origin", origin).set("X-CSRF-Token", context.token).type("json").send(JSON.stringify(body));
+  const patch = (context, id, body) => context.agent.patch(`${requestsPath}/${id}`)
+    .set("Origin", origin).set("X-CSRF-Token", context.token).type("json").send(JSON.stringify(body));
+  async function clearPending() {
+    await db.owner.query("DELETE FROM public.membership_requests WHERE mrq_usr_id=ANY($1::bigint[]) AND mrq_status='pending'", [[...users.values()]]);
+  }
+  async function waitForLock(pid) {
+    const deadline = performance.now() + 3000;
+    while (performance.now() < deadline) {
+      if ((await db.owner.query("SELECT cardinality(pg_blocking_pids($1))>0 AS waiting", [pid])).rows[0].waiting) return;
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    throw new Error("Expected PostgreSQL lock wait was not observed");
+  }
 
   beforeAll(async () => {
     db = await new PostgresSandbox().open(); restore = installTestEnvironment(db.config.app);
     vi.setSystemTime(new Date("2030-10-15T10:00:00Z"));
     ({ pool } = await import("../src/db/pool.js"));
+    repository = await import("../src/modules/memberships/memberships.repository.js");
     const { createApp } = await import("../src/app.js"), { createSessionStore } = await import("../src/security/sessions.js");
     store = createSessionStore(pool); const set = store.set.bind(store);
     store.set = (id, value, callback) => { sessions.add(id); set(id, value, callback); };
@@ -57,7 +79,6 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
          mrq_plan_months,mrq_plan_price_eur,mrq_monthly_price_eur,mrq_confirmed_amount_eur)
         VALUES ($1,'quarterly','confirmed',$3,$3,$2,1,1,$3,$4,$5,3,27,9,27) RETURNING mrq_id`,
       [users.get(label), users.get("expired"), confirmed, confirmed.slice(0, 10), end]);
-      requests.push(row.mrq_id);
       const { rows: [period] } = await db.owner.query(`INSERT INTO public.membership_periods(mpe_mbr_id,mpe_mrq_id,mpe_plan,mpe_start_date,mpe_end_date)
         VALUES ($1,$2,'quarterly',$3,$4) RETURNING mpe_id`, [memberships[label === "active" ? 0 : 1], row.mrq_id, start, end]);
       periods.push({ id: period.mpe_id, plan: "quarterly", startDate: start, endDate: end });
@@ -78,7 +99,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
         const owned = (await db.owner.query("SELECT usr_email FROM public.users WHERE usr_id=ANY($1::bigint[])", [ids])).rows;
         expect(owned).toHaveLength(ids.length); expect(owned.every(row => row.usr_email.startsWith(marker))).toBe(true);
         await db.owner.query("DELETE FROM public.membership_periods WHERE mpe_mbr_id=ANY($1::bigint[])", [memberships]);
-        await db.owner.query("DELETE FROM public.membership_requests WHERE mrq_id=ANY($1::bigint[])", [requests]);
+        await db.owner.query("DELETE FROM public.membership_requests WHERE mrq_usr_id=ANY($1::bigint[])", [ids]);
         await db.owner.query("DELETE FROM public.memberships WHERE mbr_id=ANY($1::bigint[])", [memberships]);
         await db.owner.query("DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[])", [[...sessions]]);
         await db.owner.query("DELETE FROM public.users WHERE usr_id=ANY($1::bigint[])", [ids]);
@@ -163,7 +184,6 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
            mrq_plan_months,mrq_plan_price_eur,mrq_monthly_price_eur)
           VALUES ($1,'semiannual','pending',$2,$3,$4,$5,$6,$7,$8,$2,6,48,8) RETURNING mrq_id`,
         [users.get(label), requestedAt, referenceDate, endDate, amount, version, acceptedVersion, updatedAt]);
-        requests.push(row.mrq_id);
         pending.set(label, { id: row.mrq_id, plan: "semiannual", status: "pending", requestedAt: new Date(requestedAt).toISOString(),
           conditionsVersion: version, acceptedVersion, conditionsUpdatedAt: updatedAt ? new Date(updatedAt).toISOString() : null,
           acceptedAt: new Date(requestedAt).toISOString(), conditions: { months: 6, totalPriceEur: "48.00", monthlyPriceEur: "8.00",
@@ -191,5 +211,222 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
           referenceDate: null, endDate: null, estimatedAmountEur: null }, requiresAcceptance: true });
       expect(await db.snapshot(tables)).toEqual(before); expect(await sessionRows()).toEqual(stored);
     } finally { await db.owner.query("DELETE FROM public.membership_requests WHERE mrq_id=ANY($1::bigint[])", [[...pending.values()].map(row => row.id)]); }
+  });
+
+  it("creates accepted pending requests for initial, active and expired memberships without touching confirmed data", async () => {
+    const contexts = [];
+    for (const label of ["initial", "active", "expired"]) contexts.push(await requestContext(label));
+    const before = await db.snapshot(tables), stored = await sessionRows();
+    try {
+      for (const context of contexts) {
+        const response = await post(context).set("X-User-Id", users.get("active")).expect(201).expect("Cache-Control", "no-store");
+        expect(response.body).toEqual({ id: expect.any(String), plan: "semiannual", status: "pending",
+          requestedAt: "2030-10-15T10:00:00.000Z", acceptedAt: "2030-10-15T10:00:00.000Z",
+          conditionsVersion: 1, acceptedVersion: 1, conditionsUpdatedAt: null,
+          conditions: context.body.acceptedConditions, requiresAcceptance: false });
+        expect(response.headers.location).toBeUndefined(); expect(response.headers["set-cookie"]).toBeUndefined();
+        expect((await context.agent.get(ownPath).expect(200)).body.pendingRequest).toEqual(response.body);
+      }
+      const created = await db.snapshot(tables);
+      expect(created.data.membership_requests.count).toBe(before.data.membership_requests.count + 3);
+      const duplicateBaseline = await db.snapshot(tables);
+      problem(await post(contexts[0]).expect(409));
+      expect(await db.snapshot(tables)).toEqual(duplicateBaseline);
+      delete before.data.membership_requests; delete created.data.membership_requests;
+      expect(created).toEqual(before); expect(await sessionRows()).toEqual(stored);
+    } finally { await clearPending(); }
+  });
+
+  it("rejects invalid JSON bodies and changed accepted conditions without persisting partial requests", async () => {
+    const context = await requestContext("initial"), body = context.body;
+    const before = await db.snapshot(tables), stored = await sessionRows();
+    for (const invalid of [null, [], {}, { ...body, userId: users.get("active") }, { plan: "semiannual" },
+      { ...body, acceptedConditions: { ...body.acceptedConditions, referenceDate: "2030-02-30" } },
+      { ...body, acceptedConditions: { ...body.acceptedConditions, totalPriceEur: 48 } },
+      { ...body, acceptedConditions: { ...body.acceptedConditions, unknown: true } }]) {
+      problem(await post(context, invalid).expect(422));
+    }
+    problem(await context.agent.post(requestsPath).set("Origin", origin).set("X-CSRF-Token", context.token)
+      .set("Content-Type", "application/json").send("{").expect(400));
+    for (const changes of [{ months: 1 }, { totalPriceEur: "49.00" }, { monthlyPriceEur: "9.00" },
+      { referenceDate: "2030-10-16" }, { endDate: "2031-05-01" }, { estimatedAmountEur: "1.00" }]) {
+      problem(await post(context, { ...body, acceptedConditions: { ...body.acceptedConditions, ...changes } }).expect(409));
+    }
+    vi.setSystemTime(new Date("2030-10-16T10:00:00Z"));
+    problem(await post(context).expect(409));
+    expect(await db.snapshot(tables)).toEqual(before); expect(await sessionRows()).toEqual(stored);
+  });
+
+  it("requires an active authenticated actor and CSRF, and rejects query parameters and unsupported media", async () => {
+    const context = await requestContext("initial");
+    const anonymous = request.agent(app), token = (await anonymous.get("/api/v1/auth/csrf").expect(200)).body.csrfToken;
+    const before = await db.snapshot(tables), stored = await sessionRows();
+    problem(await anonymous.post(requestsPath).set("Origin", origin).set("X-CSRF-Token", token).send(context.body).expect(401));
+    for (const csrf of [null, "incorrect"]) {
+      const pending = context.agent.post(requestsPath).set("Origin", origin);
+      if (csrf) pending.set("X-CSRF-Token", csrf);
+      problem(await pending.send(context.body).expect(403));
+    }
+    problem(await post(context).query({ userId: users.get("active") }).expect(400));
+    problem(await context.agent.post(requestsPath).set("Origin", origin).set("X-CSRF-Token", context.token).type("text").send("plan=semiannual").expect(415));
+    try {
+      await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_id=$1", [users.get("initial")]);
+      problem(await post(context).expect(401));
+    } finally { await db.owner.query("UPDATE public.users SET usr_active=true WHERE usr_id=$1", [users.get("initial")]); }
+    expect(await db.snapshot(tables)).toEqual(before); expect(await sessionRows()).toEqual(stored);
+  });
+
+  it.each(["creation", "modification"])("serializes two overlapping requests during %s without losing an acceptance", async mode => {
+    let id;
+    if (mode === "modification") id = (await post(await requestContext("initial")).expect(201)).body.id;
+    const first = await requestContext("initial", mode === "creation" ? "semiannual" : "quarterly");
+    const second = await requestContext("initial", mode === "creation" ? "semiannual" : "annual");
+    const send = context => mode === "creation" ? post(context) : patch(context, id, { ...context.body, conditionsVersion: 1 });
+    const held = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
+    const original = repository.lockMembershipUser;
+    let calls = 0;
+    vi.spyOn(repository, "lockMembershipUser").mockImplementation(async (client, ...args) => {
+      const index = calls++;
+      if (index === 1) waiting.resolve((await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+      const result = await original(client, ...args);
+      if (index === 0) { held.resolve(); await release.promise; }
+      return result;
+    });
+    const one = send(first).then(response => response);
+    let two;
+    try {
+      await held.promise; two = send(second).then(response => response);
+      await waitForLock(await waiting.promise);
+    } finally { release.resolve(); }
+    try {
+      const responses = await Promise.all([one, two]);
+      const success = mode === "creation" ? 201 : 200, version = mode === "creation" ? 1 : 2;
+      expect(responses.map(response => response.status).sort()).toEqual([success, 409]);
+      problem(responses.find(response => response.status === 409));
+      const rows = (await db.owner.query("SELECT mrq_id,mrq_conditions_version,mrq_accepted_version FROM public.membership_requests WHERE mrq_usr_id=$1 AND mrq_status='pending'", [users.get("initial")])).rows;
+      const winner = responses.find(response => response.status === success).body;
+      expect(rows).toEqual([{ mrq_id: winner.id, mrq_conditions_version: version, mrq_accepted_version: version }]);
+      if (mode === "modification") {
+        expect(winner.id).toBe(id); expect(winner.plan).toBe("quarterly");
+        expect((await first.agent.get(ownPath).expect(200)).body.pendingRequest).toEqual(winner);
+      }
+    } finally { await clearPending(); }
+  });
+
+  it("changes the plan and accepts the same plan again in a new month, preserving request identity and creation time", async () => {
+    const original = (await post(await requestContext("initial")).expect(201)).body;
+    const before = await db.snapshot(tables);
+    try {
+      vi.setSystemTime(new Date("2030-10-15T11:00:00Z"));
+      const changedContext = await requestContext("initial", "quarterly");
+      const changedBody = { ...changedContext.body, conditionsVersion: 1 };
+      const changed = await patch(changedContext, original.id, changedBody).expect(200).expect("Cache-Control", "no-store");
+      expect(changed.body).toEqual({ ...original, plan: "quarterly", conditionsVersion: 2, acceptedVersion: 2,
+        acceptedAt: "2030-10-15T11:00:00.000Z", conditionsUpdatedAt: "2030-10-15T11:00:00.000Z",
+        conditions: changedContext.body.acceptedConditions });
+      const conflictBaseline = await db.snapshot(tables);
+      problem(await patch(changedContext, original.id, changedBody).expect(409));
+      problem(await patch(changedContext, original.id, { ...changedBody, conditionsVersion: 2,
+        acceptedConditions: { ...changedBody.acceptedConditions, estimatedAmountEur: "1.00" } }).expect(409));
+      expect(await db.snapshot(tables)).toEqual(conflictBaseline);
+
+      vi.setSystemTime(new Date("2030-11-16T10:00:00Z"));
+      const renewedContext = await requestContext("initial", "quarterly");
+      expect((await renewedContext.agent.get(ownPath).expect(200)).body.pendingRequest)
+        .toEqual({ ...changed.body, requiresAcceptance: true });
+      const stored = await sessionRows();
+      const accepted = await patch(renewedContext, original.id, { ...renewedContext.body, conditionsVersion: 2 }).expect(200);
+      expect(accepted.body).toEqual({ ...changed.body, conditionsVersion: 3, acceptedVersion: 3,
+        acceptedAt: "2030-11-16T10:00:00.000Z", conditionsUpdatedAt: "2030-11-16T10:00:00.000Z",
+        conditions: { months: 3, totalPriceEur: "27.00", monthlyPriceEur: "9.00", referenceDate: "2030-11-16",
+          endDate: "2031-03-01", estimatedAmountEur: "31.50" }, requiresAcceptance: false });
+      expect(await sessionRows()).toEqual(stored);
+      const after = await db.snapshot(tables);
+      expect(after.data.membership_requests.count).toBe(before.data.membership_requests.count);
+      expect(after.data.membership_requests.rows.filter(row => row.mrq_id !== original.id))
+        .toEqual(before.data.membership_requests.rows.filter(row => row.mrq_id !== original.id));
+      delete before.data.membership_requests; delete after.data.membership_requests;
+      expect(after).toEqual(before);
+    } finally { await clearPending(); }
+  });
+
+  it("accepts recalculated renewal conditions after membership expiry without modifying its historical period", async () => {
+    vi.setSystemTime(new Date("2029-12-15T10:00:00Z"));
+    const original = (await post(await requestContext("expired")).expect(201)).body;
+    const before = await db.snapshot(tables);
+    try {
+      expect(original.conditions).toMatchObject({ endDate: "2030-07-01", estimatedAmountEur: "48.00" });
+      vi.setSystemTime(new Date("2030-01-16T10:00:00Z"));
+      const context = await requestContext("expired");
+      const state = (await context.agent.get(ownPath).expect(200)).body;
+      expect(state.membership.active).toBe(false); expect(state.pendingRequest.requiresAcceptance).toBe(true);
+      const response = await patch(context, original.id, { ...context.body, conditionsVersion: 1 }).expect(200);
+      expect(response.body).toEqual({ ...original, conditionsVersion: 2, acceptedVersion: 2,
+        acceptedAt: "2030-01-16T10:00:00.000Z", conditionsUpdatedAt: "2030-01-16T10:00:00.000Z",
+        conditions: { months: 6, totalPriceEur: "48.00", monthlyPriceEur: "8.00", referenceDate: "2030-01-16",
+          endDate: "2030-08-01", estimatedAmountEur: "52.13" }, requiresAcceptance: false });
+      const after = await db.snapshot(tables);
+      expect(after.data.membership_requests.count).toBe(before.data.membership_requests.count);
+      expect(after.data.membership_requests.rows.filter(row => row.mrq_id !== original.id))
+        .toEqual(before.data.membership_requests.rows.filter(row => row.mrq_id !== original.id));
+      delete before.data.membership_requests; delete after.data.membership_requests;
+      expect(after).toEqual(before);
+    } finally { await clearPending(); }
+  });
+
+  it("rejects foreign, missing and confirmed requests, invalid versions, identifiers, missing authentication and CSRF", async () => {
+    const owner = await requestContext("initial"), other = await requestContext("active"), expired = await requestContext("expired");
+    const created = (await post(owner).expect(201)).body;
+    const { rows: [confirmed] } = await db.owner.query("SELECT mrq_id FROM public.membership_requests WHERE mrq_usr_id=$1 AND mrq_status='confirmed'", [users.get("expired")]);
+    const anonymous = request.agent(app), token = (await anonymous.get("/api/v1/auth/csrf").expect(200)).body.csrfToken;
+    const before = await db.snapshot(tables), stored = await sessionRows(), body = { ...owner.body, conditionsVersion: 1 };
+    try {
+      problem(await patch(other, created.id, { ...other.body, conditionsVersion: 1 }).expect(404));
+      problem(await patch(owner, "9223372036854775806", body).expect(404));
+      problem(await patch(expired, confirmed.mrq_id, { ...expired.body, conditionsVersion: 1 }).expect(409));
+      for (const id of ["0", "%ZZ"]) problem(await patch(owner, id, body).expect(400));
+      for (const invalid of [owner.body, { ...body, conditionsVersion: "1" }, { ...body, conditionsVersion: 0 }, { ...body, userId: users.get("active") }]) {
+        problem(await patch(owner, created.id, invalid).expect(422));
+      }
+      problem(await patch(owner, created.id, body).query({ userId: users.get("active") }).expect(400));
+      problem(await anonymous.patch(`${requestsPath}/${created.id}`).set("Origin", origin).set("X-CSRF-Token", token).send(body).expect(401));
+      problem(await owner.agent.patch(`${requestsPath}/${created.id}`).set("Origin", origin).send(body).expect(403));
+      await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_id=$1", [users.get("initial")]);
+      try { problem(await patch(owner, created.id, body).expect(401)); }
+      finally { await db.owner.query("UPDATE public.users SET usr_active=true WHERE usr_id=$1", [users.get("initial")]); }
+      expect(await db.snapshot(tables)).toEqual(before); expect(await sessionRows()).toEqual(stored);
+    } finally { await clearPending(); }
+  });
+
+  it("rolls back a real inserted request when the transaction fails before commit", async () => {
+    const context = await requestContext("initial"), before = await db.snapshot(tables), stored = await sessionRows();
+    const original = repository.insertMembershipRequest;
+    vi.spyOn(repository, "insertMembershipRequest").mockImplementationOnce(async (...args) => {
+      await original(...args); throw new Error("Controlled failure after inserting acceptance");
+    });
+    problem(await post(context).expect(500));
+    expect(await db.snapshot(tables)).toEqual(before); expect(await sessionRows()).toEqual(stored);
+  });
+
+  it.each(["revoked session", "changed calendar"])("revalidates %s after a real user-row lock wait", async mode => {
+    const context = await requestContext("initial"), before = await db.snapshot(tables);
+    const waiting = Promise.withResolvers(), original = repository.lockMembershipUser;
+    vi.spyOn(repository, "lockMembershipUser").mockImplementationOnce(async (client, ...args) => {
+      waiting.resolve((await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+      return original(client, ...args);
+    });
+    await db.owner.query("BEGIN");
+    let response;
+    try {
+      await db.owner.query("SELECT usr_id FROM public.users WHERE usr_id=$1 FOR UPDATE", [users.get("initial")]);
+      response = post(context).then(value => value);
+      await waitForLock(await waiting.promise);
+      if (mode === "revoked session") await db.owner.query("DELETE FROM public.http_sessions WHERE sess->'user'->>'id'=$1", [users.get("initial")]);
+      else vi.setSystemTime(new Date("2030-10-16T10:00:00Z"));
+      await db.owner.query("COMMIT");
+    } catch (error) { await db.owner.query("ROLLBACK"); throw error; }
+    problem(await response.then(value => { expect(value.status).toBe(mode === "revoked session" ? 401 : 409); return value; }));
+    expect(await db.snapshot(tables)).toEqual(before);
+    if (mode === "revoked session") expect((await db.owner.query("SELECT sid FROM public.http_sessions WHERE sess->'user'->>'id'=$1", [users.get("initial")])).rows).toEqual([]);
   });
 });

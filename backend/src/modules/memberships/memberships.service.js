@@ -1,6 +1,9 @@
-import { currentSessionUser } from "../auth/auth.service.js";
-import { listConfirmedPeriods, findPendingMembershipRequest } from "./memberships.repository.js";
+import { currentSessionUser, isSessionContext } from "../auth/auth.service.js";
+import { listConfirmedPeriods, findPendingMembershipRequest, lockMembershipUser, insertMembershipRequest, lockMembershipRequest, updatePendingMembershipRequest } from "./memberships.repository.js";
 import { toMembershipPeriod, toPendingMembershipRequest } from "./memberships.mapper.js";
+import { pool } from "../../db/pool.js";
+import { lockOwnSession } from "../users/users.repository.js";
+import { sessionDeadline } from "../../security/session-lifetime.js";
 
 export const membershipPlans = [
   { code: "monthly", months: 1, totalPriceEur: "10.00", monthlyPriceEur: "10.00" },
@@ -11,6 +14,52 @@ export const membershipPlans = [
 const calendar = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" });
 
 export class MembershipAuthenticationError extends Error {}
+export class MembershipRequestConflictError extends Error {}
+export class MembershipRequestNotFoundError extends Error {}
+
+export function createMembershipRequest(context, sid, data) {
+  return saveMembershipRequest(context, sid, data);
+}
+
+export function changeMembershipRequest(context, sid, id, data) {
+  return saveMembershipRequest(context, sid, data, id);
+}
+
+async function saveMembershipRequest(context, sid, data, id = null) {
+  if (!isSessionContext(context)) throw new MembershipAuthenticationError();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    // The user root serializes requests and coordinates with administrative and
+    // credential changes. Keep the established user-before-session lock order.
+    if (!await lockMembershipUser(client, context)) throw new MembershipAuthenticationError();
+    const session = await lockOwnSession(client, sid, context.id);
+    const validSession = () => session?.authenticatedAt !== undefined && isSessionContext(session.user) &&
+      session.user.administrativeRole === context.administrativeRole && session.user.managedEstablishmentId === context.managedEstablishmentId &&
+      Date.now() < sessionDeadline(session);
+    if (!validSession()) throw new MembershipAuthenticationError();
+    if (id !== null) {
+      const request = await lockMembershipRequest(client, context.id, id);
+      if (!request) throw new MembershipRequestNotFoundError();
+      if (request.mrq_status !== "pending" || request.mrq_conditions_version !== data.conditionsVersion) throw new MembershipRequestConflictError();
+    } else if (await findPendingMembershipRequest(context.id, client)) throw new MembershipRequestConflictError();
+    // Read time after lock waits, not when the HTTP request first arrived.
+    const now = new Date(), periods = await listConfirmedPeriods(context.id, now, client);
+    const quote = calculateMembershipQuote(data.plan, periods, now);
+    if (Object.entries(data.acceptedConditions).some(([key, value]) => quote[key] !== value)) throw new MembershipRequestConflictError();
+    const row = id === null ? await insertMembershipRequest(client, context.id, quote, now)
+      : await updatePendingMembershipRequest(client, context.id, id, data.conditionsVersion, quote, now);
+    if (!row) throw new MembershipRequestConflictError();
+    const saved = toPendingMembershipRequest(row, false);
+    if (!validSession()) throw new MembershipAuthenticationError();
+    await client.query("COMMIT");
+    return saved;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    if (error.code === "23505" && error.constraint === "mrq_pending_user_uq") throw new MembershipRequestConflictError();
+    throw error;
+  } finally { client.release(); }
+}
 
 async function activeMembershipUser(context) {
   const user = await currentSessionUser(context);
