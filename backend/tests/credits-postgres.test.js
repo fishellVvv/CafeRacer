@@ -9,6 +9,7 @@ import * as authRepository from "../src/modules/auth/auth.repository.js";
 
 const path = "/api/v1/credits/me", origin = "http://localhost:5173";
 const historyPath = path + "/movements";
+const promotionalPath = id => `/api/v1/establishments/${id}/credits`;
 const config = sessionConfiguration({ SESSION_SECRET: randomBytes(48).toString("base64url"), APP_ORIGIN: origin });
 const password = "contraseña ficticia de saldo personal 🔑";
 
@@ -66,6 +67,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01T02 /
       related.establishment = (await db.owner.query(`INSERT INTO public.establishments(est_id,est_trade_name,est_address,est_active)
         OVERRIDING SYSTEM VALUE VALUES (9007199254740993,$1,'Fixture',false) RETURNING est_id`, [marker])).rows[0].est_id;
       related.account = (await db.owner.query("INSERT INTO public.credit_accounts(cac_est_id,cac_balance) VALUES ($1,75) RETURNING cac_id", [related.establishment])).rows[0].cac_id;
+      related.otherEstablishment = (await db.owner.query("INSERT INTO public.establishments(est_trade_name,est_address,est_active) VALUES ($1,'Fixture',false) RETURNING est_id", [marker + " other"])).rows[0].est_id;
+      related.otherAccount = (await db.owner.query("INSERT INTO public.credit_accounts(cac_est_id) VALUES ($1) RETURNING cac_id", [related.otherEstablishment])).rows[0].cac_id;
       related.membership = (await db.owner.query("INSERT INTO public.memberships(mbr_usr_id) VALUES ($1) RETURNING mbr_id", [users.get("funded").id])).rows[0].mbr_id;
       related.request = (await db.owner.query(`INSERT INTO public.membership_requests
         (mrq_usr_id,mrq_plan,mrq_status,mrq_requested_at,mrq_confirmed_at,mrq_usr_confirmed_by_id,
@@ -144,7 +147,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01T02 /
         await db.owner.query("DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[])", [[...sessions]]);
         await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[])", [ids]);
         if (related.account) await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_id=$1", [related.account]);
+        if (related.otherAccount) await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_id=$1", [related.otherAccount]);
         if (related.establishment) await db.owner.query("DELETE FROM public.establishments WHERE est_id=$1", [related.establishment]);
+        if (related.otherEstablishment) await db.owner.query("DELETE FROM public.establishments WHERE est_id=$1", [related.otherEstablishment]);
         await db.owner.query("DELETE FROM public.users WHERE usr_id=ANY($1::bigint[])", [ids]);
         await db.clearRequestLimits({ emails: [...users.values()].map(user => user.email) });
         await db.verifyRestored();
@@ -273,5 +278,50 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01T02 /
     expect(sql.mock.calls.map(([statement]) => statement)
       .filter(statement => /public\.(users|credit_accounts|credit_movements)/u.test(statement))).toEqual([]);
     expect(await sessionRows()).toEqual(before);
+  });
+
+  it("reads only the promotional balance for the general administrator and assigned manager, preserving public reads", async () => {
+    const administrator = await login("administrator");
+    try {
+      await db.owner.query("UPDATE public.users SET usr_est_managed_id=$2 WHERE usr_id=$1", [users.get("funded").id, related.establishment]);
+      const manager = await login("funded"), stored = await sessionRows();
+      const before = await db.snapshot(["credit_accounts", "credit_movements", "operation_records"]);
+      for (const [agent, id, balance] of [[administrator, related.establishment, 75], [administrator, related.otherEstablishment, 0], [manager, related.establishment, 75]]) {
+        const response = await agent.get(promotionalPath(id)).expect(200).expect("Cache-Control", "no-store");
+        expect(response.body).toEqual({ balance }); expect(response.headers["set-cookie"]).toBeUndefined();
+      }
+      const load = vi.spyOn(store, "get");
+      await administrator.get("/api/v1/health").expect(200);
+      expect((await administrator.get("/api/v1/establishments").expect(200)).body).toEqual({ items: [] });
+      await administrator.get(`/api/v1/establishments/${related.establishment}`).expect(404);
+      expect(load).not.toHaveBeenCalled();
+      expect(await db.snapshot(["credit_accounts", "credit_movements", "operation_records"])).toEqual(before);
+      expect(await sessionRows()).toEqual(stored);
+    } finally { await db.owner.query("UPDATE public.users SET usr_est_managed_id=NULL WHERE usr_id=$1", [users.get("funded").id]); }
+  });
+
+  it("denies anonymous/ordinary/unassigned/other-establishment access and revalidates active state and assignment", async () => {
+    const endpoint = promotionalPath(related.establishment);
+    problem(await request(app).get(endpoint).expect(401));
+    problem(await request(app).get(endpoint).set("Cookie", "caferacer.sid=tampered").expect(401));
+    problem(await (await login("zero")).get(endpoint).expect(403));
+    problem(await (await login("funded")).get(endpoint).expect(403));
+    try {
+      await db.owner.query("UPDATE public.users SET usr_est_managed_id=$2 WHERE usr_id=$1", [users.get("funded").id, related.establishment]);
+      const assigned = await login("funded");
+      problem(await assigned.get(promotionalPath(related.otherEstablishment)).expect(403));
+      await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_id=$1", [users.get("funded").id]);
+      problem(await assigned.get(endpoint).expect(401));
+      await db.owner.query("UPDATE public.users SET usr_active=true,usr_est_managed_id=$2 WHERE usr_id=$1", [users.get("funded").id, related.otherEstablishment]);
+      problem(await assigned.get(promotionalPath(related.otherEstablishment)).expect(401));
+      expect((await (await login("funded")).get(promotionalPath(related.otherEstablishment)).expect(200)).body).toEqual({ balance: 0 });
+    } finally { await db.owner.query("UPDATE public.users SET usr_active=true,usr_est_managed_id=NULL WHERE usr_id=$1", [users.get("funded").id]); }
+  });
+
+  it("validates the promotional identifier and empty query contract and returns 404 for a missing resource", async () => {
+    const administrator = await login("administrator");
+    for (const id of ["0", "01", "-1", "9223372036854775808", "%ZZ"]) problem(await administrator.get(promotionalPath(id)).expect(400));
+    for (const query of ["page=1", "accountId=1", "id=1&id=2"]) problem(await administrator.get(promotionalPath(related.establishment) + "?" + query).expect(400));
+    problem(await administrator.get(promotionalPath("9223372036854775806")).expect(404));
   });
 });

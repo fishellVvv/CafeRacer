@@ -13,6 +13,12 @@ export async function findPersonalCreditAccount(userId) {
   return row;
 }
 
+export async function findEstablishmentCreditAccount(establishmentId) {
+  const { rows: [row] } = await pool.query(`SELECT cac_balance FROM public.credit_accounts
+    WHERE cac_est_id=$1`, [establishmentId]);
+  return row;
+}
+
 export async function listCreditMovements(accountId, { page, pageSize }) {
   const offset = (BigInt(page - 1) * BigInt(pageSize)).toString();
   const { rows } = await pool.query(`SELECT

@@ -18,6 +18,7 @@ export function sessionBoundary({ config, pool, store } = {}) {
   let middleware;
   return (req, res, next) => {
     const sessionEndpoint = /^\/api\/v1\/(?:auth\/(?:csrf|session)|users\/me|credits\/me(?:\/movements)?)\/?(?:\?|$)/i.test(req.originalUrl) ||
+      /^\/api\/v1\/establishments\/[^/?]+\/credits\/?(?:\?|$)/i.test(req.originalUrl) ||
       /^\/api\/v1\/admin(?:\/|\?|$)/i.test(req.originalUrl);
     // Existing anonymous public reads need neither a session nor a database round trip.
     if (safeMethods.has(req.method) && !sessionEndpoint) return next();

@@ -1,6 +1,6 @@
 import { HttpError } from "../../http/http-error.js";
-import { validateEmptyQuery, validatePaginationQuery } from "../../http/validation.js";
-import { getPersonalBalance, getPersonalMovements, CreditAuthenticationError, CreditAccountNotFoundError } from "./credits.service.js";
+import { validateId, validateEmptyQuery, validatePaginationQuery } from "../../http/validation.js";
+import { getPersonalBalance, getPersonalMovements, getEstablishmentBalance, CreditAuthenticationError, CreditAccountNotFoundError, CreditAuthorizationError } from "./credits.service.js";
 
 export async function getOwnBalance(req, res) {
   validateEmptyQuery(req);
@@ -14,8 +14,16 @@ export async function getOwnMovements(req, res) {
   catch (error) { creditError(error); }
 }
 
+export async function getPromotionalBalance(req, res) {
+  const id = validateId(req.params.id);
+  validateEmptyQuery(req);
+  try { res.json(await getEstablishmentBalance(req.session?.user, id)); }
+  catch (error) { creditError(error); }
+}
+
 function creditError(error) {
   if (error instanceof CreditAuthenticationError) throw new HttpError(401, "Se requiere una sesión autenticada válida.");
   if (error instanceof CreditAccountNotFoundError) throw new HttpError(404, "No se ha encontrado la cuenta de créditos.");
+  if (error instanceof CreditAuthorizationError) throw new HttpError(403, "No dispone de permisos para consultar los créditos de este establecimiento.");
   throw error;
 }
