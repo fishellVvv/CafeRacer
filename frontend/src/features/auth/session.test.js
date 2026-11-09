@@ -10,6 +10,17 @@ const user = { id: "25", name: "Eva", administrativeRole: null, managedEstablish
 const authenticated = { authenticated: true, user };
 
 describe("shared in-memory session and identity boundaries", () => {
+  it.each([
+    { ...user, administrativeRole: "general_administrator" },
+    { ...user, administrativeRole: "establishment_manager", managedEstablishmentId: "1" },
+  ])("removes private queries when permissions change for the same identity: %j", async previous => {
+    const client = new QueryClient();
+    client.setQueryData(sessionKey, { authenticated: true, user: previous });
+    client.setQueryData(["private", "adminUsers", user.id], { items: ["old-private-data"] });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(authenticated)));
+    await sessionOptions(client).queryFn({ signal: new AbortController().signal });
+    expect(client.getQueryData(["private", "adminUsers", user.id])).toBeUndefined(); client.clear();
+  });
   it("a guarded cleanup does not replace another identity or cancel its private queries", async () => {
     const client = new QueryClient();
     client.setQueryData(sessionKey, authenticated);

@@ -1,0 +1,39 @@
+.page { inline-size: min(calc(100% - 2 * var(--page-gutter)), var(--container-wide)); margin-inline: auto; padding-block: var(--space-48) var(--space-64); overflow-wrap: anywhere; }
+.eyebrow { color: var(--color-text-secondary); margin-block-end: var(--space-8); }
+.title { color: var(--color-text-display); font-family: var(--font-family-heading); font-size: var(--font-size-page); font-weight: var(--font-weight-bold); line-height: var(--line-height-heading); text-transform: uppercase; margin-block-end: var(--space-32); }
+.layout { display: grid; gap: var(--space-24); align-items: start; }
+.panel { min-inline-size: 0; padding: var(--space-24); border: var(--stroke-default) solid var(--color-border); border-radius: var(--radius-8); background: var(--color-surface); }
+.subtitle { font-family: var(--font-family-heading); color: var(--color-text-display); font-size: var(--font-size-section); margin-block-end: var(--space-24); }
+.users { list-style: none; padding: 0; margin: 0 0 var(--space-24); }
+.users li { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: center; justify-content: space-between; padding-block: var(--space-16); border-block-end: var(--stroke-default) solid var(--color-divider); }
+.users li:first-child { padding-block-start: 0; }
+.userSummary { min-inline-size: 0; flex: 1 1 12rem; }
+.userSummary h3 { font-size: var(--font-size-body); font-weight: var(--font-weight-bold); }
+.userSummary p { color: var(--color-text-secondary); margin-block-start: var(--space-4); }
+.details { display: grid; gap: var(--space-16); margin-block-end: var(--space-24); }
+.details dt, .field label, .fields legend { font-weight: var(--font-weight-semibold); }
+.details dd { margin: var(--space-4) 0 0; }
+.fields { display: grid; gap: var(--space-24); min-inline-size: 0; padding: 0; border: 0; margin-block-end: var(--space-24); }
+.fields legend { margin-block-end: var(--space-16); }
+.field { display: grid; min-inline-size: 0; gap: var(--space-8); }
+.field input, .field select { min-inline-size: 0; inline-size: 100%; min-block-size: var(--size-control-48); padding: var(--space-8) var(--space-12); border: var(--stroke-default) solid var(--color-border-control); border-radius: var(--radius-8); color: var(--color-text-primary); background: var(--color-background); }
+.field input[aria-invalid="true"], .field select[aria-invalid="true"] { border-color: var(--color-error-text); }
+.field p { color: var(--color-text-secondary); }
+.field .fieldError { color: var(--color-error-text); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: center; }
+.button, .secondary { min-block-size: var(--size-control-48); padding: var(--space-8) var(--space-16); border: var(--stroke-default) solid var(--color-action-primary); border-radius: var(--radius-8); cursor: pointer; font-weight: var(--font-weight-bold); }
+.button { color: var(--color-on-action-primary); background: var(--color-action-primary); }
+.button:hover:not(:disabled) { background: var(--color-action-primary-hover); }
+.secondary { color: var(--color-text-primary); background: var(--color-background); }
+.secondary[aria-pressed="true"] { border-color: var(--color-accent-text); color: var(--color-accent-text); }
+.button:disabled, .secondary:disabled, .field input:disabled, .field select:disabled { opacity: 0.6; cursor: not-allowed; }
+.error, .success, .confirmation { padding: var(--space-16); border: var(--stroke-default) solid; border-radius: var(--radius-8); margin-block-end: var(--space-24); }
+.error { color: var(--color-error-text); border-color: var(--color-error-border); background: var(--color-error-background); }
+.success { color: var(--color-success-text); border-color: var(--color-success-border); background: var(--color-success-background); }
+.confirmation { margin-block-start: var(--space-24); border-color: var(--color-warning-border); background: var(--color-warning-background); }
+.confirmation h3 { color: var(--color-warning-text); font-weight: var(--font-weight-bold); }
+.confirmation p { margin-block: var(--space-12); }
+@media (min-width: 64rem) {
+  .layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .field input, .field select, .button, .secondary { min-block-size: var(--size-control-40); }
+}

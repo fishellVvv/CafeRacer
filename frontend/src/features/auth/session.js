@@ -56,7 +56,8 @@ export function sessionOptions(client) {
       const next = await getSession({ signal });
       if (signal.aborted) throw new DOMException("Session request cancelled", "AbortError");
       const previous = client.getQueryData(sessionKey);
-      if (!next.authenticated || (previous?.authenticated && previous.user.id !== next.user.id)) await clearPrivateQueries(client);
+      if (!next.authenticated || (previous?.authenticated && ["id", "administrativeRole", "managedEstablishmentId"]
+        .some(field => previous.user[field] !== next.user[field]))) await clearPrivateQueries(client);
       if (signal.aborted) throw new DOMException("Session request cancelled", "AbortError");
       return next;
     },

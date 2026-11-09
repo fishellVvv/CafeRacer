@@ -9,8 +9,8 @@ import styles from "./SessionControls.module.css";
 
 export default function SessionControls() {
   const location = useLocation();
-  // The account boundary owns its mandatory entry check; the header only observes it.
-  const session = useSession({ enabled: !/^\/cuenta(?:\/|$)/i.test(location.pathname) }), client = useQueryClient();
+  // Private page boundaries own their mandatory entry checks; the header only observes them.
+  const session = useSession({ enabled: !/^\/(?:cuenta|admin)(?:\/|$)/i.test(location.pathname) }), client = useQueryClient();
   const lock = useRef(false), request = useRef(null), message = useRef(null);
   const [pending, setPending] = useState(false), [feedback, setFeedback] = useState(null);
   useEffect(() => () => request.current?.abort(), []);
@@ -69,6 +69,8 @@ export default function SessionControls() {
     <div className={styles.actions}>
       {session.authenticated ? <>
         <NavLink className={layout.navLink} to="/cuenta">Mi cuenta</NavLink>
+        {session.data.user.administrativeRole === "general_administrator" &&
+          <NavLink className={layout.navLink} to="/admin/usuarios">Administración de usuarios</NavLink>}
         <button className={`${layout.navLink} ${styles.button}`} type="button" onClick={logout} disabled={pending || session.isFetching}>
         {pending ? "Cerrando sesión…" : "Cerrar sesión"}
       </button></> : session.known ? <>

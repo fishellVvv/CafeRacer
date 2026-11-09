@@ -1,0 +1,181 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { BrowserRouter } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import App from "../../../app/App/App.jsx";
+import { anonymousSession, replaceSession, sessionKey } from "../../auth/session.js";
+import { detailKey, listKey, validateAdministration } from "./users.js";
+
+const actor = { id: "25", name: "Ana", administrativeRole: "general_administrator", managedEstablishmentId: null };
+const authenticated = { authenticated: true, user: actor }, csrf = "x".repeat(43);
+const target = { id: "9223372036854775807", name: "Eva", lastName: "Ríos", email: "eva@example.test", phone: "+34 000",
+  active: false, administrativeRole: "establishment_manager", managedEstablishmentId: "9007199254740993" };
+const self = { ...target, ...actor, email: "ana@example.test", active: true };
+const problem = (status, errors) => Response.json({ status, detail: "private-marker", errors }, { status, headers: { "Content-Type": "application/problem+json" } });
+const collection = (items, page = 1, hasNextPage = false) => Response.json({ items, pagination: { page, pageSize: 20, hasNextPage } });
+let client, fetch, stored, sessionResponse, listResponse, detailResponse, patchResponse;
+const page = () => render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
+const selectTarget = async () => userEvent.setup().click(await screen.findByRole("button", { name: "Ver cuenta de Eva Ríos" }));
+const form = () => within(screen.getByRole("form", { name: "Administración de la cuenta" }));
+const role = () => form().getByRole("combobox", { name: "Rol administrativo" });
+const establishment = () => form().getByRole("textbox", { name: "Identificador del establecimiento asignado" });
+const review = async () => userEvent.setup().click(form().getByRole("button", { name: "Revisar cambios" }));
+const confirm = async () => userEvent.setup().click(screen.getByRole("button", { name: "Confirmar cambios" }));
+const mutations = () => fetch.mock.calls.filter(([, options]) => options.method === "PATCH");
+async function editRole(value = "general_administrator") {
+  await selectTarget(); await screen.findByRole("form", { name: "Administración de la cuenta" });
+  await userEvent.setup().selectOptions(role(), value); await review();
+}
+
+beforeEach(() => {
+  client = new QueryClient(); stored = { ...target };
+  sessionResponse = () => Response.json(authenticated);
+  listResponse = page => collection(page === 1 ? [stored, self] : [], page);
+  detailResponse = id => Response.json(id === actor.id ? self : stored);
+  patchResponse = options => { stored = { ...stored, ...JSON.parse(options.body) }; return Response.json(stored); };
+  fetch = vi.fn(async (url, options = {}) => {
+    if (url === "/api/v1/auth/session") return sessionResponse();
+    if (url === "/api/v1/auth/csrf") return Response.json({ csrfToken: csrf });
+    if (url === "/api/v1/auth/logout") return new Response(null, { status: 204 });
+    if (options.method === "PATCH") return patchResponse(options);
+    if (url.startsWith("/api/v1/admin/users?")) return listResponse(Number(new URL(url, window.location.origin).searchParams.get("page")));
+    if (url.startsWith("/api/v1/admin/users/")) return detailResponse(url.split("/").at(-1));
+    throw new Error("Unexpected request");
+  });
+  vi.stubGlobal("fetch", fetch); window.history.replaceState(null, "", "/admin/usuarios");
+});
+afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); });
+
+describe("IF-27 / CU-24 user administration with controlled HTTP", () => {
+  it("verifies even a cached administrator before private reads and exposes the authorized navigation link", async () => {
+    client.setQueryData(sessionKey, authenticated); let resolve;
+    sessionResponse = () => new Promise(done => { resolve = done; });
+    page(); expect(screen.queryByText(target.email)).not.toBeInTheDocument();
+    await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    await act(async () => resolve(Response.json(authenticated)));
+    expect(await screen.findByText(target.email)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Administración de usuarios" })).toHaveAttribute("href", "/admin/usuarios");
+    expect(screen.getByRole("heading", { name: "Administración de usuarios", level: 1 })).toHaveFocus();
+    expect(fetch.mock.calls.filter(([url]) => url === "/api/v1/auth/session")).toHaveLength(1);
+    expect(client.getQueryCache().find({ queryKey: listKey(actor.id, 1), exact: true }).meta.private).toBe(true);
+  });
+
+  it.each([null, "establishment_manager"])("denies an authenticated %s role without requesting user data", async administrativeRole => {
+    sessionResponse = () => Response.json({ authenticated: true, user: { ...actor, administrativeRole } });
+    page(); expect(await screen.findByRole("alert")).toHaveTextContent("Acceso denegado");
+    expect(fetch).toHaveBeenCalledOnce(); expect(screen.queryByText(target.email)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Administración de usuarios" })).not.toBeInTheDocument();
+  });
+
+  it("redirects anonymous users to login and removes private caches", async () => {
+    client.setQueryData(sessionKey, authenticated); client.setQueryData(listKey(actor.id, 1), { items: [target] });
+    sessionResponse = () => Response.json(anonymousSession);
+    page(); await screen.findByRole("form", { name: "Inicio de sesión" });
+    expect(window.location.pathname).toBe("/iniciar-sesion"); expect(client.getQueryData(listKey(actor.id, 1))).toBeUndefined();
+    expect(screen.queryByText(target.email)).not.toBeInTheDocument();
+  });
+
+  it("lists states, selects a complete detail and paginates without filters or hidden numeric conversions", async () => {
+    listResponse = page => collection(page === 1 ? [stored] : [self], page, page === 1);
+    page(); await selectTarget(); await screen.findByRole("form", { name: "Administración de la cuenta" });
+    expect(establishment()).toHaveValue("9007199254740993"); expect(screen.getByText(target.phone)).toBeVisible();
+    expect(screen.getByText(target.id)).toBeVisible(); expect(screen.getAllByText(/Cuenta inactiva/u).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Siguiente" }));
+    await screen.findByText("Página 2"); expect(screen.queryByText(target.phone)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Anterior" }));
+    await screen.findByText("Página 1"); expect(mutations()).toHaveLength(0);
+  });
+
+  it("validates BIGINT text, confirms the session effect and sends both fields once with CSRF", async () => {
+    page(); await selectTarget(); await screen.findByRole("form", { name: "Administración de la cuenta" });
+    const actions = userEvent.setup();
+    await actions.clear(establishment()); await actions.type(establishment(), "01"); await review();
+    expect(establishment()).toHaveAttribute("aria-invalid", "true"); expect(establishment()).toHaveFocus(); expect(mutations()).toHaveLength(0);
+    await actions.clear(establishment()); await actions.type(establishment(), "9223372036854775807"); await review();
+    expect(screen.getByText(/Las sesiones de esta cuenta dejarán de ser válidas/u)).toBeVisible(); expect(mutations()).toHaveLength(0);
+    const button = screen.getByRole("button", { name: "Confirmar cambios" }); fireEvent.click(button); fireEvent.click(button);
+    expect(await screen.findByText(/Rol y asignación actualizados/u)).toHaveFocus();
+    expect(mutations()).toHaveLength(1);
+    expect(mutations()[0][1]).toMatchObject({ credentials: "same-origin", cache: "no-store", headers: { "X-CSRF-Token": csrf } });
+    expect(JSON.parse(mutations()[0][1].body)).toEqual({ administrativeRole: "establishment_manager", managedEstablishmentId: "9223372036854775807" });
+    expect(client.getQueryData(detailKey(actor.id, target.id)).managedEstablishmentId).toBe("9223372036854775807");
+    await actions.clear(establishment()); await review(); await confirm(); await screen.findByText(/Rol y asignación actualizados/u);
+    expect(JSON.parse(mutations()[1][1].body)).toEqual({ administrativeRole: "establishment_manager", managedEstablishmentId: null });
+    await actions.selectOptions(role(), ""); expect(establishment()).toBeDisabled(); expect(establishment()).toHaveValue("");
+    await review(); await confirm(); await screen.findByText(/Rol y asignación actualizados/u);
+    expect(JSON.parse(mutations()[2][1].body)).toEqual({ administrativeRole: null, managedEstablishmentId: null });
+    await waitFor(() => expect(client.getQueryData(listKey(actor.id, 1)).items[0].administrativeRole).toBeNull());
+  });
+
+  it("supports cancellation and prevents removing the actor's own general-administrator role", async () => {
+    page(); await editRole();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Volver al formulario" }));
+    expect(mutations()).toHaveLength(0);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Ver cuenta de Ana Ríos" }));
+    await waitFor(() => expect(role()).toHaveValue("general_administrator"));
+    expect(role()).toBeDisabled(); expect(form().getByRole("button", { name: "Revisar cambios" })).toBeDisabled();
+    expect(screen.getByText(/No puedes retirar ni sustituir tu propio rol/u)).toBeVisible();
+    expect(validateAdministration({ administrativeRole: "general_administrator", managedEstablishmentId: "1" })).toHaveProperty("managedEstablishmentId");
+    expect(validateAdministration({ administrativeRole: "admin", managedEstablishmentId: null })).toHaveProperty("administrativeRole");
+  });
+
+  it("handles entry errors, list errors/empty state and unavailable details with manual retries", async () => {
+    sessionResponse = () => Promise.reject(new TypeError("private-marker")); page();
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido confirmar el acceso");
+    sessionResponse = () => Response.json(authenticated); listResponse = () => problem(500);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar sesión" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("listado");
+    listResponse = () => collection([]);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Reintentar listado" }));
+    await screen.findByText("No hay usuarios en esta página.");
+    listResponse = () => collection([stored]);
+    await act(async () => { await client.invalidateQueries({ queryKey: listKey(actor.id, 1) }); });
+    detailResponse = () => problem(404); await selectTarget();
+    expect(await screen.findByRole("alert")).toHaveTextContent("La cuenta no está disponible");
+    expect(screen.queryByRole("form", { name: "Administración de la cuenta" })).not.toBeInTheDocument();
+    detailResponse = () => Response.json(stored); await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar cuenta" }));
+    await screen.findByRole("form", { name: "Administración de la cuenta" }); expect(screen.queryByText("private-marker")).not.toBeInTheDocument();
+  });
+
+  it.each([404, 409, 422])("keeps confirmed data and reports a safe %s rejection", async status => {
+    patchResponse = () => problem(status, [{ source: "body", field: "/managedEstablishmentId" }]);
+    page(); await editRole(); await confirm();
+    expect(await screen.findByRole("alert")).toHaveTextContent(status === 404 ? "cuenta ya no está disponible" : status === 409 ? "protección de administradores" : "servidor ha rechazado");
+    expect(client.getQueryData(detailKey(actor.id, target.id))).toEqual(target);
+    expect(screen.queryByText("private-marker")).not.toBeInTheDocument(); expect(mutations()).toHaveLength(1);
+  });
+
+  it("recovers an uncertain outcome only by GET before allowing another edit and never replays PATCH", async () => {
+    patchResponse = () => { stored = { ...stored, administrativeRole: "general_administrator", managedEstablishmentId: null }; throw new TypeError("private-marker"); };
+    page(); await editRole(); await confirm();
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido confirmar el resultado");
+    expect(role()).toBeDisabled(); expect(screen.getByRole("button", { name: "Ver cuenta de Ana Ríos" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Revisar cambios" })).not.toBeInTheDocument();
+    detailResponse = () => problem(500); await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar cuenta" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("detalle de la cuenta"); expect(mutations()).toHaveLength(1);
+    detailResponse = () => Response.json(stored); await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar cuenta" }));
+    await screen.findByText(/Estado actual comprobado/u); expect(role()).toHaveValue("general_administrator"); expect(role()).toBeEnabled();
+    expect(establishment()).toHaveValue(""); expect(mutations()).toHaveLength(1);
+  });
+
+  it.each([401, 403])("clears administrative data after a %s access failure", async status => {
+    patchResponse = () => problem(status); page(); await editRole(); await confirm();
+    if (status === 401) await screen.findByRole("form", { name: "Inicio de sesión" });
+    else expect(await screen.findByRole("alert")).toHaveTextContent("Acceso denegado");
+    expect(screen.queryByText(target.email)).not.toBeInTheDocument(); expect(client.getQueryData(detailKey(actor.id, target.id))).toBeUndefined();
+    expect(client.getQueryData(listKey(actor.id, 1))).toBeUndefined();
+  });
+
+  it("ignores a late mutation response after logout and cannot repopulate another identity's cache", async () => {
+    let resolve; patchResponse = () => new Promise(done => { resolve = done; });
+    page(); await editRole(); await confirm(); await waitFor(() => expect(resolve).toBeTypeOf("function"));
+    await act(async () => { await replaceSession(client, anonymousSession); });
+    await screen.findByRole("form", { name: "Inicio de sesión" });
+    await act(async () => resolve(Response.json({ ...target, administrativeRole: "general_administrator", managedEstablishmentId: null })));
+    expect(screen.queryByText(target.email)).not.toBeInTheDocument(); expect(client.getQueryData(detailKey(actor.id, target.id))).toBeUndefined();
+    expect(client.getQueryData(listKey(actor.id, 1))).toBeUndefined();
+  });
+});
