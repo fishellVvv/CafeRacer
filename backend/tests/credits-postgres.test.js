@@ -8,12 +8,15 @@ import { sessionConfiguration } from "../src/security/session-config.js";
 import * as authRepository from "../src/modules/auth/auth.repository.js";
 
 const path = "/api/v1/credits/me", origin = "http://localhost:5173";
+const historyPath = path + "/movements";
 const config = sessionConfiguration({ SESSION_SECRET: randomBytes(48).toString("base64url"), APP_ORIGIN: origin });
 const password = "contraseña ficticia de saldo personal 🔑";
 
-describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01T02 / API-122/123/126 personal balance with isolated PostgreSQL", () => {
+describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01T02 / API-122–126 personal credits with isolated PostgreSQL", () => {
   let db, pool, app, store, restore;
   const marker = "balance-" + randomUUID(), users = new Map(), sessions = new Set(), movements = [], records = [];
+  const related = {}, historyOrder = [], transferId = randomUUID();
+  const previousTimezone = process.env.TZ;
   async function anonymous() {
     const agent = request.agent(app), response = await agent.get("/api/v1/auth/csrf").expect(200);
     return { agent, token: response.body.csrfToken };
@@ -32,6 +35,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01T02 /
   };
 
   beforeAll(async () => {
+    process.env.TZ = "Pacific/Auckland";
     db = await new PostgresSandbox().open(); restore = installTestEnvironment(db.config.app);
     ({ pool } = await import("../src/db/pool.js"));
     const { createApp } = await import("../src/app.js"), { createSessionStore } = await import("../src/security/sessions.js");
@@ -58,6 +62,62 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01T02 /
         (orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_cmv_id)
         VALUES (clock_timestamp(),'credit_increase','human',$1,$2) RETURNING orc_id`,
       [users.get("administrator").id, movement.cmv_id]); records.push(record.orc_id);
+      // Persisted references exercise the read contract, not business mutation services.
+      related.establishment = (await db.owner.query(`INSERT INTO public.establishments(est_id,est_trade_name,est_address,est_active)
+        OVERRIDING SYSTEM VALUE VALUES (9007199254740993,$1,'Fixture',false) RETURNING est_id`, [marker])).rows[0].est_id;
+      related.account = (await db.owner.query("INSERT INTO public.credit_accounts(cac_est_id,cac_balance) VALUES ($1,75) RETURNING cac_id", [related.establishment])).rows[0].cac_id;
+      related.membership = (await db.owner.query("INSERT INTO public.memberships(mbr_usr_id) VALUES ($1) RETURNING mbr_id", [users.get("funded").id])).rows[0].mbr_id;
+      related.request = (await db.owner.query(`INSERT INTO public.membership_requests
+        (mrq_usr_id,mrq_plan,mrq_status,mrq_requested_at,mrq_confirmed_at,mrq_usr_confirmed_by_id,
+         mrq_conditions_version,mrq_accepted_version,mrq_accepted_at,mrq_reference_date,mrq_end_date,
+         mrq_plan_months,mrq_plan_price_eur,mrq_monthly_price_eur,mrq_confirmed_amount_eur)
+        VALUES ($1,'monthly','confirmed','2020-01-01T12:00Z','2020-01-01T12:00Z',$2,
+          1,1,'2020-01-01T12:00Z','2020-01-01','2020-02-01',1,10,10,10) RETURNING mrq_id`,
+      [users.get("funded").id, users.get("administrator").id])).rows[0].mrq_id;
+      related.period = (await db.owner.query(`INSERT INTO public.membership_periods(mpe_id,mpe_mbr_id,mpe_mrq_id,mpe_plan,mpe_start_date,mpe_end_date)
+        OVERRIDING SYSTEM VALUE VALUES (9223372036854775807,$1,$2,'monthly','2020-01-01','2020-02-01') RETURNING mpe_id`,
+      [related.membership, related.request])).rows[0].mpe_id;
+      related.parking = (await db.owner.query(`INSERT INTO public.parking_blocks(pbl_est_id,pbl_starts_at,pbl_ends_at,pbl_capacity,pbl_credit_cost,pbl_cancelled)
+        VALUES ($1,'2030-03-10T12:00Z','2030-03-10T13:00Z',2,10,false) RETURNING pbl_id`, [related.establishment])).rows[0].pbl_id;
+      related.reservation = (await db.owner.query(`INSERT INTO public.reservations
+        (rsv_id,rsv_usr_id,rsv_pbl_id,rsv_est_historical_id,rsv_confirmed_at,rsv_status,rsv_credits_spent,rsv_cancelled_at,rsv_cancellation_origin,rsv_usr_cancelled_by_id)
+        OVERRIDING SYSTEM VALUE VALUES (9007199254740995,$1,$2,$3,'2030-03-03T10:00Z','cancelled',10,'2030-03-04T10:00Z','user',$1) RETURNING rsv_id`,
+      [users.get("funded").id, related.parking, related.establishment])).rows[0].rsv_id;
+      async function fixtureMovements(sql, values) {
+        const { rows } = await db.owner.query(sql, values); movements.push(...rows.map(row => row.cmv_id)); return rows;
+      }
+      const [allocation] = await fixtureMovements(`INSERT INTO public.credit_movements
+        (cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_concept,cmv_amount,cmv_origin,cmv_mpe_id,cmv_allocation_month,cmv_balance_after)
+        VALUES ($1,'2030-02-28T23:30:00-03:00','membership_allocation','credit',$2,1200,'system',$3,'2020-01-01',2450) RETURNING cmv_id`,
+      [account.cac_id, marker, related.period]);
+      await fixtureMovements(`INSERT INTO public.credit_movements
+        (cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_concept,cmv_amount,cmv_origin,cmv_usr_responsible_id,cmv_reason_type,cmv_comment,cmv_balance_after)
+        VALUES ($1,'2030-03-02T09:00:00+02:00','admin_increase','credit',$2,100,'human',$3,'other',$2,100) RETURNING cmv_id`,
+      [related.account, marker, users.get("administrator").id]);
+      const transfers = await fixtureMovements(`INSERT INTO public.credit_movements
+        (cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_concept,cmv_amount,cmv_origin,cmv_usr_responsible_id,cmv_transfer_operation_id,cmv_balance_after)
+        VALUES ($1,'2030-03-02T10:00:00.456+02:00','promotional_transfer','debit',$3,25,'human',$4,$5,75),
+          ($2,'2030-03-02T10:00:00.456+02:00','promotional_transfer','credit',$3,25,'human',$4,$5,2475) RETURNING cmv_id,cmv_direction`,
+      [related.account, account.cac_id, marker, users.get("administrator").id, transferId]);
+      const [consumption] = await fixtureMovements(`INSERT INTO public.credit_movements
+        (cmv_id,cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_concept,cmv_amount,cmv_origin,cmv_usr_responsible_id,cmv_rsv_id,cmv_balance_after)
+        OVERRIDING SYSTEM VALUE VALUES (9007199254740997,$1,'2030-03-03T10:00Z','reservation_consumption','debit',$2,10,'human',$3,$4,2465) RETURNING cmv_id`,
+      [account.cac_id, marker, users.get("funded").id, related.reservation]);
+      const [refund] = await fixtureMovements(`INSERT INTO public.credit_movements
+        (cmv_id,cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_concept,cmv_amount,cmv_origin,cmv_rsv_id,cmv_cmv_original_consumption_id,cmv_balance_after)
+        OVERRIDING SYSTEM VALUE VALUES (9223372036854775807,$1,'2030-03-04T10:00Z','reservation_refund','credit',$2,10,'system',$3,$4,2475) RETURNING cmv_id`,
+      [account.cac_id, marker, related.reservation, consumption.cmv_id]);
+      const [decrease] = await fixtureMovements(`INSERT INTO public.credit_movements
+        (cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_concept,cmv_amount,cmv_origin,cmv_usr_responsible_id,cmv_reason_type,cmv_comment,cmv_balance_after)
+        VALUES ($1,'2030-03-04T10:00Z','admin_decrease','debit',$2,5,'human',$3,'correction',$2,2470) RETURNING cmv_id`,
+      [account.cac_id, marker, users.get("administrator").id]);
+      const bulk = await fixtureMovements(`INSERT INTO public.credit_movements
+        (cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_concept,cmv_amount,cmv_origin,cmv_usr_responsible_id,cmv_reason_type,cmv_comment,cmv_balance_after)
+        SELECT $1,'2030-03-05T10:00Z','admin_increase','credit',$2,1,'human',$3,'promotion',$2,2470+i
+        FROM generate_series(1,21) i ORDER BY i RETURNING cmv_id`, [account.cac_id, marker, users.get("administrator").id]);
+      historyOrder.push(...bulk.map(row => row.cmv_id).reverse(), refund.cmv_id, decrease.cmv_id, consumption.cmv_id,
+        transfers.find(row => row.cmv_direction === "credit").cmv_id, allocation.cmv_id, movement.cmv_id);
+      await db.owner.query("UPDATE public.credit_accounts SET cac_balance=2491 WHERE cac_id=$1", [account.cac_id]);
       await db.owner.query("COMMIT");
     } catch (error) { await db.owner.query("ROLLBACK"); throw error; }
   });
@@ -76,20 +136,30 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01T02 /
         expect(owned).toHaveLength(ids.length); expect(owned.every(user => user.usr_email.startsWith(marker))).toBe(true);
         await db.owner.query("DELETE FROM public.operation_records WHERE orc_id=ANY($1::bigint[])", [records]);
         await db.owner.query("DELETE FROM public.credit_movements WHERE cmv_id=ANY($1::bigint[])", [movements]);
+        if (related.reservation) await db.owner.query("DELETE FROM public.reservations WHERE rsv_id=$1", [related.reservation]);
+        if (related.parking) await db.owner.query("DELETE FROM public.parking_blocks WHERE pbl_id=$1", [related.parking]);
+        if (related.period) await db.owner.query("DELETE FROM public.membership_periods WHERE mpe_id=$1", [related.period]);
+        if (related.request) await db.owner.query("DELETE FROM public.membership_requests WHERE mrq_id=$1", [related.request]);
+        if (related.membership) await db.owner.query("DELETE FROM public.memberships WHERE mbr_id=$1", [related.membership]);
         await db.owner.query("DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[])", [[...sessions]]);
         await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[])", [ids]);
+        if (related.account) await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_id=$1", [related.account]);
+        if (related.establishment) await db.owner.query("DELETE FROM public.establishments WHERE est_id=$1", [related.establishment]);
         await db.owner.query("DELETE FROM public.users WHERE usr_id=ANY($1::bigint[])", [ids]);
         await db.clearRequestLimits({ emails: [...users.values()].map(user => user.email) });
         await db.verifyRestored();
       }
-    } finally { restore?.(); await db?.close(); }
+    } finally {
+      restore?.(); await db?.close();
+      if (previousTimezone === undefined) delete process.env.TZ; else process.env.TZ = previousTimezone;
+    }
   });
 
   it("reads exact zero/nonzero personal balances for active accounts without membership or side effects", async () => {
     const zero = await login("zero"), funded = await login("funded"), administrator = await login("administrator");
     const before = await db.snapshot(["users", "credit_accounts", "credit_movements", "operation_records"]), stored = await sessionRows();
-    expect(before.data.memberships.count).toBe(0);
-    for (const [agent, balance] of [[zero, 0], [funded, 1250], [administrator, 0]]) {
+    expect((await db.owner.query("SELECT count(*)::int AS n FROM public.membership_periods WHERE mpe_end_date>CURRENT_DATE")).rows[0].n).toBe(0);
+    for (const [agent, balance] of [[zero, 0], [funded, 2491], [administrator, 0]]) {
       const response = await agent.get(path).expect(200).expect("Cache-Control", "no-store");
       expect(response.body).toEqual({ balance }); expect(typeof response.body.balance).toBe("number");
       expect(response.headers["set-cookie"]).toBeUndefined();
@@ -112,15 +182,17 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01T02 /
 
   it("denies missing/tampered authentication and revalidates inactive accounts and obsolete roles", async () => {
     const stored = await sessionRows();
-    problem(await request(app).get(path).expect(401));
-    problem(await request(app).get(path).set("Cookie", "caferacer.sid=tampered").expect(401));
+    for (const endpoint of [path, historyPath]) {
+      problem(await request(app).get(endpoint).expect(401));
+      problem(await request(app).get(endpoint).set("Cookie", "caferacer.sid=tampered").expect(401));
+    }
     expect(await sessionRows()).toEqual(stored);
     for (const change of ["inactive", "role"]) {
       const agent = await login("zero");
       try {
         await db.owner.query("UPDATE public.users SET usr_active=$2,usr_administrative_role=$3 WHERE usr_id=$1",
           [users.get("zero").id, change !== "inactive", change === "role" ? "establishment_manager" : null]);
-        problem(await agent.get(path).expect(401));
+        for (const endpoint of [path, historyPath]) problem(await agent.get(endpoint).expect(401));
       } finally {
         await db.owner.query("UPDATE public.users SET usr_active=true,usr_administrative_role=NULL WHERE usr_id=$1", [users.get("zero").id]);
       }
@@ -131,11 +203,75 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01T02 /
     const agent = await login("zero"), userId = users.get("zero").id;
     const { rows: [account] } = await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_usr_id=$1 RETURNING *", [userId]);
     try {
-      problem(await agent.get(path).expect(404));
+      for (const endpoint of [path, historyPath]) problem(await agent.get(endpoint).expect(404));
       expect((await db.owner.query("SELECT cac_id FROM public.credit_accounts WHERE cac_usr_id=$1", [userId])).rows).toEqual([]);
     } finally {
       await db.owner.query(`INSERT INTO public.credit_accounts(cac_id,cac_usr_id,cac_balance)
         OVERRIDING SYSTEM VALUE VALUES ($1,$2,$3)`, [account.cac_id, userId, account.cac_balance]);
     }
+  });
+
+  it("paginates real personal movements in timestamp/ID descending order without changing data or sessions", async () => {
+    const agent = await login("funded"), empty = await login("zero"), administrator = await login("administrator");
+    const tables = ["users", "credit_accounts", "credit_movements", "operation_records", "memberships", "membership_periods", "membership_requests", "reservations", "parking_blocks"];
+    const before = await db.snapshot(tables), stored = await sessionRows();
+    const first = await agent.get(historyPath).expect(200).expect("Cache-Control", "no-store");
+    expect(first.body.pagination).toEqual({ page: 1, pageSize: 20, hasNextPage: true });
+    expect(first.body.items.map(item => item.id)).toEqual(historyOrder.slice(0, 20));
+    expect(first.headers["set-cookie"]).toBeUndefined();
+    const second = await agent.get(historyPath + "?page=2").expect(200);
+    expect(second.body.pagination).toEqual({ page: 2, pageSize: 20, hasNextPage: false });
+    expect(second.body.items.map(item => item.id)).toEqual(historyOrder.slice(20));
+    const all = await agent.get(historyPath + "?pageSize=100").expect(200);
+    expect(all.body.items.map(item => item.id)).toEqual(historyOrder); expect(all.body.pagination.hasNextPage).toBe(false);
+    expect((await agent.get(historyPath + "?page=3").expect(200)).body)
+      .toEqual({ items: [], pagination: { page: 3, pageSize: 20, hasNextPage: false } });
+    for (const own of [empty, administrator]) {
+      const response = await own.get(historyPath).set("X-User-Id", users.get("funded").id).expect(200);
+      expect(response.body).toEqual({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
+    }
+    expect(await db.snapshot(tables)).toEqual(before); expect(await sessionRows()).toEqual(stored);
+  });
+
+  it("serializes CreditMovement with UTC instants, calendar dates, BIGINT strings and only applicable references", async () => {
+    const agent = await login("funded");
+    const { body } = await agent.get(historyPath + "?pageSize=100").expect(200);
+    const details = { membershipPeriodId: null, allocationMonth: null, reservationId: null, originalConsumptionId: null,
+      transferOperationId: null, establishmentId: null, recipientId: null };
+    for (const item of body.items) {
+      expect(Object.keys(item).sort()).toEqual(["id", "occurredAt", "operationType", "direction", "amount", "balanceAfter", "concept", "origin", "reasonType", "comment", "details"].sort());
+      expect(typeof item.id).toBe("string"); expect(item.occurredAt).toMatch(/Z$/u);
+      expect(Number.isInteger(item.amount) && item.amount > 0).toBe(true); expect(Number.isInteger(item.balanceAfter) && item.balanceAfter >= 0).toBe(true);
+    }
+    const original = body.items.find(item => item.id === historyOrder.at(-1));
+    expect(original).toEqual({ id: historyOrder.at(-1), occurredAt: expect.stringMatching(/Z$/u), operationType: "admin_increase",
+      direction: "credit", amount: 1250, balanceAfter: 1250, concept: marker, origin: "human", reasonType: "other", comment: marker, details: null });
+    const allocation = body.items.find(item => item.operationType === "membership_allocation");
+    expect(allocation).toMatchObject({ occurredAt: "2030-03-01T02:30:00.000Z", origin: "system", reasonType: null, comment: null,
+      details: { ...details, membershipPeriodId: "9223372036854775807", allocationMonth: "2020-01-01" } });
+    const transfer = body.items.find(item => item.operationType === "promotional_transfer");
+    expect(transfer).toMatchObject({ occurredAt: "2030-03-02T08:00:00.456Z", direction: "credit", amount: 25, balanceAfter: 2475,
+      origin: "human", reasonType: null, comment: null,
+      details: { ...details, transferOperationId: transferId, establishmentId: "9007199254740993", recipientId: users.get("funded").id } });
+    const consumption = body.items.find(item => item.operationType === "reservation_consumption");
+    expect(consumption).toMatchObject({ id: "9007199254740997", direction: "debit", origin: "human",
+      details: { ...details, reservationId: "9007199254740995" } });
+    const refund = body.items.find(item => item.operationType === "reservation_refund");
+    expect(refund).toMatchObject({ id: "9223372036854775807", direction: "credit", origin: "system", reasonType: null, comment: null,
+      details: { ...details, reservationId: "9007199254740995", originalConsumptionId: "9007199254740997" } });
+    expect(body.items.find(item => item.operationType === "admin_decrease")).toMatchObject({ direction: "debit", reasonType: "correction", comment: marker, details: null });
+    expect(JSON.stringify(body)).not.toMatch(/cmv_|cac_|usr_|responsible|password|email/u);
+  });
+
+  it("rejects invalid pagination and unknown/repeated selectors before querying the history", async () => {
+    const agent = await login("funded"), before = await sessionRows();
+    const sql = vi.spyOn(pool, "query");
+    for (const query of ["page=0", "page=-1", "page=1.5", "page=1e2", "page=9007199254740992", "pageSize=101",
+      "pageSize=", "page=1&page=2", "pageSize=20&pageSize=2", "sort=id", "accountId=1", "userId=1"]) {
+      problem(await agent.get(historyPath + "?" + query).expect(400));
+    }
+    expect(sql.mock.calls.map(([statement]) => statement)
+      .filter(statement => /public\.(users|credit_accounts|credit_movements)/u.test(statement))).toEqual([]);
+    expect(await sessionRows()).toEqual(before);
   });
 });

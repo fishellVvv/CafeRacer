@@ -2,6 +2,7 @@ import { z } from "zod";
 import { HttpError } from "../../http/http-error.js";
 import { idSchema } from "../../http/validation.js";
 export { validateEmptyQuery as validateRegistrationQuery } from "../../http/validation.js";
+export { validatePaginationQuery as validateAdminUsersQuery } from "../../http/validation.js";
 import { emailSchema, passwordSchema } from "../../security/credentials.validation.js";
 
 // PostgreSQL TEXT cannot represent NUL. Do not impose undocumented contact limits.
@@ -26,12 +27,6 @@ const administrationSchema = z.strictObject({
     context.addIssue({ code: "custom", path: ["managedEstablishmentId"],
       message: "Solo un gestor puede tener un establecimiento asignado.", params: { publicCode: "invalid_value" } });
   }
-});
-const positiveInteger = z.string().regex(/^\d+$/u).transform(Number)
-  .refine(value => Number.isSafeInteger(value) && value > 0);
-const adminUsersQuerySchema = z.strictObject({
-  page: positiveInteger.optional().default(1),
-  pageSize: positiveInteger.refine(value => value <= 100).optional().default(20),
 });
 const pointer = key => "/" + key.replaceAll("~", "~0").replaceAll("/", "~1");
 
@@ -77,21 +72,4 @@ function validateBody(schema, body, detail) {
         : "El dato no respeta el tipo o formato requerido." }];
   });
   throw new HttpError(422, detail, { errors });
-}
-
-export function validateAdminUsersQuery(req) {
-  const questionMark = req.originalUrl.indexOf("?");
-  const params = new URLSearchParams(questionMark === -1 ? "" : req.originalUrl.slice(questionMark + 1));
-  // Preserve repeated values so strict Zod validation rejects them rather than choosing one.
-  const query = Object.fromEntries([...new Set(params.keys())].map(key => {
-    const values = params.getAll(key);
-    return [key, values.length === 1 ? values[0] : values];
-  }));
-  const result = adminUsersQuerySchema.safeParse(query);
-  if (result.success) return result.data;
-  throw new HttpError(400, "Los parámetros de paginación no son válidos.", {
-    errors: result.error.issues.flatMap(issue => issue.code === "unrecognized_keys"
-      ? issue.keys.map(field => ({ source: "query", field, code: "unknown_field", detail: "Parámetro de consulta no admitido." }))
-      : [{ source: "query", field: issue.path[0], code: "invalid_value", detail: "Se requiere un entero positivo dentro del intervalo admitido." }]),
-  });
 }
