@@ -16,6 +16,7 @@ const profileSchema = z.strictObject({ name: text.optional(), lastName: text.opt
   .refine(value => Object.keys(value).length > 0);
 const emailChangeSchema = z.strictObject({ currentPassword: passwordSchema, newEmail: emailSchema });
 const passwordChangeSchema = z.strictObject({ currentPassword: passwordSchema, newPassword: passwordSchema });
+const activationSchema = z.strictObject({});
 const administrationSchema = z.strictObject({
   administrativeRole: z.enum(["general_administrator", "establishment_manager"]).nullable(),
   managedEstablishmentId: idSchema.nullable(),
@@ -51,6 +52,10 @@ export function validatePasswordChange(body) {
 
 export function validateAdministration(body) {
   return validateBody(administrationSchema, body, "Los datos administrativos no son válidos.");
+}
+
+export function validateActivation(body) {
+  if (body !== undefined) validateBody(activationSchema, body, "La activación no admite datos de negocio.");
 }
 
 function validateBody(schema, body, detail) {

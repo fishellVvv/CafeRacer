@@ -19,14 +19,14 @@ const path = id => `/api/v1/admin/users/${id}/administration`;
 const sid = cookie => decodeURIComponent(cookie.split("=")[1]).slice(2).split(".")[0];
 const gate = () => { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; };
 
-describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I02.5 / API-72/77/87 with isolated PostgreSQL 18", () => {
+describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I02.5 / API-71/72/77/87 with isolated PostgreSQL 18", () => {
   let db, pool, app, store, restore, hash, logger, venues;
   const users = new Map(), sessions = new Set(), marker = "administration-" + randomUUID();
-  async function fixture(role = null, establishment = null) {
+  async function fixture(role = null, establishment = null, active = true) {
     const email = `${marker}-${users.size}@example.test`;
     const { rows: [user] } = await db.owner.query(`INSERT INTO public.users
-      (usr_name,usr_last_name,usr_phone,usr_email,usr_password_hash,usr_administrative_role,usr_est_managed_id)
-      VALUES ('Prueba','Ficticia','+34 000',$1,$2,$3,$4) RETURNING usr_id AS id,usr_email AS email`, [email, hash, role, establishment]);
+      (usr_name,usr_last_name,usr_phone,usr_email,usr_password_hash,usr_administrative_role,usr_est_managed_id,usr_active)
+      VALUES ('Prueba','Ficticia','+34 000',$1,$2,$3,$4,$5) RETURNING usr_id AS id,usr_email AS email`, [email, hash, role, establishment, active]);
     users.set(user.id, user); return user;
   }
   async function anonymous() {
@@ -41,6 +41,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I02.5 / API
       token: (await context.agent.get("/api/v1/auth/csrf").expect(200)).body.csrfToken };
   }
   const patch = (context, user, data) => context.agent.patch(path(user.id)).set("Origin", origin).set("X-CSRF-Token", context.token).send(data);
+  const activate = (context, user) => context.agent.post(`/api/v1/admin/users/${user.id}/activate`).set("Origin", origin).set("X-CSRF-Token", context.token);
   const row = async user => (await db.owner.query("SELECT * FROM public.users WHERE usr_id=$1", [user.id])).rows[0];
   const storedSessions = async user => (await db.owner.query("SELECT sid,sess,expire FROM public.http_sessions WHERE sess->'user'->>'id'=$1 ORDER BY sid", [user.id])).rows;
   const audits = async user => (await db.owner.query("SELECT * FROM public.operation_records WHERE orc_usr_id=$1 ORDER BY orc_id", [user.id])).rows;
@@ -263,5 +264,92 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I02.5 / API
     } finally { await db.owner.query("COMMIT"); }
     expect((await pending).status).toBe(401); expect(await state(target)).toEqual(before);
     expect(await storedSessions(actor)).toEqual([]);
+  });
+
+  it("reactivates only the account flag, records one minimal audit and never restores old sessions", async () => {
+    const actor = await fixture(general), context = await login(actor), target = await fixture(manager);
+    await patch(context, target, administration(manager, venues.full.est_id)).expect(200);
+    const old = await login(target), otherOld = await login(target), actorBefore = await state(actor);
+    await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_id=$1", [target.id]);
+    const before = await state(target);
+    const response = await activate(context, target).expect(200).expect("Cache-Control", "no-store");
+    expect(response.body).toEqual({ id: target.id, name: "Prueba", lastName: "Ficticia", phone: "+34 000", email: target.email,
+      active: true, administrativeRole: manager, managedEstablishmentId: venues.full.est_id });
+    expect(await row(target)).toEqual({ ...before.user, usr_active: true });
+    const records = await audits(target); expect(records).toHaveLength(before.audits.length + 1);
+    expect(records.slice(0, -1)).toEqual(before.audits);
+    expect(records.at(-1)).toMatchObject({ orc_operation_type: "activate", orc_origin: "human", orc_usr_responsible_id: actor.id,
+      orc_usr_id: target.id, orc_previous_values: { active: false }, orc_new_values: { active: true }, orc_change_summary: null });
+    expect(await storedSessions(target)).toEqual([]); expect(await state(actor)).toEqual(actorBefore);
+    for (const previous of [old, otherOld]) await request(app).get("/api/v1/users/me").set("Cookie", previous.cookie).expect(401);
+    const fresh = await login(target); await fresh.agent.get("/api/v1/users/me").expect(200);
+    const active = await state(target);
+    await activate(context, target).expect(409).expect("Content-Type", /application\/problem\+json/u);
+    expect(await state(target)).toEqual(active);
+  });
+
+  it("rejects activation without authorization/CSRF, invalid input and missing accounts without effects", async () => {
+    const target = await fixture(null, null, false), before = await state(target);
+    await activate(await anonymous(), target).expect(401);
+    for (const role of [null, manager]) await activate(await login(await fixture(role)), target).expect(403);
+    const context = await login(await fixture(general));
+    await context.agent.post(`/api/v1/admin/users/${target.id}/activate`).set("Origin", origin).expect(403);
+    await activate(context, { id: "01" }).expect(400);
+    await activate(context, { id: "9223372036854775806" }).expect(404);
+    await activate(context, target).send({ active: false }).expect(422);
+    expect(await state(target)).toEqual(before);
+  });
+
+  it("rolls back activation, residual-session deletion and the inserted audit together", async () => {
+    const context = await login(await fixture(general)), target = await fixture(), old = await login(target);
+    await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_id=$1", [target.id]);
+    const before = await state(target), insert = auditRepository.insertUserOperation;
+    vi.spyOn(auditRepository, "insertUserOperation").mockImplementationOnce(async (...args) => {
+      await insert(...args); throw new Error("controlled activation audit failure");
+    });
+    const response = await activate(context, target).expect(500);
+    expect(response.text).not.toContain("controlled activation audit failure"); expect(await state(target)).toEqual(before);
+    expect((await storedSessions(target))[0].sid).toBe(sid(old.cookie));
+  });
+
+  it("serializes concurrent activations with one success, one conflict and a single audit", async () => {
+    const context = await login(await fixture(general)), target = await fixture(null, null, false);
+    const held = gate(), release = gate(), waiting = gate(), original = usersRepository.lockAdministrationUsers;
+    let calls = 0;
+    vi.spyOn(usersRepository, "lockAdministrationUsers").mockImplementation(async (client, ...args) => {
+      const index = calls++;
+      if (index === 1) waiting.resolve((await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+      const result = await original(client, ...args);
+      if (index === 0) { held.resolve(); await release.promise; }
+      return result;
+    });
+    const first = activate(context, target).then(response => response); let second;
+    try {
+      await held.promise; second = activate(context, target).then(response => response);
+      await blocked(await waiting.promise);
+    } finally { release.resolve(); }
+    expect((await Promise.all([first, second])).map(response => response.status).sort()).toEqual([200, 409]);
+    expect((await row(target)).usr_active).toBe(true); expect(await audits(target)).toHaveLength(1);
+  });
+
+  it("revalidates authorization after waiting for a concurrent API-72 demotion of the acting administrator", async () => {
+    const actor = await fixture(general), context = await login(actor), other = await login(await fixture(general));
+    const target = await fixture(null, null, false), before = await state(target);
+    const held = gate(), release = gate(), waiting = gate(), original = usersRepository.lockAdministrationUsers;
+    let calls = 0;
+    vi.spyOn(usersRepository, "lockAdministrationUsers").mockImplementation(async (client, ...args) => {
+      const index = calls++;
+      if (index === 1) waiting.resolve((await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+      const result = await original(client, ...args);
+      if (index === 0) { held.resolve(); await release.promise; }
+      return result;
+    });
+    const demotion = patch(other, actor, administration(manager)).then(response => response); let activation;
+    try {
+      await held.promise; activation = activate(context, target).then(response => response);
+      await blocked(await waiting.promise);
+    } finally { release.resolve(); }
+    expect((await demotion).status).toBe(200); expect((await activation).status).toBe(401);
+    expect(await state(target)).toEqual(before); expect(await storedSessions(actor)).toEqual([]);
   });
 });

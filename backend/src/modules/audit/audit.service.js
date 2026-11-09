@@ -1,6 +1,6 @@
 import { insertUserOperation } from "./audit.repository.js";
 
-// Central allowlist for the only administrative changes implemented so far.
+// Central allowlist for administrative role and assignment changes.
 const administrationFields = ["administrativeRole", "managedEstablishmentId"];
 
 export async function recordAdministrationChange(client, actorId, previous, updated) {
@@ -14,4 +14,9 @@ export async function recordAdministrationChange(client, actorId, previous, upda
   await insertUserOperation(client, { actorId, userId: updated.id, operationType,
     previousValues: Object.fromEntries(fields.map(field => [field, previous[field]])),
     newValues: Object.fromEntries(fields.map(field => [field, updated[field]])) });
+}
+
+export async function recordAccountActivation(client, actorId, userId) {
+  await insertUserOperation(client, { actorId, userId, operationType: "activate",
+    previousValues: { active: false }, newValues: { active: true } });
 }

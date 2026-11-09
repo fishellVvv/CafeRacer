@@ -1,6 +1,6 @@
 import { hashPassword, verifyPassword } from "../../security/passwords.js";
-import { insertUser, findOwnProfile, updateOwnProfile, lockOwnCredentials, lockOwnSession, updateOwnEmail, updateOwnPassword, deleteUserSessions, findAdminUsers, findAdminUser, lockAdministrationUsers, lockManagedEstablishment, updateAdministration } from "./users.repository.js";
-import { recordAdministrationChange } from "../audit/audit.service.js";
+import { insertUser, findOwnProfile, updateOwnProfile, lockOwnCredentials, lockOwnSession, updateOwnEmail, updateOwnPassword, deleteUserSessions, findAdminUsers, findAdminUser, lockAdministrationUsers, lockManagedEstablishment, updateAdministration, activateUser } from "./users.repository.js";
+import { recordAdministrationChange, recordAccountActivation } from "../audit/audit.service.js";
 import { insertUserCreditAccount } from "../credits/credits.repository.js";
 import { pool } from "../../db/pool.js";
 import { isSessionContext } from "../auth/auth.service.js";
@@ -13,6 +13,7 @@ export class IncorrectPasswordError extends Error {}
 export class AdministrationConflictError extends Error {}
 export class UserNotFoundError extends Error {}
 export class InvalidEstablishmentError extends Error {}
+export class AccountAlreadyActiveError extends Error {}
 
 export async function listUsers(pagination) {
   const rows = await findAdminUsers(pagination);
@@ -25,6 +26,41 @@ export async function getUser(id) {
   return row ? toAdminUser(row) : null;
 }
 
+async function lockAdministrativeContext(client, context, sid, targetId) {
+  const rows = await lockAdministrationUsers(client, context.id, targetId);
+  const actor = rows.find(row => row.usr_id === context.id);
+  if (!actor?.usr_active || actor.usr_administrative_role !== context.administrativeRole ||
+      actor.usr_est_managed_id !== context.managedEstablishmentId) throw new ProfileAuthenticationError();
+  const session = await lockOwnSession(client, sid, context.id);
+  const validSession = () => session?.authenticatedAt !== undefined && isSessionContext(session.user) &&
+    session.user.administrativeRole === context.administrativeRole &&
+    session.user.managedEstablishmentId === context.managedEstablishmentId && Date.now() < sessionDeadline(session);
+  if (!validSession()) throw new ProfileAuthenticationError();
+  const target = rows.find(row => row.usr_id === targetId);
+  if (!target) throw new UserNotFoundError();
+  return { actor, target, validSession };
+}
+
+export async function activateAccount(context, sid, targetId) {
+  if (!isSessionContext(context) || context.administrativeRole !== "general_administrator") throw new ProfileAuthenticationError();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const { actor, target, validSession } = await lockAdministrativeContext(client, context, sid, targetId);
+    if (target.usr_active) throw new AccountAlreadyActiveError();
+    const updated = toAdminUser(await activateUser(client, targetId));
+    // A residual SID from before deactivation must not regain access on activation.
+    await deleteUserSessions(client, targetId);
+    await recordAccountActivation(client, actor.usr_id, targetId);
+    if (!validSession()) throw new ProfileAuthenticationError();
+    await client.query("COMMIT");
+    return updated;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally { client.release(); }
+}
+
 export async function changeAdministration(context, sid, targetId, changes) {
   if (!isSessionContext(context) || context.administrativeRole !== "general_administrator") throw new ProfileAuthenticationError();
   const client = await pool.connect();
@@ -33,17 +69,7 @@ export async function changeAdministration(context, sid, targetId, changes) {
     // Establishments precede users; KEY SHARE also protects the assignment's FK.
     const establishmentExists = changes.managedEstablishmentId === null ||
       await lockManagedEstablishment(client, changes.managedEstablishmentId);
-    const rows = await lockAdministrationUsers(client, context.id, targetId);
-    const actor = rows.find(row => row.usr_id === context.id);
-    if (!actor?.usr_active || actor.usr_administrative_role !== context.administrativeRole ||
-        actor.usr_est_managed_id !== context.managedEstablishmentId) throw new ProfileAuthenticationError();
-    const session = await lockOwnSession(client, sid, context.id);
-    const validSession = () => session?.authenticatedAt !== undefined && isSessionContext(session.user) &&
-      session.user.administrativeRole === context.administrativeRole &&
-      session.user.managedEstablishmentId === context.managedEstablishmentId && Date.now() < sessionDeadline(session);
-    if (!validSession()) throw new ProfileAuthenticationError();
-    const target = rows.find(row => row.usr_id === targetId);
-    if (!target) throw new UserNotFoundError();
+    const { actor, target, validSession } = await lockAdministrativeContext(client, context, sid, targetId);
     if (context.id === targetId && changes.administrativeRole !== "general_administrator") throw new AdministrationConflictError();
     if (!establishmentExists) throw new InvalidEstablishmentError();
     const previous = toAdminUser(target);

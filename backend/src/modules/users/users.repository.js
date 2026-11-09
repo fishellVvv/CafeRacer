@@ -61,6 +61,12 @@ export async function updateAdministration(client, id, { administrativeRole, man
   return row;
 }
 
+export async function activateUser(client, id) {
+  const { rows: [row] } = await client.query(`UPDATE public.users SET usr_active=true
+    WHERE usr_id=$1 RETURNING ${adminUserColumns}`, [id]);
+  return row;
+}
+
 export async function findOwnProfile(context) {
   const { rows: [row] } = await pool.query(`
     SELECT usr_id, usr_name, usr_last_name, usr_phone, usr_email

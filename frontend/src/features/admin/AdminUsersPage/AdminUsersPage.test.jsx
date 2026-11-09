@@ -14,7 +14,7 @@ const target = { id: "9223372036854775807", name: "Eva", lastName: "Ríos", emai
 const self = { ...target, ...actor, email: "ana@example.test", active: true };
 const problem = (status, errors) => Response.json({ status, detail: "private-marker", errors }, { status, headers: { "Content-Type": "application/problem+json" } });
 const collection = (items, page = 1, hasNextPage = false) => Response.json({ items, pagination: { page, pageSize: 20, hasNextPage } });
-let client, fetch, stored, sessionResponse, listResponse, detailResponse, patchResponse;
+let client, fetch, stored, sessionResponse, listResponse, detailResponse, patchResponse, activationResponse;
 const page = () => render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
 const selectTarget = async () => userEvent.setup().click(await screen.findByRole("button", { name: "Ver cuenta de Eva Ríos" }));
 const form = () => within(screen.getByRole("form", { name: "Administración de la cuenta" }));
@@ -23,6 +23,11 @@ const establishment = () => form().getByRole("textbox", { name: "Identificador d
 const review = async () => userEvent.setup().click(form().getByRole("button", { name: "Revisar cambios" }));
 const confirm = async () => userEvent.setup().click(screen.getByRole("button", { name: "Confirmar cambios" }));
 const mutations = () => fetch.mock.calls.filter(([, options]) => options.method === "PATCH");
+const activations = () => fetch.mock.calls.filter(([url]) => url.endsWith("/activate"));
+async function reviewActivation() {
+  await selectTarget(); await screen.findByRole("form", { name: "Administración de la cuenta" });
+  await userEvent.setup().click(screen.getByRole("button", { name: "Activar cuenta", exact: true }));
+}
 async function editRole(value = "general_administrator") {
   await selectTarget(); await screen.findByRole("form", { name: "Administración de la cuenta" });
   await userEvent.setup().selectOptions(role(), value); await review();
@@ -34,10 +39,12 @@ beforeEach(() => {
   listResponse = page => collection(page === 1 ? [stored, self] : [], page);
   detailResponse = id => Response.json(id === actor.id ? self : stored);
   patchResponse = options => { stored = { ...stored, ...JSON.parse(options.body) }; return Response.json(stored); };
+  activationResponse = () => { stored = { ...stored, active: true }; return Response.json(stored); };
   fetch = vi.fn(async (url, options = {}) => {
     if (url === "/api/v1/auth/session") return sessionResponse();
     if (url === "/api/v1/auth/csrf") return Response.json({ csrfToken: csrf });
     if (url === "/api/v1/auth/logout") return new Response(null, { status: 204 });
+    if (url.endsWith("/activate")) return activationResponse();
     if (options.method === "PATCH") return patchResponse(options);
     if (url.startsWith("/api/v1/admin/users?")) return listResponse(Number(new URL(url, window.location.origin).searchParams.get("page")));
     if (url.startsWith("/api/v1/admin/users/")) return detailResponse(url.split("/").at(-1));
@@ -169,13 +176,59 @@ describe("IF-27 / CU-24 user administration with controlled HTTP", () => {
     expect(client.getQueryData(listKey(actor.id, 1))).toBeUndefined();
   });
 
-  it("ignores a late mutation response after logout and cannot repopulate another identity's cache", async () => {
-    let resolve; patchResponse = () => new Promise(done => { resolve = done; });
-    page(); await editRole(); await confirm(); await waitFor(() => expect(resolve).toBeTypeOf("function"));
+  it.each(["role", "activation"])("ignores a late %s response after logout and cannot repopulate another identity's cache", async operation => {
+    let resolve;
+    const delayed = () => new Promise(done => { resolve = done; });
+    patchResponse = delayed; activationResponse = delayed;
+    page();
+    if (operation === "role") { await editRole(); await confirm(); }
+    else { await reviewActivation(); await userEvent.setup().click(screen.getByRole("button", { name: "Confirmar activación" })); }
+    await waitFor(() => expect(resolve).toBeTypeOf("function"));
     await act(async () => { await replaceSession(client, anonymousSession); });
     await screen.findByRole("form", { name: "Inicio de sesión" });
-    await act(async () => resolve(Response.json({ ...target, administrativeRole: "general_administrator", managedEstablishmentId: null })));
+    await act(async () => resolve(Response.json(operation === "activation" ? { ...target, active: true }
+      : { ...target, administrativeRole: "general_administrator", managedEstablishmentId: null })));
     expect(screen.queryByText(target.email)).not.toBeInTheDocument(); expect(client.getQueryData(detailKey(actor.id, target.id))).toBeUndefined();
     expect(client.getQueryData(listKey(actor.id, 1))).toBeUndefined();
+  });
+
+  it("confirms activation only for inactive accounts, submits once with CSRF and updates detail/list without changing role", async () => {
+    page(); await reviewActivation();
+    expect(screen.getByText(/No se restaurarán reservas ni sesiones anteriores/u)).toBeVisible(); expect(activations()).toHaveLength(0);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Volver al formulario" }));
+    expect(activations()).toHaveLength(0);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Activar cuenta", exact: true }));
+    const confirmActivation = screen.getByRole("button", { name: "Confirmar activación" });
+    expect(confirmActivation).toHaveFocus(); fireEvent.click(confirmActivation); fireEvent.click(confirmActivation);
+    expect(await screen.findByText(/Cuenta activada\./u)).toHaveFocus();
+    expect(activations()).toHaveLength(1); expect(mutations()).toHaveLength(0);
+    expect(activations()[0][1]).toMatchObject({ method: "POST", credentials: "same-origin", cache: "no-store", headers: { "X-CSRF-Token": csrf } });
+    expect(activations()[0][1].body).toBeUndefined();
+    expect(client.getQueryData(detailKey(actor.id, target.id))).toEqual({ ...target, active: true });
+    await waitFor(() => expect(client.getQueryData(listKey(actor.id, 1)).items[0].active).toBe(true));
+    expect(screen.queryByRole("button", { name: "Activar cuenta", exact: true })).not.toBeInTheDocument();
+    expect(role()).toHaveValue(target.administrativeRole); expect(establishment()).toHaveValue(target.managedEstablishmentId);
+  });
+
+  it("reports an already-active conflict and checks the actual state before another operation", async () => {
+    activationResponse = () => { stored = { ...stored, active: true }; return problem(409); };
+    page(); await reviewActivation(); await userEvent.setup().click(screen.getByRole("button", { name: "Confirmar activación" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("La cuenta ya está activa");
+    expect(role()).toBeDisabled(); expect(client.getQueryData(detailKey(actor.id, target.id)).active).toBe(false);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar cuenta" }));
+    await screen.findByText(/Estado actual comprobado/u); expect(role()).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Activar cuenta", exact: true })).not.toBeInTheDocument(); expect(activations()).toHaveLength(1);
+  });
+
+  it("recovers uncertain activation by reading the account, never replaying POST or enabling a role change first", async () => {
+    activationResponse = () => { stored = { ...stored, active: true }; throw new TypeError("private-marker"); };
+    page(); await reviewActivation(); await userEvent.setup().click(screen.getByRole("button", { name: "Confirmar activación" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido confirmar el resultado");
+    expect(role()).toBeDisabled(); expect(screen.queryByRole("button", { name: "Revisar cambios" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ver cuenta de Ana Ríos" })).toBeDisabled();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar cuenta" }));
+    await screen.findByText(/Estado actual comprobado/u);
+    expect(client.getQueryData(detailKey(actor.id, target.id)).active).toBe(true); expect(role()).toBeEnabled();
+    expect(activations()).toHaveLength(1); expect(mutations()).toHaveLength(0); expect(screen.queryByText("private-marker")).not.toBeInTheDocument();
   });
 });
