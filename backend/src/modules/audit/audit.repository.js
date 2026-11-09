@@ -4,3 +4,10 @@ export async function insertUserOperation(client, { actorId, userId, operationTy
     VALUES (clock_timestamp(),$1,'human',$2,$3,$4::jsonb,$5::jsonb)`,
   [operationType, actorId, userId, JSON.stringify(previousValues), JSON.stringify(newValues)]);
 }
+
+export async function insertMembershipOperation(client, { actorId, membershipId, periodId, now }) {
+  await client.query(`INSERT INTO public.operation_records
+    (orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_mbr_id,orc_change_summary,orc_new_values)
+    VALUES ($1,'confirm_membership','human',$2,$3,'Confirmación de membresía',$4::jsonb)`,
+  [now, actorId, membershipId, JSON.stringify({ periodId })]);
+}

@@ -11,9 +11,18 @@ const requestSchema = z.strictObject({ plan: quoteSchema.shape.plan, acceptedCon
   referenceDate: date, endDate: date, estimatedAmountEur: money,
 }) });
 const changeSchema = requestSchema.extend({ conditionsVersion: z.number().int().positive() });
+const confirmationSchema = z.strictObject({ conditionsVersion: z.number().int().positive() });
 
 export function validateMembershipRequest(body, updating = false) {
-  const result = (updating ? changeSchema : requestSchema).safeParse(body);
+  return validateBody(body, updating ? changeSchema : requestSchema);
+}
+
+export function validateMembershipConfirmation(body) {
+  return validateBody(body, confirmationSchema);
+}
+
+function validateBody(body, schema) {
+  const result = schema.safeParse(body);
   if (result.success) return result.data;
   const pointer = parts => parts.map(part => "/" + String(part).replaceAll("~", "~0").replaceAll("/", "~1")).join("");
   throw new HttpError(422, "Los datos de la solicitud no son válidos.", {

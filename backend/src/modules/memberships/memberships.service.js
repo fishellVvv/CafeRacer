@@ -1,21 +1,65 @@
 import { currentSessionUser, isSessionContext } from "../auth/auth.service.js";
-import { listConfirmedPeriods, findPendingMembershipRequest, lockMembershipUser, insertMembershipRequest, lockMembershipRequest, updatePendingMembershipRequest } from "./memberships.repository.js";
-import { toMembershipPeriod, toPendingMembershipRequest } from "./memberships.mapper.js";
+import { listConfirmedPeriods, listConfirmedPeriodsForUsers, listPendingMembershipRequests, findPendingMembershipRequest, lockMembershipUser, insertMembershipRequest, lockMembershipRequest, updatePendingMembershipRequest } from "./memberships.repository.js";
+import { toMembershipPeriod, toPendingMembershipRequest, toAdminMembershipRequest } from "./memberships.mapper.js";
 import { pool } from "../../db/pool.js";
 import { lockOwnSession } from "../users/users.repository.js";
 import { sessionDeadline } from "../../security/session-lifetime.js";
 
-export const membershipPlans = [
-  { code: "monthly", months: 1, totalPriceEur: "10.00", monthlyPriceEur: "10.00" },
-  { code: "quarterly", months: 3, totalPriceEur: "27.00", monthlyPriceEur: "9.00" },
-  { code: "semiannual", months: 6, totalPriceEur: "48.00", monthlyPriceEur: "8.00" },
-  { code: "annual", months: 12, totalPriceEur: "84.00", monthlyPriceEur: "7.00" },
-];
-const calendar = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" });
+import { calculateMembershipQuote, calculateMembershipConfirmation, currentPeriod, membershipDate, requiresAcceptance, membershipPlans } from "./memberships.calculations.js";
+import { findMembershipApplicant, lockConfirmationUsers, lockMembershipConfirmation, findMembership, insertMembership, markMembershipConfirmed, insertMembershipPeriod } from "./memberships.repository.js";
+import { lockPersonalCreditAccount } from "../credits/credits.repository.js";
+import { assignMembershipCredits } from "../credits/credits.service.js";
+import { recordMembershipConfirmation } from "../audit/audit.service.js";
+export { membershipPlans, calculateMembershipQuote } from "./memberships.calculations.js";
 
 export class MembershipAuthenticationError extends Error {}
 export class MembershipRequestConflictError extends Error {}
 export class MembershipRequestNotFoundError extends Error {}
+
+export async function confirmMembershipRequest(context, sid, id, version) {
+  if (!isSessionContext(context) || context.administrativeRole !== "general_administrator") throw new MembershipAuthenticationError();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+    // Read immutable ownership only to identify the user roots before taking any request lock.
+    const applicantId = await findMembershipApplicant(client, id);
+    if (!applicantId) throw new MembershipRequestNotFoundError();
+    const users = await lockConfirmationUsers(client, context.id, applicantId);
+    const actor = users.find(user => user.usr_id === context.id), applicant = users.find(user => user.usr_id === applicantId);
+    if (!actor?.usr_active || actor.usr_administrative_role !== context.administrativeRole ||
+        actor.usr_est_managed_id !== context.managedEstablishmentId) throw new MembershipAuthenticationError();
+    const session = await lockOwnSession(client, sid, context.id);
+    const validSession = () => session?.authenticatedAt !== undefined && isSessionContext(session.user) &&
+      session.user.administrativeRole === context.administrativeRole && session.user.managedEstablishmentId === context.managedEstablishmentId &&
+      Date.now() < sessionDeadline(session);
+    if (!validSession()) throw new MembershipAuthenticationError();
+    if (!applicant?.usr_active) throw new MembershipRequestConflictError();
+    const request = await lockMembershipConfirmation(client, id);
+    if (!request || request.mrq_usr_id !== applicantId) throw new MembershipRequestNotFoundError();
+    if (request.mrq_status !== "pending" || request.mrq_conditions_version !== version) throw new MembershipRequestConflictError();
+    const account = await lockPersonalCreditAccount(client, applicantId);
+    if (!account) throw new MembershipRequestConflictError();
+    // Coverage, current membership and allocation totals must all be read after the account lock.
+    const now = new Date(), periods = await listConfirmedPeriods(applicantId, now, client);
+    const plan = membershipPlans.find(item => item.code === request.mrq_plan);
+    if (!plan || plan.months !== request.mrq_plan_months || plan.totalPriceEur !== request.mrq_plan_price_eur ||
+        plan.monthlyPriceEur !== request.mrq_monthly_price_eur) throw new MembershipRequestConflictError();
+    const result = calculateMembershipConfirmation(request, periods, now);
+    if (!result) throw new MembershipRequestConflictError();
+    const membershipId = await findMembership(client, applicantId) ?? await insertMembership(client, applicantId);
+    await markMembershipConfirmed(client, id, context.id, now, result.confirmedAmountEur);
+    const periodId = await insertMembershipPeriod(client, membershipId, id, request.mrq_plan, result);
+    const creditsAssigned = await assignMembershipCredits(client, account, applicantId, now, context.id);
+    await recordMembershipConfirmation(client, context.id, membershipId, periodId, now);
+    if (!validSession()) throw new MembershipAuthenticationError();
+    if (membershipDate(new Date()) !== membershipDate(now)) throw new MembershipRequestConflictError();
+    await client.query("COMMIT");
+    return { requestId: id, membershipId, periodId, plan: request.mrq_plan, ...result, creditsAssigned };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally { client.release(); }
+}
 
 export function createMembershipRequest(context, sid, data) {
   return saveMembershipRequest(context, sid, data);
@@ -77,68 +121,28 @@ export async function getMembership(context, now = new Date()) {
   const user = await activeMembershipUser(context);
   const periods = await listConfirmedPeriods(user.id, now);
   const pending = await findPendingMembershipRequest(user.id);
-  const current = currentPeriod(periods, membershipDate(now));
-  // Non-overlapping periods ordered by start also have increasing exclusive ends.
-  const latest = periods.at(-1);
-  return { membership: latest ? { id: latest.membershipId, active: Boolean(current),
-    currentPeriod: current ? toMembershipPeriod(current) : null, latestPeriod: toMembershipPeriod(latest) } : null,
+  return { membership: membershipFromPeriods(periods, now),
     pendingRequest: pending ? toPendingMembershipRequest(pending, requiresAcceptance(pending, periods, now)) : null };
 }
 
-function currentPeriod(periods, date) {
-  return periods.find(period => period.startDate <= date && date < period.endDate);
-}
-
-function requiresAcceptance(request, periods, now) {
-  const accepted = request.mrq_accepted_at;
-  if (!accepted || request.mrq_accepted_version !== request.mrq_conditions_version ||
-      !request.mrq_reference_date || !request.mrq_end_date || request.mrq_estimated_amount_eur === null) return true;
-  const today = membershipDate(now), acceptedDate = membershipDate(accepted);
-  if (acceptedDate.slice(0, 7) !== today.slice(0, 7) || request.mrq_reference_date.slice(0, 7) !== today.slice(0, 7)) return true;
-  const acceptedPeriods = periods.filter(period => period.confirmedAt <= accepted);
-  if (!currentPeriod(acceptedPeriods, acceptedDate) || currentPeriod(periods, today)) return false;
-  // Only expiry of an active renewal triggers this comparison; ordinary daily
-  // proration changes within an initial/expired activation keep their acceptance.
-  const recalculated = calculateMembershipQuote(request.mrq_plan, periods, now);
-  return request.mrq_end_date !== recalculated.endDate || request.mrq_estimated_amount_eur !== recalculated.estimatedAmountEur;
-}
-
-function membershipDate(instant) {
-  const parts = Object.fromEntries(calendar.formatToParts(instant).map(part => [part.type, part.value]));
-  return `${parts.year}-${parts.month}-${parts.day}`;
-}
-
-// Pure estimate: no acceptance, persistence or future confirmation is performed.
-export function calculateMembershipQuote(code, periods, now) {
-  const plan = membershipPlans.find(item => item.code === code);
-  const referenceDate = membershipDate(now);
-  let coverageEnd = null;
-  // The repository orders non-overlapping periods by start date. Extend only
-  // contiguous coverage, including renewals already confirmed for the future.
-  for (const period of periods) {
-    if ((period.startDate <= referenceDate && referenceDate < period.endDate) ||
-        (coverageEnd !== null && period.startDate === coverageEnd)) coverageEnd = period.endDate;
+// The administrative router revalidates the active general administrator.
+export async function listMembershipRequests(pagination, now = new Date()) {
+  const rows = await listPendingMembershipRequests(pagination);
+  const page = rows.slice(0, pagination.pageSize), byUser = new Map(page.map(row => [row.usr_id, []]));
+  if (page.length) {
+    const periods = await listConfirmedPeriodsForUsers([...byUser.keys()], now);
+    for (const period of periods) byUser.get(period.userId).push(period);
   }
-  const [year, month, day] = referenceDate.split("-").map(Number);
-  let endDate, estimatedAmountEur;
-  if (coverageEnd !== null) {
-    const [endYear, endMonth] = coverageEnd.split("-").map(Number);
-    endDate = monthStart(endYear, endMonth + plan.months);
-    estimatedAmountEur = plan.totalPriceEur;
-  } else {
-    const fullMonths = day <= 15 ? plan.months - 1 : plan.months;
-    endDate = monthStart(year, month + fullMonths + 1);
-    const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
-    const monthlyCents = BigInt(plan.monthlyPriceEur.replace(".", ""));
-    const numerator = monthlyCents * BigInt(days - day + 1 + days * fullMonths);
-    // Exact rational arithmetic in cents, rounded once at the end (positive amounts).
-    const cents = (2n * numerator + BigInt(days)) / (2n * BigInt(days));
-    estimatedAmountEur = `${cents / 100n}.${String(cents % 100n).padStart(2, "0")}`;
-  }
-  return { plan: code, months: plan.months, totalPriceEur: plan.totalPriceEur,
-    monthlyPriceEur: plan.monthlyPriceEur, referenceDate, endDate, estimatedAmountEur };
+  return { items: page.map(row => {
+    const periods = byUser.get(row.usr_id);
+    return toAdminMembershipRequest(row, membershipFromPeriods(periods, now), requiresAcceptance(row, periods, now));
+  }), pagination: { ...pagination, hasNextPage: rows.length > pagination.pageSize } };
 }
 
-function monthStart(year, month) {
-  return new Date(Date.UTC(year, month - 1, 1)).toISOString().slice(0, 10);
+function membershipFromPeriods(periods, now) {
+  const current = currentPeriod(periods, membershipDate(now));
+  // Non-overlapping periods ordered by start also have increasing exclusive ends.
+  const latest = periods.at(-1);
+  return latest ? { id: latest.membershipId, active: Boolean(current),
+    currentPeriod: current ? toMembershipPeriod(current) : null, latestPeriod: toMembershipPeriod(latest) } : null;
 }

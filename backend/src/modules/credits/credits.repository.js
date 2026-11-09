@@ -1,5 +1,32 @@
 import { pool } from "../../db/pool.js";
 
+export async function lockPersonalCreditAccount(client, userId) {
+  const { rows: [row] } = await client.query(`SELECT cac_id,cac_balance FROM public.credit_accounts
+    WHERE cac_usr_id=$1 FOR NO KEY UPDATE`, [userId]);
+  return row;
+}
+
+export async function sumMembershipAllocations(client, accountId, month) {
+  const { rows: [row] } = await client.query(`SELECT COALESCE(sum(cmv_amount),0)::text AS assigned
+    FROM public.credit_movements WHERE cmv_cac_id=$1 AND cmv_allocation_month=$2
+      AND cmv_operation_type='membership_allocation' AND cmv_direction='credit'`, [accountId, month]);
+  return row.assigned;
+}
+
+export async function increaseMembershipBalance(client, accountId, amount) {
+  const { rows: [row] } = await client.query(`UPDATE public.credit_accounts SET cac_balance=cac_balance+$2
+    WHERE cac_id=$1 RETURNING cac_balance`, [accountId, amount]);
+  return row.cac_balance;
+}
+
+export async function insertMembershipAllocation(client, { accountId, periodId, month, amount, balanceAfter, actorId, now }) {
+  await client.query(`INSERT INTO public.credit_movements
+    (cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_amount,cmv_balance_after,
+     cmv_concept,cmv_origin,cmv_usr_responsible_id,cmv_mpe_id,cmv_allocation_month)
+    VALUES ($1,$2,'membership_allocation','credit',$3,$4,'Asignación por membresía','human',$5,$6,$7)`,
+  [accountId, now, amount, balanceAfter, actorId, periodId, month]);
+}
+
 export async function insertUserCreditAccount(client, userId) {
   await client.query(`
     INSERT INTO public.credit_accounts (cac_usr_id, cac_balance)

@@ -1,4 +1,9 @@
-import { insertUserOperation } from "./audit.repository.js";
+import { insertUserOperation, insertMembershipOperation } from "./audit.repository.js";
+
+export async function recordMembershipConfirmation(client, actorId, membershipId, periodId, now) {
+  // Remaining details are reconstructed through the immutable period and its request.
+  await insertMembershipOperation(client, { actorId, membershipId, periodId, now });
+}
 
 // Central allowlist for administrative role and assignment changes.
 const administrationFields = ["administrativeRole", "managedEstablishmentId"];

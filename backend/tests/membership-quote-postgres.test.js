@@ -7,14 +7,17 @@ import { installTestEnvironment } from "./support/postgres-target.js";
 import { sessionConfiguration } from "../src/security/session-config.js";
 import { hashPassword } from "../src/security/passwords.js";
 import * as authRepository from "../src/modules/auth/auth.repository.js";
+import * as creditsRepository from "../src/modules/credits/credits.repository.js";
+import * as auditRepository from "../src/modules/audit/audit.repository.js";
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membership queries with isolated PostgreSQL", () => {
   let db, restore, pool, app, store, repository;
-  const users = new Map(), sessions = new Set(), memberships = [], periods = [];
+  const users = new Map(), sessions = new Set(), memberships = [], periods = [], historicalRequests = [];
   const marker = "quote-" + randomUUID(), origin = "http://localhost:5173", password = "contraseña ficticia de membresía 🔑";
   const config = sessionConfiguration({ SESSION_SECRET: randomBytes(48).toString("base64url"), APP_ORIGIN: origin });
   const ownPath = "/api/v1/memberships/me", path = ownPath + "/quote", endpoint = path + "?plan=semiannual";
   const requestsPath = "/api/v1/membership-requests";
+  const adminPath = "/api/v1/admin/membership-requests";
   const email = label => `${marker}-${label}@example.test`;
   const tables = ["users", "memberships", "membership_requests", "membership_periods", "credit_accounts", "credit_movements", "operation_records"];
   const sessionRows = async () => (await db.owner.query("SELECT sid,sess,expire FROM public.http_sessions ORDER BY sid")).rows;
@@ -38,6 +41,20 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
     .set("Origin", origin).set("X-CSRF-Token", context.token).type("json").send(JSON.stringify(body));
   const patch = (context, id, body) => context.agent.patch(`${requestsPath}/${id}`)
     .set("Origin", origin).set("X-CSRF-Token", context.token).type("json").send(JSON.stringify(body));
+  const confirm = (context, id, version = 1) => context.agent.post(`${adminPath}/${id}/confirm`)
+    .set("Origin", origin).set("X-CSRF-Token", context.token).send({ conditionsVersion: version });
+  async function clearConfirmations() {
+    const ids = [...users.values()];
+    await db.owner.query(`DELETE FROM public.operation_records WHERE orc_mbr_id IN
+      (SELECT mbr_id FROM public.memberships WHERE mbr_usr_id=ANY($1::bigint[]))`, [ids]);
+    await db.owner.query(`DELETE FROM public.credit_movements WHERE cmv_cac_id IN
+      (SELECT cac_id FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[]))`, [ids]);
+    await db.owner.query(`DELETE FROM public.membership_periods WHERE mpe_mbr_id IN
+      (SELECT mbr_id FROM public.memberships WHERE mbr_usr_id=ANY($1::bigint[])) AND NOT(mpe_id=ANY($2::bigint[]))`, [ids, periods.map(period => period.id)]);
+    await db.owner.query("DELETE FROM public.membership_requests WHERE mrq_usr_id=ANY($1::bigint[]) AND NOT(mrq_id=ANY($2::bigint[]))", [ids, historicalRequests]);
+    await db.owner.query("DELETE FROM public.memberships WHERE mbr_usr_id=ANY($1::bigint[]) AND NOT(mbr_id=ANY($2::bigint[]))", [ids, memberships]);
+    await db.owner.query("UPDATE public.credit_accounts SET cac_balance=0 WHERE cac_usr_id=ANY($1::bigint[])", [ids]);
+  }
   async function clearPending() {
     await db.owner.query("DELETE FROM public.membership_requests WHERE mrq_usr_id=ANY($1::bigint[]) AND mrq_status='pending'", [[...users.values()]]);
   }
@@ -65,6 +82,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
         (usr_name,usr_last_name,usr_phone,usr_email,usr_password_hash,usr_administrative_role)
         VALUES ('Prueba','Membresía','+34 000',$1,$2,$3) RETURNING usr_id`, [email(label), hash, role]);
       users.set(label, row.usr_id);
+      await db.owner.query("INSERT INTO public.credit_accounts(cac_usr_id) VALUES ($1)", [row.usr_id]);
     }
     for (const label of ["active", "expired"]) {
       const { rows: [row] } = await db.owner.query("INSERT INTO public.memberships(mbr_usr_id) VALUES ($1) RETURNING mbr_id", [users.get(label)]);
@@ -79,6 +97,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
          mrq_plan_months,mrq_plan_price_eur,mrq_monthly_price_eur,mrq_confirmed_amount_eur)
         VALUES ($1,'quarterly','confirmed',$3,$3,$2,1,1,$3,$4,$5,3,27,9,27) RETURNING mrq_id`,
       [users.get(label), users.get("expired"), confirmed, confirmed.slice(0, 10), end]);
+      historicalRequests.push(row.mrq_id);
       const { rows: [period] } = await db.owner.query(`INSERT INTO public.membership_periods(mpe_mbr_id,mpe_mrq_id,mpe_plan,mpe_start_date,mpe_end_date)
         VALUES ($1,$2,'quarterly',$3,$4) RETURNING mpe_id`, [memberships[label === "active" ? 0 : 1], row.mrq_id, start, end]);
       periods.push({ id: period.mpe_id, plan: "quarterly", startDate: start, endDate: end });
@@ -98,10 +117,12 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
         const ids = [...users.values()];
         const owned = (await db.owner.query("SELECT usr_email FROM public.users WHERE usr_id=ANY($1::bigint[])", [ids])).rows;
         expect(owned).toHaveLength(ids.length); expect(owned.every(row => row.usr_email.startsWith(marker))).toBe(true);
+        await clearConfirmations();
         await db.owner.query("DELETE FROM public.membership_periods WHERE mpe_mbr_id=ANY($1::bigint[])", [memberships]);
         await db.owner.query("DELETE FROM public.membership_requests WHERE mrq_usr_id=ANY($1::bigint[])", [ids]);
         await db.owner.query("DELETE FROM public.memberships WHERE mbr_id=ANY($1::bigint[])", [memberships]);
         await db.owner.query("DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[])", [[...sessions]]);
+        await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[])", [ids]);
         await db.owner.query("DELETE FROM public.users WHERE usr_id=ANY($1::bigint[])", [ids]);
         await db.clearRequestLimits({ emails: [...users.keys()].map(email) }); await db.verifyRestored();
       }
@@ -408,6 +429,78 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
     expect(await db.snapshot(tables)).toEqual(before); expect(await sessionRows()).toEqual(stored);
   });
 
+  it("lists pending requests with exact applicant and personal membership representations without changing data", async () => {
+    const contexts = new Map(), ids = new Map();
+    try {
+      for (const label of ["initial", "active", "expired"]) {
+        const context = await requestContext(label); contexts.set(label, context);
+        ids.set(label, (await post(context).expect(201)).body.id);
+      }
+      const initial = contexts.get("initial");
+      await patch(initial, ids.get("initial"), { ...initial.body, conditionsVersion: 1 }).expect(200);
+      // A stale acceptance stays persisted and must still appear in the administrative list.
+      await db.owner.query(`UPDATE public.membership_requests SET mrq_requested_at='2030-09-15T08:00Z',
+        mrq_accepted_at='2030-09-15T08:00Z',mrq_reference_date='2030-09-15' WHERE mrq_id=$1`, [ids.get("expired")]);
+      const expected = [];
+      for (const label of ["expired", "initial", "active"]) {
+        const own = (await contexts.get(label).agent.get(ownPath).expect(200)).body;
+        expected.push({ ...own.pendingRequest, applicant: { id: users.get(label), name: "Prueba", lastName: "Membresía", email: email(label) }, membership: own.membership });
+      }
+      expect(expected[0].requiresAcceptance).toBe(true);
+      expect(expected[0].membership).toMatchObject({ active: false, currentPeriod: null });
+      expect(expected[1]).toMatchObject({ membership: null, conditionsVersion: 2, acceptedVersion: 2, requiresAcceptance: false });
+      expect(expected[1].conditionsUpdatedAt).not.toBeNull();
+      expect(expected[2].membership).toMatchObject({ active: true, currentPeriod: periods[0], latestPeriod: periods[1] });
+      const before = await db.snapshot(tables), stored = await sessionRows();
+      const response = await contexts.get("expired").agent.get(adminPath).expect(200).expect("Cache-Control", "no-store");
+      expect(response.body).toEqual({ items: expected, pagination: { page: 1, pageSize: 20, hasNextPage: false } });
+      expect(response.headers["set-cookie"]).toBeUndefined();
+      expect(await db.snapshot(tables)).toEqual(before); expect(await sessionRows()).toEqual(stored);
+    } finally { await clearPending(); }
+  });
+
+  it("paginates only pending requests in stable date/id order and rejects unsupported parameters", async () => {
+    const ids = [];
+    try {
+      for (const label of ["initial", "active", "expired"]) ids.push((await post(await requestContext(label)).expect(201)).body.id);
+      const admin = await login("expired"), before = await db.snapshot(tables), stored = await sessionRows();
+      // All three timestamps coincide: BIGINT identifiers break ties across pages.
+      const first = (await admin.get(adminPath + "?pageSize=2").expect(200)).body;
+      expect(first.items.map(item => item.id)).toEqual(ids.slice(0, 2));
+      expect(first.pagination).toEqual({ page: 1, pageSize: 2, hasNextPage: true });
+      const last = (await admin.get(adminPath + "?page=2&pageSize=2").expect(200)).body;
+      expect(last.items.map(item => item.id)).toEqual(ids.slice(2));
+      expect(last.pagination).toEqual({ page: 2, pageSize: 2, hasNextPage: false });
+      expect((await admin.get(adminPath + "?pageSize=100").expect(200)).body.items.map(item => item.id)).toEqual(ids);
+      expect((await admin.get(adminPath + "?page=9007199254740991&pageSize=100").expect(200)).body)
+        .toEqual({ items: [], pagination: { page: 9007199254740991, pageSize: 100, hasNextPage: false } });
+      for (const query of ["page=0", "pageSize=101", "page=1&page=2", "status=pending", "page=1.5"]) {
+        problem(await admin.get(adminPath + "?" + query).expect(400));
+      }
+      expect(await db.snapshot(tables)).toEqual(before); expect(await sessionRows()).toEqual(stored);
+      await clearPending();
+      expect((await admin.get(adminPath).expect(200)).body).toEqual({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
+    } finally { await clearPending(); }
+  });
+
+  it("restricts the administrative list to a currently active general administrator without disclosing requests", async () => {
+    const ordinary = await login("initial"), manager = await login("active"), admin = await login("expired");
+    const before = await db.snapshot(tables), stored = await sessionRows();
+    for (const [agent, status] of [[request(app), 401], [ordinary, 403], [manager, 403]]) {
+      const response = await agent.get(adminPath).expect(status); problem(response);
+      expect(response.body.items).toBeUndefined();
+    }
+    try {
+      await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_id=$1", [users.get("expired")]);
+      problem(await admin.get(adminPath).expect(401));
+      await db.owner.query("UPDATE public.users SET usr_active=true,usr_administrative_role=NULL WHERE usr_id=$1", [users.get("expired")]);
+      problem(await admin.get(adminPath).expect(401));
+    } finally {
+      await db.owner.query("UPDATE public.users SET usr_active=true,usr_administrative_role='general_administrator' WHERE usr_id=$1", [users.get("expired")]);
+    }
+    expect(await db.snapshot(tables)).toEqual(before); expect(await sessionRows()).toEqual(stored);
+  });
+
   it.each(["revoked session", "changed calendar"])("revalidates %s after a real user-row lock wait", async mode => {
     const context = await requestContext("initial"), before = await db.snapshot(tables);
     const waiting = Promise.withResolvers(), original = repository.lockMembershipUser;
@@ -428,5 +521,205 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
     problem(await response.then(value => { expect(value.status).toBe(mode === "revoked session" ? 401 : 409); return value; }));
     expect(await db.snapshot(tables)).toEqual(before);
     if (mode === "revoked session") expect((await db.owner.query("SELECT sid FROM public.http_sessions WHERE sess->'user'->>'id'=$1", [users.get("initial")])).rows).toEqual([]);
+  });
+
+  it.each(["initial", "active", "expired"])("confirms %s membership atomically with the correct period, allocation and single audit", async label => {
+    try {
+      const owner = await requestContext(label), pending = (await post(owner).expect(201)).body;
+      const admin = await requestContext("expired");
+      const accountId = (await db.owner.query("SELECT cac_id FROM public.credit_accounts WHERE cac_usr_id=$1", [users.get(label)])).rows[0].cac_id;
+      if (label === "active") {
+        await creditsRepository.insertMembershipAllocation(db.owner, { accountId, periodId: periods[0].id,
+          month: "2030-10-01", amount: 1200, balanceAfter: 1200, actorId: users.get("expired"), now: new Date() });
+        await db.owner.query("UPDATE public.credit_accounts SET cac_balance=1200 WHERE cac_id=$1", [accountId]);
+      }
+      const previous = (await db.owner.query("SELECT * FROM public.membership_requests WHERE mrq_id=$1", [pending.id])).rows[0];
+      const history = (await db.owner.query("SELECT * FROM public.membership_periods WHERE mpe_id=ANY($1::bigint[]) ORDER BY mpe_id", [periods.map(period => period.id)])).rows;
+      const stored = await sessionRows(); vi.setSystemTime(new Date("2030-10-16T10:00:00Z"));
+      const response = await confirm(admin, pending.id).expect(200).expect("Cache-Control", "no-store"), result = response.body;
+      expect(result).toEqual({ requestId: pending.id, membershipId: expect.stringMatching(/^[1-9]\d*$/u), periodId: expect.stringMatching(/^[1-9]\d*$/u),
+        plan: "semiannual", startDate: label === "active" ? "2031-02-01" : "2030-10-16",
+        endDate: label === "active" ? "2031-08-01" : "2031-04-01", confirmedAmountEur: label === "active" ? "48.00" : "44.13",
+        creditsAssigned: label === "active" ? 0 : 619 });
+      expect(response.headers["set-cookie"]).toBeUndefined(); expect(await sessionRows()).toEqual(stored);
+      const membershipRows = (await db.owner.query("SELECT mbr_id FROM public.memberships WHERE mbr_usr_id=$1", [users.get(label)])).rows;
+      expect(membershipRows).toEqual([{ mbr_id: result.membershipId }]);
+      if (label !== "initial") expect(result.membershipId).toBe(memberships[label === "active" ? 0 : 1]);
+      expect((await db.owner.query("SELECT * FROM public.membership_requests WHERE mrq_id=$1", [pending.id])).rows)
+        .toEqual([{ ...previous, mrq_status: "confirmed", mrq_confirmed_at: new Date(), mrq_usr_confirmed_by_id: users.get("expired"), mrq_confirmed_amount_eur: result.confirmedAmountEur }]);
+      expect((await db.owner.query("SELECT mpe_mbr_id,mpe_mrq_id,mpe_plan,to_char(mpe_start_date,'YYYY-MM-DD') AS start,to_char(mpe_end_date,'YYYY-MM-DD') AS finish FROM public.membership_periods WHERE mpe_id=$1", [result.periodId])).rows)
+        .toEqual([{ mpe_mbr_id: result.membershipId, mpe_mrq_id: pending.id, mpe_plan: "semiannual", start: result.startDate, finish: result.endDate }]);
+      expect((await db.owner.query("SELECT * FROM public.membership_periods WHERE mpe_id=ANY($1::bigint[]) ORDER BY mpe_id", [periods.map(period => period.id)])).rows).toEqual(history);
+      const movements = (await db.owner.query("SELECT *,to_char(cmv_allocation_month,'YYYY-MM-DD') AS month FROM public.credit_movements WHERE cmv_cac_id=$1", [accountId])).rows;
+      expect(movements).toHaveLength(1);
+      expect(movements[0]).toMatchObject({ cmv_amount: label === "active" ? 1200 : 619, cmv_balance_after: label === "active" ? 1200 : 619,
+        cmv_operation_type: "membership_allocation", cmv_direction: "credit", cmv_origin: "human", cmv_usr_responsible_id: users.get("expired"),
+        cmv_mpe_id: label === "active" ? periods[0].id : result.periodId, cmv_rsv_id: null, cmv_transfer_operation_id: null, month: "2030-10-01" });
+      expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_id=$1", [accountId])).rows[0].cac_balance).toBe(label === "active" ? 1200 : 619);
+      expect((await db.owner.query("SELECT * FROM public.operation_records WHERE orc_mbr_id=$1", [result.membershipId])).rows)
+        .toEqual([expect.objectContaining({ orc_operation_type: "confirm_membership", orc_origin: "human", orc_usr_responsible_id: users.get("expired"),
+          orc_mbr_id: result.membershipId, orc_usr_id: null, orc_cmv_id: null, orc_new_values: { periodId: result.periodId } })]);
+      const beforeRetry = await db.snapshot(tables); problem(await confirm(admin, pending.id).expect(409));
+      expect(await db.snapshot(tables)).toEqual(beforeRetry);
+    } finally { await clearConfirmations(); }
+  });
+
+  it("confirms the documented 15/10/2026 acceptance on 16/10/2026 for 44.13 and 01/04/2027", async () => {
+    try {
+      const pending = (await post(await requestContext("initial")).expect(201)).body, admin = await requestContext("expired");
+      await db.owner.query(`UPDATE public.membership_requests SET mrq_requested_at='2026-10-15T10:00Z',mrq_accepted_at='2026-10-15T10:00Z',
+        mrq_reference_date='2026-10-15',mrq_end_date='2027-04-01' WHERE mrq_id=$1`, [pending.id]);
+      // Align the fixture's logical session lifetime with simulated 2026; retain the future physical
+      // expiry because connect-pg-simple also compares it with the real PostgreSQL clock.
+      const accepted = new Date("2026-10-15T10:00Z").getTime();
+      await db.owner.query(`UPDATE public.http_sessions SET sess=(sess::jsonb || jsonb_build_object(
+        'createdAt',$2::bigint,'authenticatedAt',$2::bigint,'lastActivityAt',$2::bigint))::json
+        WHERE sess->'user'->>'id'=$1`, [users.get("expired"), accepted]);
+      vi.setSystemTime(new Date("2026-10-16T10:00Z"));
+      expect((await confirm(admin, pending.id).expect(200)).body).toMatchObject({ startDate: "2026-10-16", endDate: "2027-04-01", confirmedAmountEur: "44.13", creditsAssigned: 619 });
+      expect((await db.owner.query("SELECT mrq_estimated_amount_eur FROM public.membership_requests WHERE mrq_id=$1", [pending.id])).rows[0].mrq_estimated_amount_eur).toBe("44.39");
+    } finally { await clearConfirmations(); }
+  });
+
+  it.each(["credits", "audit"])("rolls back all real effects when %s fails after insertion", async fault => {
+    try {
+      const pending = (await post(await requestContext("initial")).expect(201)).body, admin = await requestContext("expired");
+      const before = await db.snapshot(tables), stored = await sessionRows();
+      const repository = fault === "credits" ? creditsRepository : auditRepository;
+      const method = fault === "credits" ? "insertMembershipAllocation" : "insertMembershipOperation", original = repository[method];
+      vi.spyOn(repository, method).mockImplementationOnce(async (...args) => { await original(...args); throw new Error("Controlled failure after insertion"); });
+      problem(await confirm(admin, pending.id).expect(500));
+      expect(await db.snapshot(tables)).toEqual(before); expect(await sessionRows()).toEqual(stored);
+    } finally { await clearConfirmations(); }
+  });
+
+  it("rejects invalid confirmation input, obsolete versions, inactive applicants, missing authentication and insufficient roles", async () => {
+    try {
+      const owner = await requestContext("initial"), pending = (await post(owner).expect(201)).body;
+      const admin = await requestContext("expired"), manager = await requestContext("active");
+      const anonymous = request.agent(app), token = (await anonymous.get("/api/v1/auth/csrf").expect(200)).body.csrfToken;
+      const before = await db.snapshot(tables), stored = await sessionRows();
+      problem(await confirm({ agent: anonymous, token }, pending.id).expect(401));
+      problem(await confirm(owner, pending.id).expect(403)); problem(await confirm(manager, pending.id).expect(403));
+      problem(await admin.agent.post(`${adminPath}/${pending.id}/confirm`).set("Origin", origin).send({ conditionsVersion: 1 }).expect(403));
+      for (const body of [{}, { conditionsVersion: "1" }, { conditionsVersion: 0 }, { conditionsVersion: 1, plan: "annual" }]) {
+        problem(await admin.agent.post(`${adminPath}/${pending.id}/confirm`).set("Origin", origin).set("X-CSRF-Token", admin.token).send(body).expect(422));
+      }
+      problem(await confirm(admin, "0").expect(400)); problem(await confirm(admin, "9223372036854775807").expect(404));
+      problem(await confirm(admin, pending.id, 2).expect(409));
+      await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_id=$1", [users.get("initial")]);
+      try { problem(await confirm(admin, pending.id).expect(409)); }
+      finally { await db.owner.query("UPDATE public.users SET usr_active=true WHERE usr_id=$1", [users.get("initial")]); }
+      expect(await db.snapshot(tables)).toEqual(before); expect(await sessionRows()).toEqual(stored);
+      vi.setSystemTime(new Date("2030-11-01T10:00Z")); const freshAdmin = await requestContext("expired");
+      problem(await confirm(freshAdmin, pending.id).expect(409)); expect(await db.snapshot(tables)).toEqual(before);
+    } finally { await clearConfirmations(); }
+  });
+
+  it("serializes two real overlapping confirmations with exactly one period, allocation and audit", async () => {
+    try {
+      const pending = (await post(await requestContext("initial")).expect(201)).body;
+      const first = await requestContext("expired"), second = await requestContext("expired");
+      const held = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
+      const original = repository.lockConfirmationUsers; let calls = 0;
+      vi.spyOn(repository, "lockConfirmationUsers").mockImplementation(async (client, ...args) => {
+        const index = calls++;
+        if (index === 1) waiting.resolve((await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+        const rows = await original(client, ...args);
+        if (index === 0) { held.resolve(); await release.promise; }
+        return rows;
+      });
+      const one = confirm(first, pending.id).then(response => response); let two;
+      try { await held.promise; two = confirm(second, pending.id).then(response => response); await waitForLock(await waiting.promise); }
+      finally { release.resolve(); }
+      const responses = await Promise.all([one, two]);
+      expect(responses.map(response => response.status).sort()).toEqual([200, 409]);
+      const result = responses.find(response => response.status === 200).body;
+      problem(responses.find(response => response.status === 409));
+      expect((await db.owner.query("SELECT mpe_id FROM public.membership_periods WHERE mpe_mrq_id=$1", [pending.id])).rows).toEqual([{ mpe_id: result.periodId }]);
+      expect((await db.owner.query("SELECT cmv_amount,cmv_balance_after FROM public.credit_movements WHERE cmv_mpe_id=$1", [result.periodId])).rows)
+        .toEqual([{ cmv_amount: 658, cmv_balance_after: 658 }]);
+      expect((await db.owner.query("SELECT count(*)::int AS n FROM public.operation_records WHERE orc_mbr_id=$1", [result.membershipId])).rows[0].n).toBe(1);
+    } finally { await clearConfirmations(); }
+  });
+
+  it.each(["patch", "confirmation"])("revalidates state and version after a concurrent %s wins the applicant lock", async winner => {
+    try {
+      const pending = (await post(await requestContext("initial")).expect(201)).body;
+      const owner = await requestContext("initial", "quarterly"), admin = await requestContext("expired");
+      const held = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
+      const firstMethod = winner === "patch" ? "lockMembershipUser" : "lockConfirmationUsers";
+      const secondMethod = winner === "patch" ? "lockConfirmationUsers" : "lockMembershipUser";
+      const firstLock = repository[firstMethod], secondLock = repository[secondMethod];
+      vi.spyOn(repository, firstMethod).mockImplementationOnce(async (client, ...args) => {
+        const row = await firstLock(client, ...args); held.resolve(); await release.promise; return row;
+      });
+      vi.spyOn(repository, secondMethod).mockImplementationOnce(async (client, ...args) => {
+        waiting.resolve((await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid); return secondLock(client, ...args);
+      });
+      const modify = () => patch(owner, pending.id, { ...owner.body, conditionsVersion: 1 });
+      const accept = () => confirm(admin, pending.id);
+      const one = (winner === "patch" ? modify() : accept()).then(response => response); let two;
+      try { await held.promise; two = (winner === "patch" ? accept() : modify()).then(response => response); await waitForLock(await waiting.promise); }
+      finally { release.resolve(); }
+      const [success, conflict] = await Promise.all([one, two]); expect(success.status).toBe(200); expect(conflict.status).toBe(409); problem(conflict);
+      expect((await db.owner.query("SELECT mrq_status,mrq_plan,mrq_conditions_version FROM public.membership_requests WHERE mrq_id=$1", [pending.id])).rows[0])
+        .toEqual(winner === "patch" ? { mrq_status: "pending", mrq_plan: "quarterly", mrq_conditions_version: 2 }
+          : { mrq_status: "confirmed", mrq_plan: "semiannual", mrq_conditions_version: 1 });
+      expect((await db.owner.query("SELECT count(*)::int AS n FROM public.membership_periods WHERE mpe_mrq_id=$1", [pending.id])).rows[0].n).toBe(winner === "patch" ? 0 : 1);
+    } finally { await clearConfirmations(); }
+  });
+
+  it("waits for the account before reading coverage or allocations and rereads a concurrent committed balance and allocation", async () => {
+    try {
+      const pending = (await post(await requestContext("active")).expect(201)).body, admin = await requestContext("expired");
+      const accountId = (await db.owner.query("SELECT cac_id FROM public.credit_accounts WHERE cac_usr_id=$1", [users.get("active")])).rows[0].cac_id;
+      const waiting = Promise.withResolvers(), original = creditsRepository.lockPersonalCreditAccount;
+      const coverage = vi.spyOn(repository, "listConfirmedPeriods"), totals = vi.spyOn(creditsRepository, "sumMembershipAllocations");
+      vi.spyOn(creditsRepository, "lockPersonalCreditAccount").mockImplementationOnce(async (client, ...args) => {
+        waiting.resolve((await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid); return original(client, ...args);
+      });
+      await db.owner.query("BEGIN"); let response;
+      try {
+        await db.owner.query("SELECT cac_id FROM public.credit_accounts WHERE cac_id=$1 FOR NO KEY UPDATE", [accountId]);
+        response = confirm(admin, pending.id).then(value => value); await waitForLock(await waiting.promise);
+        expect(coverage).not.toHaveBeenCalled(); expect(totals).not.toHaveBeenCalled();
+        // This FK to the responsible administrator must remain compatible with the user root locks.
+        await creditsRepository.insertMembershipAllocation(db.owner, { accountId, periodId: periods[0].id, month: "2030-10-01",
+          amount: 500, balanceAfter: 500, actorId: users.get("expired"), now: new Date() });
+        await db.owner.query("UPDATE public.credit_accounts SET cac_balance=500 WHERE cac_id=$1", [accountId]);
+        await db.owner.query("COMMIT");
+      } catch (error) { await db.owner.query("ROLLBACK"); if (response) await response; throw error; }
+      const result = await response; expect(result.status).toBe(200); expect(result.body.creditsAssigned).toBe(700);
+      expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_id=$1", [accountId])).rows[0].cac_balance).toBe(1200);
+      expect((await db.owner.query("SELECT cmv_amount,cmv_balance_after,cmv_mpe_id FROM public.credit_movements WHERE cmv_cac_id=$1 ORDER BY cmv_id", [accountId])).rows)
+        .toEqual([{ cmv_amount: 500, cmv_balance_after: 500, cmv_mpe_id: periods[0].id }, { cmv_amount: 700, cmv_balance_after: 1200, cmv_mpe_id: periods[0].id }]);
+      expect(await creditsRepository.sumMembershipAllocations(db.owner, accountId, "2030-10-01")).toBe("1200");
+    } finally { await clearConfirmations(); }
+  });
+
+  it.each(["session revocation", "role change"])("revalidates the administrator after %s during a real user lock wait", async change => {
+    try {
+      const pending = (await post(await requestContext("initial")).expect(201)).body, admin = await requestContext("expired");
+      const before = await db.snapshot(tables), waiting = Promise.withResolvers(), original = repository.lockConfirmationUsers;
+      vi.spyOn(repository, "lockConfirmationUsers").mockImplementationOnce(async (client, ...args) => {
+        waiting.resolve((await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid); return original(client, ...args);
+      });
+      await db.owner.query("BEGIN"); let response;
+      try {
+        await db.owner.query("SELECT usr_id FROM public.users WHERE usr_id=$1 FOR NO KEY UPDATE", [users.get("initial")]);
+        response = confirm(admin, pending.id).then(value => value); await waitForLock(await waiting.promise);
+        if (change === "session revocation") await db.owner.query("DELETE FROM public.http_sessions WHERE sess->'user'->>'id'=$1", [users.get("expired")]);
+        else await db.owner.query("UPDATE public.users SET usr_administrative_role=NULL WHERE usr_id=$1", [users.get("expired")]);
+        await db.owner.query("COMMIT");
+      } catch (error) { await db.owner.query("ROLLBACK"); if (response) await response; throw error; }
+      problem(await response.then(value => { expect(value.status).toBe(401); return value; }));
+      if (change === "session revocation") expect((await db.owner.query("SELECT sid FROM public.http_sessions WHERE sess->'user'->>'id'=$1", [users.get("expired")])).rows).toEqual([]);
+      else await db.owner.query("UPDATE public.users SET usr_administrative_role='general_administrator' WHERE usr_id=$1", [users.get("expired")]);
+      expect(await db.snapshot(tables)).toEqual(before);
+    } finally {
+      await db.owner.query("UPDATE public.users SET usr_administrative_role='general_administrator' WHERE usr_id=$1", [users.get("expired")]);
+      await clearConfirmations();
+    }
   });
 });

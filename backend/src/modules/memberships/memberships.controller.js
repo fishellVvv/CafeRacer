@@ -1,7 +1,21 @@
-import { validateEmptyQuery, validateId } from "../../http/validation.js";
+import { validateEmptyQuery, validateId, validatePaginationQuery } from "../../http/validation.js";
 import { HttpError } from "../../http/http-error.js";
-import { membershipPlans, getMembershipQuote, getMembership, createMembershipRequest, changeMembershipRequest, MembershipAuthenticationError, MembershipRequestConflictError, MembershipRequestNotFoundError } from "./memberships.service.js";
-import { validateQuoteQuery, validateMembershipRequest } from "./memberships.validation.js";
+import { membershipPlans, getMembershipQuote, getMembership, listMembershipRequests, createMembershipRequest, changeMembershipRequest, MembershipAuthenticationError, MembershipRequestConflictError, MembershipRequestNotFoundError } from "./memberships.service.js";
+import { validateQuoteQuery, validateMembershipRequest, validateMembershipConfirmation } from "./memberships.validation.js";
+import { confirmMembershipRequest } from "./memberships.service.js";
+
+export async function confirmAdminMembershipRequest(req, res) {
+  validateEmptyQuery(req);
+  const id = validateId(req.params.id);
+  if (!req.is("application/json")) throw new HttpError(415, "Se requiere contenido JSON.");
+  const { conditionsVersion } = validateMembershipConfirmation(req.body);
+  try { res.json(await confirmMembershipRequest(req.session.user, req.sessionID, id, conditionsVersion)); }
+  catch (error) { membershipRequestError(req, error); }
+}
+
+export async function listAdminMembershipRequests(req, res) {
+  res.json(await listMembershipRequests(validatePaginationQuery(req)));
+}
 
 export function listMembershipPlans(req, res) {
   validateEmptyQuery(req);
