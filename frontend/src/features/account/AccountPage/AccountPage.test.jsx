@@ -8,6 +8,7 @@ import { sessionKey, anonymousSession, replaceSession } from "../../auth/session
 
 const user = { id: "25", name: "Eva 李", administrativeRole: null, managedEstablishmentId: null };
 const authenticated = { authenticated: true, user };
+const emptyMembership = { membership: null, pendingRequest: null };
 let client;
 beforeEach(() => { client = new QueryClient(); window.history.replaceState(null, "", "/cuenta"); });
 afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); });
@@ -17,7 +18,7 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
   it("validates cached identity before rendering private information and uses one shared-header request", async () => {
     let resolveSession;
     client.setQueryData(sessionKey, authenticated);
-    const fetch = vi.fn().mockResolvedValue(Response.json({ balance: 0 })).mockImplementationOnce(() => new Promise(resolve => { resolveSession = resolve; })); vi.stubGlobal("fetch", fetch);
+    const fetch = vi.fn(async path => Response.json(path === "/api/v1/memberships/me" ? emptyMembership : { balance: 0 })).mockImplementationOnce(() => new Promise(resolve => { resolveSession = resolve; })); vi.stubGlobal("fetch", fetch);
     page(); expect(screen.getByRole("status")).toHaveTextContent("Comprobando la sesión");
     expect(screen.queryByText(/Eva 李/u)).not.toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Navegación de Mi cuenta" })).not.toBeInTheDocument();
@@ -59,7 +60,7 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
     let resolveRetry;
     client.setQueryData(sessionKey, authenticated);
     const other = { authenticated: true, user: { ...user, id: "26", name: "Otro titular" } };
-    const fetch = vi.fn().mockResolvedValue(Response.json({ balance: 0 })).mockRejectedValueOnce(new TypeError("offline"))
+    const fetch = vi.fn(async path => Response.json(path === "/api/v1/memberships/me" ? emptyMembership : { balance: 0 })).mockRejectedValueOnce(new TypeError("offline"))
       .mockImplementationOnce(() => new Promise(resolve => { resolveRetry = resolve; })); vi.stubGlobal("fetch", fetch);
     page(); await screen.findByRole("alert");
     const button = screen.getByRole("button", { name: "Comprobar sesión", exact: true });
@@ -73,7 +74,7 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
   it("does not redirect from cached anonymous state while a fresh authenticated response is pending", async () => {
     let resolveSession;
     client.setQueryData(sessionKey, anonymousSession);
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ balance: 0 })).mockImplementationOnce(() => new Promise(resolve => { resolveSession = resolve; })));
+    vi.stubGlobal("fetch", vi.fn(async path => Response.json(path === "/api/v1/memberships/me" ? emptyMembership : { balance: 0 })).mockImplementationOnce(() => new Promise(resolve => { resolveSession = resolve; })));
     page(); expect(window.location.pathname).toBe("/cuenta"); expect(screen.queryByRole("form")).not.toBeInTheDocument();
     await waitFor(() => expect(resolveSession).toBeTypeOf("function"));
     await act(async () => { resolveSession(Response.json(authenticated)); });
@@ -81,7 +82,7 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
   });
 
   it("rechecks on every re-entry, including a cache still marked infinitely fresh", async () => {
-    const fetch = vi.fn().mockImplementation(async path => Response.json(path === "/api/v1/credits/me" ? { balance: 0 } : authenticated)); vi.stubGlobal("fetch", fetch);
+    const fetch = vi.fn().mockImplementation(async path => Response.json(path === "/api/v1/credits/me" ? { balance: 0 } : path === "/api/v1/memberships/me" ? emptyMembership : authenticated)); vi.stubGlobal("fetch", fetch);
     const first = page(); await screen.findByRole("heading", { name: "Hola, Eva 李." });
     first.unmount(); page(); expect(screen.queryByText(/Eva 李/u)).not.toBeInTheDocument();
     await screen.findByRole("heading", { name: "Hola, Eva 李." });
@@ -91,7 +92,7 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
   it("hides previous and new identity until a changed session has been expressly verified", async () => {
     const other = { authenticated: true, user: { ...user, id: "26", name: "Otro titular" } };
     let current = authenticated;
-    const fetch = vi.fn(async path => Response.json(path === "/api/v1/credits/me" ? { balance: 0 } : current)); vi.stubGlobal("fetch", fetch);
+    const fetch = vi.fn(async path => Response.json(path === "/api/v1/credits/me" ? { balance: 0 } : path === "/api/v1/memberships/me" ? emptyMembership : current)); vi.stubGlobal("fetch", fetch);
     page(); await screen.findByRole("heading", { name: "Hola, Eva 李." });
     current = other;
     await act(async () => { await replaceSession(client, other); });
@@ -103,13 +104,14 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
   it("logout inside the private area removes identity and redirects to the implemented login route", async () => {
     const fetch = vi.fn().mockResolvedValueOnce(Response.json(authenticated))
       .mockResolvedValueOnce(Response.json({ balance: 0 }))
+      .mockResolvedValueOnce(Response.json(emptyMembership))
       .mockResolvedValueOnce(Response.json({ csrfToken: "x".repeat(43) })).mockResolvedValueOnce(new Response(null, { status: 204 }));
     vi.stubGlobal("fetch", fetch); page(); await screen.findByRole("heading", { name: "Hola, Eva 李." });
     await userEvent.setup().click(screen.getByRole("button", { name: "Cerrar sesión", exact: true }));
     expect(await screen.findByRole("form", { name: "Inicio de sesión" })).toBeVisible();
     expect(window.location.pathname).toBe("/iniciar-sesion"); expect(screen.queryByText(/Eva 李/u)).not.toBeInTheDocument();
     expect(await screen.findByText("Sesión cerrada.")).toBeVisible();
-    expect(fetch.mock.calls.map(([path]) => path)).toEqual(["/api/v1/auth/session", "/api/v1/credits/me", "/api/v1/auth/csrf", "/api/v1/auth/logout"]);
+    expect(fetch.mock.calls.map(([path]) => path)).toEqual(["/api/v1/auth/session", "/api/v1/credits/me", "/api/v1/memberships/me", "/api/v1/auth/csrf", "/api/v1/auth/logout"]);
   });
 
   it("never displays a late entry response after leaving the private route", async () => {
@@ -132,11 +134,12 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
     let resolveAgain;
     const fetch = vi.fn().mockResolvedValueOnce(Response.json(authenticated))
       .mockResolvedValueOnce(Response.json({ balance: 0 }))
+      .mockResolvedValueOnce(Response.json(emptyMembership))
       .mockImplementationOnce(() => new Promise(resolve => { resolveAgain = resolve; })); vi.stubGlobal("fetch", fetch);
     page(); await screen.findByRole("heading", { name: "Hola, Eva 李." });
     await userEvent.setup().click(within(screen.getByRole("navigation", { name: "Navegación principal" })).getByRole("link", { name: "Mi cuenta" }));
     expect(screen.queryByText(/Eva 李/u)).not.toBeInTheDocument();
-    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(4));
     await act(async () => { resolveAgain(Response.json(anonymousSession)); });
     expect(await screen.findByRole("form", { name: "Inicio de sesión" })).toBeVisible();
   });
@@ -144,6 +147,7 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
   it("an uncertain logout hides account data without claiming success or redirecting until the session is checked", async () => {
     const fetch = vi.fn().mockResolvedValueOnce(Response.json(authenticated))
       .mockResolvedValueOnce(Response.json({ balance: 0 }))
+      .mockResolvedValueOnce(Response.json(emptyMembership))
       .mockResolvedValueOnce(Response.json({ csrfToken: "x".repeat(43) })).mockRejectedValueOnce(new TypeError("offline"))
       .mockResolvedValueOnce(Response.json(anonymousSession)); vi.stubGlobal("fetch", fetch);
     page(); await screen.findByRole("heading", { name: "Hola, Eva 李." });

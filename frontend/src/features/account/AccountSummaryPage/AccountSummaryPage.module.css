@@ -14,7 +14,7 @@
   font-weight: var(--font-weight-bold);
 }
 
-.credits { margin-block-start: var(--space-32); }
+.section { margin-block-start: var(--space-32); }
 .subtitle { font-weight: var(--font-weight-bold); margin-block-end: var(--space-16); }
 .balance { color: var(--color-accent-text); font-weight: var(--font-weight-bold); }
 .link { display: inline-flex; align-items: center; min-block-size: var(--size-control-48); margin-block-start: var(--space-16); color: var(--color-accent-text); text-underline-offset: var(--space-4); }

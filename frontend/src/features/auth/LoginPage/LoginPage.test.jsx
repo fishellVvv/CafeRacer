@@ -5,10 +5,12 @@ import { BrowserRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../app/App/App.jsx";
 import { balanceKey } from "../../account/credits.js";
+import { membershipKey } from "../../account/membership.js";
 
 const csrf = "x".repeat(43), newCsrf = "y".repeat(43);
 const user = { id: "25", name: "Eva 李", administrativeRole: null, managedEstablishmentId: null };
 const credentials = { email: "person@example.test", password: "  contraseña ficticia 🔑  " };
+const emptyMembership = { membership: null, pendingRequest: null };
 let client;
 beforeEach(() => { window.history.replaceState(null, "", "/iniciar-sesion"); client = new QueryClient(); });
 afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); });
@@ -28,6 +30,7 @@ function setup() {
   const fetch = vi.fn().mockImplementation(async path => {
     if (path === "/api/v1/auth/session") return authenticated();
     if (path === "/api/v1/credits/me") return Response.json({ balance: 0 });
+    if (path === "/api/v1/memberships/me") return Response.json(emptyMembership);
     throw new Error("Unexpected request");
   }).mockResolvedValueOnce(anonymous()); vi.stubGlobal("fetch", fetch); page(); return fetch;
 }
@@ -107,22 +110,23 @@ describe("IF-12 with controlled HTTP", () => {
     const fetch = setup().mockResolvedValueOnce(token()).mockResolvedValueOnce(Response.json({ user })).mockImplementation(async path => {
       if (path === "/api/v1/auth/session") return authenticated();
       if (path === "/api/v1/credits/me") return Response.json({ balance: 0 });
+      if (path === "/api/v1/memberships/me") return Response.json(emptyMembership);
       throw new Error("Unexpected request");
     });
     await fill(); await submit();
     expect(await screen.findByRole("heading", { name: "Hola, Eva 李." })).toBeVisible();
     expect(screen.getByRole("heading", { name: "Mi cuenta", level: 1 })).toHaveFocus();
     expect(window.location.pathname).toBe("/cuenta"); expect(screen.queryByRole("form")).not.toBeInTheDocument();
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/csrf", "/api/v1/auth/login", "/api/v1/auth/session", "/api/v1/auth/session", "/api/v1/credits/me"]);
-    expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll().map(query => query.queryKey)).toEqual([["auth", "session"], balanceKey(user.id)]);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/csrf", "/api/v1/auth/login", "/api/v1/auth/session", "/api/v1/auth/session", "/api/v1/credits/me", "/api/v1/memberships/me"]);
+    expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll().map(query => query.queryKey)).toEqual([["auth", "session"], balanceKey(user.id), membershipKey(user.id)]);
     expect(setItem).not.toHaveBeenCalled(); expect(document.body).not.toHaveTextContent(csrf);
     expect(screen.getByRole("link", { name: "Mi cuenta", exact: true })).toHaveAttribute("href", "/cuenta");
   });
   it("a private destination rechecks its session on each entry without another login", async () => {
-    const fetch = vi.fn().mockImplementation(async path => path === "/api/v1/credits/me" ? Response.json({ balance: 0 }) : authenticated()); vi.stubGlobal("fetch", fetch);
+    const fetch = vi.fn().mockImplementation(async path => path === "/api/v1/credits/me" ? Response.json({ balance: 0 }) : path === "/api/v1/memberships/me" ? Response.json(emptyMembership) : authenticated()); vi.stubGlobal("fetch", fetch);
     const first = page(); expect(await screen.findByRole("heading", { name: "Hola, Eva 李." })).toBeVisible();
     first.unmount(); page(); expect(await screen.findByRole("heading", { name: "Hola, Eva 李." })).toBeVisible();
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/session", "/api/v1/credits/me", "/api/v1/auth/session", "/api/v1/credits/me"]);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/session", "/api/v1/credits/me", "/api/v1/memberships/me", "/api/v1/auth/session", "/api/v1/credits/me", "/api/v1/memberships/me"]);
     expect(screen.queryByLabelText("Contraseña")).not.toBeInTheDocument();
   });
   it.each(["incorrect", "unknown", "inactive"])("shows the identical generic 401 regardless of server details: %s", async kind => {

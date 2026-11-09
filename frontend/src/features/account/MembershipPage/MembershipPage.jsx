@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { anonymousSession, replaceSession, sessionKey } from "../../auth/session.js";
-import { membershipOptions, plansOptions, quoteOptions, planLabels } from "./membership.js";
+import { membershipOptions, plansOptions, quoteOptions, planLabels } from "../membership.js";
 import styles from "./MembershipPage.module.css";
+import MembershipRequest from "./MembershipRequest/MembershipRequest.jsx";
 
 const money = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
 const calendar = new Intl.DateTimeFormat("es-ES", { dateStyle: "long", timeZone: "UTC" });
@@ -13,6 +14,7 @@ const duration = months => `${months} ${months === 1 ? "mes" : "meses"}`;
 export default function MembershipPage() {
   const user = useOutletContext(), client = useQueryClient();
   const [plan, setPlan] = useState("");
+  const [locked, setLocked] = useState(false);
   const state = useQuery(membershipOptions(user.id)), plans = useQuery(plansOptions), quote = useQuery(quoteOptions(user.id, plan));
   const session = client.getQueryData(sessionKey), unauthorized = state.error?.status === 401 || quote.error?.status === 401;
   useEffect(() => {
@@ -62,7 +64,7 @@ export default function MembershipPage() {
           <button type="button" className={styles.button} onClick={() => plans.refetch()}>Reintentar modalidades</button>
         </> : <div className={styles.field}>
           <label htmlFor="membership-plan">Selecciona una modalidad</label>
-          <select id="membership-plan" value={plan} onChange={event => setPlan(event.target.value)}>
+          <select id="membership-plan" value={plan} disabled={locked} onChange={event => setPlan(event.target.value)}>
             <option value="">Selecciona una modalidad</option>
             {plans.data.items.map(item => <option key={item.code} value={item.code}>
               {planLabels[item.code]} · {duration(item.months)} · {money.format(Number(item.totalPriceEur))}
@@ -87,8 +89,9 @@ export default function MembershipPage() {
               <div><dt>Fin previsto (no incluido)</dt><dd><time dateTime={quote.data.endDate}>{formatDate(quote.data.endDate)}</time></dd></div>
               <div><dt>Importe estimado</dt><dd className={styles.amount}>{money.format(Number(quote.data.estimatedAmountEur))}</dd></div>
             </dl>
-            <p className={styles.hint}>Importes informativos. El importe y la vigencia definitivos dependen de la confirmación administrativa.</p>
+            <p id="membership-conditions-note" className={styles.hint}>Importes informativos. El importe y la vigencia definitivos dependen de la confirmación administrativa.</p>
           </>}
+      {plan && <MembershipRequest key={plan} user={user} state={state} quote={quote} onLockChange={setLocked} />}
     </section>
   </section>;
 }
