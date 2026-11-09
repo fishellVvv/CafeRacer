@@ -41,6 +41,8 @@ describe("IF-12 with controlled HTTP", () => {
     ["/cuenta/creditos", null, "/cuenta/creditos"],
     ["/cuenta/membresia", null, "/cuenta/membresia"],
     ["/admin/usuarios", "general_administrator", "/admin/usuarios"],
+    ["/admin/membresias", "general_administrator", "/admin/membresias"],
+    ["/admin/membresias", null, "/cuenta"], ["/admin/membresias", "establishment_manager", "/cuenta"],
     ["/admin/usuarios", null, "/cuenta"], ["/admin/usuarios", "establishment_manager", "/cuenta"],
   ])("returns from anonymous %s with verified role %s to %s without replaying operations", async (requested, administrativeRole, expected) => {
     let loggedIn = false;
@@ -64,6 +66,7 @@ describe("IF-12 with controlled HTTP", () => {
       ] });
       if (path.startsWith("/api/v1/credits/me/movements?")) return Response.json({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
       if (path.startsWith("/api/v1/admin/users?")) return Response.json({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
+      if (path.startsWith("/api/v1/admin/membership-requests?")) return Response.json({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
       throw new Error(`Unexpected request: ${options.method ?? "GET"}`);
     });
     vi.stubGlobal("fetch", fetch); window.history.replaceState(null, "", requested); page();
@@ -74,6 +77,7 @@ describe("IF-12 with controlled HTTP", () => {
     else if (expected === "/cuenta/perfil") await screen.findByText("+34 000");
     else if (expected === "/cuenta/creditos") await screen.findByText("Todavía no tienes movimientos de créditos.");
     else if (expected === "/cuenta/membresia") await screen.findByText("No tienes una membresía confirmada.");
+    else if (expected === "/admin/membresias") await screen.findByText("No hay solicitudes pendientes en esta página.");
     else await screen.findByText("No hay usuarios en esta página.");
     expect(fetch.mock.calls.filter(([, options]) => options.method && options.method !== "GET").map(([path]) => path)).toEqual(["/api/v1/auth/login"]);
     if (administrativeRole !== "general_administrator") expect(fetch.mock.calls.some(([path]) => path.startsWith("/api/v1/admin/users"))).toBe(false);

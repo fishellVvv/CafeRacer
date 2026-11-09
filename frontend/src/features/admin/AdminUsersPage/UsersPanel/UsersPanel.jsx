@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { sessionKey } from "../../../auth/session.js";
 import { listOptions, roleLabels } from "../users.js";
 import UserAdministration from "./UserAdministration/UserAdministration.jsx";
-import styles from "../AdminUsersPage.module.css";
+import styles from "../../admin.module.css";
 
 export default function UsersPanel({ actor, onAccessError }) {
   const [page, setPage] = useState(1), [selected, setSelected] = useState(null), [locked, setLocked] = useState(false);

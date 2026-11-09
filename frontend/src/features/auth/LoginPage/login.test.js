@@ -9,12 +9,12 @@ const signal = new AbortController().signal, token = "x".repeat(43);
 
 describe("REC-02 returns limited to implemented private pages", () => {
   it("round-trips the implemented paths and checks current administrative permissions", () => {
-    for (const path of ["/cuenta", "/cuenta/perfil", "/cuenta/creditos", "/cuenta/membresia", "/admin/usuarios"]) {
+    for (const path of ["/cuenta", "/cuenta/perfil", "/cuenta/creditos", "/cuenta/membresia", "/admin/usuarios", "/admin/membresias"]) {
       const search = loginPath(path).slice("/iniciar-sesion".length);
       expect(new URLSearchParams(search).get("returnTo")).toBe(path);
       expect(loginReturnPath(search, { ...user, administrativeRole: "general_administrator" })).toBe(path);
       for (const administrativeRole of [null, "establishment_manager"]) {
-        expect(loginReturnPath(search, { ...user, administrativeRole })).toBe(path === "/admin/usuarios" ? "/cuenta" : path);
+        expect(loginReturnPath(search, { ...user, administrativeRole })).toBe(path.startsWith("/admin/") ? "/cuenta" : path);
       }
     }
   });

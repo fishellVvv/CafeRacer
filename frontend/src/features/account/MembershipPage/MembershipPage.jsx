@@ -2,13 +2,10 @@ import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { anonymousSession, replaceSession, sessionKey } from "../../auth/session.js";
-import { membershipOptions, plansOptions, quoteOptions, planLabels } from "../membership.js";
+import { membershipOptions, plansOptions, quoteOptions, planLabels, membershipMoney as money, formatMembershipDate as formatDate } from "../membership.js";
 import styles from "./MembershipPage.module.css";
 import MembershipRequest from "./MembershipRequest/MembershipRequest.jsx";
 
-const money = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
-const calendar = new Intl.DateTimeFormat("es-ES", { dateStyle: "long", timeZone: "UTC" });
-const formatDate = date => calendar.format(new Date(date + "T00:00:00Z"));
 const duration = months => `${months} ${months === 1 ? "mes" : "meses"}`;
 
 export default function MembershipPage() {

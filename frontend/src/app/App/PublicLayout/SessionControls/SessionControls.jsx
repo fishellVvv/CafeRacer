@@ -70,7 +70,8 @@ export default function SessionControls() {
       {session.authenticated ? <>
         <NavLink className={layout.navLink} to="/cuenta">Mi cuenta</NavLink>
         {session.data.user.administrativeRole === "general_administrator" &&
-          <NavLink className={layout.navLink} to="/admin/usuarios">Administración de usuarios</NavLink>}
+          <><NavLink className={layout.navLink} to="/admin/usuarios">Administración de usuarios</NavLink>
+            <NavLink className={layout.navLink} to="/admin/membresias">Solicitudes de membresía</NavLink></>}
         <button className={`${layout.navLink} ${styles.button}`} type="button" onClick={logout} disabled={pending || session.isFetching}>
         {pending ? "Cerrando sesión…" : "Cerrar sesión"}
       </button></> : session.known ? <>
