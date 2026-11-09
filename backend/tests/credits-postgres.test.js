@@ -10,10 +10,13 @@ import * as authRepository from "../src/modules/auth/auth.repository.js";
 const path = "/api/v1/credits/me", origin = "http://localhost:5173";
 const historyPath = path + "/movements";
 const promotionalPath = id => `/api/v1/establishments/${id}/credits`;
+const promotionalHistoryPath = id => promotionalPath(id) + "/movements";
+const administrativePath = id => `/api/v1/admin/users/${id}/credits`;
+const administrativeHistoryPath = id => administrativePath(id) + "/movements";
 const config = sessionConfiguration({ SESSION_SECRET: randomBytes(48).toString("base64url"), APP_ORIGIN: origin });
 const password = "contraseña ficticia de saldo personal 🔑";
 
-describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01T02 / API-122–126 personal credits with isolated PostgreSQL", () => {
+describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01 / API-122–126 personal and promotional credits with isolated PostgreSQL", () => {
   let db, pool, app, store, restore;
   const marker = "balance-" + randomUUID(), users = new Map(), sessions = new Set(), movements = [], records = [];
   const related = {}, historyOrder = [], transferId = randomUUID();
@@ -93,15 +96,17 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01T02 /
         (cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_concept,cmv_amount,cmv_origin,cmv_mpe_id,cmv_allocation_month,cmv_balance_after)
         VALUES ($1,'2030-02-28T23:30:00-03:00','membership_allocation','credit',$2,1200,'system',$3,'2020-01-01',2450) RETURNING cmv_id`,
       [account.cac_id, marker, related.period]);
-      await fixtureMovements(`INSERT INTO public.credit_movements
+      const [promotionalIncrease] = await fixtureMovements(`INSERT INTO public.credit_movements
         (cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_concept,cmv_amount,cmv_origin,cmv_usr_responsible_id,cmv_reason_type,cmv_comment,cmv_balance_after)
         VALUES ($1,'2030-03-02T09:00:00+02:00','admin_increase','credit',$2,100,'human',$3,'other',$2,100) RETURNING cmv_id`,
       [related.account, marker, users.get("administrator").id]);
+      related.promotionalIncrease = promotionalIncrease.cmv_id;
       const transfers = await fixtureMovements(`INSERT INTO public.credit_movements
         (cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_concept,cmv_amount,cmv_origin,cmv_usr_responsible_id,cmv_transfer_operation_id,cmv_balance_after)
         VALUES ($1,'2030-03-02T10:00:00.456+02:00','promotional_transfer','debit',$3,25,'human',$4,$5,75),
           ($2,'2030-03-02T10:00:00.456+02:00','promotional_transfer','credit',$3,25,'human',$4,$5,2475) RETURNING cmv_id,cmv_direction`,
       [related.account, account.cac_id, marker, users.get("administrator").id, transferId]);
+      related.promotionalTransfer = transfers.find(row => row.cmv_direction === "debit").cmv_id;
       const [consumption] = await fixtureMovements(`INSERT INTO public.credit_movements
         (cmv_id,cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_concept,cmv_amount,cmv_origin,cmv_usr_responsible_id,cmv_rsv_id,cmv_balance_after)
         OVERRIDING SYSTEM VALUE VALUES (9007199254740997,$1,'2030-03-03T10:00Z','reservation_consumption','debit',$2,10,'human',$3,$4,2465) RETURNING cmv_id`,
@@ -205,10 +210,12 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01T02 /
   });
 
   it("returns 404 for a missing credit account instead of inventing a balance or creating an account", async () => {
-    const agent = await login("zero"), userId = users.get("zero").id;
+    const agent = await login("zero"), administrator = await login("administrator"), userId = users.get("zero").id;
     const { rows: [account] } = await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_usr_id=$1 RETURNING *", [userId]);
     try {
       for (const endpoint of [path, historyPath]) problem(await agent.get(endpoint).expect(404));
+      problem(await administrator.get(administrativePath(userId)).expect(404));
+      problem(await administrator.get(administrativeHistoryPath(userId)).expect(404));
       expect((await db.owner.query("SELECT cac_id FROM public.credit_accounts WHERE cac_usr_id=$1", [userId])).rows).toEqual([]);
     } finally {
       await db.owner.query(`INSERT INTO public.credit_accounts(cac_id,cac_usr_id,cac_balance)
@@ -323,5 +330,108 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01T02 /
     for (const id of ["0", "01", "-1", "9223372036854775808", "%ZZ"]) problem(await administrator.get(promotionalPath(id)).expect(400));
     for (const query of ["page=1", "accountId=1", "id=1&id=2"]) problem(await administrator.get(promotionalPath(related.establishment) + "?" + query).expect(400));
     problem(await administrator.get(promotionalPath("9223372036854775806")).expect(404));
+  });
+
+  it("paginates promotional movements for authorized actors without revealing personal balances or changing data", async () => {
+    const administrator = await login("administrator"), endpoint = promotionalHistoryPath(related.establishment);
+    try {
+      await db.owner.query("UPDATE public.users SET usr_est_managed_id=$2 WHERE usr_id=$1", [users.get("funded").id, related.establishment]);
+      const manager = await login("funded");
+      const before = await db.snapshot(["users", "credit_accounts", "credit_movements", "operation_records"]), stored = await sessionRows();
+      const response = await manager.get(endpoint).expect(200).expect("Cache-Control", "no-store");
+      expect(response.headers["set-cookie"]).toBeUndefined();
+      const items = [
+        { id: related.promotionalTransfer, occurredAt: "2030-03-02T08:00:00.456Z", operationType: "promotional_transfer",
+          direction: "debit", amount: 25, balanceAfter: 75, concept: marker, origin: "human", reasonType: null, comment: null,
+          details: { membershipPeriodId: null, allocationMonth: null, reservationId: null, originalConsumptionId: null,
+            transferOperationId: transferId, establishmentId: related.establishment, recipientId: users.get("funded").id } },
+        { id: related.promotionalIncrease, occurredAt: "2030-03-02T07:00:00.000Z", operationType: "admin_increase",
+          direction: "credit", amount: 100, balanceAfter: 100, concept: marker, origin: "human", reasonType: "other", comment: marker, details: null },
+      ];
+      expect(response.body).toEqual({ items, pagination: { page: 1, pageSize: 20, hasNextPage: false } });
+      expect((await administrator.get(endpoint).expect(200)).body).toEqual(response.body);
+      for (const page of [1, 2, 3]) {
+        expect((await manager.get(endpoint + `?page=${page}&pageSize=1`).expect(200)).body).toEqual({
+          items: items.slice(page - 1, page), pagination: { page, pageSize: 1, hasNextPage: page === 1 },
+        });
+      }
+      expect((await administrator.get(promotionalHistoryPath(related.otherEstablishment)).expect(200)).body)
+        .toEqual({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
+      problem(await manager.get(promotionalHistoryPath(related.otherEstablishment)).expect(403));
+      expect(await db.snapshot(["users", "credit_accounts", "credit_movements", "operation_records"])).toEqual(before);
+      expect(await sessionRows()).toEqual(stored);
+    } finally { await db.owner.query("UPDATE public.users SET usr_est_managed_id=NULL WHERE usr_id=$1", [users.get("funded").id]); }
+  });
+
+  it("rejects unauthenticated or unauthorized promotional history reads and invalid identifiers or pagination", async () => {
+    const endpoint = promotionalHistoryPath(related.establishment);
+    problem(await request(app).get(endpoint).expect(401));
+    problem(await (await login("zero")).get(endpoint).expect(403));
+    problem(await (await login("funded")).get(endpoint).expect(403));
+    const administrator = await login("administrator");
+    for (const id of ["0", "%ZZ"]) problem(await administrator.get(promotionalHistoryPath(id)).expect(400));
+    for (const query of ["page=0", "pageSize=101", "page=1&page=2", "accountId=1"]) {
+      problem(await administrator.get(endpoint + "?" + query).expect(400));
+    }
+    problem(await administrator.get(promotionalHistoryPath("9223372036854775806")).expect(404));
+  });
+
+  it("reads real personal balances administratively, including inactive targets and expired memberships, without effects", async () => {
+    const administrator = await login("administrator");
+    try {
+      await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_id=$1", [users.get("zero").id]);
+      const before = await db.snapshot(["users", "credit_accounts", "credit_movements", "operation_records"]), stored = await sessionRows();
+      for (const [label, balance] of [["zero", 0], ["funded", 2491]]) {
+        const response = await administrator.get(administrativePath(users.get(label).id))
+          .set("X-User-Id", users.get("administrator").id).expect(200).expect("Cache-Control", "no-store");
+        expect(response.body).toEqual({ balance }); expect(response.headers["set-cookie"]).toBeUndefined();
+      }
+      expect(await db.snapshot(["users", "credit_accounts", "credit_movements", "operation_records"])).toEqual(before);
+      expect(await sessionRows()).toEqual(stored);
+    } finally { await db.owner.query("UPDATE public.users SET usr_active=true WHERE usr_id=$1", [users.get("zero").id]); }
+  });
+
+  it("restricts administrative balances to general administrators and validates identifiers and query parameters", async () => {
+    const endpoint = administrativePath(users.get("funded").id);
+    problem(await request(app).get(endpoint).expect(401));
+    for (const label of ["zero", "funded"]) problem(await (await login(label)).get(endpoint).expect(403));
+    const administrator = await login("administrator");
+    for (const id of ["0", "01", "9223372036854775808", "%ZZ"]) problem(await administrator.get(administrativePath(id)).expect(400));
+    for (const query of ["page=1", "userId=1&userId=2"]) problem(await administrator.get(endpoint + "?" + query).expect(400));
+    problem(await administrator.get(administrativePath("9223372036854775806")).expect(404));
+  });
+
+  it("paginates the target's personal history administratively even when inactive, without changing data or sessions", async () => {
+    const administrator = await login("administrator"), userId = users.get("funded").id;
+    const endpoint = administrativeHistoryPath(userId);
+    try {
+      await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_id=$1", [userId]);
+      const before = await db.snapshot(["users", "credit_accounts", "credit_movements", "operation_records"]), stored = await sessionRows();
+      const first = await administrator.get(endpoint).expect(200).expect("Cache-Control", "no-store");
+      expect(first.headers["set-cookie"]).toBeUndefined();
+      expect(first.body.pagination).toEqual({ page: 1, pageSize: 20, hasNextPage: true });
+      expect(first.body.items.map(item => item.id)).toEqual(historyOrder.slice(0, 20));
+      const second = await administrator.get(endpoint + "?page=2").expect(200);
+      expect(second.body.pagination).toEqual({ page: 2, pageSize: 20, hasNextPage: false });
+      expect(second.body.items.map(item => item.id)).toEqual(historyOrder.slice(20));
+      expect(second.body.items.find(item => item.operationType === "promotional_transfer"))
+        .toMatchObject({ direction: "credit", balanceAfter: 2475, details: { recipientId: userId, establishmentId: related.establishment } });
+      expect((await administrator.get(administrativeHistoryPath(users.get("zero").id)).expect(200)).body)
+        .toEqual({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
+      expect(await db.snapshot(["users", "credit_accounts", "credit_movements", "operation_records"])).toEqual(before);
+      expect(await sessionRows()).toEqual(stored);
+    } finally { await db.owner.query("UPDATE public.users SET usr_active=true WHERE usr_id=$1", [userId]); }
+  });
+
+  it("restricts administrative histories to general administrators and rejects invalid requests", async () => {
+    const endpoint = administrativeHistoryPath(users.get("funded").id);
+    problem(await request(app).get(endpoint).expect(401));
+    for (const label of ["zero", "funded"]) problem(await (await login(label)).get(endpoint).expect(403));
+    const administrator = await login("administrator");
+    for (const id of ["0", "%ZZ"]) problem(await administrator.get(administrativeHistoryPath(id)).expect(400));
+    for (const query of ["page=0", "pageSize=101", "page=1&page=2", "userId=1"]) {
+      problem(await administrator.get(endpoint + "?" + query).expect(400));
+    }
+    problem(await administrator.get(administrativeHistoryPath("9223372036854775806")).expect(404));
   });
 });

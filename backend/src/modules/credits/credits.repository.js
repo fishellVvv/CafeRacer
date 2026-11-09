@@ -14,7 +14,7 @@ export async function findPersonalCreditAccount(userId) {
 }
 
 export async function findEstablishmentCreditAccount(establishmentId) {
-  const { rows: [row] } = await pool.query(`SELECT cac_balance FROM public.credit_accounts
+  const { rows: [row] } = await pool.query(`SELECT cac_id,cac_balance FROM public.credit_accounts
     WHERE cac_est_id=$1`, [establishmentId]);
   return row;
 }

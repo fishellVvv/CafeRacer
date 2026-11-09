@@ -1,10 +1,24 @@
 import { HttpError } from "../../http/http-error.js";
 import { validateId, validateEmptyQuery, validatePaginationQuery } from "../../http/validation.js";
-import { getPersonalBalance, getPersonalMovements, getEstablishmentBalance, CreditAuthenticationError, CreditAccountNotFoundError, CreditAuthorizationError } from "./credits.service.js";
+import { getPersonalBalance, getUserBalance, getUserMovements, getPersonalMovements, getEstablishmentBalance, getEstablishmentMovements, CreditAuthenticationError, CreditAccountNotFoundError, CreditAuthorizationError } from "./credits.service.js";
 
 export async function getOwnBalance(req, res) {
   validateEmptyQuery(req);
   try { res.json(await getPersonalBalance(req.session?.user)); }
+  catch (error) { creditError(error); }
+}
+
+export async function getAdminBalance(req, res) {
+  const id = validateId(req.params.id);
+  validateEmptyQuery(req);
+  try { res.json(await getUserBalance(id)); }
+  catch (error) { creditError(error); }
+}
+
+export async function getAdminMovements(req, res) {
+  const id = validateId(req.params.id);
+  const pagination = validatePaginationQuery(req);
+  try { res.json(await getUserMovements(id, pagination)); }
   catch (error) { creditError(error); }
 }
 
@@ -18,6 +32,13 @@ export async function getPromotionalBalance(req, res) {
   const id = validateId(req.params.id);
   validateEmptyQuery(req);
   try { res.json(await getEstablishmentBalance(req.session?.user, id)); }
+  catch (error) { creditError(error); }
+}
+
+export async function getPromotionalMovements(req, res) {
+  const id = validateId(req.params.id);
+  const pagination = validatePaginationQuery(req);
+  try { res.json(await getEstablishmentMovements(req.session?.user, id, pagination)); }
   catch (error) { creditError(error); }
 }
 
