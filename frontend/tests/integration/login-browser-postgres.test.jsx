@@ -17,6 +17,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
   const sessions = new Set();
   const email = "login-browser-" + randomUUID() + "@example.test";
   const updatedEmail = "updated-" + email, recoveredEmail = "recovered-" + email;
+  const membershipEmail = "membership-" + email, membershipAdminEmail = "admin-" + membershipEmail;
+  const fixtureEmails = [email, updatedEmail, recoveredEmail, membershipEmail, membershipAdminEmail];
   const password = "  contraseña ficticia 🔑  ";
   const cookieId = value => decodeURIComponent(value).slice(2).split(".")[0];
   const priorLogLevel = process.env.LOG_LEVEL;
@@ -56,18 +58,23 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       if (db?.before) {
         await db.owner.query("BEGIN");
         try {
-          const { rows } = await db.owner.query("SELECT usr_id,usr_name,usr_phone FROM public.users WHERE usr_email=ANY($1::text[])", [[email, updatedEmail, recoveredEmail]]);
+          const { rows } = await db.owner.query("SELECT usr_id,usr_name,usr_phone FROM public.users WHERE usr_email=ANY($1::text[])", [fixtureEmails]);
           for (const row of rows) {
-            expect(["Eva ficticia", "Eva perfil 李"]).toContain(row.usr_name);
-            expect(["+34 (000) 123-456", "+34 (000) ext. 9"]).toContain(row.usr_phone);
+            expect(["Eva ficticia", "Eva perfil 李", "Socia REC-03", "Admin REC-03"]).toContain(row.usr_name);
+            expect(["+34 (000) 123-456", "+34 (000) ext. 9", "+34 000"]).toContain(row.usr_phone);
           }
           const ids = rows.map(row => row.usr_id);
+          await db.owner.query("DELETE FROM public.operation_records WHERE orc_mbr_id IN (SELECT mbr_id FROM public.memberships WHERE mbr_usr_id=ANY($1::bigint[]))", [ids]);
+          await db.owner.query("DELETE FROM public.credit_movements WHERE cmv_cac_id IN (SELECT cac_id FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[]))", [ids]);
+          await db.owner.query("DELETE FROM public.membership_periods WHERE mpe_mbr_id IN (SELECT mbr_id FROM public.memberships WHERE mbr_usr_id=ANY($1::bigint[]))", [ids]);
+          await db.owner.query("DELETE FROM public.membership_requests WHERE mrq_usr_id=ANY($1::bigint[])", [ids]);
+          await db.owner.query("DELETE FROM public.memberships WHERE mbr_usr_id=ANY($1::bigint[])", [ids]);
           await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[])", [ids]);
           await db.owner.query("DELETE FROM public.users WHERE usr_id=ANY($1::bigint[])", [ids]);
           await db.owner.query("DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[]) OR sess->'user'->>'id'=ANY($2::text[])", [[...sessions], ids]);
           await db.owner.query("COMMIT");
         } catch (error) { await db.owner.query("ROLLBACK"); throw error; }
-        await db.clearRequestLimits({ emails: [email, updatedEmail, recoveredEmail] });
+        await db.clearRequestLimits({ emails: fixtureEmails });
         await db.verifyRestored({ registeredUsers: true });
         const remainingSessions = (await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n;
         expect(remainingSessions).toBe(0);
@@ -78,6 +85,68 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       if (db) await db.close();
     }
   });
+
+  it("REC-03 requests, confirms and reads membership and credits through React, real HTTP and PostgreSQL", async () => {
+    const personalContext = await browser.newContext(), administrativeContext = await browser.newContext();
+    const person = await personalContext.newPage(), administrator = await administrativeContext.newPage(), errors = [], confirmations = [];
+    for (const page of [person, administrator]) page.on("pageerror", error => errors.push(error.name));
+    administrator.on("request", request => { if (new URL(request.url()).pathname.endsWith("/confirm") && request.method() === "POST") confirmations.push(request); });
+    try {
+      await person.goto(origin + "/registro");
+      for (const [label, value] of [["Nombre", "Socia REC-03"], ["Apellidos", "Prueba"], ["Teléfono", "+34 000"],
+        ["Correo electrónico", membershipEmail], ["Contraseña", password]]) await person.getByLabel(label, { exact: true }).fill(value);
+      await person.getByRole("button", { name: "Crear cuenta", exact: true }).click();
+      await person.getByRole("heading", { name: "Cuenta creada", exact: true }).waitFor();
+      await person.goto(origin + "/cuenta/membresia");
+      await person.getByLabel("Correo electrónico", { exact: true }).fill(membershipEmail); await person.getByLabel("Contraseña", { exact: true }).fill(password);
+      await person.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+      await person.getByRole("heading", { name: "Membresía", exact: true }).waitFor();
+      await person.getByLabel("Selecciona una modalidad").selectOption("semiannual");
+      await person.getByRole("checkbox", { name: "Acepto las condiciones económicas y temporales mostradas." }).check();
+      const pendingResponse = person.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/membership-requests" && response.request().method() === "POST");
+      await person.getByRole("button", { name: "Solicitar membresía", exact: true }).click();
+      const pendingHttp = await pendingResponse; expect(pendingHttp.status()).toBe(201); const pending = await pendingHttp.json();
+      await person.getByText("Solicitud registrada. Permanece pendiente de confirmación administrativa.", { exact: true }).waitFor();
+      const userId = (await db.owner.query("SELECT usr_id FROM public.users WHERE usr_email=$1", [membershipEmail])).rows[0].usr_id;
+      expect((await db.owner.query("SELECT mbr_id FROM public.memberships WHERE mbr_usr_id=$1", [userId])).rows).toEqual([]);
+
+      // Isolated administrative fixture only; this is not the operational first-admin bootstrap.
+      const { hashPassword } = await import("../../../backend/src/security/passwords.js");
+      const adminId = (await db.owner.query(`INSERT INTO public.users
+        (usr_name,usr_last_name,usr_phone,usr_email,usr_password_hash,usr_administrative_role)
+        VALUES ('Admin REC-03','Prueba','+34 000',$1,$2,'general_administrator') RETURNING usr_id`, [membershipAdminEmail, await hashPassword(password)])).rows[0].usr_id;
+      await db.owner.query("INSERT INTO public.credit_accounts(cac_usr_id) VALUES ($1)", [adminId]);
+      await administrator.goto(origin + "/admin/membresias");
+      await administrator.getByLabel("Correo electrónico", { exact: true }).fill(membershipAdminEmail); await administrator.getByLabel("Contraseña", { exact: true }).fill(password);
+      await administrator.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+      await administrator.getByRole("heading", { name: "Solicitudes de membresía", exact: true }).waitFor();
+      await administrator.getByRole("button", { name: "Revisar solicitud de Socia REC-03 Prueba" }).click();
+      await administrator.getByRole("button", { name: "Revisar confirmación", exact: true }).click(); expect(confirmations).toHaveLength(0);
+      const confirmedResponse = administrator.waitForResponse(response => new URL(response.url()).pathname === `/api/v1/admin/membership-requests/${pending.id}/confirm`);
+      await administrator.getByRole("button", { name: "Confirmar membresía", exact: true }).click();
+      const confirmedHttp = await confirmedResponse; expect(confirmedHttp.status()).toBe(200); const confirmed = await confirmedHttp.json();
+      expect(confirmations).toHaveLength(1); expect(confirmations[0].postDataJSON()).toEqual({ conditionsVersion: pending.conditionsVersion });
+      expect(confirmed).toMatchObject({ requestId: pending.id, plan: "semiannual", creditsAssigned: expect.any(Number) }); expect(confirmed.creditsAssigned).toBeGreaterThan(0);
+      await administrator.getByRole("region", { name: "Membresía confirmada", exact: true }).waitFor();
+      await administrator.getByText("No hay solicitudes pendientes en esta página.", { exact: true }).waitFor();
+
+      const membershipResponse = person.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/memberships/me");
+      await person.reload(); const own = await (await membershipResponse).json();
+      expect(own).toMatchObject({ membership: { id: confirmed.membershipId, active: true, currentPeriod: { id: confirmed.periodId, startDate: confirmed.startDate, endDate: confirmed.endDate } }, pendingRequest: null });
+      await person.getByText("Membresía activa", { exact: true }).waitFor(); await person.getByText("No tienes ninguna solicitud pendiente.", { exact: true }).waitFor();
+      const movementsResponse = person.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/credits/me/movements");
+      await person.getByRole("navigation", { name: "Navegación de Mi cuenta" }).getByRole("link", { name: "Créditos", exact: true }).click();
+      const movements = await (await movementsResponse).json(); expect(movements.items).toHaveLength(1);
+      expect(movements.items[0]).toMatchObject({ operationType: "membership_allocation", amount: confirmed.creditsAssigned, balanceAfter: confirmed.creditsAssigned });
+      await person.getByRole("region", { name: "Saldo disponible" }).getByText(`${new Intl.NumberFormat("es-ES").format(confirmed.creditsAssigned)} créditos`, { exact: true }).waitFor();
+      const account = (await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=$1", [userId])).rows[0];
+      expect(account.cac_balance).toBe(confirmed.creditsAssigned);
+      expect((await db.owner.query("SELECT mpe_id FROM public.membership_periods WHERE mpe_mrq_id=$1", [pending.id])).rows).toEqual([{ mpe_id: confirmed.periodId }]);
+      expect((await db.owner.query("SELECT orc_operation_type,orc_usr_responsible_id FROM public.operation_records WHERE orc_mbr_id=$1", [confirmed.membershipId])).rows)
+        .toEqual([{ orc_operation_type: "confirm_membership", orc_usr_responsible_id: adminId }]);
+      expect(errors).toEqual([]);
+    } finally { await personalContext.close(); await administrativeContext.close(); }
+  }, 30000);
 
   it("registers a fictitious fixture, authenticates with real cookies and recovers the persisted session on reload", async () => {
     const page = await context.newPage(), errors = [];
