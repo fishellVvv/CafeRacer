@@ -3,7 +3,7 @@ export const credentialMessages = { email: "Introduce un correo electrónico vá
   password: "Utiliza entre 15 y 128 caracteres, sin recortar la contraseña." };
 export const contactMessages = { name: "Introduce tu nombre.", lastName: "Introduce tus apellidos.", phone: "Introduce tu teléfono." };
 
-const privateReturnPaths = ["/cuenta", "/cuenta/perfil", "/cuenta/creditos", "/admin/usuarios"];
+const privateReturnPaths = ["/cuenta", "/cuenta/perfil", "/cuenta/creditos", "/cuenta/membresia", "/admin/usuarios"];
 
 export function loginPath(pathname) {
   const returnTo = privateReturnPaths.includes(pathname) ? pathname : "/cuenta";

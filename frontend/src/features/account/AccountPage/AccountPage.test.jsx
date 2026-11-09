@@ -26,12 +26,13 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
     expect(await screen.findByRole("heading", { name: "Hola, Eva 李." })).toBeVisible();
     expect(screen.getByRole("heading", { name: "Mi cuenta", level: 1 })).toHaveFocus();
     const personal = within(screen.getByRole("navigation", { name: "Navegación de Mi cuenta" }));
-    expect(personal.getAllByRole("link")).toHaveLength(3);
+    expect(personal.getAllByRole("link")).toHaveLength(4);
     expect(personal.getByRole("link", { name: "Resumen" })).toHaveAttribute("href", "/cuenta");
     expect(personal.getByRole("link", { name: "Perfil" })).toHaveAttribute("href", "/cuenta/perfil");
     expect(personal.getByRole("link", { name: "Créditos" })).toHaveAttribute("href", "/cuenta/creditos");
+    expect(personal.getByRole("link", { name: "Membresía" })).toHaveAttribute("href", "/cuenta/membresia");
     expect(screen.getAllByRole("banner")).toHaveLength(1);
-    expect(screen.queryByRole("link", { name: /membresía|reservas/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /reservas/i })).not.toBeInTheDocument();
   });
 
   it.each(["anonymous", "expired"])("redirects confirmed %s to login and discards old private caches", async mode => {

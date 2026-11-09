@@ -36,6 +36,7 @@ describe("IF-12 with controlled HTTP", () => {
   it.each([
     ["/cuenta", null, "/cuenta"], ["/cuenta/perfil", null, "/cuenta/perfil"],
     ["/cuenta/creditos", null, "/cuenta/creditos"],
+    ["/cuenta/membresia", null, "/cuenta/membresia"],
     ["/admin/usuarios", "general_administrator", "/admin/usuarios"],
     ["/admin/usuarios", null, "/cuenta"], ["/admin/usuarios", "establishment_manager", "/cuenta"],
   ])("returns from anonymous %s with verified role %s to %s without replaying operations", async (requested, administrativeRole, expected) => {
@@ -51,6 +52,13 @@ describe("IF-12 with controlled HTTP", () => {
       }
       if (path === "/api/v1/users/me") return Response.json({ id: user.id, name: user.name, lastName: "Ríos", phone: "+34 000", email: credentials.email });
       if (path === "/api/v1/credits/me") return Response.json({ balance: 0 });
+      if (path === "/api/v1/memberships/me") return Response.json({ membership: null, pendingRequest: null });
+      if (path === "/api/v1/membership-plans") return Response.json({ items: [
+        { code: "monthly", months: 1, totalPriceEur: "10.00", monthlyPriceEur: "10.00" },
+        { code: "quarterly", months: 3, totalPriceEur: "27.00", monthlyPriceEur: "9.00" },
+        { code: "semiannual", months: 6, totalPriceEur: "48.00", monthlyPriceEur: "8.00" },
+        { code: "annual", months: 12, totalPriceEur: "84.00", monthlyPriceEur: "7.00" },
+      ] });
       if (path.startsWith("/api/v1/credits/me/movements?")) return Response.json({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
       if (path.startsWith("/api/v1/admin/users?")) return Response.json({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
       throw new Error(`Unexpected request: ${options.method ?? "GET"}`);
@@ -62,6 +70,7 @@ describe("IF-12 with controlled HTTP", () => {
     if (expected === "/cuenta") await screen.findByRole("heading", { name: "Hola, Eva 李." });
     else if (expected === "/cuenta/perfil") await screen.findByText("+34 000");
     else if (expected === "/cuenta/creditos") await screen.findByText("Todavía no tienes movimientos de créditos.");
+    else if (expected === "/cuenta/membresia") await screen.findByText("No tienes una membresía confirmada.");
     else await screen.findByText("No hay usuarios en esta página.");
     expect(fetch.mock.calls.filter(([, options]) => options.method && options.method !== "GET").map(([path]) => path)).toEqual(["/api/v1/auth/login"]);
     if (administrativeRole !== "general_administrator") expect(fetch.mock.calls.some(([path]) => path.startsWith("/api/v1/admin/users"))).toBe(false);

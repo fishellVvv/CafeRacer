@@ -10,6 +10,7 @@ import AccountPage from "../../features/account/AccountPage/AccountPage.jsx";
 import AccountSummaryPage from "../../features/account/AccountSummaryPage/AccountSummaryPage.jsx";
 import ProfilePage from "../../features/account/ProfilePage/ProfilePage.jsx";
 import CreditsPage from "../../features/account/CreditsPage/CreditsPage.jsx";
+import MembershipPage from "../../features/account/MembershipPage/MembershipPage.jsx";
 import AdminUsersPage from "../../features/admin/AdminUsersPage/AdminUsersPage.jsx";
 
 function App() {
@@ -24,6 +25,7 @@ function App() {
           <Route index element={<AccountSummaryPage />} />
           <Route path="perfil" element={<ProfilePage />} />
           <Route path="creditos" element={<CreditsPage />} />
+          <Route path="membresia" element={<MembershipPage />} />
         </Route>
         <Route path="/establecimientos" element={<EstablishmentsPage />} />
         <Route path="/establecimientos/:establecimientoId" element={<EstablishmentDetailPage />} />
