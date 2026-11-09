@@ -1,14 +1,41 @@
 import { currentSessionUser } from "../auth/auth.service.js";
+import { pool } from "../../db/pool.js";
 import { findPersonalCreditAccount, findEstablishmentCreditAccount, listCreditMovements } from "./credits.repository.js";
 import { toCreditMovement } from "./credits.mapper.js";
-import { sumMembershipAllocations, increaseMembershipBalance, insertMembershipAllocation } from "./credits.repository.js";
+import { listMembershipAllocationMonths, lockPersonalCreditAccount, sumMembershipAllocations, increaseMembershipBalance, insertMembershipAllocation } from "./credits.repository.js";
 import { calculateMembershipAllocation } from "./credits.calculations.js";
 import { listConfirmedPeriods } from "../memberships/memberships.repository.js";
 import { membershipDate } from "../memberships/memberships.calculations.js";
 
+export async function processMembershipCredits() {
+  const now = new Date(), currentMonth = membershipDate(now).slice(0, 7) + "-01";
+  const candidates = await listMembershipAllocationMonths(now, currentMonth);
+  // Discovery may include settled months; only the shared transaction decides what is still due.
+  for (const { userId, month } of candidates) await assignMembershipCreditsForMonth(userId, month);
+}
+
+// One automatic user/month allocation; administrative confirmation supplies its own transaction.
+export async function assignMembershipCreditsForMonth(userId, month) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+    const account = await lockPersonalCreditAccount(client, userId);
+    if (!account) throw new CreditAccountNotFoundError();
+    // Take the clock after waiting for the account, before rereading coverage and accumulated credits.
+    const amount = await assignMembershipCredits(client, account, userId, new Date(), null, month);
+    await client.query("COMMIT");
+    return amount;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally { client.release(); }
+}
+
 // The caller holds this personal account lock for the entire shared transaction.
-export async function assignMembershipCredits(client, account, userId, now, actorId) {
-  const month = membershipDate(now).slice(0, 7) + "-01";
+export async function assignMembershipCredits(client, account, userId, now, actorId, month = membershipDate(now).slice(0, 7) + "-01") {
+  if (typeof month !== "string" || !/^\d{4}-(?:0[1-9]|1[0-2])-01$/u.test(month) || month > membershipDate(now).slice(0, 7) + "-01") {
+    throw new RangeError("Expected a current or historical allocation month (YYYY-MM-01)");
+  }
   const periods = await listConfirmedPeriods(userId, now, client);
   const assigned = await sumMembershipAllocations(client, account.cac_id, month);
   const amount = calculateMembershipAllocation(periods, month, assigned, now);

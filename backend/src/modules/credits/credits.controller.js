@@ -1,6 +1,23 @@
+import process from "node:process";
+import { timingSafeEqual } from "node:crypto";
 import { HttpError } from "../../http/http-error.js";
 import { validateId, validateEmptyQuery, validatePaginationQuery } from "../../http/validation.js";
-import { getPersonalBalance, getUserBalance, getUserMovements, getPersonalMovements, getEstablishmentBalance, getEstablishmentMovements, CreditAuthenticationError, CreditAccountNotFoundError, CreditAuthorizationError } from "./credits.service.js";
+import { processMembershipCredits, getPersonalBalance, getUserBalance, getUserMovements, getPersonalMovements, getEstablishmentBalance, getEstablishmentMovements, CreditAuthenticationError, CreditAccountNotFoundError, CreditAuthorizationError } from "./credits.service.js";
+
+export async function runMembershipCredits(req, res, next) {
+  res.set("Cache-Control", "no-store");
+  // Express also matches HEAD to GET; only the documented GET may trigger processing.
+  if (req.method !== "GET") return next();
+  const secret = process.env.CRON_SECRET;
+  if (!secret?.trim()) throw new HttpError(503, "El servicio no está disponible temporalmente.");
+  const token = req.get("authorization")?.match(/^Bearer (.+)$/iu)?.[1];
+  const supplied = Buffer.from(token ?? ""), expected = Buffer.from(secret);
+  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
+    throw new HttpError(401, "Se requiere autorización válida.");
+  }
+  await processMembershipCredits();
+  res.status(204).end();
+}
 
 export async function getOwnBalance(req, res) {
   validateEmptyQuery(req);

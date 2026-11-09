@@ -1,5 +1,20 @@
 import { pool } from "../../db/pool.js";
 
+export async function listMembershipAllocationMonths(now, currentMonth) {
+  const { rows } = await pool.query(`SELECT DISTINCT membership.mbr_usr_id AS "userId",
+      to_char(covered.month,'YYYY-MM-DD') AS month
+    FROM public.membership_periods period
+    JOIN public.memberships membership ON membership.mbr_id=period.mpe_mbr_id
+    JOIN public.membership_requests request ON request.mrq_id=period.mpe_mrq_id
+      AND request.mrq_usr_id=membership.mbr_usr_id
+    CROSS JOIN LATERAL generate_series(date_trunc('month',period.mpe_start_date::timestamp),
+      LEAST(date_trunc('month',(period.mpe_end_date-1)::timestamp),$2::date::timestamp),
+      interval '1 month') AS covered(month)
+    WHERE request.mrq_status='confirmed' AND request.mrq_confirmed_at<=$1
+    ORDER BY "userId",month`, [now, currentMonth]);
+  return rows;
+}
+
 export async function lockPersonalCreditAccount(client, userId) {
   const { rows: [row] } = await client.query(`SELECT cac_id,cac_balance FROM public.credit_accounts
     WHERE cac_usr_id=$1 FOR NO KEY UPDATE`, [userId]);
@@ -23,8 +38,8 @@ export async function insertMembershipAllocation(client, { accountId, periodId, 
   await client.query(`INSERT INTO public.credit_movements
     (cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_amount,cmv_balance_after,
      cmv_concept,cmv_origin,cmv_usr_responsible_id,cmv_mpe_id,cmv_allocation_month)
-    VALUES ($1,$2,'membership_allocation','credit',$3,$4,'Asignación por membresía','human',$5,$6,$7)`,
-  [accountId, now, amount, balanceAfter, actorId, periodId, month]);
+    VALUES ($1,$2,'membership_allocation','credit',$3,$4,'Asignación por membresía',$5,$6,$7,$8)`,
+  [accountId, now, amount, balanceAfter, actorId == null ? "system" : "human", actorId ?? null, periodId, month]);
 }
 
 export async function insertUserCreditAccount(client, userId) {

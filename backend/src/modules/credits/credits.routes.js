@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { HttpError } from "../../http/http-error.js";
-import { getOwnBalance, getAdminBalance, getAdminMovements, getOwnMovements, getPromotionalBalance, getPromotionalMovements } from "./credits.controller.js";
+import { runMembershipCredits, getOwnBalance, getAdminBalance, getAdminMovements, getOwnMovements, getPromotionalBalance, getPromotionalMovements } from "./credits.controller.js";
+
+export const membershipCreditsCronRouter = Router();
+membershipCreditsCronRouter.get("/membership-credits", runMembershipCredits);
 
 export const creditsRouter = Router();
 creditsRouter.get("/me", getOwnBalance);

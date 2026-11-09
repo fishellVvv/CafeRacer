@@ -5,7 +5,7 @@ import { requestContext } from "./middleware/request-context.js";
 import { establishmentsRouter } from "./modules/establishments/establishments.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { usersRouter, adminUsersRouter } from "./modules/users/users.routes.js";
-import { creditsRouter } from "./modules/credits/credits.routes.js";
+import { creditsRouter, membershipCreditsCronRouter } from "./modules/credits/credits.routes.js";
 import { membershipPlansRouter, membershipsRouter, membershipRequestsRouter, adminMembershipRequestsRouter } from "./modules/memberships/memberships.routes.js";
 import { pool } from "./db/pool.js";
 import { sessionBoundary } from "./security/sessions.js";
@@ -18,6 +18,7 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore, req
   if (sessionConfig?.trustProxy) app.set('trust proxy', sessionConfig.trustProxy);
 
   app.use(requestContext);
+  app.use("/api/internal/cron", membershipCreditsCronRouter);
   app.use(accountRequestLimits(requestLimiter));
   app.use(sessionBoundary({ config: sessionConfig, pool: sessionPool, store: sessionStore }));
   app.use("/api/v1/users", usersRouter);

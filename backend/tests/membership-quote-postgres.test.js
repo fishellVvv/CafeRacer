@@ -11,13 +11,15 @@ import * as creditsRepository from "../src/modules/credits/credits.repository.js
 import * as auditRepository from "../src/modules/audit/audit.repository.js";
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membership queries with isolated PostgreSQL", () => {
-  let db, restore, pool, app, store, repository;
+  let db, restore, pool, app, store, repository, allocate;
   const users = new Map(), sessions = new Set(), memberships = [], periods = [], historicalRequests = [];
   const marker = "quote-" + randomUUID(), origin = "http://localhost:5173", password = "contraseña ficticia de membresía 🔑";
   const config = sessionConfiguration({ SESSION_SECRET: randomBytes(48).toString("base64url"), APP_ORIGIN: origin });
   const ownPath = "/api/v1/memberships/me", path = ownPath + "/quote", endpoint = path + "?plan=semiannual";
   const requestsPath = "/api/v1/membership-requests";
   const adminPath = "/api/v1/admin/membership-requests";
+  const cronPath = "/api/internal/cron/membership-credits", cronSecret = randomBytes(32).toString("base64url");
+  const cron = () => request(app).get(cronPath).set("Authorization", `Bearer ${cronSecret}`);
   const email = label => `${marker}-${label}@example.test`;
   const tables = ["users", "memberships", "membership_requests", "membership_periods", "credit_accounts", "credit_movements", "operation_records"];
   const sessionRows = async () => (await db.owner.query("SELECT sid,sess,expire FROM public.http_sessions ORDER BY sid")).rows;
@@ -72,6 +74,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
     vi.setSystemTime(new Date("2030-10-15T10:00:00Z"));
     ({ pool } = await import("../src/db/pool.js"));
     repository = await import("../src/modules/memberships/memberships.repository.js");
+    ({ assignMembershipCreditsForMonth: allocate } = await import("../src/modules/credits/credits.service.js"));
     const { createApp } = await import("../src/app.js"), { createSessionStore } = await import("../src/security/sessions.js");
     store = createSessionStore(pool); const set = store.set.bind(store);
     store.set = (id, value, callback) => { sessions.add(id); set(id, value, callback); };
@@ -104,6 +107,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
     }
   });
   beforeEach(() => {
+    vi.stubEnv("CRON_SECRET", cronSecret);
     vi.setSystemTime(new Date("2030-10-15T10:00:00Z"));
     const insert = authRepository.insertAuthenticatedSession;
     vi.spyOn(authRepository, "insertAuthenticatedSession").mockImplementation((client, id, value) => {
@@ -126,7 +130,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
         await db.owner.query("DELETE FROM public.users WHERE usr_id=ANY($1::bigint[])", [ids]);
         await db.clearRequestLimits({ emails: [...users.keys()].map(email) }); await db.verifyRestored();
       }
-    } finally { vi.useRealTimers(); restore?.(); await db?.close(); }
+    } finally { vi.useRealTimers(); vi.unstubAllEnvs(); restore?.(); await db?.close(); }
   });
 
   it("quotes only the authenticated owner's real coverage for all three contexts without changing data or sessions", async () => {
@@ -613,6 +617,221 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
       expect(await db.snapshot(tables)).toEqual(before); expect(await sessionRows()).toEqual(stored);
       vi.setSystemTime(new Date("2030-11-01T10:00Z")); const freshAdmin = await requestContext("expired");
       problem(await confirm(freshAdmin, pending.id).expect(409)); expect(await db.snapshot(tables)).toEqual(before);
+    } finally { await clearConfirmations(); }
+  });
+
+  it("authorizes the technical route before processing, without relying on user sessions or CSRF", async () => {
+    const before = await db.snapshot(tables), stored = await sessionRows();
+    const discovery = vi.spyOn(creditsRepository, "listMembershipAllocationMonths");
+    for (const authorization of [null, "Bearer wrong", `Basic ${cronSecret}`, `Bearer ${cronSecret}wrong`]) {
+      const call = request(app).get(cronPath).set("Cookie", "caferacer.sid=invalid");
+      if (authorization) call.set("Authorization", authorization);
+      const response = await call.expect(401); problem(response);
+      expect(JSON.stringify(response.body)).not.toContain(cronSecret);
+    }
+    try {
+      for (const secret of [undefined, ""]) {
+        if (secret === undefined) delete process.env.CRON_SECRET; else process.env.CRON_SECRET = secret;
+        const response = await cron().expect(503); problem(response);
+        expect(response.body.detail).toBe("El servicio no está disponible temporalmente.");
+      }
+    } finally { process.env.CRON_SECRET = cronSecret; }
+    await request(app).head(cronPath).set("Authorization", `Bearer ${cronSecret}`).expect(404);
+    expect(discovery).not.toHaveBeenCalled();
+    expect(await db.snapshot(tables)).toEqual(before); expect(await sessionRows()).toEqual(stored);
+  });
+
+  it("returns empty 204 without creating a session when no confirmed months are eligible", async () => {
+    vi.setSystemTime(new Date("2028-10-01T10:00Z"));
+    const before = await db.snapshot(tables), stored = await sessionRows();
+    const response = await cron().set("Cookie", "caferacer.sid=invalid").expect(204).expect("Cache-Control", "no-store");
+    expect(response.text).toBe(""); expect(response.headers["content-type"]).toBeUndefined();
+    expect(response.headers["set-cookie"]).toBeUndefined();
+    expect(await db.snapshot(tables)).toEqual(before); expect(await sessionRows()).toEqual(stored);
+  });
+
+  it("processes current and historical months of active and expired memberships without future or repeated credits", async () => {
+    try {
+      const stored = await sessionRows();
+      await cron().expect(204).expect("Cache-Control", "no-store");
+      const rows = (await db.owner.query(`SELECT account.cac_usr_id,cmv_amount,cmv_balance_after,cmv_origin,cmv_usr_responsible_id,cmv_mpe_id,
+        to_char(cmv_allocation_month,'YYYY-MM-DD') AS month FROM public.credit_movements
+        JOIN public.credit_accounts account ON account.cac_id=cmv_cac_id ORDER BY account.cac_usr_id,cmv_allocation_month`)).rows;
+      expect(rows).toEqual([
+        ...["2030-08-01", "2030-09-01", "2030-10-01"].map((month, index) => ({ cac_usr_id: users.get("active"), cmv_mpe_id: periods[0].id, month, cmv_balance_after: (index + 1) * 1200 })),
+        ...["2029-10-01", "2029-11-01", "2029-12-01"].map((month, index) => ({ cac_usr_id: users.get("expired"), cmv_mpe_id: periods[2].id, month, cmv_balance_after: (index + 1) * 1200 })),
+      ].map(row => ({ ...row, cmv_amount: 1200, cmv_origin: "system", cmv_usr_responsible_id: null })));
+      const settled = await db.snapshot(tables);
+      await cron().expect(204); expect(await db.snapshot(tables)).toEqual(settled);
+      expect(await sessionRows()).toEqual(stored);
+    } finally { await clearConfirmations(); }
+  });
+
+  it("completes two overlapping HTTP runs with exactly one allocation per covered month", async () => {
+    try {
+      const held = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
+      const original = creditsRepository.lockPersonalCreditAccount; let calls = 0;
+      vi.spyOn(creditsRepository, "lockPersonalCreditAccount").mockImplementation(async (client, ...args) => {
+        const index = calls++;
+        if (index === 1) waiting.resolve((await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+        const account = await original(client, ...args);
+        if (index === 0) { held.resolve(); await release.promise; }
+        return account;
+      });
+      const one = cron().then(response => response); let two;
+      try { await held.promise; two = cron().then(response => response); await waitForLock(await waiting.promise); }
+      finally { release.resolve(); }
+      expect((await Promise.all([one, two])).map(response => response.status)).toEqual([204, 204]);
+      expect((await db.owner.query("SELECT cmv_cac_id,cmv_allocation_month,count(*)::int AS n,sum(cmv_amount)::int AS amount FROM public.credit_movements GROUP BY cmv_cac_id,cmv_allocation_month")).rows)
+        .toEqual(Array.from({ length: 6 }, () => expect.objectContaining({ n: 1, amount: 1200 })));
+      expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[]) ORDER BY cac_usr_id", [[users.get("active"), users.get("expired")]])).rows)
+        .toEqual([{ cac_balance: 3600 }, { cac_balance: 3600 }]);
+    } finally { await clearConfirmations(); }
+  });
+
+  it("reports a partial run failure safely and recovers only the remaining assignments on the next HTTP run", async () => {
+    try {
+      const original = creditsRepository.insertMembershipAllocation; let calls = 0;
+      const failure = vi.spyOn(creditsRepository, "insertMembershipAllocation").mockImplementation(async (...args) => {
+        await original(...args);
+        if (++calls === 2) throw new Error(`${cronSecret} ${email("active")} controlled interruption`);
+      });
+      const response = await cron().expect(500); problem(response);
+      expect(response.body.detail).toBe("No se ha podido completar la solicitud.");
+      expect(JSON.stringify(response.body)).not.toMatch(new RegExp(`${cronSecret}|${marker}`));
+      const saved = (await db.owner.query("SELECT cmv_id,cmv_amount,cmv_balance_after FROM public.credit_movements")).rows;
+      expect(saved).toEqual([{ cmv_id: expect.any(String), cmv_amount: 1200, cmv_balance_after: 1200 }]);
+      expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=$1", [users.get("active")])).rows[0].cac_balance).toBe(1200);
+      failure.mockRestore();
+      await cron().expect(204);
+      expect((await db.owner.query("SELECT cmv_id,cmv_amount,cmv_balance_after FROM public.credit_movements WHERE cmv_id=$1", [saved[0].cmv_id])).rows).toEqual(saved);
+      expect((await db.owner.query("SELECT count(*)::int AS n,sum(cmv_amount)::int AS amount FROM public.credit_movements")).rows[0]).toEqual({ n: 6, amount: 7200 });
+      const settled = await db.snapshot(tables); await cron().expect(204); expect(await db.snapshot(tables)).toEqual(settled);
+    } finally { await clearConfirmations(); }
+  });
+
+  it.each([
+    ["active", "2030-10-01", 0],
+    ["expired", "2029-12-01", 2],
+  ])("allocates %s confirmed coverage for %s, preserving origin, references and repeat safety", async (label, month, periodIndex) => {
+    try {
+      const stored = await sessionRows();
+      expect(await allocate(users.get(label), month)).toBe(1200);
+      const rows = (await db.owner.query(`SELECT cmv_amount,cmv_balance_after,cmv_origin,cmv_usr_responsible_id,cmv_mpe_id,
+        to_char(cmv_allocation_month,'YYYY-MM-DD') AS month,cmv_occurred_at FROM public.credit_movements`)).rows;
+      expect(rows).toEqual([{ cmv_amount: 1200, cmv_balance_after: 1200, cmv_origin: "system", cmv_usr_responsible_id: null,
+        cmv_mpe_id: periods[periodIndex].id, month, cmv_occurred_at: new Date() }]);
+      const beforeRepeat = await db.snapshot(tables);
+      expect(await allocate(users.get(label), month)).toBe(0);
+      expect(await db.snapshot(tables)).toEqual(beforeRepeat); expect(await sessionRows()).toEqual(stored);
+    } finally { await clearConfirmations(); }
+  });
+
+  it("does not allocate without coverage and rejects malformed or future months without effects", async () => {
+    const before = await db.snapshot(tables);
+    expect(await allocate(users.get("initial"), "2030-10-01")).toBe(0);
+    expect(await allocate(users.get("active"), "2030-07-01")).toBe(0);
+    for (const month of ["2030-11-01", "2030-13-01", "2030-10-02", "2030-10", null]) {
+      await expect(allocate(users.get("active"), month)).rejects.toThrow(RangeError);
+    }
+    expect(await db.snapshot(tables)).toEqual(before);
+  });
+
+  it("recognizes newly confirmed coverage while retaining the expired history and deterministic period reference", async () => {
+    try {
+      expect(await allocate(users.get("expired"), "2030-10-01")).toBe(0);
+      vi.setSystemTime(new Date("2030-10-16T10:00Z"));
+      const { rows: [pending] } = await db.owner.query(`INSERT INTO public.membership_requests
+        (mrq_usr_id,mrq_plan,mrq_status,mrq_requested_at,mrq_confirmed_at,mrq_usr_confirmed_by_id,
+         mrq_conditions_version,mrq_accepted_version,mrq_accepted_at,mrq_reference_date,mrq_end_date,
+         mrq_plan_months,mrq_plan_price_eur,mrq_monthly_price_eur,mrq_estimated_amount_eur,mrq_confirmed_amount_eur)
+        VALUES ($1,'monthly','confirmed',$2,$2,$1,1,1,$2,'2030-10-16','2030-12-01',1,10,10,15.16,15.16) RETURNING mrq_id`, [users.get("expired"), new Date()]);
+      const { rows: [period] } = await db.owner.query(`INSERT INTO public.membership_periods
+        (mpe_mbr_id,mpe_mrq_id,mpe_plan,mpe_start_date,mpe_end_date)
+        VALUES ($1,$2,'monthly','2030-10-16','2030-12-01') RETURNING mpe_id`, [memberships[1], pending.mrq_id]);
+      expect(await allocate(users.get("expired"), "2030-10-01")).toBe(619);
+      expect(await allocate(users.get("expired"), "2030-10-01")).toBe(0);
+      expect((await db.owner.query("SELECT cmv_amount,cmv_balance_after,cmv_mpe_id FROM public.credit_movements")).rows)
+        .toEqual([{ cmv_amount: 619, cmv_balance_after: 619, cmv_mpe_id: period.mpe_id }]);
+      expect((await db.owner.query("SELECT mpe_id FROM public.membership_periods WHERE mpe_id=$1", [periods[2].id])).rows).toHaveLength(1);
+    } finally { await clearConfirmations(); }
+  });
+
+  it("serializes overlapping automatic allocations with a single positive difference", async () => {
+    try {
+      const held = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
+      const original = creditsRepository.lockPersonalCreditAccount; let calls = 0;
+      vi.spyOn(creditsRepository, "lockPersonalCreditAccount").mockImplementation(async (client, ...args) => {
+        const index = calls++;
+        if (index === 1) waiting.resolve((await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+        const account = await original(client, ...args);
+        if (index === 0) { held.resolve(); await release.promise; }
+        return account;
+      });
+      const one = allocate(users.get("active"), "2030-10-01"); let two;
+      try { await held.promise; two = allocate(users.get("active"), "2030-10-01"); await waitForLock(await waiting.promise); }
+      finally { release.resolve(); }
+      expect(await Promise.all([one, two])).toEqual([1200, 0]);
+      expect((await db.owner.query("SELECT cmv_amount,cmv_balance_after FROM public.credit_movements")).rows)
+        .toEqual([{ cmv_amount: 1200, cmv_balance_after: 1200 }]);
+      expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=$1", [users.get("active")])).rows[0].cac_balance).toBe(1200);
+    } finally { await clearConfirmations(); }
+  });
+
+  it("rereads the Madrid date and committed monthly accumulation after waiting for the account", async () => {
+    try {
+      vi.setSystemTime(new Date("2030-10-31T22:59:59Z"));
+      const accountId = (await db.owner.query("SELECT cac_id FROM public.credit_accounts WHERE cac_usr_id=$1", [users.get("active")])).rows[0].cac_id;
+      const waiting = Promise.withResolvers(), original = creditsRepository.lockPersonalCreditAccount;
+      const coverage = vi.spyOn(repository, "listConfirmedPeriods"), totals = vi.spyOn(creditsRepository, "sumMembershipAllocations");
+      vi.spyOn(creditsRepository, "lockPersonalCreditAccount").mockImplementationOnce(async (client, ...args) => {
+        waiting.resolve((await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid); return original(client, ...args);
+      });
+      await db.owner.query("BEGIN"); let allocation;
+      try {
+        await db.owner.query("SELECT cac_id FROM public.credit_accounts WHERE cac_id=$1 FOR NO KEY UPDATE", [accountId]);
+        allocation = allocate(users.get("active"), "2030-11-01"); await waitForLock(await waiting.promise);
+        expect(coverage).not.toHaveBeenCalled(); expect(totals).not.toHaveBeenCalled();
+        vi.setSystemTime(new Date("2030-10-31T23:00:00Z"));
+        await creditsRepository.insertMembershipAllocation(db.owner, { accountId, periodId: periods[1].id,
+          month: "2030-11-01", amount: 500, balanceAfter: 500, now: new Date() });
+        await db.owner.query("UPDATE public.credit_accounts SET cac_balance=500 WHERE cac_id=$1", [accountId]);
+        await db.owner.query("COMMIT");
+      } catch (error) { await db.owner.query("ROLLBACK"); if (allocation) await allocation; throw error; }
+      expect(await allocation).toBe(700);
+      expect((await db.owner.query("SELECT cmv_amount,cmv_balance_after,cmv_origin,cmv_usr_responsible_id FROM public.credit_movements ORDER BY cmv_id")).rows)
+        .toEqual([500, 700].map((amount, index) => ({ cmv_amount: amount, cmv_balance_after: index ? 1200 : 500, cmv_origin: "system", cmv_usr_responsible_id: null })));
+    } finally { await clearConfirmations(); }
+  });
+
+  it("rolls back balance and a real inserted automatic movement when the allocation fails", async () => {
+    const before = await db.snapshot(tables), original = creditsRepository.insertMembershipAllocation;
+    vi.spyOn(creditsRepository, "insertMembershipAllocation").mockImplementationOnce(async (...args) => { await original(...args); throw new Error("Controlled allocation failure"); });
+    await expect(allocate(users.get("active"), "2030-10-01")).rejects.toThrow("Controlled allocation failure");
+    expect(await db.snapshot(tables)).toEqual(before);
+  });
+
+  it("coordinates an automatic allocation and an administrative confirmation through the same account", async () => {
+    try {
+      const pending = (await post(await requestContext("active")).expect(201)).body, admin = await requestContext("expired");
+      const held = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
+      const original = creditsRepository.lockPersonalCreditAccount; let calls = 0;
+      vi.spyOn(creditsRepository, "lockPersonalCreditAccount").mockImplementation(async (client, ...args) => {
+        const index = calls++;
+        if (index === 1) waiting.resolve((await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+        const account = await original(client, ...args);
+        if (index === 0) { held.resolve(); await release.promise; }
+        return account;
+      });
+      const automatic = allocate(users.get("active"), "2030-10-01"); let confirmation;
+      try { await held.promise; confirmation = confirm(admin, pending.id).then(response => response); await waitForLock(await waiting.promise); }
+      finally { release.resolve(); }
+      expect(await automatic).toBe(1200);
+      const result = await confirmation; expect(result.status).toBe(200); expect(result.body.creditsAssigned).toBe(0);
+      expect((await db.owner.query("SELECT cmv_amount,cmv_balance_after,cmv_origin,cmv_mpe_id FROM public.credit_movements")).rows)
+        .toEqual([{ cmv_amount: 1200, cmv_balance_after: 1200, cmv_origin: "system", cmv_mpe_id: periods[0].id }]);
+      expect((await db.owner.query("SELECT orc_operation_type FROM public.operation_records WHERE orc_mbr_id=$1", [result.body.membershipId])).rows)
+        .toEqual([{ orc_operation_type: "confirm_membership" }]);
     } finally { await clearConfirmations(); }
   });
 
