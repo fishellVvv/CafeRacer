@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Navigate, NavLink, Outlet, useLocation } from "react-router";
 import { useSession } from "../../auth/useSession.js";
 import { refreshSession } from "../../auth/session.js";
+import { loginPath } from "../../auth/auth.js";
 import styles from "./AccountPage.module.css";
 
 export default function AccountPage() {
@@ -45,7 +46,7 @@ export default function AccountPage() {
   }
 
   if (!leaving && verification.state === "ready" && verification.entryKey === location.key && session.known && !session.authenticated) {
-    return <Navigate to="/iniciar-sesion" replace />;
+    return <Navigate to={loginPath(location.pathname)} replace />;
   }
   const pending = leaving || verification.entryKey !== location.key || verification.state === "pending" || session.isFetching;
   return <section className={styles.page} aria-labelledby="account-title">

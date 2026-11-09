@@ -31,6 +31,46 @@ function setup() {
 }
 
 describe("IF-12 with controlled HTTP", () => {
+  it.each([
+    ["/cuenta", null, "/cuenta"], ["/cuenta/perfil", null, "/cuenta/perfil"],
+    ["/admin/usuarios", "general_administrator", "/admin/usuarios"],
+    ["/admin/usuarios", null, "/cuenta"], ["/admin/usuarios", "establishment_manager", "/cuenta"],
+  ])("returns from anonymous %s with verified role %s to %s without replaying operations", async (requested, administrativeRole, expected) => {
+    let loggedIn = false;
+    const currentUser = { ...user, administrativeRole };
+    const fetch = vi.fn(async (path, options = {}) => {
+      if (path === "/api/v1/auth/session") return loggedIn ? Response.json({ authenticated: true, user: currentUser }) : anonymous();
+      if (path === "/api/v1/auth/csrf") return token();
+      if (path === "/api/v1/auth/login") {
+        loggedIn = true;
+        // The login response alone cannot grant the administrative return.
+        return Response.json({ user: { ...user, administrativeRole: "general_administrator" } });
+      }
+      if (path === "/api/v1/users/me") return Response.json({ id: user.id, name: user.name, lastName: "Ríos", phone: "+34 000", email: credentials.email });
+      if (path.startsWith("/api/v1/admin/users?")) return Response.json({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
+      throw new Error(`Unexpected request: ${options.method ?? "GET"}`);
+    });
+    vi.stubGlobal("fetch", fetch); window.history.replaceState(null, "", requested); page();
+    await fill(); expect(window.location.pathname).toBe("/iniciar-sesion");
+    expect(new URLSearchParams(window.location.search).get("returnTo")).toBe(requested);
+    await submit(); await waitFor(() => expect(window.location.pathname).toBe(expected));
+    if (expected === "/cuenta") await screen.findByRole("heading", { name: "Hola, Eva 李." });
+    else if (expected === "/cuenta/perfil") await screen.findByText("+34 000");
+    else await screen.findByText("No hay usuarios en esta página.");
+    expect(fetch.mock.calls.filter(([, options]) => options.method && options.method !== "GET").map(([path]) => path)).toEqual(["/api/v1/auth/login"]);
+    if (administrativeRole !== "general_administrator") expect(fetch.mock.calls.some(([path]) => path.startsWith("/api/v1/admin/users"))).toBe(false);
+  });
+
+  it.each([
+    "?returnTo=https%3A%2F%2Fattacker.test%2Fcuenta", "?returnTo=%2F%2Fattacker.test", "?returnTo=%2Fcuenta%2Fcreditos",
+    "?returnTo=%2Fcuenta%2Fperfil&returnTo=%2Fadmin%2Fusuarios",
+  ])("uses /cuenta for an unsafe or unsupported return: %s", async search => {
+    window.history.replaceState(null, "", "/iniciar-sesion" + search);
+    const fetch = setup().mockResolvedValueOnce(token()).mockResolvedValueOnce(Response.json({ user }));
+    await fill(); await submit(); await screen.findByRole("heading", { name: "Hola, Eva 李." });
+    expect(window.location.pathname).toBe("/cuenta");
+    expect(fetch.mock.calls.filter(([path]) => path === "/api/v1/auth/login")).toHaveLength(1);
+  });
   it("checks session before rendering credentials and offers only existing public routes", async () => {
     const fetch = setup(); await screen.findByRole("form");
     expect(screen.getByRole("heading", { name: "Iniciar sesión", level: 1 })).toBeVisible();

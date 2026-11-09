@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { getCsrf, validateCredentials } from "../auth.js";
+import { getCsrf, loginReturnPath, validateCredentials } from "../auth.js";
 import { useSession } from "../useSession.js";
 import { refreshSession, replaceSession } from "../session.js";
 import { loginUser } from "./login.js";
@@ -102,13 +102,12 @@ export default function LoginPage() {
     }
   }
 
-  // Only /cuenta is implemented; general authorized REC-02 returns remain pending.
   const authenticated = session.authenticated;
   const submitting = mode === "submitting";
   const phase = submitting ? "submitting"
     : mode === "checking" || (session.isFetching && !session.known) ? "checking" : session.known ? "form" : "unknown";
   const visibleFeedback = feedback ?? (session.isError ? { kind: "error", text: "No se ha podido comprobar la sesión. Revisa la conexión y comprueba su estado antes de continuar." } : null);
-  if (authenticated && (!uncertain || loggedIn)) return <Navigate to="/cuenta" replace />;
+  if (authenticated && (!uncertain || loggedIn)) return <Navigate to={loginReturnPath(location.search, session.data.user)} replace />;
   return (
     <section className={styles.page} aria-labelledby="login-title">
       <header className={styles.heading}>

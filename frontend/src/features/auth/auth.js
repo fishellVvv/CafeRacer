@@ -3,6 +3,22 @@ export const credentialMessages = { email: "Introduce un correo electrónico vá
   password: "Utiliza entre 15 y 128 caracteres, sin recortar la contraseña." };
 export const contactMessages = { name: "Introduce tu nombre.", lastName: "Introduce tus apellidos.", phone: "Introduce tu teléfono." };
 
+const privateReturnPaths = ["/cuenta", "/cuenta/perfil", "/admin/usuarios"];
+
+export function loginPath(pathname) {
+  const returnTo = privateReturnPaths.includes(pathname) ? pathname : "/cuenta";
+  return "/iniciar-sesion?" + new URLSearchParams({ returnTo });
+}
+
+export function loginReturnPath(search, user) {
+  const values = new URLSearchParams(search).getAll("returnTo");
+  const destination = values.length === 1 ? values[0] : null;
+  // Accept only exact implemented paths after one query decoding pass. Never
+  // normalize URLs, traversal segments, encoded paths, queries or fragments.
+  return privateReturnPaths.includes(destination) &&
+    (destination !== "/admin/usuarios" || user?.administrativeRole === "general_administrator") ? destination : "/cuenta";
+}
+
 export function validateContact(values) {
   const errors = {};
   for (const field of Object.keys(contactMessages)) {

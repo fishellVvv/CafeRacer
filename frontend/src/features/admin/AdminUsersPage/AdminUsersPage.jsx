@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Navigate, useLocation } from "react-router";
 import { useSession } from "../../auth/useSession.js";
+import { loginPath } from "../../auth/auth.js";
 import { anonymousSession, refreshSession, replaceSession, sessionKey } from "../../auth/session.js";
 import UsersPanel from "./UsersPanel/UsersPanel.jsx";
 import styles from "./AdminUsersPage.module.css";
@@ -42,7 +43,7 @@ export default function AdminUsersPage() {
   useEffect(() => () => request.current?.abort(), []);
 
   const entered = verification.entryKey === location.key;
-  if (entered && verification.state === "ready" && session.known && !session.authenticated) return <Navigate to="/iniciar-sesion" replace />;
+  if (entered && verification.state === "ready" && session.known && !session.authenticated) return <Navigate to={loginPath(location.pathname)} replace />;
   const pending = !entered || verification.state === "pending" || session.isFetching;
   const verified = entered && verification.state === "ready" && session.authenticated && verification.session === session.data;
   const denied = verification.state === "denied" || (verified && session.data.user.administrativeRole !== "general_administrator");
