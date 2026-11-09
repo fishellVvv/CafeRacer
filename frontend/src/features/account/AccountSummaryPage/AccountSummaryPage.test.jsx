@@ -163,7 +163,7 @@ describe("IF-13 personal membership summary", () => {
     await act(async () => { await replaceSession(client, next); });
     expect(signal.aborted).toBe(true);
     await act(async () => { finish(Response.json({ membership: active, pendingRequest: pending })); });
-    expect(client.getQueryData(membershipKey(user.id))).toBeUndefined();
+    await waitFor(() => expect(client.getQueryData(membershipKey(user.id))).toBeUndefined());
     expect(screen.queryByText(/Membresía activa|Solicitud pendiente/u)).not.toBeInTheDocument();
     if (transition === "logout") await screen.findByRole("form", { name: "Inicio de sesión" });
     else {
