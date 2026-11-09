@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** DEFINICIÓN FUNCIONAL COMPLETADA — R01–R12 Y F/T/P DEFINIDOS; IMPLEMENTACIÓN PENDIENTE
+**Estado:** DEFINICIÓN FUNCIONAL COMPLETADA — R01–R12 Y F/T/P DEFINIDOS; IMPLEMENTACIÓN PARCIAL CON SEGUIMIENTO EN EL APARTADO 5
 
 Este documento recoge la definición funcional consolidada del RFTP de CafeRacer y sus tareas y pruebas previstas.
 
@@ -28,7 +28,7 @@ La estructura utilizada sigue el modelo RFTP establecido en la documentación of
 
 La trazabilidad del proyecto deberá mantenerse mediante la cadena: **Requisito → Función → Tarea → Prueba → Código → Commit**.
 
-Los requisitos principales `R`, funciones `F`, tareas `T` y pruebas `P` están definidos documentalmente. Las tareas y pruebas representan trabajo previsto; su implementación, ejecución, resultados y referencias al código permanecen pendientes. El RFTP se mantendrá actualizado durante el desarrollo, conservando la trazabilidad definida en este documento.
+Los requisitos principales `R`, funciones `F`, tareas `T` y pruebas `P` están definidos documentalmente. Las tareas y pruebas representan trabajo previsto; el apartado 5 distingue la implementación y verificación acreditadas de los pendientes. El RFTP se mantendrá actualizado durante el desarrollo, conservando la trazabilidad definida en este documento.
 
 Las referencias a código y commits se incorporarán únicamente cuando exista una implementación real. No se crearán nombres de archivos, endpoints, pruebas, tareas o commits hipotéticos con el único objetivo de completar la estructura documental.
 
@@ -586,7 +586,7 @@ El sistema deberá poder conocer, cuando corresponda:
 - la fecha de finalización
 - si la membresía se encuentra vigente
 
-La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); su implementación permanece pendiente.
+La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional). La persistencia se materializó en I00.2; I04.1 implementa las consultas de cuentas y movimientos existentes. Las operaciones funcionales que modifican créditos siguen pendientes de sus incrementos.
 
 - **R03F01T01P01:** comprobar que puede conservarse una solicitud de membresía con su modalidad asociada
 - **R03F01T01P02:** comprobar que puede almacenarse la información necesaria para conocer el periodo de vigencia de una membresía
@@ -4593,7 +4593,7 @@ Los datos de Sevilla, Málaga y Granada y el [catálogo común de nueve tipos y 
 
 ## 5. Seguimiento de implementación
 
-La cadena `R → F → T → P → Código → Commit` se consolida progresivamente con referencias existentes. El [cierre I02.6](10_bitacora_de_desarrollo.md#i026--verificación-conjunta-y-cierre-local-de-identidad) acredita la ejecución conjunta del alcance implementado; las pruebas previstas en cada tarea no se presentan como ejecutadas por el mero cierre documental.
+La cadena `R → F → T → P → Código → Commit` se consolida progresivamente con referencias existentes. El [cierre I02.6](10_bitacora_de_desarrollo.md#i026--verificación-conjunta-y-cierre-local-de-identidad) y el [cierre I04.1](10_bitacora_de_desarrollo.md#i041--cierre-local-de-consultas-de-créditos) delimitan la ejecución acreditada; las pruebas previstas en cada tarea no se presentan como ejecutadas por el mero cierre documental.
 
 | Requisito, función y tareas | Código y pruebas versionadas de referencia | Commits disponibles y límite |
 | --- | --- | --- |
@@ -4602,4 +4602,8 @@ La cadena `R → F → T → P → Código → Commit` se consolida progresivame
 | R01F02T01–T02, R01F03T01–T03, R01F04T01–T02 · Perfil y credenciales | [servicio](../backend/src/modules/users/users.service.js), [correo](../backend/tests/email-change-postgres.test.js), [contraseña](../backend/tests/password-change-postgres.test.js) y [Chrome](../frontend/tests/integration/login-browser-postgres.test.jsx) | a635b84, b03a656, c64f75d, df5046f, 52f5b88, c61cd36; recuperación de contraseña olvidada no definida |
 | R01F05T01, R02F05T01, R02F06T02 · Consulta y acceso administrativo | [controlador](../backend/src/modules/users/users.controller.js) y [pruebas](../backend/tests/admin-users-postgres.test.js) | 74cd2b7; cobertura limitada al ámbito de cuentas |
 | R02F04T01–T04, R01F05T02–T03, R12F01T02, R12F02T01, R12F04T01 · Roles, reactivación y auditoría | [servicio](../backend/src/modules/users/users.service.js), [auditoría](../backend/src/modules/audit/audit.service.js), [integración](../backend/tests/administration-postgres.test.js) e [IF-27](../frontend/src/features/admin/AdminUsersPage/AdminUsersPage.test.jsx) | d882f91, 5876f82, 6b0839c; desactivación completa en I06.4, permisos locales y demás auditorías pendientes |
-| R02F01T03 · Retorno REC-02 | [validación](../frontend/src/features/auth/auth.js) y [recorridos React](../frontend/src/features/auth/LoginPage/LoginPage.test.jsx) | 4c1f596; solo /cuenta, /cuenta/perfil y /admin/usuarios |
+| R02F01T03 · Retorno REC-02 | [validación](../frontend/src/features/auth/auth.js) y [recorridos React](../frontend/src/features/auth/LoginPage/LoginPage.test.jsx) | 4c1f596 y 00a9cc4; /cuenta, /cuenta/perfil, /cuenta/creditos y /admin/usuarios |
+| R04F01T01 · Representación; P01–P05, alcance de lectura | [repositorio](../backend/src/modules/credits/credits.repository.js), [representación](../backend/src/modules/credits/credits.mapper.js) y [HTTP/PostgreSQL](../backend/tests/credits-postgres.test.js) | 77ac325, 16a5a4e, d0174e7; cuentas reales y saldos resultantes por movimiento verificados con fixtures controladas, sin acreditar operaciones de escritura de negocio |
+| R04F01T02 · Consulta propia; P01–P03; R02F05T01 · Ámbito administrativo | [servicio](../backend/src/modules/credits/credits.service.js), [rutas](../backend/src/modules/credits/credits.routes.js) y [HTTP/PostgreSQL](../backend/tests/credits-postgres.test.js) | 77ac325, 16a5a4e, d0174e7; consultas personales y administrativas verificadas; no exige membresía ni sesión del usuario consultado |
+| R04F01T03 · IF-16; P01–P02; saldo de IF-13 | [IF-16](../frontend/src/features/account/CreditsPage/CreditsPage.jsx), [resumen](../frontend/src/features/account/AccountSummaryPage/AccountSummaryPage.jsx), [pruebas IF-16](../frontend/src/features/account/CreditsPage/CreditsPage.test.jsx) y [pruebas IF-13](../frontend/src/features/account/AccountSummaryPage/AccountSummaryPage.test.jsx) | 00a9cc4; React con HTTP simulado, caché privada y navegación verificadas; P03 pendiente de operaciones de escritura, sin aprobación visual definitiva ni integración React/PostgreSQL de créditos |
+| R04F04T04 · Consulta promocional; P01–P03 | [autorización y consulta](../backend/src/modules/credits/credits.service.js) y [HTTP/PostgreSQL](../backend/tests/credits-postgres.test.js) | c07fedc, d0174e7; backend verificado para administrador y gestor asignado; IF-25 e IF-29 pendientes de I04.5 |

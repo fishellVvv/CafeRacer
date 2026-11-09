@@ -232,7 +232,7 @@ API-B03 queda **DEFINIDO DOCUMENTALMENTE** junto con sus siete apartados tras la
 
 | ID | Apartado | Estado documental | Decisiones confirmadas relacionadas | Cuestiones pendientes | Desarrollo |
 | --- | --- | --- | --- | --- | --- |
-| API-B04.1 | Cuentas, saldos e historial | DEFINIDO DOCUMENTALMENTE | API-122–API-126; R04F01 y CU-10/CU-22/CU-26 | Implementación y pruebas de contratos, autorización y privacidad | [API-B04.1](api/b04_sistema_de_creditos.md#api-b041--cuentas-saldos-e-historial) |
+| API-B04.1 | Cuentas, saldos e historial | DEFINIDO DOCUMENTALMENTE | API-122–API-126; R04F01 y CU-10/CU-22/CU-26; seis consultas implementadas y verificadas localmente en I04.1 | IF-25/IF-29 en I04.5 y despliegue; IF-16 y saldo de IF-13 implementados | [Estado de implementación](api/b04_sistema_de_creditos.md#estado-de-implementación-al-cierre-de-i041) |
 | API-B04.2 | Ajustes administrativos | DEFINIDO DOCUMENTALMENTE | API-127–API-130; R04F03/R04F04 y CU-26 | Implementación y pruebas de confirmación, permisos y atomicidad | [API-B04.2](api/b04_sistema_de_creditos.md#api-b042--ajustes-administrativos) |
 | API-B04.3 | Transferencias promocionales | DEFINIDO DOCUMENTALMENTE | API-131–API-135; R04F05 y CU-22 | Concreciones contra abuso, implementación y validación concurrente, incluida recuperación de resultados históricos | [API-B04.3](api/b04_sistema_de_creditos.md#api-b043--transferencias-promocionales) |
 | API-B04.4 | Asignación por membresía | DEFINIDO DOCUMENTALMENTE | API-136–API-139; R04F02 y API-118/API-119 | Configuración de cron, seguridad, cuotas, recuperación e implementación y pruebas | [API-B04.4](api/b04_sistema_de_creditos.md#api-b044--asignación-por-membresía) |

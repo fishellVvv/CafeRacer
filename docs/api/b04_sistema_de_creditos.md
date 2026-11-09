@@ -15,7 +15,7 @@
 
 Este bloque desarrolla R04F01–R04F08 y sus relaciones con R02 y R12, [CU-10](../04_casos_de_uso.md#cu-10--consultar-saldo-e-historial-de-créditos), [CU-22](../04_casos_de_uso.md#cu-22--gestionar-créditos-promocionales-del-establecimiento) y [CU-26](../04_casos_de_uso.md#cu-26--realizar-ajustes-administrativos-de-créditos). Mantiene las cuentas y movimientos de [4.1.8/4.1.9 del modelo](../05_modelo_de_datos.md#418-credit_accounts), las convenciones de API-B01, las sesiones y CSRF de API-B02 y la coordinación con membresías de API-B03. IF-16, IF-25 e IF-29 y los resúmenes IF-13/IF-33 reutilizan estas operaciones.
 
-API-122–API-144 están confirmadas y API-B04.1–API-B04.6 quedan definidos documentalmente. El cierre incluye los contratos, garantías y verificaciones previstas, manteniendo configuración, implementación y pruebas reales pendientes.
+API-122–API-144 están confirmadas y API-B04.1–API-B04.6 quedan definidos documentalmente. Las seis consultas de API-B04.1 están implementadas y verificadas localmente en I04.1, según el [estado de implementación](#estado-de-implementación-al-cierre-de-i041). La implementación y verificación de los demás apartados y la configuración remota siguen pendientes.
 
 ## API-B04.1 · Cuentas, saldos e historial
 
@@ -112,6 +112,12 @@ Todas estas consultas requieren autenticación y cuenta activa del actor, sin ex
 | Administrador general | Su cuenta personal, las cuentas promocionales de cualquier establecimiento y las cuentas personales por las rutas administrativas autorizadas |
 
 Se aplican `401 Unauthorized` sin autenticación válida, `403 Forbidden` por autorización insuficiente, `404 Not Found` por recurso inexistente y `400 Bad Request` por identificadores o parámetros incorrectos, mediante RFC 9457. Los identificadores siguen API-19 y se rechazan parámetros desconocidos o repetidos indebidamente según API-38. Las respuestas privadas utilizarán `Cache-Control: no-store`. Las consultas son de solo lectura y no conceden facultades de ajuste o transferencia.
+
+### Estado de implementación al cierre de I04.1
+
+Las seis consultas de API-122–API-126 están implementadas hasta `00a9cc4` mediante el [módulo de créditos](../../backend/src/modules/credits/credits.routes.js), la autorización administrativa existente y la protección de sesiones. Se verifican con [HTTP y PostgreSQL aislado](../../backend/tests/credits-postgres.test.js): saldo real, movimientos por cuenta, representación, paginación, errores, permisos efectivos y ausencia de escrituras o cambios en sesiones. Las fixtures suministran movimientos existentes; no acreditan servicios de ajuste, transferencia, asignación, consumo o devolución.
+
+IF-16 y el saldo de IF-13 reutilizan las consultas personales y están probados en React con HTTP simulado, incluida privacidad de caché y retorno interno. IF-25 e IF-29 se completarán con ajustes y transferencias en I04.5; no están terminadas por disponer del backend de consulta. Los [resultados y límites del cierre](../10_bitacora_de_desarrollo.md#i041--cierre-local-de-consultas-de-créditos) no acreditan integración React/PostgreSQL de créditos, aprobación visual definitiva, despliegue ni operaciones de escritura.
 
 ## API-B04.2 · Ajustes administrativos
 
@@ -1292,7 +1298,7 @@ La matriz relaciona operaciones o garantías con [R04 y R12 del RFTP](../03_requ
 | --- | --- | --- | --- | --- | --- | --- |
 | Saldo e historial personales mediante `credits/me` | API-122–API-126 | R04F01; R02F06 | CU-10 | Usuario autenticado y activo, identidad propia | IF-13/IF-16 | R04F01T02, R04F01T03; R04F01T02P01, R04F01T02P02, R04F01T02P03 |
 | Saldo e historial promocionales por establecimiento | API-122–API-126 | R04F01/R04F04; R02F05 | CU-22/CU-26 | Gestor del establecimiento asignado o administrador general activo | IF-25/IF-29/IF-33 | R04F04T04; R04F04T04P01, R04F04T04P02, R04F04T04P03 |
-| Saldo e historial personales por ruta administrativa | API-122/API-126 | R04F01/R04F03; R02F05 | CU-26 | Administrador general activo | IF-29 | R04F01T01 y R02F05T01; R02F05T01P01, R02F05T01P02, R02F05T01P03; representación HTTP por verificar con AT-17 |
+| Saldo e historial personales por ruta administrativa | API-122/API-126 | R04F01/R04F03; R02F05 | CU-26 | Administrador general activo | IF-29 | R04F01T01 y R02F05T01; R02F05T01P01, R02F05T01P02, R02F05T01P03; consultas HTTP verificadas en I04.1, IF-29 pendiente de I04.5 |
 | Incremento administrativo personal | API-127–API-130 | R04F03; R12F04 | CU-26 | Administrador general activo, confirmación expresa y CSRF | IF-29 | R04F03T01, R04F03T03; R04F03T01P01, R04F03T01P02, R04F03T03P03, R04F03T03P04 |
 | Reducción administrativa personal | API-127–API-130 | R04F03; R12F04 | CU-26 | Administrador general activo, confirmación expresa, CSRF y saldo suficiente | IF-29 | R04F03T02; R04F03T02P01, R04F03T02P02, R04F03T02P03, R04F03T02P05 |
 | Incremento promocional | API-127–API-130 | R04F04 | CU-26 | Administrador general activo; no es facultad del gestor | IF-29 | R04F04T01, R04F04T03; R04F04T01P01, R04F04T01P04, R04F04T03P03 |
@@ -1349,6 +1355,6 @@ Se mantienen las 12 operaciones REST de B04.1–B04.3 y se concreta una única r
 
 Los 27 ejemplos HTTP, la matriz de 14 relaciones y los 23 escenarios se han revisado documentalmente: cuerpos JSON, rutas, cabeceras, respuestas, secuencias de saldos, identificadores y referencias existentes. Las comprobaciones de formato, enlaces y trazabilidad no son respuestas HTTP observadas ni pruebas de aplicación, seguridad, PostgreSQL o cron ejecutadas.
 
-**Pendientes posteriores delimitados:** configuración y despliegue efectivos de cron y CRON_SECRET, cuotas y límites de duración, capacidad real de recuperación, concreciones de seguridad y limitación contra abuso, materialización de restricciones y verificación de transacciones, reintentos y concurrencia conforme a AT-17/AT-21, incluido el protocolo global de bloqueos que continúa propuesto. API-B09 conserva contratos y efectos completos de reservas y API-B12 las consultas de auditoría. API-B05–API-B13 siguen pendientes. No se han creado configuraciones, secretos, servicios, migraciones, código ni pruebas de aplicación.
+**Pendientes posteriores delimitados:** configuración y despliegue efectivos de cron y CRON_SECRET, cuotas y límites de duración, capacidad real de recuperación, concreciones de seguridad y limitación contra abuso, materialización de restricciones y verificación de transacciones, reintentos y concurrencia conforme a AT-17/AT-21, incluido el protocolo global de bloqueos que continúa propuesto. API-B09 conserva contratos y efectos completos de reservas y API-B12 las consultas de auditoría. API-B05–API-B13 siguen pendientes. Aquella revisión documental no creó configuraciones, secretos, servicios, migraciones, código ni pruebas de aplicación; la implementación posterior de consultas se delimita en el [cierre de I04.1](#estado-de-implementación-al-cierre-de-i041).
 
 ---

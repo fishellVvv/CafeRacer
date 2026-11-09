@@ -399,7 +399,7 @@ Las siguientes rutas quedan reservadas al administrador general con cuenta activ
 
 Los enlaces entre listados y fichas conservan el recurso seleccionado. Las entradas a aparcamiento pueden preseleccionar el establecimiento y los enlaces de eventos, salidas y bloques a la consulta común de reservas conservan el contexto del recurso. El servidor vuelve a comprobar existencia, estado, permisos y reglas de negocio; un filtro de navegación no es una autorización.
 
-El acceso privado sin sesión válida conduce a `/iniciar-sesion` con el parámetro `returnTo`. La implementación verificada en I02 admite exclusivamente las rutas exactas `/cuenta`, `/cuenta/perfil` y `/admin/usuarios`; esta última exige el rol de administrador general confirmado por la sesión. Valores externos, absolutos, duplicados, malformados, rutas no implementadas o con consultas/fragmentos se descartan y utilizan `/cuenta`. Se decodifica una sola vez el parámetro, sin normalizar URLs o segmentos de ruta. Los demás destinos se incorporarán con sus respectivos bloques.
+El acceso privado sin sesión válida conduce a `/iniciar-sesion` con el parámetro `returnTo`. La implementación verificada en I02 e I04.1 admite exclusivamente las rutas exactas `/cuenta`, `/cuenta/perfil`, `/cuenta/creditos` y `/admin/usuarios`; esta última exige el rol de administrador general confirmado por la sesión. Valores externos, absolutos, duplicados, malformados, rutas no implementadas o con consultas/fragmentos se descartan y utilizan `/cuenta`. Se decodifica una sola vez el parámetro, sin normalizar URLs o segmentos de ruta. Los demás destinos se incorporarán con sus respectivos bloques.
 
 Tras autenticarse, se podrá volver al destino original si continúa existiendo y el usuario está autorizado. **Volver al destino no ejecuta automáticamente la operación pendiente:** reservas, ajustes, transferencias y demás operaciones sensibles deben iniciarse o confirmarse expresamente conforme a sus casos de uso. No se reproducen mutaciones como efecto de una redirección o de recuperar la sesión.
 
@@ -978,6 +978,8 @@ Los enlaces de IF-05 a Google Maps y aplicaciones GPS son salidas hacia servicio
 
 **Objetivo y ámbito:** consultar y gestionar información propia. **Interfaces y acceso:** IF-13–IF-17, con sesión y cuenta activas, titularidad y L-03. La membresía no es un requisito general del espacio personal.
 
+**Implementación de I04.1:** IF-16 permite consultar saldo e historial paginado y el resumen IF-13 incorpora el saldo y un enlace al historial. Se reutilizan sesión, consultas y caché privada por usuario, con carga, error y reintento. Los resúmenes de membresía y reservas siguen pendientes; las pruebas React de créditos utilizan HTTP simulado, sin acreditar integración con PostgreSQL ni aprobación visual definitiva. Los resultados se recogen en el [cierre de I04.1](10_bitacora_de_desarrollo.md#i041--cierre-local-de-consultas-de-créditos).
+
 **Estructura de información:** navegación secundaria y contenido de la sección seleccionada, manteniendo el resumen inicial sencillo. Se agrupan estos patrones:
 
 | Interfaz | Patrón de información y controles |
@@ -1332,7 +1334,7 @@ Permanecen pendientes:
 
 - Verificación de carga visual, sustitución y rendimiento de las fuentes locales incorporadas en I00.3; aplicación de la base CSS a componentes y pantallas; recursos gráficos y recurso del logotipo definitivos, selección concreta de iconos y adopción técnica de Lucide como biblioteca propuesta; correspondencia cromática de `StatusBadge` neutral y materialización de estados e interacciones.
 - Verificación visual de las escalas CSS y de la interpolación inicial de `clamp()` documentada en arquitectura, breakpoints y adaptación responsive, incluidos objetivos táctiles, uso concreto de Container Queries y comportamiento móvil y accesible de notificaciones; comprobación de contraste, ampliación, movimiento reducido y estabilidad visual en navegador. Cualquier cambio de valores aprobados requerirá revisión previa.
-- Rutas secundarias todavía no cerradas e integración de sesiones, caché, errores y recuperación de ámbitos no implementados conforme a los [contratos de API](09_contratos_api.md) ya definidos; I02 cubre las rutas privadas actuales y REC-02, sin resolver los detalles restantes.
+- Rutas secundarias todavía no cerradas e integración de sesiones, caché, errores y recuperación de ámbitos no implementados conforme a los [contratos de API](09_contratos_api.md) ya definidos; I02 e I04.1 cubren las rutas privadas actuales y REC-02, sin resolver los detalles restantes.
 - Implementación y ejecución de pruebas funcionales, de seguridad, responsive y de accesibilidad de las interfaces restantes, combinando los métodos previstos en 9.3; las verificaciones locales de I02 no acreditan la conformidad global.
 
 El 01/11/2026 queda cerrado el diseño previo de navegación e interfaces, con ambos mapas y el diseño visual representativo revisados y aprobados por el autor. Los pendientes anteriores corresponden a su implementación y comprobación. No declara conformidad WCAG ni funcionalidades implementadas o verificadas.
