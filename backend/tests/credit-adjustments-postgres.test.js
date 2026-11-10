@@ -221,6 +221,78 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F03/R04F
     expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_id=ANY($1::bigint[]) ORDER BY cac_balance DESC", [accounts])).rows[0].cac_balance).toBe(20);
   });
 
+  it.each(["consumption", "adjustment"])("keeps the personal ledger consistent when %s wins against a different debit", async winner => {
+    const { consumeReservationCredits, InsufficientCreditsError } = await import("../src/modules/credits/credits.service.js");
+    const admin = await login(); await post(admin, path(), { ...body, amount: 100 }).expect(201);
+    const blockId = (await db.owner.query(`INSERT INTO public.parking_blocks
+      (pbl_est_id,pbl_starts_at,pbl_ends_at,pbl_capacity,pbl_credit_cost,pbl_cancelled)
+      VALUES ($1,'2030-03-01T12:00Z','2030-03-01T13:00Z',2,70,false) RETURNING pbl_id`, [establishmentId])).rows[0].pbl_id;
+    const client = await pool.connect(), held = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
+    let consumption, adjustment;
+    try {
+      const pid = (await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid;
+      if (winner === "consumption") {
+        const original = usersRepository.lockAdministrationUsers;
+        vi.spyOn(usersRepository, "lockAdministrationUsers").mockImplementation(async (...args) => {
+          waiting.resolve((await args[0].query("SELECT pg_backend_pid() AS pid")).rows[0].pid); return original(...args);
+        });
+      } else {
+        const original = creditsRepository.lockPersonalCreditAccount;
+        vi.spyOn(creditsRepository, "lockPersonalCreditAccount").mockImplementationOnce(async (...args) => {
+          const account = await original(...args); held.resolve(); await release.promise; return account;
+        });
+      }
+      async function runConsumption() {
+        try {
+          await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+          // Model the documented caller lock order only; this fixture does not implement
+          // reservation authorization, capacity, endpoints or confirmation audit from I05.
+          await client.query("SELECT est_id FROM public.establishments WHERE est_id=$1 FOR KEY SHARE", [establishmentId]);
+          await client.query("SELECT usr_id FROM public.users WHERE usr_id=$1 FOR UPDATE", [users.get("target")]);
+          await client.query("SELECT pbl_id FROM public.parking_blocks WHERE pbl_id=$1 FOR NO KEY UPDATE", [blockId]);
+          const id = (await client.query(`INSERT INTO public.reservations
+            (rsv_usr_id,rsv_pbl_id,rsv_est_historical_id,rsv_confirmed_at,rsv_status,rsv_credits_spent)
+            VALUES ($1,$2,$3,clock_timestamp(),'confirmed',70) RETURNING rsv_id`, [users.get("target"), blockId, establishmentId])).rows[0].rsv_id;
+          const movement = await consumeReservationCredits(client, id);
+          if (winner === "consumption") { held.resolve(); await release.promise; }
+          await client.query("COMMIT"); return { id, movement };
+        } catch (error) { await client.query("ROLLBACK"); return { error }; }
+      }
+      const reduce = () => post(admin, path(false, false), { ...body, amount: 70 }).then(response => response);
+      try {
+        if (winner === "consumption") consumption = runConsumption(); else adjustment = reduce();
+        await held.promise;
+        if (winner === "consumption") { adjustment = reduce(); await waitForLock(await waiting.promise); }
+        else { consumption = runConsumption(); await waitForLock(pid); }
+      } finally { release.resolve(); }
+      const consumed = await consumption, adjusted = await adjustment;
+      if (winner === "consumption") {
+        expect(consumed.movement).toMatchObject({ amount: 70, balanceAfter: 30 }); expect(adjusted.status).toBe(409); problem(adjusted);
+      } else {
+        expect(adjusted.status).toBe(201); expect(consumed.error).toBeInstanceOf(InsufficientCreditsError);
+      }
+      const history = (await db.owner.query(`SELECT cmv_operation_type,cmv_direction,cmv_amount,cmv_balance_after,cmv_rsv_id
+        FROM public.credit_movements WHERE cmv_cac_id=(SELECT cac_id FROM public.credit_accounts WHERE cac_usr_id=$1) ORDER BY cmv_id`, [users.get("target")])).rows;
+      expect(history).toEqual([
+        { cmv_operation_type: "admin_increase", cmv_direction: "credit", cmv_amount: 100, cmv_balance_after: 100, cmv_rsv_id: null },
+        { cmv_operation_type: winner === "consumption" ? "reservation_consumption" : "admin_decrease",
+          cmv_direction: "debit", cmv_amount: 70, cmv_balance_after: 30, cmv_rsv_id: winner === "consumption" ? consumed.id : null },
+      ]);
+      expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=$1", [users.get("target")])).rows[0].cac_balance)
+        .toBe(history.reduce((sum, row) => sum + (row.cmv_direction === "credit" ? row.cmv_amount : -row.cmv_amount), 0));
+      expect((await db.owner.query("SELECT orc_operation_type FROM public.operation_records ORDER BY orc_id")).rows.map(row => row.orc_operation_type))
+        .toEqual(winner === "consumption" ? ["credit_increase"] : ["credit_increase", "credit_decrease"]);
+      expect((await db.owner.query("SELECT count(*)::int AS n FROM public.reservations WHERE rsv_pbl_id=$1", [blockId])).rows[0].n)
+        .toBe(winner === "consumption" ? 1 : 0);
+    } finally {
+      release.resolve(); await Promise.allSettled([consumption, adjustment]);
+      await client.query("ROLLBACK"); client.release();
+      await clearAdjustments();
+      await db.owner.query("DELETE FROM public.reservations WHERE rsv_pbl_id=$1", [blockId]);
+      await db.owner.query("DELETE FROM public.parking_blocks WHERE pbl_id=$1", [blockId]);
+    }
+  });
+
   it("revalidates administrative context and session after a real user lock wait without resurrecting the revoked session", async () => {
     const admin = await login(), waiting = Promise.withResolvers(), original = usersRepository.lockAdministrationUsers;
     vi.spyOn(usersRepository, "lockAdministrationUsers").mockImplementationOnce(async (...args) => {

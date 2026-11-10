@@ -206,6 +206,52 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F05 / AP
     if (disjoint) { expect(await balance(null, establishments[1])).toBe(1000); expect(await balance(users.get("otherRecipient"), null)).toBe(0); }
   });
 
+  it.each(["transfer", "adjustment"])("reconciles every balance and movement when %s wins a real race between different promotional debits", async winner => {
+    const admin = await login("administrator"), manager = await login(); await fund(admin, establishments[0], 150);
+    const held = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
+    for (const [method, operation] of [["lockTransferAccounts", "transfer"], ["lockEstablishmentCreditAccount", "adjustment"]]) {
+      const original = creditsRepository[method];
+      vi.spyOn(creditsRepository, method).mockImplementation(async (client, ...args) => {
+        if (operation !== winner) waiting.resolve((await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+        const result = await original(client, ...args);
+        if (operation === winner) { held.resolve(); await release.promise; }
+        return result;
+      });
+    }
+    const body = { ...data(), amount: 100 };
+    const transfer = () => post(manager, body).then(response => response);
+    const adjustment = () => admin.agent.post(`/api/v1/admin/establishments/${establishments[0]}/credits/decreases`)
+      .set("Origin", origin).set("X-CSRF-Token", admin.token)
+      .send({ amount: 100, reasonType: "correction", comment: "Carrera económica controlada." }).then(response => response);
+    const first = winner === "transfer" ? transfer() : adjustment(); let second;
+    try {
+      await held.promise; second = winner === "transfer" ? adjustment() : transfer();
+      await waitForLock(await waiting.promise);
+    } finally { release.resolve(); }
+    expect((await first).status).toBe(201); problem(await second); expect((await second).status).toBe(409);
+    expect(await balance(null, establishments[0])).toBe(50);
+    expect(await balance(users.get("recipient"), null)).toBe(winner === "transfer" ? 100 : 0);
+    for (const accountId of accounts) {
+      const history = (await db.owner.query(`SELECT cmv_direction,cmv_amount,cmv_balance_after FROM public.credit_movements
+        WHERE cmv_cac_id=$1 ORDER BY cmv_id`, [accountId])).rows;
+      let expected = 0;
+      for (const movement of history) {
+        expected += movement.cmv_direction === "credit" ? movement.cmv_amount : -movement.cmv_amount;
+        expect(movement.cmv_balance_after).toBe(expected); expect(expected).toBeGreaterThanOrEqual(0);
+      }
+      expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_id=$1", [accountId])).rows[0].cac_balance).toBe(expected);
+    }
+    expect((await db.owner.query(`SELECT record.orc_operation_type,movement.cmv_operation_type,movement.cmv_direction
+      FROM public.operation_records record JOIN public.credit_movements movement ON movement.cmv_id=record.orc_cmv_id
+      ORDER BY record.orc_id`)).rows).toEqual([
+      { orc_operation_type: "credit_increase", cmv_operation_type: "admin_increase", cmv_direction: "credit" },
+      { orc_operation_type: winner === "transfer" ? "promotional_transfer" : "credit_decrease",
+        cmv_operation_type: winner === "transfer" ? "promotional_transfer" : "admin_decrease", cmv_direction: "debit" },
+    ]);
+    expect((await db.owner.query("SELECT count(*)::int AS n FROM public.credit_movements WHERE cmv_transfer_operation_id=$1", [body.transferOperationId])).rows[0].n)
+      .toBe(winner === "transfer" ? 2 : 0);
+  });
+
   it("revalidates a manager and revoked session after a real lock wait, and denies an inactive actor", async () => {
     const manager = await login(), admin = await login("administrator"); await fund(admin);
     const before = await db.snapshot(["credit_accounts", "credit_movements", "operation_records"]);
