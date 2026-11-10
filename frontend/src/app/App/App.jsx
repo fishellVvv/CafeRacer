@@ -17,6 +17,8 @@ import PromotionalCreditsPage from "../../features/management/PromotionalCredits
 import AdminCreditsPage from "../../features/admin/AdminCreditsPage/AdminCreditsPage.jsx";
 import ParkingAvailabilityPage from "../../features/parking/ParkingAvailabilityPage/ParkingAvailabilityPage.jsx";
 import ParkingManagementPage from "../../features/parking/ParkingManagementPage/ParkingManagementPage.jsx";
+import RoutesPage from "../../features/routes/RoutesPage.jsx";
+import RouteDetailPage from "../../features/routes/RouteDetailPage.jsx";
 
 function App() {
   return (
@@ -39,6 +41,8 @@ function App() {
         </Route>
         <Route path="/establecimientos" element={<EstablishmentsPage />} />
         <Route path="/establecimientos/:establecimientoId" element={<EstablishmentDetailPage />} />
+        <Route path="/rutas" element={<RoutesPage />} />
+        <Route path="/rutas/:rutaId" element={<RouteDetailPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

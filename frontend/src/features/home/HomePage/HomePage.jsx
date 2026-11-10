@@ -34,7 +34,7 @@ export default function HomePage() {
               <span className={styles.number} aria-hidden="true">02</span>
               <h3 id="home-routes" className={styles.cardTitle}>Rutas</h3>
               <p>El camino también forma parte de la experiencia. Un espacio para descubrir recorridos sobre dos ruedas.</p>
-              <p className={styles.coming}>Próximamente · Catálogo de rutas</p>
+              <Link className={styles.textLink} to="/rutas">Ver rutas</Link>
             </article>
             <article className={styles.card} aria-labelledby="home-agenda">
               <span className={styles.number} aria-hidden="true">03</span>

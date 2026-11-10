@@ -3,6 +3,20 @@ import { HttpError } from "./http-error.js";
 
 const positiveInteger = z.string().regex(/^\d+$/u).transform(Number)
   .refine(value => Number.isSafeInteger(value) && value > 0);
+const emptyQuerySchema = z.strictObject({});
+
+export function validateStrictEmptyQuery(req) {
+  const questionMark = req.originalUrl.indexOf("?");
+  const query = Object.fromEntries(new URLSearchParams(
+    questionMark === -1 ? "" : req.originalUrl.slice(questionMark + 1),
+  ));
+  if (!emptyQuerySchema.safeParse(query).success) {
+    throw new HttpError(400, "Esta consulta no admite parámetros.", {
+      errors: Object.keys(query).map(field => ({ source: "query", field,
+        code: "unknown_field", detail: "Parámetro de consulta no admitido." })),
+    });
+  }
+}
 const paginationSchema = z.strictObject({
   page: positiveInteger.optional().default(1),
   pageSize: positiveInteger.refine(value => value <= 100).optional().default(20),

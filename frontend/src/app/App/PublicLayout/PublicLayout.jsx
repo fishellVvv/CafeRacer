@@ -11,6 +11,7 @@ export default function PublicLayout() {
           <Link className={styles.brand} to="/" aria-label="CafeRacer · Inicio">CafeRacer</Link>
           <nav className={styles.navigation} aria-label="Navegación principal">
             <NavLink className={styles.navLink} to="/establecimientos">Establecimientos</NavLink>
+            <NavLink className={styles.navLink} to="/rutas">Rutas</NavLink>
             <NavLink className={styles.navLink} to="/aparcamiento">Aparcamiento</NavLink>
             <SessionControls />
           </nav>
@@ -25,6 +26,7 @@ export default function PublicLayout() {
           <nav className={styles.footerNav} aria-label="Navegación del pie">
             <Link className={styles.navLink} to="/">Inicio</Link>
             <Link className={styles.navLink} to="/establecimientos">Establecimientos</Link>
+            <Link className={styles.navLink} to="/rutas">Rutas</Link>
           </nav>
         </div>
       </footer>
