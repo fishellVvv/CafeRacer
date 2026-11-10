@@ -19,6 +19,8 @@ import ParkingAvailabilityPage from "../../features/parking/ParkingAvailabilityP
 import ParkingManagementPage from "../../features/parking/ParkingManagementPage/ParkingManagementPage.jsx";
 import RoutesPage from "../../features/routes/RoutesPage.jsx";
 import RouteDetailPage from "../../features/routes/RouteDetailPage.jsx";
+import AgendaPage from "../../features/activities/AgendaPage.jsx";
+import ActivityDetailPage from "../../features/activities/ActivityDetailPage.jsx";
 
 function App() {
   return (
@@ -43,6 +45,9 @@ function App() {
         <Route path="/establecimientos/:establecimientoId" element={<EstablishmentDetailPage />} />
         <Route path="/rutas" element={<RoutesPage />} />
         <Route path="/rutas/:rutaId" element={<RouteDetailPage />} />
+        <Route path="/agenda" element={<AgendaPage />} />
+        <Route path="/agenda/eventos/:eventoId" element={<ActivityDetailPage type="event" />} />
+        <Route path="/agenda/salidas/:salidaId" element={<ActivityDetailPage type="ride" />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

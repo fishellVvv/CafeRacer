@@ -28,7 +28,10 @@ function isPrivateQuery(query) {
     (area === "establishments" && ((operation === "list" && query.queryKey.length === 2) ||
       (operation === "detail" && query.queryKey.length === 3))) ||
     (area === "routes" && ((operation === "list" && query.queryKey.length === 2) ||
-      (operation === "detail" && query.queryKey.length === 3))));
+      (operation === "detail" && query.queryKey.length === 3))) ||
+    (area === "activities" && ((operation === "list" && query.queryKey.length === 3 &&
+      ["all", "events", "rides"].includes(query.queryKey[2])) ||
+      (["event", "ride"].includes(operation) && query.queryKey.length === 3))));
 }
 
 async function clearPrivateQueries(client) {

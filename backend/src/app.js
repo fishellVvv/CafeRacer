@@ -4,6 +4,7 @@ import { errorHandler } from "./middleware/error-handler.js";
 import { requestContext } from "./middleware/request-context.js";
 import { establishmentsRouter, adminEstablishmentsRouter } from "./modules/establishments/establishments.routes.js";
 import { routesRouter } from "./modules/routes/routes.routes.js";
+import { activitiesRouter, eventsRouter, organizedRidesRouter } from "./modules/activities/activities.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { usersRouter, adminUsersRouter } from "./modules/users/users.routes.js";
 import { creditsRouter, membershipCreditsCronRouter } from "./modules/credits/credits.routes.js";
@@ -37,6 +38,9 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore, req
   // Writing routers apply their own JSON contract before the generic fallback parser.
   app.use("/api/v1/establishments", establishmentsRouter);
   app.use("/api/v1/routes", routesRouter);
+  app.use("/api/v1/activities", activitiesRouter);
+  app.use("/api/v1/events", eventsRouter);
+  app.use("/api/v1/organized-rides", organizedRidesRouter);
   app.use("/api/v1/parking-blocks", parkingReservationsRouter);
   app.use("/api/v1/me/reservations", ownReservationsRouter);
   app.use(express.json());

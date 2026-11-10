@@ -40,7 +40,7 @@ export default function HomePage() {
               <span className={styles.number} aria-hidden="true">03</span>
               <h3 id="home-agenda" className={styles.cardTitle}>Agenda</h3>
               <p>Eventos y salidas organizadas desde nuestros establecimientos para compartir la afición por las motos.</p>
-              <p className={styles.coming}>Próximamente · Agenda de actividades</p>
+              <Link className={styles.textLink} to="/agenda">Ver agenda</Link>
             </article>
           </div>
         </div>

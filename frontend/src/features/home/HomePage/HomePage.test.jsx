@@ -35,14 +35,15 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
     expect(within(main).getAllByRole("heading", { level: 1 })).toHaveLength(1);
     for (const region of within(main).getAllByRole("region")) expect(region).toHaveAccessibleName();
     expect(screen.getByRole("navigation", { name: "Navegación principal" })).toBeVisible();
-    const implemented = new Set(["/", "#contenido", "/establecimientos", "/rutas", "/aparcamiento", "/registro", "/iniciar-sesion"]);
+    const implemented = new Set(["/", "#contenido", "/establecimientos", "/rutas", "/agenda", "/aparcamiento", "/registro", "/iniciar-sesion"]);
     for (const link of screen.getAllByRole("link")) expect(implemented.has(link.getAttribute("href"))).toBe(true);
     expect(within(main).getByRole("link", { name: "Ver rutas" })).toHaveAttribute("href", "/rutas");
-    for (const name of ["Agenda", "Merchandising"]) {
+    expect(within(main).getByRole("link", { name: "Ver agenda" })).toHaveAttribute("href", "/agenda");
+    for (const name of ["Merchandising"]) {
       expect(within(main).getByRole("heading", { name, exact: true })).toBeVisible();
       expect(screen.queryByRole("link", { name, exact: true })).not.toBeInTheDocument();
     }
-    expect(screen.getAllByText(/^Próximamente/u)).toHaveLength(2);
+    expect(screen.getAllByText(/^Próximamente/u)).toHaveLength(1);
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
   });
 

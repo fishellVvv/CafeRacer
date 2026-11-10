@@ -1,0 +1,142 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import App from "../../app/App/App.jsx";
+
+const event = { type: "event", id: "9007199254740993", title: "Encuentro", establishmentId: "7",
+  establishmentName: "Local", startsAt: "2035-06-01T10:00:00.000Z", expectedEndAt: "2035-06-01T12:00:00.000Z", cancelled: false };
+const ride = { ...event, type: "ride", id: "2", title: "Salida", cancelled: true };
+const eventDetail = { ...event, description: "Descripción evento", accessMode: "registered_users", capacity: 4,
+  creditCost: 0, registrationStartsAt: "2035-05-01T10:00:00.000Z", registrationEndsAt: "2035-05-31T10:00:00.000Z", availablePlaces: 3 };
+const route = { id: "9007199254740994", name: "Ruta privada", shortDescription: null, geographicArea: null,
+  approximateDistanceKm: 25.5, estimatedDurationMinutes: null, difficulty: "easy", routeType: "linear",
+  offroadPercentage: null, hasGpx: true, fullDescription: null, points: [
+    { id: "31", sortOrder: 1, role: "departure", name: "Inicio", latitude: 40, longitude: -3, establishmentId: null },
+    { id: "32", sortOrder: 3, role: "arrival", name: null, latitude: 41, longitude: -4, establishmentId: null },
+  ] };
+const rideDetail = { ...ride, description: null, participationConditions: "Llevar casco", meetingPoint: "Puerta",
+  capacity: 2, creditCost: 4, registrationStartsAt: eventDetail.registrationStartsAt,
+  registrationEndsAt: eventDetail.registrationEndsAt, availablePlaces: 1, route };
+let client;
+function page(path = "/agenda", session = true) {
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  if (session) client.setQueryData(["auth", "session"], { authenticated: false, user: null });
+  return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></QueryClientProvider>);
+}
+afterEach(() => { client?.clear(); vi.unstubAllGlobals(); });
+
+describe("IF-06/IF-07/IF-08 public activity views", () => {
+  it("loads the agenda, keeps API order and filters using only confirmed values", async () => {
+    const fetch = vi.fn(async url => Response.json({ items: url.endsWith("events") ? [event]
+      : url.endsWith("rides") ? [ride] : [ride, event] }));
+    vi.stubGlobal("fetch", fetch); page();
+    const list = await screen.findByRole("list", { name: "Actividades" });
+    expect(within(list).getAllByRole("heading").map(h => h.textContent)).toEqual(["Salida", "Encuentro"]);
+    expect(within(list).getByText("Salida · Cancelada")).toBeVisible();
+    expect(within(list).getByRole("link", { name: "Ver evento: Encuentro" })).toHaveAttribute("href", `/agenda/eventos/${event.id}`);
+    expect(within(list).getByRole("link", { name: "Ver salida: Salida" })).toHaveAttribute("href", "/agenda/salidas/2");
+    await userEvent.setup().selectOptions(screen.getByLabelText("Tipo de actividad"), "events");
+    expect(await screen.findByRole("link", { name: "Ver evento: Encuentro" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Ver salida: Salida" })).not.toBeInTheDocument();
+    await userEvent.setup().selectOptions(screen.getByLabelText("Tipo de actividad"), "rides");
+    expect(await screen.findByRole("link", { name: "Ver salida: Salida" })).toBeVisible();
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      "/api/v1/activities?type=all", "/api/v1/activities?type=events", "/api/v1/activities?type=rides",
+    ]);
+    expect(screen.getAllByText(/2035/u).length).toBeGreaterThan(0);
+  });
+
+  it("navigates from the catalogue to an event and back, showing reservation data without a reservation button", async () => {
+    vi.stubGlobal("fetch", vi.fn(async url => Response.json(url.startsWith("/api/v1/activities") ? { items: [event] } : eventDetail)));
+    page();
+    await userEvent.setup().click(await screen.findByRole("link", { name: "Ver evento: Encuentro" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Encuentro" })).toBeVisible();
+    expect(screen.getByText("Descripción evento")).toBeVisible();
+    expect(screen.getByText("Usuarios registrados")).toBeVisible();
+    expect(screen.getByText("0 créditos")).toBeVisible();
+    expect(screen.getByText(/no garantizan una reserva/u)).toBeVisible();
+    expect(screen.queryByRole("button", { name: /reservar|inscribir/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Local" })).toHaveAttribute("href", "/establecimientos/7");
+    await userEvent.setup().click(screen.getByRole("link", { name: "← Volver a agenda" }));
+    expect(await screen.findByRole("heading", { name: "Próximas actividades" })).toBeVisible();
+  });
+
+  it("presents an informational event without registration fields", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ...eventDetail, accessMode: "informational",
+      capacity: null, creditCost: null, registrationStartsAt: null, registrationEndsAt: null, availablePlaces: null })));
+    page(`/agenda/eventos/${event.id}`);
+    expect(await screen.findByText("Informativo")).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Condiciones de inscripción" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /reservar/i })).not.toBeInTheDocument();
+  });
+
+  it("shows a cancelled, finished ride and its private route without linking or downloading it", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ...rideDetail, startsAt: "2020-06-01T10:00:00Z",
+      expectedEndAt: "2020-06-01T12:00:00Z", registrationStartsAt: "2020-05-01T10:00:00Z", registrationEndsAt: "2020-05-31T10:00:00Z",
+      privateField: "private-marker", route: { ...route, storageLocator: "private-marker" } })));
+    page("/agenda/salidas/2");
+    expect(await screen.findByRole("heading", { name: "Salida", level: 1 })).toBeVisible();
+    expect(screen.getByText("Actividad cancelada")).toBeVisible();
+    expect(screen.getByText("Actividad finalizada")).toBeVisible();
+    expect(screen.getByText("Llevar casco")).toBeVisible();
+    expect(screen.getByText("Puerta")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Recorrido · Ruta privada" })).toBeVisible();
+    expect(screen.getByText("Salida · Inicio")).toBeVisible();
+    expect(screen.getByText("Llegada")).toBeVisible();
+    expect(screen.queryByRole("link", { name: /ruta privada/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /descargar/i })).not.toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent("private-marker");
+  });
+
+  it("presents a genuine empty agenda, loading state and retry after an HTTP error", async () => {
+    let resolve;
+    const fetch = vi.fn().mockImplementationOnce(() => new Promise(done => { resolve = done; }))
+      .mockResolvedValueOnce(new Response("private-marker", { status: 503 }))
+      .mockResolvedValueOnce(Response.json({ items: [] }));
+    vi.stubGlobal("fetch", fetch); page();
+    expect(screen.getByRole("status")).toHaveTextContent("Cargando agenda");
+    resolve(Response.json({ items: [] }));
+    expect(await screen.findByText("No hay actividades disponibles para este filtro.")).toBeVisible();
+    await userEvent.setup().selectOptions(screen.getByLabelText("Tipo de actividad"), "events");
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido cargar la agenda");
+    expect(document.body).not.toHaveTextContent("private-marker");
+    await userEvent.setup().click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByText("No hay actividades disponibles para este filtro.")).toBeVisible();
+  });
+
+  it.each(["/agenda/eventos/7", "/agenda/salidas/7"])("presents a safe 404 for %s", async path => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ detail: "private-marker" }, { status: 404 })));
+    page(path);
+    expect(await screen.findByRole("heading", { name: "Actividad no disponible" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent("private-marker");
+  });
+
+  it.each([
+    { ...eventDetail, id: 7 }, { ...eventDetail, registrationEndsAt: null }, { ...eventDetail, startsAt: "2035-02-30T10:00:00Z" },
+    { ...eventDetail, accessMode: "informational" }, { ...eventDetail, availablePlaces: "3" },
+  ])("rejects an invalid event representation", async body => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json(body))); page(`/agenda/eventos/${event.id}`);
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Encuentro" })).not.toBeInTheDocument();
+  });
+
+  it("rejects an invalid nested route and never shows private response fields", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ...rideDetail, route: { ...route, points: [...route.points].reverse() },
+      secret: "private-marker" })));
+    page("/agenda/salidas/2");
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(document.body).not.toHaveTextContent("private-marker");
+  });
+
+  it("remains public when the independent session check fails", async () => {
+    vi.stubGlobal("fetch", vi.fn(async url => {
+      if (url === "/api/v1/auth/session") throw new TypeError("offline");
+      return Response.json({ items: [event] });
+    }));
+    page("/agenda", false);
+    expect(await screen.findByRole("link", { name: "Ver evento: Encuentro" })).toBeVisible();
+  });
+});

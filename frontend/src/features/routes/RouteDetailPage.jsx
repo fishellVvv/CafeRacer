@@ -2,10 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
 import QueryFailure from "../establishments/QueryFailure/QueryFailure.jsx";
 import RouteFacts from "./RouteFacts.jsx";
+import RoutePoints from "./RoutePoints.jsx";
 import { getRoute } from "./routes.js";
 import styles from "./routes.module.css";
-
-const roles = { departure: "Salida", intermediate: "Punto intermedio", arrival: "Llegada" };
 
 export default function RouteDetailPage() {
   const { rutaId } = useParams();
@@ -43,14 +42,7 @@ export default function RouteDetailPage() {
         </section>}
         <section aria-labelledby="route-points">
           <h2 id="route-points">Puntos del recorrido</h2>
-          {visible.points.length === 0 ? <p>No hay puntos disponibles.</p> :
-            <ol className={styles.points}>
-              {visible.points.map(point => <li key={point.id} className={styles.point}>
-                <h3>{roles[point.role]}{point.name ? ` · ${point.name}` : ""}</h3>
-                <p>Coordenadas: {point.latitude}, {point.longitude}</p>
-                {point.establishmentId && <Link className={styles.link} to={`/establecimientos/${point.establishmentId}`}>Ver establecimiento</Link>}
-              </li>)}
-            </ol>}
+          <RoutePoints points={visible.points} />
         </section>
       </article>}
     </div>

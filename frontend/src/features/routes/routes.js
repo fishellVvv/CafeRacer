@@ -50,9 +50,13 @@ export async function getRoutes({ signal }) {
 export async function getRoute(routeId, { signal }) {
   if (typeof routeId !== "string") throw new TypeError("El identificador debe conservarse como texto.");
   const data = await readJson(`/api/v1/routes/${encodeURIComponent(routeId)}`, signal);
+  return parseRouteDetail(data, routeId);
+}
+
+export function parseRouteDetail(data, expectedId) {
   const seen = new Set();
   let previous = -Infinity;
-  if (!summary(data) || data.id !== routeId || !nullableText(data.fullDescription) ||
+  if (!summary(data) || (expectedId !== undefined && data.id !== expectedId) || !nullableText(data.fullDescription) ||
     !Array.isArray(data.points) || !data.points.every(point => {
       if (!object(point) || !id(point.id) || seen.has(point.id) ||
         !Number.isInteger(point.sortOrder) || point.sortOrder < -2147483648 || point.sortOrder > 2147483647 ||
