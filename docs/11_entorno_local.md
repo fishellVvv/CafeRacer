@@ -285,3 +285,59 @@ try {
 ```
 
 I02.6 ejecuta las ocho suites backend anteriores y los tres recorridos de la suite Chrome existente; los resultados efectivos se registran en la [bitácora](10_bitacora_de_desarrollo.md#i026--verificación-conjunta-y-cierre-local-de-identidad). Las suites usan fixtures propias, nunca administradores persistentes de desarrollo; no se reconstruye la base ni se ejecutan migraciones. Quedan pendientes API-73/I06.4, la ejecución manual de la asignación del primer administrador, el resumen completo de Mi cuenta y las autorizaciones de módulos futuros, además de despliegue y limpieza remota. IF-27 sigue parcial respecto al cambio de estado y REC-02 solo admite sus tres rutas implementadas.
+
+## 11. Preparación de materialización en Neon · I06.5
+
+**Estado:** procedimiento preparado, sin conexión ni escrituras remotas ejecutadas en esta intervención. El destino comunicado es el proyecto CafeRacer, rama production, región Frankfurt, PostgreSQL 18.6, base vacía `neondb` propiedad de `neondb_owner`. Antes de ejecutar, contrastar en la consola el endpoint directo exacto de esa rama y los dos roles SQL existentes. El nombre `neondb` por sí solo no identifica proyecto o rama. Los roles creados mediante consola/API de Neon pueden heredar `neon_superuser`; esta pertenencia no es apropiada para los roles técnicos separados y el preflight la rechaza, conforme a la [gestión de roles de Neon](https://neon.com/docs/manage/roles).
+
+El [ejecutor remoto explícito](../backend/db/security/neon-materialization.js) reutiliza las tres migraciones, las tres políticas SQL del apartado 4 y los verificadores estructurales y de privilegios existentes. No modifica los ejecutores locales: estos mantienen loopback, bases locales y el perfil regional verificado en Windows. La adaptación remota admite el propietario `neondb_owner` y `public` del propietario de la base, exige TLS con certificado y hostname verificados, fija endpoint/base/roles y contrasta un perfil regional previamente revisado. Dbmate utiliza conexión directa, conforme a [AT-12](06_arquitectura.md#53-at-12--postgresql-gestionado-mediante-neon), y `sslmode=verify-full`, recomendado por [Neon](https://neon.com/docs/connect/connect-securely#connection-modes). No se utiliza `neondb_owner` como identidad de ejecución, conexión agrupada, `rejectUnauthorized: false` ni confianza TLS reducida.
+
+### 11.1. Configuración privada y comprobaciones anteriores
+
+Preparar manualmente `backend/.env.neon`, ya excluido por `.gitignore`; no reutilizar `.env.dbmate`, `.env.dbmate.test` ni la configuración de la aplicación. Comprobar la exclusión con `git check-ignore backend/.env.neon`. Los siguientes valores son marcadores que deben sustituirse en un editor privado, nunca mediante comandos con contraseñas visibles:
+
+```dotenv
+NEON_EXPECTED_HOST=REEMPLAZAR_ENDPOINT_DIRECTO
+NEON_MIGRATOR_DATABASE_URL=postgresql://caferacer_migrator:REEMPLAZAR_CLAVE_CODIFICADA@REEMPLAZAR_ENDPOINT_DIRECTO/neondb?sslmode=verify-full
+NEON_APP_DATABASE_URL=postgresql://caferacer_app:REEMPLAZAR_CLAVE_CODIFICADA@REEMPLAZAR_ENDPOINT_DIRECTO/neondb?sslmode=verify-full
+NEON_LOCALE_PROVIDER=REEMPLAZAR
+NEON_COLLATE=REEMPLAZAR
+NEON_CTYPE=REEMPLAZAR
+NEON_LOCALE=
+```
+
+Codificar los caracteres reservados de cada contraseña en el URI. Ambos URI deben seleccionar el mismo endpoint directo y puerto 5432, base `neondb` y su rol correspondiente; solo se admite `sslmode=verify-full`. El ejecutor no toma destinos ni credenciales de variables ambientales `PG*` o `DATABASE_URL`. Dbmate recibe el URI mediante una variable privada de su proceso, sin incorporarlo a argumentos ni publicar su salida. Si el almacén de certificados del cliente impide validar TLS, detener la ejecución y revisar las CA de confianza, sin desactivar la validación.
+
+El perfil regional debe proceder de una inspección de solo lectura autorizada de ese destino, antes de preparar la fase de escritura. No copiar `Spanish_Spain.1252` ni asumir equivalencia de ordenación o conversión de mayúsculas entre Windows y Neon. Obtener y revisar:
+
+```sql
+BEGIN READ ONLY;
+SELECT current_database(), current_user, session_user, version();
+SELECT pg_get_userbyid(datdba) AS owner, pg_encoding_to_char(encoding) AS encoding,
+       datlocprovider, datcollate, datctype, datlocale
+FROM pg_database WHERE datname = current_database();
+SELECT name, version, installed, trusted
+FROM pg_available_extension_versions WHERE name = 'btree_gist';
+COMMIT;
+```
+
+Tras revisar los resultados, trasladar `datlocprovider`, `datcollate`, `datctype` y `datlocale` a las cuatro variables regionales; representar un valor SQL nulo mediante valor vacío. Para `libc` se exigen cotejamiento y clasificación no vacíos; para ICU/builtin se exige su locale. La comprobación de metadatos no acredita equivalencia funcional de comparaciones: si los resultados regionales son incompatibles con las reglas confirmadas, detenerse y resolverlo antes de migrar, sin modificar el modelo o las migraciones para eludirlo.
+
+El preflight exige autenticación real como cada rol, TLS, PostgreSQL 18.6 primario, UTF8 y el propietario previsto. Comprueba LOGIN y CONNECT/USAGE de ambos roles, CREATE de base/esquema solo para el migrador, ausencia de atributos globales o pertenencias elevadas y separación respecto al propietario/migrador. Antes de migrar exige `public` vacío, sin funciones, tipos u objetos inesperados; únicamente `plpgsql` instalado y `btree_gist` 1.8 de confianza disponible. Si Neon contiene extensiones o esquemas gestionados no contemplados, detenerse y revisarlos, sin borrarlos ni ampliar silenciosamente las excepciones.
+
+### 11.2. Fases preparadas para ejecución posterior
+
+Los siguientes comandos se ejecutarán desde la raíz **solo tras autorización expresa para ese destino remoto**, continuando exclusivamente tras código cero y revisión del resultado de cada fase:
+
+```powershell
+node backend/db/security/neon-materialization.js preflight
+node backend/db/security/neon-materialization.js migrate --confirm-production
+node backend/db/security/neon-materialization.js permissions --confirm-production
+node backend/db/security/neon-materialization.js verify
+```
+
+`migrate` repite el preflight de base vacía, comprueba el inventario de las tres migraciones y utiliza Dbmate `migrate`, con transacciones por archivo, bloqueo de migración y sin crear bases ni generar `schema.sql`. Después verifica las tres versiones, las 23 tablas funcionales, 206 columnas, 51 FK, las tablas técnicas y la extensión. `permissions` requiere el esquema completo y aplica las tres políticas sin modificaciones, en una transacción y con los identificadores esperados mediante `set_config`; contrasta los privilegios efectivos antes de confirmar. CONNECT y USAGE deben estar ya aprovisionados, como en la situación comunicada. Si el migrador no tiene opción de concederlos, los GRANT repetidos de la política pueden emitir advertencias sin cambiar esos permisos existentes; no se omite la política ni se aceptan privilegios efectivos distintos de los exigidos. El ejecutor comunica únicamente los códigos de advertencia, sin detalles privados.
+
+`verify` comprueba de nuevo identidad, entorno, catálogo, propietarios, versiones y permisos, y realiza lecturas como aplicación en una transacción de solo lectura. Se esperan 26 tablas contando `schema_migrations`, con las otras 25 vacías, sin acceso de aplicación a metadatos de migración ni concesiones generales de secuencias. No se ejecutan fixtures, seeds, pruebas destructivas, altas de administradores, `down`, `drop`, reconstrucciones ni cambios de roles. La conexión directa de verificación no sustituye la comprobación posterior del pool y las sesiones del backend desplegado.
+
+Ante un fallo, detenerse: Dbmate confirma por migración, por lo que puede existir una materialización parcial. No repetir el preflight de base vacía, limpiar objetos ni ejecutar rollback automático para forzar el avance; revisar el estado y acordar la continuación. Las políticas sí confirman o revierten juntas. La ejecución real, los resultados regionales y la compatibilidad efectiva de permisos/extensiones en Neon permanecen pendientes; las pruebas locales del parser, las guardas y los verificadores no acreditan materialización remota.
