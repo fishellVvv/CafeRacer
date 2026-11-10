@@ -3,7 +3,7 @@ import process from "node:process";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { installTestEnvironment, testTarget } from "./support/postgres-target.js";
-import { neonConfiguration } from "../db/security/neon-materialization.js";
+import { neonConfiguration, verifyNeonConnection } from "../db/security/neon-materialization.js";
 
 // Synthetic credentials for pure validation only; never a usable local connection.
 const syntheticUri = new URL("postgres://localhost:5432/caferacer_test?sslmode=disable");
@@ -96,6 +96,31 @@ describe("explicit Neon preparation, without network connections", () => {
     for (const stage of ["migrate", "permissions"]) {
       expect(() => execFileSync(process.execPath, ['backend/db/security/neon-materialization.js', stage],
         { cwd: fileURLToPath(new URL('../../', import.meta.url)), stdio: 'pipe' })).toThrow();
+    }
+  });
+
+  it("accepts authorized client TLS behind a proxy even when the database reports a non-TLS server leg", async () => {
+    const row = { database: "neondb", role: "caferacer_migrator", login: "caferacer_migrator", version: 180006, recovery: false, tls: false };
+    const client = { ssl: neonConfiguration(remote).migrator.client.ssl, connectionParameters: { host },
+      connection: { stream: { encrypted: true, authorized: true } },
+      query: async sql => { expect(sql).not.toContain("pg_stat_ssl"); return { rows: [row] }; } };
+    await expect(verifyNeonConnection(client, row.role)).resolves.toBeUndefined();
+    for (const changed of [{ version: 180005 }, { recovery: true }, { database: "other" }, { login: "neondb_owner" }, { role: "neondb_owner" }]) {
+      client.query = async () => ({ rows: [{ ...row, ...changed }] });
+      await expect(verifyNeonConnection(client, row.role)).rejects.toThrow();
+    }
+  });
+
+  it("rejects missing, unencrypted or unauthorized client sockets and weakened TLS options before querying", async () => {
+    const config = neonConfiguration(remote).migrator.client;
+    const query = async () => { throw new Error("Unexpected query before TLS validation"); };
+    for (const stream of [undefined, { encrypted: false, authorized: true }, { encrypted: true, authorized: false }]) {
+      await expect(verifyNeonConnection({ ssl: config.ssl, connectionParameters: { host }, connection: { stream }, query }, "caferacer_migrator"))
+        .rejects.toThrow("An encrypted, certificate-authorized client socket is required");
+    }
+    for (const ssl of [{ ...config.ssl, rejectUnauthorized: false }, { ...config.ssl, servername: "wrong.invalid" }]) {
+      await expect(verifyNeonConnection({ ssl, connectionParameters: { host }, connection: { stream: { encrypted: true, authorized: true } }, query }, "caferacer_migrator"))
+        .rejects.toThrow("Certificate and hostname verification must remain enabled");
     }
   });
 });

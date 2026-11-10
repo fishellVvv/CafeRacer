@@ -39,6 +39,18 @@ export function neonConfiguration(env) {
     locale: { provider: env.NEON_LOCALE_PROVIDER, collation: env.NEON_COLLATE, ctype: env.NEON_CTYPE, name: env.NEON_LOCALE } };
 }
 
+export async function verifyNeonConnection(client, role) {
+  // pg exposes the client-to-endpoint TLSSocket here; pg_stat_ssl describes the server-side leg of a proxy.
+  const socket = client.connection?.stream;
+  assert(socket?.encrypted === true && socket.authorized === true, 'An encrypted, certificate-authorized client socket is required');
+  assert(client.ssl?.rejectUnauthorized === true && typeof client.ssl.servername === 'string'
+    && client.ssl.servername === client.connectionParameters?.host, 'Certificate and hostname verification must remain enabled');
+  const { rows: [row] } = await client.query(`SELECT current_database() AS database,current_user AS role,session_user AS login,
+    current_setting('server_version_num')::int AS version,pg_is_in_recovery() AS recovery`);
+  assert(row.database === 'neondb' && row.role === role && row.login === role, 'Unexpected authenticated identity');
+  assert(row.version === 180006 && row.recovery === false, 'PostgreSQL 18.6 and primary are required');
+}
+
 async function main() {
   const stage = process.argv[2];
   assert(['preflight', 'migrate', 'permissions', 'verify'].includes(stage), 'Unknown stage');
@@ -57,16 +69,8 @@ async function main() {
   const result = { stage, passed: false };
   const query = async (sql, values) => (await owner.query(sql, values)).rows;
 
-  async function identity(client, role) {
-    const { rows: [row] } = await client.query(`SELECT current_database() AS database,current_user AS role,session_user AS login,
-      current_setting('server_version_num')::int AS version,pg_is_in_recovery() AS recovery,
-      (SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()) AS tls`);
-    assert(row.database === 'neondb' && row.role === role && row.login === role, 'Unexpected authenticated identity');
-    assert(row.version === 180006 && !row.recovery && row.tls, 'PostgreSQL 18.6, primary and TLS are required');
-  }
-
   async function environment() {
-    await identity(owner, 'caferacer_migrator'); await identity(app, 'caferacer_app');
+    await verifyNeonConnection(owner, 'caferacer_migrator'); await verifyNeonConnection(app, 'caferacer_app');
     const [database] = await query(`SELECT pg_get_userbyid(datdba) AS owner,pg_encoding_to_char(encoding) AS encoding,
       datlocprovider AS provider,COALESCE(datcollate,'') AS collation,COALESCE(datctype,'') AS ctype,
       COALESCE(datlocale,'') AS locale FROM pg_database WHERE datname=current_database()`);
