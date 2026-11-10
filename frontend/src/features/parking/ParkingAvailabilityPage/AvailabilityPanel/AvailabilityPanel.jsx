@@ -4,7 +4,7 @@ import { getEstablishments } from "../../../establishments/establishments.js";
 import { availabilityOptions, preselectedEstablishment } from "../../parking.js";
 import { todayInMadrid } from "../../dates.js";
 import { useParkingAccess } from "../../useParkingAccess.js";
-import ParkingBlock from "../../ParkingBlock/ParkingBlock.jsx";
+import ReservationPanel from "../ReservationPanel/ReservationPanel.jsx";
 import ParkingManagementContext from "../../ParkingManagementContext/ParkingManagementContext.jsx";
 import shared from "../../../workspace.module.css";
 import styles from "../../parking.module.css";
@@ -17,7 +17,7 @@ export default function AvailabilityPanel({ actor, onAccessError, search }) {
   const denied = useParkingAccess(blocks.error, onAccessError);
   const preselectionMissing = new URLSearchParams(search).has("establecimiento") && !preselectedEstablishment(search);
   return <div className={styles.stack}>
-    <p>Consulta las plazas para tu moto. Horarios de Europe/Madrid. La reserva de plazas todavía no está disponible.</p>
+    <p>Consulta las plazas para tu moto. Horarios de Europe/Madrid. Selecciona una franja y revisa la operación antes de confirmar una plaza.</p>
     {preselectionMissing && <p role="alert">El establecimiento del enlace no es válido. Selecciona uno del listado.</p>}
     {venues.isPending ? <p role="status">Cargando establecimientos…</p> : venues.isError ? <>
       <p role="alert" className={shared.error}>No se han podido cargar los establecimientos.</p>
@@ -43,9 +43,11 @@ export default function AvailabilityPanel({ actor, onAccessError, search }) {
             : blocks.error.status === 400 ? "La fecha de consulta no es válida. Revisa el calendario."
               : "No se ha podido consultar la disponibilidad."}</p><button className={shared.secondary} onClick={() => blocks.refetch()}>Reintentar disponibilidad</button></>
             : !blocks.data.items.length ? <p>No hay bloques de aparcamiento para esta fecha.</p>
-              : <ul className={styles.blocks} aria-label="Bloques de aparcamiento disponibles">{blocks.data.items.map(block =>
-                <li className={shared.panel} key={block.id}><ParkingBlock key={blocks.dataUpdatedAt} block={block} /></li>)}</ul>}
+              : null}
       </section>}
+    <ReservationPanel actor={actor} onAccessError={onAccessError}
+      establishment={venues.data?.items.find(item => item.id === establishmentId)}
+      blocks={valid && !denied && blocks.isSuccess && !blocks.isFetching ? blocks.data.items : []} />
     <ParkingManagementContext actor={actor} onAccessError={onAccessError} />
   </div>;
 }

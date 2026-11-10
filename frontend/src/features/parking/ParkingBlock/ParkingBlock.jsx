@@ -14,8 +14,8 @@ export default function ParkingBlock({ block }) {
       <time dateTime={block.endsAt}>{formatParkingTime(block.endsAt)}</time></h3>
     <p className={styles.state}>{status}</p>
     <dl className={`${shared.details} ${styles.facts}`}>
-      <div><dt>Capacidad</dt><dd>{block.capacity} plazas</dd></div>
-      <div><dt>Plazas disponibles</dt><dd>{block.availablePlaces} plazas</dd></div>
+      <div><dt>Capacidad</dt><dd>{block.capacity} {block.capacity === 1 ? "plaza" : "plazas"}</dd></div>
+      <div><dt>Plazas disponibles</dt><dd>{block.availablePlaces} {block.availablePlaces === 1 ? "plaza" : "plazas"}</dd></div>
       <div><dt>Coste</dt><dd>{block.creditCost} créditos</dd></div>
     </dl>
   </div>;
