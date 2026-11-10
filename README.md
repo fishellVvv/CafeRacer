@@ -5,7 +5,7 @@
 **Alumno:** Víctor García Vigil  
 **Tutor:** José Manuel Prieto Gordo  
 **Curso:** 2026  
-**Estado:** Definición funcional consolidada · Diseños de datos y arquitectura cerrados documentalmente · Diseño previo de navegación e interfaces cerrado y aprobado · I00.1 e I00.2 versionados · Base frontend de I00.3 versionada, con revisión visual pendiente · API pública y listado/ficha React de I01.1–I01.5 implementados, con integración aislada y Chrome verificados en su alcance · Registro, sesiones, perfil y cambios de credenciales React/API de I02 implementados; autorización por roles, administración, cierre de I02 y despliegue pendientes
+**Estado:** Definición y diseño documental consolidados · Bases técnicas y recorrido público de I01 implementados · Alcances de I02 e I04.1–I04.4 implementados y cerrados localmente · Neon materializado y primer despliegue funcional en Vercel Production comprobado manualmente · I06.5 en curso, con pendientes de verificación global
 
 ## Descripción
 
@@ -77,9 +77,11 @@ CafeRacer seguirá una arquitectura cliente-servidor con backend monolítico mod
 - **Frontend:** React SPA con JavaScript y JSX, Vite, React Router, hooks y Context; TanStack Query y `fetch` para datos de la API; HTML semántico, CSS Modules y tokens mediante propiedades CSS.
 - **Backend:** Node.js 24 LTS, ES Modules y Express 5; API HTTP orientada a REST con intercambio principalmente JSON, validación con Zod y errores conforme a RFC 9457.
 - **Datos:** PostgreSQL 18, SQL directo y parametrizado mediante `pg`, sin ORM; migraciones versionadas con Dbmate.
-- **Infraestructura prevista:** Vercel Hobby para distribución estática y ejecución del backend mediante Functions; Neon Free para PostgreSQL y Vercel Blob privado para archivos, sujetos a condiciones y cuotas gratuitas.
+- **Infraestructura:** primer despliegue funcional en Vercel Services, con distribución estática y backend mediante Functions, conectado a Neon PostgreSQL 18.6. Vercel Blob privado sigue pendiente; se conservan los planes gratuitos y sus límites documentados.
 
-Las decisiones y sus detalles pendientes se recogen en [Arquitectura técnica](./docs/06_arquitectura.md). La preparación técnica de I00.1 y el esquema y permisos PostgreSQL locales de I00.2 están implementados y verificados. I00.3 incorpora navegación, proveedores, pruebas y fundamentos visuales, con revisión visual pendiente. El listado público de I01.1 está implementado en `89600e3`; su [registro de ejecución](./docs/10_bitacora_de_desarrollo.md#i011--api-de-listado-público-de-establecimientos) distingue PostgreSQL vacío y comprobaciones controladas. I01.2 añade la ficha pública con servicios, validación y errores; su [registro](./docs/10_bitacora_de_desarrollo.md#i012--api-de-ficha-individual-con-servicios-validación-y-errores) distingue la lectura real de una base vacía de los casos controlados. I01.3 incorpora el listado React en `/establecimientos`, con [resultados y límites](./docs/10_bitacora_de_desarrollo.md#i013--listado-público-react-de-establecimientos); I01.4 añade la [ficha React](./docs/10_bitacora_de_desarrollo.md#i014--ficha-pública-react-de-establecimiento) y el recorrido con el catálogo persistido mediante HTTP real y React en jsdom, sin modificar datos. I01.5 verifica después el [recorrido con PostgreSQL aislado y Chrome real](./docs/10_bitacora_de_desarrollo.md#i015--integración-y-pruebas-del-recorrido-público), con comandos y guardas en [entorno local](./docs/11_entorno_local.md#9-integración-pública-aislada-de-i015). Permanecen la revisión estética definitiva, accesibilidad completa, imágenes y la infraestructura remota, sin despliegue acreditado.
+Las decisiones se recogen en [Arquitectura técnica](./docs/06_arquitectura.md) y el alcance verificado en el [seguimiento de implementación](./docs/08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación). I01 incorpora listado y ficha públicos; I02, identidad, sesiones, perfil y administración de cuentas con IF-27 parcial. I04.1–I04.4 añaden consultas de créditos, solicitudes y confirmación de membresías, periodos, asignación inmediata, proceso diario y recuperación histórica. Sus cierres locales no completan las funciones posteriores ni la revisión visual y accesibilidad globales.
+
+El [primer despliegue funcional](./docs/10_bitacora_de_desarrollo.md#i065--primer-despliegue-funcional-en-vercel), correspondiente a `aa6184f`, está READY en [CafeRacer](https://caferacer-omega.vercel.app), con comprobaciones manuales confirmadas por el usuario el 10/11/2026. I06.5 continúa en curso: cron en producción, aislamiento efectivo de Preview, CI y verificaciones globales siguen pendientes, al igual que la gestión posterior de la cuenta de prueba productiva. El detalle operativo permanece en la [guía del entorno](./docs/11_entorno_local.md#12-preparación-del-backend-en-vercel-services).
 
 Las migraciones Dbmate son la fuente de verdad del esquema. [`backend/db/schema.sql`](./backend/db/schema.sql) se genera automáticamente y se versiona como representación del resultado; no debe editarse manualmente. Su regeneración desde pruebas se describe en el [procedimiento local](./docs/11_entorno_local.md#41-generación-y-versionado-de-schemasql); la política de permisos permanece separada.
 
@@ -189,7 +191,7 @@ Actualmente se han completado:
 
 La revisión integral cierra la fase de **diseño documental de arquitectura**. Los detalles pendientes se clasifican por fase en el apartado 12 de `docs/06_arquitectura.md`.
 
-La implementación ha comenzado con [I00.1](./docs/08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación): base React/Vite y Express, comunicación HTTP local y verificaciones técnicas satisfactorias. Las correcciones están aceptadas y publicadas en `3279a0b8`; la dedicación real sigue pendiente de confirmar. Las evidencias y la incidencia de desarrollo abierta se recogen en la [bitácora](./docs/10_bitacora_de_desarrollo.md#3-registro-cronológico-de-sesiones). I00.2 añade esquema y permisos en desarrollo y pruebas, validación SQL y ensayos focalizados de concurrencia. Esta preparación no acredita servicios de negocio completos, protocolo global de concurrencia ni despliegue.
+Los incrementos implementados hasta I04.4 y el primer despliegue funcional se distinguen de los alcances pendientes en el [seguimiento](./docs/08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación). La [bitácora](./docs/10_bitacora_de_desarrollo.md#3-registro-cronológico-de-sesiones) conserva sus evidencias, incidencias y límites; no se atribuyen dedicación real, implementación completa ni cierre de I06.5 sin acreditación.
 
 El **diseño previo de navegación e interfaces** está cerrado y aprobado por el autor el 01/11/2026 en [navegación e interfaces](./docs/07_navegacion_e_interfaces.md). Las 16 maquetas representan 12 interfaces distintas y las ocho familias funcionales; no sustituyen el inventario de 34 interfaces. Tipografías y tokens de Figma son referencias de diseño, sujetas a comprobación y ajustes al implementar. Ambos mapas están aprobados definitivamente en su composición y contenido actuales. Los recursos gráficos definitivos, las concreciones de implementación y las pruebas siguen pendientes. El trabajo continuará con:
 
@@ -197,7 +199,7 @@ El **diseño previo de navegación e interfaces** está cerrado y aprobado por e
 - seguimiento de la planificación y actualización progresiva de la memoria
 - implementación de las funcionalidades mediante incrementos acotados y comprobables
 - ejecución y documentación de las pruebas
-- despliegue
+- ampliación y verificación del despliegue, con los pendientes de I06.5
 - elaboración y cierre progresivo de la memoria académica
 
 Las funciones, tareas y pruebas del RFTP representan trabajo planificado. No deben interpretarse como funcionalidades ya implementadas ni como pruebas ejecutadas.

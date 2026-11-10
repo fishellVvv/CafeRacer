@@ -4566,7 +4566,7 @@ No reabren la definición de requisitos, funciones, tareas y pruebas previstas. 
 
 ### 4.2 Membresía
 
-- I04.4 cierra localmente la asignación mensual, el proceso diario y la recuperación histórica; permanecen pendientes el enrutamiento Vite/Express en Vercel, el secreto remoto, la programación y la comprobación del despliegue, además de las autorizaciones de módulos posteriores
+- I04.4 cierra localmente la asignación mensual, el proceso diario y la recuperación histórica; el primer despliegue funcional Vite/Express está acreditado en [I06.5](10_bitacora_de_desarrollo.md#i065--primer-despliegue-funcional-en-vercel), sin verificar cron en producción; permanecen pendientes el secreto remoto, la programación y la comprobación del proceso, además de las autorizaciones de módulos posteriores
 
 ### 4.3 Créditos
 
@@ -4598,7 +4598,7 @@ La cadena `R → F → T → P → Código → Commit` se consolida progresivame
 | Requisito, función y tareas | Código y pruebas versionadas de referencia | Commits disponibles y límite |
 | --- | --- | --- |
 | R01F01T01–T03 · Registro | [users](../backend/src/modules/users/users.routes.js), [PostgreSQL](../backend/tests/users-postgres.test.js) y [React](../frontend/src/features/auth/RegistrationPage/RegistrationPage.test.jsx) | b6702cb, cdb4a52; sin privilegios administrativos desde el registro |
-| R02F01T01–T03, R02F02T01–T02, R02F03T01 · Sesión y cuenta activa | [auth](../backend/src/modules/auth/auth.routes.js), [sesiones](../backend/tests/sessions-postgres.test.js), [autenticación/perfil](../backend/tests/auth-postgres.test.js) y [límites](../backend/tests/request-limits-postgres.test.js) | b014227, 4f5ebb9, f22db1a, dad0574, b14470f; despliegue pendiente |
+| R02F01T01–T03, R02F02T01–T02, R02F03T01 · Sesión y cuenta activa | [auth](../backend/src/modules/auth/auth.routes.js), [sesiones](../backend/tests/sessions-postgres.test.js), [autenticación/perfil](../backend/tests/auth-postgres.test.js) y [límites](../backend/tests/request-limits-postgres.test.js) | b014227, 4f5ebb9, f22db1a, dad0574, b14470f; aa6184f: login/logout y sesión tras recarga comprobados manualmente en producción según I06.5, sin acreditar todas las restricciones o pruebas de seguridad |
 | R01F02T01–T02, R01F03T01–T03, R01F04T01–T02 · Perfil y credenciales | [servicio](../backend/src/modules/users/users.service.js), [correo](../backend/tests/email-change-postgres.test.js), [contraseña](../backend/tests/password-change-postgres.test.js) y [Chrome](../frontend/tests/integration/login-browser-postgres.test.jsx) | a635b84, b03a656, c64f75d, df5046f, 52f5b88, c61cd36; recuperación de contraseña olvidada no definida |
 | R01F05T01, R02F05T01, R02F06T02 · Consulta y acceso administrativo | [controlador](../backend/src/modules/users/users.controller.js) y [pruebas](../backend/tests/admin-users-postgres.test.js) | 74cd2b7; cobertura limitada al ámbito de cuentas |
 | R02F04T01–T04, R01F05T02–T03, R12F01T02, R12F02T01, R12F04T01 · Roles, reactivación y auditoría | [servicio](../backend/src/modules/users/users.service.js), [auditoría](../backend/src/modules/audit/audit.service.js), [integración](../backend/tests/administration-postgres.test.js) e [IF-27](../frontend/src/features/admin/AdminUsersPage/AdminUsersPage.test.jsx) | d882f91, 5876f82, 6b0839c; desactivación completa en I06.4, permisos locales y demás auditorías pendientes |
