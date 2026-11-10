@@ -7,12 +7,12 @@ export function requestLimitRepository(database = pool) {
       try {
         await client.query("BEGIN");
         const result = await operation({ client,
-          async lock(definitions, ip, email) {
+          async lock(definitions, ip, identity) {
             const { rows: [keys] } = await client.query(`SELECT
               sha256(convert_to(regexp_replace(host($1::inet),'^::ffff:',''),'UTF8')) AS ip,
-              CASE WHEN $2::text IS NULL THEN NULL ELSE sha256(convert_to(lower(btrim($2::text)),'UTF8')) END AS email`, [ip, email]);
-            const buckets = definitions.filter(definition => definition.subject !== "email" || keys.email).map(definition => ({
-              ...definition, key: keys[definition.subject],
+              CASE WHEN $2::text IS NULL THEN NULL ELSE sha256(convert_to(lower(btrim($2::text)),'UTF8')) END AS identity`, [ip, identity]);
+            const buckets = definitions.filter(definition => definition.subject === "ip" || keys.identity).map(definition => ({
+              ...definition, key: definition.subject === "ip" ? keys.ip : keys.identity,
             })).sort((a, b) => a.counter < b.counter ? -1 : a.counter > b.counter ? 1 : 0);
             for (const bucket of buckets) {
               await client.query("INSERT INTO public.request_rate_limits (counter,subject) VALUES ($1,$2) ON CONFLICT DO NOTHING", [bucket.counter, bucket.key]);

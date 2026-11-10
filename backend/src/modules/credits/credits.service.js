@@ -6,11 +6,78 @@ import { listMembershipAllocationMonths, lockPersonalCreditAccount, sumMembershi
 import { lockAdministrativeContext, ProfileAuthenticationError } from "../users/users.service.js";
 import { lockManagedEstablishment } from "../users/users.repository.js";
 import { recordCreditAdjustment } from "../audit/audit.service.js";
+import { recordPromotionalTransfer } from "../audit/audit.service.js";
+import { lockTransferAccounts, findPromotionalTransfer, insertTransferMovement, findCreditRecipient } from "./credits.repository.js";
 import { calculateMembershipAllocation } from "./credits.calculations.js";
 import { listConfirmedPeriods } from "../memberships/memberships.repository.js";
 import { membershipDate } from "../memberships/memberships.calculations.js";
 
 export class InsufficientCreditsError extends Error {}
+export class TransferConflictError extends Error {}
+
+export async function getCreditRecipient(context, establishmentId, email, client) {
+  const user = await activeCreditUser(context);
+  if (user.administrativeRole !== "establishment_manager" || user.managedEstablishmentId !== establishmentId) throw new CreditAuthorizationError();
+  const recipient = await findCreditRecipient(client, email);
+  if (!recipient) throw new CreditAccountNotFoundError();
+  return recipient;
+}
+
+export async function transferPromotionalCredits(context, sid, establishmentId, data) {
+  try { return await runPromotionalTransfer(context, sid, establishmentId, data, true); }
+  catch (error) {
+    if (error.code !== "23505" || error.constraint !== "cmv_transfer_direction_uq") throw error;
+    // A concurrent UUID on disjoint accounts may win the unique index race. The failed
+    // transaction has rolled back; this second transaction can only recognize history.
+    return runPromotionalTransfer(context, sid, establishmentId, data, false);
+  }
+}
+
+async function runPromotionalTransfer(context, sid, establishmentId, data, mayCreate) {
+  if (!isSessionContext(context)) throw new CreditAuthenticationError();
+  if (context.administrativeRole !== "establishment_manager" || context.managedEstablishmentId !== establishmentId) throw new CreditAuthorizationError();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+    const exists = await lockManagedEstablishment(client, establishmentId);
+    // The shared context check supports both administrative roles and serializes the
+    // actor/recipient roots in ascending order before the acting session and accounts.
+    const { validSession } = await lockAdministrativeContext(client, context, sid, data.recipientId);
+    if (!exists) throw new CreditAccountNotFoundError();
+    const accounts = await lockTransferAccounts(client, establishmentId, data.recipientId);
+    if (!validSession()) throw new ProfileAuthenticationError();
+    const previous = await findPromotionalTransfer(client, data.transferOperationId);
+    if (previous.length) {
+      const debit = previous.find(row => row.cmv_direction === "debit"), credit = previous.find(row => row.cmv_direction === "credit");
+      if (previous.length !== 2 || !debit || !credit || debit.cac_est_id !== establishmentId || credit.cac_usr_id !== data.recipientId ||
+          [debit, credit].some(row => row.cmv_amount !== data.amount || row.cmv_concept !== data.concept)) throw new TransferConflictError();
+      if (!validSession()) throw new ProfileAuthenticationError();
+      await client.query("COMMIT");
+      return { created: false, result: transferResult(debit, data.recipientId) };
+    }
+    if (!mayCreate) throw new TransferConflictError();
+    const source = accounts.find(account => account.cac_est_id === establishmentId), recipient = accounts.find(account => account.cac_usr_id === data.recipientId);
+    if (!source || !recipient) throw new CreditAccountNotFoundError();
+    if (source.cac_balance < data.amount) throw new InsufficientCreditsError();
+    const sourceBalance = await changeCreditBalance(client, source.cac_id, -data.amount);
+    const recipientBalance = await changeCreditBalance(client, recipient.cac_id, data.amount);
+    const common = { actorId: context.id, operationId: data.transferOperationId, amount: data.amount, concept: data.concept, now: new Date() };
+    const debit = await insertTransferMovement(client, { ...common, accountId: source.cac_id, direction: "debit", balanceAfter: sourceBalance });
+    await insertTransferMovement(client, { ...common, accountId: recipient.cac_id, direction: "credit", balanceAfter: recipientBalance });
+    await recordPromotionalTransfer(client, context.id, debit);
+    if (!validSession()) throw new ProfileAuthenticationError();
+    await client.query("COMMIT");
+    return { created: true, result: transferResult(debit, data.recipientId) };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally { client.release(); }
+}
+
+function transferResult(debit, recipientId) {
+  return { transferOperationId: debit.cmv_transfer_operation_id, recipientId, amount: debit.cmv_amount,
+    occurredAt: debit.cmv_occurred_at.toISOString(), balanceAfter: debit.cmv_balance_after };
+}
 
 export async function adjustCredits(context, sid, targetId, data, increase, promotional = false) {
   if (!isSessionContext(context) || context.administrativeRole !== "general_administrator") throw new ProfileAuthenticationError();

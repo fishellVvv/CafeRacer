@@ -12,6 +12,10 @@ export const requestLimitPolicies = Object.freeze({
     { counter: "login_failure_ip", subject: "ip", limit: 30, window: 15 * minute, outcome: "failure" },
     { counter: "login_failure_email", subject: "email", limit: 10, window: 15 * minute, outcome: "failure" },
   ],
+  recipientLookup: [
+    { counter: "recipient_lookup_ip", subject: "ip", limit: 30, window: 15 * minute, outcome: "attempt" },
+    { counter: "recipient_lookup_actor", subject: "actor", limit: 20, window: 15 * minute, outcome: "attempt" },
+  ],
 });
 
 export class RequestLimitError extends HttpError {
@@ -20,11 +24,11 @@ export class RequestLimitError extends HttpError {
 
 export function createRequestLimiter(repository = requestLimitRepository()) {
   return {
-    async run(kind, ip, email, action) {
-      // Unknown/malformed destinations do not share an invented email bucket.
-      email = typeof email === "string" && email.trim() && !email.includes("\0") ? email.trim() : null;
+    async run(kind, ip, identity, action) {
+      // Unknown/malformed identities do not share an invented fallback bucket.
+      identity = typeof identity === "string" && identity.trim() && !identity.includes("\0") ? identity.trim() : null;
       const result = await repository.transaction(async transaction => {
-        const { buckets, now } = await transaction.lock(requestLimitPolicies[kind], ip, email);
+        const { buckets, now } = await transaction.lock(requestLimitPolicies[kind], ip, identity);
         for (const bucket of buckets) {
           bucket.events = bucket.events.filter(time => time.getTime() > now.getTime() - bucket.window);
         }
@@ -35,12 +39,12 @@ export function createRequestLimiter(repository = requestLimitRepository()) {
         catch (error) {
           await transaction.rollbackAttempt();
           const status = errorStatus(error);
-          const counted = kind === "registration" ? status >= 400 && status < 500 : status === 401;
+          const counted = kind === "registration" || kind === "recipientLookup" ? status >= 400 && status < 500 : status === 401;
           if (!counted) throw error;
           failure = error;
         }
         for (const bucket of buckets) {
-          const consume = bucket.outcome === (failure ? "failure" : "success");
+          const consume = bucket.outcome === "attempt" || bucket.outcome === (failure ? "failure" : "success");
           await transaction.save(bucket, consume ? [...bucket.events, now] : bucket.events);
         }
         return { value, failure };

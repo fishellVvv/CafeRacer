@@ -1,5 +1,33 @@
 import { pool } from "../../db/pool.js";
 
+export async function findCreditRecipient(client, email) {
+  const { rows: [row] } = await client.query(`SELECT usr_id AS id,usr_name AS name,usr_last_name AS "lastName"
+    FROM public.users WHERE lower(btrim(usr_email))=lower(btrim($1::text))`, [email]);
+  return row;
+}
+
+export async function lockTransferAccounts(client, establishmentId, recipientId) {
+  const { rows } = await client.query(`SELECT cac_id,cac_balance,cac_usr_id,cac_est_id FROM public.credit_accounts
+    WHERE cac_est_id=$1 OR cac_usr_id=$2 ORDER BY cac_id ASC FOR NO KEY UPDATE`, [establishmentId, recipientId]);
+  return rows;
+}
+
+export async function findPromotionalTransfer(client, operationId) {
+  const { rows } = await client.query(`SELECT movement.*,account.cac_usr_id,account.cac_est_id
+    FROM public.credit_movements movement JOIN public.credit_accounts account ON account.cac_id=movement.cmv_cac_id
+    WHERE cmv_transfer_operation_id=$1 ORDER BY cmv_direction`, [operationId]);
+  return rows;
+}
+
+export async function insertTransferMovement(client, { accountId, actorId, operationId, direction, amount, concept, balanceAfter, now }) {
+  const { rows: [row] } = await client.query(`INSERT INTO public.credit_movements
+    (cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_amount,cmv_balance_after,
+     cmv_concept,cmv_origin,cmv_usr_responsible_id,cmv_transfer_operation_id)
+    VALUES ($1,$2,'promotional_transfer',$3,$4,$5,$6,'human',$7,$8) RETURNING *`,
+  [accountId, now, direction, amount, balanceAfter, concept, actorId, operationId]);
+  return row;
+}
+
 export async function listMembershipAllocationMonths(now, currentMonth) {
   const { rows } = await pool.query(`SELECT DISTINCT membership.mbr_usr_id AS "userId",
       to_char(covered.month,'YYYY-MM-DD') AS month

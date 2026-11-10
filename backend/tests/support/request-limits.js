@@ -11,8 +11,8 @@ export function memoryRequestLimits({ clock = () => new Date() } = {}) {
         const result = await operation({
           client: undefined,
           async lock(definitions, ip, email) {
-            return { now: clock(), buckets: definitions.filter(definition => definition.subject !== "email" || email).map(definition => {
-              const key = definition.counter + ":" + (definition.subject === "email" ? email.trim().toLowerCase() : ip);
+            return { now: clock(), buckets: definitions.filter(definition => definition.subject === "ip" || email).map(definition => {
+              const key = definition.counter + ":" + (definition.subject === "ip" ? ip : email.trim().toLowerCase());
               return { ...definition, key, events: working.get(key) ?? [] };
             }) };
           },

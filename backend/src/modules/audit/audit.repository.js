@@ -12,9 +12,9 @@ export async function insertMembershipOperation(client, { actorId, membershipId,
   [now, actorId, membershipId, JSON.stringify({ periodId })]);
 }
 
-export async function insertCreditOperation(client, { actorId, movementId, increase, now }) {
+export async function insertCreditOperation(client, { actorId, movementId, operationType, now }) {
   await client.query(`INSERT INTO public.operation_records
     (orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_cmv_id)
     VALUES ($1,$2,'human',$3,$4)`,
-  [now, increase ? "credit_increase" : "credit_decrease", actorId, movementId]);
+  [now, operationType, actorId, movementId]);
 }

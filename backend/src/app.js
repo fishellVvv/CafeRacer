@@ -32,13 +32,13 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore, req
   app.use("/api/v1/memberships", membershipsRouter);
   app.use("/api/v1/membership-requests", membershipRequestsRouter);
   app.use("/api/v1/admin/membership-requests", adminMembershipRequestsRouter);
+  // Writing routers apply their own JSON contract before the generic fallback parser.
+  app.use("/api/v1/establishments", establishmentsRouter);
   app.use(express.json());
 
   app.get("/api/v1/health", (req, res) => {
     res.json({ status: "ok" });
   });
-
-  app.use("/api/v1/establishments", establishmentsRouter);
 
   app.use((_req, _res, next) => {
     next(new HttpError(404, "No se ha encontrado el recurso solicitado."));

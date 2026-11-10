@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 
 export const requestLimitVersion = '20261108185602';
+export const recipientLookupVersion = '20261110133000';
 export const requestLimitTable = 'request_rate_limits';
 
 export function verifyRequestLimitCatalog(catalog) {

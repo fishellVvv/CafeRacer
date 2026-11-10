@@ -697,11 +697,13 @@ CREATE TABLE public.request_rate_limits (
     counter text CONSTRAINT request_rate_limits_counter_nn NOT NULL,
     subject bytea CONSTRAINT request_rate_limits_subject_nn NOT NULL,
     events timestamp with time zone[] DEFAULT ARRAY[]::timestamp with time zone[] CONSTRAINT request_rate_limits_events_nn NOT NULL,
-    CONSTRAINT request_rate_limits_counter_ck CHECK ((counter = ANY (ARRAY['registration_success_ip'::text, 'registration_failure_ip'::text, 'login_failure_ip'::text, 'login_failure_email'::text]))),
+    CONSTRAINT request_rate_limits_counter_ck CHECK ((counter = ANY (ARRAY['registration_success_ip'::text, 'registration_failure_ip'::text, 'login_failure_ip'::text, 'login_failure_email'::text, 'recipient_lookup_ip'::text, 'recipient_lookup_actor'::text]))),
     CONSTRAINT request_rate_limits_events_ck CHECK (((COALESCE(array_ndims(events), 1) = 1) AND (COALESCE(array_lower(events, 1), 1) = 1) AND (array_position(events, NULL::timestamp with time zone) IS NULL) AND (cardinality(events) <=
 CASE counter
     WHEN 'registration_success_ip'::text THEN 20
     WHEN 'login_failure_ip'::text THEN 30
+    WHEN 'recipient_lookup_ip'::text THEN 30
+    WHEN 'recipient_lookup_actor'::text THEN 20
     ELSE 10
 END))),
     CONSTRAINT request_rate_limits_subject_ck CHECK ((octet_length(subject) = 32))
@@ -1983,4 +1985,5 @@ ALTER TABLE ONLY public.users
 INSERT INTO public.schema_migrations (version) VALUES
     ('20261105195930'),
     ('20261108101921'),
-    ('20261108185602');
+    ('20261108185602'),
+    ('20261110133000');

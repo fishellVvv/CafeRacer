@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { migrationVersions, verifySessionCatalog } from './session-verification.js';
-import { requestLimitVersion, verifyRequestLimitCatalog } from './request-limit-verification.js';
+import { requestLimitVersion, recipientLookupVersion, verifyRequestLimitCatalog } from './request-limit-verification.js';
 
 // Structural smoke checks complement the migrations and behavioural SQL tests.
 export function verifyCatalog(actual) {
@@ -17,7 +17,8 @@ export function verifyCatalog(actual) {
     assert(indexes.some(index => index.name === name && index.unique && index.valid), `Missing unique index: ${name}`);
   }
   assert(actual.extensions.some(extension => extension.name === 'btree_gist'), 'btree_gist is required');
-  assert.deepEqual(actual.migrations, actual.requestLimits ? [...migrationVersions, { version: requestLimitVersion }]
+  assert.deepEqual(actual.migrations, actual.requestLimits ? [...migrationVersions, { version: requestLimitVersion },
+    ...(actual.migrations.some(migration => migration.version === recipientLookupVersion) ? [{ version: recipientLookupVersion }] : [])]
     : actual.sessions ? migrationVersions : migrationVersions.slice(0, 1));
   if (actual.sessions) verifySessionCatalog(actual.sessions);
   if (actual.requestLimits) { assert(actual.sessions); verifyRequestLimitCatalog(actual.requestLimits); }

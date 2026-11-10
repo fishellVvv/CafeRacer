@@ -144,13 +144,15 @@ export class PostgresSandbox {
     return { rowsUnchanged: true };
   }
 
-  async clearRequestLimits({ ips = ["127.0.0.1", "::1"], emails = [] } = {}) {
+  async clearRequestLimits({ ips = ["127.0.0.1", "::1"], emails = [], actorIds = [] } = {}) {
     assert(this.before && this.locked && !this.closed, "An exclusively owned test sandbox is required");
     await this.owner.query(`DELETE FROM public.request_rate_limits WHERE
-      (counter IN ('registration_success_ip','registration_failure_ip','login_failure_ip') AND subject IN
+      (counter IN ('registration_success_ip','registration_failure_ip','login_failure_ip','recipient_lookup_ip') AND subject IN
         (SELECT sha256(convert_to(regexp_replace(host(ip::inet),'^::ffff:',''),'UTF8')) FROM unnest($1::text[]) ip))
       OR (counter='login_failure_email' AND subject IN
-        (SELECT sha256(convert_to(lower(btrim(email)),'UTF8')) FROM unnest($2::text[]) email))`, [ips, emails.map(email => email.trim())]);
+        (SELECT sha256(convert_to(lower(btrim(email)),'UTF8')) FROM unnest($2::text[]) email))
+      OR (counter='recipient_lookup_actor' AND subject IN
+        (SELECT sha256(convert_to(actor,'UTF8')) FROM unnest($3::text[]) actor))`, [ips, emails.map(email => email.trim()), actorIds]);
   }
 
   async close() {

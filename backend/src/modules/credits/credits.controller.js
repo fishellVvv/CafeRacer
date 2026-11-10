@@ -3,9 +3,39 @@ import { timingSafeEqual } from "node:crypto";
 import { HttpError } from "../../http/http-error.js";
 import { validateId, validateEmptyQuery, validatePaginationQuery } from "../../http/validation.js";
 import { processMembershipCredits, getPersonalBalance, getUserBalance, getUserMovements, getPersonalMovements, getEstablishmentBalance, getEstablishmentMovements, CreditAuthenticationError, CreditAccountNotFoundError, CreditAuthorizationError } from "./credits.service.js";
-import { adjustCredits, InsufficientCreditsError } from "./credits.service.js";
-import { validateCreditAdjustment } from "./credits.validation.js";
+import { adjustCredits, InsufficientCreditsError, transferPromotionalCredits, TransferConflictError, getCreditRecipient } from "./credits.service.js";
+import { validateCreditAdjustment, validatePromotionalTransfer, validateRecipientQuery } from "./credits.validation.js";
 import { ProfileAuthenticationError, UserNotFoundError } from "../users/users.service.js";
+
+export async function getPromotionalRecipient(req, res) {
+  const id = validateId(req.params.id), email = validateRecipientQuery(req);
+  res.json(await req.runRecipientLookup(async client => {
+    try { return await getCreditRecipient(req.session.user, id, email, client); }
+    catch (error) {
+      // Classify a missing recipient before the limiter decides whether to count the attempt.
+      if (error instanceof CreditAccountNotFoundError) throw new HttpError(404, "No se ha encontrado el beneficiario indicado.");
+      creditError(error);
+    }
+  }));
+}
+
+export async function postPromotionalTransfer(req, res) {
+  const id = validateId(req.params.id);
+  validateEmptyQuery(req);
+  if (!req.is("application/json")) throw new HttpError(415, "Se requiere contenido JSON.");
+  const data = validatePromotionalTransfer(req.body);
+  try {
+    const { created, result } = await transferPromotionalCredits(req.session.user, req.sessionID, id, data);
+    res.status(created ? 201 : 200).json(result);
+  } catch (error) {
+    req.session = null;
+    if (error instanceof ProfileAuthenticationError) throw new HttpError(401, "Se requiere una sesión autenticada válida.");
+    if (error instanceof UserNotFoundError) throw new HttpError(404, "No se ha encontrado el beneficiario indicado.");
+    if (error instanceof InsufficientCreditsError) throw new HttpError(409, "El saldo promocional disponible es insuficiente.");
+    if (error instanceof TransferConflictError) throw new HttpError(409, "El identificador de transferencia no coincide con esta operación.");
+    creditError(error);
+  }
+}
 
 export function postCreditAdjustment(increase, promotional = false) {
   return async (req, res) => {

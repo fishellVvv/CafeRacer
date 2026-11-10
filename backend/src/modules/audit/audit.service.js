@@ -2,7 +2,13 @@ import { insertUserOperation, insertMembershipOperation, insertCreditOperation }
 
 export async function recordCreditAdjustment(client, actorId, movement, increase) {
   // The immutable movement already explains the amount, reason, comment and resulting balance.
-  await insertCreditOperation(client, { actorId, movementId: movement.cmv_id, increase, now: movement.cmv_occurred_at });
+  await insertCreditOperation(client, { actorId, movementId: movement.cmv_id,
+    operationType: increase ? "credit_increase" : "credit_decrease", now: movement.cmv_occurred_at });
+}
+
+export async function recordPromotionalTransfer(client, actorId, debit) {
+  await insertCreditOperation(client, { actorId, movementId: debit.cmv_id,
+    operationType: "promotional_transfer", now: debit.cmv_occurred_at });
 }
 
 export async function recordMembershipConfirmation(client, actorId, membershipId, periodId, now) {

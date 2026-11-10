@@ -1,7 +1,7 @@
 import { Router, json } from "express";
 import { HttpError } from "../../http/http-error.js";
-import { runMembershipCredits, getOwnBalance, getAdminBalance, getAdminMovements, getOwnMovements, getPromotionalBalance, getPromotionalMovements, postCreditAdjustment } from "./credits.controller.js";
-import { requireGeneralAdministrator } from "../../middleware/authorization.js";
+import { runMembershipCredits, getOwnBalance, getAdminBalance, getAdminMovements, getOwnMovements, getPromotionalBalance, getPromotionalMovements, postCreditAdjustment, postPromotionalTransfer, getPromotionalRecipient } from "./credits.controller.js";
+import { requireGeneralAdministrator, requireAssignedManager } from "../../middleware/authorization.js";
 
 export const membershipCreditsCronRouter = Router();
 membershipCreditsCronRouter.get("/membership-credits", runMembershipCredits);
@@ -13,6 +13,8 @@ creditsRouter.get("/me/movements", getOwnMovements);
 export const establishmentCreditsRouter = Router();
 establishmentCreditsRouter.get("/:id/credits", getPromotionalBalance);
 establishmentCreditsRouter.get("/:id/credits/movements", getPromotionalMovements);
+establishmentCreditsRouter.get("/:id/credits/recipients", requireAssignedManager, getPromotionalRecipient);
+establishmentCreditsRouter.post("/:id/credits/transfers", requireAssignedManager, json({ strict: false }), postPromotionalTransfer);
 
 // Mounted after requireGeneralAdministrator in the administrative users router.
 export const adminCreditsRouter = Router();

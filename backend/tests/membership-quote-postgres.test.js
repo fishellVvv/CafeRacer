@@ -835,6 +835,47 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
     } finally { await clearConfirmations(); }
   });
 
+  it("coordinates a promotional transfer with automatic membership allocation on the same personal account", async () => {
+    let establishmentId, accountId;
+    try {
+      establishmentId = (await db.owner.query("INSERT INTO public.establishments(est_trade_name,est_address,est_active) VALUES ($1,'Fixture',false) RETURNING est_id", [marker + " transfer"])).rows[0].est_id;
+      accountId = (await db.owner.query("INSERT INTO public.credit_accounts(cac_est_id) VALUES ($1) RETURNING cac_id", [establishmentId])).rows[0].cac_id;
+      await db.owner.query("UPDATE public.users SET usr_est_managed_id=$1 WHERE usr_id=$2", [establishmentId, users.get("active")]);
+      const manager = await requestContext("active"), admin = await requestContext("expired");
+      await admin.agent.post(`/api/v1/admin/establishments/${establishmentId}/credits/increases`).set("Origin", origin).set("X-CSRF-Token", admin.token)
+        .send({ amount: 100, reasonType: "promotion", comment: "Dotación controlada." }).expect(201);
+      const held = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
+      const lock = creditsRepository.lockPersonalCreditAccount, lockTransfer = creditsRepository.lockTransferAccounts;
+      vi.spyOn(creditsRepository, "lockPersonalCreditAccount").mockImplementationOnce(async (...args) => {
+        const account = await lock(...args); held.resolve(); await release.promise; return account;
+      });
+      vi.spyOn(creditsRepository, "lockTransferAccounts").mockImplementationOnce(async (...args) => {
+        waiting.resolve((await args[0].query("SELECT pg_backend_pid() AS pid")).rows[0].pid); return lockTransfer(...args);
+      });
+      const automatic = allocate(users.get("active"), "2030-10-01"); let transfer;
+      try {
+        await held.promise;
+        transfer = manager.agent.post(`/api/v1/establishments/${establishmentId}/credits/transfers`)
+          .set("Origin", origin).set("X-CSRF-Token", manager.token)
+          .send({ transferOperationId: randomUUID(), recipientId: users.get("active"), amount: 30, concept: "Recompensa controlada." }).then(response => response);
+        await waitForLock(await waiting.promise);
+      } finally { release.resolve(); }
+      expect(await automatic).toBe(1200); expect((await transfer).status).toBe(201);
+      expect(await allocate(users.get("active"), "2030-10-01")).toBe(0);
+      expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=$1", [users.get("active")])).rows[0].cac_balance).toBe(1230);
+      expect((await db.owner.query("SELECT sum(cmv_amount)::int AS n FROM public.credit_movements WHERE cmv_operation_type='membership_allocation'")).rows[0].n).toBe(1200);
+    } finally {
+      await db.owner.query("UPDATE public.users SET usr_est_managed_id=NULL WHERE usr_id=$1", [users.get("active")]);
+      if (accountId) {
+        await db.owner.query("DELETE FROM public.operation_records WHERE orc_cmv_id IN (SELECT cmv_id FROM public.credit_movements WHERE cmv_cac_id=$1)", [accountId]);
+        await db.owner.query("DELETE FROM public.credit_movements WHERE cmv_cac_id=$1", [accountId]);
+        await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_id=$1", [accountId]);
+      }
+      if (establishmentId) await db.owner.query("DELETE FROM public.establishments WHERE est_id=$1", [establishmentId]);
+      await clearConfirmations();
+    }
+  });
+
   it("coordinates a real automatic allocation and administrative reduction without changing membership allocation totals", async () => {
     try {
       const admin = await requestContext("expired");

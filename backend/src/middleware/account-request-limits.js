@@ -9,6 +9,9 @@ export function accountRequestLimits(limiter) {
       req.accountLimitHandled = true;
       return limiter.run(kind, req.ip, req.body?.email, action);
     };
+    if (req.method === "GET" && /^\/api\/v1\/establishments\/[^/?]+\/credits\/recipients\/?$/iu.test(path)) {
+      req.runRecipientLookup = action => limiter.run("recipientLookup", req.ip, req.session?.user?.id, action);
+    }
     next();
   };
 }
