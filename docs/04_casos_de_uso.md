@@ -1410,7 +1410,7 @@ La implementación requerirá validación de la membresía, disponibilidad, capa
 
 ### CU-13 · Reservar una plaza de aparcamiento
 
-**Estado:** DEFINIDO FUNCIONALMENTE — CONSULTA PREVIA IMPLEMENTADA Y VERIFICADA LOCALMENTE EN I05.1; CONFIRMACIÓN Y CONSUMO DE CRÉDITOS PENDIENTES DE I05.4
+**Estado:** IMPLEMENTADO Y VERIFICADO LOCALMENTE EN I05.1/I05.4 — CONSULTA, CONFIRMACIÓN DE APARCAMIENTO Y CONSUMO; SIN VERIFICACIÓN GLOBAL NI DESPLIEGUE ACREDITADO DE ESTE RECORRIDO
 
 | Campo                   | Descripción                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------------- |
@@ -1478,7 +1478,7 @@ Cada bloque dispone de una fecha, franja horaria, capacidad y posible coste en c
 
 Entidades conceptuales: usuario, establecimiento, bloque de aparcamiento, reserva, saldo y movimiento de créditos.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); disponibilidad, confirmación y consumo de aparcamiento implementados localmente.
 
 #### CU-13 · Interfaces implicadas
 
@@ -1486,13 +1486,13 @@ Entidades conceptuales: usuario, establecimiento, bloque de aparcamiento, reserv
 - Selección de bloque y confirmación de reserva.
 - Presentación del resultado.
 
-**Diseño y componentes:** véase 2.5; consulta IF-18 implementada en I05.1, selección/confirmación de reserva y su resultado pendientes de I05.4.
+**Diseño y componentes:** véase 2.5; consulta IF-18 implementada en I05.1 y selección, revisión expresa, confirmación y resultado en I05.4, con actualización de disponibilidad/créditos y comprobación de resultados inciertos.
 
 #### CU-13 · Componentes y clases
 
-La consulta previa de disponibilidad e IF-18 se implementan en I05.1 según el [estado de API-B08](api/b08_aparcamiento.md#estado-de-implementación-al-cierre-de-i051). La confirmación, duplicidad, aforo y consumo coordinados por el servicio de reservas permanecen pendientes; este caso de uso no se declara completo.
+La consulta previa se implementa en I05.1 según el [estado de API-B08](api/b08_aparcamiento.md#estado-de-implementación-al-cierre-de-i051). El servicio `reservations`, el POST de aparcamiento e IF-18 implementan la confirmación y su consumo en una transacción, con el [alcance local y límites de I05.4](api/b09_reservas.md#estado-de-implementación-al-cierre-de-i054). Las consultas propias permiten comprobar el estado persistido ante una respuesta incierta sin reenviar automáticamente la operación; las [evidencias por unidad](10_bitacora_de_desarrollo.md#i054--cierre-local-de-confirmación-de-reservas-de-aparcamiento) no acreditan otros tipos de reserva ni cancelaciones.
 
-Se requerirá consultar la disponibilidad efectiva de los bloques y aplicar comprobaciones de horario, capacidad, duplicidad y saldo antes de confirmar la reserva.
+Se consulta la disponibilidad efectiva de los bloques y se aplican comprobaciones de horario, capacidad, duplicidad y saldo antes de confirmar la reserva.
 
 #### CU-13 · Observaciones y límites
 
@@ -1507,7 +1507,7 @@ Se requerirá consultar la disponibilidad efectiva de los bloques y aplicar comp
 
 ### CU-14 · Consultar y cancelar reservas propias
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** PARCIAL — CONSULTAS PROPIAS DE APARCAMIENTO IMPLEMENTADAS Y VERIFICADAS LOCALMENTE; IF-17 COMPLETA, OTROS TIPOS Y CANCELACIÓN PENDIENTES
 
 | Campo                   | Descripción                                                                                   |
 | ----------------------- | --------------------------------------------------------------------------------------------- |
@@ -1575,7 +1575,7 @@ Las cancelaciones válidas devolverán los créditos efectivamente consumidos po
 
 Entidades conceptuales: usuario, reserva, evento, salida organizada, bloque de aparcamiento, saldo y movimiento de créditos.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); consultas propias de aparcamiento implementadas, sin cancelación.
 
 #### CU-14 · Interfaces implicadas
 
@@ -1583,13 +1583,13 @@ Entidades conceptuales: usuario, reserva, evento, salida organizada, bloque de a
 - Consulta del estado e información de cada reserva.
 - Acción de cancelación voluntaria y presentación del resultado.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** véase 2.5; IF-17 completa pendiente; IF-18 anticipa solo la comprobación contextual de reservas propias de aparcamiento.
 
 #### CU-14 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+El backend `reservations` implementa listado y detalle propios de aparcamiento con titularidad, paginación, historial y `canCancel` actualizado, anticipados de I05.5 como dependencia de I05.4; véase el [estado de API-B09](api/b09_reservas.md#estado-de-implementación-al-cierre-de-i054). IF-18 incorpora solo su comprobación contextual. IF-17 completa, consultas de los otros tipos y cancelación permanecen pendientes; no se declara completo CU-14.
 
-La implementación requerirá consultar reservas por titular, comprobar plazos de cancelación y realizar de forma consistente los cambios de estado, la liberación de capacidad y las devoluciones de créditos.
+Las consultas por titular de aparcamiento están implementadas. Quedan pendientes las de los otros tipos y la ejecución de cancelaciones: comprobar sus plazos y realizar de forma consistente los cambios de estado, la liberación de capacidad y las devoluciones de créditos.
 
 #### CU-14 · Observaciones y límites
 

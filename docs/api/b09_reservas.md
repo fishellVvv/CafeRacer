@@ -2,7 +2,7 @@
 
 [Documento principal](../09_contratos_api.md) · [Mapa de bloques](../09_contratos_api.md#42-mapa-general-de-bloques) · [Seguimiento de API-B09](../09_contratos_api.md#411-seguimiento-interno-de-api-b09) · [Registro de decisiones](../09_contratos_api.md#6-registro-general-de-decisiones-y-aspectos-pendientes)
 
-**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-223–API-240 están CONFIRMADAS. Implementación, despliegue y pruebas PENDIENTES.
+**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-223–API-240 están CONFIRMADAS. Confirmación y consultas propias de aparcamiento implementadas y verificadas localmente según el [cierre de I05.4](#estado-de-implementación-al-cierre-de-i054); el resto del bloque y su despliegue conservan sus pendientes.
 
 ## Índice del bloque
 
@@ -12,6 +12,7 @@
 - [API-B09.4 · Consulta administrativa y participantes](#api-b094--consulta-administrativa-y-participantes)
 - [API-B09.5 · Cancelación individual y efectos](#api-b095--cancelación-individual-y-efectos)
 - [API-B09.6 · Integridad, concurrencia, auditoría y cierre](#api-b096--integridad-concurrencia-auditoría-y-cierre)
+- [Estado de implementación al cierre de I05.4](#estado-de-implementación-al-cierre-de-i054)
 
 ## Convenciones y alcance compartidos
 
@@ -575,3 +576,16 @@ Se comprobarán con AT-17 y PostgreSQL real cuando corresponda. Son previsiones 
 **Revisión documental:** 03/11/2026. API-223–API-240 se contrastan con R10 y R02/R03/R04/R07/R08/R09/R12, CU-11–CU-14/CU-21, interfaces afectadas, modelo, AT-07/AT-08/AT-09/AT-17/AT-21 y los contratos anteriores. Se revisan nueve operaciones, representación común de trece propiedades, ampliación administrativa mínima, paginación, acceso personal, establecimiento actual frente al histórico, plazos exactos, créditos, cancelaciones automáticas y auditoría única.
 
 **Resultado:** API-B09 y sus seis apartados quedan DEFINIDOS DOCUMENTALMENTE, sin contradicciones funcionales detectadas que impidan el cierre. Se conservan API-01–API-222 y los cierres de B01–B08; B10–B13 siguen PENDIENTES. La materialización y validación de AT-21, implementación, despliegue y pruebas permanecen pendientes. Los ejemplos son ilustrativos y los escenarios previstos, sin ejecución ni resultados de aplicación acreditados. La cuestión funcional previa de API-154 permanece intacta.
+
+## Estado de implementación al cierre de I05.4
+
+El cierre local de I05.4 incorpora el servicio común iniciado en I05.2, el POST de aparcamiento, las consultas propias anticipadas de I05.5 e IF-18. Referencias publicadas comprobadas: `fee5dd0`, `4893ab6`, `d440088` y `02f7d98`. Este estado posterior distingue implementación de diseño sin modificar contratos; la [bitácora](../10_bitacora_de_desarrollo.md#i054--cierre-local-de-confirmación-de-reservas-de-aparcamiento) concentra las evidencias de cada unidad y sus límites.
+
+| Contratos | Alcance implementado y verificado localmente | Pendientes |
+| --- | --- | --- |
+| API-223–API-228 | [Servicio transaccional](../../backend/src/modules/reservations/reservations.service.js) y `POST /api/v1/parking-blocks/{blockId}/reservations`: una plaza del titular de sesión, acceso sin membresía, disponibilidad/plazo/aforo/duplicidad y consumo I04.6 en la misma transacción; `201`, `Location` y las trece propiedades de `ReservationDetail` | Confirmación de eventos en I05.2 y de salidas en I05.3, incluidas sus condiciones específicas |
+| API-229–API-231 | `GET /api/v1/me/reservations` y `GET /api/v1/me/reservations/{reservationId}` para aparcamiento: titularidad, cuenta activa, paginación y orden, historial aun con establecimiento inactivo y `canCancel` actualizado; [repositorio](../../backend/src/modules/reservations/reservations.repository.js) | Ampliación a eventos/salidas e IF-17 completa en I05.5; el indicador no implementa cancelación |
+| API-239/API-240 | Cobertura parcial: bloqueos, revalidación tras esperas, última plaza y duplicados concurrentes, rollback de reserva/consumo/saldo y problemas HTTP seguros; IF-18 revisa y confirma expresamente, actualiza disponibilidad/créditos y permite comprobar un resultado incierto mediante GET propios sin reenviar el POST | Verificación conjunta restante de I05.7, protocolo global de AT-21 y coordinación con operaciones aún no implementadas |
+| API-232–API-238 | Contratos conservados; consultas administrativas/de participantes y cancelaciones sin implementar | I05.5 para consultas y participantes; I05.6 para cancelaciones/reintegros, con desactivación de cuenta en I06.4 y restantes dependencias de B07/B08 |
+
+Solo se cierra el alcance local de I05.4. I05.2 e I05.5 siguen abiertos; no se declara completa API-229 para los tres tipos ni API-B09. No se acredita despliegue de estas operaciones, validación global, accesibilidad completa ni funcionalidades de cancelación. El cierre documental reutiliza las ejecuciones anteriores y no ejecuta pruebas funcionales nuevas.
