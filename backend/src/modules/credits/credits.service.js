@@ -11,9 +11,49 @@ import { lockTransferAccounts, findPromotionalTransfer, insertTransferMovement, 
 import { calculateMembershipAllocation } from "./credits.calculations.js";
 import { listConfirmedPeriods } from "../memberships/memberships.repository.js";
 import { membershipDate } from "../memberships/memberships.calculations.js";
+import { lockCreditReservation, insertReservationConsumption } from "./credits.repository.js";
+import { findReservationConsumption, insertReservationRefund } from "./credits.repository.js";
 
 export class InsufficientCreditsError extends Error {}
 export class TransferConflictError extends Error {}
+export class InvalidCreditReservationError extends Error {}
+
+// The caller owns the transaction, authorizes the reservation and coordinates user/resource
+// roots before calling. It must revalidate access after waits, audit confirmation and COMMIT
+// all effects together, or ROLLBACK on any error. This service never commits or retries.
+export async function consumeReservationCredits(client, reservationId) {
+  const reservation = await lockCreditReservation(client, reservationId);
+  if (!reservation || reservation.rsv_status !== "confirmed") throw new InvalidCreditReservationError();
+  if (reservation.rsv_credits_spent === 0) return null;
+  const account = await lockPersonalCreditAccount(client, reservation.rsv_usr_id);
+  if (!account) throw new CreditAccountNotFoundError();
+  if (account.cac_balance < reservation.rsv_credits_spent) throw new InsufficientCreditsError();
+  const balanceAfter = await changeCreditBalance(client, account.cac_id, -reservation.rsv_credits_spent);
+  const movement = await insertReservationConsumption(client, { accountId: account.cac_id,
+    userId: reservation.rsv_usr_id, reservationId, amount: reservation.rsv_credits_spent, balanceAfter });
+  return toCreditMovement(movement);
+}
+
+// The caller authorizes the cancellation/refund, coordinates the roots, sets the cancelled
+// state and owns revalidation, audit and COMMIT/ROLLBACK, just as for consumption above.
+export async function refundReservationCredits(client, reservationId) {
+  const reservation = await lockCreditReservation(client, reservationId);
+  if (!reservation || reservation.rsv_status !== "cancelled") throw new InvalidCreditReservationError();
+  const account = await lockPersonalCreditAccount(client, reservation.rsv_usr_id);
+  if (!account) throw new CreditAccountNotFoundError();
+  const consumption = await findReservationConsumption(client, reservationId);
+  if (reservation.rsv_credits_spent === 0 && !consumption) return null;
+  if (!consumption || consumption.cmv_cac_id !== account.cac_id || consumption.cmv_amount !== reservation.rsv_credits_spent) {
+    throw new InvalidCreditReservationError();
+  }
+  const balanceAfter = await changeCreditBalance(client, consumption.cmv_cac_id, consumption.cmv_amount);
+  // The existing unique indexes abort the shared transaction on any second refund,
+  // including concurrent calls: its tentative balance update cannot be committed alone.
+  const movement = await insertReservationRefund(client, { accountId: consumption.cmv_cac_id,
+    actorId: reservation.rsv_usr_cancelled_by_id, reservationId, consumptionId: consumption.cmv_id,
+    amount: consumption.cmv_amount, balanceAfter });
+  return toCreditMovement(movement);
+}
 
 export async function getCreditRecipient(context, establishmentId, email, client) {
   const user = await activeCreditUser(context);

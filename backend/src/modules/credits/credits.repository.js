@@ -49,6 +49,36 @@ export async function lockPersonalCreditAccount(client, userId) {
   return row;
 }
 
+export async function lockCreditReservation(client, reservationId) {
+  const { rows: [row] } = await client.query(`SELECT rsv_usr_id,rsv_status,rsv_credits_spent,rsv_usr_cancelled_by_id FROM public.reservations
+    WHERE rsv_id=$1 FOR NO KEY UPDATE`, [reservationId]);
+  return row;
+}
+
+export async function insertReservationConsumption(client, { accountId, userId, reservationId, amount, balanceAfter }) {
+  const { rows: [row] } = await client.query(`INSERT INTO public.credit_movements
+    (cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_amount,cmv_balance_after,
+     cmv_concept,cmv_origin,cmv_usr_responsible_id,cmv_rsv_id)
+    VALUES ($1,clock_timestamp(),'reservation_consumption','debit',$2,$3,'Consumo de reserva','human',$4,$5) RETURNING *`,
+  [accountId, amount, balanceAfter, userId, reservationId]);
+  return row;
+}
+
+export async function findReservationConsumption(client, reservationId) {
+  const { rows: [row] } = await client.query(`SELECT cmv_id,cmv_cac_id,cmv_amount FROM public.credit_movements
+    WHERE cmv_rsv_id=$1 AND cmv_operation_type='reservation_consumption'`, [reservationId]);
+  return row;
+}
+
+export async function insertReservationRefund(client, { accountId, actorId, reservationId, consumptionId, amount, balanceAfter }) {
+  const { rows: [row] } = await client.query(`INSERT INTO public.credit_movements
+    (cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_amount,cmv_balance_after,
+     cmv_concept,cmv_origin,cmv_usr_responsible_id,cmv_rsv_id,cmv_cmv_original_consumption_id)
+    VALUES ($1,clock_timestamp(),'reservation_refund','credit',$2,$3,'Devolución de reserva',$4,$5,$6,$7) RETURNING *`,
+  [accountId, amount, balanceAfter, actorId == null ? "system" : "human", actorId, reservationId, consumptionId]);
+  return row;
+}
+
 export async function sumMembershipAllocations(client, accountId, month) {
   const { rows: [row] } = await client.query(`SELECT COALESCE(sum(cmv_amount),0)::text AS assigned
     FROM public.credit_movements WHERE cmv_cac_id=$1 AND cmv_allocation_month=$2
