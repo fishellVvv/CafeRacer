@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01–API-B12 DEFINIDOS DOCUMENTALMENTE — API-B13 REVISADO Y CERRADO DOCUMENTALMENTE — API-01–API-290 CONFIRMADAS — ALCANCES LOCALES DE I02, I04.1–I04.7 E I05.1 IMPLEMENTADOS Y VERIFICADOS; PRIMER DESPLIEGUE FUNCIONAL ACREDITADO EN I06.5, TODAVÍA EN CURSO; INTEGRACIÓN Y VERIFICACIONES RESTANTES PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01–API-B12 DEFINIDOS DOCUMENTALMENTE — API-B13 REVISADO Y CERRADO DOCUMENTALMENTE — API-01–API-290 CONFIRMADAS — ALCANCES LOCALES DE I02, I03.1, I04.1–I04.7 E I05.1/I05.4 IMPLEMENTADOS Y VERIFICADOS; PRIMER DESPLIEGUE FUNCIONAL ACREDITADO EN I06.5, TODAVÍA EN CURSO; INTEGRACIÓN Y VERIFICACIONES RESTANTES PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -255,10 +255,10 @@ El [cierre local de I04.4](10_bitacora_de_desarrollo.md#i044--cierre-local-de-as
 | API-B05.2 | Creación y edición | DEFINIDO DOCUMENTALMENTE | API-147–API-148 | Implementación y pruebas de validación y creación atómica | [API-B05.2](api/b05_gestion_y_localizacion_de_establecimientos.md#api-b052--creación-y-edición) |
 | API-B05.3 | Gestión operativa y servicios | DEFINIDO DOCUMENTALMENTE | API-149–API-153 | Catálogo de demostración, implementación y pruebas de servicios y permisos | [API-B05.3](api/b05_gestion_y_localizacion_de_establecimientos.md#api-b053--gestión-operativa-y-servicios) |
 | API-B05.4 | Desactivación y reactivación | DEFINIDO DOCUMENTALMENTE | API-154–API-156 | Implementación y verificación de coordinación con reservas y auditoría | [API-B05.4](api/b05_gestion_y_localizacion_de_establecimientos.md#api-b054--desactivación-y-reactivación) |
-| API-B05.5 | Localización por proximidad | DEFINIDO DOCUMENTALMENTE | API-157–API-159 | Implementación y pruebas de geolocalización, cálculo, privacidad y alternativas manuales | [API-B05.5](api/b05_gestion_y_localizacion_de_establecimientos.md#api-b055--localización-por-proximidad) |
+| API-B05.5 | Localización por proximidad | DEFINIDO DOCUMENTALMENTE | API-157–API-159; implementadas y verificadas localmente en I03.1 | Recursos gráficos, revisión global, accesibilidad completa y verificación remota pendientes | [API-B05.5](api/b05_gestion_y_localizacion_de_establecimientos.md#api-b055--localización-por-proximidad) |
 | API-B05.6 | Integridad, trazabilidad y cierre | DEFINIDO DOCUMENTALMENTE | API-160–API-161 | Validación de AT-21, implementación y ejecución de escenarios previstos | [API-B05.6](api/b05_gestion_y_localizacion_de_establecimientos.md#api-b056--integridad-trazabilidad-y-cierre) |
 
-API-B05 queda **DEFINIDO DOCUMENTALMENTE** junto con sus seis apartados tras la [revisión integral del 03/11/2026](api/b05_gestion_y_localizacion_de_establecimientos.md#resultado-de-la-revisión-integral-de-api-b05). API-145–API-161 completan el alcance confirmado sin acreditar implementación o pruebas. API-157 amplía expresamente API-09 y los ejemplos públicos; se conserva el contexto histórico de la revisión original de B01. API-B01–API-B04 mantienen sus cierres; API-B06 y API-B07 conservan su cierre y API-B13 recoge el cierre transversal.
+API-B05 queda **DEFINIDO DOCUMENTALMENTE** junto con sus seis apartados tras la [revisión integral del 03/11/2026](api/b05_gestion_y_localizacion_de_establecimientos.md#resultado-de-la-revisión-integral-de-api-b05). API-145–API-161 completan el alcance confirmado sin acreditar implementación o pruebas. El [estado posterior de I03.1](api/b05_gestion_y_localizacion_de_establecimientos.md#estado-de-implementación-al-cierre-de-i031) acredita proximidad local sin completar API-B05 ni los demás incrementos de I03. API-157 amplía expresamente API-09 y los ejemplos públicos; se conserva el contexto histórico de la revisión original de B01. API-B01–API-B04 mantienen sus cierres; API-B06 y API-B07 conservan su cierre y API-B13 recoge el cierre transversal.
 
 ---
 

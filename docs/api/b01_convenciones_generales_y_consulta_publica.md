@@ -369,7 +369,7 @@ Esta decisión amplía la estructura base de API-07 para los contratos que utili
 
 No se admitirán inicialmente filtros, búsqueda, ordenación configurable ni paginación. Se conservará `{"items": [...]}`.
 
-La búsqueda por proximidad permanece fuera del primer incremento y se tratará en API-B05. Se conserva la trazabilidad con R05F02, CU-01 e IF-02/IF-03 y el alcance parcial de [API-B01.6](#api-b016--contratos-de-establecimientos).
+La búsqueda por proximidad quedó fuera del primer incremento y se implementa posteriormente en I03.1 según el [estado de API-B05](b05_gestion_y_localizacion_de_establecimientos.md#estado-de-implementación-al-cierre-de-i031). Reutiliza este listado sin cambiar petición, representación ni orden; las distancias se calculan en el navegador y no se envían coordenadas personales. Se conserva la trazabilidad con R05F02, CU-01 e IF-02/IF-03 y el alcance parcial de [API-B01.6](#api-b016--contratos-de-establecimientos).
 
 ## API-B01.6 · Contratos de establecimientos
 

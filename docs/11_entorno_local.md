@@ -245,6 +245,21 @@ Los resultados de cada ejecución se consultan en la salida de Vitest o Playwrig
 
 La cobertura pública conserva listado y ficha, validación previa a SQL, inactivos, ordenación, BIGINT como strings, coordenadas numéricas, nulos, servicios disponibles/no disponibles y respuestas vacías. Los errores técnicos y la serialización segura de Pino se comprueban con un pool controlado; no se simula una caída real de PostgreSQL. React y Chrome cubren navegación y caché, con dos anchuras representativas en E2E. No se acredita revisión estética definitiva, auditoría WCAG, CLS, dispositivos físicos o matriz multinavegador. Se mantienen las exclusiones de API-47.
 
+### 9.4. Extensión local de I03.1: portada y proximidad
+
+La [suite conjunta](../frontend/tests/integration/home-proximity-browser-postgres.test.jsx) reutiliza el sandbox y sus fixtures, con servidores Vite/Express efímeros, sesiones configuradas para el origen temporal y Chrome real headless. Comprueba PostgreSQL 18.6 en `caferacer_test`; emula posición y permisos en el contexto de Chrome, sin sustituir respuestas HTTP. Ejecutar por separado de otras suites PostgreSQL, tras preparar 9.1:
+
+```powershell
+$env:CAFERACER_POSTGRES_INTEGRATION = '1'
+try {
+  npm run test --workspace=frontend -- tests/integration/home-proximity-browser-postgres.test.jsx
+} finally {
+  Remove-Item Env:CAFERACER_POSTGRES_INTEGRATION
+}
+```
+
+Los resultados y capturas corrientes permanecen ignorados en `frontend/test-results/`. El [cierre de I03.1](10_bitacora_de_desarrollo.md#i031--cierre-local-de-portada-pública-y-búsqueda-por-proximidad) acredita ambas anchuras, privacidad, excepciones y limpieza del entorno; no acredita GPS físico, pruebas productivas de proximidad ni accesibilidad completa. Este cierre documental no ejecuta de nuevo el comando.
+
 ## 10. Sesiones PostgreSQL y CSRF: primera etapa de I02
 
 La [primera etapa de arquitectura](06_arquitectura.md#63-infraestructura-local-de-sesiones-y-csrf-primera-etapa-de-i02) introdujo `http_sessions`. I02 incorpora registro, login/logout, perfil/credenciales, API-80, consultas administrativas, roles/asignaciones, reactivación e interfaces y retorno REC-02. El [seguimiento](08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación) diferencia el cierre local del alcance implementado de la desactivación completa I06.4, la asignación inicial manual y la infraestructura remota pendientes.
@@ -349,6 +364,8 @@ Ante un fallo, detenerse: Dbmate confirma por migración, por lo que puede exist
 ## 12. Preparación del backend en Vercel Services
 
 **Estado:** primer despliegue funcional en Vercel Production, READY sobre `aa6184f`, realizado y comprobado manualmente por el usuario el 10/11/2026 en [CafeRacer](https://caferacer-omega.vercel.app). El [registro de resultados](10_bitacora_de_desarrollo.md#i065--primer-despliegue-funcional-en-vercel) acredita consulta de establecimientos a Neon, token CSRF conservado al recargar, registro, login, resumen sin membresía y con cero créditos, persistencia de sesión tras recarga y logout. La preparación previa se probó con HTTP y persistencia simulada; no se presenta como prueba del despliegue. Se mantiene [vercel.json](../vercel.json), con `/api/*` dirigido al backend y el resto al frontend; [src/vercel.js](../backend/src/vercel.js) configura sesiones y el adaptador descrito en [AT-09](06_arquitectura.md#61-at-09--autenticación-y-sesiones-gestionadas-por-el-servidor). El arranque local por `src/server.js` permanece independiente.
+
+**Observación posterior de IF-01:** el autor comunica mediante captura que la portada se ha mostrado publicada, con el alcance limitado registrado en [I03.1](10_bitacora_de_desarrollo.md#i031--cierre-local-de-portada-pública-y-búsqueda-por-proximidad). No se reatribuye esa observación al recorrido de `aa6184f` ni se consideran ejecutadas pruebas remotas de proximidad, privacidad, responsive o accesibilidad; I06.5 sigue abierto.
 
 Para el servicio backend del entorno **Production**, preparar las siguientes variables sin copiarlas a valores `VITE_*` ni a archivos versionados:
 

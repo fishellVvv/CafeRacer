@@ -10,6 +10,7 @@
 - [API-B05.4 · Desactivación y reactivación](#api-b054--desactivación-y-reactivación)
 - [API-B05.5 · Localización por proximidad](#api-b055--localización-por-proximidad)
 - [API-B05.6 · Integridad, trazabilidad y cierre](#api-b056--integridad-trazabilidad-y-cierre)
+- [Estado de implementación al cierre de I03.1](#estado-de-implementación-al-cierre-de-i031)
 
 **Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
@@ -1389,3 +1390,11 @@ Los ejemplos JSON y la revisión documental no acreditan estos escenarios. La in
 **Estado general tras el cierre:** API-B01–API-B05 DEFINIDOS DOCUMENTALMENTE; API-B06–API-B13 PENDIENTES; API-01–API-161 CONFIRMADAS. Implementación y pruebas PENDIENTES. Los cierres anteriores conservan su contexto histórico y sus dependencias; el estado actual se refleja en el mapa y el índice.
 
 ---
+
+## Estado de implementación al cierre de I03.1
+
+`67fb446` implementa y verifica localmente API-157–API-159 en IF-02: solicitud de posición solo por acción expresa, Haversine en el navegador sobre el listado público existente, distancia geográfica aproximada y acceso a IF-03. El [componente](../../frontend/src/features/establishments/EstablishmentsPage/ProximitySearch/ProximitySearch.jsx) utiliza la posición solo durante la consulta y conserva en estado local el resultado derivado, sin coordenadas personales en HTTP, almacenamiento persistente, historial o caché pública. No hay endpoint nuevo ni modificación de `GET /api/v1/establishments`, su representación o su orden; solo se consideran los activos que devuelve ese contrato.
+
+La consulta manual sigue disponible ante denegación, fallo, falta de geolocalización utilizable o catálogo vacío. La actualización del catálogo descarta resultados y callbacks anteriores; no se realiza seguimiento continuo. La [bitácora de I03.1](../10_bitacora_de_desarrollo.md#i031--cierre-local-de-portada-pública-y-búsqueda-por-proximidad) concentra las pruebas por unidad y distingue React con dobles de la integración con Chrome y PostgreSQL 18.6 reales; la posición y los permisos se emulan. La observación de la portada publicada no acredita verificación remota de esta funcionalidad.
+
+Solo se cierra el alcance local de I03.1. Permanecen recursos gráficos definitivos, revisión visual global, accesibilidad completa y los demás incrementos de I03; API-145 mantiene su implementación anticipada de I04.5 y las restantes operaciones de gestión de API-B05 conservan sus pendientes. No se declara completo el bloque ni se añaden mapas, servicios cartográficos o historial de ubicaciones.

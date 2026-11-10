@@ -268,7 +268,7 @@ La documentación evitará reproducir innecesariamente las tareas y pruebas que 
 
 ### CU-01 · Consultar información de la franquicia y establecimientos
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** PARCIAL — PORTADA ESTÁTICA I03.1 Y CONSULTA PÚBLICA I01 IMPLEMENTADAS Y VERIFICADAS LOCALMENTE; RECURSOS GRÁFICOS Y REVISIÓN GLOBAL PENDIENTES
 
 | Campo                   | Descripción                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------- |
@@ -357,7 +357,7 @@ Se identifican conceptualmente las siguientes entidades y recursos:
 
 La información corporativa general será contenido estático de la aplicación y no requerirá una entidad persistente específica.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); consultas públicas implementadas en I01 y portada estática, sin entidad persistente adicional, en I03.1.
 
 #### CU-01 · Interfaces implicadas
 
@@ -367,15 +367,11 @@ Se identifican las siguientes interfaces a nivel funcional:
 - Listado público de establecimientos.
 - Ficha individual de establecimiento.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** véase 2.5; IF-01, IF-02 e IF-03 implementadas en sus alcances locales, con recursos gráficos y accesibilidad completa pendientes.
 
 #### CU-01 · Componentes y clases
 
-La definición técnica de los componentes y clases está **pendiente**.
-
-La consulta de establecimientos requerirá operaciones de backend para recuperar los establecimientos activos y su información pública.
-
-La estructura concreta de componentes frontend y módulos backend se determinará durante la implementación, conforme a [arquitectura](06_arquitectura.md) y a los contratos HTTP ya definidos en el documento 09.
+`home/HomePage` presenta el contenido corporativo estático bajo el layout público compartido. El módulo de establecimientos conserva listado y ficha de I01; las evidencias y límites posteriores de portada y proximidad se recogen en el [cierre local de I03.1](10_bitacora_de_desarrollo.md#i031--cierre-local-de-portada-pública-y-búsqueda-por-proximidad). No se completan imágenes, gestión ni todas las funciones públicas previstas.
 
 #### CU-01 · Observaciones y límites
 
@@ -390,7 +386,7 @@ La estructura concreta de componentes frontend y módulos backend se determinar�
 
 ### CU-02 · Localizar el establecimiento más cercano
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** IMPLEMENTADO Y VERIFICADO LOCALMENTE EN I03.1 — SIN VERIFICACIÓN REMOTA NI ACCESIBILIDAD COMPLETA ACREDITADAS
 
 | Campo                   | Descripción                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------- |
@@ -488,7 +484,7 @@ Se identifica conceptualmente la siguiente entidad:
 
 La posición obtenida del dispositivo es un dato temporal utilizado para realizar la consulta. No requiere almacenar un historial de ubicaciones.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); se reutilizan las coordenadas del catálogo público, sin tabla ni historial de posiciones del visitante.
 
 #### CU-02 · Interfaces implicadas
 
@@ -499,21 +495,11 @@ Se identifican las siguientes interfaces a nivel funcional:
 - Presentación del resultado de proximidad.
 - Ficha pública del establecimiento.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** véase 2.5; búsqueda opcional integrada en IF-02 y enlace a IF-03, con el alcance local de I03.1.
 
 #### CU-02 · Componentes y clases
 
-La definición técnica de los componentes y clases está **pendiente**.
-
-La implementación deberá contemplar:
-
-- acceso a las capacidades de geolocalización del navegador;
-- recuperación de las coordenadas de los establecimientos activos;
-- cálculo de distancias geográficas aproximadas;
-- identificación del establecimiento más cercano;
-- presentación del resultado al usuario.
-
-La distribución concreta de estas responsabilidades entre frontend, backend y API se determinará durante el diseño técnico.
+`ProximitySearch` obtiene una posición puntual por acción expresa y `proximity.js` calcula Haversine sobre los activos del listado público existente. El [estado de API-B05](api/b05_gestion_y_localizacion_de_establecimientos.md#estado-de-implementación-al-cierre-de-i031) delimita presentación, privacidad y excepciones; las [evidencias por unidad](10_bitacora_de_desarrollo.md#i031--cierre-local-de-portada-pública-y-búsqueda-por-proximidad) distinguen cálculo/React controlados de Chrome/Express/PostgreSQL reales con ubicación emulada.
 
 #### CU-02 · Observaciones y límites
 
