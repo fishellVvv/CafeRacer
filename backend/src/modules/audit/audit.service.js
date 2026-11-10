@@ -1,4 +1,13 @@
-import { insertUserOperation, insertMembershipOperation, insertCreditOperation } from "./audit.repository.js";
+import { insertUserOperation, insertMembershipOperation, insertCreditOperation, insertParkingOperation } from "./audit.repository.js";
+
+const parkingFields = ["establishmentId", "startsAt", "endsAt", "capacity", "creditCost"];
+
+export async function recordParkingChange(client, actorId, previous, updated) {
+  const fields = parkingFields.filter(field => !previous || previous[field] !== updated[field]);
+  await insertParkingOperation(client, { actorId, blockId: updated.id, operationType: previous ? "update" : "create",
+    previousValues: previous ? Object.fromEntries(fields.map(field => [field, previous[field]])) : null,
+    newValues: Object.fromEntries(fields.map(field => [field, updated[field]])) });
+}
 
 export async function recordCreditAdjustment(client, actorId, movement, increase) {
   // The immutable movement already explains the amount, reason, comment and resulting balance.
