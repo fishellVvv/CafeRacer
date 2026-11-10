@@ -1,19 +1,44 @@
 import { z } from "zod";
 import { pool } from "../../db/pool.js";
 import { idSchema } from "../../http/validation.js";
-import { isSessionContext } from "../auth/auth.service.js";
-import { lockAdministrationUsers, lockOwnSession } from "../users/users.repository.js";
+import { currentSessionUser, isSessionContext } from "../auth/auth.service.js";
+import { findSessionUser, lockAdministrationUsers, lockOwnSession } from "../users/users.repository.js";
 import { sessionDeadline } from "../../security/session-lifetime.js";
 import { consumeReservationCredits } from "../credits/credits.service.js";
 import { lockPersonalCreditAccount } from "../credits/credits.repository.js";
 import { findParkingBlockEstablishment, lockParkingEstablishments, lockParkingBlock } from "../parking/parking.repository.js";
-import { hasConfirmedParkingReservation, insertParkingReservation, parkingReservationIsOpen } from "./reservations.repository.js";
+import { hasConfirmedParkingReservation, insertParkingReservation, parkingReservationIsOpen,
+  listOwnParkingReservations, findOwnParkingReservation } from "./reservations.repository.js";
+import { toParkingReservationDetail } from "./reservations.mapper.js";
 
 // Only the resource currently integrated is accepted. Events/rides will add their
 // own eligibility checks here when implemented, without adapters or speculative APIs.
 const resourceSchema = z.strictObject({ resourceType: z.literal("parking"), resourceId: idSchema });
 export class ReservationError extends Error {
   constructor(reason) { super(reason); this.reason = reason; }
+}
+
+async function activeReservationUser(context) {
+  const user = await currentSessionUser(context);
+  if (!user) {
+    if (isSessionContext(context) && (await findSessionUser(context.id))?.usr_active === false) throw new ReservationError("forbidden");
+    throw new ReservationError("authentication");
+  }
+  return user;
+}
+
+export async function listOwnReservations(context, pagination) {
+  const user = await activeReservationUser(context);
+  const rows = await listOwnParkingReservations(user.id, pagination);
+  return { items: rows.slice(0, pagination.pageSize).map(toParkingReservationDetail),
+    pagination: { ...pagination, hasNextPage: rows.length > pagination.pageSize } };
+}
+
+export async function getOwnReservation(context, reservationId) {
+  const user = await activeReservationUser(context);
+  const row = await findOwnParkingReservation(user.id, reservationId);
+  if (!row) throw new ReservationError("notFound");
+  return toParkingReservationDetail(row);
 }
 
 // Personal confirmation: ownership always comes from the current session. The

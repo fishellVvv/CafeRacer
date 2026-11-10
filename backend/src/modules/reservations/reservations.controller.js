@@ -1,9 +1,28 @@
 import { HttpError } from "../../http/http-error.js";
-import { validateId, validateEmptyQuery } from "../../http/validation.js";
+import { validateId, validateEmptyQuery, validatePaginationQuery } from "../../http/validation.js";
 import { InsufficientCreditsError } from "../credits/credits.service.js";
-import { confirmReservation, ReservationError } from "./reservations.service.js";
+import { confirmReservation, listOwnReservations, getOwnReservation, ReservationError } from "./reservations.service.js";
 import { validateConfirmationBody } from "./reservations.validation.js";
 import { toParkingReservationDetail } from "./reservations.mapper.js";
+
+export async function getOwnReservations(req, res) {
+  const reservationId = req.params.reservationId === undefined ? null : validateId(req.params.reservationId);
+  const pagination = reservationId === null ? validatePaginationQuery(req) : validateEmptyQuery(req);
+  try {
+    res.json(reservationId === null ? await listOwnReservations(req.session?.user, pagination)
+      : await getOwnReservation(req.session?.user, reservationId));
+  } catch (error) {
+    if (error instanceof ReservationError) {
+      const problems = {
+        authentication: [401, "Se requiere una sesión autenticada válida."],
+        forbidden: [403, "La cuenta no tiene permiso para consultar reservas."],
+        notFound: [404, "No se ha encontrado la reserva solicitada."],
+      };
+      if (problems[error.reason]) throw new HttpError(...problems[error.reason]);
+    }
+    throw error;
+  }
+}
 
 export async function postParkingReservation(req, res) {
   const blockId = validateId(req.params.blockId);
