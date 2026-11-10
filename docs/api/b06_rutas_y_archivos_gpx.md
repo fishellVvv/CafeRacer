@@ -10,10 +10,11 @@
 - [API-B06.4 · Administración central y publicación](#api-b064--administración-central-y-publicación)
 - [API-B06.5 · Archivos GPX](#api-b065--archivos-gpx)
 - [API-B06.6 · Integridad, trazabilidad y cierre](#api-b066--integridad-trazabilidad-y-cierre)
+- [Estado de implementación al cierre de I03.2](#estado-de-implementación-al-cierre-de-i032)
 
 **Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE.
 
-API-162–API-186 están CONFIRMADAS y los seis apartados de API-B06 quedan DEFINIDOS DOCUMENTALMENTE tras la revisión integral del 03/11/2026. La implementación, el despliegue y las pruebas siguen pendientes; las dependencias de otros bloques se delimitan al final del documento.
+API-162–API-186 están CONFIRMADAS y los seis apartados de API-B06 quedan DEFINIDOS DOCUMENTALMENTE tras la revisión integral del 03/11/2026. El [cierre local de I03.2](#estado-de-implementación-al-cierre-de-i032) materializa las consultas públicas API-162–API-167; las demás operaciones, el despliegue y sus pruebas conservan las dependencias delimitadas al final del documento.
 
 El bloque relaciona las consultas públicas de R06F01/R06F02, CU-03 e IF-04/IF-05 con los datos y validaciones de gestión de R06F01/R06F03/R06F04, CU-19/CU-27 e IF-22/IF-30. Se conservan los permisos de `02`, el modelo de rutas y puntos de `05`, AT-07/AT-08/AT-21 y las convenciones de API-B01. Los contratos por actor se recogen en API-B06.3 y API-B06.4.
 
@@ -341,9 +342,9 @@ Content-Type: application/problem+json
 | Ficha pública y características | R06F01/R06F02; CU-03; visitante; IF-05 | R06F02T01P03/R06F02T01P04, R06F02T02P02/R06F02T02P03; R06F01T01P04 como base de unidades informativas |
 | Puntos y coordenadas propias | R06F01/R06F02; CU-03; IF-05 | R06F01T02P02–R06F01T02P06; R06F02T03P01–R06F02T03P03 |
 
-Las referencias enlazan con las tareas y pruebas previstas en el RFTP; no acreditan persistencia, consultas o interfaces implementadas. La comprobación de esquemas HTTP exactos, tipos JSON, orden y desempate, `null`, colección vacía, identificadores y parámetros incorrectos, indistinción de los `404` y ausencia de datos privados se preparará y ejecutará conforme a AT-17. También se verificará que `hasGpx` no entrega el archivo ni su localizador y que las imágenes conservan su dependencia de API-B11.
+Las referencias enlazan con las tareas y pruebas previstas en el RFTP. La ejecución local posterior de consultas, representaciones, visibilidad y errores se delimita en el [estado de I03.2](#estado-de-implementación-al-cierre-de-i032), sin extender la evidencia a la gestión o descarga de GPX.
 
-**Resultado documental de API-B06.1:** DEFINIDO DOCUMENTALMENTE con API-162–API-167. La implementación y las pruebas siguen PENDIENTES. El estado actual del bloque y de sus demás apartados se recoge en el seguimiento del documento principal.
+**Resultado documental de API-B06.1:** DEFINIDO DOCUMENTALMENTE con API-162–API-167. Las consultas públicas se implementaron y verificaron posteriormente en I03.2; el estado de los demás apartados se recoge en el seguimiento del documento principal.
 
 ---
 
@@ -2406,3 +2407,9 @@ No se detectan contradicciones funcionales que impidan el cierre documental del 
 **Estado general tras el cierre:** API-B01–API-B06 DEFINIDOS DOCUMENTALMENTE; API-B07–API-B13 PENDIENTES; API-01–API-186 CONFIRMADAS. Implementación, despliegue y pruebas PENDIENTES.
 
 **Revisión posterior de API-B13 — 03/11/2026:** API-183 incorpora la revisión administrativa directa de GPX antes de publicar. Las condiciones ordinarias y API-184 se conservan; las comprobaciones documentales posteriores figuran en [el cierre transversal](b13_revision_y_cierre.md). El resultado de cierre anterior conserva su contexto histórico.
+
+## Estado de implementación al cierre de I03.2
+
+API-162–API-167 están implementadas y verificadas localmente en `cc728c1`: listado y detalle públicos con representaciones `RouteSummary` y `RouteDetail`, puntos ordenados, identificadores BIGINT como cadenas, validación, visibilidad y errores del contrato. IF-04/IF-05 utilizan estas consultas; `0888677` corrige su conservación ante la resolución de sesión anónima. La [bitácora](../10_bitacora_de_desarrollo.md#i032--cierre-local-del-catálogo-y-fichas-públicas-de-rutas) reúne las evidencias separadas y sus límites.
+
+Las operaciones de gestión, edición, publicación y retirada, imágenes y descarga de GPX permanecen pendientes. `hasGpx` informa de la asociación sin ofrecer descarga. Este alcance no completa API-B06 ni acredita despliegue productivo o accesibilidad global.

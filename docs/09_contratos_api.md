@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01–API-B12 DEFINIDOS DOCUMENTALMENTE — API-B13 REVISADO Y CERRADO DOCUMENTALMENTE — API-01–API-290 CONFIRMADAS — ALCANCES LOCALES DE I02, I03.1, I04.1–I04.7 E I05.1/I05.4 IMPLEMENTADOS Y VERIFICADOS; PRIMER DESPLIEGUE FUNCIONAL ACREDITADO EN I06.5, TODAVÍA EN CURSO; INTEGRACIÓN Y VERIFICACIONES RESTANTES PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01–API-B12 DEFINIDOS DOCUMENTALMENTE — API-B13 REVISADO Y CERRADO DOCUMENTALMENTE — API-01–API-290 CONFIRMADAS — ALCANCES LOCALES DE I02, I03.1–I03.2, I04.1–I04.7 E I05.1/I05.4 IMPLEMENTADOS Y VERIFICADOS; PRIMER DESPLIEGUE FUNCIONAL ACREDITADO EN I06.5, TODAVÍA EN CURSO; INTEGRACIÓN Y VERIFICACIONES RESTANTES PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -266,14 +266,14 @@ API-B05 queda **DEFINIDO DOCUMENTALMENTE** junto con sus seis apartados tras la 
 
 | ID | Apartado | Estado documental | Decisiones confirmadas relacionadas | Cuestiones pendientes | Desarrollo |
 | --- | --- | --- | --- | --- | --- |
-| API-B06.1 | Consultas públicas de rutas | DEFINIDO DOCUMENTALMENTE | API-162–API-167; R06F01/R06F02 y CU-03 | Implementación y pruebas de consultas, representaciones, visibilidad y errores | [API-B06.1](api/b06_rutas_y_archivos_gpx.md#api-b061--consultas-públicas-de-rutas) |
+| API-B06.1 | Consultas públicas de rutas | DEFINIDO DOCUMENTALMENTE | API-162–API-167; R06F01/R06F02 y CU-03; implementadas y verificadas localmente en I03.2 | Imágenes, descarga GPX, accesibilidad global y despliegue pendientes | [API-B06.1](api/b06_rutas_y_archivos_gpx.md#api-b061--consultas-públicas-de-rutas) |
 | API-B06.2 | Creación, edición y validación del recorrido | DEFINIDO DOCUMENTALMENTE | API-168–API-172; R06F01/R06F03/R06F04 y CU-19/CU-27 | Implementación y pruebas de sustitución, validación y protección | [API-B06.2](api/b06_rutas_y_archivos_gpx.md#api-b062--creación-edición-y-validación-del-recorrido) |
 | API-B06.3 | Gestión de rutas por establecimientos | DEFINIDO DOCUMENTALMENTE | API-173–API-176; R06F03 y CU-19 | Implementación y verificación de ámbito, origen y responsabilidad vigente | [API-B06.3](api/b06_rutas_y_archivos_gpx.md#api-b063--gestión-de-rutas-por-establecimientos) |
 | API-B06.4 | Administración central y publicación | DEFINIDO DOCUMENTALMENTE | API-177–API-180; R06F04 y CU-27 | Implementación y validación concurrente de transiciones y transferencia | [API-B06.4](api/b06_rutas_y_archivos_gpx.md#api-b064--administración-central-y-publicación) |
 | API-B06.5 | Archivos GPX | DEFINIDO DOCUMENTALMENTE | API-181–API-184; R06F05 y CU-15 | API-B07/API-B11; carga, legitimidad, entrega privada, implementación y pruebas | [API-B06.5](api/b06_rutas_y_archivos_gpx.md#api-b065--archivos-gpx) |
 | API-B06.6 | Integridad, trazabilidad y cierre | DEFINIDO DOCUMENTALMENTE | API-185/API-186; revisión de API-162–API-186; R06/R12 | API-B07/API-B09/API-B11/API-B12; materialización y verificación de AT-17/AT-21 | [API-B06.6](api/b06_rutas_y_archivos_gpx.md#api-b066--integridad-trazabilidad-y-cierre) |
 
-API-B06 y sus seis apartados quedan **DEFINIDOS DOCUMENTALMENTE** tras la [revisión integral del 03/11/2026](api/b06_rutas_y_archivos_gpx.md#resultado-de-la-revisión-integral-de-api-b06), con API-162–API-186 confirmadas. Se conservan API-01–API-172 y las dependencias delimitadas con salidas, reservas, archivos y trazabilidad. El cierre comprueba coherencia documental; implementación, despliegue, seguridad efectiva y pruebas permanecen pendientes.
+API-B06 y sus seis apartados quedan **DEFINIDOS DOCUMENTALMENTE** tras la [revisión integral del 03/11/2026](api/b06_rutas_y_archivos_gpx.md#resultado-de-la-revisión-integral-de-api-b06), con API-162–API-186 confirmadas. Se conservan API-01–API-172 y las dependencias delimitadas con salidas, reservas, archivos y trazabilidad. El cierre original comprueba coherencia documental. El [estado posterior de I03.2](api/b06_rutas_y_archivos_gpx.md#estado-de-implementación-al-cierre-de-i032) acredita exclusivamente las consultas públicas y sus pruebas locales; las demás operaciones, el despliegue y su verificación permanecen pendientes.
 
 ---
 

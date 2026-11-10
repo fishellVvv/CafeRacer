@@ -519,7 +519,7 @@ Se identifican las siguientes interfaces a nivel funcional:
 
 ### CU-03 · Consultar catálogo y fichas de rutas
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** IMPLEMENTACIÓN LOCAL PARCIAL — CONSULTAS E IF-04/IF-05 VERIFICADAS; IMÁGENES Y REVISIÓN GLOBAL PENDIENTES
 
 | Campo                   | Descripción                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------- |
@@ -577,20 +577,18 @@ Se identifican conceptualmente:
 - Puntos del recorrido y su orden.
 - Imágenes asociadas a la ruta.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 del [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); consultas de rutas y puntos implementadas en I03.2.
 
 #### CU-03 · Interfaces implicadas
 
 - Catálogo público de rutas.
 - Ficha individual de ruta.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-04 e IF-05 están implementadas localmente; véanse [interfaces](07_navegacion_e_interfaces.md#82-familia-2--catálogos-y-listados-públicos) y el [cierre de I03.2](10_bitacora_de_desarrollo.md#i032--cierre-local-del-catálogo-y-fichas-públicas-de-rutas).
 
 #### CU-03 · Componentes y clases
 
-La definición técnica está **pendiente**.
-
-La implementación requerirá operaciones de consulta pública que devuelvan exclusivamente rutas publicadas y permitan obtener sus características y puntos ordenados.
+Las [consultas públicas API-162–API-167](api/b06_rutas_y_archivos_gpx.md#estado-de-implementación-al-cierre-de-i032) devuelven rutas publicadas y puntos ordenados. Imágenes y descarga de GPX mantienen sus dependencias; no se acredita despliegue productivo.
 
 #### CU-03 · Observaciones y límites
 
