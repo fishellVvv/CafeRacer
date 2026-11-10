@@ -77,7 +77,9 @@ Los URI deben codificar correctamente los caracteres reservados de las credencia
 
 Las [migraciones Dbmate](../backend/db/migrations/) son la fuente de verdad. No editar archivos ya aplicados. [`schema.sql`](../backend/db/schema.sql) se genera automáticamente, se versiona y no se edita a mano. Los permisos se aplican por separado mediante las políticas [funcional](../backend/db/security/app-privileges.sql), [de sesiones](../backend/db/security/session-privileges.sql) y [de limitación de solicitudes](../backend/db/security/request-limit-privileges.sql).
 
-El repositorio contiene tres migraciones: `20261105195930` crea las 23 tablas funcionales, 206 columnas y 51 FK; `20261108101921` añade `http_sessions`; `20261108185602` añade `request_rate_limits`. Junto con `schema_migrations` son 26 tablas en el esquema completo. Las dos tablas técnicas no amplían el modelo funcional.
+El repositorio contiene cuatro migraciones: `20261105195930` crea las 23 tablas funcionales, 206 columnas y 51 FK; `20261108101921` añade `http_sessions`; `20261108185602` añade `request_rate_limits`; [20261110133000](../backend/db/migrations/20261110133000_recipient_lookup_limits.sql) amplía sus contadores para API-131, conservando los límites de registro/login y sin añadir tablas. Junto con `schema_migrations` son 26 tablas en el esquema completo. Las dos tablas técnicas no amplían el modelo funcional.
+
+**Estado de la migración de I04.5:** `20261110133000` está aplicada y verificada únicamente en `caferacer_test`. Su aplicación en `caferacer_dev`, Neon y cualquier otro entorno continúa pendiente y requiere una ejecución autorizada; la materialización remota y el primer despliegue registrados en I06.5 no la incluyen. Los [resultados del cierre local](10_bitacora_de_desarrollo.md#i045--cierre-local-de-ajustes-y-transferencias-promocionales) no acreditan despliegue de las nuevas funcionalidades.
 
 Sobre `caferacer_dev` previamente creada y vacía, ejecutar desde la raíz, continuando solo tras código cero:
 

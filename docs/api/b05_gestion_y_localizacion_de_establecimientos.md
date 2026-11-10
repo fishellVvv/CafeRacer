@@ -15,6 +15,8 @@
 
 API-145–API-161 desarrollan R05F03–R05F06, [CU-02](../04_casos_de_uso.md#cu-02--localizar-el-establecimiento-más-cercano), [CU-16](../04_casos_de_uso.md#cu-16--gestionar-información-operativa-del-establecimiento) y [CU-23](../04_casos_de_uso.md#cu-23--administrar-establecimientos), con IF-02/IF-03, IF-19 e IF-26. Se conservan establecimientos, servicios concretos, catálogo común y cuenta promocional del modelo, permisos de `02`, AT-21 y las convenciones de B01/B02. La gestión de imágenes y archivos se mantiene en API-B11, sin endpoints de imágenes en B05.
 
+**Implementación parcial anticipada en I04.5:** únicamente API-145 está implementada y verificada localmente como dependencia de IF-29, incluyendo permisos, cuatro campos, ordenación y establecimientos inactivos. Véanse los [resultados y límites](../10_bitacora_de_desarrollo.md#i045--cierre-local-de-ajustes-y-transferencias-promocionales). No completa I03, API-B05 ni IF-26; API-146 y las restantes operaciones del bloque permanecen pendientes, sin atribuir despliegue remoto de este listado.
+
 ## API-B05.1 · Consultas administrativas
 
 **Estado documental:** DEFINIDO DOCUMENTALMENTE.

@@ -15,7 +15,7 @@
 
 Este bloque desarrolla R04F01–R04F08 y sus relaciones con R02 y R12, [CU-10](../04_casos_de_uso.md#cu-10--consultar-saldo-e-historial-de-créditos), [CU-22](../04_casos_de_uso.md#cu-22--gestionar-créditos-promocionales-del-establecimiento) y [CU-26](../04_casos_de_uso.md#cu-26--realizar-ajustes-administrativos-de-créditos). Mantiene las cuentas y movimientos de [4.1.8/4.1.9 del modelo](../05_modelo_de_datos.md#418-credit_accounts), las convenciones de API-B01, las sesiones y CSRF de API-B02 y la coordinación con membresías de API-B03. IF-16, IF-25 e IF-29 y los resúmenes IF-13/IF-33 reutilizan estas operaciones.
 
-API-122–API-144 están confirmadas y API-B04.1–API-B04.6 quedan definidos documentalmente. Las seis consultas de API-B04.1 están implementadas y verificadas localmente en I04.1, según el [estado de implementación](#estado-de-implementación-al-cierre-de-i041). La implementación y verificación de los demás apartados y la configuración remota siguen pendientes.
+API-122–API-144 están confirmadas y API-B04.1–API-B04.6 quedan definidos documentalmente. Las seis consultas de API-B04.1 están implementadas y verificadas localmente en I04.1, según el [estado de implementación](#estado-de-implementación-al-cierre-de-i041). Las asignaciones de I04.3/I04.4 y los ajustes y transferencias de [I04.5](#estado-de-implementación-al-cierre-de-i045) también están implementados y verificados localmente; consumos, devoluciones y despliegue de las nuevas operaciones conservan sus pendientes.
 
 ## API-B04.1 · Cuentas, saldos e historial
 
@@ -117,7 +117,7 @@ Se aplican `401 Unauthorized` sin autenticación válida, `403 Forbidden` por au
 
 Las seis consultas de API-122–API-126 están implementadas hasta `00a9cc4` mediante el [módulo de créditos](../../backend/src/modules/credits/credits.routes.js), la autorización administrativa existente y la protección de sesiones. Se verifican con [HTTP y PostgreSQL aislado](../../backend/tests/credits-postgres.test.js): saldo real, movimientos por cuenta, representación, paginación, errores, permisos efectivos y ausencia de escrituras o cambios en sesiones. Las fixtures suministran movimientos existentes; no acreditan servicios de ajuste, transferencia, asignación, consumo o devolución.
 
-IF-16 y el saldo de IF-13 reutilizan las consultas personales y están probados en React con HTTP simulado, incluida privacidad de caché y retorno interno. IF-25 e IF-29 se completarán con ajustes y transferencias en I04.5; no están terminadas por disponer del backend de consulta. Los [resultados y límites del cierre](../10_bitacora_de_desarrollo.md#i041--cierre-local-de-consultas-de-créditos) no acreditan integración React/PostgreSQL de créditos, aprobación visual definitiva, despliegue ni operaciones de escritura.
+IF-16 y el saldo de IF-13 reutilizan las consultas personales y están probados en React con HTTP simulado, incluida privacidad de caché y retorno interno. IF-25 e IF-29 no quedaron completadas por aquel backend de consulta; su implementación posterior se delimita en [I04.5](#estado-de-implementación-al-cierre-de-i045). Los [resultados y límites del cierre](../10_bitacora_de_desarrollo.md#i041--cierre-local-de-consultas-de-créditos) no acreditan integración React/PostgreSQL de créditos, aprobación visual definitiva, despliegue ni operaciones de escritura.
 
 ## API-B04.2 · Ajustes administrativos
 
@@ -169,7 +169,7 @@ Se requieren sesión válida, cuenta activa del administrador, rol general y CSR
 
 Se conserva el `400` de API-22 para JSON malformado y el formato RFC 9457. La operación autoriza, bloquea la cuenta, relee el saldo vigente, revalida, actualiza saldo y registra movimiento y auditoría obligatoria atómicamente según [5.4.3 del modelo](../05_modelo_de_datos.md#543-saldo-movimiento-y-concurrencia-en-una-cuenta). Un fallo revierte todo y ninguna reducción genera saldo negativo. Los movimientos confirmados son inmutables; una corrección requiere otro movimiento compensatorio autorizado.
 
-Las respuestas privadas utilizarán `Cache-Control: no-store`. No se reintentarán automáticamente ajustes de resultado incierto. AT-21 mantiene la conexión `pg` compartida, el aislamiento inicial `READ COMMITTED`, revalidación bajo bloqueo y reintentos técnicos controlados; la materialización, el protocolo global, los límites y esperas y las pruebas reales siguen pendientes conforme a AT-17.
+Las respuestas privadas utilizarán `Cache-Control: no-store`. No se reintentarán automáticamente ajustes de resultado incierto. AT-21 mantiene la conexión `pg` compartida, el aislamiento inicial `READ COMMITTED`, revalidación bajo bloqueo y reintentos técnicos controlados; las garantías de ajustes ya implementadas y probadas se delimitan en el [estado de I04.5](#estado-de-implementación-al-cierre-de-i045), sin acreditar el protocolo global de módulos futuros.
 
 ## API-B04.3 · Transferencias promocionales
 
@@ -224,7 +224,7 @@ La transacción comprobará autorización, bloqueará las dos cuentas por `cac_i
 
 Se conservan XOR de titulares, FK, cantidades positivas, saldos no negativos y el índice identificador–sentido de [5.3.8](../05_modelo_de_datos.md#538-identificador-de-transferencia-e-índices-de-movimientos). El índice impide duplicar cada sentido, pero no sustituye la autorización, la igualdad de cantidades ni la existencia y confirmación de la pareja completa.
 
-Los errores seguirán RFC 9457 y las convenciones existentes: `401` sin autenticación válida, `403` por autorización insuficiente o CSRF, `400` por identificadores o parámetros inválidos o JSON malformado, `404` por recurso o beneficiario inexistente, `422` por cuerpo interpretable inválido y `409` por saldo insuficiente o conflicto de operación. Las respuestas privadas utilizarán `Cache-Control: no-store`. Estas garantías requieren implementación y validación real de concurrencia conforme a AT-17/AT-21.
+Los errores seguirán RFC 9457 y las convenciones existentes: `401` sin autenticación válida, `403` por autorización insuficiente o CSRF, `400` por identificadores o parámetros inválidos o JSON malformado, `404` por recurso o beneficiario inexistente, `422` por cuerpo interpretable inválido y `409` por saldo insuficiente o conflicto de operación. Las respuestas privadas utilizarán `Cache-Control: no-store`. Estas garantías se han implementado y verificado localmente conforme a AT-17/AT-21 en [I04.5](#estado-de-implementación-al-cierre-de-i045).
 
 ### API-135 · Idempotencia mediante UUID v4 reutilizable
 
@@ -234,7 +234,7 @@ Ante el mismo UUID, el backend contrastará establecimiento, beneficiario, canti
 
 El frontend conserva el mismo UUID al recuperar o reintentar una intención de resultado incierto. Dos UUID distintos representan intenciones distintas; no hay garantía universal de ejecución exactamente una vez. El cliente solo propone la identidad: nunca fija permisos, saldos ni efectos confirmados. No se añaden tablas ni columnas de idempotencia.
 
-`transferOperationId` se enviará como string UUID v4 obligatorio en la raíz del cuerpo JSON estricto de API-132. Una transferencia nueva confirmada devolverá `201 Created`; la repetición reconocida con datos iguales, `200 OK` con el resultado histórico de API-133, sin nuevos movimientos, modificaciones de saldo ni auditoría adicional. La reutilización con datos distintos devolverá `409 Conflict`. Se conservan las comprobaciones de equivalencia, autorización actual y concurrencia; su implementación y verificación real conforme a AT-21 permanecen pendientes.
+`transferOperationId` se enviará como string UUID v4 obligatorio en la raíz del cuerpo JSON estricto de API-132. Una transferencia nueva confirmada devolverá `201 Created`; la repetición reconocida con datos iguales, `200 OK` con el resultado histórico de API-133, sin nuevos movimientos, modificaciones de saldo ni auditoría adicional. La reutilización con datos distintos devolverá `409 Conflict`. Se conservan las comprobaciones de equivalencia, autorización actual y concurrencia; su implementación y verificación local conforme a AT-21 se recogen en [I04.5](#estado-de-implementación-al-cierre-de-i045).
 
 ## API-B04.4 · Asignación por membresía
 
@@ -1298,7 +1298,7 @@ La matriz relaciona operaciones o garantías con [R04 y R12 del RFTP](../03_requ
 | --- | --- | --- | --- | --- | --- | --- |
 | Saldo e historial personales mediante `credits/me` | API-122–API-126 | R04F01; R02F06 | CU-10 | Usuario autenticado y activo, identidad propia | IF-13/IF-16 | R04F01T02, R04F01T03; R04F01T02P01, R04F01T02P02, R04F01T02P03 |
 | Saldo e historial promocionales por establecimiento | API-122–API-126 | R04F01/R04F04; R02F05 | CU-22/CU-26 | Gestor del establecimiento asignado o administrador general activo | IF-25/IF-29/IF-33 | R04F04T04; R04F04T04P01, R04F04T04P02, R04F04T04P03 |
-| Saldo e historial personales por ruta administrativa | API-122/API-126 | R04F01/R04F03; R02F05 | CU-26 | Administrador general activo | IF-29 | R04F01T01 y R02F05T01; R02F05T01P01, R02F05T01P02, R02F05T01P03; consultas HTTP verificadas en I04.1, IF-29 pendiente de I04.5 |
+| Saldo e historial personales por ruta administrativa | API-122/API-126 | R04F01/R04F03; R02F05 | CU-26 | Administrador general activo | IF-29 | R04F01T01 y R02F05T01; R02F05T01P01, R02F05T01P02, R02F05T01P03; consultas HTTP verificadas en I04.1, IF-29 verificada localmente en I04.5 |
 | Incremento administrativo personal | API-127–API-130 | R04F03; R12F04 | CU-26 | Administrador general activo, confirmación expresa y CSRF | IF-29 | R04F03T01, R04F03T03; R04F03T01P01, R04F03T01P02, R04F03T03P03, R04F03T03P04 |
 | Reducción administrativa personal | API-127–API-130 | R04F03; R12F04 | CU-26 | Administrador general activo, confirmación expresa, CSRF y saldo suficiente | IF-29 | R04F03T02; R04F03T02P01, R04F03T02P02, R04F03T02P03, R04F03T02P05 |
 | Incremento promocional | API-127–API-130 | R04F04 | CU-26 | Administrador general activo; no es facultad del gestor | IF-29 | R04F04T01, R04F04T03; R04F04T01P01, R04F04T01P04, R04F04T03P03 |
@@ -1315,7 +1315,7 @@ La protección de autenticación, cuenta activa, rol y titularidad mantiene R02F
 
 ### Escenarios de verificación previstos de API-B04
 
-Todos los escenarios siguientes están **PENDIENTES DE IMPLEMENTACIÓN Y EJECUCIÓN**. Las pruebas RFTP dan la base funcional; las formas HTTP, programación, seguridad, fallos y concurrencia se comprobarán además según AT-17/AT-19/AT-21, con PostgreSQL real cuando corresponda.
+La tabla conserva los escenarios previstos al definir API-B04. Las verificaciones locales posteriores de consultas, asignaciones, ajustes y transferencias se delimitan en los estados de implementación de I04.1–I04.5 y en la [bitácora](../10_bitacora_de_desarrollo.md#i045--cierre-local-de-ajustes-y-transferencias-promocionales); no se atribuye ejecución individual a toda la tabla. Consumos, devoluciones y comprobaciones remotas pendientes requieren sus incrementos, conforme a AT-17/AT-19/AT-21 y con PostgreSQL real cuando corresponda.
 
 | Escenario y resultado esperado | Referencias existentes y comprobaciones complementarias previstas |
 | --- | --- |
@@ -1327,7 +1327,7 @@ Todos los escenarios siguientes están **PENDIENTES DE IMPLEMENTACIÓN Y EJECUCI
 | Reducción o transferencia con saldo insuficiente, sin negativos ni efectos parciales | R04F03T02P02, R04F04T02P02, R04F05T01P03 y R04F08T02P01 |
 | Transferencia correcta, incluidos beneficiarios sin membresía, con dos movimientos iguales y una auditoría | R04F05T01P01, R04F05T01P02, R04F05T01P06 y R12F04T01P07 |
 | Repetir UUID y datos iguales: 200 sin efectos, con instante y saldo promocional históricos | R04F05T01P06 y R12F04T01P06 como base; comprobar específicamente API-133/API-135 tras otros movimientos que cambien el saldo actual |
-| Reutilizar UUID con establecimiento, beneficiario, cantidad o concepto distintos: 409 | R04F05T01P06 como base de identidad común; casos HTTP de API-135 pendientes de verificar con AT-17/AT-21 |
+| Reutilizar UUID con establecimiento, beneficiario, cantidad o concepto distintos: 409 | R04F05T01P06 como base de identidad común; casos HTTP/PostgreSQL de API-135 verificados localmente en I04.5 conforme a AT-17/AT-21 |
 | Dos transferencias concurrentes con igual UUID: una sola pareja confirmada y permisos revalidados | R04F05T01P06 y R04F08T02P02 como base; ejecutar transacciones independientes y realmente solapadas según AT-21 |
 | Asignación completa y proporcional: 1200 créditos por mes y 619 del 16 al 31 de octubre de 2026 | R04F02T01P01, R04F02T01P03, R04F02T01P05 y R04F02T02P02 |
 | Mes actual cubierto, fin exclusivo y ausencia de anticipos de meses futuros | R04F02T03P01, R04F02T03P02, R04F02T03P03 y R04F02T04P02; verificar calendario local y fecha de cobertura, no mes del registro |
@@ -1376,3 +1376,11 @@ La [ruta técnica](../../backend/src/modules/credits/credits.controller.js) `GET
 Las [pruebas HTTP y PostgreSQL aislado](../../backend/tests/membership-quote-postgres.test.js), junto con las [pruebas puras de asignación](../../backend/tests/membership-allocation.test.js), comprueban proporcionalidad, acumulados, origen y referencias, ausencia de ceros y anticipos, repetición, solapamiento real, rollback, fallo parcial y recuperación, permisos técnicos y ausencia de sesiones. Incluyen regresión de confirmación administrativa; resultados ejecutados en la [bitácora de I04.4](../10_bitacora_de_desarrollo.md#i044--cierre-local-de-asignación-mensual-y-recuperación).
 
 **Despliegue y pendientes:** el enrutamiento combinado Vite/Express en Vercel está desplegado y verificado para las rutas del [primer recorrido funcional de I06.5](../10_bitacora_de_desarrollo.md#i065--primer-despliegue-funcional-en-vercel). Permanecen pendientes la configuración remota de `CRON_SECRET`, la programación `0 1 * * *` y la comprobación efectiva de invocación, cuotas, duración y recuperación en ese entorno. No se declara configurado ni ejecutado Vercel Cron Jobs en producción.
+
+## Estado de implementación al cierre de I04.5
+
+API-127–API-130 están implementadas en las cuatro operaciones de incremento y reducción personal o promocional, con administrador general activo, sesión y CSRF, JSON estricto, cantidad entera positiva y motivo/comentario obligatorios. Se admiten titulares inactivos; se revalidan actor y sesión tras los bloqueos y se coordinan saldo no negativo, movimiento inmutable y auditoría única en la misma transacción. API-131–API-135 están implementadas para el gestor activo realmente asignado; el administrador general no recibe permiso de transferencia por su rol. La búsqueda exacta devuelve identidad mínima y limita consultas por actor e IP sin consumir los límites de registro/login. La transferencia bloquea cuentas por identificador ascendente y confirma cargo, abono, dos movimientos y una auditoría juntos; su UUID v4 devuelve 201 al crear, 200 con valores históricos al repetir y 409 si los datos difieren.
+
+El [servicio compartido](../../backend/src/modules/credits/credits.service.js) conserva la coordinación con las asignaciones de I04.3/I04.4. Las [pruebas de ajustes](../../backend/tests/credit-adjustments-postgres.test.js) y [transferencias](../../backend/tests/promotional-transfers-postgres.test.js) verifican HTTP/PostgreSQL real en `caferacer_test`, incluidos permisos, concurrencia, saldo, resultado histórico y rollback. IF-25 e IF-29 reutilizan las consultas y presentan revisión expresa, resultado y tratamiento seguro de incertidumbre; React con HTTP simulado y un recorrido Chrome con HTTP/PostgreSQL real distinguen sus evidencias. El [cierre en bitácora](../10_bitacora_de_desarrollo.md#i045--cierre-local-de-ajustes-y-transferencias-promocionales) registra resultados, commits y límites visuales.
+
+**Dependencias y despliegue:** API-145 se implementa anticipadamente como dependencia de IF-29, sin completar I03/API-B05/IF-26. La migración técnica `20261110133000` amplía únicamente los contadores admitidos por `request_rate_limits`, sin cambiar el modelo funcional, y está aplicada solo en `caferacer_test`. Su aplicación en los demás entornos y el despliegue de estas funcionalidades permanecen pendientes. Consumos, devoluciones, consultas de auditoría y cron remoto conservan sus incrementos y dependencias; el primer despliegue de I06.5 no acredita estas operaciones nuevas.
