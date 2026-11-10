@@ -60,7 +60,8 @@ describe("IF-03 with controlled HTTP responses", () => {
     expect(within(services).getByText("Disponible")).toBeVisible();
     expect(within(services).getByText("No disponible")).toBeVisible();
     expect(detail.services[1].name).toBeNull();
-    expect(screen.queryByRole("link", { name: /mapa|aparcamiento|agenda/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Consultar aparcamiento" })).toHaveAttribute("href", `/aparcamiento?establecimiento=${detail.id}`);
+    expect(screen.queryByRole("link", { name: /mapa|agenda/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
     expect(fetch).toHaveBeenCalledTimes(1);
   });

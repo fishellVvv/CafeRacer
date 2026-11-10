@@ -1,4 +1,5 @@
 import EstablishmentServices from "./EstablishmentServices/EstablishmentServices.jsx";
+import { Link } from "react-router";
 import styles from "./EstablishmentDetail.module.css";
 
 export default function EstablishmentDetail({ establishment: venue, feedback }) {
@@ -9,6 +10,7 @@ export default function EstablishmentDetail({ establishment: venue, feedback }) 
         <div className={styles.container}>
           <h1 className={styles.pageTitle}>{venue.tradeName}</h1>
           <p className={styles.lead}>{venue.address}</p>
+          <p><Link to={`/aparcamiento?establecimiento=${venue.id}`}>Consultar aparcamiento</Link></p>
         </div>
       </header>
       {feedback && <div className={styles.feedback}>{feedback}</div>}

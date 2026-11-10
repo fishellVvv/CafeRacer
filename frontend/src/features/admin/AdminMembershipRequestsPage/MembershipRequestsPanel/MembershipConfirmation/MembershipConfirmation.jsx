@@ -6,7 +6,7 @@ import { membershipKey } from "../../../../account/membership.js";
 import { creditsKey } from "../../../../credits.js";
 import { membershipMoney, planLabels, formatMembershipDate } from "../../../../membership.js";
 import { confirmMembershipRequest, listKey, membershipRequestsKey } from "../../requests.js";
-import shared from "../../../admin.module.css";
+import shared from "../../../../workspace.module.css";
 import styles from "../MembershipRequestsPanel.module.css";
 
 export default function MembershipConfirmation({ actor, request, query, page, onAccessError, onLockChange }) {

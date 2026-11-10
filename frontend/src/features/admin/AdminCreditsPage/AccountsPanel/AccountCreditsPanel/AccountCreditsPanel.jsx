@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminBalanceOptions, adminMovementsOptions, adminCreditsKey, creditsKey, promotionalCreditsKey, operationLabels } from "../../../../credits.js";
 import { sessionKey } from "../../../../auth/session.js";
 import AdjustmentForm from "./AdjustmentForm/AdjustmentForm.jsx";
-import styles from "../../../admin.module.css";
+import styles from "../../../../workspace.module.css";
 import local from "../../AdminCreditsPage.module.css";
 
 const numbers = new Intl.NumberFormat("es-ES"), dates = new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short" });

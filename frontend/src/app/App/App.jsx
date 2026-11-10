@@ -15,6 +15,8 @@ import AdminUsersPage from "../../features/admin/AdminUsersPage/AdminUsersPage.j
 import AdminMembershipRequestsPage from "../../features/admin/AdminMembershipRequestsPage/AdminMembershipRequestsPage.jsx";
 import PromotionalCreditsPage from "../../features/management/PromotionalCreditsPage/PromotionalCreditsPage.jsx";
 import AdminCreditsPage from "../../features/admin/AdminCreditsPage/AdminCreditsPage.jsx";
+import ParkingAvailabilityPage from "../../features/parking/ParkingAvailabilityPage/ParkingAvailabilityPage.jsx";
+import ParkingManagementPage from "../../features/parking/ParkingManagementPage/ParkingManagementPage.jsx";
 
 function App() {
   return (
@@ -27,6 +29,8 @@ function App() {
         <Route path="/admin/membresias" element={<AdminMembershipRequestsPage />} />
         <Route path="/admin/creditos" element={<AdminCreditsPage />} />
         <Route path="/gestion/establecimientos/:establecimientoId/creditos" element={<PromotionalCreditsPage />} />
+        <Route path="/aparcamiento" element={<ParkingAvailabilityPage />} />
+        <Route path="/gestion/establecimientos/:establecimientoId/aparcamiento" element={<ParkingManagementPage />} />
         <Route path="/cuenta" element={<AccountPage />}>
           <Route index element={<AccountSummaryPage />} />
           <Route path="perfil" element={<ProfilePage />} />

@@ -4,7 +4,7 @@ import { AuthRequestError, getCsrf } from "../../../../../auth/auth.js";
 import { sessionKey } from "../../../../../auth/session.js";
 import { adminCreditsKey } from "../../../../../credits.js";
 import { reasonLabels, sendAdjustment } from "../../../credits.js";
-import styles from "../../../../admin.module.css";
+import styles from "../../../../../workspace.module.css";
 import local from "../../../AdminCreditsPage.module.css";
 
 export default function AdjustmentForm({ actor, target, ready, onAccessError, onLockChange, onConfirmed, onInspect }) {

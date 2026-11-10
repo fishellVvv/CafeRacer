@@ -1,3 +1,4 @@
+/* Shared private workspaces: administration and parking. */
 .page { inline-size: min(calc(100% - 2 * var(--page-gutter)), var(--container-wide)); margin-inline: auto; padding-block: var(--space-48) var(--space-64); overflow-wrap: anywhere; }
 .workspace { display: grid; gap: var(--space-32); align-items: start; }
 .content { min-inline-size: 0; }

@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { sessionKey } from "../../../auth/session.js";
 import { planLabels, membershipMoney, formatMembershipDate } from "../../../membership.js";
 import { listOptions } from "../requests.js";
-import shared from "../../admin.module.css";
+import shared from "../../../workspace.module.css";
 import styles from "./MembershipRequestsPanel.module.css";
 import MembershipConfirmation from "./MembershipConfirmation/MembershipConfirmation.jsx";
 

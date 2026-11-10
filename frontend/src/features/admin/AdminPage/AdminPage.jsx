@@ -4,7 +4,7 @@ import { Navigate, NavLink, useLocation } from "react-router";
 import { useSession } from "../../auth/useSession.js";
 import { loginPath } from "../../auth/auth.js";
 import { anonymousSession, refreshSession, replaceSession, sessionKey } from "../../auth/session.js";
-import styles from "../admin.module.css";
+import styles from "../../workspace.module.css";
 
 export default function AdminPage({ title, children }) {
   const client = useQueryClient(), session = useSession({ enabled: false }), location = useLocation();

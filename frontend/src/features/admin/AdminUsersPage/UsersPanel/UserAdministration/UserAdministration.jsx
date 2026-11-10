@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCsrf } from "../../../../auth/auth.js";
 import { sessionKey } from "../../../../auth/session.js";
 import { activateAccount, detailKey, detailOptions, roleLabels, updateAdministration, usersKey, validateAdministration } from "../../users.js";
-import styles from "../../../admin.module.css";
+import styles from "../../../../workspace.module.css";
 
 export default function UserAdministration({ actor, userId, onAccessError, onLockChange }) {
   const client = useQueryClient(), query = useQuery(detailOptions(actor.id, userId));

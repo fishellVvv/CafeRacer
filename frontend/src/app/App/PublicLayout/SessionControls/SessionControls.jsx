@@ -10,7 +10,7 @@ import styles from "./SessionControls.module.css";
 export default function SessionControls() {
   const location = useLocation();
   // Private page boundaries own their mandatory entry checks; the header only observes them.
-  const session = useSession({ enabled: !/^\/(?:cuenta|admin|gestion)(?:\/|$)/i.test(location.pathname) }), client = useQueryClient();
+  const session = useSession({ enabled: !/^\/(?:cuenta|admin|gestion|aparcamiento)(?:\/|$)/i.test(location.pathname) }), client = useQueryClient();
   const lock = useRef(false), request = useRef(null), message = useRef(null);
   const [pending, setPending] = useState(false), [feedback, setFeedback] = useState(null);
   useEffect(() => () => request.current?.abort(), []);
@@ -70,7 +70,8 @@ export default function SessionControls() {
       {session.authenticated ? <>
         <NavLink className={layout.navLink} to="/cuenta">Mi cuenta</NavLink>
         {session.data.user.administrativeRole === "establishment_manager" && session.data.user.managedEstablishmentId &&
-          <NavLink className={layout.navLink} to={`/gestion/establecimientos/${session.data.user.managedEstablishmentId}/creditos`}>Créditos promocionales</NavLink>}
+          <><NavLink className={layout.navLink} to={`/gestion/establecimientos/${session.data.user.managedEstablishmentId}/creditos`}>Créditos promocionales</NavLink>
+            <NavLink className={layout.navLink} to={`/gestion/establecimientos/${session.data.user.managedEstablishmentId}/aparcamiento`}>Gestionar aparcamiento</NavLink></>}
         {session.data.user.administrativeRole === "general_administrator" &&
           <><NavLink className={layout.navLink} to="/admin/usuarios">Administración de usuarios</NavLink>
             <NavLink className={layout.navLink} to="/admin/membresias">Solicitudes de membresía</NavLink>

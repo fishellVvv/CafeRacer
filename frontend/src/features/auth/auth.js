@@ -5,18 +5,25 @@ export const contactMessages = { name: "Introduce tu nombre.", lastName: "Introd
 
 const privateReturnPaths = ["/cuenta", "/cuenta/perfil", "/cuenta/creditos", "/cuenta/membresia", "/admin/usuarios", "/admin/membresias", "/admin/creditos"];
 function promotionalEstablishment(pathname) {
-  const id = typeof pathname === "string" ? /^\/gestion\/establecimientos\/([1-9]\d*)\/creditos$/u.exec(pathname)?.[1] : null;
+  const id = typeof pathname === "string" ? /^\/gestion\/establecimientos\/([1-9]\d*)\/(?:creditos|aparcamiento)$/u.exec(pathname)?.[1] : null;
   return isIdentifier(id) ? id : null;
 }
 
+function isParkingDestination(path) {
+  if (path === "/aparcamiento") return true;
+  const id = typeof path === "string" ? /^\/aparcamiento\?establecimiento=([1-9]\d*)$/u.exec(path)?.[1] : null;
+  return isIdentifier(id);
+}
+
 export function loginPath(pathname) {
-  const returnTo = privateReturnPaths.includes(pathname) || promotionalEstablishment(pathname) ? pathname : "/cuenta";
+  const returnTo = privateReturnPaths.includes(pathname) || promotionalEstablishment(pathname) || isParkingDestination(pathname) ? pathname : "/cuenta";
   return "/iniciar-sesion?" + new URLSearchParams({ returnTo });
 }
 
 export function loginReturnPath(search, user) {
   const values = new URLSearchParams(search).getAll("returnTo");
   const destination = values.length === 1 ? values[0] : null;
+  if (isParkingDestination(destination)) return destination;
   const establishmentId = promotionalEstablishment(destination);
   if (establishmentId) return user?.administrativeRole === "general_administrator" ||
     (user?.administrativeRole === "establishment_manager" && user.managedEstablishmentId === establishmentId) ? destination : "/cuenta";

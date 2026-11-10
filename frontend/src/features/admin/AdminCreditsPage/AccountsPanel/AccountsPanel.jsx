@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { listOptions } from "../../AdminUsersPage/users.js";
 import { sessionKey } from "../../../auth/session.js";
-import { establishmentsOptions } from "../credits.js";
+import { adminEstablishmentsOptions as establishmentsOptions } from "../../../establishments/administration.js";
 import AccountCreditsPanel from "./AccountCreditsPanel/AccountCreditsPanel.jsx";
-import styles from "../../admin.module.css";
+import styles from "../../../workspace.module.css";
 
 export default function AccountsPanel({ actor, onAccessError }) {
   const [kind, setKind] = useState("user"), [page, setPage] = useState(1), [selected, setSelected] = useState(null), [locked, setLocked] = useState(false);
