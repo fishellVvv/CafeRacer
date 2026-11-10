@@ -12,12 +12,14 @@ import { sessionBoundary } from "./security/sessions.js";
 import { createRequestLimiter } from "./security/request-limits.js";
 import { requestLimitRepository } from "./security/request-limits.repository.js";
 import { accountRequestLimits, accountRequestLimitErrors } from "./middleware/account-request-limits.js";
+import { vercelBoundary } from "./security/vercel-boundary.js";
 
-export function createApp({ sessionConfig, sessionPool = pool, sessionStore, requestLimiter = createRequestLimiter(requestLimitRepository(sessionPool)) } = {}) {
+export function createApp({ sessionConfig, sessionPool = pool, sessionStore, requestLimiter = createRequestLimiter(requestLimitRepository(sessionPool)), vercelEnvironment } = {}) {
   const app = express();
   if (sessionConfig?.trustProxy) app.set('trust proxy', sessionConfig.trustProxy);
 
   app.use(requestContext);
+  if (vercelEnvironment !== undefined) app.use(vercelBoundary(vercelEnvironment));
   app.use("/api/internal/cron", membershipCreditsCronRouter);
   app.use(accountRequestLimits(requestLimiter));
   app.use(sessionBoundary({ config: sessionConfig, pool: sessionPool, store: sessionStore }));

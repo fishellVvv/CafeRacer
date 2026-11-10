@@ -263,9 +263,9 @@ La política de sesiones concede lectura, inserción de sus tres columnas, actua
 
 ### 10.2. Configuración privada y arranque
 
-[backend/.env.example](../backend/.env.example) enumera las variables sin credenciales. Además de la conexión de aplicación, `backend/.env` requiere `SESSION_SECRET` privado, estable entre reinicios y de al menos 32 bytes aleatorios, y `APP_ORIGIN` coincidente con el origen real de React. No generar otro secreto en cada arranque ni registrarlo. En producción el origen debe ser explícito y HTTPS.
+[backend/.env.example](../backend/.env.example) enumera las variables sin credenciales. Además de la conexión de aplicación, `backend/.env` requiere `SESSION_SECRET` privado, estable entre reinicios y de al menos 32 bytes aleatorios, y `APP_ORIGIN` coincidente con el origen real de React. No generar otro secreto en cada arranque ni registrarlo. En producción el origen debe ser HTTPS; la obtención automática exclusiva de Vercel Production se describe en el [apartado 12](#12-preparación-del-backend-en-vercel-services).
 
-La cookie local se llama `caferacer.sid` y, en producción, `__Host-caferacer.sid`. Se configura HttpOnly, SameSite=Lax, Path=/ y sin Domain; Secure es obligatorio con un origen HTTPS y siempre en producción. `TRUST_PROXY` solo admite las IP/CIDR acotadas de proxies conocidos; no utilizar confianza universal ni número de saltos. La topología y los secretos remotos siguen pendientes de despliegue.
+La cookie local se llama `caferacer.sid` y, en producción, `__Host-caferacer.sid`. Se configura HttpOnly, SameSite=Lax, Path=/ y sin Domain; Secure es obligatorio con un origen HTTPS y siempre en producción. Localmente y con proxies genéricos, `TRUST_PROXY` solo admite las IP/CIDR acotadas de proxies conocidos; no utilizar confianza universal ni número de saltos. Vercel utiliza el adaptador específico del apartado 12, con `TRUST_PROXY` vacío. La comprobación efectiva sobre la aplicación desplegada permanece pendiente.
 
 `npm run dev` inicia frontend y backend mediante concurrently; valida la configuración de sesión, pero no crea tablas ni aplica migraciones. React obtiene CSRF por `GET /api/v1/auth/csrf` y lo conserva solo en memoria. Las mutaciones exigen el token y procedencia autorizada mediante Origin o, cuando falta, Referer. Las lecturas públicas de establecimientos no cargan sesiones; las consultas privadas pertinentes sí pasan por ese procesamiento. Se conserva RFC 9457 y Cache-Control: no-store para respuestas privadas.
 
@@ -343,3 +343,25 @@ node backend/db/security/neon-materialization.js verify
 `verify` comprueba de nuevo identidad, entorno, catálogo, propietarios, versiones y permisos, y realiza lecturas como aplicación en una transacción de solo lectura. Se esperan 26 tablas contando `schema_migrations`, con las otras 25 vacías, sin acceso de aplicación a metadatos de migración ni concesiones generales de secuencias. No se ejecutan fixtures, seeds, pruebas destructivas, altas de administradores, `down`, `drop`, reconstrucciones ni cambios de roles. La conexión directa de verificación no sustituye la comprobación posterior del pool y las sesiones del backend desplegado.
 
 Ante un fallo, detenerse: Dbmate confirma por migración, por lo que puede existir una materialización parcial. No repetir el preflight de base vacía, limpiar objetos ni ejecutar rollback automático para forzar el avance; revisar el estado y acordar la continuación. Las políticas sí confirman o revierten juntas. La ejecución remota de migraciones, permisos y verificación de catálogo queda acreditada por los resultados confirmados del 10/11/2026, separadamente de las pruebas locales anteriores. Permanecen pendientes el despliegue de la aplicación en Vercel y sus comprobaciones de conexión, pool, sesiones, aislamiento entre entornos y ejecución programada. Esta actualización documental no realiza operaciones remotas ni incorpora credenciales o contenido de archivos privados.
+
+## 12. Preparación del backend en Vercel Services
+
+**Estado:** configuración preparada y probada con HTTP y persistencia simulada, sin despliegue ni conexión a Neon en este cambio. Se mantiene [vercel.json](../vercel.json), con `/api/*` dirigido al backend y el resto al frontend; [src/vercel.js](../backend/src/vercel.js) configura sesiones y el adaptador de plataforma descrito en [AT-09](06_arquitectura.md#61-at-09--autenticación-y-sesiones-gestionadas-por-el-servidor). El arranque local por `src/server.js` permanece independiente y conserva `APP_ORIGIN` explícito y proxies de confianza configurados por IP/CIDR.
+
+Para el servicio backend del entorno **Production**, preparar las siguientes variables sin copiarlas a valores `VITE_*` ni a archivos versionados:
+
+| Variable | Configuración requerida |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `VERCEL`, `VERCEL_ENV` | Variables del sistema: `1` y `production`; habilitar su exposición en Vercel |
+| `VERCEL_PROJECT_PRODUCTION_URL` | Hostname proporcionado por Vercel, sin protocolo; se utiliza solo si falta APP_ORIGIN en Production |
+| `APP_ORIGIN` | Opcional en Vercel Production si está disponible el hostname anterior; si se configura, debe ser un único origen HTTPS válido y tiene prioridad |
+| `SESSION_SECRET` | Secreto privado, estable y de al menos 32 bytes criptográficamente aleatorios, exclusivo de Production |
+| `TRUST_PROXY` | Sin configurar o vacío; no utilizar booleanos, saltos ni rangos IP supuestos en Vercel |
+| `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` | Conexión de ejecución como `caferacer_app` a la base productiva; endpoint agrupado preferente de AT-12, puerto 5432 y contraseña privada; nunca credenciales del migrador o propietario |
+| `PGSSLMODE` | `verify-full`, con validación de certificado y hostname; la compatibilidad real del pool queda pendiente de desplegar |
+| `CRON_SECRET` | Solo cuando se autorice habilitar el proceso técnico; mientras falte, su ruta devuelve 503 y no asigna créditos. No se añade programación de cron en esta preparación |
+
+La aplicación utiliza `pg.Pool` con variables `PG*`; el archivo privado de materialización de Neon no es configuración de ejecución y no se lee desde el backend. Los valores de conexión y secretos deben limitarse al servicio backend y al entorno Production. El fallback del dominio no utiliza `VERCEL_URL`, dominios inventados ni cabeceras de petición. Preview no hereda el dominio de producción como origen autorizado: su backend responde 503 antes de procesar operaciones, incluso si se compartieran credenciales por error. No se configura todavía persistencia de Preview; sus recursos y secretos aislados requieren preparación propia antes de habilitarlo.
+
+Antes de acreditar el despliegue, comprobar en la URL real que HTTP redirige a HTTPS, las cabeceras de plataforma no permiten suplantar la IP, se emite y conserva la cookie Secure, Origin/CSRF siguen rechazando otros orígenes y el pool utiliza el rol de aplicación y TLS. La materialización ya verificada de Neon no acredita estas comprobaciones de Vercel. No publicar valores privados en comandos, logs, capturas o Git.

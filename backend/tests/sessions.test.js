@@ -7,6 +7,7 @@ import { IDLE_LIMIT, ABSOLUTE_LIMIT, sessionDeadline, startAuthenticatedLifetime
 import { createTestApp as createApp } from './support/test-app.js';
 import { createSessionStore } from '../src/security/sessions.js';
 import { sessionProbe } from './support/session-probe.js';
+import { memoryRequestLimits } from './support/request-limits.js';
 
 const secret = 'controlled-test-secret-'.repeat(3);
 const origin = 'http://localhost:5173';
@@ -31,6 +32,25 @@ describe('session configuration and lifetime primitives', () => {
     }
     expect(() => sessionConfiguration({ SESSION_SECRET: secret, TRUST_PROXY: 'true' })).toThrow();
     expect(() => sessionConfiguration({ SESSION_SECRET: secret, TRUST_PROXY: '1' })).toThrow();
+  });
+  it('uses the system production domain only on Vercel Production and preserves explicit origins', () => {
+    const env = { SESSION_SECRET: secret, NODE_ENV: 'production', VERCEL: '1', VERCEL_ENV: 'production',
+      VERCEL_PROJECT_PRODUCTION_URL: 'project.example.test' };
+    const settings = sessionConfiguration(env);
+    expect(settings).toMatchObject({ origin: 'https://project.example.test', secure: true, trustProxy: false });
+    expect(sessionConfiguration({ ...env, APP_ORIGIN: 'https://explicit.test' }).origin).toBe('https://explicit.test');
+    expect(sessionConfiguration({ SESSION_SECRET: secret, APP_ORIGIN: origin }).origin).toBe(origin);
+    for (const changed of [{ VERCEL_ENV: 'preview' }, { VERCEL_ENV: 'development' }, { VERCEL: undefined },
+      { NODE_ENV: 'development' }, { APP_ORIGIN: '' }, { APP_ORIGIN: 'http://example.test' }, { TRUST_PROXY: '127.0.0.1' }]) {
+      expect(() => sessionConfiguration({ ...env, ...changed })).toThrow();
+    }
+  });
+  it('rejects invalid automatic domains instead of deriving an origin from request headers or URL fragments', () => {
+    for (const domain of [undefined, '', 'https://example.test', 'example.test/path', 'example.test/', 'example.test:443',
+      'user@example.test', 'example.test?query=1', 'example.test#fragment', 'example.test\n', '127.0.0.1']) {
+      expect(() => sessionConfiguration({ SESSION_SECRET: secret, NODE_ENV: 'production', VERCEL: '1', VERCEL_ENV: 'production',
+        VERCEL_PROJECT_PRODUCTION_URL: domain })).toThrow();
+    }
   });
   it('caps renewal by the absolute limit and never treats passive reads as activity', () => {
     const created = 1_000_000;
@@ -106,7 +126,7 @@ describe('HTTP CSRF with a controlled store (no PostgreSQL)', () => {
   it('requires a secure transport and trusts only explicitly configured proxies in production', async () => {
     const production = sessionConfiguration({ SESSION_SECRET: secret, NODE_ENV: 'production', APP_ORIGIN: 'https://caferacer.test' });
     const { app } = setup(production);
-    await request(app).get('/api/v1/auth/csrf').set('X-Forwarded-Proto', 'https').expect(403);
+    await request(app).get('/api/v1/auth/csrf').set('X-Forwarded-Proto', 'https').set('X-Vercel-Env', 'production').expect(403);
     const trusted = setup({ ...production, trustProxy: '127.0.0.1,::1' });
     const response = await request(trusted.app).get('/api/v1/auth/csrf').set('X-Forwarded-Proto', 'https').expect(200);
     const cookie = response.headers['set-cookie'][0];
@@ -115,32 +135,54 @@ describe('HTTP CSRF with a controlled store (no PostgreSQL)', () => {
     expect(cookie).toContain('; Path=/'); expect(cookie).not.toContain('Domain=');
   });
 
-  it('initializes the Vercel entrypoint with the configured proxy and secure production sessions', async () => {
+  it('initializes Vercel Production without trust proxy and preserves secure sessions, origin, CSRF and rate-limit IPs', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('SESSION_SECRET', secret);
-    vi.stubEnv('APP_ORIGIN', 'https://caferacer.test');
-    vi.stubEnv('TRUST_PROXY', '127.0.0.1,::1');
+    vi.stubEnv('APP_ORIGIN', undefined);
+    vi.stubEnv('TRUST_PROXY', '');
+    vi.stubEnv('VERCEL', '1');
+    vi.stubEnv('VERCEL_ENV', 'production');
+    vi.stubEnv('VERCEL_PROJECT_PRODUCTION_URL', 'caferacer.test');
     store = new session.MemoryStore();
     const createApp = application.createApp;
+    const limiter = memoryRequestLimits(), limited = vi.spyOn(limiter, 'run');
     // Keep the real entrypoint, configuration and HTTP middleware; only persistence is in memory.
-    const factory = vi.spyOn(application, 'createApp').mockImplementationOnce(options => createApp({ ...options, sessionStore: store }));
+    const factory = vi.spyOn(application, 'createApp').mockImplementationOnce(options => createApp({ ...options, sessionStore: store, requestLimiter: limiter }));
     try {
       const { default: app } = await import('../src/vercel.js');
-      expect(factory).toHaveBeenCalledWith({ sessionConfig: sessionConfiguration() });
-      expect(app.get('trust proxy')).toBe('127.0.0.1,::1');
-      const insecure = await request(app).get('/api/v1/auth/csrf').expect(403);
-      expect(insecure.headers['set-cookie']).toBeUndefined();
-      const initial = await request(app).get('/api/v1/auth/csrf').set('X-Forwarded-Proto', 'https').expect(200);
+      expect(factory).toHaveBeenCalledWith({ sessionConfig: sessionConfiguration(), vercelEnvironment: 'production' });
+      expect(app.get('trust proxy')).toBe(false);
+      const unavailable = await request(app).get('/api/v1/auth/csrf').set('X-Forwarded-Proto', 'https').expect(503);
+      expect(unavailable.headers['set-cookie']).toBeUndefined();
+      // HTTPS follows the platform's public ingress guarantee, not a client-controlled protocol header.
+      const initial = await request(app).get('/api/v1/auth/csrf').set('X-Forwarded-For', '203.0.113.8').set('X-Forwarded-Proto', 'http').expect(200);
       const cookie = initial.headers['set-cookie'][0];
       expect(cookie).toMatch(/^__Host-caferacer\.sid=/);
       for (const attribute of ['; Secure', '; HttpOnly', '; SameSite=Lax', '; Path=/']) expect(cookie).toContain(attribute);
       expect(cookie).not.toContain('Domain=');
-      const continued = await request(app).get('/api/v1/auth/csrf').set('X-Forwarded-Proto', 'https')
+      const continued = await request(app).get('/api/v1/auth/csrf').set('X-Forwarded-For', '203.0.113.8')
         .set('Cookie', cookie.split(';')[0]).expect(200);
       expect(continued.body.csrfToken).toBe(initial.body.csrfToken);
-      // A forwarded header from a peer outside the configured proxy range remains untrusted.
-      app.set('trust proxy', '192.0.2.1/32');
-      await request(app).get('/api/v1/auth/csrf').set('X-Forwarded-Proto', 'https').expect(403);
+      await request(app).get('/api/v1/auth/csrf').set('X-Forwarded-For', '203.0.113.8')
+        .set('Host', 'attacker.test').set('X-Forwarded-Host', 'attacker.test').set('Origin', 'https://attacker.test').expect(403);
+      await request(app).post('/api/v1/auth/login').set('X-Forwarded-For', '203.0.113.8').set('Origin', 'https://caferacer.test')
+        .set('Cookie', cookie.split(';')[0]).send({ email: 'fixture@example.test', password: 'fictitious' }).expect(403);
+      expect(limited).toHaveBeenCalledWith('login', '203.0.113.8', undefined, expect.any(Function));
+      for (const ip of ['invalid', '203.0.113.8, 198.51.100.9']) {
+        await request(app).get('/api/v1/auth/csrf').set('X-Forwarded-For', ip).expect(503);
+      }
     } finally { factory.mockRestore(); vi.unstubAllEnvs(); }
+  });
+  it('blocks Preview before sessions, cron or persistence even if credentials were accidentally available', async () => {
+    store = new session.MemoryStore();
+    const get = vi.spyOn(store, 'get'), query = vi.fn(), limiter = memoryRequestLimits(), limited = vi.spyOn(limiter, 'run');
+    const preview = createApp({ sessionConfig: config, sessionStore: store, sessionPool: { query }, requestLimiter: limiter, vercelEnvironment: 'preview' });
+    for (const path of ['/api/v1/auth/csrf', '/api/v1/credits/me', '/api/internal/cron/membership-credits']) {
+      const response = await request(preview).get(path).set('X-Forwarded-For', '203.0.113.8').set('Cookie', 'caferacer.sid=fictitious')
+        .set('Authorization', 'Bearer fictitious').expect(503).expect('Cache-Control', 'no-store');
+      expect(response.headers['set-cookie']).toBeUndefined();
+    }
+    await request(preview).post('/api/v1/auth/login').set('X-Forwarded-For', '203.0.113.8').send({}).expect(503);
+    expect(get).not.toHaveBeenCalled(); expect(query).not.toHaveBeenCalled(); expect(limited).not.toHaveBeenCalled();
   });
 });
