@@ -7,6 +7,7 @@ import { authRouter } from "./modules/auth/auth.routes.js";
 import { usersRouter, adminUsersRouter } from "./modules/users/users.routes.js";
 import { creditsRouter, membershipCreditsCronRouter } from "./modules/credits/credits.routes.js";
 import { membershipPlansRouter, membershipsRouter, membershipRequestsRouter, adminMembershipRequestsRouter } from "./modules/memberships/memberships.routes.js";
+import { parkingReservationsRouter } from "./modules/reservations/reservations.routes.js";
 import { pool } from "./db/pool.js";
 import { sessionBoundary } from "./security/sessions.js";
 import { createRequestLimiter } from "./security/request-limits.js";
@@ -34,6 +35,7 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore, req
   app.use("/api/v1/admin/membership-requests", adminMembershipRequestsRouter);
   // Writing routers apply their own JSON contract before the generic fallback parser.
   app.use("/api/v1/establishments", establishmentsRouter);
+  app.use("/api/v1/parking-blocks", parkingReservationsRouter);
   app.use(express.json());
 
   app.get("/api/v1/health", (req, res) => {

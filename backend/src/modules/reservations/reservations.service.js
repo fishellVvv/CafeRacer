@@ -17,7 +17,8 @@ export class ReservationError extends Error {
 }
 
 // Personal confirmation: ownership always comes from the current session. The
-// returned row is internal, not the HTTP ReservationDetail representation.
+// returned row includes the locked resource instants and cancellation eligibility;
+// it remains internal, not the HTTP ReservationDetail representation.
 export async function confirmReservation(context, sid, resource) {
   if (!isSessionContext(context) || typeof sid !== "string" || !sid) throw new ReservationError("authentication");
   const input = resourceSchema.safeParse(resource);
@@ -73,10 +74,11 @@ async function runConfirmation(context, sid, { resourceId }) {
     await consumeReservationCredits(client, reservation.rsv_id);
     // No administrative operation code exists for personal confirmation: the
     // reservation and its optional consumption provide the functional trace.
-    if (!await parkingReservationIsOpen(client, resourceId)) throw new ReservationError("unavailable");
+    const canCancel = await parkingReservationIsOpen(client, resourceId);
+    if (!canCancel) throw new ReservationError("unavailable");
     if (!await lockOwnSession(client, sid, context.id) || !validSession()) throw new ReservationError("authentication");
     await client.query("COMMIT");
-    return reservation;
+    return { ...reservation, starts_at: block.starts_at, ends_at: block.ends_at, can_cancel: canCancel };
   } catch (error) {
     await client.query("ROLLBACK");
     if (error.code === "23505" && error.constraint === "rsv_confirmed_parking_uq") throw new ReservationError("duplicate");
