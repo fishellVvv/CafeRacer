@@ -26,6 +26,8 @@ function isPrivateQuery(query) {
   // Retain only the public queries actually implemented. Unknown future keys fail closed.
   return !((area === "diagnostics" && operation === "health" && query.queryKey.length === 2) ||
     (area === "establishments" && ((operation === "list" && query.queryKey.length === 2) ||
+      (operation === "detail" && query.queryKey.length === 3))) ||
+    (area === "routes" && ((operation === "list" && query.queryKey.length === 2) ||
       (operation === "detail" && query.queryKey.length === 3))));
 }
 

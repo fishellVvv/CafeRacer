@@ -50,24 +50,33 @@ describe("shared in-memory session and identity boundaries", () => {
   });
 
   it("cancels private requests even when transport ignores abort, removes private mutations and retains only approved public queries", async () => {
-    const client = new QueryClient(); let resolveLate, signal;
+    const client = new QueryClient(); let resolveLate, signal, resolvePublic, publicSignal;
     client.setQueryData(sessionKey, authenticated);
     client.setQueryData(["establishments", "list"], { items: [] });
+    client.setQueryData(["routes", "list"], { items: ["public-route"] });
+    client.setQueryData(["routes", "detail", "9007199254740993"], { name: "public-route" });
     client.setQueryData(["diagnostics", "health"], { status: "ok" });
     client.setQueryData(["account", "profile"], { privateMarker: "previous-identity" });
     await client.fetchQuery({ queryKey: ["establishments", "detail", "1"], meta: { private: true }, queryFn: async () => "private override" });
     const pending = client.fetchQuery({ queryKey: ["private", "pending"], queryFn: context => {
       signal = context.signal; return new Promise(resolve => { resolveLate = resolve; });
     } }).catch(() => undefined);
+    const publicPending = client.fetchQuery({ queryKey: ["routes", "detail", "2"], queryFn: context => {
+      publicSignal = context.signal; return new Promise(resolve => { resolvePublic = resolve; });
+    } });
     client.getMutationCache().build(client, { mutationKey: ["private", "mutation"] });
     await replaceSession(client, anonymousSession);
     expect(signal.aborted).toBe(true);
+    expect(publicSignal.aborted).toBe(false);
+    resolvePublic({ name: "public route" }); await publicPending;
     resolveLate({ privateMarker: "late-previous-identity" }); await pending;
     expect(client.getQueryData(sessionKey)).toEqual(anonymousSession);
     expect(client.getQueryData(["private", "pending"])).toBeUndefined();
     expect(client.getQueryData(["account", "profile"])).toBeUndefined();
     expect(client.getQueryData(["establishments", "detail", "1"])).toBeUndefined();
     expect(client.getQueryData(["establishments", "list"])).toEqual({ items: [] });
+    expect(client.getQueryData(["routes", "list"])).toEqual({ items: ["public-route"] });
+    expect(client.getQueryData(["routes", "detail", "9007199254740993"])).toEqual({ name: "public-route" });
     expect(client.getQueryData(["diagnostics", "health"])).toEqual({ status: "ok" });
     expect(client.getMutationCache().getAll()).toHaveLength(0); client.clear();
   });
