@@ -603,7 +603,7 @@ Las [consultas públicas API-162–API-167](api/b06_rutas_y_archivos_gpx.md#esta
 
 ### CU-04 · Consultar eventos y salidas organizadas
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** CONSULTA PÚBLICA IMPLEMENTADA Y VERIFICADA LOCALMENTE; IMÁGENES Y REVISIÓN GLOBAL PENDIENTES
 
 | Campo                   | Descripción                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------- |
@@ -660,7 +660,7 @@ Permite consultar la programación pública de eventos y salidas organizadas de 
 
 Entidades conceptuales: evento, salida organizada, establecimiento, ruta y reserva, esta última para determinar disponibilidad.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 del [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); las consultas y el cálculo de disponibilidad están implementados localmente en I03.3.
 
 #### CU-04 · Interfaces implicadas
 
@@ -668,13 +668,11 @@ Entidades conceptuales: evento, salida organizada, establecimiento, ruta y reser
 - Listado público de salidas organizadas.
 - Fichas individuales de eventos y salidas.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-06/IF-07/IF-08 están implementadas localmente; véanse [interfaces](07_navegacion_e_interfaces.md#82-familia-2--catálogos-y-listados-públicos) y el [cierre de I03.3](10_bitacora_de_desarrollo.md#i033--cierre-local-de-agenda-y-fichas-públicas-de-actividades).
 
 #### CU-04 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
-
-Se requerirán operaciones públicas para consultar las actividades publicadas y recuperar sus datos relacionados.
+Las [consultas API-187–API-189](api/b07_eventos_y_salidas_organizadas.md#estado-de-implementación-al-cierre-de-i033) recuperan actividades publicadas y datos relacionados. Las reservas de fixture no acreditan confirmaciones ni cancelaciones operativas; imágenes y GPX permanecen pendientes.
 
 #### CU-04 · Observaciones y límites
 

@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01–API-B12 DEFINIDOS DOCUMENTALMENTE — API-B13 REVISADO Y CERRADO DOCUMENTALMENTE — API-01–API-290 CONFIRMADAS — ALCANCES LOCALES DE I02, I03.1–I03.2, I04.1–I04.7 E I05.1/I05.4 IMPLEMENTADOS Y VERIFICADOS; PRIMER DESPLIEGUE FUNCIONAL ACREDITADO EN I06.5, TODAVÍA EN CURSO; INTEGRACIÓN Y VERIFICACIONES RESTANTES PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01–API-B12 DEFINIDOS DOCUMENTALMENTE — API-B13 REVISADO Y CERRADO DOCUMENTALMENTE — API-01–API-290 CONFIRMADAS — ALCANCES LOCALES DE I02, I03.1–I03.3, I04.1–I04.7 E I05.1/I05.4 IMPLEMENTADOS Y VERIFICADOS; PRIMER DESPLIEGUE FUNCIONAL ACREDITADO EN I06.5, TODAVÍA EN CURSO; INTEGRACIÓN Y VERIFICACIONES RESTANTES PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -281,14 +281,14 @@ API-B06 y sus seis apartados quedan **DEFINIDOS DOCUMENTALMENTE** tras la [revis
 
 | ID | Apartado | Estado documental | Decisiones confirmadas relacionadas | Cuestiones pendientes | Desarrollo |
 | --- | --- | --- | --- | --- | --- |
-| API-B07.1 | Agenda y consultas públicas | DEFINIDO DOCUMENTALMENTE | API-187–API-189; R07F02/R08F02 y CU-04 | Implementación y pruebas de agenda, detalle histórico, disponibilidad y contexto de ruta | [API-B07.1](api/b07_eventos_y_salidas_organizadas.md#api-b071--agenda-y-consultas-públicas) |
+| API-B07.1 | Agenda y consultas públicas | DEFINIDO DOCUMENTALMENTE | API-187–API-189; R07F02/R08F02 y CU-04; implementadas y verificadas localmente en I03.3 | Reservas, imágenes, GPX, accesibilidad global y despliegue pendientes | [API-B07.1](api/b07_eventos_y_salidas_organizadas.md#api-b071--agenda-y-consultas-públicas) |
 | API-B07.2 | Datos y validaciones | DEFINIDO DOCUMENTALMENTE | API-190–API-192; R07F01/R08F01 | Implementación y pruebas de modalidades, calendarios y cuerpos estrictos | [API-B07.2](api/b07_eventos_y_salidas_organizadas.md#api-b072--datos-y-validaciones) |
 | API-B07.3 | Gestión de eventos | DEFINIDO DOCUMENTALMENTE | API-193–API-195; R07F03/R07F04 y CU-17 | Implementación y verificación de permisos, conversión y protección concurrente | [API-B07.3](api/b07_eventos_y_salidas_organizadas.md#api-b073--gestión-de-eventos) |
 | API-B07.4 | Gestión de salidas | DEFINIDO DOCUMENTALMENTE | API-196–API-198; R08F03/R08F04 y CU-18 | Implementación y pruebas de elegibilidad, protección y reasignación administrativa | [API-B07.4](api/b07_eventos_y_salidas_organizadas.md#api-b074--gestión-de-salidas) |
 | API-B07.5 | Publicación, retirada y cancelación | DEFINIDO DOCUMENTALMENTE | API-199–API-202; R07F05/R08F05 | Implementación y pruebas de transiciones, fin estricto e históricos | [API-B07.5](api/b07_eventos_y_salidas_organizadas.md#api-b075--publicación-retirada-y-cancelación) |
 | API-B07.6 | Integridad, trazabilidad y cierre | DEFINIDO DOCUMENTALMENTE | API-203/API-204; revisión de API-187–API-204; R04/R10/R12 | API-B09/API-B11/API-B12, validación de AT-21 e implementación y pruebas | [API-B07.6](api/b07_eventos_y_salidas_organizadas.md#api-b076--integridad-trazabilidad-y-cierre) |
 
-API-B07 incorpora API-187–API-204, ejemplos HTTP compactos, trazabilidad y escenarios previstos en la [revisión integral del 03/11/2026](api/b07_eventos_y_salidas_organizadas.md#resultado-de-la-revisión-integral-de-api-b07). API-B07 y sus seis apartados quedan DEFINIDOS DOCUMENTALMENTE, incluida la elegibilidad de rutas aclarada en API-197. Se preservan API-01–API-186; implementación, despliegue y pruebas siguen pendientes.
+API-B07 incorpora API-187–API-204, ejemplos HTTP compactos, trazabilidad y escenarios previstos en la [revisión integral del 03/11/2026](api/b07_eventos_y_salidas_organizadas.md#resultado-de-la-revisión-integral-de-api-b07). API-B07 y sus seis apartados quedan DEFINIDOS DOCUMENTALMENTE, incluida la elegibilidad de rutas aclarada en API-197. Se preservan API-01–API-186. El [estado posterior de I03.3](api/b07_eventos_y_salidas_organizadas.md#estado-de-implementación-al-cierre-de-i033) acredita consultas públicas locales; la gestión, las operaciones restantes y el despliegue de Agenda siguen pendientes.
 
 ---
 

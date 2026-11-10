@@ -2,7 +2,7 @@
 
 [Documento principal](../09_contratos_api.md) · [Mapa de bloques](../09_contratos_api.md#42-mapa-general-de-bloques) · [Seguimiento de API-B07](../09_contratos_api.md#49-seguimiento-interno-de-api-b07) · [Registro de decisiones](../09_contratos_api.md#6-registro-general-de-decisiones-y-aspectos-pendientes)
 
-**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-187–API-204 están CONFIRMADAS. Implementación, despliegue y pruebas PENDIENTES.
+**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-187–API-204 están CONFIRMADAS. El [cierre local de I03.3](#estado-de-implementación-al-cierre-de-i033) acredita API-187–API-189; el resto de operaciones y el despliegue de Agenda permanecen pendientes.
 
 ## Índice del bloque
 
@@ -12,6 +12,7 @@
 - [API-B07.4 · Gestión de salidas](#api-b074--gestión-de-salidas)
 - [API-B07.5 · Publicación, retirada y cancelación](#api-b075--publicación-retirada-y-cancelación)
 - [API-B07.6 · Integridad, trazabilidad y cierre](#api-b076--integridad-trazabilidad-y-cierre)
+- [Estado de implementación al cierre de I03.3](#estado-de-implementación-al-cierre-de-i033)
 
 ## Convenciones compartidas
 
@@ -593,3 +594,9 @@ Estos escenarios concretan la cobertura anterior y AT-17; no crean identificador
 La revisión mantiene los límites de agenda y detalle histórico, las tres modalidades de evento, la disponibilidad calculada, la membresía de salidas, la ruta privada contextual, las protecciones por confirmadas, la reasignación administrativa, la cancelación irreversible y la publicación independiente. Los ejemplos y escenarios son ilustrativos o previstos, sin respuestas reales ni pruebas ejecutadas. Se conservan las decisiones API-01–API-186 y el pendiente funcional de API-154.
 
 **Resultado:** API-B07 y sus seis apartados quedan DEFINIDOS DOCUMENTALMENTE. La aclaración de API-197 confirma la asociación administrativa de rutas no publicadas bajo gestión central y limita las privadas locales al establecimiento organizador. No quedan contradicciones funcionales detectadas que impidan el cierre del alcance documentado. API-B08–API-B13 siguen PENDIENTES; las dependencias y verificaciones de implementación anteriores permanecen abiertas.
+
+## Estado de implementación al cierre de I03.3
+
+API-187–API-189 están implementadas y verificadas localmente en `0b07882`: Agenda pública y fichas publicadas, disponibilidad derivada de reservas confirmadas y ruta anidada contextual. IF-06/IF-07/IF-08 consumen estas consultas sin exigir sesión; los estados, evidencias y límites se detallan en la [bitácora](../10_bitacora_de_desarrollo.md#i033--cierre-local-de-agenda-y-fichas-públicas-de-actividades).
+
+No se implementan en este alcance la confirmación de reservas de eventos o salidas, gestión, edición, publicación, cancelaciones operativas, imágenes ni descarga GPX. La lectura de datos cancelados o reservas de fixture no acredita esas operaciones. No se completa API-B07 ni se acredita despliegue productivo de Agenda o accesibilidad global.
