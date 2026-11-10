@@ -45,7 +45,7 @@ describe("IF-02 with controlled HTTP responses", () => {
     expect(screen.queryByText("Cargando establecimientos…")).not.toBeInTheDocument();
   });
 
-  it("renders backend order, real fields from the response and no image requests or invented controls", async () => {
+  it("renders backend order, original response fields and optional proximity without image requests", async () => {
     respond([first, second]); renderPage();
     const list = await screen.findByRole("list", { name: "Establecimientos" });
     expect(within(list).getAllByRole("heading").map((heading) => heading.textContent))
@@ -54,7 +54,7 @@ describe("IF-02 with controlled HTTP responses", () => {
     expect(within(list).getAllByRole("link")[0]).toHaveAttribute("href", `/establecimientos/${first.id}`);
     expect(screen.getByText("2 establecimientos")).toBeVisible();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /buscar cerca|iniciar sesión/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Buscar cerca de mí" })).toBeEnabled();
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 

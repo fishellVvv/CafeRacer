@@ -21,8 +21,8 @@ import ParkingManagementPage from "../../features/parking/ParkingManagementPage/
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
       <Route element={<PublicLayout />}>
+        <Route index element={<HomePage />} />
         <Route path="/registro" element={<RegistrationPage />} />
         <Route path="/iniciar-sesion" element={<LoginPage />} />
         <Route path="/admin/usuarios" element={<AdminUsersPage />} />

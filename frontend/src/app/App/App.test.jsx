@@ -16,7 +16,7 @@ beforeEach(() => {
   unmount();
   queryClient.clear();
   vi.stubGlobal("fetch", vi.fn().mockImplementation(async () =>
-    Response.json({ status: "ok" }),
+    Response.json({ authenticated: false, user: null }),
   ));
 });
 
@@ -25,13 +25,14 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
-describe("initial routes with the application providers", () => {
-  it("renders the technical home page and its API status", async () => {
+describe("public routes with the application providers", () => {
+  it("renders the public home in the shared layout without requesting health", async () => {
     render(<Providers><App /></Providers>);
 
-    expect(screen.getByRole("heading", { name: "CafeRacer" })).toBeVisible();
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Estado de la API: ok"));
-    expect(fetch).toHaveBeenCalledWith("/api/v1/health", expect.any(Object));
+    expect(screen.getByRole("heading", { name: "Ride. Coffee. Repeat.", level: 1 })).toBeVisible();
+    await screen.findByRole("link", { name: "Iniciar sesión", exact: true });
+    expect(screen.getByRole("main")).toHaveAttribute("id", "contenido");
+    expect(fetch.mock.calls.some(([url]) => url === "/api/v1/health")).toBe(false);
   });
 
   it.each(["/inexistente", "/ruta/inexistente"])(
@@ -59,14 +60,14 @@ describe("initial routes with the application providers", () => {
     expect(navigationEvent.defaultPrevented).toBe(true);
     expect(window.document).toBe(originalDocument);
     expect(window.location.pathname).toBe("/");
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Estado de la API: ok"));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Ride. Coffee. Repeat." })).toBeVisible());
 
     await act(async () => { window.history.back(); });
     expect(await screen.findByRole("heading", { name: "Página no encontrada" })).toBeVisible();
     expect(window.location.pathname).toBe("/inexistente");
 
     await act(async () => { window.history.forward(); });
-    expect(await screen.findByRole("heading", { name: "CafeRacer" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Ride. Coffee. Repeat." })).toBeVisible();
     expect(window.location.pathname).toBe("/");
   });
 });

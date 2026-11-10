@@ -4,12 +4,13 @@ import EstablishmentCard from "./EstablishmentCard/EstablishmentCard.jsx";
 import EstablishmentsEmpty from "./EstablishmentsEmpty/EstablishmentsEmpty.jsx";
 import EstablishmentsError from "./EstablishmentsError/EstablishmentsError.jsx";
 import EstablishmentsLoading from "./EstablishmentsLoading/EstablishmentsLoading.jsx";
+import ProximitySearch from "./ProximitySearch/ProximitySearch.jsx";
 import { getEstablishments } from "../establishments.js";
 import styles from "./EstablishmentsPage.module.css";
 
 export default function EstablishmentsPage() {
   const [retrying, setRetrying] = useState(false);
-  const { data, isPending, isError, isFetching, refetch } = useQuery({
+  const { data, dataUpdatedAt, isPending, isError, isFetching, refetch } = useQuery({
     queryKey: ["establishments", "list"],
     queryFn: getEstablishments,
     staleTime: 60_000,
@@ -17,6 +18,7 @@ export default function EstablishmentsPage() {
     refetchOnWindowFocus: false,
     refetchInterval: false,
   });
+  const proximityReady = Boolean(data) && !isError && !isFetching && !retrying;
 
   async function retry() {
     setRetrying(true);
@@ -30,6 +32,8 @@ export default function EstablishmentsPage() {
         <div className={styles.container}>
           <h1 className={styles.pageTitle}>Nuestros establecimientos</h1>
           <p className={styles.lead}>Puntos de encuentro para disfrutar del café y la cultura motera.</p>
+          {/* Discard derived results and pending callbacks when the public catalogue changes. */}
+          <ProximitySearch key={`${dataUpdatedAt}:${proximityReady}`} ready={proximityReady} establishments={data?.items ?? []} />
         </div>
       </div>
       <section className={`${styles.container} ${styles.results}`} aria-labelledby="listado-titulo">
