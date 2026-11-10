@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { anonymousSession, replaceSession, sessionKey } from "../../auth/session.js";
-import { balanceOptions, movementsOptions, operationLabels } from "../credits.js";
+import { balanceOptions, movementsOptions, operationLabels } from "../../credits.js";
 import styles from "./CreditsPage.module.css";
 
 const dateFormat = new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short" });

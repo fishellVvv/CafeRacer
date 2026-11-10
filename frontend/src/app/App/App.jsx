@@ -13,6 +13,8 @@ import CreditsPage from "../../features/account/CreditsPage/CreditsPage.jsx";
 import MembershipPage from "../../features/account/MembershipPage/MembershipPage.jsx";
 import AdminUsersPage from "../../features/admin/AdminUsersPage/AdminUsersPage.jsx";
 import AdminMembershipRequestsPage from "../../features/admin/AdminMembershipRequestsPage/AdminMembershipRequestsPage.jsx";
+import PromotionalCreditsPage from "../../features/management/PromotionalCreditsPage/PromotionalCreditsPage.jsx";
+import AdminCreditsPage from "../../features/admin/AdminCreditsPage/AdminCreditsPage.jsx";
 
 function App() {
   return (
@@ -23,6 +25,8 @@ function App() {
         <Route path="/iniciar-sesion" element={<LoginPage />} />
         <Route path="/admin/usuarios" element={<AdminUsersPage />} />
         <Route path="/admin/membresias" element={<AdminMembershipRequestsPage />} />
+        <Route path="/admin/creditos" element={<AdminCreditsPage />} />
+        <Route path="/gestion/establecimientos/:establecimientoId/creditos" element={<PromotionalCreditsPage />} />
         <Route path="/cuenta" element={<AccountPage />}>
           <Route index element={<AccountSummaryPage />} />
           <Route path="perfil" element={<ProfilePage />} />

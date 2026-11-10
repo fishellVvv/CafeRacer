@@ -1,7 +1,13 @@
 import { Router } from "express";
 import { HttpError } from "../../http/http-error.js";
-import { listEstablishments, getEstablishment } from "./establishments.controller.js";
-import { establishmentCreditsRouter } from "../credits/credits.routes.js";
+import { listEstablishments, getEstablishment, listAdminEstablishments } from "./establishments.controller.js";
+import { establishmentCreditsRouter, adminEstablishmentCreditsRouter } from "../credits/credits.routes.js";
+import { requireGeneralAdministrator } from "../../middleware/authorization.js";
+
+export const adminEstablishmentsRouter = Router();
+adminEstablishmentsRouter.use(requireGeneralAdministrator);
+adminEstablishmentsRouter.use(adminEstablishmentCreditsRouter);
+adminEstablishmentsRouter.get("/", listAdminEstablishments);
 
 export const establishmentsRouter = Router();
 

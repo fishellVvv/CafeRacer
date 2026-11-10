@@ -1,0 +1,6 @@
+.stack { display: grid; gap: var(--space-24); min-inline-size: 0; }
+.balance { color: var(--color-accent-text); font-size: var(--font-size-section); font-weight: var(--font-weight-bold); margin-block: var(--space-16); }
+.comment { min-inline-size: 0; inline-size: 100%; min-block-size: 6rem; resize: vertical; padding: var(--space-12); border: var(--stroke-default) solid var(--color-border-control); border-radius: var(--radius-8); color: var(--color-text-primary); background: var(--color-background); font: inherit; }
+.movements { list-style: none; margin: 0 0 var(--space-24); padding: 0; }
+.movements li { padding-block: var(--space-16); border-block-end: var(--stroke-default) solid var(--color-divider); }
+.movements h3 { font-weight: var(--font-weight-bold); }

@@ -8,8 +8,22 @@ const credentials = { email: " Person@example.test ", password: "  contraseña f
 const signal = new AbortController().signal, token = "x".repeat(43);
 
 describe("REC-02 returns limited to implemented private pages", () => {
+  it("returns to an exact promotional credits path according to the assigned management or administrative read permission", () => {
+    const destination = "/gestion/establecimientos/9007199254740993/creditos";
+    const manager = { ...user, administrativeRole: "establishment_manager", managedEstablishmentId: "9007199254740993" };
+    const search = loginPath(destination).slice("/iniciar-sesion".length);
+    expect(loginReturnPath(search, manager)).toBe(destination);
+    expect(loginReturnPath(search, { ...user, administrativeRole: "general_administrator" })).toBe(destination);
+    for (const context of [user, { ...manager, managedEstablishmentId: "1" }]) {
+      expect(loginReturnPath(search, context)).toBe("/cuenta");
+    }
+    for (const path of [destination + "?confirm=true", destination + "#send", destination + "/", "/gestion/establecimientos/01/creditos",
+      "/gestion/establecimientos/9223372036854775808/creditos", "/gestion/establecimientos/%31/creditos", "/gestion/establecimientos/1/../creditos"]) {
+      expect(loginReturnPath("?" + new URLSearchParams({ returnTo: path }), manager)).toBe("/cuenta");
+    }
+  });
   it("round-trips the implemented paths and checks current administrative permissions", () => {
-    for (const path of ["/cuenta", "/cuenta/perfil", "/cuenta/creditos", "/cuenta/membresia", "/admin/usuarios", "/admin/membresias"]) {
+    for (const path of ["/cuenta", "/cuenta/perfil", "/cuenta/creditos", "/cuenta/membresia", "/admin/usuarios", "/admin/membresias", "/admin/creditos"]) {
       const search = loginPath(path).slice("/iniciar-sesion".length);
       expect(new URLSearchParams(search).get("returnTo")).toBe(path);
       expect(loginReturnPath(search, { ...user, administrativeRole: "general_administrator" })).toBe(path);

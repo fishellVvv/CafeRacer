@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getCsrf } from "../../../../auth/auth.js";
 import { sessionKey } from "../../../../auth/session.js";
 import { membershipKey } from "../../../../account/membership.js";
-import { creditsKey } from "../../../../account/credits.js";
+import { creditsKey } from "../../../../credits.js";
 import { membershipMoney, planLabels, formatMembershipDate } from "../../../../membership.js";
 import { confirmMembershipRequest, listKey, membershipRequestsKey } from "../../requests.js";
 import shared from "../../../admin.module.css";

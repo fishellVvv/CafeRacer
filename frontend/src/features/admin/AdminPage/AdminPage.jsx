@@ -53,6 +53,7 @@ export default function AdminPage({ title, children }) {
       <nav className={styles.navigation} aria-label="Navegación de administración general">
         <NavLink className={styles.navLink} to="/admin/usuarios">Usuarios</NavLink>
         <NavLink className={styles.navLink} to="/admin/membresias">Membresías</NavLink>
+        <NavLink className={styles.navLink} to="/admin/creditos">Créditos</NavLink>
       </nav>
       <div className={styles.content}>{titleHeading}{children(session.data.user, accessError)}</div>
     </div> : <>{titleHeading}{pending ? <p role="status">Comprobando la sesión para acceder a la administración…</p>

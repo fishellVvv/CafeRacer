@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { BrowserRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../app/App/App.jsx";
-import { balanceKey } from "../../account/credits.js";
+import { balanceKey } from "../../credits.js";
 import { membershipKey } from "../../account/membership.js";
 
 const csrf = "x".repeat(43), newCsrf = "y".repeat(43);

@@ -3,16 +3,23 @@ export const credentialMessages = { email: "Introduce un correo electrónico vá
   password: "Utiliza entre 15 y 128 caracteres, sin recortar la contraseña." };
 export const contactMessages = { name: "Introduce tu nombre.", lastName: "Introduce tus apellidos.", phone: "Introduce tu teléfono." };
 
-const privateReturnPaths = ["/cuenta", "/cuenta/perfil", "/cuenta/creditos", "/cuenta/membresia", "/admin/usuarios", "/admin/membresias"];
+const privateReturnPaths = ["/cuenta", "/cuenta/perfil", "/cuenta/creditos", "/cuenta/membresia", "/admin/usuarios", "/admin/membresias", "/admin/creditos"];
+function promotionalEstablishment(pathname) {
+  const id = typeof pathname === "string" ? /^\/gestion\/establecimientos\/([1-9]\d*)\/creditos$/u.exec(pathname)?.[1] : null;
+  return isIdentifier(id) ? id : null;
+}
 
 export function loginPath(pathname) {
-  const returnTo = privateReturnPaths.includes(pathname) ? pathname : "/cuenta";
+  const returnTo = privateReturnPaths.includes(pathname) || promotionalEstablishment(pathname) ? pathname : "/cuenta";
   return "/iniciar-sesion?" + new URLSearchParams({ returnTo });
 }
 
 export function loginReturnPath(search, user) {
   const values = new URLSearchParams(search).getAll("returnTo");
   const destination = values.length === 1 ? values[0] : null;
+  const establishmentId = promotionalEstablishment(destination);
+  if (establishmentId) return user?.administrativeRole === "general_administrator" ||
+    (user?.administrativeRole === "establishment_manager" && user.managedEstablishmentId === establishmentId) ? destination : "/cuenta";
   // Accept only exact implemented paths after one query decoding pass. Never
   // normalize URLs, traversal segments, encoded paths, queries or fragments.
   return privateReturnPaths.includes(destination) &&

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link, useOutletContext } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { anonymousSession, replaceSession, sessionKey } from "../../auth/session.js";
-import { balanceOptions } from "../credits.js";
+import { balanceOptions } from "../../credits.js";
 import { membershipOptions, planLabels } from "../membership.js";
 import styles from "./AccountSummaryPage.module.css";
 

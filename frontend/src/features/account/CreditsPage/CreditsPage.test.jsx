@@ -5,7 +5,7 @@ import { BrowserRouter } from "react-router";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import App from "../../../app/App/App.jsx";
 import { anonymousSession, replaceSession, sessionKey } from "../../auth/session.js";
-import { balanceKey, movementsKey } from "../credits.js";
+import { balanceKey, movementsKey } from "../../credits.js";
 
 const user = { id: "25", name: "Eva", administrativeRole: null, managedEstablishmentId: null };
 const authenticated = { authenticated: true, user };

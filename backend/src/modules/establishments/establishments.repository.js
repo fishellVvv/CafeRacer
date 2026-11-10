@@ -1,5 +1,11 @@
 import { pool } from "../../db/pool.js";
 
+export async function listAdministrativeEstablishments() {
+  const { rows } = await pool.query(`SELECT est_id AS id,est_trade_name AS "tradeName",est_address AS address,est_active AS active
+    FROM public.establishments ORDER BY lower(est_trade_name) ASC,est_id ASC`);
+  return rows;
+}
+
 export async function listActiveEstablishments() {
   const { rows } = await pool.query(`
     SELECT est_id, est_trade_name, est_address, est_latitude, est_longitude

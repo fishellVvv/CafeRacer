@@ -7,7 +7,7 @@ import App from "../../../app/App/App.jsx";
 import { anonymousSession, replaceSession, sessionKey } from "../../auth/session.js";
 import { listKey, membershipRequestsKey } from "./requests.js";
 import { membershipKey } from "../../account/membership.js";
-import { balanceKey, movementsKey } from "../../account/credits.js";
+import { balanceKey, movementsKey } from "../../credits.js";
 
 const actor = { id: "25", name: "Ana", administrativeRole: "general_administrator", managedEstablishmentId: null };
 const authenticated = { authenticated: true, user: actor };

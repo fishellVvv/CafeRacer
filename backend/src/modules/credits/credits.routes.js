@@ -1,7 +1,7 @@
 import { Router, json } from "express";
 import { HttpError } from "../../http/http-error.js";
 import { runMembershipCredits, getOwnBalance, getAdminBalance, getAdminMovements, getOwnMovements, getPromotionalBalance, getPromotionalMovements, postCreditAdjustment, postPromotionalTransfer, getPromotionalRecipient } from "./credits.controller.js";
-import { requireGeneralAdministrator, requireAssignedManager } from "../../middleware/authorization.js";
+import { requireAssignedManager } from "../../middleware/authorization.js";
 
 export const membershipCreditsCronRouter = Router();
 membershipCreditsCronRouter.get("/membership-credits", runMembershipCredits);
@@ -24,7 +24,7 @@ adminCreditsRouter.post("/:id/credits/increases", json({ strict: false }), postC
 adminCreditsRouter.post("/:id/credits/decreases", json({ strict: false }), postCreditAdjustment(false));
 
 export const adminEstablishmentCreditsRouter = Router();
-adminEstablishmentCreditsRouter.use(requireGeneralAdministrator);
+// Mounted after requireGeneralAdministrator in the administrative establishments router.
 adminEstablishmentCreditsRouter.post("/:id/credits/increases", json({ strict: false }), postCreditAdjustment(true, true));
 adminEstablishmentCreditsRouter.post("/:id/credits/decreases", json({ strict: false }), postCreditAdjustment(false, true));
 // Express decodes identifiers before the controller can validate them.

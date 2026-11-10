@@ -90,6 +90,37 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F03/R04F
     } finally { restore?.(); await db?.close(); }
   });
 
+  it("API-145 lists exactly the authorized fields, including inactive establishments, with case-insensitive ordering and stable ties", async () => {
+    const created = [];
+    const admin = await login(), ordinary = await login("target"), manager = await login("manager");
+    const agent = request.agent(app), endpoint = "/api/v1/admin/establishments";
+    try {
+      for (const [name, active] of [["A-" + marker, true], ["a-" + marker, false], ["Z-" + marker, false]]) {
+        const row = (await db.owner.query(`INSERT INTO public.establishments(est_trade_name,est_address,est_active,est_latitude,est_longitude)
+          VALUES ($1,'Dirección de prueba',$2,37,-5) RETURNING est_id`, [name, active])).rows[0];
+        created.push(row.est_id);
+      }
+      const before = await db.snapshot(["establishments", ...tables]);
+      const response = await admin.agent.get(endpoint).expect(200).expect("Cache-Control", "no-store");
+      expect(response.body.items).toHaveLength(4);
+      expect(response.body.items.map(item => item.id)).toEqual([created[0], created[1], establishmentId, created[2]]);
+      for (const item of response.body.items) {
+        expect(Object.keys(item).sort()).toEqual(["active", "address", "id", "tradeName"]);
+        expect(typeof item.id).toBe("string"); expect(typeof item.tradeName).toBe("string"); expect(typeof item.address).toBe("string");
+      }
+      expect(response.body.items.filter(item => !item.active)).toHaveLength(3);
+      problem(await agent.get(endpoint).expect(401));
+      for (const context of [ordinary, manager]) problem(await context.agent.get(endpoint).expect(403));
+      for (const query of ["?page=1", "?active=true", "?sort=name&sort=id"]) problem(await admin.agent.get(endpoint + query).expect(400));
+      await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_id=$1", [users.get("admin")]);
+      try { problem(await admin.agent.get(endpoint).expect(401)); }
+      finally { await db.owner.query("UPDATE public.users SET usr_active=true WHERE usr_id=$1", [users.get("admin")]); }
+      expect(await db.snapshot(["establishments", ...tables])).toEqual(before);
+    } finally {
+      if (created.length) await db.owner.query("DELETE FROM public.establishments WHERE est_id=ANY($1::bigint[])", [created]);
+    }
+  });
+
   it.each([false, true])("increments and reduces the real %s promotional account, preserving immutable movements and a single audit each", async promotional => {
     const admin = await login();
     // A deactivated personal holder and an inactive establishment can still receive administrative adjustments.

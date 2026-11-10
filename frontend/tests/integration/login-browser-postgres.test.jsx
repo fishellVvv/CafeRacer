@@ -18,7 +18,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
   const email = "login-browser-" + randomUUID() + "@example.test";
   const updatedEmail = "updated-" + email, recoveredEmail = "recovered-" + email;
   const membershipEmail = "membership-" + email, membershipAdminEmail = "admin-" + membershipEmail;
-  const fixtureEmails = [email, updatedEmail, recoveredEmail, membershipEmail, membershipAdminEmail];
+  const creditsManagerEmail = "manager-credits-" + email, creditsRecipientEmail = "recipient-credits-" + email, creditsAdminEmail = "admin-credits-" + email;
+  const fixtureEmails = [email, updatedEmail, recoveredEmail, membershipEmail, membershipAdminEmail, creditsManagerEmail, creditsRecipientEmail, creditsAdminEmail];
+  const creditEstablishments = [];
   const password = "  contraseña ficticia 🔑  ";
   const cookieId = value => decodeURIComponent(value).slice(2).split(".")[0];
   const priorLogLevel = process.env.LOG_LEVEL;
@@ -56,25 +58,30 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       if (store) await store.close();
       if (pool) await pool.end();
       if (db?.before) {
+        let ids = [];
         await db.owner.query("BEGIN");
         try {
           const { rows } = await db.owner.query("SELECT usr_id,usr_name,usr_phone FROM public.users WHERE usr_email=ANY($1::text[])", [fixtureEmails]);
           for (const row of rows) {
-            expect(["Eva ficticia", "Eva perfil 李", "Socia REC-03", "Admin REC-03"]).toContain(row.usr_name);
+            expect(["Eva ficticia", "Eva perfil 李", "Socia REC-03", "Admin REC-03", "Gestor I04.5", "Beneficiaria I04.5", "Admin I04.5"]).toContain(row.usr_name);
             expect(["+34 (000) 123-456", "+34 (000) ext. 9", "+34 000"]).toContain(row.usr_phone);
           }
-          const ids = rows.map(row => row.usr_id);
+          ids = rows.map(row => row.usr_id);
+          await db.owner.query(`DELETE FROM public.operation_records WHERE orc_cmv_id IN
+            (SELECT cmv_id FROM public.credit_movements WHERE cmv_cac_id IN
+              (SELECT cac_id FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[]) OR cac_est_id=ANY($2::bigint[])))`, [ids, creditEstablishments]);
           await db.owner.query("DELETE FROM public.operation_records WHERE orc_mbr_id IN (SELECT mbr_id FROM public.memberships WHERE mbr_usr_id=ANY($1::bigint[]))", [ids]);
-          await db.owner.query("DELETE FROM public.credit_movements WHERE cmv_cac_id IN (SELECT cac_id FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[]))", [ids]);
+          await db.owner.query("DELETE FROM public.credit_movements WHERE cmv_cac_id IN (SELECT cac_id FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[]) OR cac_est_id=ANY($2::bigint[]))", [ids, creditEstablishments]);
           await db.owner.query("DELETE FROM public.membership_periods WHERE mpe_mbr_id IN (SELECT mbr_id FROM public.memberships WHERE mbr_usr_id=ANY($1::bigint[]))", [ids]);
           await db.owner.query("DELETE FROM public.membership_requests WHERE mrq_usr_id=ANY($1::bigint[])", [ids]);
           await db.owner.query("DELETE FROM public.memberships WHERE mbr_usr_id=ANY($1::bigint[])", [ids]);
-          await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[])", [ids]);
+          await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[]) OR cac_est_id=ANY($2::bigint[])", [ids, creditEstablishments]);
           await db.owner.query("DELETE FROM public.users WHERE usr_id=ANY($1::bigint[])", [ids]);
+          if (creditEstablishments.length) await db.owner.query("DELETE FROM public.establishments WHERE est_id=ANY($1::bigint[])", [creditEstablishments]);
           await db.owner.query("DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[]) OR sess->'user'->>'id'=ANY($2::text[])", [[...sessions], ids]);
           await db.owner.query("COMMIT");
         } catch (error) { await db.owner.query("ROLLBACK"); throw error; }
-        await db.clearRequestLimits({ emails: fixtureEmails });
+        await db.clearRequestLimits({ emails: fixtureEmails, actorIds: ids });
         await db.verifyRestored({ registeredUsers: true });
         const remainingSessions = (await db.owner.query("SELECT count(*)::int AS n FROM public.http_sessions")).rows[0].n;
         expect(remainingSessions).toBe(0);
@@ -85,6 +92,126 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       if (db) await db.close();
     }
   });
+
+  it("IF-25/IF-29 credits through navigation, real HTTP/PostgreSQL and desktop/mobile Chrome", async () => {
+    const { hashPassword } = await import("../../../backend/src/security/passwords.js");
+    const hash = await hashPassword(password), users = [];
+    for (const [name, address, role] of [["Gestor I04.5", creditsManagerEmail, "establishment_manager"],
+      ["Beneficiaria I04.5", creditsRecipientEmail, null], ["Admin I04.5", creditsAdminEmail, "general_administrator"]]) {
+      const id = (await db.owner.query(`INSERT INTO public.users(usr_name,usr_last_name,usr_phone,usr_email,usr_password_hash,usr_administrative_role)
+        VALUES ($1,'Prueba','+34 000',$2,$3,$4) RETURNING usr_id`, [name, address, hash, role])).rows[0].usr_id;
+      users.push(id); await db.owner.query("INSERT INTO public.credit_accounts(cac_usr_id) VALUES ($1)", [id]);
+    }
+    const names = ["Créditos I04.5 · Centro", "Créditos I04.5 · Local inactivo"];
+    for (const [index, name] of names.entries()) {
+      const id = (await db.owner.query(`INSERT INTO public.establishments(est_trade_name,est_address,est_active,est_latitude,est_longitude)
+        VALUES ($1,'Dirección de prueba',$2,37,-5) RETURNING est_id`, [name, index === 0])).rows[0].est_id;
+      creditEstablishments.push(id); await db.owner.query("INSERT INTO public.credit_accounts(cac_est_id) VALUES ($1)", [id]);
+    }
+    const [establishmentId, inactiveId] = creditEstablishments;
+    await db.owner.query("UPDATE public.users SET usr_est_managed_id=$1 WHERE usr_id=$2", [establishmentId, users[0]]);
+    const managerContext = await browser.newContext(), adminContext = await browser.newContext();
+    const manager = await managerContext.newPage(), administrator = await adminContext.newPage();
+    const errors = [], transfers = [], adjustments = [];
+    for (const page of [manager, administrator]) page.on("pageerror", error => errors.push(error.name));
+    manager.on("request", request => { if (request.method() === "POST" && new URL(request.url()).pathname.endsWith("/transfers")) transfers.push(request); });
+    administrator.on("request", request => { if (request.method() === "POST" && /\/credits\/(?:increases|decreases)$/u.test(new URL(request.url()).pathname)) adjustments.push(request); });
+    async function login(page, address) {
+      await page.goto(origin + "/iniciar-sesion");
+      await page.getByLabel("Correo electrónico", { exact: true }).fill(address); await page.getByLabel("Contraseña", { exact: true }).fill(password);
+      await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+      await page.getByRole("heading", { name: "Mi cuenta", exact: true }).waitFor();
+    }
+    async function capture(page, state, width) {
+      await page.setViewportSize({ width, height: 900 }); await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await page.screenshot({ path: repoPath(`frontend/test-results/i045-${state}-${width}.png`), fullPage: true });
+    }
+    async function prepareAdjustment(amount, reason, comment, increase = true) {
+      if (!increase) await administrator.getByRole("button", { name: "Reducir créditos", exact: true }).click();
+      await administrator.getByLabel("Cantidad de créditos", { exact: true }).fill(String(amount));
+      await administrator.getByLabel("Motivo del ajuste", { exact: true }).selectOption(reason);
+      await administrator.getByLabel("Comentario justificativo", { exact: true }).fill(comment);
+      await administrator.getByRole("button", { name: "Revisar ajuste", exact: true }).click();
+      await administrator.getByRole("button", { name: "Confirmar ajuste", exact: true }).waitFor();
+    }
+    try {
+      await login(administrator, creditsAdminEmail);
+      await administrator.getByRole("link", { name: "Ajustes de créditos", exact: true }).click();
+      await administrator.getByRole("button", { name: "Establecimientos", exact: true }).click();
+      await administrator.getByRole("button", { name: `Seleccionar ${names[0]}`, exact: true }).click();
+      await administrator.getByRole("region", { name: names[0], exact: true }).getByText("0 créditos", { exact: true }).waitFor();
+      await prepareAdjustment(1000, "promotion", "Dotación integrada I04.5");
+      for (const width of [1440, 390]) await capture(administrator, "admin-review", width);
+      await administrator.getByRole("button", { name: "Cancelar revisión", exact: true }).click(); expect(adjustments).toHaveLength(0);
+      await administrator.getByRole("button", { name: "Revisar ajuste", exact: true }).click();
+      const fundedResponse = administrator.waitForResponse(response => new URL(response.url()).pathname.endsWith("/credits/increases") && response.request().method() === "POST");
+      await administrator.getByRole("button", { name: "Confirmar ajuste", exact: true }).click(); expect((await fundedResponse).status()).toBe(201);
+      await administrator.getByRole("heading", { name: "Ajuste confirmado", exact: true }).waitFor(); expect(adjustments).toHaveLength(1);
+      expect(adjustments[0].postDataJSON()).toEqual({ amount: 1000, reasonType: "promotion", comment: "Dotación integrada I04.5" });
+      expect(adjustments[0].headers()["x-csrf-token"]).toMatch(/^[A-Za-z0-9_-]{43}$/u);
+
+      await login(manager, creditsManagerEmail);
+      await manager.getByRole("link", { name: "Créditos promocionales", exact: true }).click();
+      await manager.getByRole("region", { name: "Saldo promocional disponible", exact: true }).getByText("1000 créditos", { exact: true }).waitFor();
+      await manager.getByLabel("Correo electrónico exacto del beneficiario").fill(creditsRecipientEmail);
+      const identified = manager.waitForResponse(response => new URL(response.url()).pathname.endsWith("/credits/recipients"));
+      await manager.getByRole("button", { name: "Identificar beneficiario", exact: true }).click();
+      expect(await (await identified).json()).toEqual({ id: users[1], name: "Beneficiaria I04.5", lastName: "Prueba" });
+      await manager.getByText(/Beneficiario identificado: Beneficiaria I04.5/u).waitFor();
+      await manager.getByLabel("Cantidad de créditos", { exact: true }).fill("150");
+      await manager.getByLabel("Concepto de la recompensa").fill("Recompensa integrada I04.5");
+      for (const width of [1440, 390]) await capture(manager, "manager-form", width);
+      await manager.getByRole("button", { name: "Revisar transferencia", exact: true }).click();
+      for (const width of [1440, 390]) await capture(manager, "manager-review", width);
+      let upstreamTransfer;
+      await manager.route("**/api/v1/establishments/*/credits/transfers", async route => {
+        const response = await route.fetch(); expect(response.status()).toBe(201); upstreamTransfer = await response.json(); await route.abort("failed");
+      });
+      await manager.getByRole("button", { name: "Confirmar transferencia", exact: true }).click();
+      await manager.getByRole("button", { name: "Recuperar esta transferencia", exact: true }).waitFor();
+      expect(transfers).toHaveLength(1); expect(await manager.getByRole("heading", { name: "Transferencia confirmada", exact: true }).count()).toBe(0);
+      await capture(manager, "manager-uncertain", 1440);
+      await manager.unroute("**/api/v1/establishments/*/credits/transfers");
+      const recoveredResponse = manager.waitForResponse(response => new URL(response.url()).pathname.endsWith("/credits/transfers") && response.request().method() === "POST");
+      await manager.getByRole("button", { name: "Recuperar esta transferencia", exact: true }).click();
+      const recovered = await recoveredResponse; expect(recovered.status()).toBe(200); expect(await recovered.json()).toEqual(upstreamTransfer);
+      await manager.getByRole("heading", { name: "Transferencia confirmada", exact: true }).waitFor();
+      expect(transfers).toHaveLength(2); expect(transfers[1].postDataJSON()).toEqual(transfers[0].postDataJSON());
+      for (const width of [1440, 390]) await capture(manager, "manager-confirmed", width);
+      expect((await db.owner.query("SELECT cmv_direction,cmv_amount,cmv_balance_after FROM public.credit_movements WHERE cmv_transfer_operation_id=$1 ORDER BY cmv_direction", [upstreamTransfer.transferOperationId])).rows)
+        .toEqual([{ cmv_direction: "credit", cmv_amount: 150, cmv_balance_after: 150 }, { cmv_direction: "debit", cmv_amount: 150, cmv_balance_after: 850 }]);
+      expect((await db.owner.query(`SELECT count(*)::int AS n FROM public.operation_records record JOIN public.credit_movements movement ON movement.cmv_id=record.orc_cmv_id
+        WHERE record.orc_operation_type='promotional_transfer' AND movement.cmv_transfer_operation_id=$1`, [upstreamTransfer.transferOperationId])).rows[0].n).toBe(1);
+      await manager.goto(origin + `/gestion/establecimientos/${inactiveId}/creditos`);
+      await manager.getByRole("alert").filter({ hasText: "Acceso denegado" }).waitFor(); await capture(manager, "manager-denied", 390);
+
+      await administrator.getByRole("button", { name: "Actualizar saldo e historial", exact: true }).click();
+      await administrator.getByRole("region", { name: names[0], exact: true }).getByText("850 créditos", { exact: true }).waitFor();
+      await administrator.getByRole("button", { name: `Seleccionar ${names[1]}`, exact: true }).click();
+      await administrator.getByText(/Titular inactivo/u).waitFor();
+      await prepareAdjustment(100, "promotion", "Dotación local inactivo");
+      await administrator.getByRole("button", { name: "Confirmar ajuste", exact: true }).click();
+      await administrator.getByRole("heading", { name: "Ajuste confirmado", exact: true }).waitFor();
+      for (const width of [1440, 390]) await capture(administrator, "admin-confirmed", width);
+      await administrator.getByRole("button", { name: "Preparar otro ajuste", exact: true }).click();
+      await prepareAdjustment(25, "correction", "Rectificación integrada incierta", false);
+      await administrator.route("**/api/v1/admin/establishments/*/credits/decreases", async route => {
+        const response = await route.fetch(); expect(response.status()).toBe(201); await route.abort("failed");
+      });
+      await administrator.getByRole("button", { name: "Confirmar ajuste", exact: true }).click();
+      await administrator.getByRole("button", { name: "Consultar estado del ajuste", exact: true }).waitFor();
+      expect(adjustments).toHaveLength(3); expect(await administrator.getByRole("heading", { name: "Ajuste confirmado", exact: true }).count()).toBe(0);
+      await administrator.getByRole("button", { name: "Consultar estado del ajuste", exact: true }).click();
+      await administrator.getByText(/Estos datos no confirman por sí solos/u).waitFor(); expect(adjustments).toHaveLength(3);
+      for (const width of [1440, 390]) await capture(administrator, "admin-uncertain", width);
+      expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_est_id=$1", [inactiveId])).rows).toEqual([{ cac_balance: 75 }]);
+      const readOnly = await adminContext.newPage();
+      await readOnly.goto(origin + `/gestion/establecimientos/${establishmentId}/creditos`);
+      await readOnly.getByText(/Consulta administrativa/u).waitFor(); expect(await readOnly.getByLabel("Cantidad de créditos", { exact: true }).count()).toBe(0); await readOnly.close();
+      expect(errors).toEqual([]);
+    } finally { await managerContext.close(); await adminContext.close(); }
+  }, 60000);
 
   it("REC-03 requests, confirms and reads membership and credits through React, real HTTP and PostgreSQL", async () => {
     const personalContext = await browser.newContext(), administrativeContext = await browser.newContext();
