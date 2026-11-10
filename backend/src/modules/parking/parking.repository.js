@@ -12,6 +12,11 @@ export async function findParkingEstablishment(id, client = pool) {
   return (await client.query("SELECT est_id,est_active FROM public.establishments WHERE est_id=$1", [id])).rows[0];
 }
 
+// Root discovery only; confirmation must lock and revalidate this relationship.
+export async function findParkingBlockEstablishment(client, blockId) {
+  return (await client.query("SELECT pbl_est_id FROM public.parking_blocks WHERE pbl_id=$1", [blockId])).rows[0]?.pbl_est_id;
+}
+
 export async function lockParkingEstablishments(client, ids) {
   return (await client.query(`SELECT est_id,est_active FROM public.establishments
     WHERE est_id=ANY($1::bigint[]) ORDER BY est_id FOR SHARE`, [ids])).rows;
