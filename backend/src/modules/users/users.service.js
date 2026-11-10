@@ -26,7 +26,7 @@ export async function getUser(id) {
   return row ? toAdminUser(row) : null;
 }
 
-async function lockAdministrativeContext(client, context, sid, targetId) {
+export async function lockAdministrativeContext(client, context, sid, targetId) {
   const rows = await lockAdministrationUsers(client, context.id, targetId);
   const actor = rows.find(row => row.usr_id === context.id);
   if (!actor?.usr_active || actor.usr_administrative_role !== context.administrativeRole ||

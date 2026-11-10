@@ -835,6 +835,41 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R03 / membe
     } finally { await clearConfirmations(); }
   });
 
+  it("coordinates a real automatic allocation and administrative reduction without changing membership allocation totals", async () => {
+    try {
+      const admin = await requestContext("expired");
+      const held = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
+      const original = creditsRepository.lockPersonalCreditAccount;
+      let calls = 0;
+      vi.spyOn(creditsRepository, "lockPersonalCreditAccount").mockImplementation(async (...args) => {
+        const index = calls++;
+        if (index === 1) waiting.resolve((await args[0].query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+        const account = await original(...args);
+        if (index === 0) { held.resolve(); await release.promise; }
+        return account;
+      });
+      const automatic = allocate(users.get("active"), "2030-10-01"); let reduction;
+      try {
+        await held.promise;
+        reduction = admin.agent.post(`/api/v1/admin/users/${users.get("active")}/credits/decreases`)
+          .set("Origin", origin).set("X-CSRF-Token", admin.token)
+          .send({ amount: 200, reasonType: "correction", comment: "Corrección controlada." }).then(response => response);
+        await waitForLock(await waiting.promise);
+      } finally { release.resolve(); }
+      expect(await automatic).toBe(1200);
+      expect((await reduction).status).toBe(201); expect((await reduction).body.balanceAfter).toBe(1000);
+      expect(await allocate(users.get("active"), "2030-10-01")).toBe(0);
+      expect((await db.owner.query("SELECT cmv_operation_type,cmv_amount,cmv_balance_after,cmv_origin,cmv_usr_responsible_id FROM public.credit_movements ORDER BY cmv_id")).rows)
+        .toEqual([{ cmv_operation_type: "membership_allocation", cmv_amount: 1200, cmv_balance_after: 1200, cmv_origin: "system", cmv_usr_responsible_id: null },
+          { cmv_operation_type: "admin_decrease", cmv_amount: 200, cmv_balance_after: 1000, cmv_origin: "human", cmv_usr_responsible_id: users.get("expired") }]);
+    } finally {
+      await db.owner.query(`DELETE FROM public.operation_records WHERE orc_cmv_id IN
+        (SELECT cmv_id FROM public.credit_movements WHERE cmv_cac_id IN
+          (SELECT cac_id FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[])))`, [[...users.values()]]);
+      await clearConfirmations();
+    }
+  });
+
   it("serializes two real overlapping confirmations with exactly one period, allocation and audit", async () => {
     try {
       const pending = (await post(await requestContext("initial")).expect(201)).body;

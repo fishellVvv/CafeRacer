@@ -28,10 +28,26 @@ export async function sumMembershipAllocations(client, accountId, month) {
   return row.assigned;
 }
 
-export async function increaseMembershipBalance(client, accountId, amount) {
+export async function changeCreditBalance(client, accountId, amount) {
   const { rows: [row] } = await client.query(`UPDATE public.credit_accounts SET cac_balance=cac_balance+$2
     WHERE cac_id=$1 RETURNING cac_balance`, [accountId, amount]);
   return row.cac_balance;
+}
+
+export async function lockEstablishmentCreditAccount(client, establishmentId) {
+  const { rows: [row] } = await client.query(`SELECT cac_id,cac_balance FROM public.credit_accounts
+    WHERE cac_est_id=$1 FOR NO KEY UPDATE`, [establishmentId]);
+  return row;
+}
+
+export async function insertAdministrativeCreditMovement(client, { accountId, actorId, increase, amount, balanceAfter, reasonType, comment }) {
+  const { rows: [row] } = await client.query(`INSERT INTO public.credit_movements
+    (cmv_cac_id,cmv_occurred_at,cmv_operation_type,cmv_direction,cmv_amount,cmv_balance_after,
+     cmv_concept,cmv_origin,cmv_usr_responsible_id,cmv_reason_type,cmv_comment)
+    VALUES ($1,clock_timestamp(),$2,$3,$4,$5,$6,'human',$7,$8,$9) RETURNING *`,
+  [accountId, increase ? "admin_increase" : "admin_decrease", increase ? "credit" : "debit", amount,
+    balanceAfter, increase ? "Incremento administrativo" : "Reducción administrativa", actorId, reasonType, comment]);
+  return row;
 }
 
 export async function insertMembershipAllocation(client, { accountId, periodId, month, amount, balanceAfter, actorId, now }) {

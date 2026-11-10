@@ -3,6 +3,27 @@ import { timingSafeEqual } from "node:crypto";
 import { HttpError } from "../../http/http-error.js";
 import { validateId, validateEmptyQuery, validatePaginationQuery } from "../../http/validation.js";
 import { processMembershipCredits, getPersonalBalance, getUserBalance, getUserMovements, getPersonalMovements, getEstablishmentBalance, getEstablishmentMovements, CreditAuthenticationError, CreditAccountNotFoundError, CreditAuthorizationError } from "./credits.service.js";
+import { adjustCredits, InsufficientCreditsError } from "./credits.service.js";
+import { validateCreditAdjustment } from "./credits.validation.js";
+import { ProfileAuthenticationError, UserNotFoundError } from "../users/users.service.js";
+
+export function postCreditAdjustment(increase, promotional = false) {
+  return async (req, res) => {
+    const id = validateId(req.params.id);
+    validateEmptyQuery(req);
+    if (!req.is("application/json")) throw new HttpError(415, "Se requiere contenido JSON.");
+    const data = validateCreditAdjustment(req.body);
+    try { res.status(201).json(await adjustCredits(req.session.user, req.sessionID, id, data, increase, promotional)); }
+    catch (error) {
+      // A revoked session must not be saved again after the transaction waited for locks.
+      req.session = null;
+      if (error instanceof ProfileAuthenticationError) throw new HttpError(401, "Se requiere una sesión autenticada válida.");
+      if (error instanceof UserNotFoundError) throw new HttpError(404, "No se ha encontrado el usuario indicado.");
+      if (error instanceof InsufficientCreditsError) throw new HttpError(409, "El saldo disponible no permite realizar la reducción.");
+      creditError(error);
+    }
+  };
+}
 
 export async function runMembershipCredits(req, res, next) {
   res.set("Cache-Control", "no-store");

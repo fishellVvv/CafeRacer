@@ -1,11 +1,45 @@
-import { currentSessionUser } from "../auth/auth.service.js";
+import { currentSessionUser, isSessionContext } from "../auth/auth.service.js";
 import { pool } from "../../db/pool.js";
 import { findPersonalCreditAccount, findEstablishmentCreditAccount, listCreditMovements } from "./credits.repository.js";
 import { toCreditMovement } from "./credits.mapper.js";
-import { listMembershipAllocationMonths, lockPersonalCreditAccount, sumMembershipAllocations, increaseMembershipBalance, insertMembershipAllocation } from "./credits.repository.js";
+import { listMembershipAllocationMonths, lockPersonalCreditAccount, sumMembershipAllocations, changeCreditBalance, insertMembershipAllocation, lockEstablishmentCreditAccount, insertAdministrativeCreditMovement } from "./credits.repository.js";
+import { lockAdministrativeContext, ProfileAuthenticationError } from "../users/users.service.js";
+import { lockManagedEstablishment } from "../users/users.repository.js";
+import { recordCreditAdjustment } from "../audit/audit.service.js";
 import { calculateMembershipAllocation } from "./credits.calculations.js";
 import { listConfirmedPeriods } from "../memberships/memberships.repository.js";
 import { membershipDate } from "../memberships/memberships.calculations.js";
+
+export class InsufficientCreditsError extends Error {}
+
+export async function adjustCredits(context, sid, targetId, data, increase, promotional = false) {
+  if (!isSessionContext(context) || context.administrativeRole !== "general_administrator") throw new ProfileAuthenticationError();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+    // Establishment roots precede sorted user roots, then the acting session and credit account.
+    // Inactive holders remain valid administrative targets; only the actor must be active.
+    const exists = !promotional || await lockManagedEstablishment(client, targetId);
+    const { validSession } = await lockAdministrativeContext(client, context, sid, promotional ? context.id : targetId);
+    if (!exists) throw new CreditAccountNotFoundError();
+    const account = promotional ? await lockEstablishmentCreditAccount(client, targetId)
+      : await lockPersonalCreditAccount(client, targetId);
+    if (!validSession()) throw new ProfileAuthenticationError();
+    if (!account) throw new CreditAccountNotFoundError();
+    if (!increase && account.cac_balance < data.amount) throw new InsufficientCreditsError();
+    const balanceAfter = await changeCreditBalance(client, account.cac_id, increase ? data.amount : -data.amount);
+    const movement = await insertAdministrativeCreditMovement(client, { ...data, accountId: account.cac_id,
+      actorId: context.id, increase, balanceAfter });
+    await recordCreditAdjustment(client, context.id, movement, increase);
+    if (!validSession()) throw new ProfileAuthenticationError();
+    await client.query("COMMIT");
+    return toCreditMovement(movement);
+  } catch (error) {
+    // Adjustments have no reusable operation identity: never retry an uncertain result.
+    await client.query("ROLLBACK");
+    throw error;
+  } finally { client.release(); }
+}
 
 export async function processMembershipCredits() {
   const now = new Date(), currentMonth = membershipDate(now).slice(0, 7) + "-01";
@@ -44,7 +78,7 @@ export async function assignMembershipCredits(client, account, userId, now, acto
   const end = new Date(Date.UTC(year, number, 1)).toISOString().slice(0, 10);
   const associated = periods.filter(period => period.startDate < end && period.endDate > month)
     .sort((a, b) => a.startDate === b.startDate ? BigInt(a.id) < BigInt(b.id) ? -1 : 1 : a.startDate > b.startDate ? -1 : 1)[0];
-  const balanceAfter = await increaseMembershipBalance(client, account.cac_id, amount);
+  const balanceAfter = await changeCreditBalance(client, account.cac_id, amount);
   await insertMembershipAllocation(client, { accountId: account.cac_id, periodId: associated.id, month, amount, balanceAfter, actorId, now });
   return amount;
 }

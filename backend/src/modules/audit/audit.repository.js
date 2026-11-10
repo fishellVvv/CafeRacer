@@ -11,3 +11,10 @@ export async function insertMembershipOperation(client, { actorId, membershipId,
     VALUES ($1,'confirm_membership','human',$2,$3,'Confirmación de membresía',$4::jsonb)`,
   [now, actorId, membershipId, JSON.stringify({ periodId })]);
 }
+
+export async function insertCreditOperation(client, { actorId, movementId, increase, now }) {
+  await client.query(`INSERT INTO public.operation_records
+    (orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_cmv_id)
+    VALUES ($1,$2,'human',$3,$4)`,
+  [now, increase ? "credit_increase" : "credit_decrease", actorId, movementId]);
+}

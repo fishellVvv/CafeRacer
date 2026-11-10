@@ -1,4 +1,9 @@
-import { insertUserOperation, insertMembershipOperation } from "./audit.repository.js";
+import { insertUserOperation, insertMembershipOperation, insertCreditOperation } from "./audit.repository.js";
+
+export async function recordCreditAdjustment(client, actorId, movement, increase) {
+  // The immutable movement already explains the amount, reason, comment and resulting balance.
+  await insertCreditOperation(client, { actorId, movementId: movement.cmv_id, increase, now: movement.cmv_occurred_at });
+}
 
 export async function recordMembershipConfirmation(client, actorId, membershipId, periodId, now) {
   // Remaining details are reconstructed through the immutable period and its request.
