@@ -1410,7 +1410,7 @@ La implementación requerirá validación de la membresía, disponibilidad, capa
 
 ### CU-13 · Reservar una plaza de aparcamiento
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** DEFINIDO FUNCIONALMENTE — CONSULTA PREVIA IMPLEMENTADA Y VERIFICADA LOCALMENTE EN I05.1; CONFIRMACIÓN Y CONSUMO DE CRÉDITOS PENDIENTES DE I05.4
 
 | Campo                   | Descripción                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------------- |
@@ -1486,11 +1486,11 @@ Entidades conceptuales: usuario, establecimiento, bloque de aparcamiento, reserv
 - Selección de bloque y confirmación de reserva.
 - Presentación del resultado.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** véase 2.5; consulta IF-18 implementada en I05.1, selección/confirmación de reserva y su resultado pendientes de I05.4.
 
 #### CU-13 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+La consulta previa de disponibilidad e IF-18 se implementan en I05.1 según el [estado de API-B08](api/b08_aparcamiento.md#estado-de-implementación-al-cierre-de-i051). La confirmación, duplicidad, aforo y consumo coordinados por el servicio de reservas permanecen pendientes; este caso de uso no se declara completo.
 
 Se requerirá consultar la disponibilidad efectiva de los bloques y aplicar comprobaciones de horario, capacidad, duplicidad y saldo antes de confirmar la reserva.
 
@@ -2092,7 +2092,7 @@ Cada punto conserva coordenadas propias obligatorias y orden único dentro de la
 
 ### CU-20 · Gestionar bloques de aparcamiento
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** DEFINIDO FUNCIONALMENTE — CONSULTA, ALTA Y EDICIÓN IMPLEMENTADAS Y VERIFICADAS LOCALMENTE EN I05.1; CANCELACIÓN COMPLETA Y REINTEGROS PENDIENTES DE I05.6
 
 | Campo                   | Descripción                                    |
 | ----------------------- | ---------------------------------------------- |
@@ -2159,7 +2159,7 @@ Cada bloque representa una fecha, una franja horaria, una capacidad de plazas ge
 
 Entidades conceptuales: establecimiento, bloque de aparcamiento, reserva, usuario, saldo y movimientos de créditos.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); I05.1 implementa consultas y escritura de bloques, con cancelación completa y reintegros pendientes de I05.6.
 
 #### CU-20 · Interfaces implicadas
 
@@ -2167,11 +2167,11 @@ Entidades conceptuales: establecimiento, bloque de aparcamiento, reserva, usuari
 - Formulario de creación y edición.
 - Acción de cancelación y consulta de su resultado.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** véase 2.5; listado, detalle, creación y edición de IF-23 implementados en I05.1, con cancelación completa pendiente de I05.6.
 
 #### CU-20 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+El módulo backend `parking` e IF-23 implementan consulta, creación y edición en I05.1, con el [alcance y límites de API-B08](api/b08_aparcamiento.md#estado-de-implementación-al-cierre-de-i051). Se reutilizan sesión, autorización, validación y auditoría compartidas; las protecciones con confirmadas se prueban mediante fixtures. La cancelación completa y su integración con reservas/créditos permanecen pendientes de I05.6; este caso de uso no se declara completo.
 
 La implementación deberá validar franjas horarias, solapamientos, capacidad, permisos y cambios sobre bloques con reservas.
 

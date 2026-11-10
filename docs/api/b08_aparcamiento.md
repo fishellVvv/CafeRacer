@@ -2,7 +2,7 @@
 
 [Documento principal](../09_contratos_api.md) · [Mapa de bloques](../09_contratos_api.md#42-mapa-general-de-bloques) · [Seguimiento de API-B08](../09_contratos_api.md#410-seguimiento-interno-de-api-b08) · [Registro de decisiones](../09_contratos_api.md#6-registro-general-de-decisiones-y-aspectos-pendientes)
 
-**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-205–API-222 están CONFIRMADAS. Implementación, despliegue y pruebas PENDIENTES.
+**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-205–API-222 están CONFIRMADAS. API-205–API-216 implementadas y verificadas localmente en I05.1; API-220/API-221 con cobertura parcial. API-217–API-219, integración con reservas y reintegros y despliegue pendientes. Véase el [estado de implementación](#estado-de-implementación-al-cierre-de-i051).
 
 ## Índice del bloque
 
@@ -12,6 +12,7 @@
 - [API-B08.4 · Edición y protección por reservas](#api-b084--edición-y-protección-por-reservas)
 - [API-B08.5 · Cancelación completa e historial](#api-b085--cancelación-completa-e-historial)
 - [API-B08.6 · Integridad, concurrencia y cierre](#api-b086--integridad-concurrencia-y-cierre)
+- [Estado de implementación al cierre de I05.1](#estado-de-implementación-al-cierre-de-i051)
 
 ## Convenciones y alcance compartidos
 
@@ -80,7 +81,7 @@ Dos bloques no cancelados del mismo establecimiento no pueden tener intervalos s
 
 Una creación, edición o reasignación que cause un solapamiento devuelve `409 Conflict`, sin cambios. Finalizar una franja no la excluye por sí solo: la condición es no estar cancelada, no ser futura.
 
-Se conserva la [exclusión GiST de 5.3.11](../05_modelo_de_datos.md#5311-exclusión-temporal-de-aparcamiento), que combina establecimiento y `tstzrange` con `[)` y depende de `btree_gist`, sin añadir columnas. La materialización, extensión, privilegios y pruebas siguen pendientes. Una consulta previa aislada no sustituye esa garantía concurrente ni comprueba el aforo.
+Se conserva la [exclusión GiST de 5.3.11](../05_modelo_de_datos.md#5311-exclusión-temporal-de-aparcamiento), que combina establecimiento y `tstzrange` con `[)` y depende de `btree_gist`, sin añadir columnas. I05.1 reutiliza la materialización y los permisos existentes y verifica conflictos concurrentes con PostgreSQL real; no requiere una migración nueva. Una consulta previa aislada no sustituye esa garantía concurrente ni comprueba el aforo. La coordinación con la futura confirmación de reservas permanece pendiente.
 
 ### API-210 · Validaciones y límites
 
@@ -169,7 +170,7 @@ Se reutilizan [API-140–API-142](b04_sistema_de_creditos.md#api-140--consumo-de
 
 Se conserva la exclusión GiST de solapamientos y la coordinación compartida de aforo, protección de horarios/establecimiento/coste y cancelación completa frente a confirmaciones concurrentes. Se revalidan permisos, estado, confirmadas y disponibilidad dentro de la operación coordinada; las invariantes no dependen de lecturas previas aisladas ni de contadores persistidos.
 
-AT-21 mantiene una conexión `pg` compartida y una transacción por actuación funcional, aislamiento inicial `READ COMMITTED`, bloqueos explícitos, revalidación y reintentos controlados. La extensión `btree_gist`, su materialización, la configuración y el [protocolo global de 5.4.11](../05_modelo_de_datos.md#5411-propuesta-común-de-orden-de-bloqueos-y-dependencias) siguen pendientes de validación. No se añaden tablas, estados intermedios ni otro protocolo. Las restricciones y la consistencia deberán probarse con PostgreSQL real; los ejemplos no acreditan esas garantías.
+AT-21 mantiene una conexión `pg` compartida y una transacción por actuación funcional, aislamiento inicial `READ COMMITTED`, bloqueos explícitos, revalidación y reintentos controlados. I05.1 verifica localmente la exclusión existente y las esperas/revalidaciones de creación y edición, con el alcance del [estado de implementación](#estado-de-implementación-al-cierre-de-i051). La integración con confirmaciones y cancelaciones de reservas, la configuración de nuevos entornos, los reintentos y el [protocolo global de 5.4.11](../05_modelo_de_datos.md#5411-propuesta-común-de-orden-de-bloqueos-y-dependencias) siguen pendientes de validación. No se añaden tablas, estados intermedios ni otro protocolo. Los ejemplos no acreditan esas garantías.
 
 Ante un resultado incierto se consulta el estado persistido mediante el detalle autorizado antes de decidir un reintento, conforme a AT-21. Un bloque ya cancelado conserva `409` para otro POST de cancelación, sin nuevos efectos; no se añade una identidad universal de operación ni se presupone repetición segura de creaciones.
 
@@ -487,3 +488,21 @@ La cobertura se comprobará con AT-17 y PostgreSQL real cuando corresponda. Esto
 **Revisión documental:** 03/11/2026. Se contrastan API-205–API-222 con R09, R04/R10/R12, CU-13/CU-20, IF-18/IF-23/IF-24/IF-33, modelo de datos, AT-07/AT-08/AT-17/AT-21 y los contratos anteriores. Se comprueban disponibilidad por fecha local, nueve propiedades comunes, autenticación sin membresía, creación sin publicación, intervalos semiabiertos, protección por confirmadas, traslado, cancelación irreversible y efectos completos con reintegros históricos y auditoría única.
 
 **Resultado:** API-B08 y sus seis apartados quedan DEFINIDOS DOCUMENTALMENTE, sin contradicciones funcionales detectadas que impidan el cierre. Se conservan API-01–API-204 y los cierres de B01–B07. B09–B13 siguen PENDIENTES, así como implementación, despliegue, materialización de AT-21 y pruebas. Los ejemplos son ilustrativos y los escenarios previstos; no acreditan ejecución de la aplicación. La cuestión funcional previa de API-154 permanece sin cambios.
+
+## Estado de implementación al cierre de I05.1
+
+Las referencias publicadas `059d5e6` y `42ef9b7` implementan y verifican localmente el alcance de I05.1. Este estado posterior actualiza el seguimiento de implementación, sin alterar las decisiones confirmadas ni atribuir ejecución a la revisión documental anterior.
+
+| Contratos | Implementación local y referencia | Pendientes y límites |
+| --- | --- | --- |
+| API-205–API-207 | Disponibilidad privada por fecha local de inicio en Europe/Madrid, orden y representación de nueve campos; [consulta y cálculo](../../backend/src/modules/parking/parking.repository.js) | La consulta no confirma una reserva ni comprueba la elegibilidad individual; confirmación y consumo pendientes de I05.4 |
+| API-208–API-210 | [Validación](../../backend/src/modules/parking/parking.validation.js), extremos con zona, capacidad/coste y exclusión GiST existente para intervalos semiabiertos, también ante creaciones concurrentes | Integración de aforo con futuras confirmaciones y protocolo global pendientes |
+| API-211–API-213 | [Rutas y controladores](../../backend/src/modules/parking/parking.routes.js): listado, detalle y alta contextual; sesión, cuenta activa, gestor asignado/administrador, CSRF y Location | Se conserva gestión de establecimientos inactivos; no se añade publicación ni contratos de participantes |
+| API-214–API-216 | [Servicio de edición](../../backend/src/modules/parking/parking.service.js): PATCH parcial, recuento tras bloqueo, protección por confirmadas y reasignación administrativa; históricos cancelados conservados | Protección probada con reservas de fixture y espera real; falta integración con el servicio de confirmación de I05.4 |
+| API-217–API-219 | Contratos definidos; operación HTTP y controles de cancelación no implementados | Cancelación completa irreversible, reservas afectadas y reintegros históricos pendientes de I05.6; la lectura/protección de fixtures canceladas no acredita ese flujo |
+| API-220/API-221 | Cobertura parcial: transacción READ COMMITTED compartida, bloqueos/revalidación, conflictos GiST, errores seguros y [auditoría única](../../backend/src/modules/audit/audit.service.js) de altas/ediciones con rollback | Cancelación completa, integración con reservas/créditos, reintentos y validación global de AT-21 pendientes; consultas de auditoría en API-B12 pendientes |
+| API-222 | Revisión documental conservada | No constituye cierre funcional completo de API-B08 |
+
+IF-18 implementa la consulta y IF-23 el listado, detalle, alta y edición, con reasignación exclusiva del administrador. Comparten [consultas privadas y transporte](../../frontend/src/features/parking/parking.js), mantienen contexto de establecimiento, revalidan sesión y presentan carga, vacío, error, conflicto y resultado incierto sin reenvío automático. Los formularios convierten explícitamente Europe/Madrid, distinguen horas repetidas y rechazan horas inexistentes; conservar campos temporales omitidos evita perder precisión en PATCH. La navegación y sus límites se describen en [las familias de interfaz](../07_navegacion_e_interfaces.md#86-familia-6--aparcamiento-privado).
+
+La [bitácora de I05.1](../10_bitacora_de_desarrollo.md#i051--cierre-local-de-gestión-y-disponibilidad-de-aparcamiento) concentra las evidencias reutilizadas: 12 pruebas nuevas HTTP/PostgreSQL, 29 de regresión, 17 frontend y un recorrido integrado React–HTTP–PostgreSQL en Chrome a 1440/390 px. Las pruebas y fixtures están versionadas; no se repiten para este cierre. No se acreditan confirmaciones de reservas, consumo de créditos, cancelaciones completas/reintegros, despliegue remoto de estas funciones, validación global del protocolo de bloqueos ni conformidad WCAG. Queda cerrado únicamente el alcance local de I05.1.
