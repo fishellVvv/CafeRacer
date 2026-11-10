@@ -565,3 +565,18 @@ La cobertura ejecutada se relaciona con la matriz prevista de API-47 sin redefin
 - **Ruta y seguridad:** HTTP real verifica Bearer correcto, ausente o incorrecto, secreto no configurado, respuestas 204/401/503/500, RFC 9457, caché privada, ausencia de sesiones/cookies nuevas y HEAD sin ejecutar el proceso. Los errores no exponen los datos sensibles inducidos en la prueba. Se revisan los archivos versionados de configuración y patrones de credenciales, sin detectar secretos reales: entre los archivos de entorno solo está versionado `.env.example`, con `CRON_SECRET` vacío; los archivos locales de credenciales están ignorados y el secreto de pruebas se genera aleatoriamente. Esta revisión acotada no constituye una auditoría de todo el historial Git.
 - **Incidencias y pendientes:** no se detectan defectos que requieran modificar código ni añadir pruebas. El cierre local no acredita Vercel Cron Jobs configurado o ejecutado en producción. Permanecen pendientes el enrutamiento Vite/Express en Vercel, `CRON_SECRET` remoto, la programación `0 1 * * *` y la comprobación del despliegue, incluida su capacidad efectiva de recuperación y sus límites de ejecución. No se añaden funcionalidades, infraestructura ni dependencias.
 - **Validación documental:** actualizados RFTP, planificación, índice de contratos, API-B04 y esta bitácora, sin modificar contratos ni estimaciones. `markdownlint-cli2` 0.23.2 con Markdownlint 0.41.1, ejecutado mediante `npm exec --offline` y `.markdownlint.json`: sin incidencias en los cinco archivos. Comprobados directamente nueve destinos pertinentes mediante `Test-Path` y los encabezados de las anclas añadidas o modificadas; `git diff --check` correcto. No se realiza staging, commit ni push.
+
+### I06.5 — Materialización de PostgreSQL en Neon
+
+**Ejecución confirmada del 10/11/2026:** materializada la base `neondb`, PostgreSQL 18.6, en el proyecto Neon CafeRacer, rama `production`, región Frankfurt. Los resultados siguientes proceden de la evidencia de ejecución confirmada por el usuario; no se repiten operaciones remotas en esta actualización documental. Se reutilizan las tres migraciones Dbmate y las tres políticas SQL versionadas mediante el [procedimiento de materialización](11_entorno_local.md#11-materialización-en-neon--i065). Referencias de código comprobadas: `7b1f607` para la preparación y `5eb737c` para la validación del socket TLS del cliente, en lugar de inferirla de `pg_stat_ssl` detrás del proxy.
+
+| Fase ejecutada | Resultado confirmado |
+| --- | --- |
+| `preflight` | `passed: true` |
+| `migrate` | `passed: true`, `migrationsApplied: true` |
+| `permissions` | `passed: true`, `permissionsApplied: true`, `applicationTablesRead: 25`; advertencia `01007` |
+| `verify` | `passed: true`, `applicationTablesRead: 25` |
+
+**Catálogo verificado:** 23 tablas funcionales, 206 columnas, 51 FK, 23 PK, 152 CHECK, 16 UNIQUE, 2 EXCLUDE, 79 índices, 23 identidades y 4 valores predeterminados. La advertencia `01007` queda registrada junto con el resultado satisfactorio de aplicación y verificación de permisos efectivos; no se presenta como una fase fallida ni se omite del registro.
+
+**Estado y límites:** la base de datos está materializada y verificada; la aplicación todavía no está desplegada en Vercel. Permanecen pendientes su configuración de ejecución, conexión y pool, sesiones y cookies HTTPS, aislamiento de Preview y producción y programación efectiva del cron, además de las pruebas de integración sobre el despliegue real. Este avance parcial no cierra I06.5 ni acredita esas pruebas o dedicación real. No se publican contraseñas, cadenas de conexión ni contenido de `.env.neon`.
