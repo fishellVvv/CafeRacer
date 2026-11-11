@@ -47,3 +47,33 @@ export function validateEventState(event) {
         Date.parse(event.registrationEndsAt) > Date.parse(event.startsAt)))
     throw new HttpError(422, "Las fechas o condiciones de inscripción no son coherentes.");
 }
+
+const rideCreate = z.strictObject({
+  title: eventText, meetingPoint: eventText,
+  description: eventText.nullable().optional(), participationConditions: eventText.nullable().optional(),
+  routeId: idSchema, startsAt: instant, expectedEndAt: instant,
+  capacity: z.number().int().min(1).max(2147483647),
+  creditCost: z.number().int().min(0).max(2147483647),
+  registrationStartsAt: instant, registrationEndsAt: instant,
+});
+
+const ridePatch = rideCreate.extend({ establishmentId: idSchema }).partial()
+  .refine(value => Object.keys(value).length > 0);
+
+export function validateRideInput(body, partial = false) {
+  const result = (partial ? ridePatch : rideCreate).safeParse(body);
+  if (!result.success) throw new HttpError(422, "Los datos de la salida no son válidos.", {
+    errors: result.error.issues.flatMap(issue => issue.code === "unrecognized_keys"
+      ? issue.keys.map(key => ({ source: "body", field: `/${key}`, code: "unknown_field", detail: "Propiedad no admitida." }))
+      : [{ source: "body", field: issue.path.length ? `/${issue.path.join("/")}` : "", code: "invalid_value", detail: "El dato no respeta el tipo o formato requerido." }]),
+  });
+  if (!partial) validateRideState(result.data);
+  return result.data;
+}
+
+export function validateRideState(data) {
+  if (Date.parse(data.expectedEndAt) <= Date.parse(data.startsAt) ||
+      Date.parse(data.registrationStartsAt) >= Date.parse(data.registrationEndsAt) ||
+      Date.parse(data.registrationEndsAt) > Date.parse(data.startsAt))
+    throw new HttpError(422, "Las fechas de la salida no son coherentes.");
+}

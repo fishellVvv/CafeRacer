@@ -47,3 +47,7 @@ export function toManagedActivitySummary(row) {
 export function toManagedEventDetail(row) {
   return { ...toEventDetail(row), publicationStatus: row.publication_status };
 }
+
+export function toManagedRideDetail(row, points) {
+  return { ...toRideDetail(row, points), publicationStatus: row.publication_status };
+}

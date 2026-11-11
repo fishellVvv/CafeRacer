@@ -1,11 +1,11 @@
 import { isSessionContext } from "../auth/auth.service.js";
 import { findSessionUser } from "../users/users.repository.js";
 import { requireEstablishmentManagement } from "../../middleware/authorization.js";
-import { saveManagedEvent } from "./activities.service.js";
+import { editManagedRide, createManagedRide, saveManagedEvent } from "./activities.service.js";
 
 import { ProfileAuthenticationError } from "../users/users.service.js";
 
-import { validateActivitiesQuery, validateEventInput } from "./activities.validation.js";
+import { validateActivitiesQuery, validateEventInput, validateRideInput } from "./activities.validation.js";
 
 import { HttpError } from "../../http/http-error.js";
 
@@ -13,9 +13,9 @@ import { validateId, validateStrictEmptyQuery } from "../../http/validation.js";
 
 import { listRoutePoints } from "../routes/routes.repository.js";
 
-import { listManagedEvents, findManagedEvent, findPublishedEvent, findPublishedRide, listUpcomingActivities } from "./activities.repository.js";
+import { listManagedRides, findManagedRide, listManagedEvents, findManagedEvent, findPublishedEvent, findPublishedRide, listUpcomingActivities } from "./activities.repository.js";
 
-import { toManagedActivitySummary, toManagedEventDetail, toActivitySummary, toEventDetail, toRideDetail } from "./activities.mapper.js";
+import { toManagedRideDetail, toManagedActivitySummary, toManagedEventDetail, toActivitySummary, toEventDetail, toRideDetail } from "./activities.mapper.js";
 
 
 
@@ -124,4 +124,44 @@ export async function requireEventManagement(req, res, next) {
     if (user && !user.usr_active) throw new HttpError(403, "La cuenta no está activa.");
   }
   return requireEstablishmentManagement(req, res, next);
+}
+
+export async function listPrivateRides(req, res) {
+  const establishmentId = validateId(req.params.id);
+  validateStrictEmptyQuery(req);
+  res.json({ items: (await listManagedRides(establishmentId)).map(toManagedActivitySummary) });
+}
+
+export async function getPrivateRide(req, res) {
+  const establishmentId = validateId(req.params.id), rideId = validateId(req.params.rideId, "rideId");
+  validateStrictEmptyQuery(req);
+  const ride = await findManagedRide(establishmentId, rideId);
+  if (!ride) throw new HttpError(404, "No se ha encontrado la salida solicitada.");
+  res.json(toManagedRideDetail(ride, await listRoutePoints(ride.rte_id)));
+}
+
+export async function postPrivateRide(req, res) {
+  const establishmentId = validateId(req.params.id);
+  validateStrictEmptyQuery(req);
+  if (!req.is("application/json")) throw new HttpError(415, "Se requiere contenido JSON.");
+  const data = validateRideInput(req.body);
+  try {
+    const result = await createManagedRide(req.session.user, req.sessionID, establishmentId, data);
+    res.location(`/api/v1/establishments/${establishmentId}/organized-rides/${result.id}`).status(201).json(result);
+  } catch (error) {
+    if (error instanceof ProfileAuthenticationError) { req.session = null; throw new HttpError(401, "Se requiere una sesión autenticada válida."); }
+    throw error;
+  }
+}
+
+export async function patchPrivateRide(req, res) {
+  const establishmentId = validateId(req.params.id), rideId = validateId(req.params.rideId, "rideId");
+  validateStrictEmptyQuery(req);
+  if (!req.is("application/json")) throw new HttpError(415, "Se requiere contenido JSON.");
+  const data = validateRideInput(req.body, true);
+  try { res.json(await editManagedRide(req.session.user, req.sessionID, establishmentId, rideId, data)); }
+  catch (error) {
+    if (error instanceof ProfileAuthenticationError) { req.session = null; throw new HttpError(401, "Se requiere una sesión autenticada válida."); }
+    throw error;
+  }
 }

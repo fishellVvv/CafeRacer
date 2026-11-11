@@ -94,3 +94,67 @@ export async function updateEvent(client, id, data) {
     evt_access_mode=$6,evt_capacity=$7,evt_credit_cost=$8,evt_registration_starts_at=$9,evt_registration_ends_at=$10 WHERE evt_id=$11`,
   [...values(data), id]);
 }
+
+export async function listManagedRides(establishmentId) {
+  const { rows } = await pool.query(`SELECT 'ride'::text AS type, o.ord_id AS id, o.ord_title AS title,
+    o.ord_est_id AS establishment_id, s.est_trade_name AS establishment_name,
+    o.ord_starts_at AS starts_at, o.ord_expected_end_at AS expected_end_at,
+    o.ord_cancelled AS cancelled, o.ord_publication_status AS publication_status
+    FROM public.organized_rides o JOIN public.establishments s ON s.est_id=o.ord_est_id
+    WHERE o.ord_est_id=$1 ORDER BY o.ord_starts_at DESC, o.ord_id ASC`, [establishmentId]);
+  return rows;
+}
+
+export async function findManagedRide(establishmentId, rideId, client = pool) {
+  const { rows } = await client.query(`SELECT 'ride'::text AS type, o.ord_id AS id, o.ord_title AS title,
+    o.ord_est_id AS establishment_id, s.est_trade_name AS establishment_name,
+    o.ord_starts_at AS starts_at, o.ord_expected_end_at AS expected_end_at,
+    o.ord_cancelled AS cancelled, o.ord_publication_status AS publication_status,
+    o.ord_description AS description, o.ord_participation_conditions AS participation_conditions,
+    o.ord_meeting_point AS meeting_point, o.ord_capacity AS capacity, o.ord_credit_cost AS credit_cost,
+    o.ord_registration_starts_at AS registration_starts_at, o.ord_registration_ends_at AS registration_ends_at,
+    o.ord_capacity - (SELECT count(*)::integer FROM public.reservations
+      WHERE rsv_ord_id=o.ord_id AND rsv_status='confirmed') AS available_places,
+    ${routeSummaryFields}, rte_full_description
+    FROM public.organized_rides o JOIN public.establishments s ON s.est_id=o.ord_est_id
+    JOIN public.routes r ON r.rte_id=o.ord_rte_id WHERE o.ord_est_id=$1 AND o.ord_id=$2`,
+  [establishmentId, rideId]);
+  return rows[0];
+}
+
+export async function insertRide(client, establishmentId, data) {
+  const { rows } = await client.query(`INSERT INTO public.organized_rides
+    (ord_est_id,ord_rte_id,ord_title,ord_description,ord_participation_conditions,ord_meeting_point,
+     ord_starts_at,ord_expected_end_at,ord_capacity,ord_credit_cost,ord_registration_starts_at,
+     ord_registration_ends_at,ord_publication_status,ord_cancelled)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'unpublished',false) RETURNING ord_id`,
+  [establishmentId, data.routeId, data.title, data.description ?? null, data.participationConditions ?? null,
+    data.meetingPoint, data.startsAt, data.expectedEndAt, data.capacity, data.creditCost,
+    data.registrationStartsAt, data.registrationEndsAt]);
+  return rows[0].ord_id;
+}
+
+export async function findRideRoots(client, establishmentId, rideId) {
+  const { rows } = await client.query("SELECT ord_rte_id FROM public.organized_rides WHERE ord_est_id=$1 AND ord_id=$2", [establishmentId, rideId]);
+  return rows[0];
+}
+
+export async function lockRide(client, rideId) {
+  const { rows } = await client.query("SELECT ord_est_id, ord_rte_id FROM public.organized_rides WHERE ord_id=$1 FOR UPDATE", [rideId]);
+  return rows[0];
+}
+
+export async function countConfirmedRides(client, rideId) {
+  const { rows } = await client.query("SELECT count(*)::integer AS count FROM public.reservations WHERE rsv_ord_id=$1 AND rsv_status='confirmed'", [rideId]);
+  return rows[0].count;
+}
+
+export async function updateRide(client, id, data) {
+  await client.query(`UPDATE public.organized_rides SET ord_est_id=$2, ord_rte_id=$3, ord_title=$4,
+    ord_description=$5, ord_participation_conditions=$6, ord_meeting_point=$7,
+    ord_starts_at=$8, ord_expected_end_at=$9, ord_capacity=$10, ord_credit_cost=$11,
+    ord_registration_starts_at=$12, ord_registration_ends_at=$13 WHERE ord_id=$1`,
+  [id, data.establishmentId, data.routeId, data.title, data.description, data.participationConditions,
+    data.meetingPoint, data.startsAt, data.expectedEndAt, data.capacity, data.creditCost,
+    data.registrationStartsAt, data.registrationEndsAt]);
+}
