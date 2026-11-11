@@ -20,6 +20,7 @@ export default function ManagedRoutesPage() {
       <nav className={shared.navigation} aria-label="Gestión del establecimiento">
         <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/informacion`}>Información</Link>
         <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/eventos`}>Eventos</Link>
+        <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/salidas`}>Salidas</Link>
         <Link className={shared.navLink} aria-current="page" to={`/gestion/establecimientos/${establecimientoId}/rutas`}>Rutas</Link>
         <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/aparcamiento`}>Aparcamiento</Link>
       </nav>

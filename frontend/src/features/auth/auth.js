@@ -5,7 +5,7 @@ export const contactMessages = { name: "Introduce tu nombre.", lastName: "Introd
 
 const privateReturnPaths = ["/cuenta", "/cuenta/perfil", "/cuenta/creditos", "/cuenta/membresia", "/admin/rutas", "/admin/usuarios", "/admin/establecimientos", "/admin/membresias", "/admin/creditos"];
 function promotionalEstablishment(pathname) {
-  const id = typeof pathname === "string" ? /^\/gestion\/establecimientos\/([1-9]\d*)\/(?:creditos|aparcamiento|informacion|rutas|eventos)$/u.exec(pathname)?.[1] : null;
+  const id = typeof pathname === "string" ? /^\/gestion\/establecimientos\/([1-9]\d*)\/(?:creditos|aparcamiento|informacion|rutas|eventos|salidas)$/u.exec(pathname)?.[1] : null;
   return isIdentifier(id) ? id : null;
 }
 

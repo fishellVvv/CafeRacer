@@ -38,6 +38,7 @@ function EventsPanel({ actor, establishmentId, onAccessError }) {
   return <div className={shared.workspace}>
     <nav className={shared.navigation} aria-label="Gestión del establecimiento"><Link className={shared.navLink} to={`/gestion/establecimientos/${establishmentId}/informacion`}>Información</Link>
       <Link className={shared.navLink} aria-current="page" to={`/gestion/establecimientos/${establishmentId}/eventos`}>Eventos</Link>
+      <Link className={shared.navLink} to={`/gestion/establecimientos/${establishmentId}/salidas`}>Salidas</Link>
       <Link className={shared.navLink} to={`/gestion/establecimientos/${establishmentId}/rutas`}>Rutas</Link>
       <Link className={shared.navLink} to={`/gestion/establecimientos/${establishmentId}/aparcamiento`}>Aparcamiento</Link></nav>
     {blocker.state === "blocked" && <section role="alertdialog" aria-modal="true" aria-labelledby="events-unsaved" className={shared.confirmation}>
