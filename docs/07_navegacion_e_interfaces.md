@@ -275,6 +275,8 @@ IF-29 distingue los ajustes de las transferencias promocionales de IF-25. Cada a
 
 IF-30 conserva la protección del recorrido y del GPX cuando la ruta está asociada a una salida no finalizada con reservas confirmadas, también frente al administrador general. La primera publicación transfiere permanentemente la responsabilidad a gestión central; la retirada conserva esa responsabilidad y las relaciones históricas. No se crea un sistema independiente de solicitudes de publicación, modificación o retirada.
 
+**Estado local de I03.8:** [IF-31](../frontend/src/features/admin/AdminMerchandisePage/AdminMerchandisePage.jsx), en `/admin/merchandising`, permite al administrador consultar, crear, editar y cambiar el estado de productos; muestra las referencias de imágenes y el requisito de principal. La carga y gestión de galerías permanecen pendientes de API-B11. La [bitácora](10_bitacora_de_desarrollo.md#i038--cierre-local-de-administración-de-merchandising) recoge las evidencias y sus límites.
+
 IF-31 administra el catálogo global que se consulta públicamente en IF-09 e IF-10. La publicación exige los datos e imagen principal válidos definidos en CU-28; la retirada conserva el producto. No incluye existencias, pedidos, carrito, pagos ni eliminación física de productos.
 
 IF-32 consulta el registro común y no sustituye los historiales funcionales autorizados en las interfaces personales y de gestión local. No permite edición, eliminación, exportaciones, estadísticas ni dashboard de auditoría. La generación de registros sigue siendo un comportamiento transversal del backend, no una acción manual de esta interfaz.

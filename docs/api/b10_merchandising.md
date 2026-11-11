@@ -2,7 +2,7 @@
 
 [Documento principal](../09_contratos_api.md) · [Mapa de bloques](../09_contratos_api.md#42-mapa-general-de-bloques) · [Seguimiento de API-B10](../09_contratos_api.md#412-seguimiento-interno-de-api-b10) · [Registro de decisiones](../09_contratos_api.md#6-registro-general-de-decisiones-y-aspectos-pendientes)
 
-**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-241–API-258 están CONFIRMADAS. El [cierre local de I03.4](#estado-de-implementación-al-cierre-de-i034) acredita consultas públicas y referencias de imágenes; gestión, entrega de imágenes y despliegue permanecen pendientes.
+**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-241–API-258 están CONFIRMADAS. El [cierre local de I03.4](#estado-de-implementación-al-cierre-de-i034) acredita consultas públicas y referencias de imágenes; el [cierre local de I03.8](#estado-de-implementación-al-cierre-local-de-i038) acredita gestión administrativa. La gestión y entrega de imágenes y el despliegue permanecen pendientes.
 
 ## Índice del bloque
 
@@ -512,3 +512,9 @@ Son previsiones documentales para AT-17, no pruebas implementadas ni ejecutadas.
 API-241–API-246 están implementadas y verificadas localmente en `1486cd8`: catálogo con búsqueda y categoría, ficha, referencias de imágenes y precio decimal; IF-09/IF-10 presentan la información pública y el aviso de consulta presencial. La [bitácora](../10_bitacora_de_desarrollo.md#i034--cierre-local-del-catálogo-y-fichas-públicas-de-merchandising) reúne las evidencias por unidad.
 
 Las referencias de galería y la principal se validan, pero React utiliza marcadores provisionales. La entrega de fotografías permanece pendiente de [API-268 de API-B11](b11_archivos_e_imagenes.md#api-268--entrega-de-imágenes). La gestión y publicación pertenecen a I03.8; no se completa API-B10 ni API-B11 y no se acredita despliegue productivo.
+
+## Estado de implementación al cierre local de I03.8
+
+`c8e7eef` implementa localmente API-247–API-258 en el alcance de gestión administrativa: consulta, borradores, edición y transiciones de publicación, con validaciones, autorización y auditoría transaccional. `e7d29bd` incorpora IF-31, incluidas las referencias de imágenes y la restricción de principal. La [bitácora](../10_bitacora_de_desarrollo.md#i038--cierre-local-de-administración-de-merchandising) recoge las evidencias y la trazabilidad.
+
+Las asociaciones y metadatos usados en las pruebas proceden de fixtures: no acreditan carga, validación real de bytes, autorización de nuevas asociaciones, gestión de galerías ni entrega mediante API-B11. Permanecen pendientes las consultas de auditoría API-B12, la validación global de AT-21, la accesibilidad global y el despliegue productivo. El catálogo sigue siendo informativo, sin inventario, carrito, pedidos ni pagos; no se declara completa API-B11 ni I03.
