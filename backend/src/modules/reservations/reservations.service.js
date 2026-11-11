@@ -9,9 +9,12 @@ import { lockPersonalCreditAccount } from "../credits/credits.repository.js";
 import { findParkingBlockEstablishment, lockParkingEstablishments, lockParkingBlock } from "../parking/parking.repository.js";
 import { hasConfirmedParkingReservation, insertParkingReservation, parkingReservationIsOpen,
   listOwnReservations as listOwnReservationRows, findOwnReservation, findEventEstablishment, lockReservationEvent, hasConfirmedEventReservation, eventReservationConditions, insertEventReservation,
+  listManagedReservations as listManagedReservationRows, findManagedReservation, managedResourceExists, managedEstablishmentExists,
   findRideReservationRoots, lockReservationRide, hasConfirmedRideReservation, rideReservationConditions, insertRideReservation } from "./reservations.repository.js";
 import { toParkingReservationDetail, toEventReservationDetail, toRideReservationDetail } from "./reservations.mapper.js";
 import { lockManagedRoute, listRoutePoints } from "../routes/routes.repository.js";
+import { authorizeEstablishmentManagement } from "../../middleware/authorization.js";
+import { HttpError } from "../../http/http-error.js";
 import { hasCompleteRideRoute } from "../activities/activities.service.js";
 
 const resourceSchema = z.strictObject({ resourceType: z.enum(["parking", "event", "ride"]), resourceId: idSchema });
@@ -42,6 +45,28 @@ export async function getOwnReservation(context, reservationId) {
   const row = await findOwnReservation(user.id, reservationId);
   if (!row) throw new ReservationError("notFound");
   return toOwnReservationDetail(row);
+}
+
+function toManagedReservation(row, detail = false) {
+  return { ...toOwnReservationDetail(row), participant: { id: row.participant_id, name: row.participant_name,
+    lastName: row.participant_last_name, ...(detail ? { email: null, phone: null } : {}) },
+  canCancelAdministratively: row.can_cancel_administratively };
+}
+
+export async function getManagedReservations(context, establishmentId, pagination, reservationId) {
+  const user = await activeReservationUser(context);
+  authorizeEstablishmentManagement(user, establishmentId);
+  if (!await managedEstablishmentExists(establishmentId)) throw new HttpError(404, "No se ha encontrado el establecimiento solicitado.");
+  if (reservationId !== null) {
+    const row = await findManagedReservation(establishmentId, reservationId);
+    if (!row) throw new ReservationError("notFound");
+    return toManagedReservation(row, true);
+  }
+  if (pagination.resourceType && !await managedResourceExists(establishmentId, pagination.resourceType, pagination.resourceId))
+    throw new HttpError(404, "No se ha encontrado el recurso solicitado.");
+  const rows = await listManagedReservationRows(establishmentId, pagination);
+  return { items: rows.slice(0, pagination.pageSize).map(row => toManagedReservation(row)),
+    pagination: { page: pagination.page, pageSize: pagination.pageSize, hasNextPage: rows.length > pagination.pageSize } };
 }
 
 // Personal confirmation: ownership always comes from the current session. The

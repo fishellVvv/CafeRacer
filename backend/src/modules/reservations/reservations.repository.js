@@ -2,7 +2,7 @@ import { pool } from "../../db/pool.js";
 
 // One global result set preserves ordering and pagination across supported resources.
 // Personal history remains visible regardless of establishment or publication state.
-const ownSelection = `SELECT reservation.*, COALESCE(event.evt_title,ride.ord_title) AS resource_title,
+const reservationSelection = `SELECT reservation.*, COALESCE(event.evt_title,ride.ord_title) AS resource_title,
     to_char(COALESCE(block.pbl_starts_at,event.evt_starts_at,ride.ord_starts_at) AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS starts_at,
     to_char(COALESCE(block.pbl_ends_at,event.evt_expected_end_at,ride.ord_expected_end_at) AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS ends_at,
     (reservation.rsv_status='confirmed' AND CASE
@@ -11,8 +11,8 @@ const ownSelection = `SELECT reservation.*, COALESCE(event.evt_title,ride.ord_ti
   FROM public.reservations reservation
   LEFT JOIN public.parking_blocks block ON block.pbl_id=reservation.rsv_pbl_id
   LEFT JOIN public.events event ON event.evt_id=reservation.rsv_evt_id
-  LEFT JOIN public.organized_rides ride ON ride.ord_id=reservation.rsv_ord_id
-  WHERE reservation.rsv_usr_id=$1 AND (block.pbl_id IS NOT NULL OR event.evt_id IS NOT NULL OR ride.ord_id IS NOT NULL)`;
+  LEFT JOIN public.organized_rides ride ON ride.ord_id=reservation.rsv_ord_id`;
+const ownSelection = `${reservationSelection} WHERE reservation.rsv_usr_id=$1 AND (block.pbl_id IS NOT NULL OR event.evt_id IS NOT NULL OR ride.ord_id IS NOT NULL)`;
 
 export async function listOwnReservations(userId, { page, pageSize }) {
   const offset = (BigInt(page - 1) * BigInt(pageSize)).toString();
@@ -125,4 +125,35 @@ export async function insertRideReservation(client, userId, rideId) {
     WHERE ord_id=$2 AND ord_publication_status='published' AND NOT ord_cancelled
       AND ord_registration_starts_at<=clock_timestamp() AND clock_timestamp()<ord_registration_ends_at
     RETURNING *`, [userId, rideId])).rows[0];
+}
+
+const managedSelection = `${reservationSelection}
+  JOIN public.users participant ON participant.usr_id=reservation.rsv_usr_id
+  WHERE COALESCE(block.pbl_est_id,event.evt_est_id,ride.ord_est_id)=$1`;
+
+export async function managedResourceExists(establishmentId, type, resourceId) {
+  const table = { parking: ["parking_blocks", "pbl_id", "pbl_est_id"], event: ["events", "evt_id", "evt_est_id"], ride: ["organized_rides", "ord_id", "ord_est_id"] }[type];
+  return (await pool.query(`SELECT EXISTS(SELECT 1 FROM public.${table[0]} WHERE ${table[1]}=$1 AND ${table[2]}=$2) AS found`, [resourceId, establishmentId])).rows[0].found;
+}
+
+export async function managedEstablishmentExists(id) {
+  return (await pool.query("SELECT EXISTS(SELECT 1 FROM public.establishments WHERE est_id=$1) AS found", [id])).rows[0].found;
+}
+
+const managedColumns = `, participant.usr_id AS participant_id, participant.usr_name AS participant_name,
+  participant.usr_last_name AS participant_last_name,
+  (reservation.rsv_status='confirmed' AND statement_timestamp()<COALESCE(block.pbl_ends_at,event.evt_expected_end_at,ride.ord_expected_end_at)) AS can_cancel_administratively`;
+const managedQuery = managedSelection.replace(" FROM public.reservations reservation", `${managedColumns} FROM public.reservations reservation`);
+
+export async function listManagedReservations(establishmentId, { page, pageSize, resourceType, resourceId }) {
+  const offset = (BigInt(page - 1) * BigInt(pageSize)).toString();
+  const column = { parking: "reservation.rsv_pbl_id", event: "reservation.rsv_evt_id", ride: "reservation.rsv_ord_id" }[resourceType];
+  const values = [establishmentId, pageSize + 1, offset];
+  if (column) values.push(resourceId);
+  return (await pool.query(`${managedQuery}${column ? ` AND ${column}=$4` : ""}
+    ORDER BY reservation.rsv_confirmed_at DESC,reservation.rsv_id DESC LIMIT $2 OFFSET $3`, values)).rows;
+}
+
+export async function findManagedReservation(establishmentId, reservationId) {
+  return (await pool.query(`${managedQuery} AND reservation.rsv_id=$2`, [establishmentId, reservationId])).rows[0];
 }
