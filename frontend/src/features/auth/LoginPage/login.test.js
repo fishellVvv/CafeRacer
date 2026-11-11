@@ -22,6 +22,13 @@ describe("REC-02 returns limited to implemented private pages", () => {
       expect(loginReturnPath("?" + new URLSearchParams({ returnTo: path }), manager)).toBe("/cuenta");
     }
   });
+  it("returns to event management only for the assigned manager or administrator", () => {
+    const destination = "/gestion/establecimientos/9007199254740993/eventos";
+    const search = loginPath(destination).slice("/iniciar-sesion".length);
+    expect(loginReturnPath(search, { ...user, administrativeRole: "establishment_manager", managedEstablishmentId: "9007199254740993" })).toBe(destination);
+    expect(loginReturnPath(search, { ...user, administrativeRole: "general_administrator" })).toBe(destination);
+    expect(loginReturnPath(search, { ...user, administrativeRole: "establishment_manager", managedEstablishmentId: "1" })).toBe("/cuenta");
+  });
   it("round-trips the implemented paths and checks current administrative permissions", () => {
     for (const path of ["/cuenta", "/cuenta/perfil", "/cuenta/creditos", "/cuenta/membresia", "/admin/usuarios", "/admin/membresias", "/admin/creditos"]) {
       const search = loginPath(path).slice("/iniciar-sesion".length);

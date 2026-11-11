@@ -71,6 +71,7 @@ export default function SessionControls() {
         <NavLink className={layout.navLink} to="/cuenta">Mi cuenta</NavLink>
         {session.data.user.administrativeRole === "establishment_manager" && session.data.user.managedEstablishmentId &&
           <><NavLink className={layout.navLink} to={`/gestion/establecimientos/${session.data.user.managedEstablishmentId}/informacion`}>Información operativa</NavLink>
+            <NavLink className={layout.navLink} to={`/gestion/establecimientos/${session.data.user.managedEstablishmentId}/eventos`}>Gestionar eventos</NavLink>
             <NavLink className={layout.navLink} to={`/gestion/establecimientos/${session.data.user.managedEstablishmentId}/rutas`}>Gestionar rutas</NavLink>
             <NavLink className={layout.navLink} to={`/gestion/establecimientos/${session.data.user.managedEstablishmentId}/creditos`}>Créditos promocionales</NavLink>
             <NavLink className={layout.navLink} to={`/gestion/establecimientos/${session.data.user.managedEstablishmentId}/aparcamiento`}>Gestionar aparcamiento</NavLink></>}
