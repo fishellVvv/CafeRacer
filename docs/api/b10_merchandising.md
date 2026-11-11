@@ -2,7 +2,7 @@
 
 [Documento principal](../09_contratos_api.md) · [Mapa de bloques](../09_contratos_api.md#42-mapa-general-de-bloques) · [Seguimiento de API-B10](../09_contratos_api.md#412-seguimiento-interno-de-api-b10) · [Registro de decisiones](../09_contratos_api.md#6-registro-general-de-decisiones-y-aspectos-pendientes)
 
-**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-241–API-258 están CONFIRMADAS. Implementación, despliegue y pruebas PENDIENTES.
+**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-241–API-258 están CONFIRMADAS. El [cierre local de I03.4](#estado-de-implementación-al-cierre-de-i034) acredita consultas públicas y referencias de imágenes; gestión, entrega de imágenes y despliegue permanecen pendientes.
 
 ## Índice del bloque
 
@@ -12,6 +12,7 @@
 - [API-B10.4 · Gestión administrativa del catálogo](#api-b104--gestión-administrativa-del-catálogo)
 - [API-B10.5 · Publicación, retirada y protección de imágenes](#api-b105--publicación-retirada-y-protección-de-imágenes)
 - [API-B10.6 · Seguridad, integridad y cierre](#api-b106--seguridad-integridad-y-cierre)
+- [Estado de implementación al cierre de I03.4](#estado-de-implementación-al-cierre-de-i034)
 
 ## Convenciones y alcance compartidos
 
@@ -505,3 +506,9 @@ Son previsiones documentales para AT-17, no pruebas implementadas ni ejecutadas.
 **Revisión documental:** 03/11/2026. API-241–API-258 se contrastan con R11/R12, CU-05/CU-28, IF-09/IF-10/IF-31, modelo, AT-07/AT-08/AT-10/AT-17/AT-21 y B01/B02. Se revisan ocho operaciones, esquemas públicos y administrativos, búsqueda limitada, precio decimal, borradores, transiciones, principal válida, orden y reutilización de imágenes, permisos y auditoría única, conservando la separación con B11.
 
 **Resultado:** API-B10 y sus seis apartados quedan DEFINIDOS DOCUMENTALMENTE, sin contradicciones funcionales detectadas que impidan el cierre. Se conservan API-01–API-240 y los cierres de B01–B09; B11–B13 permanecen PENDIENTES. Implementación, despliegue, materialización y validación de AT-21 y pruebas siguen pendientes. Los ejemplos son ilustrativos y los escenarios previstos, sin resultados de aplicación ejecutada. La cuestión funcional previa de API-154 permanece intacta.
+
+## Estado de implementación al cierre de I03.4
+
+API-241–API-246 están implementadas y verificadas localmente en `1486cd8`: catálogo con búsqueda y categoría, ficha, referencias de imágenes y precio decimal; IF-09/IF-10 presentan la información pública y el aviso de consulta presencial. La [bitácora](../10_bitacora_de_desarrollo.md#i034--cierre-local-del-catálogo-y-fichas-públicas-de-merchandising) reúne las evidencias por unidad.
+
+Las referencias de galería y la principal se validan, pero React utiliza marcadores provisionales. La entrega de fotografías permanece pendiente de [API-268 de API-B11](b11_archivos_e_imagenes.md#api-268--entrega-de-imágenes). La gestión y publicación pertenecen a I03.8; no se completa API-B10 ni API-B11 y no se acredita despliegue productivo.

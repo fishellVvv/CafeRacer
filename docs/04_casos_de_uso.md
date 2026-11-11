@@ -686,7 +686,7 @@ Las [consultas API-187–API-189](api/b07_eventos_y_salidas_organizadas.md#estad
 
 ### CU-05 · Consultar catálogo de merchandising
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** CONSULTAS E INTERFACES IMPLEMENTADAS Y VERIFICADAS LOCALMENTE; ENTREGA DE IMÁGENES Y REVISIÓN GLOBAL PENDIENTES
 
 | Campo                   | Descripción                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------- |
@@ -746,7 +746,7 @@ El catálogo no incorpora comercio electrónico.
 
 Entidades conceptuales: producto de merchandising, categoría y recursos de imágenes.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 del [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); las consultas públicas y referencias de imagen están implementadas localmente en I03.4.
 
 #### CU-05 · Interfaces implicadas
 
@@ -754,13 +754,11 @@ Entidades conceptuales: producto de merchandising, categoría y recursos de imá
 - Búsqueda y filtro por categoría.
 - Ficha individual de producto.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-09/IF-10 están implementadas localmente con marcadores provisionales; véanse [interfaces](07_navegacion_e_interfaces.md#82-familia-2--catálogos-y-listados-públicos) y el [cierre de I03.4](10_bitacora_de_desarrollo.md#i034--cierre-local-del-catálogo-y-fichas-públicas-de-merchandising).
 
 #### CU-05 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
-
-Se requerirán operaciones de consulta que excluyan los productos no publicados y permitan aplicar los criterios de búsqueda y categoría.
+Las [consultas API-241–API-246](api/b10_merchandising.md#estado-de-implementación-al-cierre-de-i034) excluyen productos no publicados y permiten búsqueda y categoría. La entrega real de imágenes depende de API-B11; no se acreditan operaciones comerciales ni despliegue productivo.
 
 #### CU-05 · Observaciones y límites
 

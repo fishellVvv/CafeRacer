@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01–API-B12 DEFINIDOS DOCUMENTALMENTE — API-B13 REVISADO Y CERRADO DOCUMENTALMENTE — API-01–API-290 CONFIRMADAS — ALCANCES LOCALES DE I02, I03.1–I03.3, I04.1–I04.7 E I05.1/I05.4 IMPLEMENTADOS Y VERIFICADOS; PRIMER DESPLIEGUE FUNCIONAL ACREDITADO EN I06.5, TODAVÍA EN CURSO; INTEGRACIÓN Y VERIFICACIONES RESTANTES PENDIENTES.
+**Estado:** PLAN DOCUMENTAL DE 13 BLOQUES — API-B01–API-B12 DEFINIDOS DOCUMENTALMENTE — API-B13 REVISADO Y CERRADO DOCUMENTALMENTE — API-01–API-290 CONFIRMADAS — ALCANCES LOCALES DE I02, I03.1–I03.4, I04.1–I04.7 E I05.1/I05.4 IMPLEMENTADOS Y VERIFICADOS; PRIMER DESPLIEGUE FUNCIONAL ACREDITADO EN I06.5, TODAVÍA EN CURSO; INTEGRACIÓN Y VERIFICACIONES RESTANTES PENDIENTES.
 
 **Inicio documental:** 01/11/2026.
 
@@ -326,14 +326,14 @@ API-B09 y sus seis apartados quedan **DEFINIDOS DOCUMENTALMENTE** tras la [revis
 
 | ID | Apartado | Estado documental | Decisiones confirmadas relacionadas | Cuestiones pendientes | Desarrollo |
 | --- | --- | --- | --- | --- | --- |
-| API-B10.1 | Catálogo y búsqueda pública | DEFINIDO DOCUMENTALMENTE | API-241–API-243; R11F04 y CU-05 | Implementación y pruebas de búsqueda, categoría, visibilidad y resumen | [API-B10.1](api/b10_merchandising.md#api-b101--catálogo-y-búsqueda-pública) |
-| API-B10.2 | Fichas públicas y representación | DEFINIDO DOCUMENTALMENTE | API-244–API-246; R11F04 e IF-10 | API-B11; entrega de imágenes e implementación y pruebas de ficha y precio | [API-B10.2](api/b10_merchandising.md#api-b102--fichas-públicas-y-representación) |
+| API-B10.1 | Catálogo y búsqueda pública | DEFINIDO DOCUMENTALMENTE | API-241–API-243; R11F04 y CU-05; consultas implementadas y verificadas localmente en I03.4 | Imágenes reales, revisión global y despliegue pendientes | [API-B10.1](api/b10_merchandising.md#api-b101--catálogo-y-búsqueda-pública) |
+| API-B10.2 | Fichas públicas y representación | DEFINIDO DOCUMENTALMENTE | API-244–API-246; R11F04 e IF-10; ficha y referencias verificadas localmente en I03.4 | API-B11; entrega de imágenes, revisión global y despliegue pendientes | [API-B10.2](api/b10_merchandising.md#api-b102--fichas-públicas-y-representación) |
 | API-B10.3 | Datos, categorías, precios y validaciones | DEFINIDO DOCUMENTALMENTE | API-247–API-249; R11F01 | Implementación y pruebas de precisión decimal y validación por estado | [API-B10.3](api/b10_merchandising.md#api-b103--datos-categorías-precios-y-validaciones) |
 | API-B10.4 | Gestión administrativa del catálogo | DEFINIDO DOCUMENTALMENTE | API-250–API-252; R11F02 y CU-28 | Implementación y pruebas de permisos, borradores y edición completa | [API-B10.4](api/b10_merchandising.md#api-b104--gestión-administrativa-del-catálogo) |
 | API-B10.5 | Publicación, retirada y protección de imágenes | DEFINIDO DOCUMENTALMENTE | API-253–API-255; R11F03 y modelo 5.4.12 | API-B11; implementación y pruebas de transiciones y principal válida | [API-B10.5](api/b10_merchandising.md#api-b105--publicación-retirada-y-protección-de-imágenes) |
 | API-B10.6 | Seguridad, integridad y cierre | DEFINIDO DOCUMENTALMENTE | API-256–API-258; R11F05/R12; revisión de API-241–API-258 | API-B11/API-B12, materialización y validación de AT-21, implementación y pruebas | [API-B10.6](api/b10_merchandising.md#api-b106--seguridad-integridad-y-cierre) |
 
-API-B10 y sus seis apartados quedan **DEFINIDOS DOCUMENTALMENTE** tras la [revisión integral del 03/11/2026](api/b10_merchandising.md#resultado-de-la-revisión-integral-de-api-b10), con API-241–API-258 confirmadas. Se documentan ocho operaciones, representaciones públicas y administrativas, ejemplos HTTP compactos, trazabilidad y escenarios previstos. Se conservan API-01–API-240 y los cierres de B01–B09. Materialización de entrega y gestión de archivos y consultas de auditoría, materialización de AT-21, implementación, despliegue y pruebas siguen pendientes.
+API-B10 y sus seis apartados quedan **DEFINIDOS DOCUMENTALMENTE** tras la [revisión integral del 03/11/2026](api/b10_merchandising.md#resultado-de-la-revisión-integral-de-api-b10), con API-241–API-258 confirmadas. Se documentan ocho operaciones, representaciones públicas y administrativas, ejemplos HTTP compactos, trazabilidad y escenarios previstos. Se conservan API-01–API-240 y los cierres de B01–B09. El [estado posterior de I03.4](api/b10_merchandising.md#estado-de-implementación-al-cierre-de-i034) acredita consultas públicas y referencias locales; entrega y gestión de archivos, operaciones administrativas, auditoría, validación de AT-21 y despliegue siguen pendientes.
 
 ---
 
