@@ -128,6 +128,18 @@ describe("IF-18 / R10F01–F02 / explicit parking confirmation with controlled H
     expect(fetch.mock.calls.filter(([path]) => path.startsWith(ownUrl)).map(([path]) => path)).toEqual([ownUrl + "1&pageSize=20", ownUrl + "2&pageSize=20"]);
   });
 
+  it("ignores an event with the same resource identifier in mixed own reservations", async () => {
+    const fetch = http({ handle: path => {
+      if (path === postUrl) return problem(500);
+      if (path.startsWith(ownUrl)) return Response.json({ items: [{ ...reservation, id: "501", resourceType: "event", resourceTitle: "Evento" }, reservation],
+        pagination: { page: 1, pageSize: 20, hasNextPage: false } });
+    } });
+    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar una plaza" }));
+    await user.click(await screen.findByRole("button", { name: "Comprobar mis reservas" }));
+    expect(await screen.findByText("Reserva 500: Confirmada. Consumo histórico: 30 créditos.")).toBeVisible();
+    expect(screen.queryByText(/Reserva 501:/u)).not.toBeInTheDocument(); expect(posts(fetch)).toHaveLength(1);
+  });
+
   it("keeps uncertainty after a failed own query and retries only the read, including cancelled history", async () => {
     let reads = 0;
     const fetch = http({ handle: path => {

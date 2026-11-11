@@ -129,7 +129,7 @@ export default function ReservationPanel({ actor, establishment, blocks, onAcces
         {inspection.isFetching || inspection.isPending ? <p role="status">Consultando tus reservas…</p> : inspection.isError
           ? <><p role="alert">No se ha podido comprobar el estado persistido.</p><button className={shared.secondary} onClick={() => inspection.refetch()}>Reintentar consulta</button></>
           : <>
-            {inspection.data.items.filter(row => row.resourceId === proposal?.block.id).map(reservation => <div className={styles.entry} key={reservation.id}>
+            {inspection.data.items.filter(row => row.resourceType === "parking" && row.resourceId === proposal?.block.id).map(reservation => <div className={styles.entry} key={reservation.id}>
               <p>Reserva {reservation.id}: {reservation.status === "confirmed" ? "Confirmada" : "Cancelada"}. Consumo histórico: {reservation.creditsSpent} créditos.</p>
               <p>{formatParkingTime(reservation.startsAt)} — {formatParkingTime(reservation.endsAt)}</p>
               {reservation.status === "confirmed" && <button className={shared.secondary} type="button" onClick={() => {

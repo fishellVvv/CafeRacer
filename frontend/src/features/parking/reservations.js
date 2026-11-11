@@ -3,9 +3,10 @@ import { parkingKey } from "./parking.js";
 
 const instant = value => typeof value === "string" && value.endsWith("Z") && Number.isFinite(Date.parse(value));
 const fields = "canCancel,cancellationOrigin,cancelledAt,confirmedAt,creditsSpent,endsAt,establishmentId,id,resourceId,resourceTitle,resourceType,startsAt,status";
-function isParkingReservation(row) {
+export function isOwnReservation(row) {
   return isObject(row) && Object.keys(row).sort().join(",") === fields && isIdentifier(row.id) &&
-    row.resourceType === "parking" && isIdentifier(row.resourceId) && isIdentifier(row.establishmentId) && row.resourceTitle === null &&
+    ["parking", "event"].includes(row.resourceType) && isIdentifier(row.resourceId) && isIdentifier(row.establishmentId) &&
+    (row.resourceType === "parking" ? row.resourceTitle === null : typeof row.resourceTitle === "string" && Boolean(row.resourceTitle.trim())) &&
     instant(row.startsAt) && instant(row.endsAt) && instant(row.confirmedAt) && Number.isInteger(row.creditsSpent) &&
     row.creditsSpent >= 0 && row.creditsSpent <= 2147483647 && typeof row.canCancel === "boolean" &&
     (row.status === "confirmed" ? row.cancelledAt === null && row.cancellationOrigin === null
@@ -18,7 +19,7 @@ export async function confirmParkingReservation(blockId, { csrfToken, signal }) 
     method: "POST", signal, headers: { Accept: "application/json", "X-CSRF-Token": csrfToken },
   }, { mutation: true });
   signal.throwIfAborted();
-  if (status !== 201 || !isParkingReservation(data) || data.resourceId !== blockId || data.status !== "confirmed") {
+  if (status !== 201 || !isOwnReservation(data) || data.resourceType !== "parking" || data.resourceId !== blockId || data.status !== "confirmed") {
     throw new AuthRequestError(undefined, { uncertain: true });
   }
   return data;
@@ -33,9 +34,18 @@ export const ownParkingReservationsOptions = (actorId, page) => ({
       { signal, headers: { Accept: "application/json" } });
     signal.throwIfAborted();
     if (status !== 200 || !isObject(data) || Object.keys(data).sort().join(",") !== "items,pagination" ||
-        !Array.isArray(data.items) || data.items.length > 20 || !data.items.every(isParkingReservation) ||
+        !Array.isArray(data.items) || data.items.length > 20 || !data.items.every(isOwnReservation) ||
         !isObject(data.pagination) || Object.keys(data.pagination).sort().join(",") !== "hasNextPage,page,pageSize" ||
         data.pagination.page !== page || data.pagination.pageSize !== 20 || typeof data.pagination.hasNextPage !== "boolean") throw new AuthRequestError();
     return data;
   },
 });
+
+export async function confirmEventReservation(eventId, { csrfToken, signal }) {
+  const { status, data } = await authJson(`/api/v1/events/${eventId}/reservations`, { method: "POST", signal,
+    headers: { Accept: "application/json", "X-CSRF-Token": csrfToken } }, { mutation: true });
+  signal.throwIfAborted();
+  if (status !== 201 || !isOwnReservation(data) || data.resourceType !== "event" || data.resourceId !== eventId || data.status !== "confirmed")
+    throw new AuthRequestError(undefined, { uncertain: true });
+  return data;
+}

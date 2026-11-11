@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router";
 import QueryFailure from "../establishments/QueryFailure/QueryFailure.jsx";
 import RouteFacts from "../routes/RouteFacts.jsx";
 import RoutePoints from "../routes/RoutePoints.jsx";
+import EventReservation from "./EventReservation.jsx";
 import { formatActivityTime, getActivity } from "./activities.js";
 import styles from "./activities.module.css";
 
@@ -18,18 +19,18 @@ export default function ActivityDetailPage({ type }) {
   });
   const terminal = isError && (error.status === 400 || error.status === 404);
   const visible = terminal ? undefined : data;
-  const endsAt = visible?.expectedEndAt;
+  const endsAt = visible?.expectedEndAt, registrationStartsAt = visible?.registrationStartsAt, registrationEndsAt = visible?.registrationEndsAt;
   useEffect(() => {
     if (!endsAt) return undefined;
     let timer;
     function schedule() {
-      const remaining = Date.parse(endsAt) - Date.now();
-      if (remaining <= 0) { setNow(Date.now()); return; }
-      timer = setTimeout(schedule, Math.min(remaining, 2147483647));
+      const deadlines = [endsAt, registrationStartsAt, registrationEndsAt].filter(Boolean).map(Date.parse);
+      const remaining = deadlines.map(deadline => deadline - Date.now()).filter(value => value > 0);
+      if (remaining.length) timer = setTimeout(() => { setNow(Date.now()); schedule(); }, Math.min(...remaining, 2147483647));
     }
     schedule();
     return () => clearTimeout(timer);
-  }, [endsAt]);
+  }, [endsAt, registrationStartsAt, registrationEndsAt]);
   const ended = visible && Date.parse(visible.expectedEndAt) <= now;
   const reservable = visible && (type === "ride" || visible.accessMode !== "informational");
   return <div className={styles.page}>
@@ -71,7 +72,7 @@ export default function ActivityDetailPage({ type }) {
             <div><dt>Inscripción desde</dt><dd><time dateTime={visible.registrationStartsAt}>{formatActivityTime(visible.registrationStartsAt)}</time></dd></div>
             <div><dt>Inscripción hasta</dt><dd><time dateTime={visible.registrationEndsAt}>{formatActivityTime(visible.registrationEndsAt)}</time></dd></div>
           </dl>
-          <p>La inscripción todavía no está disponible. Las plazas indicadas no garantizan una reserva.</p>
+          {type === "event" ? <EventReservation key={visible.id} event={visible} now={now} /> : <p>La inscripción todavía no está disponible. Las plazas indicadas no garantizan una reserva.</p>}
         </section>}
         {type === "ride" && <section aria-labelledby="ride-route"><h2 id="ride-route">Recorrido · {visible.route.name}</h2>
           {visible.route.shortDescription && <p className={styles.description}>{visible.route.shortDescription}</p>}
