@@ -13,6 +13,7 @@ export default function OperationalInfoPage() {
         <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/salidas`}>Salidas</Link>
         <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/rutas`}>Rutas</Link>
         <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/aparcamiento`}>Aparcamiento</Link>
+        <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/reservas`}>Reservas y participantes</Link>
         {actor.administrativeRole === "establishment_manager" && <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/creditos`}>Créditos promocionales</Link>}
       </nav>
       <OperationalPanel key={`${actor.id}:${establecimientoId}`} actor={actor} establishmentId={establecimientoId} onAccessError={onAccessError} />

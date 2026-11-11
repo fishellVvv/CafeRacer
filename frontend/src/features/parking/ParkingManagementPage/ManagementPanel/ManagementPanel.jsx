@@ -36,6 +36,7 @@ export default function ManagementPanel({ actor, establishmentId, onAccessError 
       <Link to={`/gestion/establecimientos/${establishmentId}/eventos`}>Eventos</Link>
       <Link to={`/gestion/establecimientos/${establishmentId}/salidas`}>Salidas</Link>
       <Link to={`/gestion/establecimientos/${establishmentId}/rutas`}>Rutas</Link>
+      <Link to={`/gestion/establecimientos/${establishmentId}/reservas`}>Reservas y participantes</Link>
       <Link to={`/aparcamiento?establecimiento=${establishmentId}`}>Disponibilidad del establecimiento</Link>
       {actor.administrativeRole === "establishment_manager" && <Link to={`/gestion/establecimientos/${establishmentId}/creditos`}>Créditos promocionales</Link>}
     </nav>

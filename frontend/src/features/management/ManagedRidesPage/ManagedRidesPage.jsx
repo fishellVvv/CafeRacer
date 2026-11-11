@@ -40,7 +40,8 @@ function RidesPanel({ actor, establishmentId, onAccessError }) {
       <Link className={shared.navLink} to={`/gestion/establecimientos/${establishmentId}/eventos`}>Eventos</Link>
       <Link className={shared.navLink} aria-current="page" to={`/gestion/establecimientos/${establishmentId}/salidas`}>Salidas</Link>
       <Link className={shared.navLink} to={`/gestion/establecimientos/${establishmentId}/rutas`}>Rutas</Link>
-      <Link className={shared.navLink} to={`/gestion/establecimientos/${establishmentId}/aparcamiento`}>Aparcamiento</Link></nav>
+      <Link className={shared.navLink} to={`/gestion/establecimientos/${establishmentId}/aparcamiento`}>Aparcamiento</Link>
+        <Link className={shared.navLink} to={`/gestion/establecimientos/${establishmentId}/reservas`}>Reservas y participantes</Link></nav>
     {blocker.state === "blocked" && <section role="alertdialog" aria-modal="true" aria-labelledby="rides-unsaved" className={shared.confirmation}>
       <h2 id="rides-unsaved">Cambios sin guardar</h2><p>¿Quieres seguir editando o descartar los cambios?</p>
       <button ref={stay} type="button" className={shared.secondary} onClick={() => blocker.reset()}>Seguir editando</button>

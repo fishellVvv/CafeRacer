@@ -1,0 +1,76 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createMemoryRouter, createRoutesFromElements, RouterProvider } from "react-router";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { routeElements } from "../../../app/App/routeElements.jsx";
+import { loginReturnPath } from "../../auth/auth.js";
+import { managedReservationsOptions } from "../managedReservations.js";
+const actor = { id: "8", name: "Gestor", administrativeRole: "establishment_manager", managedEstablishmentId: "7" };
+const admin = { id: "9", name: "Admin", administrativeRole: "general_administrator", managedEstablishmentId: null };
+const base = "/api/v1/establishments/7/reservations";
+const row = { id: "9007199254740993", resourceType: "event", resourceId: "11", establishmentId: "6", resourceTitle: "Evento", startsAt: "2030-01-03T12:00:00Z", endsAt: "2030-01-03T14:00:00Z", status: "confirmed", creditsSpent: 12, confirmedAt: "2026-11-10T12:00:00Z", cancelledAt: null, cancellationOrigin: null, canCancel: false, canCancelAdministratively: true, participant: { id: "5", name: "Eva", lastName: "Prueba" } };
+const problem = status => Response.json({ status, detail: "private-marker" }, { status, headers: { "Content-Type": "application/problem+json" } });
+const response = (items = [row], page = 1, hasNextPage = false) => Response.json({ items, pagination: { page, pageSize: 20, hasNextPage } });
+let client, user;
+beforeEach(() => { client = new QueryClient(); user = userEvent.setup(); });
+afterEach(() => { client.clear(); vi.unstubAllGlobals(); });
+function setup(handler, sessionActor = actor, path = "/gestion/establecimientos/7/reservas") {
+  const fetch = vi.fn(async (url, options) => { if (url === "/api/v1/auth/session") return Response.json({ authenticated: true, user: sessionActor });
+    const result = await handler?.(url, options); if (result) return result;
+    if (url.startsWith(base + "?")) return response();
+    if (url === `${base}/${row.id}`) return Response.json({ ...row, participant: { ...row.participant, email: null, phone: null } });
+    return problem(404); });
+  vi.stubGlobal("fetch", fetch); const router = createMemoryRouter(createRoutesFromElements(routeElements()), { initialEntries: [path] });
+  render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>); return { fetch, router };
+}
+it("consulta los tres tipos, participante mínimo y detalle con plazos independientes", async () => {
+  setup(url => url.startsWith(base + "?") ? response([row, { ...row, id: "2", resourceType: "ride", resourceTitle: "Salida" }, { ...row, id: "3", resourceType: "parking", resourceTitle: null }]) : null);
+  expect(await screen.findByText("Evento · Evento")).toBeVisible(); expect(screen.getByText("Salida organizada · Salida")).toBeVisible();
+  expect(within(screen.getByRole("list", { name: "Reservas del establecimiento" })).getByText("Aparcamiento")).toBeVisible();
+  expect(screen.getAllByText(/Participante 5: Eva Prueba/u)).toHaveLength(3);
+  await user.click(screen.getByRole("button", { name: `Ver reserva ${row.id}` }));
+  expect(await screen.findByText("Plazo voluntario del titular: No disponible.")).toBeVisible(); expect(screen.getByText("Plazo administrativo: Disponible.")).toBeVisible();
+  expect(screen.getByText(/Correo: No disponible · Teléfono: No disponible/u)).toBeVisible(); expect(screen.queryByRole("button", { name: /cancelar/i })).not.toBeInTheDocument();
+});
+it("aplica filtros conjuntos y vuelve a la primera página sin mezclar datos", async () => {
+  const { fetch } = setup(url => { if (url.includes("page=2")) return response([{ ...row, id: "2", resourceTitle: "Anterior" }], 2);
+    if (url.includes("resourceType=ride")) return response([{ ...row, id: "3", resourceType: "ride", resourceTitle: "Filtrada" }]);
+    if (url.startsWith(base + "?")) return response([row], 1, true); });
+  await screen.findByText("Evento · Evento"); await user.click(screen.getByRole("button", { name: "Siguiente" })); await screen.findByText("Evento · Anterior");
+  await user.selectOptions(screen.getByLabelText("Tipo de recurso"), "ride"); await user.type(screen.getByLabelText("Identificador del recurso"), "9007199254740993");
+  await user.click(screen.getByRole("button", { name: "Aplicar filtro" })); expect(await screen.findByText("Salida organizada · Filtrada")).toBeVisible();
+  expect(screen.queryByText("Evento · Anterior")).not.toBeInTheDocument(); expect(screen.getByText("Página 1")).toBeVisible();
+  expect(fetch.mock.calls.some(([url]) => url.includes("resourceType=ride&resourceId=9007199254740993"))).toBe(true);
+});
+it("valida el filtro, muestra vacío y recupera un error sin revelar datos", async () => {
+  let calls = 0; setup(url => url.startsWith(base + "?") ? ++calls === 1 ? problem(503) : response([]) : null);
+  expect(await screen.findByRole("alert")).not.toHaveTextContent("private-marker"); await user.click(screen.getByRole("button", { name: "Reintentar" }));
+  expect(await screen.findByText("No hay reservas para esta consulta.")).toBeVisible(); await user.selectOptions(screen.getByLabelText("Tipo de recurso"), "event");
+  await user.click(screen.getByRole("button", { name: "Aplicar filtro" })); expect(screen.getByRole("alert")).toHaveTextContent("conjuntamente");
+});
+it("restringe gestor ajeno y usuario ordinario, pero permite administrador", async () => {
+  const ordinary = { ...actor, administrativeRole: null, managedEstablishmentId: null }; const { fetch } = setup(null, ordinary);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Acceso denegado"); expect(fetch.mock.calls.some(([url]) => url.startsWith(base))).toBe(false);
+  expect(loginReturnPath("?returnTo=%2Fgestion%2Festablecimientos%2F7%2Freservas", actor)).toBe("/gestion/establecimientos/7/reservas");
+  expect(loginReturnPath("?returnTo=%2Fgestion%2Festablecimientos%2F8%2Freservas", actor)).toBe("/cuenta");
+  expect(loginReturnPath("?returnTo=%2Fgestion%2Festablecimientos%2F8%2Freservas", admin)).toBe("/gestion/establecimientos/8/reservas");
+});
+it("permite la consulta al administrador y separa las claves por usuario y establecimiento", async () => {
+  setup(null, admin); expect(await screen.findByText("Evento · Evento")).toBeVisible();
+  expect(managedReservationsOptions("9", "7", 1, null).queryKey).not.toEqual(managedReservationsOptions("8", "7", 1, null).queryKey);
+  expect(managedReservationsOptions("9", "7", 1, null).queryKey).not.toEqual(managedReservationsOptions("9", "8", 1, null).queryKey);
+});
+it("rechaza participantes con información adicional en el listado", async () => {
+  setup(url => url.startsWith(base + "?") ? response([{ ...row, participant: { ...row.participant, email: "private-marker" } }]) : null);
+  expect(await screen.findByRole("alert")).toHaveTextContent("No se han podido consultar las reservas.");
+  expect(screen.queryByText(/private-marker/u)).not.toBeInTheDocument();
+});
+it("oculta resultados tras un 403 y no revela reservas con 404", async () => {
+  let deny = false; setup(url => url === `${base}/${row.id}` ? problem(404) : url.startsWith(base + "?") && deny ? problem(403) : null);
+  await user.click(await screen.findByRole("button", { name: `Ver reserva ${row.id}` })); expect(await screen.findByText("La reserva no está disponible en este establecimiento.")).toBeVisible();
+  deny = true; await user.click(screen.getByRole("button", { name: "Cerrar detalle" }));
+  await user.selectOptions(screen.getByLabelText("Tipo de recurso"), "event"); await user.type(screen.getByLabelText("Identificador del recurso"), "11"); await user.click(screen.getByRole("button", { name: "Aplicar filtro" }));
+  await waitFor(() => expect(screen.queryByText("Evento · Evento")).not.toBeInTheDocument());
+  expect(screen.queryByText(/private-marker/u)).not.toBeInTheDocument();
+});
