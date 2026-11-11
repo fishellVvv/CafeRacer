@@ -1,3 +1,4 @@
+import { requireEventManagement, listPrivateEvents, getPrivateEvent, mutatePrivateEvent } from "../activities/activities.controller.js";
 import { Router, json } from "express";
 import { HttpError } from "../../http/http-error.js";
 import { listEstablishments, getEstablishment, listAdminEstablishments, getAdminEstablishment, listAdminServiceTypes, postAdminEstablishment, patchAdminEstablishment, saveAdminService, getOperational, patchOperational, activateAdminEstablishment, deactivateAdminEstablishment } from "./establishments.controller.js";
@@ -32,6 +33,10 @@ establishmentsRouter.get("/:id/routes", requireEstablishmentManagement, listMana
 establishmentsRouter.post("/:id/routes", requireAssignedManager, json({ strict: false }), postManagedRoute);
 establishmentsRouter.get("/:id/routes/:routeId", requireEstablishmentManagement, getManaged);
 establishmentsRouter.patch("/:id/routes/:routeId", requireAssignedManager, json({ strict: false }), patchManagedRoute);
+establishmentsRouter.get("/:id/events", requireEventManagement, listPrivateEvents);
+establishmentsRouter.post("/:id/events", requireEventManagement, json({ strict: false }), mutatePrivateEvent);
+establishmentsRouter.get("/:id/events/:eventId", requireEventManagement, getPrivateEvent);
+establishmentsRouter.patch("/:id/events/:eventId", requireEventManagement, json({ strict: false }), mutatePrivateEvent);
 establishmentsRouter.get("/:id", getEstablishment);
 establishmentsRouter.use(establishmentCreditsRouter);
 establishmentsRouter.use(parkingRouter);

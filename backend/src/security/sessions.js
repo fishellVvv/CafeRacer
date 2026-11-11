@@ -20,7 +20,7 @@ export function sessionBoundary({ config, pool, store } = {}) {
     const sessionEndpoint = /^\/api\/v1\/(?:auth\/(?:csrf|session)|users\/me|credits\/me(?:\/movements)?|memberships\/me(?:\/quote)?)\/?(?:\?|$)/i.test(req.originalUrl) ||
       /^\/api\/v1\/establishments\/[^/?]+\/credits(?:\/(?:movements|recipients))?\/?(?:\?|$)/i.test(req.originalUrl) ||
       /^\/api\/v1\/establishments\/[^/?]+\/parking-(?:availability|blocks)(?:\/|\?|$)/i.test(req.originalUrl) ||
-      /^\/api\/v1\/establishments\/[^/?]+\/routes(?:\/|\?|$)/i.test(req.originalUrl) ||
+      /^\/api\/v1\/establishments\/[^/?]+\/(?:routes|events)(?:\/|\?|$)/i.test(req.originalUrl) ||
       /^\/api\/v1\/establishments\/[^/?]+\/operational-info\/?(?:\?|$)/i.test(req.originalUrl) ||
       /^\/api\/v1\/me\/reservations(?:\/|\?|$)/i.test(req.originalUrl) ||
       /^\/api\/v1\/admin(?:\/|\?|$)/i.test(req.originalUrl);

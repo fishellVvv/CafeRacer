@@ -1,28 +1,127 @@
-import { validateActivitiesQuery } from "./activities.validation.js";
+import { isSessionContext } from "../auth/auth.service.js";
+import { findSessionUser } from "../users/users.repository.js";
+import { requireEstablishmentManagement } from "../../middleware/authorization.js";
+import { saveManagedEvent } from "./activities.service.js";
+
+import { ProfileAuthenticationError } from "../users/users.service.js";
+
+import { validateActivitiesQuery, validateEventInput } from "./activities.validation.js";
+
 import { HttpError } from "../../http/http-error.js";
+
 import { validateId, validateStrictEmptyQuery } from "../../http/validation.js";
+
 import { listRoutePoints } from "../routes/routes.repository.js";
-import { findPublishedEvent, findPublishedRide, listUpcomingActivities } from "./activities.repository.js";
-import { toActivitySummary, toEventDetail, toRideDetail } from "./activities.mapper.js";
+
+import { listManagedEvents, findManagedEvent, findPublishedEvent, findPublishedRide, listUpcomingActivities } from "./activities.repository.js";
+
+import { toManagedActivitySummary, toManagedEventDetail, toActivitySummary, toEventDetail, toRideDetail } from "./activities.mapper.js";
+
+
 
 export async function listActivities(req, res) {
+
   const type = validateActivitiesQuery(req);
+
   const rows = await listUpcomingActivities(type);
+
   res.json({ items: rows.map(toActivitySummary) });
+
 }
+
+
 
 export async function getEvent(req, res) {
+
   const id = validateId(req.params.id);
+
   validateStrictEmptyQuery(req);
+
   const event = await findPublishedEvent(id);
+
   if (!event) throw new HttpError(404, "No se ha encontrado la actividad solicitada.");
+
   res.json(toEventDetail(event));
+
 }
 
+
+
 export async function getOrganizedRide(req, res) {
+
   const id = validateId(req.params.id);
+
   validateStrictEmptyQuery(req);
+
   const ride = await findPublishedRide(id);
+
   if (!ride) throw new HttpError(404, "No se ha encontrado la actividad solicitada.");
+
   res.json(toRideDetail(ride, await listRoutePoints(ride.rte_id)));
+
+}
+
+
+
+export async function listPrivateEvents(req, res) {
+
+  const establishmentId = validateId(req.params.id);
+
+  validateStrictEmptyQuery(req);
+
+  res.json({ items: (await listManagedEvents(establishmentId)).map(toManagedActivitySummary) });
+
+}
+
+export async function getPrivateEvent(req, res) {
+
+  const establishmentId = validateId(req.params.id), eventId = validateId(req.params.eventId, "eventId");
+
+  validateStrictEmptyQuery(req);
+
+  const event = await findManagedEvent(establishmentId, eventId);
+
+  if (!event) throw new HttpError(404, "No se ha encontrado el evento solicitado.");
+
+  res.json(toManagedEventDetail(event));
+
+}
+
+export async function mutatePrivateEvent(req, res) {
+
+  const establishmentId = validateId(req.params.id);
+
+  const eventId = req.params.eventId === undefined ? null : validateId(req.params.eventId, "eventId");
+
+  validateStrictEmptyQuery(req);
+
+  if (!req.is("application/json")) throw new HttpError(415, "Se requiere contenido JSON.");
+
+  const input = validateEventInput(req.body, eventId !== null);
+
+  try {
+
+    const result = await saveManagedEvent(req.session.user, req.sessionID, establishmentId, eventId, input);
+
+    if (eventId === null) return res.location(`/api/v1/establishments/${establishmentId}/events/${result.id}`).status(201).json(result);
+
+    res.json(result);
+
+  } catch (error) {
+
+    if (error instanceof ProfileAuthenticationError) { req.session = null; throw new HttpError(401, "Se requiere una sesión autenticada válida."); }
+
+    throw error;
+
+  }
+
+}
+
+
+export async function requireEventManagement(req, res, next) {
+  if (isSessionContext(req.session?.user)) {
+    const user = await findSessionUser(req.session.user.id);
+    if (user && !user.usr_active) throw new HttpError(403, "La cuenta no está activa.");
+  }
+  return requireEstablishmentManagement(req, res, next);
 }

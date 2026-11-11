@@ -40,3 +40,10 @@ export function toRideDetail(row, points) {
     route: toRouteDetail(row, points),
   };
 }
+
+export function toManagedActivitySummary(row) {
+  return { ...toActivitySummary(row), publicationStatus: row.publication_status };
+}
+export function toManagedEventDetail(row) {
+  return { ...toEventDetail(row), publicationStatus: row.publication_status };
+}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { idSchema } from "../../http/validation.js";
 import { HttpError } from "../../http/http-error.js";
 
 const schema = z.strictObject({ type: z.enum(["all", "events", "rides"]).default("all") });
@@ -17,4 +18,32 @@ export function validateActivitiesQuery(req) {
       ? issue.keys.map(field => ({ source: "query", field, code: "unknown_field", detail: "Parámetro de consulta no admitido." }))
       : [{ source: "query", field: "type", code: "invalid_value", detail: "Indica un único tipo válido: all, events o rides." }]),
   });
+}
+
+const eventText = z.string().refine(value => /\S/u.test(value) && !value.includes("\0"));
+const instant = z.iso.datetime({ offset: true }).refine(value => Number.isFinite(Date.parse(value)));
+const eventFields = { title: eventText, description: eventText, startsAt: instant, expectedEndAt: instant,
+  accessMode: z.enum(["informational", "registered_users", "active_members"]),
+  capacity: z.number().int().min(1).max(2147483647).nullable().optional(),
+  creditCost: z.number().int().min(0).max(2147483647).nullable().optional(),
+  registrationStartsAt: instant.nullable().optional(), registrationEndsAt: instant.nullable().optional() };
+const eventCreate = z.strictObject(eventFields);
+const eventPatch = z.strictObject({ ...eventFields, establishmentId: idSchema.optional() }).partial()
+  .refine(value => Object.keys(value).length > 0);
+
+export function validateEventInput(body, partial = false) {
+  const result = (partial ? eventPatch : eventCreate).safeParse(body);
+  if (result.success) return result.data;
+  throw new HttpError(422, "Los datos del evento no son válidos.", { errors: result.error.issues.flatMap(issue =>
+    issue.code === "unrecognized_keys" ? issue.keys.map(key => ({ source: "body", field: `/${key}`, code: "unknown_field", detail: "Propiedad no admitida." }))
+      : [{ source: "body", field: issue.path.length ? `/${issue.path.join("/")}` : "", code: "invalid_value", detail: "El dato no respeta el tipo o formato requerido." }]) });
+}
+
+export function validateEventState(event) {
+  const booking = [event.capacity, event.creditCost, event.registrationStartsAt, event.registrationEndsAt];
+  if (Date.parse(event.expectedEndAt) <= Date.parse(event.startsAt) ||
+      (event.accessMode === "informational" ? booking.some(value => value !== null) :
+        booking.some(value => value === null) || Date.parse(event.registrationStartsAt) >= Date.parse(event.registrationEndsAt) ||
+        Date.parse(event.registrationEndsAt) > Date.parse(event.startsAt)))
+    throw new HttpError(422, "Las fechas o condiciones de inscripción no son coherentes.");
 }

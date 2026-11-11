@@ -72,3 +72,11 @@ export async function insertRoutePublication(client, { actorId, routeId, operati
     VALUES (clock_timestamp(),$1,'human',$2,$3,$4::jsonb,$5::jsonb)`,
   [operationType, actorId, routeId, JSON.stringify(previousValues), JSON.stringify(newValues)]);
 }
+
+export async function insertEventOperation(client, { actorId, eventId, previousValues, newValues }) {
+  await client.query(`INSERT INTO public.operation_records
+    (orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_evt_id,orc_previous_values,orc_new_values)
+    VALUES (clock_timestamp(),$1,'human',$2,$3,$4::jsonb,$5::jsonb)`,
+  [previousValues === null ? "create" : "update", actorId, eventId,
+    previousValues === null ? null : JSON.stringify(previousValues), JSON.stringify(newValues)]);
+}

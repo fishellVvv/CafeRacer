@@ -60,3 +60,37 @@ export async function findPublishedRide(id) {
   `, [id]);
   return rows[0];
 }
+
+const managedEventFields = `SELECT 'event'::text AS type, e.evt_id AS id, e.evt_title AS title,
+  e.evt_est_id AS establishment_id, s.est_trade_name AS establishment_name, e.evt_starts_at AS starts_at,
+  e.evt_expected_end_at AS expected_end_at, e.evt_cancelled AS cancelled, e.evt_publication_status AS publication_status,
+  e.evt_description AS description, e.evt_access_mode AS access_mode, e.evt_capacity AS capacity,
+  e.evt_credit_cost AS credit_cost, e.evt_registration_starts_at AS registration_starts_at,
+  e.evt_registration_ends_at AS registration_ends_at, CASE WHEN e.evt_capacity IS NULL THEN NULL ELSE e.evt_capacity -
+    (SELECT count(*)::integer FROM public.reservations WHERE rsv_evt_id=e.evt_id AND rsv_status='confirmed') END AS available_places
+  FROM public.events e JOIN public.establishments s ON s.est_id=e.evt_est_id`;
+
+export async function listManagedEvents(establishmentId) {
+  return (await pool.query(`${managedEventFields} WHERE e.evt_est_id=$1 ORDER BY e.evt_starts_at DESC, e.evt_id ASC`, [establishmentId])).rows;
+}
+export async function findManagedEvent(establishmentId, eventId, client = pool) {
+  return (await client.query(`${managedEventFields} WHERE e.evt_est_id=$1 AND e.evt_id=$2`, [establishmentId, eventId])).rows[0];
+}
+export async function lockEvent(client, id) {
+  return (await client.query("SELECT evt_id, evt_est_id FROM public.events WHERE evt_id=$1 FOR UPDATE", [id])).rows[0];
+}
+export async function countConfirmedEvents(client, id) {
+  return Number((await client.query("SELECT count(*) FROM public.reservations WHERE rsv_evt_id=$1 AND rsv_status='confirmed'", [id])).rows[0].count);
+}
+const values = data => [data.establishmentId, data.title, data.description, data.startsAt, data.expectedEndAt,
+  data.accessMode, data.capacity, data.creditCost, data.registrationStartsAt, data.registrationEndsAt];
+export async function insertEvent(client, data) {
+  return (await client.query(`INSERT INTO public.events (evt_est_id,evt_title,evt_description,evt_starts_at,evt_expected_end_at,
+    evt_access_mode,evt_capacity,evt_credit_cost,evt_registration_starts_at,evt_registration_ends_at,evt_publication_status,evt_cancelled)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'unpublished',false) RETURNING evt_id`, values(data))).rows[0].evt_id;
+}
+export async function updateEvent(client, id, data) {
+  await client.query(`UPDATE public.events SET evt_est_id=$1,evt_title=$2,evt_description=$3,evt_starts_at=$4,evt_expected_end_at=$5,
+    evt_access_mode=$6,evt_capacity=$7,evt_credit_cost=$8,evt_registration_starts_at=$9,evt_registration_ends_at=$10 WHERE evt_id=$11`,
+  [...values(data), id]);
+}
