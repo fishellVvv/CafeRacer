@@ -1,4 +1,4 @@
-import { getEstablishmentReservations } from "../reservations/reservations.controller.js";
+import { getEstablishmentReservations, postAdministrativeCancellation } from "../reservations/reservations.controller.js";
 import { cancelPrivateActivity, changePrivateActivityPublication, patchPrivateRide, listPrivateRides, getPrivateRide, postPrivateRide, requireEventManagement, listPrivateEvents, getPrivateEvent, mutatePrivateEvent } from "../activities/activities.controller.js";
 import { Router, json } from "express";
 import { HttpError } from "../../http/http-error.js";
@@ -29,6 +29,7 @@ export const establishmentsRouter = Router();
 establishmentsRouter.get("/", listEstablishments);
 establishmentsRouter.get("/:id/reservations", getEstablishmentReservations);
 establishmentsRouter.get("/:id/reservations/:reservationId", getEstablishmentReservations);
+establishmentsRouter.post("/:id/reservations/:reservationId/cancel", json({ strict: false }), postAdministrativeCancellation);
 establishmentsRouter.get("/:id/operational-info", requireEstablishmentManagement, getOperational);
 establishmentsRouter.patch("/:id/operational-info", requireEstablishmentManagement, json({ strict: false }), patchOperational);
 establishmentsRouter.patch("/:id/services/:serviceId/availability", requireEstablishmentManagement, json({ strict: false }), patchOperational);

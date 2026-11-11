@@ -9,13 +9,14 @@ import { lockPersonalCreditAccount } from "../credits/credits.repository.js";
 import { findParkingBlockEstablishment, lockParkingEstablishments, lockParkingBlock } from "../parking/parking.repository.js";
 import { hasConfirmedParkingReservation, insertParkingReservation, parkingReservationIsOpen,
   listOwnReservations as listOwnReservationRows, findOwnReservation, findEventEstablishment, lockReservationEvent, hasConfirmedEventReservation, eventReservationConditions, insertEventReservation,
-  findCancellationRoots, lockCancellationReservation, cancelOwnReservation,
+  findCancellationRoots, lockCancellationReservation, cancelOwnReservation, cancelManagedReservation,
   listManagedReservations as listManagedReservationRows, findManagedReservation, managedResourceExists, managedEstablishmentExists,
   findRideReservationRoots, lockReservationRide, hasConfirmedRideReservation, rideReservationConditions, insertRideReservation } from "./reservations.repository.js";
 import { toParkingReservationDetail, toEventReservationDetail, toRideReservationDetail } from "./reservations.mapper.js";
 import { lockManagedRoute, listRoutePoints } from "../routes/routes.repository.js";
 import { authorizeEstablishmentManagement } from "../../middleware/authorization.js";
 import { HttpError } from "../../http/http-error.js";
+import { recordReservationCancellation } from "../audit/audit.service.js";
 import { hasCompleteRideRoute } from "../activities/activities.service.js";
 
 const resourceSchema = z.strictObject({ resourceType: z.enum(["parking", "event", "ride"]), resourceId: idSchema });
@@ -117,6 +118,59 @@ async function runOwnCancellation(context, sid, reservationId) {
     const row = await findOwnReservation(context.id, reservationId, client);
     await client.query("COMMIT");
     return toOwnReservationDetail(row);
+  } catch (error) { await client.query("ROLLBACK"); throw error; }
+  finally { client.release(); }
+}
+
+export async function cancelAdministrativeReservation(context, sid, establishmentId, reservationId, reason) {
+  if (!isSessionContext(context) || typeof sid !== "string" || !sid) throw new ReservationError("authentication");
+  authorizeEstablishmentManagement(context, establishmentId);
+  for (let attempt = 0; ; attempt++) {
+    try { return await runAdministrativeCancellation(context, sid, establishmentId, reservationId, reason); }
+    catch (error) {
+      if (attempt < 2 && (error instanceof ReservationError && error.reason === "resourceChanged" || ["40001", "40P01"].includes(error.code))) continue;
+      throw error;
+    }
+  }
+}
+
+async function runAdministrativeCancellation(context, sid, establishmentId, reservationId, reason) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+    await lockParkingEstablishments(client, [establishmentId]);
+    const roots = await findCancellationRoots(client, null, reservationId);
+    const users = await lockAdministrationUsers(client, context.id, roots?.rsv_usr_id ?? context.id);
+    const actor = users.find(user => user.usr_id === context.id);
+    if (!actor) throw new ReservationError("authentication");
+    if (!actor.usr_active) throw new ReservationError("forbidden");
+    if (actor.usr_administrative_role !== context.administrativeRole || actor.usr_est_managed_id !== context.managedEstablishmentId)
+      throw new ReservationError("authentication");
+    const session = await lockOwnSession(client, sid, context.id);
+    const validSession = () => session?.authenticatedAt !== undefined && isSessionContext(session.user) && session.user.id === context.id &&
+      session.user.administrativeRole === context.administrativeRole && session.user.managedEstablishmentId === context.managedEstablishmentId && Date.now() < sessionDeadline(session);
+    if (!validSession()) throw new ReservationError("authentication");
+    authorizeEstablishmentManagement(context, establishmentId);
+    if (!roots || roots.establishment_id !== establishmentId) throw new ReservationError("notFound");
+    if (roots.rsv_ord_id) await lockManagedRoute(client, roots.ord_rte_id);
+    const resource = roots.rsv_pbl_id ? await lockParkingBlock(client, establishmentId, roots.rsv_pbl_id) :
+      roots.rsv_evt_id ? await lockReservationEvent(client, roots.rsv_evt_id) : await lockReservationRide(client, roots.rsv_ord_id);
+    const current = await findCancellationRoots(client, null, reservationId);
+    if (!current) throw new ReservationError("notFound");
+    if (!resource || ["rsv_usr_id", "establishment_id", "ord_rte_id", "rsv_pbl_id", "rsv_evt_id", "rsv_ord_id"].some(key => current[key] !== roots[key]))
+      throw new ReservationError("resourceChanged");
+    const reservation = await lockCancellationReservation(client, roots.rsv_usr_id, reservationId);
+    if (!reservation) throw new ReservationError("notFound");
+    if (reservation.rsv_status !== "confirmed") throw new ReservationError("unavailable");
+    if (!await lockPersonalCreditAccount(client, roots.rsv_usr_id)) throw new Error("Missing reservation credit account");
+    if (!validSession()) throw new ReservationError("authentication");
+    if (!await cancelManagedReservation(client, context.id, reservationId, reason)) throw new ReservationError("unavailable");
+    await refundReservationCredits(client, reservationId);
+    await recordReservationCancellation(client, context.id, reservationId, reason);
+    if (!await lockOwnSession(client, sid, context.id) || !validSession()) throw new ReservationError("authentication");
+    const row = await findManagedReservation(establishmentId, reservationId, client);
+    await client.query("COMMIT");
+    return toManagedReservation(row, true);
   } catch (error) { await client.query("ROLLBACK"); throw error; }
   finally { client.release(); }
 }

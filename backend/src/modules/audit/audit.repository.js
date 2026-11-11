@@ -129,3 +129,10 @@ export async function insertMerchandisePublication(client, { actorId, productId,
     VALUES (clock_timestamp(),$1,'human',$2,$3,$4::jsonb,$5::jsonb)`,
   [action, actorId, productId, JSON.stringify({ publicationStatus: previousStatus }), JSON.stringify({ publicationStatus: newStatus })]);
 }
+
+export async function insertReservationCancellation(client, { actorId, reservationId, reason }) {
+  await client.query(`INSERT INTO public.operation_records
+    (orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_rsv_id,orc_previous_values,orc_new_values)
+    VALUES (clock_timestamp(),'cancel','human',$1,$2,$3::jsonb,$4::jsonb)`,
+  [actorId, reservationId, JSON.stringify({ status: "confirmed" }), JSON.stringify({ status: "cancelled", reason })]);
+}

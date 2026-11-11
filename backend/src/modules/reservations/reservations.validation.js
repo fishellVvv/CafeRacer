@@ -14,3 +14,10 @@ export function validateConfirmationBody(body) {
       : [{ source: "body", field: "", code: "invalid_type", detail: "Solo se admite un objeto JSON vacío o una petición sin cuerpo." }]),
   });
 }
+
+export function validateAdministrativeCancellation(body) {
+  if (body === undefined) return { reason: null };
+  const result = z.strictObject({ reason: z.string().trim().min(1).refine(value => !value.includes("\0")).optional() }).safeParse(body);
+  if (!result.success) throw new HttpError(422, "El motivo de cancelación no es válido.");
+  return { reason: result.data.reason ?? null };
+}

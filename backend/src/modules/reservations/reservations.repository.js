@@ -154,17 +154,17 @@ export async function listManagedReservations(establishmentId, { page, pageSize,
     ORDER BY reservation.rsv_confirmed_at DESC,reservation.rsv_id DESC LIMIT $2 OFFSET $3`, values)).rows;
 }
 
-export async function findManagedReservation(establishmentId, reservationId) {
-  return (await pool.query(`${managedQuery} AND reservation.rsv_id=$2`, [establishmentId, reservationId])).rows[0];
+export async function findManagedReservation(establishmentId, reservationId, client = pool) {
+  return (await client.query(`${managedQuery} AND reservation.rsv_id=$2`, [establishmentId, reservationId])).rows[0];
 }
 
 // Discovery is only a hint; the relationships are checked again after resource and reservation locks.
 export async function findCancellationRoots(client, userId, reservationId) {
-  return (await client.query(`SELECT r.rsv_pbl_id,r.rsv_evt_id,r.rsv_ord_id,
+  return (await client.query(`SELECT r.rsv_usr_id,r.rsv_pbl_id,r.rsv_evt_id,r.rsv_ord_id,
     COALESCE(p.pbl_est_id,e.evt_est_id,o.ord_est_id) AS establishment_id,o.ord_rte_id
     FROM public.reservations r LEFT JOIN public.parking_blocks p ON p.pbl_id=r.rsv_pbl_id
     LEFT JOIN public.events e ON e.evt_id=r.rsv_evt_id LEFT JOIN public.organized_rides o ON o.ord_id=r.rsv_ord_id
-    WHERE r.rsv_id=$1 AND r.rsv_usr_id=$2`, [reservationId, userId])).rows[0];
+    WHERE r.rsv_id=$1 AND ($2::bigint IS NULL OR r.rsv_usr_id=$2)`, [reservationId, userId])).rows[0];
 }
 
 export async function lockCancellationReservation(client, userId, reservationId) {
@@ -179,4 +179,13 @@ export async function cancelOwnReservation(client, userId, reservationId) {
       (r.rsv_evt_id IS NOT NULL AND clock_timestamp() <= (SELECT evt_starts_at - interval '24 hours' FROM public.events WHERE evt_id=r.rsv_evt_id)) OR
       (r.rsv_ord_id IS NOT NULL AND clock_timestamp() <= (SELECT ord_starts_at - interval '24 hours' FROM public.organized_rides WHERE ord_id=r.rsv_ord_id)))
     RETURNING r.rsv_id`, [reservationId, userId])).rowCount === 1;
+}
+
+export async function cancelManagedReservation(client, actorId, reservationId, reason) {
+  return (await client.query(`UPDATE public.reservations r SET rsv_status='cancelled',rsv_cancelled_at=clock_timestamp(),
+    rsv_cancellation_origin='administrative',rsv_usr_cancelled_by_id=$2,rsv_cancellation_reason=$3
+    WHERE r.rsv_id=$1 AND r.rsv_status='confirmed' AND clock_timestamp() < COALESCE(
+      (SELECT pbl_ends_at FROM public.parking_blocks WHERE pbl_id=r.rsv_pbl_id),
+      (SELECT evt_expected_end_at FROM public.events WHERE evt_id=r.rsv_evt_id),
+      (SELECT ord_expected_end_at FROM public.organized_rides WHERE ord_id=r.rsv_ord_id)) RETURNING r.rsv_id`, [reservationId, actorId, reason])).rowCount === 1;
 }
