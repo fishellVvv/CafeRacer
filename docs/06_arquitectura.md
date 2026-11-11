@@ -725,6 +725,8 @@ La [agrupación de conexiones de Neon](https://neon.com/docs/connect/connection-
 
 ### 5.4. AT-21 · Transacciones, concurrencia e idempotencia
 
+**Alcance local de I03.5:** la desactivación coordina la fila del establecimiento con la confirmación existente de aparcamiento y revalida las reservas y el estado tras adquirir el bloqueo; la actualización y la auditoría confirman o revierten juntas. La [bitácora](10_bitacora_de_desarrollo.md#i035--cierre-local-de-gestión-de-establecimientos-y-servicios) distingue la prueba PostgreSQL previa de la integración posterior. Las confirmaciones de eventos y salidas deberán integrarse en esa coordinación; el protocolo global de 5.4.11 y AT-21 sigue pendiente de validación.
+
 **Estado:** CONFIRMADO
 
 Se confirma la siguiente estrategia arquitectónica, sin introducir Redis, colas, nuevas bibliotecas de coordinación ni tablas adicionales:

@@ -1674,7 +1674,9 @@ Se requerirá una operación protegida que compruebe la identidad, vigencia de m
 
 ### CU-16 · Gestionar información operativa del establecimiento
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** IMPLEMENTACIÓN LOCAL DE INFORMACIÓN OPERATIVA Y SERVICIOS VERIFICADA — IMÁGENES Y ACCESIBILIDAD GLOBAL PENDIENTES
+
+API-151–API-153 e IF-19 están implementadas localmente; el [cierre de I03.5](10_bitacora_de_desarrollo.md#i035--cierre-local-de-gestión-de-establecimientos-y-servicios) delimita permisos, pruebas y dependencias de imágenes.
 
 | Campo                   | Descripción                                         |
 | ----------------------- | --------------------------------------------------- |
@@ -1733,20 +1735,18 @@ El gestor podrá actualizar únicamente los datos operativos del establecimiento
 
 Entidades conceptuales: establecimiento, información operativa, servicios concretos del establecimiento y recursos de imágenes.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 del [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); gestión operativa local implementada, imágenes pendientes.
 
 #### CU-16 · Interfaces implicadas
 
 - Área privada de gestión del establecimiento.
 - Consulta y edición de información operativa.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** véanse IF-19 en [navegación](07_navegacion_e_interfaces.md#35-inventario-de-gestión-de-establecimientos--cu-16cu-22) y el cierre de I03.5; imágenes pendientes.
 
 #### CU-16 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
-
-Se requerirán operaciones protegidas de consulta y actualización, validación de campos y comprobación del establecimiento asignado.
+**Definición técnica:** operaciones protegidas, validación y comprobación del establecimiento asignado implementadas según [API-B05](api/b05_gestion_y_localizacion_de_establecimientos.md#api-b053--gestión-operativa-y-servicios); imágenes pendientes.
 
 #### CU-16 · Observaciones y límites
 
@@ -2366,7 +2366,9 @@ La implementación requerirá operaciones protegidas de consulta y transferencia
 
 ### CU-23 · Administrar establecimientos
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** ALCANCE LOCAL DE ADMINISTRACIÓN IMPLEMENTADO Y VERIFICADO — DEPENDENCIAS Y DESPLIEGUE PENDIENTES
+
+API-145–API-156 e IF-26 están implementadas localmente; la edición operativa reutiliza IF-19. El [cierre de I03.5](10_bitacora_de_desarrollo.md#i035--cierre-local-de-gestión-de-establecimientos-y-servicios) distingue la coordinación acreditada de las integraciones pendientes.
 
 | Campo                   | Descripción                  |
 | ----------------------- | ---------------------------- |
@@ -2430,7 +2432,7 @@ El administrador general podrá gestionar tanto la información estructural como
 
 Entidades conceptuales: establecimiento, tipos de servicio del catálogo común, servicios concretos del establecimiento, recursos asociados y reservas, estas últimas para validar la desactivación.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 del [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); coordinación con futuras confirmaciones de eventos y salidas pendiente.
 
 #### CU-23 · Interfaces implicadas
 
@@ -2438,13 +2440,11 @@ Entidades conceptuales: establecimiento, tipos de servicio del catálogo común,
 - Formulario de creación y edición.
 - Acciones de desactivación y reactivación.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** véanse IF-26 e IF-19 en [navegación](07_navegacion_e_interfaces.md#36-inventario-de-administración-general--cu-23cu-29) y el cierre de I03.5.
 
 #### CU-23 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
-
-Se requerirán operaciones administrativas protegidas, validación de datos y comprobaciones sobre las reservas futuras confirmadas antes de permitir la desactivación.
+**Definición técnica:** operaciones administrativas protegidas, validación y comprobación de reservas implementadas según [API-B05](api/b05_gestion_y_localizacion_de_establecimientos.md#api-b054--desactivación-y-reactivación), con las dependencias de concurrencia indicadas en I03.5.
 
 #### CU-23 · Observaciones y límites
 

@@ -1434,6 +1434,8 @@ El listado deberá permitir acceder a la información detallada de cada establec
 
 #### R05F03 · Administración general de establecimientos
 
+**Estado:** IMPLEMENTADA Y VERIFICADA LOCALMENTE EN I03.5; revisión global y despliegue pendientes. La relación de tareas y pruebas efectivamente acreditadas se recoge en [seguimiento](#5-seguimiento-de-implementación).
+
 El sistema debe permitir que el administrador general cree establecimientos y modifique su información estructural y operativa.
 
 La información estructural comprende los datos que identifican y configuran globalmente un establecimiento, como:
@@ -1492,6 +1494,8 @@ La consulta administrativa deberá incluir tanto establecimientos activos como i
 
 #### R05F04 · Gestión operativa del establecimiento
 
+**Estado:** PARCIALMENTE IMPLEMENTADA Y VERIFICADA LOCALMENTE EN I03.5; la gestión de imágenes permanece pendiente de API-B11. Véase [seguimiento](#5-seguimiento-de-implementación).
+
 El sistema debe permitir que un gestor modifique únicamente la información operativa del establecimiento que tenga asignado.
 
 Entre los datos operativos que podrá gestionar se encuentran:
@@ -1546,6 +1550,8 @@ La interfaz no deberá presentar como editables los campos estructurales reserva
 ---
 
 #### R05F05 · Desactivación y reactivación de establecimientos
+
+**Estado:** IMPLEMENTACIÓN LOCAL VERIFICADA PARA EL ALCANCE ACTUAL; confirmaciones de eventos y salidas, coordinación global y despliegue pendientes. Véase [seguimiento](#5-seguimiento-de-implementación).
 
 El sistema debe permitir que el administrador general desactive y reactive establecimientos sin eliminar sus datos.
 
@@ -4596,7 +4602,9 @@ Los ajustes con motivos `correction`, `promotion` y `other` y las transferencias
 Los datos de Sevilla, Málaga y Granada y el [catálogo común de nueve tipos y dieciocho servicios](01_contexto_y_alcance.md#584-catálogo-común-de-los-tres-establecimientos) están confirmados y cargados en desarrollo, con comprobaciones SQL/API/React puntuales. No se reabren requisitos, funciones ni pruebas RFTP; esta carga no declara completa la integración de I01.5. Permanecen pendientes:
 
 - imágenes y recursos adicionales de demostración todavía no aprobados
-- implementación y verificación completa de las operaciones y validaciones de establecimientos de 5.1.5 y 5.3.5 del modelo; ficha React, revisión visual y cobertura funcional restante
+- revisión visual global y cobertura funcional restante de establecimientos y sus dependencias de imágenes y reservas
+
+I03.5 implementa y verifica localmente las operaciones administrativas y operativas de establecimientos; permanecen las imágenes, las integraciones de reservas no implementadas y la revisión global indicadas en el [cierre](10_bitacora_de_desarrollo.md#i035--cierre-local-de-gestión-de-establecimientos-y-servicios).
 
 ### 4.6 Trazabilidad
 
@@ -4617,6 +4625,8 @@ El [cierre local de I03.2](10_bitacora_de_desarrollo.md#i032--cierre-local-del-c
 El [cierre local de I03.3](10_bitacora_de_desarrollo.md#i033--cierre-local-de-agenda-y-fichas-públicas-de-actividades) añade la trazabilidad de R07/R08 para Agenda y fichas; separa las ejecuciones y no acredita operaciones de escritura ni despliegue productivo.
 
 El [cierre local de I03.4](10_bitacora_de_desarrollo.md#i034--cierre-local-del-catálogo-y-fichas-públicas-de-merchandising) añade la trazabilidad de R11F04 para consulta pública; distingue referencias de imágenes y marcadores de la entrega real pendiente, sin acreditar operaciones administrativas o comerciales.
+
+El [cierre local de I03.5](10_bitacora_de_desarrollo.md#i035--cierre-local-de-gestión-de-establecimientos-y-servicios) relaciona R05F03–R05F05 con IF-19/IF-26, HTTP/PostgreSQL y el recorrido integrado. Las pruebas enumeradas como referencias mantienen sus límites; la gestión de imágenes y las confirmaciones de eventos y salidas no quedan acreditadas.
 
 La cadena `R → F → T → P → Código → Commit` se consolida progresivamente con referencias existentes. Los cierres de [I02.6](10_bitacora_de_desarrollo.md#i026--verificación-conjunta-y-cierre-local-de-identidad), [I04.1](10_bitacora_de_desarrollo.md#i041--cierre-local-de-consultas-de-créditos), [I04.2](10_bitacora_de_desarrollo.md#i042--cierre-local-de-solicitudes-de-membresía), [I04.3](10_bitacora_de_desarrollo.md#i043--cierre-local-de-confirmación-de-membresías), [I04.4](10_bitacora_de_desarrollo.md#i044--cierre-local-de-asignación-mensual-y-recuperación), [I04.5](10_bitacora_de_desarrollo.md#i045--cierre-local-de-ajustes-y-transferencias-promocionales), [I04.6](10_bitacora_de_desarrollo.md#i046--cierre-local-de-servicios-de-consumo-y-devolución) e [I04.7](10_bitacora_de_desarrollo.md#i047--verificación-conjunta-y-cierre-local-de-i04) delimitan la ejecución acreditada; las pruebas previstas en cada tarea no se presentan como ejecutadas por el mero cierre documental.
 
@@ -4642,7 +4652,9 @@ La cadena `R → F → T → P → Código → Commit` se consolida progresivame
 | R04F03T01–T04 y R04F04T01–T03 · Incrementos, reducciones y compensación; R12F02/R12F04 · Atomicidad | [servicio](../backend/src/modules/credits/credits.service.js), [auditoría](../backend/src/modules/audit/audit.service.js) y [HTTP/PostgreSQL](../backend/tests/credit-adjustments-postgres.test.js) | 929c03c; cuatro operaciones, permisos/CSRF, motivo/comentario, saldo no negativo, movimientos inmutables, auditoría única, rollback y reducciones solapadas reales; no acredita despliegue remoto |
 | R04F05T01–T02 y R04F08T02 · Transferencias, titularidad e idempotencia | [servicio](../backend/src/modules/credits/credits.service.js), [límites](../backend/src/security/request-limits.js), [migración técnica](../backend/db/migrations/20261110133000_recipient_lookup_limits.sql) y [HTTP/PostgreSQL](../backend/tests/promotional-transfers-postgres.test.js) | d0e6396; correo exacto y respuesta mínima, límites independientes de login/registro, 201/200/409, resultado histórico, UUID concurrentes, saldo/dos movimientos/auditoría atómicos y rollback; migración aplicada solo en caferacer_test |
 | R04F03T03, R04F04T03–T04 y R04F05T03 · IF-29 e IF-25 | [IF-29 y pruebas React](../frontend/src/features/admin/AdminCreditsPage/AdminCreditsPage.test.jsx), [IF-25 y pruebas React](../frontend/src/features/management/PromotionalCreditsPage/PromotionalCreditsPage.test.jsx) y [Chrome integrado](../frontend/tests/integration/login-browser-postgres.test.jsx) | 7293b38; HTTP simulado para estados, selección, validación, confirmación/cancelación, privacidad y resultados inciertos; recorrido focalizado React/HTTP/PostgreSQL real y revisión a 1440/390 px satisfactorios, sin acreditar conformidad WCAG completa ni despliegue |
-| R05F03 · Dependencia parcial de selección administrativa de IF-29 | [API-145](../backend/src/modules/establishments/establishments.routes.js) y [HTTP/PostgreSQL](../backend/tests/credit-adjustments-postgres.test.js) | 7293b38; listado de cuatro campos, activos/inactivos, orden estable y permisos; no completa las tareas de creación/edición de establecimientos, I03, API-B05 ni IF-26 |
+| R05F03T01–T03 · Alta, edición e IF-26; P01–P05 de T01, P01–P05 de T02 y P01–P04 de T03 como escenarios cubiertos en las pruebas enlazadas | [API](../backend/src/modules/establishments/establishments.routes.js), [HTTP/PostgreSQL](../backend/tests/admin-establishments-postgres.test.js), [IF-26 y React](../frontend/src/features/admin/AdminEstablishmentsPage/AdminEstablishmentsPage.test.jsx) e [integración](../frontend/tests/integration/establishment-management-browser-postgres.test.jsx) | API-145 anticipada en `7293b38`; `5dffedd`, `07eceea`: locales activos/inactivos, alta atómica, edición y servicios; sin despliegue acreditado |
+| R05F04T01–T03 · Operación y autorización; T01P01–P02/P04–P05, T02P01–P04 y T03P01–P04; T01P03 solo avisos | [servicio](../backend/src/modules/establishments/establishments.service.js), [HTTP/PostgreSQL](../backend/tests/admin-establishments-postgres.test.js), [IF-19 y React](../frontend/src/features/management/OperationalInfoPage/OperationalInfoPage.test.jsx) e [integración](../frontend/tests/integration/establishment-management-browser-postgres.test.jsx) | `5dffedd`, `07eceea`: horario, contacto, avisos y disponibilidad con ámbito asignado; imágenes de T01P03 pendientes de API-B11 |
+| R05F05T01–T05 · Estado, comprobación de reservas, restricciones e IF-26; T02P01–P06 y T03P01–P05; T04/T05 en el alcance local | [coordinación](../backend/src/modules/establishments/establishments.service.js), [HTTP/PostgreSQL y concurrencia](../backend/tests/admin-establishments-postgres.test.js), [IF-26 y React](../frontend/src/features/admin/AdminEstablishmentsPage/AdminEstablishmentsPage.test.jsx) e [integración](../frontend/tests/integration/establishment-management-browser-postgres.test.jsx) | `5dffedd`, `07eceea`: conflicto para las tres modalidades con fixtures y concurrencia real con aparcamiento; confirmaciones de eventos/salidas y protocolo global pendientes; proximidad deriva del catálogo público activo |
 | R04F06T01 · P01–P04 y T02 · Alcance transaccional interno | [servicio](../backend/src/modules/credits/credits.service.js), [repositorio](../backend/src/modules/credits/credits.repository.js) y [PostgreSQL real](../backend/tests/reservation-consumption-postgres.test.js) | e73a722; consumo sobre titular y coste histórico almacenados, saldo suficiente/exacto/insuficiente, gratuidad, referencia a reserva, duplicados, concurrencia real y rollback de la transacción del llamador; reservas de fixture, sin acreditar autorización ni confirmación funcional de I05 |
 | R04F07T01–T02 y T03 · Alcance transaccional interno; R04F08T02–T03 · Saldo e historial | [servicios de consumo/devolución](../backend/src/modules/credits/credits.service.js) y [PostgreSQL real](../backend/tests/reservation-consumption-postgres.test.js) | e73a722; 22 pruebas conjuntas satisfactorias: reintegro histórico a la cuenta original, vínculos a reserva/consumo, origen human/system, historial conservado, ausencia de consumo e incoherencias, reintegros duplicados y solapados, compatibilidad consumo/devolución y rollback; derecho a reintegro, plazos, aforo, coordinación completa y auditoría de I05 pendientes |
 | R04F08T02 · P01–P03; R04F08T01/T03 y R12 · Evidencias previas reutilizadas | [ajustes/consumo concurrentes](../backend/tests/credit-adjustments-postgres.test.js), [transferencia/reducción concurrentes](../backend/tests/promotional-transfers-postgres.test.js) y [cierre conjunto](10_bitacora_de_desarrollo.md#i047--verificación-conjunta-y-cierre-local-de-i04) | 8ad5623; cuatro pruebas PostgreSQL reales adicionales, con ambos órdenes de precedencia, verifican saldo limitado, movimientos y saldos resultantes, rechazo sin efectos y auditoría de operaciones confirmadas; se reutilizan consultas, cálculos, inmutabilidad, duplicados y rollback de I04.1–I04.6, sin acreditar integración funcional de I05, protocolo global ni verificaciones remotas de I06 |

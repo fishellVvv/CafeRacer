@@ -16,7 +16,7 @@
 
 API-145–API-161 desarrollan R05F03–R05F06, [CU-02](../04_casos_de_uso.md#cu-02--localizar-el-establecimiento-más-cercano), [CU-16](../04_casos_de_uso.md#cu-16--gestionar-información-operativa-del-establecimiento) y [CU-23](../04_casos_de_uso.md#cu-23--administrar-establecimientos), con IF-02/IF-03, IF-19 e IF-26. Se conservan establecimientos, servicios concretos, catálogo común y cuenta promocional del modelo, permisos de `02`, AT-21 y las convenciones de B01/B02. La gestión de imágenes y archivos se mantiene en API-B11, sin endpoints de imágenes en B05.
 
-**Implementación parcial anticipada en I04.5:** únicamente API-145 está implementada y verificada localmente como dependencia de IF-29, incluyendo permisos, cuatro campos, ordenación y establecimientos inactivos. Véanse los [resultados y límites](../10_bitacora_de_desarrollo.md#i045--cierre-local-de-ajustes-y-transferencias-promocionales). No completa I03, API-B05 ni IF-26; API-146 y las restantes operaciones del bloque permanecen pendientes, sin atribuir despliegue remoto de este listado.
+**Implementación parcial anticipada en I04.5:** API-145 se implementó y verificó localmente como dependencia de IF-29, incluyendo permisos, cuatro campos, ordenación y establecimientos inactivos. En ese momento las demás operaciones seguían pendientes; véanse los [resultados y límites](../10_bitacora_de_desarrollo.md#i045--cierre-local-de-ajustes-y-transferencias-promocionales) y el [estado posterior de I03.5](#estado-de-implementación-al-cierre-de-i035). No se atribuye despliegue remoto al listado.
 
 ## API-B05.1 · Consultas administrativas
 
@@ -127,6 +127,8 @@ El ejemplo es ilustrativo. `available` es boolean obligatorio y no admite `null`
 ### API-154 · Desactivación
 
 `POST /api/v1/admin/establishments/{id}/deactivate` es exclusivo del administrador general autenticado y activo, con CSRF, sin cuerpo de negocio. Debe comprobar que no existan reservas futuras confirmadas de eventos, salidas organizadas o aparcamiento. Si existen devuelve `409 Conflict` sin cambios, mediante la coordinación con nuevas reservas de AT-21 y [5.4.2/5.4.7–5.4.10 del modelo](../05_modelo_de_datos.md#542-creación-de-titulares-establecimientos-y-servicios).
+
+Una reserva `confirmed` bloquea mientras el fin del recurso sea estrictamente posterior al instante actual, incluso si ya ha comenzado: `expectedEndAt` para eventos y salidas y `endsAt` para aparcamiento. En el instante exacto de finalización deja de bloquear. Se utiliza la relación con el establecimiento actual del recurso; esta comprobación no cancela reservas ni genera reintegros.
 
 Una desactivación correcta devuelve `200 OK` con exactamente `{"active": false}`. Conserva recursos, servicios, cuenta promocional, saldo e históricos; excluye el establecimiento del catálogo y de proximidad e impide nuevas reservas. No cancela reservas ni devuelve créditos automáticamente.
 
@@ -1397,4 +1399,10 @@ Los ejemplos JSON y la revisión documental no acreditan estos escenarios. La in
 
 La consulta manual sigue disponible ante denegación, fallo, falta de geolocalización utilizable o catálogo vacío. La actualización del catálogo descarta resultados y callbacks anteriores; no se realiza seguimiento continuo. La [bitácora de I03.1](../10_bitacora_de_desarrollo.md#i031--cierre-local-de-portada-pública-y-búsqueda-por-proximidad) concentra las pruebas por unidad y distingue React con dobles de la integración con Chrome y PostgreSQL 18.6 reales; la posición y los permisos se emulan. La observación de la portada publicada no acredita verificación remota de esta funcionalidad.
 
-Solo se cierra el alcance local de I03.1. Permanecen recursos gráficos definitivos, revisión visual global, accesibilidad completa y los demás incrementos de I03; API-145 mantiene su implementación anticipada de I04.5 y las restantes operaciones de gestión de API-B05 conservan sus pendientes. No se declara completo el bloque ni se añaden mapas, servicios cartográficos o historial de ubicaciones.
+En aquel cierre solo se acreditó I03.1; los avances posteriores de gestión se recogen separadamente en el estado de I03.5. No se añadieron mapas, servicios cartográficos o historial de ubicaciones.
+
+## Estado de implementación al cierre de I03.5
+
+API-145 se reutiliza de I04.5; `5dffedd` implementa localmente API-146–API-156 y `07eceea` incorpora [IF-19](../../frontend/src/features/management/OperationalInfoPage/OperationalInfoPage.jsx), [IF-26](../../frontend/src/features/admin/AdminEstablishmentsPage/AdminEstablishmentsPage.jsx) y la [integración](../../frontend/tests/integration/establishment-management-browser-postgres.test.jsx). Incluyen establecimiento activo o inactivo, servicios, gestión operativa limitada al gestor asignado o administrador, autorización vigente y auditoría transaccional. IF-26 enlaza a IF-19 para editar datos operativos; el estado y las reservas se conservan sin cancelaciones automáticas.
+
+El [cierre en bitácora](../10_bitacora_de_desarrollo.md#i035--cierre-local-de-gestión-de-establecimientos-y-servicios) distingue la integración Chrome/React/Express/PostgreSQL de las pruebas PostgreSQL anteriores, incluida la coordinación con confirmación de aparcamiento. Las imágenes de API-B11, la integración de confirmaciones de eventos y salidas con la desactivación, el protocolo global AT-21, la accesibilidad global y el despliegue productivo permanecen pendientes. No se declara cerrada API-B11 ni toda la experiencia con imágenes.
