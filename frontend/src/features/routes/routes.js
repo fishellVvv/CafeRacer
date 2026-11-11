@@ -7,7 +7,7 @@ const id = value => typeof value === "string" && /^[1-9][0-9]*$/u.test(value) &&
 const nullableNumber = (value, min, max) => value === null ||
   (typeof value === "number" && Number.isFinite(value) && value >= min && value <= max);
 
-function summary(value) {
+export function isRouteSummary(value) {
   return object(value) && id(value.id) && text(value.name) && nullableText(value.shortDescription) &&
     nullableText(value.geographicArea) && nullableNumber(value.approximateDistanceKm, 0, 99999999.99) &&
     (value.estimatedDurationMinutes === null || (Number.isInteger(value.estimatedDurationMinutes) &&
@@ -16,7 +16,7 @@ function summary(value) {
     nullableNumber(value.offroadPercentage, 0, 100) && typeof value.hasGpx === "boolean";
 }
 
-function cleanSummary(value) {
+export function cleanRouteSummary(value) {
   const { id, name, shortDescription, geographicArea, approximateDistanceKm, estimatedDurationMinutes,
     difficulty, routeType, offroadPercentage, hasGpx } = value;
   return { id, name, shortDescription, geographicArea, approximateDistanceKm, estimatedDurationMinutes,
@@ -40,11 +40,11 @@ export async function getRoutes({ signal }) {
   const data = await readJson("/api/v1/routes", signal);
   const seen = new Set();
   if (!object(data) || !Array.isArray(data.items) || !data.items.every(item => {
-    if (!summary(item) || seen.has(item.id)) return false;
+    if (!isRouteSummary(item) || seen.has(item.id)) return false;
     seen.add(item.id);
     return true;
   })) throw new Error("Respuesta de la API no válida.");
-  return { items: data.items.map(cleanSummary) };
+  return { items: data.items.map(cleanRouteSummary) };
 }
 
 export async function getRoute(routeId, { signal }) {
@@ -56,7 +56,7 @@ export async function getRoute(routeId, { signal }) {
 export function parseRouteDetail(data, expectedId) {
   const seen = new Set();
   let previous = -Infinity;
-  if (!summary(data) || (expectedId !== undefined && data.id !== expectedId) || !nullableText(data.fullDescription) ||
+  if (!isRouteSummary(data) || (expectedId !== undefined && data.id !== expectedId) || !nullableText(data.fullDescription) ||
     !Array.isArray(data.points) || !data.points.every(point => {
       if (!object(point) || !id(point.id) || seen.has(point.id) ||
         !Number.isInteger(point.sortOrder) || point.sortOrder < -2147483648 || point.sortOrder > 2147483647 ||
@@ -67,7 +67,7 @@ export function parseRouteDetail(data, expectedId) {
       seen.add(point.id); previous = point.sortOrder;
       return true;
     })) throw new Error("Respuesta de la API no válida.");
-  return { ...cleanSummary(data), fullDescription: data.fullDescription, points: data.points.map(point => ({
+  return { ...cleanRouteSummary(data), fullDescription: data.fullDescription, points: data.points.map(point => ({
     id: point.id, sortOrder: point.sortOrder, role: point.role, name: point.name,
     latitude: point.latitude, longitude: point.longitude, establishmentId: point.establishmentId,
   })) };

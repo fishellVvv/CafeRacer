@@ -9,6 +9,7 @@ export default function OperationalInfoPage() {
     {(actor, onAccessError) => <div className={shared.workspace}>
       <nav className={shared.navigation} aria-label="Gestión del establecimiento">
         <Link className={shared.navLink} aria-current="page" to={`/gestion/establecimientos/${establecimientoId}/informacion`}>Información</Link>
+        <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/rutas`}>Rutas</Link>
         <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/aparcamiento`}>Aparcamiento</Link>
         {actor.administrativeRole === "establishment_manager" && <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/creditos`}>Créditos promocionales</Link>}
       </nav>

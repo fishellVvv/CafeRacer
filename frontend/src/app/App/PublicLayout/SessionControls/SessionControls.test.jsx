@@ -33,7 +33,7 @@ describe("L-01 shared session and visual logout", () => {
     await logout(); expect(await screen.findByText("Sesión cerrada.")).toHaveFocus();
     expect(nav().getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/iniciar-sesion");
     expect(nav().getByRole("link", { name: "Crear cuenta" })).toBeVisible();
-    expect(screen.getByRole("form", { name: "Registro de usuario" })).toBeVisible();
+    expect(await screen.findByRole("form", { name: "Registro de usuario" })).toBeVisible();
     expect(screen.queryByText("Hola, Eva.")).not.toBeInTheDocument();
     expect(client.getQueryData(sessionKey)).toEqual(anonymous);
     expect(client.getQueryData(["private", "profile"])).toBeUndefined();

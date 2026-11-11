@@ -27,7 +27,7 @@ describe("IF-04/IF-05 public routes", () => {
     let resolve;
     const fetch = vi.fn(() => new Promise(done => { resolve = done; }));
     vi.stubGlobal("fetch", fetch); page();
-    expect(screen.getByRole("status")).toHaveTextContent("Cargando rutas");
+    expect(await screen.findByText("Cargando rutas…")).toBeVisible();
     expect(screen.getByRole("main").querySelector('[aria-busy="true"]')).toBeInTheDocument();
     resolve(Response.json({ items: [first, second] }));
     const list = await screen.findByRole("list", { name: "Rutas publicadas" });
