@@ -2,7 +2,7 @@
 
 [Documento principal](../09_contratos_api.md) · [Mapa de bloques](../09_contratos_api.md#42-mapa-general-de-bloques) · [Seguimiento de API-B09](../09_contratos_api.md#411-seguimiento-interno-de-api-b09) · [Registro de decisiones](../09_contratos_api.md#6-registro-general-de-decisiones-y-aspectos-pendientes)
 
-**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-223–API-240 están CONFIRMADAS. Confirmación y consultas propias de aparcamiento implementadas y verificadas localmente según el [cierre de I05.4](#estado-de-implementación-al-cierre-de-i054); el resto del bloque y su despliegue conservan sus pendientes.
+**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-223–API-240 están CONFIRMADAS. Confirmación y consultas propias de aparcamiento implementadas y verificadas localmente según el [cierre de I05.4](#estado-de-implementación-al-cierre-de-i054); el [cierre de I05.2](#estado-de-implementación-al-cierre-local-de-i052) añade eventos y consultas combinadas; el resto del bloque y su despliegue conservan sus pendientes.
 
 ## Índice del bloque
 
@@ -13,6 +13,7 @@
 - [API-B09.5 · Cancelación individual y efectos](#api-b095--cancelación-individual-y-efectos)
 - [API-B09.6 · Integridad, concurrencia, auditoría y cierre](#api-b096--integridad-concurrencia-auditoría-y-cierre)
 - [Estado de implementación al cierre de I05.4](#estado-de-implementación-al-cierre-de-i054)
+- [Estado de implementación al cierre local de I05.2](#estado-de-implementación-al-cierre-local-de-i052)
 
 ## Convenciones y alcance compartidos
 
@@ -588,4 +589,10 @@ El cierre local de I05.4 incorpora el servicio común iniciado en I05.2, el POST
 | API-239/API-240 | Cobertura parcial: bloqueos, revalidación tras esperas, última plaza y duplicados concurrentes, rollback de reserva/consumo/saldo y problemas HTTP seguros; IF-18 revisa y confirma expresamente, actualiza disponibilidad/créditos y permite comprobar un resultado incierto mediante GET propios sin reenviar el POST | Verificación conjunta restante de I05.7, protocolo global de AT-21 y coordinación con operaciones aún no implementadas |
 | API-232–API-238 | Contratos conservados; consultas administrativas/de participantes y cancelaciones sin implementar | I05.5 para consultas y participantes; I05.6 para cancelaciones/reintegros, con desactivación de cuenta en I06.4 y restantes dependencias de B07/B08 |
 
-Solo se cierra el alcance local de I05.4. I05.2 e I05.5 siguen abiertos; no se declara completa API-229 para los tres tipos ni API-B09. No se acredita despliegue de estas operaciones, validación global, accesibilidad completa ni funcionalidades de cancelación. El cierre documental reutiliza las ejecuciones anteriores y no ejecuta pruebas funcionales nuevas.
+En el cierre de I05.4 permanecían abiertos I05.2 e I05.5; el [estado posterior de I05.2](#estado-de-implementación-al-cierre-local-de-i052) registra eventos. No se completa I05.5; no se declara completa API-229 para los tres tipos ni API-B09. No se acredita despliegue de estas operaciones, validación global, accesibilidad completa ni cancelación individual. El cierre documental reutiliza las ejecuciones anteriores y no ejecuta pruebas funcionales nuevas.
+
+## Estado de implementación al cierre local de I05.2
+
+`209e5cc` amplía el [servicio común](../../backend/src/modules/reservations/reservations.service.js), iniciado en `fee5dd0`, para confirmar una plaza en eventos reservables y consumir créditos en la misma transacción. Las consultas propias de API-229–API-231 combinan eventos y aparcamiento con orden y paginación globales; el `Location` de confirmación recupera la reserva y `canCancel` mantiene el plazo voluntario de 24 horas para eventos. `d404770` integra revisión, confirmación expresa, resultado y recuperación mediante consulta desde IF-07, y adapta IF-18 al listado combinado. Las [evidencias y límites](../10_bitacora_de_desarrollo.md#i052--cierre-local-de-confirmación-de-reservas-de-eventos) se distinguen por ejecución.
+
+Permanecen pendientes la confirmación y consulta de salidas en I05.3/I05.5, IF-17 completa y las consultas administrativas/de participantes de I05.5, cancelaciones individuales y reintegros pendientes de I05.6, verificación conjunta de I05.7 y desactivación completa de I06.4. No se declara completo API-B09, I05 ni el sistema global de reservas; la validación global de AT-21, la accesibilidad y las verificaciones productivas siguen pendientes.

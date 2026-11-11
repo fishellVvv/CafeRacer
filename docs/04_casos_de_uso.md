@@ -1194,7 +1194,7 @@ Se requerirán operaciones protegidas de consulta del saldo y del historial de m
 
 ### CU-11 · Reservar una plaza en un evento
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** IMPLEMENTADO Y VERIFICADO LOCALMENTE EN EL ALCANCE DE I05.2
 
 | Campo                   | Descripción                                                                                                                |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -1262,7 +1262,7 @@ Los eventos generales podrán reservarse con una cuenta registrada activa. Los e
 
 Entidades conceptuales: usuario, membresía, establecimiento, evento, reserva, saldo y movimiento de créditos.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); reserva y consumo se confirman o revierten conjuntamente en el alcance local de I05.2.
 
 #### CU-11 · Interfaces implicadas
 
@@ -1270,11 +1270,11 @@ Entidades conceptuales: usuario, membresía, establecimiento, evento, reserva, s
 - Acción y confirmación de reserva.
 - Presentación del resultado de la operación.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-07 permite revisión, confirmación expresa y resultado; IF-17 completa permanece pendiente. Véanse 2.5 y el [cierre local](10_bitacora_de_desarrollo.md#i052--cierre-local-de-confirmación-de-reservas-de-eventos).
 
 #### CU-11 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** servicio común, endpoint y consultas propias de eventos y aparcamiento; las verificaciones globales y productivas permanecen pendientes.
 
 La implementación requerirá validaciones de autorización, disponibilidad, duplicidad y saldo, así como operaciones consistentes de confirmación y consumo de créditos.
 
