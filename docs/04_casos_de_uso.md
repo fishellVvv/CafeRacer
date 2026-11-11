@@ -1292,7 +1292,9 @@ La implementación requerirá validaciones de autorización, disponibilidad, dup
 
 ### CU-12 · Reservar una plaza en una salida organizada
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** IMPLEMENTADO Y VERIFICADO LOCALMENTE EN EL ALCANCE DE I05.3
+
+La confirmación propia y su consulta desde IF-08 se describen en el [cierre local de I05.3](10_bitacora_de_desarrollo.md#i053--cierre-local-de-reservas-de-salidas-organizadas); IF-17 completa y cancelación individual permanecen pendientes.
 
 | Campo                   | Descripción                                                                                |
 | ----------------------- | ------------------------------------------------------------------------------------------ |
@@ -2432,7 +2434,7 @@ El administrador general podrá gestionar tanto la información estructural como
 
 Entidades conceptuales: establecimiento, tipos de servicio del catálogo común, servicios concretos del establecimiento, recursos asociados y reservas, estas últimas para validar la desactivación.
 
-**Tablas y relaciones concretas:** véase el apartado 4 del [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); coordinación con futuras confirmaciones de eventos y salidas pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 del [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); verificación conjunta de la coordinación con confirmaciones de eventos y salidas pendiente.
 
 #### CU-23 · Interfaces implicadas
 
