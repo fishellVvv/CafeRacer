@@ -2,7 +2,7 @@ import { validateActivation } from "../users/users.validation.js";
 import { isSessionContext } from "../auth/auth.service.js";
 import { findSessionUser } from "../users/users.repository.js";
 import { requireEstablishmentManagement } from "../../middleware/authorization.js";
-import { changeActivityPublication, editManagedRide, createManagedRide, saveManagedEvent } from "./activities.service.js";
+import { cancelManagedActivity, changeActivityPublication, editManagedRide, createManagedRide, saveManagedEvent } from "./activities.service.js";
 
 import { ProfileAuthenticationError } from "../users/users.service.js";
 
@@ -177,6 +177,21 @@ export async function changePrivateActivityPublication(req, res) {
   validateActivation(req.body);
   const action = req.route.path.endsWith("/publish") ? "publish" : "withdraw";
   try { res.json(await changeActivityPublication(req.session.user, req.sessionID, establishmentId, id, type, action)); }
+  catch (error) {
+    if (error instanceof ProfileAuthenticationError) { req.session = null; throw new HttpError(401, "Se requiere una sesión autenticada válida."); }
+    throw error;
+  }
+}
+
+export async function cancelPrivateActivity(req, res) {
+  const establishmentId = validateId(req.params.id);
+  const type = req.params.eventId === undefined ? "ride" : "event";
+  const id = validateId(req.params.eventId ?? req.params.rideId, type === "event" ? "eventId" : "rideId");
+  validateStrictEmptyQuery(req);
+  if ((Number(req.headers["content-length"] || 0) > 0 || req.headers["transfer-encoding"]) && !req.is("application/json"))
+    throw new HttpError(415, "Se requiere contenido JSON.");
+  validateActivation(req.body);
+  try { res.json(await cancelManagedActivity(req.session.user, req.sessionID, establishmentId, id, type)); }
   catch (error) {
     if (error instanceof ProfileAuthenticationError) { req.session = null; throw new HttpError(401, "Se requiere una sesión autenticada válida."); }
     throw error;

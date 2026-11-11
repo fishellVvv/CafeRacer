@@ -172,3 +172,59 @@ export async function hasFutureConfirmedActivity(client, type, id) {
          WHERE o.ord_id=$1 AND o.ord_expected_end_at > clock_timestamp() AND r.rsv_status='confirmed') AS blocked`;
   return (await client.query(sql, [id])).rows[0].blocked;
 }
+
+export async function listConfirmedEventReservations(client, eventId, lock = false) {
+  const { rows } = await client.query(`SELECT rsv_id, rsv_usr_id FROM public.reservations
+    WHERE rsv_evt_id=$1 AND rsv_status='confirmed' ORDER BY rsv_id ASC${lock ? " FOR UPDATE" : ""}`, [eventId]);
+  return rows;
+}
+
+export async function lockReservationAccounts(client, userIds) {
+  const { rows } = await client.query(`SELECT cac_id, cac_usr_id FROM public.credit_accounts
+    WHERE cac_usr_id=ANY($1::bigint[]) ORDER BY cac_id ASC FOR NO KEY UPDATE`, [userIds]);
+  return rows;
+}
+
+export async function cancelEventIfOpen(client, establishmentId, eventId) {
+  const { rows } = await client.query(`UPDATE public.events SET evt_cancelled=true
+    WHERE evt_id=$1 AND evt_est_id=$2 AND NOT evt_cancelled AND evt_expected_end_at>clock_timestamp() RETURNING evt_id`,
+  [eventId, establishmentId]);
+  return rows.length === 1;
+}
+
+export async function cancelEventReservations(client, eventId) {
+  const { rows } = await client.query(`UPDATE public.reservations SET rsv_status='cancelled',
+    rsv_cancelled_at=clock_timestamp(),rsv_cancellation_origin='resource_cancellation',rsv_usr_cancelled_by_id=NULL
+    WHERE rsv_evt_id=$1 AND rsv_status='confirmed' RETURNING rsv_id`, [eventId]);
+  return rows;
+}
+
+export async function eventBeforeEnd(client, eventId) {
+  const { rows } = await client.query("SELECT evt_expected_end_at>clock_timestamp() AS open FROM public.events WHERE evt_id=$1", [eventId]);
+  return rows[0]?.open === true;
+}
+
+export async function listConfirmedRideReservations(client, rideId, lock = false) {
+  const { rows } = await client.query(`SELECT rsv_id, rsv_usr_id FROM public.reservations
+    WHERE rsv_ord_id=$1 AND rsv_status='confirmed' ORDER BY rsv_id ASC${lock ? " FOR UPDATE" : ""}`, [rideId]);
+  return rows;
+}
+
+export async function cancelRideIfOpen(client, establishmentId, rideId) {
+  const { rows } = await client.query(`UPDATE public.organized_rides SET ord_cancelled=true
+    WHERE ord_id=$1 AND ord_est_id=$2 AND NOT ord_cancelled AND ord_expected_end_at>clock_timestamp() RETURNING ord_id`,
+  [rideId, establishmentId]);
+  return rows.length === 1;
+}
+
+export async function cancelRideReservations(client, rideId) {
+  const { rows } = await client.query(`UPDATE public.reservations SET rsv_status='cancelled',
+    rsv_cancelled_at=clock_timestamp(),rsv_cancellation_origin='resource_cancellation',rsv_usr_cancelled_by_id=NULL
+    WHERE rsv_ord_id=$1 AND rsv_status='confirmed' RETURNING rsv_id`, [rideId]);
+  return rows;
+}
+
+export async function rideBeforeEnd(client, rideId) {
+  const { rows } = await client.query("SELECT ord_expected_end_at>clock_timestamp() AS open FROM public.organized_rides WHERE ord_id=$1", [rideId]);
+  return rows[0]?.open === true;
+}

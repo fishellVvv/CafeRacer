@@ -42,6 +42,12 @@ export async function findAdminUser(id) {
   return row;
 }
 
+export async function lockAdministrationUserSet(client, userIds) {
+  const { rows } = await client.query(`SELECT ${adminUserColumns} FROM public.users
+    WHERE usr_id=ANY($1::bigint[]) ORDER BY usr_id ASC FOR UPDATE`, [userIds]);
+  return rows;
+}
+
 export async function lockAdministrationUsers(client, actorId, targetId) {
   // All user locks precede session locks, as in login and credential changes.
   const { rows } = await client.query(`SELECT ${adminUserColumns} FROM public.users

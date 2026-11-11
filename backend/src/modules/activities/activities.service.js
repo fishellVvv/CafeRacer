@@ -1,13 +1,15 @@
+import { lockAdministrationUserSet } from "../users/users.repository.js";
+import { refundReservationCredits } from "../credits/credits.service.js";
 import { lockManagedRoute, listRoutePoints } from "../routes/routes.repository.js";
 import { pool } from "../../db/pool.js";
 import { HttpError } from "../../http/http-error.js";
 import { authorizeEstablishmentManagement } from "../../middleware/authorization.js";
 import { lockAdministrativeContext, ProfileAuthenticationError } from "../users/users.service.js";
 import { lockEstablishment } from "../establishments/establishments.repository.js";
-import { recordActivityPublication, recordRideUpdate, recordRideCreation, recordEventChange } from "../audit/audit.service.js";
+import { recordRideCancellation, recordEventCancellation, recordActivityPublication, recordRideUpdate, recordRideCreation, recordEventChange } from "../audit/audit.service.js";
 import { validateRideInput, validateEventInput, validateRideState, validateEventState } from "./activities.validation.js";
 import { toManagedRideDetail, toManagedEventDetail } from "./activities.mapper.js";
-import { setActivityPublication, hasFutureConfirmedActivity, findRideRoots, lockRide, countConfirmedRides, updateRide, findManagedRide, insertRide, countConfirmedEvents, findManagedEvent, insertEvent, lockEvent, updateEvent } from "./activities.repository.js";
+import { listConfirmedRideReservations, cancelRideIfOpen, cancelRideReservations, rideBeforeEnd, listConfirmedEventReservations, lockReservationAccounts, cancelEventIfOpen, cancelEventReservations, eventBeforeEnd, setActivityPublication, hasFutureConfirmedActivity, findRideRoots, lockRide, countConfirmedRides, updateRide, findManagedRide, insertRide, countConfirmedEvents, findManagedEvent, insertEvent, lockEvent, updateEvent } from "./activities.repository.js";
 
 const bookingFields = ["capacity", "creditCost", "registrationStartsAt", "registrationEndsAt"];
 const protectedFields = ["establishmentId", "startsAt", "expectedEndAt", "accessMode", "creditCost"];
@@ -218,6 +220,66 @@ export async function changeActivityPublication(context, sid, establishmentId, i
       await client.query("ROLLBACK");
       if (!(error instanceof RideRootsChanged)) throw error;
       if (attempt === 2) throw new HttpError(409, "La salida ha cambiado; vuelva a consultar sus datos.");
+    } finally { client.release(); }
+  }
+}
+
+class ActivityCancellationRootsChanged extends Error {}
+
+export async function cancelManagedActivity(context, sid, establishmentId, activityId, type) {
+  const ride = type === "ride";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+      const establishment = await lockEstablishment(client, establishmentId);
+      const reservations = ride ? listConfirmedRideReservations : listConfirmedEventReservations;
+      // Discovery identifies user roots only; decisions use fresh rows after the resource lock.
+      const discovered = await reservations(client, activityId);
+      const userIds = [...new Set([context.id, ...discovered.map(row => row.rsv_usr_id)])].sort(compareIds);
+      await lockAdministrationUserSet(client, userIds);
+      const { validSession } = await lockAdministrativeContext(client, context, sid, context.id);
+      authorizeEstablishmentManagement(context, establishmentId);
+      if (!establishment) throw new HttpError(404, "No se ha encontrado el establecimiento solicitado.");
+      let roots;
+      if (ride) {
+        roots = await findRideRoots(client, establishmentId, activityId);
+        if (!roots) throw new HttpError(404, "No se ha encontrado la salida solicitada.");
+        await lockManagedRoute(client, roots.ord_rte_id);
+      }
+      const locked = ride ? await lockRide(client, activityId) : await lockEvent(client, activityId);
+      if (!locked || (ride ? locked.ord_est_id : locked.evt_est_id) !== establishmentId)
+        throw new HttpError(404, "No se ha encontrado la actividad solicitada.");
+      if (ride && locked.ord_rte_id !== roots.ord_rte_id) throw new ActivityCancellationRootsChanged();
+      const confirmed = await reservations(client, activityId, true);
+      if (confirmed.some(row => !userIds.includes(row.rsv_usr_id))) throw new ActivityCancellationRootsChanged();
+      const affectedUsers = [...new Set(confirmed.map(row => row.rsv_usr_id))];
+      const accounts = await lockReservationAccounts(client, affectedUsers);
+      if (accounts.length !== affectedUsers.length) throw new Error("Missing reservation credit account");
+      // Obtain the deadline inside PostgreSQL after every root and account wait.
+      const cancelIfOpen = ride ? cancelRideIfOpen : cancelEventIfOpen;
+      if (!await cancelIfOpen(client, establishmentId, activityId))
+        throw new HttpError(409, "La actividad ya está cancelada o ha finalizado.");
+      const cancelled = await (ride ? cancelRideReservations : cancelEventReservations)(client, activityId);
+      if (cancelled.length !== confirmed.length) throw new Error("Reservation set changed during cancellation");
+      for (const row of cancelled) await refundReservationCredits(client, row.rsv_id);
+      await (ride ? recordRideCancellation : recordEventCancellation)(client, context.id, activityId);
+      if (!await (ride ? rideBeforeEnd : eventBeforeEnd)(client, activityId))
+        throw new HttpError(409, "La actividad ha finalizado.");
+      if (!validSession()) throw new ProfileAuthenticationError();
+      let result;
+      if (ride) {
+        const row = await findManagedRide(establishmentId, activityId, client);
+        result = toManagedRideDetail(row, await listRoutePoints(roots.ord_rte_id, client));
+      } else {
+        result = toManagedEventDetail(await findManagedEvent(establishmentId, activityId, client));
+      }
+      await client.query("COMMIT");
+      return result;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      if (!(error instanceof ActivityCancellationRootsChanged)) throw error;
+      if (attempt === 2) throw new HttpError(409, "La actividad ha cambiado; vuelva a consultar sus datos.");
     } finally { client.release(); }
   }
 }
