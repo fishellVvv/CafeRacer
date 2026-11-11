@@ -600,3 +600,9 @@ La revisión mantiene los límites de agenda y detalle histórico, las tres moda
 API-187–API-189 están implementadas y verificadas localmente en `0b07882`: Agenda pública y fichas publicadas, disponibilidad derivada de reservas confirmadas y ruta anidada contextual. IF-06/IF-07/IF-08 consumen estas consultas sin exigir sesión; los estados, evidencias y límites se detallan en la [bitácora](../10_bitacora_de_desarrollo.md#i033--cierre-local-de-agenda-y-fichas-públicas-de-actividades).
 
 No se implementan en este alcance la confirmación de reservas de eventos o salidas, gestión, edición, publicación, cancelaciones operativas, imágenes ni descarga GPX. La lectura de datos cancelados o reservas de fixture no acredita esas operaciones. No se completa API-B07 ni se acredita despliegue productivo de Agenda o accesibilidad global.
+
+## Estado de implementación al cierre local de I03.7
+
+API-190–API-204 se materializan en el alcance local de gestión de eventos y salidas: consultas, creación, edición, publicación, retirada y cancelación completa, con permisos contextuales, validaciones, protección de confirmadas, auditoría y reintegros históricos. IF-20 e IF-21 integran estas operaciones y las consultas públicas de I03.3; la [bitácora](../10_bitacora_de_desarrollo.md#i037--cierre-local-de-gestión-de-eventos-y-salidas-organizadas) distingue las evidencias, commits y límites.
+
+La confirmación y cancelación individual de reservas de eventos y salidas y su coordinación concurrente siguen pendientes de API-B09; imágenes y GPX dependen de API-B11, y las consultas de auditoría de API-B12. La validación global de AT-21, la accesibilidad global y el despliegue productivo permanecen pendientes. El cierre local no declara completo I03 ni todas las dependencias de API-B07.
