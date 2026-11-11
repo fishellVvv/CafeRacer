@@ -12,8 +12,10 @@ import ProfilePage from "../../features/account/ProfilePage/ProfilePage.jsx";
 import CreditsPage from "../../features/account/CreditsPage/CreditsPage.jsx";
 import MembershipPage from "../../features/account/MembershipPage/MembershipPage.jsx";
 import AdminUsersPage from "../../features/admin/AdminUsersPage/AdminUsersPage.jsx";
+import AdminEstablishmentsPage from "../../features/admin/AdminEstablishmentsPage/AdminEstablishmentsPage.jsx";
 import AdminMembershipRequestsPage from "../../features/admin/AdminMembershipRequestsPage/AdminMembershipRequestsPage.jsx";
 import PromotionalCreditsPage from "../../features/management/PromotionalCreditsPage/PromotionalCreditsPage.jsx";
+import OperationalInfoPage from "../../features/management/OperationalInfoPage/OperationalInfoPage.jsx";
 import AdminCreditsPage from "../../features/admin/AdminCreditsPage/AdminCreditsPage.jsx";
 import ParkingAvailabilityPage from "../../features/parking/ParkingAvailabilityPage/ParkingAvailabilityPage.jsx";
 import ParkingManagementPage from "../../features/parking/ParkingManagementPage/ParkingManagementPage.jsx";
@@ -32,9 +34,11 @@ function App() {
         <Route path="/registro" element={<RegistrationPage />} />
         <Route path="/iniciar-sesion" element={<LoginPage />} />
         <Route path="/admin/usuarios" element={<AdminUsersPage />} />
+        <Route path="/admin/establecimientos" element={<AdminEstablishmentsPage />} />
         <Route path="/admin/membresias" element={<AdminMembershipRequestsPage />} />
         <Route path="/admin/creditos" element={<AdminCreditsPage />} />
         <Route path="/gestion/establecimientos/:establecimientoId/creditos" element={<PromotionalCreditsPage />} />
+        <Route path="/gestion/establecimientos/:establecimientoId/informacion" element={<OperationalInfoPage />} />
         <Route path="/aparcamiento" element={<ParkingAvailabilityPage />} />
         <Route path="/gestion/establecimientos/:establecimientoId/aparcamiento" element={<ParkingManagementPage />} />
         <Route path="/cuenta" element={<AccountPage />}>

@@ -24,6 +24,7 @@ export default function ParkingManagementContext({ actor, establishmentId = "", 
             <select id="parking-management-establishment" value={selected} onChange={event => setSelected(event.target.value)}>
               <option value="">Selecciona un establecimiento</option>{query.data.items.map(item => <option key={item.id} value={item.id}>{item.tradeName}{item.active ? "" : " · Inactivo"}</option>)}
             </select></div>
-          {query.data.items.some(item => item.id === selected) && <Link to={`/gestion/establecimientos/${selected}/aparcamiento`}>Abrir gestión de bloques</Link>}</>}
+          {query.data.items.some(item => item.id === selected) && <><Link to={`/gestion/establecimientos/${selected}/aparcamiento`}>Abrir gestión de bloques</Link>
+            <Link to={`/gestion/establecimientos/${selected}/informacion`}>Abrir información operativa</Link></>}</>}
   </section>;
 }

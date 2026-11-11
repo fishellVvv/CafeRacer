@@ -3,9 +3,9 @@ export const credentialMessages = { email: "Introduce un correo electrónico vá
   password: "Utiliza entre 15 y 128 caracteres, sin recortar la contraseña." };
 export const contactMessages = { name: "Introduce tu nombre.", lastName: "Introduce tus apellidos.", phone: "Introduce tu teléfono." };
 
-const privateReturnPaths = ["/cuenta", "/cuenta/perfil", "/cuenta/creditos", "/cuenta/membresia", "/admin/usuarios", "/admin/membresias", "/admin/creditos"];
+const privateReturnPaths = ["/cuenta", "/cuenta/perfil", "/cuenta/creditos", "/cuenta/membresia", "/admin/usuarios", "/admin/establecimientos", "/admin/membresias", "/admin/creditos"];
 function promotionalEstablishment(pathname) {
-  const id = typeof pathname === "string" ? /^\/gestion\/establecimientos\/([1-9]\d*)\/(?:creditos|aparcamiento)$/u.exec(pathname)?.[1] : null;
+  const id = typeof pathname === "string" ? /^\/gestion\/establecimientos\/([1-9]\d*)\/(?:creditos|aparcamiento|informacion)$/u.exec(pathname)?.[1] : null;
   return isIdentifier(id) ? id : null;
 }
 

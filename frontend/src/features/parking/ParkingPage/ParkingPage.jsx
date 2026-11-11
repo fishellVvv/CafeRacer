@@ -7,7 +7,7 @@ import { anonymousSession, refreshSession, replaceSession, sessionKey } from "..
 import { preselectedEstablishment } from "../parking.js";
 import styles from "../../workspace.module.css";
 
-export default function ParkingPage({ title, establishmentId, children }) {
+export default function ParkingPage({ title, establishmentId, children, accessLabel = "al aparcamiento", showParkingLink = true }) {
   const location = useLocation(), client = useQueryClient(), session = useSession({ enabled: false });
   const [verification, setVerification] = useState({ state: "pending" });
   const request = useRef(null), busy = useRef(false), heading = useRef(null);
@@ -45,12 +45,12 @@ export default function ParkingPage({ title, establishmentId, children }) {
   return <section className={styles.page} aria-labelledby="parking-title">
     <p className={styles.eyebrow}>{establishmentId ? "Gestión de establecimiento" : "Servicio CafeRacer"}</p>
     <h1 className={styles.title} id="parking-title" tabIndex={-1} ref={heading}>{title}</h1>
-    {pending ? <p role="status">Comprobando el acceso al aparcamiento…</p>
+    {pending ? <p role="status">Comprobando el acceso {accessLabel}…</p>
       : allowed ? children(session.data.user, accessError)
         : <><p role="alert" className={styles.error}>{verified || verification.state === "denied"
           ? "Acceso denegado. Comprueba tu cuenta y el establecimiento autorizado."
           : "No se ha podido confirmar el acceso. Comprueba la sesión antes de continuar."}</p>
         <button className={styles.secondary} type="button" onClick={() => { if (!busy.current) void check(); }}>Comprobar sesión</button></>}
-    {establishmentId && <p><Link to="/aparcamiento">Consultar disponibilidad de aparcamiento</Link></p>}
+    {establishmentId && showParkingLink && <p><Link to="/aparcamiento">Consultar disponibilidad de aparcamiento</Link></p>}
   </section>;
 }

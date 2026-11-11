@@ -1,0 +1,7 @@
+.stack { display: grid; gap: var(--space-24); min-inline-size: 0; }
+.note { color: var(--color-text-secondary); margin-block: var(--space-16); }
+.textarea { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; padding: var(--space-12); border: var(--stroke-default) solid var(--color-border-control); border-radius: var(--radius-8); color: var(--color-text-primary); background: var(--color-background); font: inherit; resize: vertical; }
+.services { list-style: none; padding: 0; margin: 0; }
+.service { display: grid; gap: var(--space-8); padding-block: var(--space-16); border-block-end: var(--stroke-default) solid var(--color-divider); }
+.service button { justify-self: start; }
+.srOnly { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
