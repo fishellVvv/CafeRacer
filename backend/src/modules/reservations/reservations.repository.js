@@ -2,16 +2,17 @@ import { pool } from "../../db/pool.js";
 
 // One global result set preserves ordering and pagination across supported resources.
 // Personal history remains visible regardless of establishment or publication state.
-const ownSelection = `SELECT reservation.*, event.evt_title AS resource_title,
-    to_char(COALESCE(block.pbl_starts_at,event.evt_starts_at) AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS starts_at,
-    to_char(COALESCE(block.pbl_ends_at,event.evt_expected_end_at) AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS ends_at,
+const ownSelection = `SELECT reservation.*, COALESCE(event.evt_title,ride.ord_title) AS resource_title,
+    to_char(COALESCE(block.pbl_starts_at,event.evt_starts_at,ride.ord_starts_at) AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS starts_at,
+    to_char(COALESCE(block.pbl_ends_at,event.evt_expected_end_at,ride.ord_expected_end_at) AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS ends_at,
     (reservation.rsv_status='confirmed' AND CASE
       WHEN block.pbl_id IS NOT NULL THEN statement_timestamp()<block.pbl_starts_at
-      ELSE statement_timestamp()<=event.evt_starts_at - interval '24 hours' END) AS can_cancel
+      ELSE statement_timestamp()<=COALESCE(event.evt_starts_at,ride.ord_starts_at) - interval '24 hours' END) AS can_cancel
   FROM public.reservations reservation
   LEFT JOIN public.parking_blocks block ON block.pbl_id=reservation.rsv_pbl_id
   LEFT JOIN public.events event ON event.evt_id=reservation.rsv_evt_id
-  WHERE reservation.rsv_usr_id=$1 AND (block.pbl_id IS NOT NULL OR event.evt_id IS NOT NULL)`;
+  LEFT JOIN public.organized_rides ride ON ride.ord_id=reservation.rsv_ord_id
+  WHERE reservation.rsv_usr_id=$1 AND (block.pbl_id IS NOT NULL OR event.evt_id IS NOT NULL OR ride.ord_id IS NOT NULL)`;
 
 export async function listOwnReservations(userId, { page, pageSize }) {
   const offset = (BigInt(page - 1) * BigInt(pageSize)).toString();
@@ -84,4 +85,44 @@ export async function insertEventReservation(client, userId, eventId) {
     WHERE evt_id=$2 AND evt_publication_status='published' AND NOT evt_cancelled
       AND evt_access_mode<>'informational' AND evt_registration_starts_at<=clock_timestamp() AND clock_timestamp()<evt_registration_ends_at
     RETURNING *`, [userId, eventId])).rows[0];
+}
+
+export async function findRideReservationRoots(client, id) {
+  return (await client.query("SELECT ord_est_id,ord_rte_id FROM public.organized_rides WHERE ord_id=$1", [id])).rows[0];
+}
+
+export async function lockReservationRide(client, id) {
+  const locked = await client.query("SELECT ord_id FROM public.organized_rides WHERE ord_id=$1 FOR UPDATE", [id]);
+  if (!locked.rowCount) return null;
+  return (await client.query(`SELECT o.*,
+    to_char(o.ord_starts_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS starts_at,
+    to_char(o.ord_expected_end_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS ends_at,
+    (SELECT count(*)::integer FROM public.reservations r WHERE r.rsv_ord_id=o.ord_id AND r.rsv_status='confirmed') AS confirmed
+    FROM public.organized_rides o WHERE o.ord_id=$1`, [id])).rows[0];
+}
+
+export async function hasConfirmedRideReservation(client, userId, rideId) {
+  return (await client.query(`SELECT EXISTS (SELECT 1 FROM public.reservations
+    WHERE rsv_usr_id=$1 AND rsv_ord_id=$2 AND rsv_status='confirmed') AS found`, [userId, rideId])).rows[0].found;
+}
+
+export async function rideReservationConditions(client, rideId, userId) {
+  return (await client.query(`SELECT o.ord_publication_status='published' AND NOT o.ord_cancelled
+      AND o.ord_registration_starts_at<=clock_timestamp() AND clock_timestamp()<o.ord_registration_ends_at AS open,
+    EXISTS (SELECT 1 FROM public.memberships m JOIN public.membership_periods p ON p.mpe_mbr_id=m.mbr_id
+      JOIN public.membership_requests q ON q.mrq_id=p.mpe_mrq_id AND q.mrq_usr_id=m.mbr_usr_id
+      WHERE m.mbr_usr_id=$2 AND q.mrq_status='confirmed' AND q.mrq_confirmed_at<=clock_timestamp()
+        AND p.mpe_start_date <= (clock_timestamp() AT TIME ZONE 'Europe/Madrid')::date
+        AND (clock_timestamp() AT TIME ZONE 'Europe/Madrid')::date < p.mpe_end_date) AS member,
+    clock_timestamp() <= o.ord_starts_at - interval '24 hours' AS can_cancel
+    FROM public.organized_rides o WHERE o.ord_id=$1`, [rideId, userId])).rows[0];
+}
+
+export async function insertRideReservation(client, userId, rideId) {
+  return (await client.query(`INSERT INTO public.reservations
+    (rsv_usr_id,rsv_ord_id,rsv_est_historical_id,rsv_confirmed_at,rsv_status,rsv_credits_spent)
+    SELECT $1,ord_id,ord_est_id,clock_timestamp(),'confirmed',ord_credit_cost FROM public.organized_rides
+    WHERE ord_id=$2 AND ord_publication_status='published' AND NOT ord_cancelled
+      AND ord_registration_starts_at<=clock_timestamp() AND clock_timestamp()<ord_registration_ends_at
+    RETURNING *`, [userId, rideId])).rows[0];
 }

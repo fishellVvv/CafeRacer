@@ -83,7 +83,7 @@ export async function createManagedRide(context, sid, establishmentId, data) {
   finally { client.release(); }
 }
 
-function hasCompleteRideRoute(points) {
+export function hasCompleteRideRoute(points) {
   return points.length >= 2 && points[0].rpt_point_role === "departure" && points.at(-1).rpt_point_role === "arrival" &&
     points.filter(point => point.rpt_point_role === "departure").length === 1 &&
     points.filter(point => point.rpt_point_role === "arrival").length === 1;

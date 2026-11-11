@@ -8,10 +8,13 @@ import { consumeReservationCredits } from "../credits/credits.service.js";
 import { lockPersonalCreditAccount } from "../credits/credits.repository.js";
 import { findParkingBlockEstablishment, lockParkingEstablishments, lockParkingBlock } from "../parking/parking.repository.js";
 import { hasConfirmedParkingReservation, insertParkingReservation, parkingReservationIsOpen,
-  listOwnReservations as listOwnReservationRows, findOwnReservation, findEventEstablishment, lockReservationEvent, hasConfirmedEventReservation, eventReservationConditions, insertEventReservation } from "./reservations.repository.js";
-import { toParkingReservationDetail, toEventReservationDetail } from "./reservations.mapper.js";
+  listOwnReservations as listOwnReservationRows, findOwnReservation, findEventEstablishment, lockReservationEvent, hasConfirmedEventReservation, eventReservationConditions, insertEventReservation,
+  findRideReservationRoots, lockReservationRide, hasConfirmedRideReservation, rideReservationConditions, insertRideReservation } from "./reservations.repository.js";
+import { toParkingReservationDetail, toEventReservationDetail, toRideReservationDetail } from "./reservations.mapper.js";
+import { lockManagedRoute, listRoutePoints } from "../routes/routes.repository.js";
+import { hasCompleteRideRoute } from "../activities/activities.service.js";
 
-const resourceSchema = z.strictObject({ resourceType: z.enum(["parking", "event"]), resourceId: idSchema });
+const resourceSchema = z.strictObject({ resourceType: z.enum(["parking", "event", "ride"]), resourceId: idSchema });
 export class ReservationError extends Error {
   constructor(reason) { super(reason); this.reason = reason; }
 }
@@ -25,7 +28,7 @@ async function activeReservationUser(context) {
   return user;
 }
 
-const toOwnReservationDetail = row => (row.rsv_evt_id === null ? toParkingReservationDetail(row) : toEventReservationDetail(row));
+const toOwnReservationDetail = row => row.rsv_ord_id !== null ? toRideReservationDetail(row) : row.rsv_evt_id !== null ? toEventReservationDetail(row) : toParkingReservationDetail(row);
 
 export async function listOwnReservations(context, pagination) {
   const user = await activeReservationUser(context);
@@ -61,11 +64,12 @@ export async function confirmReservation(context, sid, resource) {
 }
 
 async function runConfirmation(context, sid, { resourceId, resourceType }) {
-  const isEvent = resourceType === "event";
+  const isEvent = resourceType === "event", isRide = resourceType === "ride", isActivity = isEvent || isRide;
   const client = await pool.connect();
   try {
     await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
-    const establishmentId = await (isEvent ? findEventEstablishment : findParkingBlockEstablishment)(client, resourceId);
+    const roots = isRide ? await findRideReservationRoots(client, resourceId) : null;
+    const establishmentId = isRide ? roots?.ord_est_id : await (isEvent ? findEventEstablishment : findParkingBlockEstablishment)(client, resourceId);
     const establishments = establishmentId ? await lockParkingEstablishments(client, [establishmentId]) : [];
     // Reuse the sorted user-root lock, for the holder only. Administrative role
     // grants no extra reservation rights and no third-party owner is accepted.
@@ -81,36 +85,41 @@ async function runConfirmation(context, sid, { resourceId, resourceType }) {
       session.user.managedEstablishmentId === context.managedEstablishmentId && Date.now() < sessionDeadline(session);
     if (!validSession()) throw new ReservationError("authentication");
     if (!establishmentId) throw new ReservationError("notFound");
-    const block = await (isEvent ? lockReservationEvent(client, resourceId) : lockParkingBlock(client, establishmentId, resourceId));
-    const currentEstablishmentId = isEvent ? block?.evt_est_id : block?.pbl_est_id;
-    if (!block || currentEstablishmentId !== establishmentId) {
-      const currentId = await (isEvent ? findEventEstablishment : findParkingBlockEstablishment)(client, resourceId);
-      throw new ReservationError(currentId && currentId !== establishmentId ? "resourceChanged" : "notFound");
+    // Discover roots before locking, then acquire route before ride, as in activity management.
+    const route = isRide ? await lockManagedRoute(client, roots.ord_rte_id) : null;
+    const block = isRide ? await lockReservationRide(client, resourceId) :
+      await (isEvent ? lockReservationEvent(client, resourceId) : lockParkingBlock(client, establishmentId, resourceId));
+    const currentEstablishmentId = isRide ? block?.ord_est_id : isEvent ? block?.evt_est_id : block?.pbl_est_id;
+    if (!block || currentEstablishmentId !== establishmentId || (isRide && block.ord_rte_id !== roots.ord_rte_id)) {
+      const current = isRide ? await findRideReservationRoots(client, resourceId) : null;
+      const currentId = isRide ? current?.ord_est_id : await (isEvent ? findEventEstablishment : findParkingBlockEstablishment)(client, resourceId);
+      throw new ReservationError(currentId && (currentId !== establishmentId || (isRide && current?.ord_rte_id !== roots.ord_rte_id)) ? "resourceChanged" : "notFound");
     }
-    if (isEvent && block.evt_publication_status !== "published") throw new ReservationError("notFound");
-    if (!establishments[0]?.est_active || (isEvent ? block.evt_cancelled || block.evt_access_mode === "informational" : block.pbl_cancelled || !block.before_start)) throw new ReservationError("unavailable");
-    if (await (isEvent ? hasConfirmedEventReservation : hasConfirmedParkingReservation)(client, context.id, resourceId)) throw new ReservationError("duplicate");
-    if (block.confirmed >= (isEvent ? block.evt_capacity : block.pbl_capacity)) throw new ReservationError("full");
+    if (isActivity && (isRide ? block.ord_publication_status : block.evt_publication_status) !== "published") throw new ReservationError("notFound");
+    if (!establishments[0]?.est_active || (isRide ? block.ord_cancelled : isEvent ? block.evt_cancelled || block.evt_access_mode === "informational" : block.pbl_cancelled || !block.before_start)) throw new ReservationError("unavailable");
+    if (isRide && (!route || !hasCompleteRideRoute(await listRoutePoints(roots.ord_rte_id, client)))) throw new ReservationError("unavailable");
+    if (await (isRide ? hasConfirmedRideReservation : isEvent ? hasConfirmedEventReservation : hasConfirmedParkingReservation)(client, context.id, resourceId)) throw new ReservationError("duplicate");
+    if (block.confirmed >= (isRide ? block.ord_capacity : isEvent ? block.evt_capacity : block.pbl_capacity)) throw new ReservationError("full");
     if (!await lockPersonalCreditAccount(client, context.id)) throw new ReservationError("accountNotFound");
     if (!validSession()) throw new ReservationError("authentication");
-    if (isEvent) {
-      const conditions = await eventReservationConditions(client, resourceId, context.id);
+    if (isActivity) {
+      const conditions = await (isRide ? rideReservationConditions : eventReservationConditions)(client, resourceId, context.id);
       if (!conditions.open) throw new ReservationError("unavailable");
       if (!conditions.member) throw new ReservationError("membership");
     }
-    const reservation = await (isEvent ? insertEventReservation : insertParkingReservation)(client, context.id, resourceId);
+    const reservation = await (isRide ? insertRideReservation : isEvent ? insertEventReservation : insertParkingReservation)(client, context.id, resourceId);
     if (!reservation) throw new ReservationError("unavailable");
     await consumeReservationCredits(client, reservation.rsv_id);
-    const conditions = isEvent ? await eventReservationConditions(client, resourceId, context.id) : null;
-    const canCancel = isEvent ? conditions.can_cancel : await parkingReservationIsOpen(client, resourceId);
-    if (isEvent ? !conditions.open : !canCancel) throw new ReservationError("unavailable");
-    if (isEvent && !conditions.member) throw new ReservationError("membership");
+    const conditions = isActivity ? await (isRide ? rideReservationConditions : eventReservationConditions)(client, resourceId, context.id) : null;
+    const canCancel = isActivity ? conditions.can_cancel : await parkingReservationIsOpen(client, resourceId);
+    if (isActivity ? !conditions.open : !canCancel) throw new ReservationError("unavailable");
+    if (isActivity && !conditions.member) throw new ReservationError("membership");
     if (!await lockOwnSession(client, sid, context.id) || !validSession()) throw new ReservationError("authentication");
     await client.query("COMMIT");
-    return { ...reservation, starts_at: block.starts_at, ends_at: block.ends_at, can_cancel: canCancel, ...(isEvent ? { resource_title: block.evt_title } : {}) };
+    return { ...reservation, starts_at: block.starts_at, ends_at: block.ends_at, can_cancel: canCancel, ...(isActivity ? { resource_title: isRide ? block.ord_title : block.evt_title } : {}) };
   } catch (error) {
     await client.query("ROLLBACK");
-    if (error.code === "23505" && ["rsv_confirmed_parking_uq", "rsv_confirmed_event_uq"].includes(error.constraint)) throw new ReservationError("duplicate");
+    if (error.code === "23505" && ["rsv_confirmed_parking_uq", "rsv_confirmed_event_uq", "rsv_confirmed_ride_uq"].includes(error.constraint)) throw new ReservationError("duplicate");
     throw error;
   } finally { client.release(); }
 }

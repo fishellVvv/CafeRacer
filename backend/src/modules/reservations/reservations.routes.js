@@ -1,6 +1,6 @@
 import { Router, json } from "express";
 import { HttpError } from "../../http/http-error.js";
-import { postParkingReservation, postEventReservation, getOwnReservations } from "./reservations.controller.js";
+import { postParkingReservation, postEventReservation, postRideReservation, getOwnReservations } from "./reservations.controller.js";
 
 export const ownReservationsRouter = Router();
 ownReservationsRouter.get("/", getOwnReservations);
@@ -15,6 +15,8 @@ function confirmationMedia(req, _res, next) {
 parkingReservationsRouter.post("/:blockId/reservations", confirmationMedia, json({ strict: false }), postParkingReservation);
 export const eventReservationsRouter = Router();
 eventReservationsRouter.post("/:eventId/reservations", confirmationMedia, json({ strict: false }), postEventReservation);
+export const rideReservationsRouter = Router();
+rideReservationsRouter.post("/:rideId/reservations", confirmationMedia, json({ strict: false }), postRideReservation);
 
 function invalidReservationPath(error, req, _res, next) {
   if (error instanceof URIError && error.status === 400 && !req.route) {
@@ -26,4 +28,5 @@ function invalidReservationPath(error, req, _res, next) {
 }
 parkingReservationsRouter.use(invalidReservationPath);
 eventReservationsRouter.use(invalidReservationPath);
+rideReservationsRouter.use(invalidReservationPath);
 ownReservationsRouter.use(invalidReservationPath);

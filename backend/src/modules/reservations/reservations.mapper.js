@@ -11,3 +11,7 @@ export function toParkingReservationDetail(row) {
 export function toEventReservationDetail(row) {
   return { ...toParkingReservationDetail({ ...row, rsv_pbl_id: row.rsv_evt_id }), resourceType: "event", resourceTitle: row.resource_title };
 }
+
+export function toRideReservationDetail(row) {
+  return { ...toParkingReservationDetail({ ...row, rsv_pbl_id: row.rsv_ord_id }), resourceType: "ride", resourceTitle: row.resource_title };
+}

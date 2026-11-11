@@ -5,7 +5,7 @@ const instant = value => typeof value === "string" && value.endsWith("Z") && Num
 const fields = "canCancel,cancellationOrigin,cancelledAt,confirmedAt,creditsSpent,endsAt,establishmentId,id,resourceId,resourceTitle,resourceType,startsAt,status";
 export function isOwnReservation(row) {
   return isObject(row) && Object.keys(row).sort().join(",") === fields && isIdentifier(row.id) &&
-    ["parking", "event"].includes(row.resourceType) && isIdentifier(row.resourceId) && isIdentifier(row.establishmentId) &&
+    ["parking", "event", "ride"].includes(row.resourceType) && isIdentifier(row.resourceId) && isIdentifier(row.establishmentId) &&
     (row.resourceType === "parking" ? row.resourceTitle === null : typeof row.resourceTitle === "string" && Boolean(row.resourceTitle.trim())) &&
     instant(row.startsAt) && instant(row.endsAt) && instant(row.confirmedAt) && Number.isInteger(row.creditsSpent) &&
     row.creditsSpent >= 0 && row.creditsSpent <= 2147483647 && typeof row.canCancel === "boolean" &&
