@@ -1,4 +1,4 @@
-import { insertRideCancellation, insertEventCancellation, insertActivityPublication, insertRideUpdate, insertRideCreation, insertEventOperation, insertRouteCreation, insertRouteUpdate, insertRoutePublication, insertUserOperation, insertMembershipOperation, insertCreditOperation, insertParkingOperation, insertEstablishmentOperation, insertEstablishmentUpdate, insertEstablishmentActivation, insertEstablishmentDeactivation } from "./audit.repository.js";
+import { insertMerchandisePublication, insertMerchandiseOperation, insertRideCancellation, insertEventCancellation, insertActivityPublication, insertRideUpdate, insertRideCreation, insertEventOperation, insertRouteCreation, insertRouteUpdate, insertRoutePublication, insertUserOperation, insertMembershipOperation, insertCreditOperation, insertParkingOperation, insertEstablishmentOperation, insertEstablishmentUpdate, insertEstablishmentActivation, insertEstablishmentDeactivation } from "./audit.repository.js";
 
 export async function recordEstablishmentDeactivation(client, actorId, establishmentId) {
   await insertEstablishmentDeactivation(client, { actorId, establishmentId });
@@ -111,4 +111,12 @@ export async function recordEventCancellation(client, actorId, eventId) {
 
 export async function recordRideCancellation(client, actorId, rideId) {
   await insertRideCancellation(client, { actorId, rideId });
+}
+
+export async function recordMerchandiseChange(client, actorId, productId, previousValues, newValues) {
+  await insertMerchandiseOperation(client, { actorId, productId, previousValues, newValues });
+}
+
+export async function recordMerchandisePublication(client, actorId, productId, action, previousStatus, newStatus) {
+  await insertMerchandisePublication(client, { actorId, productId, action, previousStatus, newStatus });
 }

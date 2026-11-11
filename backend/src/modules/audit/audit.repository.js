@@ -115,3 +115,17 @@ export async function insertRideCancellation(client, { actorId, rideId }) {
     VALUES (clock_timestamp(),'cancel','human',$1,$2,$3::jsonb,$4::jsonb)`,
   [actorId, rideId, JSON.stringify({ cancelled: false }), JSON.stringify({ cancelled: true })]);
 }
+
+export async function insertMerchandiseOperation(client, { actorId, productId, previousValues, newValues }) {
+  await client.query(`INSERT INTO public.operation_records
+    (orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_mpr_id,orc_previous_values,orc_new_values)
+    VALUES (clock_timestamp(),$1,'human',$2,$3,$4::jsonb,$5::jsonb)`,
+  [previousValues === null ? "create" : "update", actorId, productId, previousValues === null ? null : JSON.stringify(previousValues), JSON.stringify(newValues)]);
+}
+
+export async function insertMerchandisePublication(client, { actorId, productId, action, previousStatus, newStatus }) {
+  await client.query(`INSERT INTO public.operation_records
+    (orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_mpr_id,orc_previous_values,orc_new_values)
+    VALUES (clock_timestamp(),$1,'human',$2,$3,$4::jsonb,$5::jsonb)`,
+  [action, actorId, productId, JSON.stringify({ publicationStatus: previousStatus }), JSON.stringify({ publicationStatus: newStatus })]);
+}
