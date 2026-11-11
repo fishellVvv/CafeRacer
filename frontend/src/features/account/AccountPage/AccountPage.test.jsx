@@ -19,7 +19,7 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
     let resolveSession;
     client.setQueryData(sessionKey, authenticated);
     const fetch = vi.fn(async path => Response.json(path === "/api/v1/memberships/me" ? emptyMembership : { balance: 0 })).mockImplementationOnce(() => new Promise(resolve => { resolveSession = resolve; })); vi.stubGlobal("fetch", fetch);
-    page(); expect(screen.getByRole("status")).toHaveTextContent("Comprobando la sesión");
+    page(); expect(await screen.findByText(/Comprobando la sesión/)).toBeVisible();
     expect(screen.queryByText(/Eva 李/u)).not.toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Navegación de Mi cuenta" })).not.toBeInTheDocument();
     await waitFor(() => expect(fetch).toHaveBeenCalledOnce());

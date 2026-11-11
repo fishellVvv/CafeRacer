@@ -1,30 +1,34 @@
+import { lazy } from "react";
 import { Route, Routes } from "react-router";
 import NotFoundPage from "./NotFoundPage/NotFoundPage.jsx";
 import HomePage from "../../features/home/HomePage/HomePage.jsx";
 import PublicLayout from "./PublicLayout/PublicLayout.jsx";
-import EstablishmentsPage from "../../features/establishments/EstablishmentsPage/EstablishmentsPage.jsx";
-import EstablishmentDetailPage from "../../features/establishments/EstablishmentDetailPage/EstablishmentDetailPage.jsx";
-import RegistrationPage from "../../features/auth/RegistrationPage/RegistrationPage.jsx";
-import LoginPage from "../../features/auth/LoginPage/LoginPage.jsx";
-import AccountPage from "../../features/account/AccountPage/AccountPage.jsx";
-import AccountSummaryPage from "../../features/account/AccountSummaryPage/AccountSummaryPage.jsx";
-import ProfilePage from "../../features/account/ProfilePage/ProfilePage.jsx";
-import CreditsPage from "../../features/account/CreditsPage/CreditsPage.jsx";
-import MembershipPage from "../../features/account/MembershipPage/MembershipPage.jsx";
-import AdminUsersPage from "../../features/admin/AdminUsersPage/AdminUsersPage.jsx";
-import AdminEstablishmentsPage from "../../features/admin/AdminEstablishmentsPage/AdminEstablishmentsPage.jsx";
-import AdminMembershipRequestsPage from "../../features/admin/AdminMembershipRequestsPage/AdminMembershipRequestsPage.jsx";
-import PromotionalCreditsPage from "../../features/management/PromotionalCreditsPage/PromotionalCreditsPage.jsx";
-import OperationalInfoPage from "../../features/management/OperationalInfoPage/OperationalInfoPage.jsx";
-import AdminCreditsPage from "../../features/admin/AdminCreditsPage/AdminCreditsPage.jsx";
-import ParkingAvailabilityPage from "../../features/parking/ParkingAvailabilityPage/ParkingAvailabilityPage.jsx";
-import ParkingManagementPage from "../../features/parking/ParkingManagementPage/ParkingManagementPage.jsx";
-import RoutesPage from "../../features/routes/RoutesPage.jsx";
-import RouteDetailPage from "../../features/routes/RouteDetailPage.jsx";
-import AgendaPage from "../../features/activities/AgendaPage.jsx";
-import ActivityDetailPage from "../../features/activities/ActivityDetailPage.jsx";
-import MerchandisePage from "../../features/merchandise/MerchandisePage.jsx";
-import MerchandiseDetailPage from "../../features/merchandise/MerchandiseDetailPage.jsx";
+import { LazyImportError } from "./PublicLayout/lazyImportError.js";
+
+const lazyRoute = (load) => lazy(() => load().catch((error) => { throw new LazyImportError(error); }));
+const EstablishmentsPage = lazyRoute(() => import("../../features/establishments/EstablishmentsPage/EstablishmentsPage.jsx"));
+const EstablishmentDetailPage = lazyRoute(() => import("../../features/establishments/EstablishmentDetailPage/EstablishmentDetailPage.jsx"));
+const RegistrationPage = lazyRoute(() => import("../../features/auth/RegistrationPage/RegistrationPage.jsx"));
+const LoginPage = lazyRoute(() => import("../../features/auth/LoginPage/LoginPage.jsx"));
+const AccountPage = lazyRoute(() => import("../../features/account/AccountPage/AccountPage.jsx"));
+const AccountSummaryPage = lazyRoute(() => import("../../features/account/AccountSummaryPage/AccountSummaryPage.jsx"));
+const ProfilePage = lazyRoute(() => import("../../features/account/ProfilePage/ProfilePage.jsx"));
+const CreditsPage = lazyRoute(() => import("../../features/account/CreditsPage/CreditsPage.jsx"));
+const MembershipPage = lazyRoute(() => import("../../features/account/MembershipPage/MembershipPage.jsx"));
+const AdminUsersPage = lazyRoute(() => import("../../features/admin/AdminUsersPage/AdminUsersPage.jsx"));
+const AdminEstablishmentsPage = lazyRoute(() => import("../../features/admin/AdminEstablishmentsPage/AdminEstablishmentsPage.jsx"));
+const AdminMembershipRequestsPage = lazyRoute(() => import("../../features/admin/AdminMembershipRequestsPage/AdminMembershipRequestsPage.jsx"));
+const PromotionalCreditsPage = lazyRoute(() => import("../../features/management/PromotionalCreditsPage/PromotionalCreditsPage.jsx"));
+const OperationalInfoPage = lazyRoute(() => import("../../features/management/OperationalInfoPage/OperationalInfoPage.jsx"));
+const AdminCreditsPage = lazyRoute(() => import("../../features/admin/AdminCreditsPage/AdminCreditsPage.jsx"));
+const ParkingAvailabilityPage = lazyRoute(() => import("../../features/parking/ParkingAvailabilityPage/ParkingAvailabilityPage.jsx"));
+const ParkingManagementPage = lazyRoute(() => import("../../features/parking/ParkingManagementPage/ParkingManagementPage.jsx"));
+const RoutesPage = lazyRoute(() => import("../../features/routes/RoutesPage.jsx"));
+const RouteDetailPage = lazyRoute(() => import("../../features/routes/RouteDetailPage.jsx"));
+const AgendaPage = lazyRoute(() => import("../../features/activities/AgendaPage.jsx"));
+const ActivityDetailPage = lazyRoute(() => import("../../features/activities/ActivityDetailPage.jsx"));
+const MerchandisePage = lazyRoute(() => import("../../features/merchandise/MerchandisePage.jsx"));
+const MerchandiseDetailPage = lazyRoute(() => import("../../features/merchandise/MerchandiseDetailPage.jsx"));
 
 function App() {
   return (

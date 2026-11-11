@@ -36,7 +36,7 @@ describe("IF-02 with controlled HTTP responses", () => {
     let resolveRequest;
     vi.stubGlobal("fetch", vi.fn().mockImplementation(() => new Promise((resolve) => { resolveRequest = resolve; })));
     renderPage();
-    expect(screen.getByText("Cargando establecimientos…")).toBeVisible();
+    expect(await screen.findByText("Cargando establecimientos…")).toBeVisible();
     expect(screen.queryByText("0 establecimientos")).not.toBeInTheDocument();
     expect(screen.queryByText("Todavía no hay establecimientos disponibles")).not.toBeInTheDocument();
     expect(screen.getByRole("main").querySelector('[aria-busy="true"]')).toBeInTheDocument();

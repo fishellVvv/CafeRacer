@@ -1,8 +1,11 @@
-import { Link, NavLink, Outlet } from "react-router";
+import { Suspense } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import styles from "./PublicLayout.module.css";
+import LazyRouteBoundary from "./LazyRouteBoundary.jsx";
 import SessionControls from "./SessionControls/SessionControls.jsx";
 
 export default function PublicLayout() {
+  const location = useLocation();
   return (
     <div className={styles.layout}>
       <a className={styles.skipLink} href="#contenido">Saltar al contenido</a>
@@ -20,7 +23,11 @@ export default function PublicLayout() {
         </div>
       </header>
       <main id="contenido" tabIndex={-1} className={styles.content}>
-        <Outlet />
+        <LazyRouteBoundary key={location.pathname}>
+        <Suspense fallback={<p role="status">Cargando página…</p>}>
+          <Outlet />
+        </Suspense>
+        </LazyRouteBoundary>
       </main>
       <footer className={styles.footer}>
         <div className={styles.bar}>
