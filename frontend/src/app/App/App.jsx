@@ -21,6 +21,8 @@ import RoutesPage from "../../features/routes/RoutesPage.jsx";
 import RouteDetailPage from "../../features/routes/RouteDetailPage.jsx";
 import AgendaPage from "../../features/activities/AgendaPage.jsx";
 import ActivityDetailPage from "../../features/activities/ActivityDetailPage.jsx";
+import MerchandisePage from "../../features/merchandise/MerchandisePage.jsx";
+import MerchandiseDetailPage from "../../features/merchandise/MerchandiseDetailPage.jsx";
 
 function App() {
   return (
@@ -48,6 +50,8 @@ function App() {
         <Route path="/agenda" element={<AgendaPage />} />
         <Route path="/agenda/eventos/:eventoId" element={<ActivityDetailPage type="event" />} />
         <Route path="/agenda/salidas/:salidaId" element={<ActivityDetailPage type="ride" />} />
+        <Route path="/merchandising" element={<MerchandisePage />} />
+        <Route path="/merchandising/:productoId" element={<MerchandiseDetailPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

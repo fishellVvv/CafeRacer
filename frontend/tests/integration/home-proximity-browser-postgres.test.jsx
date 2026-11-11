@@ -98,10 +98,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I03.1 / R05
       await page.getByRole("link", { name: "Iniciar sesión", exact: true }).waitFor();
       expect(await page.getByRole("heading", { name: "Ride. Coffee. Repeat.", level: 1 }).count()).toBe(1);
       expect(await page.getByText(/franquicia de cafeterías de temática motera/u).count()).toBe(1);
-      expect(await page.getByText(/^Próximamente/u).count()).toBe(1);
+      expect(await page.getByText(/^Próximamente/u).count()).toBe(0);
       expect(await page.getByRole("link", { name: "Ver rutas", exact: true }).getAttribute("href")).toBe("/rutas");
       expect(await page.getByRole("link", { name: "Ver agenda", exact: true }).getAttribute("href")).toBe("/agenda");
-      expect(await page.locator('a[href="/merchandising"]').count()).toBe(0);
+      expect(await page.getByRole("link", { name: "Ver merchandising", exact: true }).getAttribute("href")).toBe("/merchandising");
       expect(await page.getByRole("link", { name: "Consultar aparcamiento", exact: true }).getAttribute("href")).toBe("/aparcamiento");
       expect(await nativeCalls()).toBe(0); await inspect("home");
       await page.keyboard.press("Tab");

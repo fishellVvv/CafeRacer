@@ -93,7 +93,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
         await page.getByRole("link", { name: "Iniciar sesión", exact: true }).waitFor();
         expect(await page.getByRole("link", { name: "Ver rutas", exact: true }).getAttribute("href")).toBe("/rutas");
         expect(await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Rutas" }).getAttribute("href")).toBe("/rutas");
-        expect(await page.getByText(/^Próximamente/u).count()).toBe(1);
+        expect(await page.getByText(/^Próximamente/u).count()).toBe(0);
         await page.keyboard.press("Tab");
         expect(await page.getByRole("link", { name: "Saltar al contenido" }).evaluate(link => link === document.activeElement)).toBe(true);
         await page.keyboard.press("Enter");

@@ -13,6 +13,7 @@ export default function PublicLayout() {
             <NavLink className={styles.navLink} to="/establecimientos">Establecimientos</NavLink>
             <NavLink className={styles.navLink} to="/rutas">Rutas</NavLink>
             <NavLink className={styles.navLink} to="/agenda">Agenda</NavLink>
+            <NavLink className={styles.navLink} to="/merchandising">Merchandising</NavLink>
             <NavLink className={styles.navLink} to="/aparcamiento">Aparcamiento</NavLink>
             <SessionControls />
           </nav>
@@ -29,6 +30,7 @@ export default function PublicLayout() {
             <Link className={styles.navLink} to="/establecimientos">Establecimientos</Link>
             <Link className={styles.navLink} to="/rutas">Rutas</Link>
             <Link className={styles.navLink} to="/agenda">Agenda</Link>
+            <Link className={styles.navLink} to="/merchandising">Merchandising</Link>
           </nav>
         </div>
       </footer>

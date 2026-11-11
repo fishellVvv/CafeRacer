@@ -1,0 +1,22 @@
+.page { inline-size: min(calc(100% - 2 * var(--page-gutter)), var(--container-wide)); margin-inline: auto; padding-block: var(--space-48) var(--space-96); overflow-wrap: anywhere; }
+.page h1, .page h2, .page h3 { color: var(--color-text-display); font-family: var(--font-family-heading); line-height: var(--line-height-heading); }
+.page h1 { font-size: var(--font-size-page); text-transform: uppercase; }
+.page h2 { margin-block: var(--space-32) var(--space-24); font-size: var(--font-size-section); }
+.page h3 { font-size: var(--font-size-card-title); }
+.introduction { padding-block: var(--space-32); }
+.introduction > p:last-child { margin-block-start: var(--space-24); }
+.eyebrow { color: var(--color-accent-text); letter-spacing: .16em; text-transform: uppercase; }
+.price { font-weight: var(--font-weight-bold); }
+.description { white-space: pre-line; }
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: end; margin-block: var(--space-24); }
+.filters label { display: grid; gap: var(--space-8); flex: 1 1 14rem; min-inline-size: 0; }
+.filters input, .filters select { inline-size: 100%; min-block-size: var(--size-control-48); padding: var(--space-8); color: var(--color-text-primary); background: var(--color-surface); border: var(--stroke-default) solid var(--color-border-control); }
+.filters button { min-block-size: var(--size-control-48); padding-inline: var(--space-16); }
+.list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-24); list-style: none; padding: 0; }
+.card { min-inline-size: 0; padding: var(--space-24); border: var(--stroke-default) solid var(--color-border); border-radius: var(--radius-8); background: var(--color-surface-card); }
+.card p { margin-block: var(--space-8); }
+.placeholder { display: grid; place-items: center; min-block-size: 10rem; margin-block-end: var(--space-24); padding: var(--space-16); color: var(--color-text-secondary); background: var(--color-image-placeholder); border-radius: var(--radius-8); text-align: center; }
+.facts { display: grid; gap: var(--space-16); }
+.facts dt { color: var(--color-text-secondary); }
+.facts dd { margin: 0; white-space: pre-line; }
+.link { display: inline-block; margin-block: var(--space-16); color: var(--color-text-display); text-underline-offset: var(--space-4); }

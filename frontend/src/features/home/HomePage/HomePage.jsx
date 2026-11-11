@@ -55,7 +55,7 @@ export default function HomePage() {
           <div className={styles.copy}>
             <h3 className={styles.cardTitle}>Merchandising</h3>
             <p>Un catálogo de artículos de la franquicia para acompañar esta forma de vivir la carretera.</p>
-            <p className={styles.coming}>Próximamente · Catálogo de merchandising</p>
+            <Link className={styles.textLink} to="/merchandising">Ver merchandising</Link>
           </div>
         </div>
       </section>

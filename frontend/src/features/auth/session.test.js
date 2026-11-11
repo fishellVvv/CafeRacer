@@ -56,6 +56,8 @@ describe("shared in-memory session and identity boundaries", () => {
     client.setQueryData(["routes", "list"], { items: ["public-route"] });
     client.setQueryData(["activities", "list", "events"], { items: ["public-event"] });
     client.setQueryData(["activities", "event", "2"], { title: "public-event" });
+    client.setQueryData(["merchandise", "list", "", ""], { items: ["public-product"] });
+    client.setQueryData(["merchandise", "detail", "2"], { name: "public-product" });
     client.setQueryData(["activities", "private", "2"], { marker: "private" });
     client.setQueryData(["routes", "detail", "9007199254740993"], { name: "public-route" });
     client.setQueryData(["diagnostics", "health"], { status: "ok" });
@@ -81,6 +83,8 @@ describe("shared in-memory session and identity boundaries", () => {
     expect(client.getQueryData(["routes", "list"])).toEqual({ items: ["public-route"] });
     expect(client.getQueryData(["activities", "list", "events"])).toEqual({ items: ["public-event"] });
     expect(client.getQueryData(["activities", "event", "2"])).toEqual({ title: "public-event" });
+    expect(client.getQueryData(["merchandise", "list", "", ""])).toEqual({ items: ["public-product"] });
+    expect(client.getQueryData(["merchandise", "detail", "2"])).toEqual({ name: "public-product" });
     expect(client.getQueryData(["activities", "private", "2"])).toBeUndefined();
     expect(client.getQueryData(["routes", "detail", "9007199254740993"])).toEqual({ name: "public-route" });
     expect(client.getQueryData(["diagnostics", "health"])).toEqual({ status: "ok" });
