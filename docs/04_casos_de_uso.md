@@ -1270,7 +1270,7 @@ Entidades conceptuales: usuario, membresía, establecimiento, evento, reserva, s
 - Acción y confirmación de reserva.
 - Presentación del resultado de la operación.
 
-**Diseño y componentes:** IF-07 permite revisión, confirmación expresa y resultado; IF-17 completa permanece pendiente. Véanse 2.5 y el [cierre local](10_bitacora_de_desarrollo.md#i052--cierre-local-de-confirmación-de-reservas-de-eventos).
+**Diseño y componentes:** IF-07 permite revisión, confirmación expresa y resultado; la consulta de IF-17 se incorpora en I05.5 y su cancelación permanece pendiente. Véanse 2.5 y el [cierre local](10_bitacora_de_desarrollo.md#i052--cierre-local-de-confirmación-de-reservas-de-eventos).
 
 #### CU-11 · Componentes y clases
 
@@ -1294,7 +1294,7 @@ La implementación requerirá validaciones de autorización, disponibilidad, dup
 
 **Estado:** IMPLEMENTADO Y VERIFICADO LOCALMENTE EN EL ALCANCE DE I05.3
 
-La confirmación propia y su consulta desde IF-08 se describen en el [cierre local de I05.3](10_bitacora_de_desarrollo.md#i053--cierre-local-de-reservas-de-salidas-organizadas); IF-17 completa y cancelación individual permanecen pendientes.
+La confirmación propia y su consulta desde IF-08 se describen en el [cierre local de I05.3](10_bitacora_de_desarrollo.md#i053--cierre-local-de-reservas-de-salidas-organizadas); la consulta de IF-17 se incorpora en I05.5 y la cancelación individual permanece pendiente.
 
 | Campo                   | Descripción                                                                                |
 | ----------------------- | ------------------------------------------------------------------------------------------ |
@@ -1489,7 +1489,7 @@ Se consulta la disponibilidad efectiva de los bloques y se aplican comprobacione
 
 ### CU-14 · Consultar y cancelar reservas propias
 
-**Estado:** PARCIAL — CONSULTAS PROPIAS DE APARCAMIENTO IMPLEMENTADAS Y VERIFICADAS LOCALMENTE; IF-17 COMPLETA, OTROS TIPOS Y CANCELACIÓN PENDIENTES
+**Estado:** PARCIAL — CONSULTA PROPIA DE LOS TRES TIPOS E IF-17 IMPLEMENTADAS LOCALMENTE; CANCELACIÓN PENDIENTE
 
 | Campo                   | Descripción                                                                                   |
 | ----------------------- | --------------------------------------------------------------------------------------------- |
@@ -1557,7 +1557,7 @@ Las cancelaciones válidas devolverán los créditos efectivamente consumidos po
 
 Entidades conceptuales: usuario, reserva, evento, salida organizada, bloque de aparcamiento, saldo y movimiento de créditos.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); consultas propias de aparcamiento implementadas, sin cancelación.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); consultas propias de los tres tipos implementadas, sin cancelación individual.
 
 #### CU-14 · Interfaces implicadas
 
@@ -1565,13 +1565,11 @@ Entidades conceptuales: usuario, reserva, evento, salida organizada, bloque de a
 - Consulta del estado e información de cada reserva.
 - Acción de cancelación voluntaria y presentación del resultado.
 
-**Diseño y componentes:** véase 2.5; IF-17 completa pendiente; IF-18 anticipa solo la comprobación contextual de reservas propias de aparcamiento.
+**Diseño y componentes:** véase 2.5; IF-17 implementa la consulta propia y su detalle; la acción de cancelación permanece pendiente de I05.6.
 
 #### CU-14 · Componentes y clases
 
-El backend `reservations` implementa listado y detalle propios de aparcamiento con titularidad, paginación, historial y `canCancel` actualizado, anticipados de I05.5 como dependencia de I05.4; véase el [estado de API-B09](api/b09_reservas.md#estado-de-implementación-al-cierre-de-i054). IF-18 incorpora solo su comprobación contextual. IF-17 completa, consultas de los otros tipos y cancelación permanecen pendientes; no se declara completo CU-14.
-
-Las consultas por titular de aparcamiento están implementadas. Quedan pendientes las de los otros tipos y la ejecución de cancelaciones: comprobar sus plazos y realizar de forma consistente los cambios de estado, la liberación de capacidad y las devoluciones de créditos.
+El backend `reservations` implementa listado y detalle propios de los tres tipos con titularidad, paginación, historial y `canCancel`; IF-17 incorpora su consulta. Véase el [estado de API-B09](api/b09_reservas.md#estado-de-implementación-al-cierre-local-de-i055). La cancelación individual y sus devoluciones permanecen pendientes de I05.6; no se declara completo CU-14.
 
 #### CU-14 · Observaciones y límites
 
@@ -2173,7 +2171,9 @@ Las cancelaciones deberán integrar de forma consistente los estados de los bloq
 
 ### CU-21 · Gestionar reservas y participantes del establecimiento
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** PARCIAL — CONSULTAS E IF-24 IMPLEMENTADAS LOCALMENTE; CANCELACIÓN INDIVIDUAL PENDIENTE
+
+El [cierre local de I05.5](10_bitacora_de_desarrollo.md#i055--cierre-local-de-consultas-de-reservas-y-participantes) acredita consulta y participantes; la cancelación administrativa permanece pendiente de I05.6.
 
 | Campo                   | Descripción                                            |
 | ----------------------- | ------------------------------------------------------ |

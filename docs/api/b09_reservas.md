@@ -2,7 +2,7 @@
 
 [Documento principal](../09_contratos_api.md) · [Mapa de bloques](../09_contratos_api.md#42-mapa-general-de-bloques) · [Seguimiento de API-B09](../09_contratos_api.md#411-seguimiento-interno-de-api-b09) · [Registro de decisiones](../09_contratos_api.md#6-registro-general-de-decisiones-y-aspectos-pendientes)
 
-**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-223–API-240 están CONFIRMADAS. Confirmación y consultas propias de aparcamiento implementadas y verificadas localmente según el [cierre de I05.4](#estado-de-implementación-al-cierre-de-i054); el [cierre de I05.2](#estado-de-implementación-al-cierre-local-de-i052) añade eventos y consultas combinadas; el [cierre de I05.3](#estado-de-implementación-al-cierre-local-de-i053) incorpora salidas; el resto del bloque y su despliegue conservan sus pendientes.
+**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-223–API-240 están CONFIRMADAS. Confirmación y consultas propias de aparcamiento implementadas y verificadas localmente según el [cierre de I05.4](#estado-de-implementación-al-cierre-de-i054); el [cierre de I05.2](#estado-de-implementación-al-cierre-local-de-i052) añade eventos y consultas combinadas; el [cierre de I05.3](#estado-de-implementación-al-cierre-local-de-i053) incorpora salidas; el [cierre de I05.5](#estado-de-implementación-al-cierre-local-de-i055) incorpora las consultas e interfaces restantes; cancelaciones y despliegue conservan sus pendientes.
 
 ## Índice del bloque
 
@@ -15,6 +15,7 @@
 - [Estado de implementación al cierre de I05.4](#estado-de-implementación-al-cierre-de-i054)
 - [Estado de implementación al cierre local de I05.2](#estado-de-implementación-al-cierre-local-de-i052)
 - [Estado de implementación al cierre local de I05.3](#estado-de-implementación-al-cierre-local-de-i053)
+- [Estado de implementación al cierre local de I05.5](#estado-de-implementación-al-cierre-local-de-i055)
 
 ## Convenciones y alcance compartidos
 
@@ -602,4 +603,10 @@ En ese cierre permanecían pendientes la confirmación y consulta de salidas, in
 
 `80136d7` extiende el [servicio común](../../backend/src/modules/reservations/reservations.service.js) y las consultas propias a salidas: membresía activa obligatoria, condiciones actuales y recorrido válido, reserva y consumo transaccionales y `201` con `Location`. La consulta combina los tres tipos con orden y paginación globales, conserva el historial y calcula `canCancel` con límite inclusivo de 24 horas para salidas. `5bd4bbc` integra IF-08 con revisión y confirmación expresa, retorno seguro tras autenticación, actualización de plazas y créditos y comprobación del resultado incierto sin reenvío automático; reutiliza el flujo de IF-07. Las [evidencias por unidad](../10_bitacora_de_desarrollo.md#i053--cierre-local-de-reservas-de-salidas-organizadas) distinguen simulación y PostgreSQL real.
 
-IF-17 completa y las consultas administrativas y de participantes, cancelaciones individuales y reintegros, verificación conjunta, archivos y GPX y desactivación completa de cuentas permanecen pendientes de I05.5–I05.7, I06.1 e I06.4. No se declaran completos I05 ni API-B09, ni acreditados AT-21 global, accesibilidad global o despliegue productivo.
+En ese cierre quedaban pendientes las consultas de IF-17 y de participantes, incorporadas después en [I05.5](#estado-de-implementación-al-cierre-local-de-i055); cancelaciones individuales y reintegros, verificación conjunta, archivos y GPX y desactivación completa permanecen pendientes de I05.6/I05.7, I06.1 e I06.4. No se declaran completos I05 ni API-B09, ni acreditados AT-21 global, accesibilidad global o despliegue productivo.
+
+## Estado de implementación al cierre local de I05.5
+
+`750b395` implementa API-232–API-234: consulta común y detalle por establecimiento actual del recurso, filtros conjuntos y participante mínimo, manteniendo la referencia histórica y diferenciando `canCancel` y `canCancelAdministratively`. El contacto no se expone cuando no existe necesidad autorizada. `98c25ec` incorpora la consulta propia de los tres tipos en IF-17, anticipada y ampliada en I05.4, I05.2 e I05.3; `60e80c0` incorpora IF-24 en la navegación de gestión. Ambas vistas usan caché privada, errores y retorno seguro. La [bitácora](../10_bitacora_de_desarrollo.md#i055--cierre-local-de-consultas-de-reservas-y-participantes) distingue las ejecuciones anteriores y sus límites.
+
+I05.5 cierra localmente el alcance de consulta. La cancelación voluntaria desde IF-17, la administrativa desde IF-24 y los reintegros siguen en I05.6; la verificación conjunta en I05.7 y la desactivación completa en I06.4. No se completan I05 ni API-B09 y no se acreditan AT-21 global, accesibilidad global o despliegue productivo.
