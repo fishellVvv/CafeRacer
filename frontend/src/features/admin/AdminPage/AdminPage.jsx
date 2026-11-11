@@ -53,6 +53,7 @@ export default function AdminPage({ title, children }) {
       <nav className={styles.navigation} aria-label="Navegación de administración general">
         <NavLink className={styles.navLink} to="/admin/establecimientos">Establecimientos</NavLink>
         <NavLink className={styles.navLink} to="/admin/rutas">Rutas</NavLink>
+        <NavLink className={styles.navLink} to="/admin/merchandising">Merchandising</NavLink>
         <NavLink className={styles.navLink} to="/admin/usuarios">Usuarios</NavLink>
         <NavLink className={styles.navLink} to="/admin/membresias">Membresías</NavLink>
         <NavLink className={styles.navLink} to="/admin/creditos">Créditos</NavLink>
