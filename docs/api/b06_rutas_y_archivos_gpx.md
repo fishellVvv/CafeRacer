@@ -11,10 +11,11 @@
 - [API-B06.5 · Archivos GPX](#api-b065--archivos-gpx)
 - [API-B06.6 · Integridad, trazabilidad y cierre](#api-b066--integridad-trazabilidad-y-cierre)
 - [Estado de implementación al cierre de I03.2](#estado-de-implementación-al-cierre-de-i032)
+- [Estado de implementación al cierre local de I03.6](#estado-de-implementación-al-cierre-local-de-i036)
 
 **Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE.
 
-API-162–API-186 están CONFIRMADAS y los seis apartados de API-B06 quedan DEFINIDOS DOCUMENTALMENTE tras la revisión integral del 03/11/2026. El [cierre local de I03.2](#estado-de-implementación-al-cierre-de-i032) materializa las consultas públicas API-162–API-167; las demás operaciones, el despliegue y sus pruebas conservan las dependencias delimitadas al final del documento.
+API-162–API-186 están CONFIRMADAS y los seis apartados de API-B06 quedan DEFINIDOS DOCUMENTALMENTE tras la revisión integral del 03/11/2026. El [cierre local de I03.2](#estado-de-implementación-al-cierre-de-i032) materializa las consultas públicas API-162–API-167; la gestión se implementó posteriormente en I03.6; GPX, imágenes, coordinación global y despliegue conservan las dependencias delimitadas al final del documento.
 
 El bloque relaciona las consultas públicas de R06F01/R06F02, CU-03 e IF-04/IF-05 con los datos y validaciones de gestión de R06F01/R06F03/R06F04, CU-19/CU-27 e IF-22/IF-30. Se conservan los permisos de `02`, el modelo de rutas y puntos de `05`, AT-07/AT-08/AT-21 y las convenciones de API-B01. Los contratos por actor se recogen en API-B06.3 y API-B06.4.
 
@@ -2412,4 +2413,10 @@ No se detectan contradicciones funcionales que impidan el cierre documental del 
 
 API-162–API-167 están implementadas y verificadas localmente en `cc728c1`: listado y detalle públicos con representaciones `RouteSummary` y `RouteDetail`, puntos ordenados, identificadores BIGINT como cadenas, validación, visibilidad y errores del contrato. IF-04/IF-05 utilizan estas consultas; `0888677` corrige su conservación ante la resolución de sesión anónima. La [bitácora](../10_bitacora_de_desarrollo.md#i032--cierre-local-del-catálogo-y-fichas-públicas-de-rutas) reúne las evidencias separadas y sus límites.
 
-Las operaciones de gestión, edición, publicación y retirada, imágenes y descarga de GPX permanecen pendientes. `hasGpx` informa de la asociación sin ofrecer descarga. Este alcance no completa API-B06 ni acredita despliegue productivo o accesibilidad global.
+En aquel cierre permanecían pendientes la gestión, edición, publicación y retirada, las imágenes y la descarga de GPX; la gestión se implementó posteriormente en I03.6. `hasGpx` informa de la asociación sin ofrecer descarga. Este alcance no completa API-B06 ni acredita despliegue productivo o accesibilidad global.
+
+## Estado de implementación al cierre local de I03.6
+
+API-B06.1 se verificó previamente en I03.2. API-B06.2–B06.4 incorporan en `c77a0aa` las consultas y gestión local y administrativa, sustitución completa de puntos, publicación, retirada y transferencia; IF-22 e IF-30 se incorporan en `6d379c3` y `76974ef`. La [bitácora](../10_bitacora_de_desarrollo.md#i036--cierre-local-de-gestión-de-rutas) distingue las ejecuciones y su alcance.
+
+API-B06.5 permanece pendiente: asociación, sustitución y descarga protegida de GPX dependen de API-B11; también quedan pendientes las imágenes. En API-B06.6 se verificaron parcialmente auditoría y garantías transaccionales, sin completar la coordinación con futuras confirmaciones y cambios de asociación de salidas ni la validación global de AT-21. No se acredita despliegue de estas operaciones ni accesibilidad global y no se declara completo API-B06.

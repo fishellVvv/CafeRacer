@@ -90,7 +90,7 @@ Las reglas completas se mantienen en los documentos de referencia. La incorporac
 Conforme a AT-01, AT-09 y AT-13–AT-15 de arquitectura:
 
 - React SPA con JavaScript/JSX y Vite.
-- React Router Data Mode con `createBrowserRouter` y `RouterProvider`, rutas anidadas y layouts compartidos; migración del frontend y verificación pendientes según AT-13.
+- React Router Data Mode con `createBrowserRouter` y `RouterProvider`, rutas anidadas y layouts compartidos; implementados y verificados localmente según AT-13.
 - Organización del frontend por funcionalidades.
 - TanStack Query y `fetch` para datos del servidor.
 - CSS Modules, CSS estándar y Design Tokens mediante propiedades personalizadas.
@@ -224,6 +224,8 @@ La Agenda pública unificada no unifica las operaciones administrativas de event
 
 La retirada de publicación y la cancelación completa son acciones distintas. La retirada conserva el recurso y su historial y respeta la protección de reservas futuras confirmadas; la cancelación gestiona las reservas afectadas y las devoluciones de créditos cuando correspondan. Las reglas completas permanecen en CU-17, CU-18 y CU-20. La cancelación individual de IF-24 se mantiene diferenciada de la cancelación completa del recurso.
 
+**Estado local de I03.6:** IF-22 permite consultar, crear y editar datos generales y puntos cuando corresponde, con protección de borradores; imágenes y GPX siguen pendientes de API-B11. La evidencia y sus límites constan en la [bitácora](10_bitacora_de_desarrollo.md#i036--cierre-local-de-gestión-de-rutas).
+
 IF-22 no incorpora la publicación oficial de rutas como operación del gestor. Esta corresponde exclusivamente al administrador general en CU-27; la primera publicación transfiere permanentemente la responsabilidad a la administración central y una retirada posterior no devuelve la gestión al establecimiento original. La administración global y la publicación oficial se recogen en IF-30.
 
 IF-24 limita los datos personales a los necesarios para gestionar la actividad o reserva, sin acceso general al perfil privado del participante. N-05 confirma una consulta común del establecimiento, con enlaces contextuales desde eventos, salidas y bloques, según 4.4 y 4.6. Su presentación visual permanece pendiente.
@@ -266,6 +268,8 @@ IF-28 se relaciona con las solicitudes personales de IF-15, sin sustituir la ace
 IF-29 distingue los ajustes de las transferencias promocionales de IF-25. Cada ajuste requiere una cantidad entera positiva, motivo predefinido, comentario y confirmación expresa; ninguna reducción puede producir saldo negativo. Los movimientos históricos no se editan ni eliminan: las correcciones generan nuevos movimientos compensatorios.
 
 **Precisión posterior aprobada en API-B13, 03/11/2026:** IF-30 permite al administrador general autenticado y activo descargar el GPX asociado a cualquier ruta para revisarlo antes de publicar, sin membresía, mediante el endpoint directo de API-183. No altera la ruta, los permisos del gestor ni la descarga desde salidas, que conserva membresía obligatoria.
+
+**Estado local de I03.6:** IF-30 implementa consulta y creación central, edición de datos y puntos, publicación y retirada; imágenes y operaciones GPX permanecen pendientes de API-B11.
 
 IF-30 conserva la protección del recorrido y del GPX cuando la ruta está asociada a una salida no finalizada con reservas confirmadas, también frente al administrador general. La primera publicación transfiere permanentemente la responsabilidad a gestión central; la retirada conserva esa responsabilidad y las relaciones históricas. No se crea un sistema independiente de solicitudes de publicación, modificación o retirada.
 
@@ -313,9 +317,9 @@ Se confirman las siguientes decisiones de esta fase. Concretan IF-01–IF-34 sin
 | N-04 | Operaciones centrales exclusivas bajo `/admin` | `/admin` muestra IF-34 como entrada habitual; las siete áreas centrales conservan sus rutas y se reutilizan elementos locales cuando corresponda (P-03). |
 | N-05 | Consulta común de reservas y participantes, retorno interno seguro y estados de acceso diferenciados | Enlaces contextuales, autenticación sin ejecución automática de operaciones y dos mapas de navegación. |
 
-La parte pública, «Mi cuenta», «Gestión de establecimientos» y «Administración general» pertenecen a una misma SPA. Se confirma React Router Data Mode según AT-13, conservando las sesiones de servidor de AT-09, TanStack Query y `fetch` para datos del servidor según AT-14 y la estrategia CSS de AT-15. La migración y su verificación están pendientes; el código existente mantiene `BrowserRouter`. Las referencias técnicas se conservan en [arquitectura](06_arquitectura.md#34-at-13--renderizado-y-enrutamiento-del-frontend).
+La parte pública, «Mi cuenta», «Gestión de establecimientos» y «Administración general» pertenecen a una misma SPA. Se confirma React Router Data Mode según AT-13, conservando las sesiones de servidor de AT-09, TanStack Query y `fetch` para datos del servidor según AT-14 y la estrategia CSS de AT-15. La migración y su verificación local se realizaron en I03.6. Las referencias técnicas se conservan en [arquitectura](06_arquitectura.md#34-at-13--renderizado-y-enrutamiento-del-frontend).
 
-La protección de formularios con modificaciones pendientes utilizará `useBlocker` para navegación interna y la advertencia nativa de `beforeunload` para recarga o salida del documento, conforme a AT-13. Su implementación y verificación están pendientes; se conservan los destinos, recorridos y permisos establecidos, incluido N-03.
+La protección de formularios con modificaciones pendientes utilizará `useBlocker` para navegación interna y la advertencia nativa de `beforeunload` para recarga o salida del documento, conforme a AT-13. Están implementados y verificados localmente en los formularios de IF-22 e IF-30; se conservan los destinos, recorridos y permisos establecidos, incluido N-03.
 
 Los segmentos estáticos utilizan los nombres acordados en las tablas. Los parámetros de recurso conservan sus nombres actuales, como `:establecimientoId`, `:rutaId`, `:eventoId`, `:salidaId` y `:productoId`, y utilizarán los identificadores numéricos de las entidades basados en las claves primarias `BIGINT` del [modelo de datos](05_modelo_de_datos.md#421-identidad-de-los-registros). Este criterio se aplica a las rutas públicas, personales cuando corresponda, de gestión y de administración. No se introducirán slugs, columnas ni mecanismos alternativos de generación de identificadores para las rutas iniciales. Las tablas definen el diseño de navegación y no son contratos de API; la preparación parcial de `/` y del estado de URL inexistente se registra en [3.9 de arquitectura](06_arquitectura.md#39-preparación-parcial-de-i003-navegación-y-proveedores), sin acreditar las interfaces funcionales completas.
 
@@ -600,7 +604,7 @@ La comprobación de sesión, su ausencia o expiración, la cuenta desactivada, e
 
 **Estado:** L-01–L-06 CONFIRMADAS Y DOCUMENTADAS — ESTRUCTURA PÚBLICA PARCIAL EN I01.3; RESTO DE IMPLEMENTACIÓN Y VERIFICACIÓN PENDIENTES.
 
-Se define la estructura común de las áreas, coherente con las interfaces y rutas de 3 y 4. Según [AT-13, AT-14 y AT-15](06_arquitectura.md#34-at-13--renderizado-y-enrutamiento-del-frontend), se utilizarán React Router Data Mode, rutas anidadas, organización por funcionalidades y elementos reutilizables; la migración a `createBrowserRouter` y `RouterProvider` sigue pendiente. Estas decisiones no fijan todavía carpetas, nombres o inventario definitivo de componentes React, endpoints ni rutas adicionales.
+Se define la estructura común de las áreas, coherente con las interfaces y rutas de 3 y 4. Según [AT-13, AT-14 y AT-15](06_arquitectura.md#34-at-13--renderizado-y-enrutamiento-del-frontend), se utilizarán React Router Data Mode, rutas anidadas, organización por funcionalidades y elementos reutilizables; la migración a `createBrowserRouter` y `RouterProvider` está implementada y verificada localmente. Estas decisiones no fijan todavía carpetas, nombres o inventario definitivo de componentes React, endpoints ni rutas adicionales.
 
 ### 6.1. L-01 · Cabecera global compartida
 
