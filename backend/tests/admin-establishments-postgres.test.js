@@ -10,6 +10,7 @@ import * as usersRepository from "../src/modules/users/users.repository.js";
 import * as auditRepository from "../src/modules/audit/audit.repository.js";
 import * as establishmentsRepository from "../src/modules/establishments/establishments.repository.js";
 import * as reservationsRepository from "../src/modules/reservations/reservations.repository.js";
+import * as routesRepository from "../src/modules/routes/routes.repository.js";
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-146–149 with isolated PostgreSQL", () => {
   let db, restore, pool, store, app, fixtures;
@@ -67,6 +68,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-146–1
         await db.owner.query("DELETE FROM public.events WHERE evt_id=ANY($1::bigint[])", [resources.events]);
         await db.owner.query("DELETE FROM public.organized_rides WHERE ord_id=ANY($1::bigint[])", [resources.rides]);
         await db.owner.query("DELETE FROM public.parking_blocks WHERE pbl_id=ANY($1::bigint[])", [resources.blocks]);
+        await db.owner.query("DELETE FROM public.operation_records WHERE orc_rte_id=ANY($1::bigint[])", [resources.routes]);
+        await db.owner.query("DELETE FROM public.route_points WHERE rpt_rte_id=ANY($1::bigint[])", [resources.routes]);
         await db.owner.query("DELETE FROM public.routes WHERE rte_id=ANY($1::bigint[])", [resources.routes]);
         await db.owner.query("DELETE FROM public.operation_records WHERE orc_est_id=ANY($1::bigint[])", [ids]);
         await db.owner.query("DELETE FROM public.operation_records WHERE orc_est_id=ANY($1::bigint[]) AND orc_usr_responsible_id=ANY($2::bigint[])",
@@ -661,4 +664,256 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-146–1
       await Promise.allSettled([confirmation, deactivation].filter(Boolean));
     }
   }, 15000);
+  it("consults managed routes by origin and administrative scope", async () => {
+    const originId = fixtures.venues.full.est_id, otherId = fixtures.venues.empty.est_id, routeIds = [];
+    for (const [name, status, origin, responsible] of [["alfa", "unpublished", originId, originId], ["Alfa", "published", originId, null], ["otra", "unpublished", otherId, otherId]]) {
+      const { rows } = await db.owner.query(`INSERT INTO public.routes
+        (rte_name,rte_difficulty,rte_route_type,rte_publication_status,rte_est_origin_id,rte_est_responsible_id)
+        VALUES ($1,'medium','circular',$2,$3,$4) RETURNING rte_id`, [marker + name, status, origin, responsible]);
+      resources.routes.push(rows[0].rte_id); routeIds.push(rows[0].rte_id);
+    }
+    for (const [order, role] of [[20, "arrival"], [10, "departure"]]) {
+      await db.owner.query(`INSERT INTO public.route_points (rpt_rte_id,rpt_sort_order,rpt_point_role,rpt_latitude,rpt_longitude) VALUES ($1,$2,$3,40,-3)`, [routeIds[1], order, role]);
+    }
+    const manager = await login("manager"), admin = await login("admin"), ordinary = await login("user");
+    const local = `/api/v1/establishments/${originId}/routes`;
+    const result = await manager.get(local).expect(200).expect("Cache-Control", "no-store");
+    expect(result.body.items.map(item => item.id)).toEqual(routeIds.slice(0, 2));
+    expect(Object.keys(result.body.items[0])).toHaveLength(13);
+    expect(result.body.items[1]).toMatchObject({ publicationStatus: "published", originEstablishmentId: originId, responsibleEstablishmentId: null });
+    const detail = await manager.get(`${local}/${routeIds[1]}`).expect(200);
+    expect(Object.keys(detail.body)).toHaveLength(15);
+    expect(detail.body.points.map(point => point.sortOrder)).toEqual([10, 20]);
+    expect(detail.body.points.every(point => Object.keys(point).length === 7)).toBe(true);
+    await manager.get(`${local}/${routeIds[2]}`).expect(404);
+    await manager.get(`/api/v1/establishments/${otherId}/routes`).expect(403);
+    await manager.get("/api/v1/admin/routes").expect(403);
+    await ordinary.get(local).expect(403);
+    await request(app).get(local).expect(401);
+    await admin.get(`/api/v1/admin/routes/${routeIds[2]}`).expect(200);
+    const global = await admin.get("/api/v1/admin/routes").expect(200);
+    expect(global.body.items.filter(item => routeIds.includes(item.id))).toHaveLength(3);
+    await admin.get(`/api/v1/establishments/${fixtures.venues.tieA.est_id}/routes`).expect(200).expect(({ body }) => expect(body.items).toEqual([]));
+    await admin.get("/api/v1/admin/routes?search=x").expect(400);
+    await admin.get("/api/v1/admin/routes/invalid").expect(400);
+    await admin.get("/api/v1/admin/routes/9223372036854775807").expect(404);
+    await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_id=$1", [users.get("manager")]);
+    await manager.get(local).expect(401);
+    await db.owner.query("UPDATE public.users SET usr_active=true WHERE usr_id=$1", [users.get("manager")]);
+  });
+
+  it("creates local and central routes atomically with strict authorization and validation", async () => {
+    const local = `/api/v1/establishments/${fixtures.venues.full.est_id}/routes`, central = "/api/v1/admin/routes";
+    const manager = await login("manager"), admin = await login("admin"), user = await login("user");
+    const token = async agent => (await agent.get("/api/v1/auth/csrf").expect(200)).body.csrfToken;
+    const mt = await token(manager), at = await token(admin), ut = await token(user);
+    const post = (agent, path, csrf, data, source = origin) => agent.post(path).set("Origin", source).set("X-CSRF-Token", csrf).send(data);
+    const body = { name: marker + " Ruta", difficulty: "medium", routeType: "linear" };
+    const created = await post(manager, local, mt, { ...body, approximateDistanceKm: 12.34, shortDescription: null }).expect(201).expect("Cache-Control", "no-store");
+    resources.routes.push(created.body.id);
+    expect(created.headers.location).toBe(`${local}/${created.body.id}`);
+    expect(created.body).toMatchObject({ ...body, approximateDistanceKm: 12.34, shortDescription: null, fullDescription: null,
+      publicationStatus: "unpublished", originEstablishmentId: fixtures.venues.full.est_id, responsibleEstablishmentId: fixtures.venues.full.est_id, hasGpx: false, points: [] });
+    expect(Object.keys(created.body)).toHaveLength(15);
+    const centralRoute = await post(admin, central, at, body).expect(201); resources.routes.push(centralRoute.body.id);
+    expect(centralRoute.headers.location).toBe(`${central}/${centralRoute.body.id}`);
+    expect(centralRoute.body).toMatchObject({ originEstablishmentId: null, responsibleEstablishmentId: null, publicationStatus: "unpublished", points: [] });
+    expect((await db.owner.query("SELECT count(*)::int AS count FROM public.operation_records WHERE orc_rte_id=ANY($1::bigint[]) AND orc_operation_type='create'", [resources.routes.slice(-2)])).rows[0].count).toBe(2);
+    await manager.get(`${local}/${created.body.id}`).expect(200); await admin.get(`${central}/${centralRoute.body.id}`).expect(200);
+    await request(app).get(`/api/v1/routes/${created.body.id}`).expect(404);
+    await post(admin, local, at, body).expect(403); await post(manager, central, mt, body).expect(403);
+    await post(user, local, ut, body).expect(403);
+    await post(manager, `/api/v1/establishments/${fixtures.venues.empty.est_id}/routes`, mt, body).expect(403);
+    const anonymous = request.agent(app), anonymousToken = await token(anonymous);
+    await post(anonymous, central, anonymousToken, body).expect(401);
+    await manager.post(local).set("Origin", origin).send(body).expect(403);
+    await post(manager, local, mt, body, "http://invalid.example").expect(403);
+    for (const invalid of [{ ...body, points: [] }, { ...body, name: " " }, { ...body, difficulty: "hard" },
+      { ...body, approximateDistanceKm: 1.234 }, { ...body, approximateDistanceKm: 1e-9 }, { ...body, estimatedDurationMinutes: 0 },
+      { ...body, offroadPercentage: 101 }, { difficulty: "easy", routeType: "linear" }]) await post(manager, local, mt, invalid).expect(422);
+    const before = await db.owner.query("SELECT count(*)::int AS count FROM public.routes WHERE rte_name=$1", [body.name]);
+    const spy = vi.spyOn(auditRepository, "insertRouteCreation").mockRejectedValueOnce(new Error("audit failure"));
+    try { await post(admin, central, at, body).expect(500); } finally { spy.mockRestore(); }
+    expect((await db.owner.query("SELECT count(*)::int AS count FROM public.routes WHERE rte_name=$1", [body.name])).rows).toEqual(before.rows);
+    await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_id=$1", [users.get("manager")]);
+    await post(manager, local, mt, body).expect(401);
+    await db.owner.query("UPDATE public.users SET usr_active=true WHERE usr_id=$1", [users.get("manager")]);
+  });
+
+  it("edits managed routes and protects effective changes with unfinished confirmed rides", async () => {
+    const venue = fixtures.venues.full.est_id, manager = await login("manager"), admin = await login("admin");
+    const mt = await csrf(manager), at = await csrf(admin);
+    const route = (await db.owner.query(`INSERT INTO public.routes
+      (rte_name,rte_difficulty,rte_route_type,rte_publication_status,rte_est_origin_id,rte_est_responsible_id)
+      VALUES ($1,'easy','linear','unpublished',$2,$2) RETURNING rte_id`, [marker + " editable", venue])).rows[0].rte_id;
+    resources.routes.push(route);
+    const local = `/api/v1/establishments/${venue}/routes/${route}`, central = `/api/v1/admin/routes/${route}`;
+    const patch = (agent, path, token, body) => agent.patch(path).set("Origin", origin).set("X-CSRF-Token", token).send(body);
+    const edited = await patch(manager, local, mt, { shortDescription: "Texto" }).expect(200);
+    expect(edited.body).toMatchObject({ name: marker + " editable", shortDescription: "Texto", difficulty: "easy", responsibleEstablishmentId: venue });
+    await patch(admin, central, at, { name: marker + " admin" }).expect(200).expect(({ body }) => expect(body.responsibleEstablishmentId).toBe(venue));
+    await patch(manager, local, mt, {}).expect(422); await patch(manager, local, mt, { points: [] }).expect(422);
+    await patch(manager, local, mt, { difficulty: null }).expect(422);
+    await manager.patch(local).set("Origin", origin).send({ name: "x" }).expect(403);
+    const ride = await addResource("ride", venue, "ongoing");
+    await db.owner.query("UPDATE public.organized_rides SET ord_rte_id=$1 WHERE ord_id=$2", [route, ride]);
+    await addReservation("ride", ride, venue);
+    await patch(manager, local, mt, { fullDescription: "Permitida", difficulty: "easy" }).expect(200);
+    await patch(manager, local, mt, { difficulty: "medium", name: "Rechazada" }).expect(409);
+    await patch(admin, central, at, { geographicArea: "Madrid" }).expect(409);
+    expect((await admin.get(central).expect(200)).body.name).toBe(marker + " admin");
+    await db.owner.query("UPDATE public.reservations SET rsv_status='cancelled',rsv_cancelled_at=clock_timestamp(),rsv_cancellation_origin='resource_cancellation' WHERE rsv_ord_id=$1", [ride]);
+    await patch(admin, central, at, { geographicArea: "Madrid" }).expect(200);
+    await db.owner.query("UPDATE public.reservations SET rsv_status='confirmed',rsv_cancelled_at=NULL,rsv_cancellation_origin=NULL WHERE rsv_ord_id=$1", [ride]);
+    await db.owner.query("UPDATE public.organized_rides SET ord_expected_end_at=clock_timestamp()-interval '1 hour' WHERE ord_id=$1", [ride]);
+    await patch(admin, central, at, { difficulty: "medium" }).expect(200);
+    await patch(manager, `/api/v1/establishments/${fixtures.venues.empty.est_id}/routes/${route}`, mt, { name: "No" }).expect(403);
+    await patch(admin, central, at, { publicationStatus: "published" }).expect(422);
+    const before = (await db.owner.query("SELECT count(*)::int AS n FROM public.operation_records WHERE orc_rte_id=$1 AND orc_operation_type='update'", [route])).rows[0].n;
+    const spy = vi.spyOn(auditRepository, "insertRouteUpdate").mockRejectedValueOnce(new Error("audit failure"));
+    try { await patch(admin, central, at, { name: "Rollback" }).expect(500); } finally { spy.mockRestore(); }
+    expect((await admin.get(central).expect(200)).body.name).toBe(marker + " admin");
+    expect((await db.owner.query("SELECT count(*)::int AS n FROM public.operation_records WHERE orc_rte_id=$1 AND orc_operation_type='update'", [route])).rows[0].n).toBe(before);
+    await db.owner.query("UPDATE public.routes SET rte_est_responsible_id=NULL WHERE rte_id=$1", [route]);
+    await manager.get(local).expect(200); await patch(manager, local, mt, { name: "No" }).expect(403);
+  });
+
+  it("replaces route points with stable identities, authorization and rollback", async () => {
+    const venue = fixtures.venues.full.est_id, manager = await login("manager"), admin = await login("admin"), user = await login("user");
+    const mt = await csrf(manager), at = await csrf(admin), ut = await csrf(user);
+    const route = (await db.owner.query(`INSERT INTO public.routes(rte_name,rte_difficulty,rte_route_type,rte_publication_status,rte_est_origin_id,rte_est_responsible_id)
+      VALUES ($1,'easy','circular','unpublished',$2,$2) RETURNING rte_id`, [marker + " puntos", venue])).rows[0].rte_id;
+    resources.routes.push(route);
+    const url = `/api/v1/routes/${route}/points`;
+    const put = (agent, token, points) => agent.put(url).set("Origin", origin).set("X-CSRF-Token", token).send({ points });
+    const point = (sortOrder, role) => ({ sortOrder, role, name: null, latitude: 40, longitude: -3, establishmentId: null });
+    const first = await put(manager, mt, [point(10,"departure"),point(20,"intermediate"),point(40,"arrival")]).expect(200);
+    const [start, middle, end] = first.body.items; expect(Object.keys(start)).toHaveLength(7);
+    const swapped = await put(admin, at, [{ ...start, sortOrder: 40, role: "arrival" }, { ...end, sortOrder: 10, role: "departure" }, point(30,"intermediate")]).expect(200);
+    expect(swapped.body.items.map(item => item.sortOrder)).toEqual([10,30,40]);
+    expect(swapped.body.items[0].id).toBe(end.id); expect(swapped.body.items[2].id).toBe(start.id);
+    expect(swapped.body.items.some(item => item.id === middle.id)).toBe(false);
+    await put(user, ut, []).expect(403); await manager.put(url).set("Origin", origin).send({ points: [] }).expect(403);
+    await put(manager, mt, [point(1,"departure"),point(1,"arrival")]).expect(422);
+    await put(manager, mt, [{ ...start, sortOrder: 1 }, { ...start, sortOrder: 2 }]).expect(422);
+    await put(manager, mt, [{ ...start, id: "9223372036854775807" }]).expect(422);
+    await put(manager, mt, [{ ...point(1,"departure"), establishmentId: "9223372036854775806" }]).expect(422);
+    await put(manager, mt, [{ ...point(1,"departure"), latitude: 91 }]).expect(422);
+    const spy = vi.spyOn(auditRepository, "insertRouteUpdate").mockRejectedValueOnce(new Error("audit failure"));
+    try { await put(admin, at, []).expect(500); } finally { spy.mockRestore(); }
+    expect((await manager.get(`/api/v1/establishments/${venue}/routes/${route}`).expect(200)).body.points).toEqual(swapped.body.items);
+    const ride = await addResource("ride", venue, "ongoing");
+    await db.owner.query("UPDATE public.organized_rides SET ord_rte_id=$1 WHERE ord_id=$2", [route, ride]);
+    await put(admin, at, []).expect(422); await addReservation("ride", ride, venue);
+    await put(manager, mt, swapped.body.items).expect(200);
+    await put(admin, at, swapped.body.items.map(item => ({ ...item, latitude: 41 }))).expect(409);
+    await db.owner.query("UPDATE public.reservations SET rsv_status='cancelled',rsv_cancelled_at=clock_timestamp(),rsv_cancellation_origin='resource_cancellation' WHERE rsv_ord_id=$1", [ride]);
+    await put(admin, at, swapped.body.items.map(item => ({ ...item, latitude: 41 }))).expect(200);
+    let signalAttempt; const attempted = new Promise(resolve => { signalAttempt = resolve; });
+    const originalLock = routesRepository.lockManagedRoute;
+    const lockSpy = vi.spyOn(routesRepository, "lockManagedRoute").mockImplementationOnce(async (client, ...args) => {
+      signalAttempt((await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid); return originalLock(client, ...args);
+    });
+    let pending;
+    try {
+      await db.owner.query("BEGIN");
+      await db.owner.query("SELECT rte_id FROM public.routes WHERE rte_id=$1 FOR UPDATE", [route]);
+      pending = put(admin, at, swapped.body.items.map(item => ({ ...item, latitude: 42 }))).then(response => response);
+      const pid = await attempted, deadline = Date.now() + 4000; let waiting = false;
+      while (!waiting && Date.now() < deadline) {
+        waiting = (await db.owner.query("SELECT cardinality(pg_blocking_pids($1))>0 AS waiting", [pid])).rows[0].waiting;
+        if (!waiting) await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      expect(waiting).toBe(true);
+      await db.owner.query("UPDATE public.reservations SET rsv_status='confirmed',rsv_cancelled_at=NULL,rsv_cancellation_origin=NULL WHERE rsv_ord_id=$1", [ride]);
+      await db.owner.query("COMMIT");
+      expect((await pending).status).toBe(409);
+    } finally { await db.owner.query("ROLLBACK"); lockSpy.mockRestore(); if (pending) await pending; }
+    await db.owner.query("UPDATE public.routes SET rte_est_responsible_id=NULL WHERE rte_id=$1", [route]);
+    await put(manager, mt, swapped.body.items).expect(403);
+  });
+
+  it("publishes, transfers, withdraws and republishes routes with atomic audit", async () => {
+    const venue = fixtures.venues.full.est_id, manager = await login("manager"), admin = await login("admin");
+    const mt = await csrf(manager), at = await csrf(admin);
+    const route = (await db.owner.query(`INSERT INTO public.routes
+      (rte_name,rte_difficulty,rte_route_type,rte_publication_status,rte_est_origin_id,rte_est_responsible_id)
+      VALUES ($1,'easy','linear','unpublished',$2,$2) RETURNING rte_id`, [marker + " publicación", venue])).rows[0].rte_id;
+    resources.routes.push(route);
+    const url = `/api/v1/admin/routes/${route}`, pointsUrl = `/api/v1/routes/${route}/points`;
+    const action = (agent, path, token) => agent.post(path).set("Origin", origin).set("X-CSRF-Token", token);
+    const points = [{ sortOrder: 7, role: "departure", latitude: 40, longitude: -3, establishmentId: null },
+      { sortOrder: 90, role: "arrival", latitude: 40, longitude: -3, establishmentId: null }];
+    await action(admin, url + "/publish", at).expect(409); await action(admin, url + "/withdraw", at).expect(409);
+    await manager.put(pointsUrl).set("Origin", origin).set("X-CSRF-Token", mt).send({ points }).expect(200);
+    const spy = vi.spyOn(auditRepository, "insertRoutePublication").mockRejectedValueOnce(new Error("audit failure"));
+    try { await action(admin, url + "/publish", at).expect(500); } finally { spy.mockRestore(); }
+    expect((await admin.get(url).expect(200)).body).toMatchObject({ publicationStatus: "unpublished", responsibleEstablishmentId: venue });
+    const published = await action(admin, url + "/publish", at).expect(200).expect("Cache-Control", "no-store");
+    expect(published.body).toMatchObject({ publicationStatus: "published", responsibleEstablishmentId: null, originEstablishmentId: venue });
+    expect(published.body.points).toHaveLength(2); await request(app).get(`/api/v1/routes/${route}`).expect(200);
+    await action(admin, url + "/publish", at).expect(409);
+    await manager.put(pointsUrl).set("Origin", origin).set("X-CSRF-Token", mt).send({ points }).expect(403);
+    await admin.put(pointsUrl).set("Origin", origin).set("X-CSRF-Token", at).send({ points: [points[0]] }).expect(422);
+    const withdrawn = await action(admin, url + "/withdraw", at).expect(200);
+    expect(withdrawn.body).toMatchObject({ publicationStatus: "withdrawn", responsibleEstablishmentId: null, originEstablishmentId: venue, points: published.body.points });
+    await request(app).get(`/api/v1/routes/${route}`).expect(404); await action(admin, url + "/withdraw", at).expect(409);
+    await action(admin, url + "/publish", at).expect(200).expect(({ body }) => expect(body.responsibleEstablishmentId).toBeNull());
+    expect((await db.owner.query("SELECT count(*)::int AS n FROM public.operation_records WHERE orc_rte_id=$1 AND orc_operation_type IN ('publish','withdraw')", [route])).rows[0].n).toBe(3);
+    await action(manager, url + "/withdraw", mt).expect(403);
+    await admin.post(url + "/withdraw").set("Origin", origin).expect(403);
+    await admin.post(url + "/withdraw").set("Origin", "http://invalid.example").set("X-CSRF-Token", at).expect(403);
+    await action(admin, url + "/withdraw", at).send({ x: 1 }).expect(422);
+    await action(admin, "/api/v1/admin/routes/abc/publish", at).expect(400);
+  });
+
+  it("revalidates publication after waiting for a points replacement", async () => {
+    const venue = fixtures.venues.full.est_id, manager = await login("manager"), admin = await login("admin");
+    const mt = await csrf(manager), at = await csrf(admin);
+    const route = (await db.owner.query(`INSERT INTO public.routes
+      (rte_name,rte_difficulty,rte_route_type,rte_publication_status,rte_est_origin_id,rte_est_responsible_id)
+      VALUES ($1,'easy','linear','unpublished',$2,$2) RETURNING rte_id`, [marker + " concurrencia", venue])).rows[0].rte_id;
+    resources.routes.push(route);
+    let release, reached, signalAttempt;
+    const hold = new Promise(resolve => { release = resolve; }), entered = new Promise(resolve => { reached = resolve; });
+    const attempted = new Promise(resolve => { signalAttempt = resolve; });
+    const original = routesRepository.replaceRoutePoints, originalLock = routesRepository.lockManagedRoute;
+    const pointSpy = vi.spyOn(routesRepository, "replaceRoutePoints").mockImplementationOnce(async (...args) => { await original(...args); reached(); await hold; });
+    let lockCalls = 0;
+    const lockSpy = vi.spyOn(routesRepository, "lockManagedRoute").mockImplementation(async (client, ...args) => {
+      if (++lockCalls === 2) signalAttempt((await client.query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+      return originalLock(client, ...args);
+    });
+    let put, publish;
+    try {
+      const points = [{ sortOrder: 1, role: "departure", latitude: 40, longitude: -3, establishmentId: null },
+        { sortOrder: 2, role: "arrival", latitude: 40, longitude: -3, establishmentId: null }];
+      put = manager.put(`/api/v1/routes/${route}/points`).set("Origin", origin).set("X-CSRF-Token", mt).send({ points }).then(response => response);
+      await entered;
+      publish = admin.post(`/api/v1/admin/routes/${route}/publish`).set("Origin", origin).set("X-CSRF-Token", at).then(response => response);
+      const pid = await attempted, deadline = Date.now() + 4000; let waiting = false;
+      while (!waiting && Date.now() < deadline) {
+        waiting = (await db.owner.query("SELECT cardinality(pg_blocking_pids($1))>0 AS waiting", [pid])).rows[0].waiting;
+        if (!waiting) await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      expect(waiting).toBe(true); release(); expect((await put).status).toBe(200); expect((await publish).status).toBe(200);
+      const final = (await admin.get(`/api/v1/admin/routes/${route}`).expect(200)).body;
+      expect(final.publicationStatus).toBe("published"); expect(final.points.map(point => point.role)).toEqual(["departure", "arrival"]);
+    } finally { release(); pointSpy.mockRestore(); lockSpy.mockRestore(); await Promise.allSettled([put,publish].filter(Boolean)); }
+  }, 15000);
+
+  it("allows complete point edits after a confirmed ride has finished and publishes central routes", async () => {
+    const admin = await login("admin"), at = await csrf(admin), venue = fixtures.venues.full.est_id;
+    const ride = await addResource("ride", venue, "ended");
+    const route = (await db.owner.query("SELECT ord_rte_id FROM public.organized_rides WHERE ord_id=$1", [ride])).rows[0].ord_rte_id;
+    await addReservation("ride", ride, venue);
+    const points = [{ sortOrder: -5, role: "departure", latitude: 40, longitude: -3, establishmentId: null },
+      { sortOrder: 10, role: "arrival", latitude: 40, longitude: -3, establishmentId: null }];
+    await admin.put(`/api/v1/routes/${route}/points`).set("Origin", origin).set("X-CSRF-Token", at).send({ points }).expect(200);
+    const published = await admin.post(`/api/v1/admin/routes/${route}/publish`).set("Origin", origin).set("X-CSRF-Token", at).expect(200);
+    expect(published.body).toMatchObject({ publicationStatus: "published", originEstablishmentId: null, responsibleEstablishmentId: null });
+    await admin.put(`/api/v1/routes/${route}/points`).set("Origin", origin).set("X-CSRF-Token", at).send({ points: [points[0]] }).expect(422);
+    expect((await db.owner.query("SELECT rsv_status FROM public.reservations WHERE rsv_ord_id=$1", [ride])).rows[0].rsv_status).toBe("confirmed");
+  });
+
 });

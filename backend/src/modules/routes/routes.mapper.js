@@ -30,3 +30,12 @@ export function toRouteDetail(row, points) {
     })),
   };
 }
+
+const managedProperties = row => ({
+  publicationStatus: row.rte_publication_status,
+  originEstablishmentId: row.rte_est_origin_id === null ? null : String(row.rte_est_origin_id),
+  responsibleEstablishmentId: row.rte_est_responsible_id === null ? null : String(row.rte_est_responsible_id),
+});
+
+export const toManagedRouteSummary = row => ({ ...toRouteSummary(row), ...managedProperties(row) });
+export const toManagedRouteDetail = (row, points) => ({ ...toRouteDetail(row, points), ...managedProperties(row) });

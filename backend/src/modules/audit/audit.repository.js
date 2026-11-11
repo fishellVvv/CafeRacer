@@ -52,3 +52,23 @@ export async function insertEstablishmentDeactivation(client, { actorId, establi
     VALUES (clock_timestamp(),'deactivate','human',$1,$2,$3::jsonb,$4::jsonb)`,
   [actorId, establishmentId, JSON.stringify({ active: true }), JSON.stringify({ active: false })]);
 }
+
+export async function insertRouteCreation(client, { actorId, routeId }) {
+  await client.query(`INSERT INTO public.operation_records
+    (orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_rte_id)
+    VALUES (clock_timestamp(),'create','human',$1,$2)`, [actorId, routeId]);
+}
+
+export async function insertRouteUpdate(client, { actorId, routeId, previousValues, newValues }) {
+  await client.query(`INSERT INTO public.operation_records
+    (orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_rte_id,orc_previous_values,orc_new_values)
+    VALUES (clock_timestamp(),'update','human',$1,$2,$3::jsonb,$4::jsonb)`,
+  [actorId, routeId, JSON.stringify(previousValues), JSON.stringify(newValues)]);
+}
+
+export async function insertRoutePublication(client, { actorId, routeId, operationType, previousValues, newValues }) {
+  await client.query(`INSERT INTO public.operation_records
+    (orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_rte_id,orc_previous_values,orc_new_values)
+    VALUES (clock_timestamp(),$1,'human',$2,$3,$4::jsonb,$5::jsonb)`,
+  [operationType, actorId, routeId, JSON.stringify(previousValues), JSON.stringify(newValues)]);
+}

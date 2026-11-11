@@ -1,4 +1,4 @@
-import { insertUserOperation, insertMembershipOperation, insertCreditOperation, insertParkingOperation, insertEstablishmentOperation, insertEstablishmentUpdate, insertEstablishmentActivation, insertEstablishmentDeactivation } from "./audit.repository.js";
+import { insertRouteCreation, insertRouteUpdate, insertRoutePublication, insertUserOperation, insertMembershipOperation, insertCreditOperation, insertParkingOperation, insertEstablishmentOperation, insertEstablishmentUpdate, insertEstablishmentActivation, insertEstablishmentDeactivation } from "./audit.repository.js";
 
 export async function recordEstablishmentDeactivation(client, actorId, establishmentId) {
   await insertEstablishmentDeactivation(client, { actorId, establishmentId });
@@ -75,4 +75,16 @@ export async function recordAdministrationChange(client, actorId, previous, upda
 export async function recordAccountActivation(client, actorId, userId) {
   await insertUserOperation(client, { actorId, userId, operationType: "activate",
     previousValues: { active: false }, newValues: { active: true } });
+}
+
+export async function recordRouteCreation(client, actorId, routeId) {
+  await insertRouteCreation(client, { actorId, routeId });
+}
+
+export async function recordRouteUpdate(client, actorId, routeId, previousValues, newValues) {
+  await insertRouteUpdate(client, { actorId, routeId, previousValues, newValues });
+}
+
+export async function recordRoutePublication(client, actorId, routeId, operationType, previousValues, newValues) {
+  await insertRoutePublication(client, { actorId, routeId, operationType, previousValues, newValues });
 }
