@@ -1,24 +1,27 @@
 import { pool } from "../../db/pool.js";
 
-// Only parking is integrated for now. No establishment-state filter applies to
-// personal history, and the historical establishment never comes from the block.
-const ownParkingSelection = `SELECT reservation.*,
-    to_char(block.pbl_starts_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS starts_at,
-    to_char(block.pbl_ends_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS ends_at,
-    (reservation.rsv_status='confirmed' AND statement_timestamp()<block.pbl_starts_at) AS can_cancel
+// One global result set preserves ordering and pagination across supported resources.
+// Personal history remains visible regardless of establishment or publication state.
+const ownSelection = `SELECT reservation.*, event.evt_title AS resource_title,
+    to_char(COALESCE(block.pbl_starts_at,event.evt_starts_at) AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS starts_at,
+    to_char(COALESCE(block.pbl_ends_at,event.evt_expected_end_at) AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS ends_at,
+    (reservation.rsv_status='confirmed' AND CASE
+      WHEN block.pbl_id IS NOT NULL THEN statement_timestamp()<block.pbl_starts_at
+      ELSE statement_timestamp()<=event.evt_starts_at - interval '24 hours' END) AS can_cancel
   FROM public.reservations reservation
-  JOIN public.parking_blocks block ON block.pbl_id=reservation.rsv_pbl_id
-  WHERE reservation.rsv_usr_id=$1`;
+  LEFT JOIN public.parking_blocks block ON block.pbl_id=reservation.rsv_pbl_id
+  LEFT JOIN public.events event ON event.evt_id=reservation.rsv_evt_id
+  WHERE reservation.rsv_usr_id=$1 AND (block.pbl_id IS NOT NULL OR event.evt_id IS NOT NULL)`;
 
-export async function listOwnParkingReservations(userId, { page, pageSize }) {
+export async function listOwnReservations(userId, { page, pageSize }) {
   const offset = (BigInt(page - 1) * BigInt(pageSize)).toString();
-  return (await pool.query(`${ownParkingSelection}
+  return (await pool.query(`${ownSelection}
     ORDER BY reservation.rsv_confirmed_at DESC,reservation.rsv_id DESC LIMIT $2 OFFSET $3`,
   [userId, pageSize + 1, offset])).rows;
 }
 
-export async function findOwnParkingReservation(userId, reservationId) {
-  return (await pool.query(`${ownParkingSelection} AND reservation.rsv_id=$2`, [userId, reservationId])).rows[0];
+export async function findOwnReservation(userId, reservationId) {
+  return (await pool.query(`${ownSelection} AND reservation.rsv_id=$2`, [userId, reservationId])).rows[0];
 }
 
 export async function hasConfirmedParkingReservation(client, userId, blockId) {
@@ -39,4 +42,46 @@ export async function insertParkingReservation(client, userId, blockId) {
 export async function parkingReservationIsOpen(client, blockId) {
   return (await client.query(`SELECT NOT pbl_cancelled AND clock_timestamp()<pbl_starts_at AS open
     FROM public.parking_blocks WHERE pbl_id=$1`, [blockId])).rows[0]?.open === true;
+}
+
+export async function findEventEstablishment(client, id) {
+  return (await client.query("SELECT evt_est_id FROM public.events WHERE evt_id=$1", [id])).rows[0]?.evt_est_id;
+}
+
+export async function lockReservationEvent(client, id) {
+  const locked = await client.query("SELECT evt_id FROM public.events WHERE evt_id=$1 FOR UPDATE", [id]);
+  if (!locked.rowCount) return null;
+  return (await client.query(`SELECT e.*,
+    to_char(e.evt_starts_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS starts_at,
+    to_char(e.evt_expected_end_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS ends_at,
+    (SELECT count(*)::integer FROM public.reservations r WHERE r.rsv_evt_id=e.evt_id AND r.rsv_status='confirmed') AS confirmed
+    FROM public.events e WHERE e.evt_id=$1`, [id])).rows[0];
+}
+
+export async function hasConfirmedEventReservation(client, userId, eventId) {
+  return (await client.query(`SELECT EXISTS (SELECT 1 FROM public.reservations
+    WHERE rsv_usr_id=$1 AND rsv_evt_id=$2 AND rsv_status='confirmed') AS found`, [userId, eventId])).rows[0].found;
+}
+
+export async function eventReservationConditions(client, eventId, userId) {
+  return (await client.query(`SELECT e.evt_publication_status='published' AND NOT e.evt_cancelled
+      AND e.evt_access_mode<>'informational' AND e.evt_registration_starts_at<=clock_timestamp()
+      AND clock_timestamp()<e.evt_registration_ends_at AS open,
+    CASE WHEN e.evt_access_mode<>'active_members' THEN true ELSE EXISTS (
+      SELECT 1 FROM public.memberships m JOIN public.membership_periods p ON p.mpe_mbr_id=m.mbr_id
+      JOIN public.membership_requests q ON q.mrq_id=p.mpe_mrq_id AND q.mrq_usr_id=m.mbr_usr_id
+      WHERE m.mbr_usr_id=$2 AND q.mrq_status='confirmed' AND q.mrq_confirmed_at<=clock_timestamp()
+        AND p.mpe_start_date <= (clock_timestamp() AT TIME ZONE 'Europe/Madrid')::date
+        AND (clock_timestamp() AT TIME ZONE 'Europe/Madrid')::date < p.mpe_end_date) END AS member,
+    clock_timestamp() <= e.evt_starts_at - interval '24 hours' AS can_cancel
+    FROM public.events e WHERE e.evt_id=$1`, [eventId, userId])).rows[0];
+}
+
+export async function insertEventReservation(client, userId, eventId) {
+  return (await client.query(`INSERT INTO public.reservations
+    (rsv_usr_id,rsv_evt_id,rsv_est_historical_id,rsv_confirmed_at,rsv_status,rsv_credits_spent)
+    SELECT $1,evt_id,evt_est_id,clock_timestamp(),'confirmed',evt_credit_cost FROM public.events
+    WHERE evt_id=$2 AND evt_publication_status='published' AND NOT evt_cancelled
+      AND evt_access_mode<>'informational' AND evt_registration_starts_at<=clock_timestamp() AND clock_timestamp()<evt_registration_ends_at
+    RETURNING *`, [userId, eventId])).rows[0];
 }

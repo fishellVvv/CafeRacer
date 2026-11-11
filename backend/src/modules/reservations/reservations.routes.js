@@ -1,18 +1,20 @@
 import { Router, json } from "express";
 import { HttpError } from "../../http/http-error.js";
-import { postParkingReservation, getOwnReservations } from "./reservations.controller.js";
+import { postParkingReservation, postEventReservation, getOwnReservations } from "./reservations.controller.js";
 
 export const ownReservationsRouter = Router();
 ownReservationsRouter.get("/", getOwnReservations);
 ownReservationsRouter.get("/:reservationId", getOwnReservations);
 
 export const parkingReservationsRouter = Router();
-parkingReservationsRouter.post("/:blockId/reservations", (req, _res, next) => {
-  // The JSON parser otherwise ignores bodies sent with an unsupported media type.
+function confirmationMedia(req, _res, next) {
   const hasBody = req.headers["transfer-encoding"] !== undefined || Number(req.headers["content-length"]) > 0;
   if (hasBody && !req.is("application/json")) throw new HttpError(415, "Se requiere contenido JSON cuando se envía un cuerpo.");
   next();
-}, json({ strict: false }), postParkingReservation);
+}
+parkingReservationsRouter.post("/:blockId/reservations", confirmationMedia, json({ strict: false }), postParkingReservation);
+export const eventReservationsRouter = Router();
+eventReservationsRouter.post("/:eventId/reservations", confirmationMedia, json({ strict: false }), postEventReservation);
 
 function invalidReservationPath(error, req, _res, next) {
   if (error instanceof URIError && error.status === 400 && !req.route) {
@@ -23,4 +25,5 @@ function invalidReservationPath(error, req, _res, next) {
   next(error);
 }
 parkingReservationsRouter.use(invalidReservationPath);
+eventReservationsRouter.use(invalidReservationPath);
 ownReservationsRouter.use(invalidReservationPath);

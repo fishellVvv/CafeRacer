@@ -7,3 +7,7 @@ export function toParkingReservationDetail(row) {
     confirmedAt: row.rsv_confirmed_at.toISOString(), cancelledAt: row.rsv_cancelled_at?.toISOString() ?? null,
     cancellationOrigin: row.rsv_cancellation_origin, canCancel: row.rsv_status === "confirmed" && row.can_cancel };
 }
+
+export function toEventReservationDetail(row) {
+  return { ...toParkingReservationDetail({ ...row, rsv_pbl_id: row.rsv_evt_id }), resourceType: "event", resourceTitle: row.resource_title };
+}

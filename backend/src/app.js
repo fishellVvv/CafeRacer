@@ -10,7 +10,7 @@ import { authRouter } from "./modules/auth/auth.routes.js";
 import { usersRouter, adminUsersRouter } from "./modules/users/users.routes.js";
 import { creditsRouter, membershipCreditsCronRouter } from "./modules/credits/credits.routes.js";
 import { membershipPlansRouter, membershipsRouter, membershipRequestsRouter, adminMembershipRequestsRouter } from "./modules/memberships/memberships.routes.js";
-import { parkingReservationsRouter, ownReservationsRouter } from "./modules/reservations/reservations.routes.js";
+import { parkingReservationsRouter, eventReservationsRouter, ownReservationsRouter } from "./modules/reservations/reservations.routes.js";
 import { pool } from "./db/pool.js";
 import { sessionBoundary } from "./security/sessions.js";
 import { createRequestLimiter } from "./security/request-limits.js";
@@ -42,6 +42,7 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore, req
   app.use("/api/v1/routes", routesRouter);
   app.use("/api/v1/admin/routes", adminRoutesRouter);
   app.use("/api/v1/activities", activitiesRouter);
+  app.use("/api/v1/events", eventReservationsRouter);
   app.use("/api/v1/events", eventsRouter);
   app.use("/api/v1/organized-rides", organizedRidesRouter);
   app.use("/api/v1/merchandise", merchandiseRouter);

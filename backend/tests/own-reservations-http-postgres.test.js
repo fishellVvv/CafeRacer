@@ -12,7 +12,7 @@ import * as authRepository from "../src/modules/auth/auth.repository.js";
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R10F03T01 / CU-14 / API-229–231 / own parking reservations HTTP with real PostgreSQL", () => {
   let db, restore, pool, store, app;
-  const users = new Map(), sessions = new Set(), venues = [], blocks = [];
+  const users = new Map(), sessions = new Set(), venues = [], blocks = [], events = [];
   const marker = "own-reservations-" + randomUUID(), origin = "http://localhost:5173", password = "contraseña ficticia consultas 🔑";
   const endpoint = "/api/v1/me/reservations", email = label => `${marker}-${label}@example.test`;
   const startsAt = "2030-06-01T08:00:00.000001Z", endsAt = "2030-06-01T09:00:00.000002Z";
@@ -44,6 +44,13 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R10F03T01 /
         CASE WHEN $6='cancelled' THEN 'private fixture reason' END) RETURNING rsv_id`,
     [id, users.get(label), block, venues[0], at, status, credits])).rows[0].rsv_id;
   }
+  async function eventHistory({ label = "alice", event = events[0], status = "confirmed", at = "2026-01-01T00:00:00Z", id = null, credits = 0 } = {}) {
+    return (await db.owner.query(`INSERT INTO public.reservations
+      (rsv_id,rsv_usr_id,rsv_evt_id,rsv_est_historical_id,rsv_confirmed_at,rsv_status,rsv_credits_spent,rsv_cancelled_at,rsv_cancellation_origin)
+      OVERRIDING SYSTEM VALUE VALUES (COALESCE($1::bigint,nextval(pg_get_serial_sequence('public.reservations','rsv_id'))),$2,$3,$4,$5,$6,$7,
+        CASE WHEN $6='cancelled' THEN '2026-02-01T00:00:00Z'::timestamptz END, CASE WHEN $6='cancelled' THEN 'resource_cancellation' END) RETURNING rsv_id`,
+    [id, users.get(label), event, venues[0], at, status, credits])).rows[0].rsv_id;
+  }
   async function clearBusiness() {
     await db.owner.query("DELETE FROM public.credit_movements WHERE cmv_cac_id IN (SELECT cac_id FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[]))", [[...users.values()]]);
     await db.owner.query("DELETE FROM public.reservations WHERE rsv_usr_id=ANY($1::bigint[])", [[...users.values()]]);
@@ -69,6 +76,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R10F03T01 /
         (pbl_est_id,pbl_starts_at,pbl_ends_at,pbl_capacity,pbl_credit_cost,pbl_cancelled)
         VALUES ($1,$2,$3,2,70,false) RETURNING pbl_id`, [venues[0], start, end])).rows[0].pbl_id);
     }
+    for (let index = 0; index < 3; index++) events.push((await db.owner.query(`INSERT INTO public.events
+      (evt_est_id,evt_title,evt_description,evt_starts_at,evt_expected_end_at,evt_access_mode,evt_publication_status,evt_cancelled,
+       evt_capacity,evt_credit_cost,evt_registration_starts_at,evt_registration_ends_at)
+      VALUES ($1,$2,'Fixture','2030-06-03T12:00:00Z','2030-06-03T14:00:00Z','registered_users','published',false,3,7,'2020-01-01T00:00Z','2030-06-03T10:00Z') RETURNING evt_id`, [venues[0], marker + index])).rows[0].evt_id);
   });
   beforeEach(async () => {
     const insert = authRepository.insertAuthenticatedSession;
@@ -81,6 +92,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R10F03T01 /
     await db.owner.query("UPDATE public.establishments SET est_active=true WHERE est_id=ANY($1::bigint[])", [venues]);
     await db.owner.query("UPDATE public.parking_blocks SET pbl_est_id=$1,pbl_credit_cost=70,pbl_cancelled=false WHERE pbl_id=ANY($2::bigint[])", [venues[0], blocks]);
     await db.owner.query("UPDATE public.parking_blocks SET pbl_starts_at=$1,pbl_ends_at=$2 WHERE pbl_id=$3", [startsAt, endsAt, blocks[0]]);
+    await db.owner.query("UPDATE public.events SET evt_est_id=$1,evt_publication_status='published',evt_cancelled=false,evt_starts_at='2030-06-03T12:00:00Z',evt_expected_end_at='2030-06-03T14:00:00Z' WHERE evt_id=ANY($2::bigint[])", [venues[0], events]);
     await db.owner.query("DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[])", [[...sessions]]);
     await db.clearRequestLimits({ emails: [...users.keys()].map(email) });
   });
@@ -92,6 +104,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R10F03T01 /
         await db.owner.query("DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[])", [[...sessions]]);
         await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[])", [[...users.values()]]);
         await db.owner.query("DELETE FROM public.parking_blocks WHERE pbl_id=ANY($1::bigint[])", [blocks]);
+        await db.owner.query("DELETE FROM public.events WHERE evt_id=ANY($1::bigint[])", [events]);
         await db.owner.query("DELETE FROM public.users WHERE usr_id=ANY($1::bigint[])", [[...users.values()]]);
         await db.owner.query("DELETE FROM public.establishments WHERE est_id=ANY($1::bigint[])", [venues]);
         await db.clearRequestLimits({ emails: [...users.keys()].map(email) }); await db.verifyRestored();
@@ -190,4 +203,40 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R10F03T01 /
       WHERE sess->'user'->>'id'=$1`, [users.get("alice"), authenticatedAt, now]);
     for (const path of paths) problem(await expired.get(path).expect(401));
   });
+  it("retrieves an event confirmation through Location and the combined own list", async () => {
+    const { agent, token } = await login();
+    const confirmed = await agent.post(`/api/v1/events/${events[0]}/reservations`).set("Origin", origin).set("X-CSRF-Token", token).expect(201);
+    const detail = await agent.get(confirmed.headers.location).expect(200).expect("Cache-Control", "no-store");
+    expect(detail.body).toEqual(confirmed.body); expect(detail.body).toMatchObject({ resourceType: "event", resourceId: events[0], resourceTitle: marker + "0", creditsSpent: 7 });
+    expect((await agent.get(endpoint).expect(200)).body.items).toEqual([detail.body]);
+  });
+  it("orders and paginates event and parking reservations together, preserving ownership and history", async () => {
+    const parking = await history({ status: "confirmed", id: "999999999999999999" });
+    const event = await eventHistory({ status: "cancelled", id: "1000000000000000000", credits: 37 });
+    const foreign = await eventHistory({ label: "admin", event: events[1] });
+    await db.owner.query("UPDATE public.events SET evt_est_id=$1,evt_title=$2,evt_publication_status='withdrawn',evt_cancelled=true WHERE evt_id=$3", [venues[1], "Título actual", events[0]]);
+    await db.owner.query("UPDATE public.establishments SET est_active=false WHERE est_id=ANY($1::bigint[])", [venues]);
+    const { agent } = await login();
+    const first = await agent.get(`${endpoint}?page=1&pageSize=1`).expect(200), second = await agent.get(`${endpoint}?page=2&pageSize=1`).expect(200);
+    expect(first.body.pagination).toEqual({ page: 1, pageSize: 1, hasNextPage: true }); expect(first.body.items[0]).toMatchObject({ id: event, resourceType: "event", resourceTitle: "Título actual", establishmentId: venues[0], status: "cancelled", creditsSpent: 37, cancellationOrigin: "resource_cancellation", canCancel: false });
+    expect(second.body.pagination.hasNextPage).toBe(false); expect(second.body.items[0]).toMatchObject({ id: parking, resourceType: "parking" });
+    expect((await agent.get(`${endpoint}/${event}`).expect(200)).body).toEqual(first.body.items[0]);
+    const denied = problem(await agent.get(`${endpoint}/${foreign}`).expect(404));
+    expect(problem(await agent.get(`${endpoint}/9223372036854775807`).expect(404))).toEqual(denied);
+  });
+  it("uses an inclusive 24-hour deadline for event canCancel in detail and list", async () => {
+    const id = await eventHistory(), { agent } = await login();
+    await db.owner.query("UPDATE public.events SET evt_starts_at='2030-06-03T12:00:00Z' WHERE evt_id=$1", [events[0]]);
+    // Keep the SQL query and PostgreSQL execution real while fixing only its statement clock.
+    let instant = "2030-06-02T12:00:00.000000Z"; const query = pool.query.bind(pool);
+    const spy = vi.spyOn(pool, "query").mockImplementation((sql, ...args) => query(typeof sql === "string" && sql.includes("FROM public.reservations reservation")
+      ? sql.replaceAll("statement_timestamp()", `'${instant}'::timestamptz`) : sql, ...args));
+    try {
+      expect((await agent.get(`${endpoint}/${id}`).expect(200)).body.canCancel).toBe(true);
+      instant = "2030-06-02T12:00:00.000001Z";
+      expect((await agent.get(`${endpoint}/${id}`).expect(200)).body.canCancel).toBe(false);
+      expect((await agent.get(endpoint).expect(200)).body.items[0].canCancel).toBe(false);
+    } finally { spy.mockRestore(); }
+  });
+
 });

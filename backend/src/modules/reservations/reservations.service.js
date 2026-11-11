@@ -8,12 +8,10 @@ import { consumeReservationCredits } from "../credits/credits.service.js";
 import { lockPersonalCreditAccount } from "../credits/credits.repository.js";
 import { findParkingBlockEstablishment, lockParkingEstablishments, lockParkingBlock } from "../parking/parking.repository.js";
 import { hasConfirmedParkingReservation, insertParkingReservation, parkingReservationIsOpen,
-  listOwnParkingReservations, findOwnParkingReservation } from "./reservations.repository.js";
-import { toParkingReservationDetail } from "./reservations.mapper.js";
+  listOwnReservations as listOwnReservationRows, findOwnReservation, findEventEstablishment, lockReservationEvent, hasConfirmedEventReservation, eventReservationConditions, insertEventReservation } from "./reservations.repository.js";
+import { toParkingReservationDetail, toEventReservationDetail } from "./reservations.mapper.js";
 
-// Only the resource currently integrated is accepted. Events/rides will add their
-// own eligibility checks here when implemented, without adapters or speculative APIs.
-const resourceSchema = z.strictObject({ resourceType: z.literal("parking"), resourceId: idSchema });
+const resourceSchema = z.strictObject({ resourceType: z.enum(["parking", "event"]), resourceId: idSchema });
 export class ReservationError extends Error {
   constructor(reason) { super(reason); this.reason = reason; }
 }
@@ -27,18 +25,20 @@ async function activeReservationUser(context) {
   return user;
 }
 
+const toOwnReservationDetail = row => (row.rsv_evt_id === null ? toParkingReservationDetail(row) : toEventReservationDetail(row));
+
 export async function listOwnReservations(context, pagination) {
   const user = await activeReservationUser(context);
-  const rows = await listOwnParkingReservations(user.id, pagination);
-  return { items: rows.slice(0, pagination.pageSize).map(toParkingReservationDetail),
+  const rows = await listOwnReservationRows(user.id, pagination);
+  return { items: rows.slice(0, pagination.pageSize).map(toOwnReservationDetail),
     pagination: { ...pagination, hasNextPage: rows.length > pagination.pageSize } };
 }
 
 export async function getOwnReservation(context, reservationId) {
   const user = await activeReservationUser(context);
-  const row = await findOwnParkingReservation(user.id, reservationId);
+  const row = await findOwnReservation(user.id, reservationId);
   if (!row) throw new ReservationError("notFound");
-  return toParkingReservationDetail(row);
+  return toOwnReservationDetail(row);
 }
 
 // Personal confirmation: ownership always comes from the current session. The
@@ -60,11 +60,12 @@ export async function confirmReservation(context, sid, resource) {
   }
 }
 
-async function runConfirmation(context, sid, { resourceId }) {
+async function runConfirmation(context, sid, { resourceId, resourceType }) {
+  const isEvent = resourceType === "event";
   const client = await pool.connect();
   try {
     await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
-    const establishmentId = await findParkingBlockEstablishment(client, resourceId);
+    const establishmentId = await (isEvent ? findEventEstablishment : findParkingBlockEstablishment)(client, resourceId);
     const establishments = establishmentId ? await lockParkingEstablishments(client, [establishmentId]) : [];
     // Reuse the sorted user-root lock, for the holder only. Administrative role
     // grants no extra reservation rights and no third-party owner is accepted.
@@ -80,33 +81,36 @@ async function runConfirmation(context, sid, { resourceId }) {
       session.user.managedEstablishmentId === context.managedEstablishmentId && Date.now() < sessionDeadline(session);
     if (!validSession()) throw new ReservationError("authentication");
     if (!establishmentId) throw new ReservationError("notFound");
-    const block = await lockParkingBlock(client, establishmentId, resourceId);
-    if (!block) {
-      // An administrative move may have committed while we waited. Restart from
-      // discovery; never take the newly discovered establishment out of order.
-      const currentId = await findParkingBlockEstablishment(client, resourceId);
+    const block = await (isEvent ? lockReservationEvent(client, resourceId) : lockParkingBlock(client, establishmentId, resourceId));
+    const currentEstablishmentId = isEvent ? block?.evt_est_id : block?.pbl_est_id;
+    if (!block || currentEstablishmentId !== establishmentId) {
+      const currentId = await (isEvent ? findEventEstablishment : findParkingBlockEstablishment)(client, resourceId);
       throw new ReservationError(currentId && currentId !== establishmentId ? "resourceChanged" : "notFound");
     }
-    if (!establishments[0]?.est_active || block.pbl_cancelled || !block.before_start) throw new ReservationError("unavailable");
-    if (await hasConfirmedParkingReservation(client, context.id, resourceId)) throw new ReservationError("duplicate");
-    if (block.confirmed >= block.pbl_capacity) throw new ReservationError("full");
-    // Acquire the personal account before evaluating the definitive deadline.
-    // I04.6 reuses this lock and remains the sole owner of debit calculations.
+    if (isEvent && block.evt_publication_status !== "published") throw new ReservationError("notFound");
+    if (!establishments[0]?.est_active || (isEvent ? block.evt_cancelled || block.evt_access_mode === "informational" : block.pbl_cancelled || !block.before_start)) throw new ReservationError("unavailable");
+    if (await (isEvent ? hasConfirmedEventReservation : hasConfirmedParkingReservation)(client, context.id, resourceId)) throw new ReservationError("duplicate");
+    if (block.confirmed >= (isEvent ? block.evt_capacity : block.pbl_capacity)) throw new ReservationError("full");
     if (!await lockPersonalCreditAccount(client, context.id)) throw new ReservationError("accountNotFound");
     if (!validSession()) throw new ReservationError("authentication");
-    const reservation = await insertParkingReservation(client, context.id, resourceId);
+    if (isEvent) {
+      const conditions = await eventReservationConditions(client, resourceId, context.id);
+      if (!conditions.open) throw new ReservationError("unavailable");
+      if (!conditions.member) throw new ReservationError("membership");
+    }
+    const reservation = await (isEvent ? insertEventReservation : insertParkingReservation)(client, context.id, resourceId);
     if (!reservation) throw new ReservationError("unavailable");
     await consumeReservationCredits(client, reservation.rsv_id);
-    // No administrative operation code exists for personal confirmation: the
-    // reservation and its optional consumption provide the functional trace.
-    const canCancel = await parkingReservationIsOpen(client, resourceId);
-    if (!canCancel) throw new ReservationError("unavailable");
+    const conditions = isEvent ? await eventReservationConditions(client, resourceId, context.id) : null;
+    const canCancel = isEvent ? conditions.can_cancel : await parkingReservationIsOpen(client, resourceId);
+    if (isEvent ? !conditions.open : !canCancel) throw new ReservationError("unavailable");
+    if (isEvent && !conditions.member) throw new ReservationError("membership");
     if (!await lockOwnSession(client, sid, context.id) || !validSession()) throw new ReservationError("authentication");
     await client.query("COMMIT");
-    return { ...reservation, starts_at: block.starts_at, ends_at: block.ends_at, can_cancel: canCancel };
+    return { ...reservation, starts_at: block.starts_at, ends_at: block.ends_at, can_cancel: canCancel, ...(isEvent ? { resource_title: block.evt_title } : {}) };
   } catch (error) {
     await client.query("ROLLBACK");
-    if (error.code === "23505" && error.constraint === "rsv_confirmed_parking_uq") throw new ReservationError("duplicate");
+    if (error.code === "23505" && ["rsv_confirmed_parking_uq", "rsv_confirmed_event_uq"].includes(error.constraint)) throw new ReservationError("duplicate");
     throw error;
   } finally { client.release(); }
 }
