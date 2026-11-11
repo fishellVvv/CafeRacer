@@ -61,6 +61,7 @@ export default function AccountPage() {
           <NavLink to="/cuenta/perfil" className={styles.navLink}>Perfil</NavLink>
           <NavLink to="/cuenta/membresia" className={styles.navLink}>Membresía</NavLink>
           <NavLink to="/cuenta/creditos" className={styles.navLink}>Créditos</NavLink>
+          <NavLink to="/cuenta/reservas" className={styles.navLink}>Reservas</NavLink>
         </nav>
         <Outlet context={{ ...session.data.user, beginSessionTransition: () => setTransitionKey(location.key),
           cancelSessionTransition: () => setTransitionKey(null) }} />

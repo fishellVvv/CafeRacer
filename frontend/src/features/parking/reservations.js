@@ -25,7 +25,7 @@ export async function confirmParkingReservation(blockId, { csrfToken, signal }) 
   return data;
 }
 
-// A small read-only inspection for IF-18, not the full IF-17 interface.
+// The paginated personal history is shared by the account and confirmation flows.
 export const ownParkingReservationsOptions = (actorId, page) => ({
   queryKey: [...parkingKey(actorId), "own-reservations", page], meta: { private: true },
   staleTime: 0, gcTime: 0, retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false,
@@ -58,3 +58,14 @@ export async function confirmRideReservation(rideId, { csrfToken, signal }) {
     throw new AuthRequestError(undefined, { uncertain: true });
   return data;
 }
+
+export const ownReservationDetailOptions = (actorId, id) => ({
+  queryKey: [...parkingKey(actorId), "own-reservations", "detail", id], meta: { private: true },
+  staleTime: 0, gcTime: 0, retry: false, refetchOnWindowFocus: false,
+  queryFn: async ({ signal }) => {
+    const { status, data } = await authJson(`/api/v1/me/reservations/${id}`, { signal, headers: { Accept: "application/json" } });
+    signal.throwIfAborted();
+    if (status !== 200 || !isOwnReservation(data) || data.id !== id) throw new AuthRequestError();
+    return data;
+  },
+});

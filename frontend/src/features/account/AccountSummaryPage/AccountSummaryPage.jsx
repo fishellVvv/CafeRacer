@@ -46,6 +46,10 @@ export default function AccountSummaryPage() {
         </>}
       <Link className={styles.link} to="/cuenta/membresia">Consultar membresía y gestionar solicitudes</Link>
     </section>
+    <section className={styles.section} aria-labelledby="summary-reservations">
+      <h3 id="summary-reservations" className={styles.subtitle}>Reservas</h3>
+      <Link className={styles.link} to="/cuenta/reservas">Consultar mis reservas</Link>
+    </section>
     <section className={styles.section} aria-labelledby="summary-credits">
       <h3 id="summary-credits" className={styles.subtitle}>Créditos</h3>
       {balance.isPending || balance.isFetching ? <p role="status">Cargando tu saldo…</p>

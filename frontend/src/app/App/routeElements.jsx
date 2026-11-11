@@ -13,6 +13,7 @@ const LoginPage = lazyRoute(() => import("../../features/auth/LoginPage/LoginPag
 const AccountPage = lazyRoute(() => import("../../features/account/AccountPage/AccountPage.jsx"));
 const AccountSummaryPage = lazyRoute(() => import("../../features/account/AccountSummaryPage/AccountSummaryPage.jsx"));
 const ProfilePage = lazyRoute(() => import("../../features/account/ProfilePage/ProfilePage.jsx"));
+const ReservationsPage = lazyRoute(() => import("../../features/account/ReservationsPage/ReservationsPage.jsx"));
 const CreditsPage = lazyRoute(() => import("../../features/account/CreditsPage/CreditsPage.jsx"));
 const MembershipPage = lazyRoute(() => import("../../features/account/MembershipPage/MembershipPage.jsx"));
 const AdminUsersPage = lazyRoute(() => import("../../features/admin/AdminUsersPage/AdminUsersPage.jsx"));
@@ -59,6 +60,7 @@ export function routeElements() {
           <Route index element={<AccountSummaryPage />} />
           <Route path="perfil" element={<ProfilePage />} />
           <Route path="creditos" element={<CreditsPage />} />
+          <Route path="reservas" element={<ReservationsPage />} />
           <Route path="membresia" element={<MembershipPage />} />
         </Route>
         <Route path="/establecimientos" element={<EstablishmentsPage />} />

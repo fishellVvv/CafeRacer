@@ -120,7 +120,13 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.3 / IF-
       expect(persisted).toMatchObject({ id: reservation.rsv_id, resourceType: "ride", resourceId: rideId, creditsSpent: 12 });
       await expect.poll(async () => (await page.request.get(origin + `/api/v1/organized-rides/${rideId}`)).json().then(result => result.availablePlaces)).toBe(1);
       await expect.poll(async () => page.locator("dt").filter({ hasText: "Plazas disponibles" }).locator("..").locator("dd").textContent()).toBe("1");
-      await page.getByText("Saldo personal actual: 88 créditos.").waitFor(); expect(errors).toEqual([]);
+      await page.getByText("Saldo personal actual: 88 créditos.").waitFor();
+      await page.goto(origin + "/cuenta/reservas");
+      await page.getByRole("heading", { name: "Mis reservas" }).waitFor();
+      await page.getByRole("button", { name: `Ver detalle de la reserva ${reservation.rsv_id}` }).click();
+      await page.getByRole("heading", { name: `Detalle de la reserva ${reservation.rsv_id}` }).waitFor();
+      await page.getByText("La operación de cancelación está pendiente.", { exact: false }).waitFor();
+      expect(errors).toEqual([]);
     } finally { await context.close(); }
   }, 60000);
 });
