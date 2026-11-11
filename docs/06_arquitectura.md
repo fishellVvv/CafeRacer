@@ -52,7 +52,7 @@ El stack del frontend queda confirmado mediante AT-01, la arquitectura general m
 | ---------------------------------- | ---------- | ----------------------------------------------------------------------------------- |
 | Sistema gestor relacional          | CONFIRMADO | PostgreSQL 18 en Neon Free; AT-12, definida en 5.3                                  |
 | Stack frontend                     | CONFIRMADO | AT-01, definida en 3.1                                                              |
-| Renderizado y navegación           | CONFIRMADO | SPA con CSR y React Router declarativo; AT-13, definida en 3.4                      |
+| Renderizado y navegación           | CONFIRMADO | SPA con CSR y React Router Data Mode; AT-13, definida en 3.4                        |
 | Organización y datos del frontend  | CONFIRMADO | Funcionalidades, hooks, Context, TanStack Query y fetch; AT-14, en 3.5              |
 | Estilos y tokens de diseño         | CONFIRMADO | CSS Modules y CSS Custom Properties; AT-15, definida en 3.6                         |
 | Arquitectura general               | CONFIRMADO | Cliente-servidor con backend monolítico modular; AT-02, definida en 3.2             |
@@ -147,9 +147,13 @@ La versión principal de Node.js, su política de mantenimiento y el sistema de 
 
 **Estado:** CONFIRMADO
 
-CafeRacer utilizará una aplicación de página única (SPA), con renderizado en el navegador mediante React (CSR) y React Router en modo declarativo. Se utilizará `BrowserRouter` para URLs convencionales, con rutas anidadas y componentes de estructura compartidos cuando corresponda. Los cambios de vista habituales utilizarán navegación cliente sin recarga completa; los datos se consultarán o modificarán mediante peticiones HTTP a la API Express. El alcance inicial no incorporará SSR, SSG ni otro framework de renderizado. Se toma como referencia la documentación de [React Router declarativo y BrowserRouter](https://reactrouter.com/start/declarative/installation) y de [rutas anidadas y layouts](https://reactrouter.com/start/declarative/routing).
+CafeRacer utilizará una aplicación de página única (SPA), con renderizado en el navegador mediante React (CSR), Vite y JavaScript/JSX. React Router utilizará **Data Mode**, con `createBrowserRouter` para configurar las rutas y `RouterProvider` para montarlas. Se conservan las rutas anidadas, los layouts y enlaces compartidos, las URLs convencionales y la navegación cliente sin recarga completa. No se incorporan SSR, SSG ni Framework Mode. Las rutas mantienen la [composición anidada y los layouts](https://reactrouter.com/start/declarative/routing).
 
-La implementación local incorpora división de código por rutas con `React.lazy` y `Suspense`. Un límite acotado a errores de importación permite recuperar la navegación mediante una recarga explícita; las respuestas de API y permisos conservan su tratamiento. La [bitácora](10_bitacora_de_desarrollo.md#optimización-transversal--carga-diferida-de-rutas) recoge las mediciones y verificaciones de `5a2341a`, sin acreditar rendimiento temporal ni despliegue productivo.
+La implementación local existente incorpora división de código por rutas con `React.lazy` y `Suspense`, que se conservará tras la migración. Un límite acotado a errores de importación permite recuperar la navegación mediante una recarga explícita; las respuestas de API y permisos conservan su tratamiento. La [bitácora](10_bitacora_de_desarrollo.md#optimización-transversal--carga-diferida-de-rutas) recoge las mediciones y verificaciones de `5a2341a`, sin acreditar rendimiento temporal ni despliegue productivo.
+
+La decisión revisa la elección anterior de modo declarativo con `BrowserRouter` para permitir que `useBlocker` proteja modificaciones pendientes frente a navegación interna, comenzando por IF-22. La recarga o salida del documento utilizará la advertencia nativa de `beforeunload`; no sustituye el bloqueo de navegación interna. TanStack Query y `fetch` conservan la responsabilidad de consultas y mutaciones HTTP con Express; esta decisión no adopta `loaders`, `actions` ni una capa de datos alternativa. La limpieza de datos privados por cambio o pérdida de sesión prevalecerá sobre la conservación del borrador.
+
+**Estado de la revisión:** decisión arquitectónica confirmada documentalmente; migración del código a Data Mode y verificación funcional de navegación, protección de formularios y sesión pendientes. El frontend existente continúa utilizando `BrowserRouter`; no se acredita todavía el uso ni la prueba de `createBrowserRouter`, `RouterProvider` o `useBlocker`.
 
 **Justificación:** encaja con React, Vite, JavaScript y JSX de AT-01 y permite componer las áreas públicas, privadas y administrativas existentes con componentes reutilizables. Los datos dinámicos y actualizados se obtendrán de Express, manteniendo la separación cliente-servidor de AT-02 y reduciendo la configuración y mantenimiento frente a introducir renderizado adicional en el servidor. La estrategia admite distribución estática del frontend en Vercel Hobby y resulta proporcionada al alcance académico, sin añadir funcionalidades, actores, permisos ni casos de uso.
 
@@ -174,7 +178,7 @@ Las protecciones de navegación de React no sustituirán la autorización del se
 
 La indexación del contenido dinámico puede presentar limitaciones propias de CSR y no se garantiza que todos los buscadores procesen e indexen correctamente las páginas. Se prestará atención al recurso inexistente y a los posibles problemas de soft 404, tomando como referencia los [fundamentos de SEO con JavaScript de Google](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics). No se incorporan prerenderizado ni servicios externos de SEO como soluciones adicionales.
 
-La organización por funcionalidades y las herramientas de gestión de estado y datos se concretan mediante AT-14, en 3.5; la estrategia CSS y los tokens de diseño, mediante AT-15, en 3.6. Se conserva React Router declarativo para la navegación.
+La organización por funcionalidades y las herramientas de gestión de estado y datos se concretan mediante AT-14, en 3.5; la estrategia CSS y los tokens de diseño, mediante AT-15, en 3.6. Se confirma React Router Data Mode para la navegación según la revisión de AT-13; su migración permanece pendiente.
 
 **PENDIENTE:** rutas secundarias y materialización técnica del inventario, navegación y layouts documentados en `07`; ajustes responsive y concreciones de estilos en componentes reales según AT-15; concreciones de organización, consultas, carga y caché según AT-14; comportamiento preciso de los controles de navegación autenticada; tratamiento visual de errores y estados especiales, incluidos recursos inexistentes y soft 404; configuración exacta del despliegue combinado React–Express y convivencia entre Vite, Express y Functions; verificación del fallback y de `/api/*`; y pruebas de navegación, accesibilidad, autenticación y comportamiento en Vercel. La integración no se presenta como implementada o probada.
 
@@ -194,7 +198,7 @@ Se confirma la siguiente estrategia para el frontend React de AT-01 y la SPA de 
 | Estado compartido de interfaz | React Context cuando sea necesario         |
 | Datos procedentes del backend | TanStack Query para React                  |
 | Peticiones HTTP               | API nativa `fetch`                         |
-| Navegación                    | React Router declarativo, conforme a AT-13 |
+| Navegación                    | React Router Data Mode, conforme a AT-13   |
 
 No se incorporarán Redux, Zustand, Axios ni otros gestores de estado o clientes HTTP en esta fase. TanStack Query responde a la necesidad concreta de gestionar datos del servidor, sin añadir otros servicios o tecnologías.
 
@@ -348,7 +352,7 @@ Estas concreciones corresponden al desarrollo local. El proxy no configura el en
 
 ### 3.9. Preparación parcial de I00.3: navegación y proveedores
 
-Se incorporan React Router 8.5.1 y TanStack Query 5.106.1 al workspace frontend con el lockfile común. Son compatibles con Node.js 24 y React/React DOM 19.3.1 existentes. [`src/app/Providers/Providers.jsx`](../frontend/src/app/Providers/Providers.jsx) mantiene un único `QueryClient` creado fuera del componente y monta `QueryClientProvider` y `BrowserRouter`. [`src/app/App/App.jsx`](../frontend/src/app/App/App.jsx) utiliza `Routes` y `Route` en modo declarativo: `/` conserva una pantalla técnica y `*` presenta el estado de página no encontrada con regreso mediante `Link`. Esta preparación respeta la ruta de IF-01 y el tratamiento de URL inexistente del documento 07; no implementa la presentación funcional de la franquicia ni las demás rutas previstas.
+En la preparación histórica de I00.3 se incorporaron React Router 8.5.1 y TanStack Query 5.106.1 al workspace frontend con el lockfile común; la revisión posterior de AT-13 confirma Data Mode, pendiente de migración. Son compatibles con Node.js 24 y React/React DOM 19.3.1 existentes. [`src/app/Providers/Providers.jsx`](../frontend/src/app/Providers/Providers.jsx) mantiene un único `QueryClient` creado fuera del componente y monta `QueryClientProvider` y `BrowserRouter`. [`src/app/App/App.jsx`](../frontend/src/app/App/App.jsx) utiliza `Routes` y `Route` en modo declarativo: `/` conserva una pantalla técnica y `*` presenta el estado de página no encontrada con regreso mediante `Link`. Esta preparación respeta la ruta de IF-01 y el tratamiento de URL inexistente del documento 07; no implementa la presentación funcional de la franquicia ni las demás rutas previstas.
 
 La organización inicial contiene [`features/home/HomePage/HomePage.jsx`](../frontend/src/features/home/HomePage/HomePage.jsx) y [`features/home/HomePage/ApiHealthStatus/`](../frontend/src/features/home/HomePage/ApiHealthStatus/), además de los proveedores y el estado de página no encontrada compartidos en `app/`. Solo se crean directorios con código utilizado. La operación HTTP del diagnóstico se separa en `health.js` y su componente usa `useQuery` con la clave `['diagnostics', 'health']`, conservando el resultado HTTP, la validación JSON y la cabecera de I00.1. La señal de cancelación proporcionada por TanStack Query llega a `fetch`, conforme a su [documentación oficial](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation).
 
