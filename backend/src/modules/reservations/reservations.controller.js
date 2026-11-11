@@ -1,7 +1,7 @@
 import { HttpError } from "../../http/http-error.js";
 import { validateId, validateEmptyQuery, validatePaginationQuery, idSchema } from "../../http/validation.js";
 import { InsufficientCreditsError } from "../credits/credits.service.js";
-import { confirmReservation, listOwnReservations, getOwnReservation, getManagedReservations, ReservationError } from "./reservations.service.js";
+import { confirmReservation, cancelReservation, listOwnReservations, getOwnReservation, getManagedReservations, ReservationError } from "./reservations.service.js";
 import { validateConfirmationBody } from "./reservations.validation.js";
 import { toParkingReservationDetail, toEventReservationDetail, toRideReservationDetail } from "./reservations.mapper.js";
 
@@ -42,6 +42,24 @@ export async function getEstablishmentReservations(req, res) {
     if (error instanceof ReservationError) {
       const problems = { authentication: [401, "Se requiere una sesión autenticada válida."],
         forbidden: [403, "La cuenta no tiene permiso para consultar reservas."], notFound: [404, "No se ha encontrado la reserva solicitada."] };
+      if (problems[error.reason]) throw new HttpError(...problems[error.reason]);
+    }
+    throw error;
+  }
+}
+
+export async function postOwnCancellation(req, res) {
+  const id = validateId(req.params.reservationId, "reservationId");
+  validateEmptyQuery(req);
+  if (!req.session?.user) throw new HttpError(401, "Se requiere una sesión autenticada válida.");
+  validateConfirmationBody(req.body);
+  try { res.json(await cancelReservation(req.session.user, req.sessionID, id)); }
+  catch (error) {
+    req.session = null;
+    if (error instanceof ReservationError) {
+      const problems = { authentication: [401, "Se requiere una sesión autenticada válida."], forbidden: [403, "La cuenta no tiene permiso para cancelar reservas."],
+        notFound: [404, "No se ha encontrado la reserva solicitada."], unavailable: [409, "La reserva no admite cancelación en su estado o plazo actual."],
+        resourceChanged: [409, "El recurso ha cambiado. Consulta la reserva antes de intentarlo de nuevo."] };
       if (problems[error.reason]) throw new HttpError(...problems[error.reason]);
     }
     throw error;

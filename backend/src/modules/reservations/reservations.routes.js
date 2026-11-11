@@ -1,6 +1,6 @@
 import { Router, json } from "express";
 import { HttpError } from "../../http/http-error.js";
-import { postParkingReservation, postEventReservation, postRideReservation, getOwnReservations } from "./reservations.controller.js";
+import { postParkingReservation, postEventReservation, postRideReservation, postOwnCancellation, getOwnReservations } from "./reservations.controller.js";
 
 export const ownReservationsRouter = Router();
 ownReservationsRouter.get("/", getOwnReservations);
@@ -12,6 +12,7 @@ function confirmationMedia(req, _res, next) {
   if (hasBody && !req.is("application/json")) throw new HttpError(415, "Se requiere contenido JSON cuando se envía un cuerpo.");
   next();
 }
+ownReservationsRouter.post("/:reservationId/cancel", confirmationMedia, json({ strict: false }), postOwnCancellation);
 parkingReservationsRouter.post("/:blockId/reservations", confirmationMedia, json({ strict: false }), postParkingReservation);
 export const eventReservationsRouter = Router();
 eventReservationsRouter.post("/:eventId/reservations", confirmationMedia, json({ strict: false }), postEventReservation);
