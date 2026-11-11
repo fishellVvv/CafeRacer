@@ -4,10 +4,10 @@ import { HttpError } from "../../http/http-error.js";
 import { authorizeEstablishmentManagement } from "../../middleware/authorization.js";
 import { lockAdministrativeContext, ProfileAuthenticationError } from "../users/users.service.js";
 import { lockEstablishment } from "../establishments/establishments.repository.js";
-import { recordRideUpdate, recordRideCreation, recordEventChange } from "../audit/audit.service.js";
-import { validateRideState, validateEventState } from "./activities.validation.js";
+import { recordActivityPublication, recordRideUpdate, recordRideCreation, recordEventChange } from "../audit/audit.service.js";
+import { validateRideInput, validateEventInput, validateRideState, validateEventState } from "./activities.validation.js";
 import { toManagedRideDetail, toManagedEventDetail } from "./activities.mapper.js";
-import { findRideRoots, lockRide, countConfirmedRides, updateRide, findManagedRide, insertRide, countConfirmedEvents, findManagedEvent, insertEvent, lockEvent, updateEvent } from "./activities.repository.js";
+import { setActivityPublication, hasFutureConfirmedActivity, findRideRoots, lockRide, countConfirmedRides, updateRide, findManagedRide, insertRide, countConfirmedEvents, findManagedEvent, insertEvent, lockEvent, updateEvent } from "./activities.repository.js";
 
 const bookingFields = ["capacity", "creditCost", "registrationStartsAt", "registrationEndsAt"];
 const protectedFields = ["establishmentId", "startsAt", "expectedEndAt", "accessMode", "creditCost"];
@@ -81,6 +81,12 @@ export async function createManagedRide(context, sid, establishmentId, data) {
   finally { client.release(); }
 }
 
+function hasCompleteRideRoute(points) {
+  return points.length >= 2 && points[0].rpt_point_role === "departure" && points.at(-1).rpt_point_role === "arrival" &&
+    points.filter(point => point.rpt_point_role === "departure").length === 1 &&
+    points.filter(point => point.rpt_point_role === "arrival").length === 1;
+}
+
 async function validateRideRoute(client, route, id, establishmentId, context) {
   if (!route) throw new HttpError(422, "La ruta seleccionada no existe.");
   if (route.rte_publication_status !== "published" &&
@@ -88,9 +94,7 @@ async function validateRideRoute(client, route, id, establishmentId, context) {
         (route.rte_est_responsible_id === null && context.administrativeRole === "general_administrator")))
     throw new HttpError(403, "No dispone de permisos para utilizar la ruta seleccionada.");
   const points = await listRoutePoints(id, client);
-  if (points.length < 2 || points[0].rpt_point_role !== "departure" || points.at(-1).rpt_point_role !== "arrival" ||
-      points.filter(point => point.rpt_point_role === "departure").length !== 1 ||
-      points.filter(point => point.rpt_point_role === "arrival").length !== 1)
+  if (!hasCompleteRideRoute(points))
     throw new HttpError(409, "La ruta debe tener un recorrido completo y ordenado.");
   return points;
 }
@@ -141,6 +145,72 @@ export async function editManagedRide(context, sid, establishmentId, rideId, inp
       await recordRideUpdate(client, context.id, rideId, Object.fromEntries(changed.map(key => [key, previous[key]])),
         Object.fromEntries(changed.map(key => [key, next[key]])));
       const result = toManagedRideDetail(await findManagedRide(targetId, rideId, client), points);
+      if (!validSession()) throw new ProfileAuthenticationError();
+      await client.query("COMMIT");
+      return result;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      if (!(error instanceof RideRootsChanged)) throw error;
+      if (attempt === 2) throw new HttpError(409, "La salida ha cambiado; vuelva a consultar sus datos.");
+    } finally { client.release(); }
+  }
+}
+
+function validateActivityForPublication(type, detail) {
+  try {
+    if (type === "event") {
+      const fields = ["title", "description", "startsAt", "expectedEndAt", "accessMode", "capacity", "creditCost", "registrationStartsAt", "registrationEndsAt"];
+      const data = validateEventInput(Object.fromEntries(fields.map(field => [field, detail[field]])));
+      validateEventState(data);
+    } else {
+      const fields = ["title", "description", "participationConditions", "meetingPoint", "startsAt", "expectedEndAt", "capacity", "creditCost", "registrationStartsAt", "registrationEndsAt"];
+      validateRideInput({ ...Object.fromEntries(fields.map(field => [field, detail[field]])), routeId: detail.route.id });
+    }
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 422) throw new HttpError(409, "La actividad no reúne las condiciones para publicarse.");
+    throw error;
+  }
+}
+
+export async function changeActivityPublication(context, sid, establishmentId, id, type, action) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+      const establishment = await lockEstablishment(client, establishmentId);
+      const { validSession } = await lockAdministrativeContext(client, context, sid, context.id);
+      authorizeEstablishmentManagement(context, establishmentId);
+      if (!establishment) throw new HttpError(404, "No se ha encontrado el establecimiento solicitado.");
+      let roots, points;
+      if (type === "ride") {
+        roots = await findRideRoots(client, establishmentId, id);
+        if (!roots) throw new HttpError(404, "No se ha encontrado la actividad solicitada.");
+        await lockManagedRoute(client, roots.ord_rte_id);
+      }
+      const locked = type === "event" ? await lockEvent(client, id) : await lockRide(client, id);
+      if (!locked || (type === "event" ? locked.evt_est_id : locked.ord_est_id) !== establishmentId)
+        throw new HttpError(404, "No se ha encontrado la actividad solicitada.");
+      if (type === "ride" && locked.ord_rte_id !== roots.ord_rte_id) throw new RideRootsChanged();
+      const row = type === "event" ? await findManagedEvent(establishmentId, id, client) : await findManagedRide(establishmentId, id, client);
+      const previousStatus = row.publication_status, publish = action === "publish";
+      if (publish ? previousStatus === "published" : previousStatus !== "published")
+        throw new HttpError(409, "La actividad no permite esta transición.");
+      if (type === "ride") points = await listRoutePoints(roots.ord_rte_id, client);
+      const detail = type === "event" ? toManagedEventDetail(row) : toManagedRideDetail(row, points);
+      if (publish) {
+        if (detail.cancelled) throw new HttpError(409, "Una actividad cancelada no puede publicarse.");
+        validateActivityForPublication(type, detail);
+        // A previously associated withdrawn route remains eligible; only its path is checked.
+        if (type === "ride" && !hasCompleteRideRoute(points))
+          throw new HttpError(409, "La ruta debe tener un recorrido completo y ordenado.");
+      } else if (await hasFutureConfirmedActivity(client, type, id)) {
+        throw new HttpError(409, "La actividad tiene reservas confirmadas de una actividad no finalizada.");
+      }
+      const newStatus = publish ? "published" : "withdrawn";
+      await setActivityPublication(client, type, id, newStatus);
+      await recordActivityPublication(client, context.id, id, type, action, previousStatus, newStatus);
+      const saved = type === "event" ? await findManagedEvent(establishmentId, id, client) : await findManagedRide(establishmentId, id, client);
+      const result = type === "event" ? toManagedEventDetail(saved) : toManagedRideDetail(saved, points);
       if (!validSession()) throw new ProfileAuthenticationError();
       await client.query("COMMIT");
       return result;

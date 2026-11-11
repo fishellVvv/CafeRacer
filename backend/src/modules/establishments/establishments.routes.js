@@ -1,4 +1,4 @@
-import { patchPrivateRide, listPrivateRides, getPrivateRide, postPrivateRide, requireEventManagement, listPrivateEvents, getPrivateEvent, mutatePrivateEvent } from "../activities/activities.controller.js";
+import { changePrivateActivityPublication, patchPrivateRide, listPrivateRides, getPrivateRide, postPrivateRide, requireEventManagement, listPrivateEvents, getPrivateEvent, mutatePrivateEvent } from "../activities/activities.controller.js";
 import { Router, json } from "express";
 import { HttpError } from "../../http/http-error.js";
 import { listEstablishments, getEstablishment, listAdminEstablishments, getAdminEstablishment, listAdminServiceTypes, postAdminEstablishment, patchAdminEstablishment, saveAdminService, getOperational, patchOperational, activateAdminEstablishment, deactivateAdminEstablishment } from "./establishments.controller.js";
@@ -41,6 +41,10 @@ establishmentsRouter.get("/:id/organized-rides", requireEventManagement, listPri
 establishmentsRouter.post("/:id/organized-rides", requireEventManagement, json({ strict: false }), postPrivateRide);
 establishmentsRouter.get("/:id/organized-rides/:rideId", requireEventManagement, getPrivateRide);
 establishmentsRouter.patch("/:id/organized-rides/:rideId", requireEventManagement, json({ strict: false }), patchPrivateRide);
+establishmentsRouter.post("/:id/events/:eventId/publish", requireEventManagement, json({ strict: false }), changePrivateActivityPublication);
+establishmentsRouter.post("/:id/events/:eventId/withdraw", requireEventManagement, json({ strict: false }), changePrivateActivityPublication);
+establishmentsRouter.post("/:id/organized-rides/:rideId/publish", requireEventManagement, json({ strict: false }), changePrivateActivityPublication);
+establishmentsRouter.post("/:id/organized-rides/:rideId/withdraw", requireEventManagement, json({ strict: false }), changePrivateActivityPublication);
 establishmentsRouter.get("/:id", getEstablishment);
 establishmentsRouter.use(establishmentCreditsRouter);
 establishmentsRouter.use(parkingRouter);

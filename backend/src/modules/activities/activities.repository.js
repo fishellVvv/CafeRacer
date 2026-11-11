@@ -158,3 +158,17 @@ export async function updateRide(client, id, data) {
     data.meetingPoint, data.startsAt, data.expectedEndAt, data.capacity, data.creditCost,
     data.registrationStartsAt, data.registrationEndsAt]);
 }
+
+export async function setActivityPublication(client, type, id, status) {
+  if (type === "event") await client.query("UPDATE public.events SET evt_publication_status=$2 WHERE evt_id=$1", [id, status]);
+  else await client.query("UPDATE public.organized_rides SET ord_publication_status=$2 WHERE ord_id=$1", [id, status]);
+}
+
+export async function hasFutureConfirmedActivity(client, type, id) {
+  const sql = type === "event"
+    ? `SELECT EXISTS (SELECT 1 FROM public.events e JOIN public.reservations r ON r.rsv_evt_id=e.evt_id
+         WHERE e.evt_id=$1 AND e.evt_expected_end_at > clock_timestamp() AND r.rsv_status='confirmed') AS blocked`
+    : `SELECT EXISTS (SELECT 1 FROM public.organized_rides o JOIN public.reservations r ON r.rsv_ord_id=o.ord_id
+         WHERE o.ord_id=$1 AND o.ord_expected_end_at > clock_timestamp() AND r.rsv_status='confirmed') AS blocked`;
+  return (await client.query(sql, [id])).rows[0].blocked;
+}

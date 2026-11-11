@@ -1,4 +1,4 @@
-import { insertRideUpdate, insertRideCreation, insertEventOperation, insertRouteCreation, insertRouteUpdate, insertRoutePublication, insertUserOperation, insertMembershipOperation, insertCreditOperation, insertParkingOperation, insertEstablishmentOperation, insertEstablishmentUpdate, insertEstablishmentActivation, insertEstablishmentDeactivation } from "./audit.repository.js";
+import { insertActivityPublication, insertRideUpdate, insertRideCreation, insertEventOperation, insertRouteCreation, insertRouteUpdate, insertRoutePublication, insertUserOperation, insertMembershipOperation, insertCreditOperation, insertParkingOperation, insertEstablishmentOperation, insertEstablishmentUpdate, insertEstablishmentActivation, insertEstablishmentDeactivation } from "./audit.repository.js";
 
 export async function recordEstablishmentDeactivation(client, actorId, establishmentId) {
   await insertEstablishmentDeactivation(client, { actorId, establishmentId });
@@ -99,4 +99,8 @@ export async function recordRideCreation(client, actorId, rideId) {
 
 export async function recordRideUpdate(client, actorId, rideId, previousValues, newValues) {
   await insertRideUpdate(client, { actorId, rideId, previousValues, newValues });
+}
+
+export async function recordActivityPublication(client, actorId, resourceId, type, action, previousStatus, newStatus) {
+  await insertActivityPublication(client, { actorId, resourceId, type, action, previousStatus, newStatus });
 }
