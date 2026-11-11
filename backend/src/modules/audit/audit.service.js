@@ -1,4 +1,35 @@
-import { insertUserOperation, insertMembershipOperation, insertCreditOperation, insertParkingOperation } from "./audit.repository.js";
+import { insertUserOperation, insertMembershipOperation, insertCreditOperation, insertParkingOperation, insertEstablishmentOperation, insertEstablishmentUpdate, insertEstablishmentActivation, insertEstablishmentDeactivation } from "./audit.repository.js";
+
+export async function recordEstablishmentDeactivation(client, actorId, establishmentId) {
+  await insertEstablishmentDeactivation(client, { actorId, establishmentId });
+}
+
+export async function recordEstablishmentActivation(client, actorId, establishmentId) {
+  await insertEstablishmentActivation(client, { actorId, establishmentId });
+}
+
+const establishmentAuditFields = ["tradeName", "address", "description", "latitude", "longitude", "openingHours", "operationalNotices"];
+
+export async function recordEstablishmentServiceChange(client, actorId, establishmentId, previous, updated) {
+  const fields = ["typeId", "name", "description", "available"];
+  const asValues = item => ({ typeId: item.type.id, name: item.name, description: item.description, available: item.available });
+  const next = asValues(updated), prior = previous ? asValues(previous) : {};
+  const changed = fields.filter(field => !previous || prior[field] !== next[field]);
+  await insertEstablishmentUpdate(client, { actorId, establishmentId,
+    previousValues: { serviceId: updated.id, ...Object.fromEntries(previous ? changed.map(field => [field, prior[field]]) : []) },
+    newValues: { serviceId: updated.id, ...Object.fromEntries(changed.map(field => [field, next[field]])) } });
+}
+
+export async function recordEstablishmentUpdate(client, actorId, previous, updated) {
+  const changed = establishmentAuditFields.filter(field => previous[field] !== updated[field]);
+  await insertEstablishmentUpdate(client, { actorId, establishmentId: updated.id,
+    previousValues: Object.fromEntries(changed.map(field => [field, previous[field]])),
+    newValues: Object.fromEntries(changed.map(field => [field, updated[field]])) });
+}
+
+export async function recordEstablishmentCreation(client, actorId, establishmentId) {
+  await insertEstablishmentOperation(client, { actorId, establishmentId });
+}
 
 const parkingFields = ["establishmentId", "startsAt", "endsAt", "capacity", "creditCost"];
 

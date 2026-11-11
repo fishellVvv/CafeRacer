@@ -2,7 +2,7 @@ import express from "express";
 import { HttpError } from "./http/http-error.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import { requestContext } from "./middleware/request-context.js";
-import { establishmentsRouter, adminEstablishmentsRouter } from "./modules/establishments/establishments.routes.js";
+import { establishmentsRouter, adminEstablishmentsRouter, adminServiceTypesRouter } from "./modules/establishments/establishments.routes.js";
 import { routesRouter } from "./modules/routes/routes.routes.js";
 import { activitiesRouter, eventsRouter, organizedRidesRouter } from "./modules/activities/activities.routes.js";
 import { merchandiseRouter } from "./modules/merchandise/merchandise.routes.js";
@@ -31,6 +31,7 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore, req
   app.use("/api/v1/auth", authRouter);
   app.use("/api/v1/admin/users", adminUsersRouter);
   app.use("/api/v1/admin/establishments", adminEstablishmentsRouter);
+  app.use("/api/v1/admin/service-types", adminServiceTypesRouter);
   app.use("/api/v1/credits", creditsRouter);
   app.use("/api/v1/membership-plans", membershipPlansRouter);
   app.use("/api/v1/memberships", membershipsRouter);

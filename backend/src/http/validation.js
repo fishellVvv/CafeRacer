@@ -62,11 +62,11 @@ export const idSchema = z.string().superRefine((value, context) => {
   }
 });
 
-export function validateId(id) {
+export function validateId(id, field = "id") {
   const result = idSchema.safeParse(id);
   if (!result.success) {
     throw new HttpError(400, "El identificador no es válido.", {
-      errors: result.error.issues.map(issue => ({ source: "path", field: "id",
+      errors: result.error.issues.map(issue => ({ source: "path", field,
         code: issue.params?.publicCode ?? "invalid_format", detail: issue.message })),
     });
   }

@@ -1,24 +1,38 @@
-import { Router } from "express";
+import { Router, json } from "express";
 import { HttpError } from "../../http/http-error.js";
-import { listEstablishments, getEstablishment, listAdminEstablishments } from "./establishments.controller.js";
+import { listEstablishments, getEstablishment, listAdminEstablishments, getAdminEstablishment, listAdminServiceTypes, postAdminEstablishment, patchAdminEstablishment, saveAdminService, getOperational, patchOperational, activateAdminEstablishment, deactivateAdminEstablishment } from "./establishments.controller.js";
 import { establishmentCreditsRouter, adminEstablishmentCreditsRouter } from "../credits/credits.routes.js";
-import { requireGeneralAdministrator } from "../../middleware/authorization.js";
+import { requireGeneralAdministrator, requireEstablishmentManagement } from "../../middleware/authorization.js";
 import { parkingRouter } from "../parking/parking.routes.js";
 
 export const adminEstablishmentsRouter = Router();
 adminEstablishmentsRouter.use(requireGeneralAdministrator);
 adminEstablishmentsRouter.use(adminEstablishmentCreditsRouter);
 adminEstablishmentsRouter.get("/", listAdminEstablishments);
+adminEstablishmentsRouter.post("/", json({ strict: false }), postAdminEstablishment);
+adminEstablishmentsRouter.get("/:id", getAdminEstablishment);
+adminEstablishmentsRouter.patch("/:id", json({ strict: false }), patchAdminEstablishment);
+adminEstablishmentsRouter.post("/:id/services", json({ strict: false }), saveAdminService);
+adminEstablishmentsRouter.post("/:id/activate", json({ strict: false }), activateAdminEstablishment);
+adminEstablishmentsRouter.post("/:id/deactivate", json({ strict: false }), deactivateAdminEstablishment);
+adminEstablishmentsRouter.patch("/:id/services/:serviceId", json({ strict: false }), saveAdminService);
+
+export const adminServiceTypesRouter = Router();
+adminServiceTypesRouter.use(requireGeneralAdministrator);
+adminServiceTypesRouter.get("/", listAdminServiceTypes);
 
 export const establishmentsRouter = Router();
 
 establishmentsRouter.get("/", listEstablishments);
+establishmentsRouter.get("/:id/operational-info", requireEstablishmentManagement, getOperational);
+establishmentsRouter.patch("/:id/operational-info", requireEstablishmentManagement, json({ strict: false }), patchOperational);
+establishmentsRouter.patch("/:id/services/:serviceId/availability", requireEstablishmentManagement, json({ strict: false }), patchOperational);
 establishmentsRouter.get("/:id", getEstablishment);
 establishmentsRouter.use(establishmentCreditsRouter);
 establishmentsRouter.use(parkingRouter);
 
 // Express decodes route parameters before the controller (and Zod) can run.
-establishmentsRouter.use((error, req, _res, next) => {
+function handleMalformedId(error, req, _res, next) {
   if (error instanceof URIError && error.status === 400 && !req.route) {
     return next(new HttpError(400, "El identificador no tiene un formato válido.", {
       errors: [{
@@ -30,4 +44,6 @@ establishmentsRouter.use((error, req, _res, next) => {
     }));
   }
   next(error);
-});
+}
+establishmentsRouter.use(handleMalformedId);
+adminEstablishmentsRouter.use(handleMalformedId);

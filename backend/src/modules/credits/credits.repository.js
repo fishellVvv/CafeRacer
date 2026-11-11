@@ -123,6 +123,10 @@ export async function insertUserCreditAccount(client, userId) {
   `, [userId]);
 }
 
+export async function insertEstablishmentCreditAccount(client, establishmentId) {
+  await client.query("INSERT INTO public.credit_accounts (cac_est_id,cac_balance) VALUES ($1,0)", [establishmentId]);
+}
+
 export async function findPersonalCreditAccount(userId) {
   const { rows: [row] } = await pool.query(`SELECT cac_id,cac_balance FROM public.credit_accounts
     WHERE cac_usr_id=$1`, [userId]);
