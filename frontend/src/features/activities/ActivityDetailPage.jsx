@@ -72,7 +72,7 @@ export default function ActivityDetailPage({ type }) {
             <div><dt>Inscripción desde</dt><dd><time dateTime={visible.registrationStartsAt}>{formatActivityTime(visible.registrationStartsAt)}</time></dd></div>
             <div><dt>Inscripción hasta</dt><dd><time dateTime={visible.registrationEndsAt}>{formatActivityTime(visible.registrationEndsAt)}</time></dd></div>
           </dl>
-          {type === "event" ? <EventReservation key={visible.id} event={visible} now={now} /> : <p>La inscripción todavía no está disponible. Las plazas indicadas no garantizan una reserva.</p>}
+          <EventReservation key={`${type}:${visible.id}`} event={visible} now={now} type={type} />
         </section>}
         {type === "ride" && <section aria-labelledby="ride-route"><h2 id="ride-route">Recorrido · {visible.route.name}</h2>
           {visible.route.shortDescription && <p className={styles.description}>{visible.route.shortDescription}</p>}

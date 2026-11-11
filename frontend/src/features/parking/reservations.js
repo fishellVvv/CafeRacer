@@ -49,3 +49,12 @@ export async function confirmEventReservation(eventId, { csrfToken, signal }) {
     throw new AuthRequestError(undefined, { uncertain: true });
   return data;
 }
+
+export async function confirmRideReservation(rideId, { csrfToken, signal }) {
+  const { status, data } = await authJson(`/api/v1/organized-rides/${rideId}/reservations`, { method: "POST", signal,
+    headers: { Accept: "application/json", "X-CSRF-Token": csrfToken } }, { mutation: true });
+  signal.throwIfAborted();
+  if (status !== 201 || !isOwnReservation(data) || data.resourceType !== "ride" || data.resourceId !== rideId || data.status !== "confirmed")
+    throw new AuthRequestError(undefined, { uncertain: true });
+  return data;
+}
