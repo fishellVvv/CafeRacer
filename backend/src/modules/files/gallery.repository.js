@@ -5,6 +5,7 @@ const resources = {
     images: "establishment_images", prefix: "esi", parent: "esi_est_id" },
   route: { table: "routes", id: "rte_id", establishment: "rte_est_responsible_id", publication: "rte_publication_status",
     images: "route_images", prefix: "rti", parent: "rti_rte_id" },
+  merchandise: { images: "merchandise_product_images", prefix: "mpi", parent: "mpi_mpr_id" },
   event: { table: "events", id: "evt_id", establishment: "evt_est_id", publication: "evt_publication_status",
     images: "event_images", prefix: "evi", parent: "evi_evt_id" },
   ride: { table: "organized_rides", id: "ord_id", establishment: "ord_est_id", publication: "ord_publication_status",

@@ -4,7 +4,7 @@ import { lockAdministrativeContext, ProfileAuthenticationError } from "../users/
 import { recordMerchandiseChange, recordMerchandisePublication } from "../audit/audit.service.js";
 import { findAdminMerchandise, insertProduct, lockProduct, lockProductImages, merchandiseFields, updateProduct, updateProductStatus } from "./merchandise.repository.js";
 import { toAdminMerchandise } from "./merchandise.mapper.js";
-import { validateAdminMerchandiseBody } from "./merchandise.validation.js";
+import { validateAdminMerchandiseBody, validatePublishedProductImages } from "./merchandise.validation.js";
 
 export async function saveProduct(context, sid, data, id = null) {
   const client = await pool.connect();
@@ -53,12 +53,7 @@ export async function changeProductPublication(context, sid, id, action) {
       const missing = ["name", "description", "category", "priceEur"].filter(field => data[field] === null);
       if (missing.length) throw new HttpError(422, "El producto no reúne los requisitos de publicación.", {
         errors: missing.map(field => ({ source: "body", field: `/${field}`, code: "required", detail: "Dato obligatorio para publicar." })) });
-      const images = await lockProductImages(client, id);
-      const supported = new Set(["image/jpeg", "image/png", "image/webp"]);
-      if (images.filter(image => image.mpi_is_primary).length !== 1 || images.some(image =>
-        image.fil_file_kind !== "image" || !supported.has(image.fil_mime_type) || BigInt(image.fil_size_bytes) <= 0n || BigInt(image.fil_size_bytes) > 4194304n)) {
-        throw new HttpError(422, "El producto necesita una imagen principal válida y asociaciones compatibles.");
-      }
+      validatePublishedProductImages(await lockProductImages(client, id));
     }
     await updateProductStatus(client, id, next);
     const result = toAdminMerchandise(await findAdminMerchandise(client, { id }));

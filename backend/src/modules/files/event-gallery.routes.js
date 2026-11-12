@@ -9,10 +9,11 @@ import { replaceEventGallery } from "./event-gallery.service.js";
 import { replaceRideGallery } from "./ride-gallery.service.js";
 import { replaceEstablishmentGallery } from "./establishment-gallery.service.js";
 import { replaceRouteGallery } from "./route-gallery.service.js";
+import { replaceMerchandiseGallery } from "./merchandise-gallery.service.js";
 
 function galleryRouter({ proofSecret, readGallery, replaceGallery, resourceName }) {
   const router = Router();
-  router.get("/:id/images", async (req, res) => {
+  if (readGallery) router.get("/:id/images", async (req, res) => {
     const id = validateId(req.params.id);
     validateStrictEmptyQuery(req);
     const actor = req.session?.user ? await currentSessionUser(req.session.user) : null;
@@ -46,3 +47,5 @@ export const establishmentGalleryRouter = ({ proofSecret } = {}) => galleryRoute
   replaceGallery: replaceEstablishmentGallery, resourceName: "el establecimiento solicitado" });
 export const routeGalleryRouter = ({ proofSecret } = {}) => galleryRouter({ proofSecret, readGallery: readRouteGallery,
   replaceGallery: replaceRouteGallery, resourceName: "la ruta solicitada" });
+export const merchandiseGalleryRouter = ({ proofSecret } = {}) => galleryRouter({ proofSecret,
+  replaceGallery: replaceMerchandiseGallery });

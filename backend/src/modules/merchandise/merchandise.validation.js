@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { HttpError } from "../../http/http-error.js";
 
+export function validatePublishedProductImages(images) {
+  const supported = new Set(["image/jpeg", "image/png", "image/webp"]);
+  if (images.filter(image => image.mpi_is_primary).length !== 1 || images.some(image =>
+    image.fil_file_kind !== "image" || !supported.has(image.fil_mime_type) || BigInt(image.fil_size_bytes) <= 0n || BigInt(image.fil_size_bytes) > 4194304n))
+    throw new HttpError(422, "El producto necesita una imagen principal válida y asociaciones compatibles.");
+}
+
 const schema = z.strictObject({
   search: z.string().trim().min(1).refine(value => !value.includes("\0")).optional(),
   category: z.enum(["clothing", "accessories", "complements", "other"]).optional(),
