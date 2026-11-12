@@ -69,6 +69,22 @@ export async function findGpxFile(client, id) {
   return (await client.query("SELECT fil_file_kind,fil_mime_type,fil_size_bytes,fil_width,fil_height FROM public.files WHERE fil_id=$1", [id])).rows[0];
 }
 
+export async function findDownloadableRouteGpx(id, actor) {
+  const { rows } = await pool.query(`SELECT f.fil_storage_locator FROM public.routes r
+    JOIN public.files f ON f.fil_id=r.rte_fil_gpx_id AND f.fil_file_kind='gpx' AND f.fil_mime_type='application/gpx+xml'
+    WHERE r.rte_id=$1 AND (r.rte_publication_status='published' OR $2::text='general_administrator')`, [id, actor.administrativeRole]);
+  return rows[0];
+}
+
+export async function findDownloadableRideGpx(id, actor) {
+  const { rows } = await pool.query(`SELECT f.fil_storage_locator FROM public.organized_rides o
+    JOIN public.routes r ON r.rte_id=o.ord_rte_id
+    JOIN public.files f ON f.fil_id=r.rte_fil_gpx_id AND f.fil_file_kind='gpx' AND f.fil_mime_type='application/gpx+xml'
+    WHERE o.ord_id=$1 AND (o.ord_publication_status='published' OR $2::text='general_administrator'
+      OR ($2::text='establishment_manager' AND o.ord_est_id=$3::bigint))`, [id, actor.administrativeRole, actor.managedEstablishmentId]);
+  return rows[0];
+}
+
 export async function setRouteGpx(client, id, fileId) {
   await client.query("UPDATE public.routes SET rte_fil_gpx_id=$2 WHERE rte_id=$1", [id, fileId]);
 }
