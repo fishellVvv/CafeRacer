@@ -1,4 +1,4 @@
-import { get, put } from "@vercel/blob";
+import { del, get, head, put } from "@vercel/blob";
 import { HttpError } from "../../http/http-error.js";
 
 // Explicit environment-specific credentials prevent an accidental production fallback.
@@ -11,6 +11,14 @@ export function privateBlobStorage(env = process.env) {
     return token;
   }
   return {
+    async metadata(pathname) {
+      const { pathname: actualPath, uploadedAt, etag } = await head(pathname, { token: tokenForEnvironment() });
+      return { pathname: actualPath, uploadedAt, etag };
+    },
+    async remove(pathname, etag) {
+      if (typeof etag !== "string" || etag === "*" || !/^[\x21-\x7e]{1,512}$/u.test(etag)) throw new Error("Invalid blob ETag");
+      await del(pathname, { token: tokenForEnvironment(), ifMatch: etag });
+    },
     async upload(pathname, bytes, mimeType) {
       const token = tokenForEnvironment();
       const result = await put(pathname, bytes, { access: "private", token, contentType: mimeType,

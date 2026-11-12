@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@vercel/blob", () => ({ put: vi.fn(), get: vi.fn() }));
-import { get, put } from "@vercel/blob";
+vi.mock("@vercel/blob", () => ({ put: vi.fn(), get: vi.fn(), head: vi.fn(), del: vi.fn() }));
+import { del, get, head, put } from "@vercel/blob";
 import { privateBlobStorage } from "../src/modules/files/blob-storage.js";
 
 describe("private Blob adapter", () => {
@@ -41,5 +41,21 @@ describe("private Blob adapter", () => {
     for (const env of [{ VERCEL_ENV: "preview" }, {}])
       await expect(privateBlobStorage({ ...env, BLOB_READ_WRITE_TOKEN: "production-token" }).read("x")).rejects.toMatchObject({ status: 503 });
     expect(get).not.toHaveBeenCalled();
+  });
+  it("uses explicit environment tokens for metadata and conditional deletion", async () => {
+    const uploadedAt = new Date();
+    for (const [env, token] of [[{ VERCEL_ENV: "production", BLOB_READ_WRITE_TOKEN: "prod" }, "prod"],
+      [{ VERCEL_ENV: "preview", CAFERACER_BLOB_PREVIEW_READ_WRITE_TOKEN: "preview" }, "preview"],
+      [{ CAFERACER_BLOB_LOCAL_READ_WRITE_TOKEN: "local" }, "local"]]) {
+      head.mockResolvedValueOnce({ pathname: "uploads/a", uploadedAt, etag: "etag", url: "private" });
+      const storage = privateBlobStorage(env);
+      expect(await storage.metadata("uploads/a")).toEqual({ pathname: "uploads/a", uploadedAt, etag: "etag" });
+      expect(head).toHaveBeenLastCalledWith("uploads/a", { token });
+      await storage.remove("uploads/a", "etag");
+      expect(del).toHaveBeenLastCalledWith("uploads/a", { token, ifMatch: "etag" });
+      await expect(storage.remove("uploads/a", "")).rejects.toThrow();
+      await expect(storage.remove("uploads/a", "*")).rejects.toThrow();
+    }
+    await expect(privateBlobStorage({ VERCEL_ENV: "preview", BLOB_READ_WRITE_TOKEN: "prod" }).metadata("x")).rejects.toMatchObject({ status: 503 });
   });
 });
