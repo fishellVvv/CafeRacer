@@ -6,10 +6,11 @@ import { createManagedRoute, routesKey } from "../managedRoutes.js";
 import { initial, labels, parseForm } from "../routeForm.js";
 import shared from "../../workspace.module.css";
 
-export default function CreateRoute({ actor, establishmentId, onAccessError, onCreated, onChecked, blocked }) {
+export default function CreateRoute({ actor, establishmentId, onAccessError, onCreated, onChecked, blocked, onBusy }) {
   const client = useQueryClient(), [values, setValues] = useState(initial), [pending, setPending] = useState(false), [uncertain, setUncertain] = useState(false), [message, setMessage] = useState("");
   const busy = useRef(false), request = useRef(null);
   useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => { onBusy?.(pending || uncertain); return () => onBusy?.(false); }, [onBusy, pending, uncertain]);
   async function submit(event) {
     event.preventDefault(); if (busy.current || uncertain) return;
     const data = parseForm(values);

@@ -24,6 +24,7 @@ function setup(handler, user = actor) {
     if (path === "/api/v1/admin/routes") return Response.json({ items: [local, route] });
     if (path === `/api/v1/admin/routes/${route.id}`) return Response.json(detail);
     if (path === "/api/v1/admin/routes/2") return Response.json({ ...local, fullDescription: null, points: [] });
+    if (path.endsWith("/images")) return Response.json({ items: [] });
     return problem(404);
   });
   vi.stubGlobal("fetch", fetch);

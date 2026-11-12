@@ -1,18 +1,19 @@
-import { authJson, AuthRequestError } from "../../../auth/auth.js";
-import { parseImageGallery } from "../../../imageGalleries.js";
+import { authJson, AuthRequestError } from "../../features/auth/auth.js";
+import { parseImageGallery } from "../../features/imageGalleries.js";
 
-export const galleryKey = (actorId, id) => ["private", "establishment-gallery", actorId, id];
-export const galleryOptions = (actorId, id) => ({ queryKey: galleryKey(actorId, id), meta: { private: true },
+const base = (type, id) => `/api/v1/${type === "route" ? "routes" : "establishments"}/${id}/images`;
+export const galleryKey = (type, actorId, id) => ["private", `${type}-gallery`, actorId, id];
+export const galleryOptions = (type, actorId, id) => ({ queryKey: galleryKey(type, actorId, id), meta: { private: true },
   staleTime: 0, gcTime: 0, retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false,
-  queryFn: ({ signal }) => readGallery(id, signal) });
-export async function readGallery(id, signal) {
-  const { status, data } = await authJson(`/api/v1/establishments/${id}/images`, { signal, headers: { Accept: "application/json" } });
+  queryFn: ({ signal }) => readGallery(type, id, signal) });
+export async function readGallery(type, id, signal) {
+  const { status, data } = await authJson(base(type, id), { signal, headers: { Accept: "application/json" } });
   signal.throwIfAborted();
   if (status !== 200) throw new AuthRequestError();
   return parseImageGallery(data);
 }
-export async function saveGallery(id, images, csrf, signal) {
-  const { status, data } = await authJson(`/api/v1/establishments/${id}/images`, { method: "PUT", signal,
+export async function saveGallery(type, id, images, csrf, signal) {
+  const { status, data } = await authJson(base(type, id), { method: "PUT", signal,
     headers: { Accept: "application/json", "Content-Type": "application/json", "X-CSRF-Token": csrf }, body: JSON.stringify({ images }) }, { mutation: true });
   signal.throwIfAborted();
   try { if (status !== 200) throw new Error(); return parseImageGallery(data); }

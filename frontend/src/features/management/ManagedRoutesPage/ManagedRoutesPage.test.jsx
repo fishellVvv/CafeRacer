@@ -23,6 +23,7 @@ function setup(handler, sessionActor = actor, entries = ["/gestion/establecimien
     const result = await handler?.(path, options); if (result) return result;
     if (path === base) return Response.json({ items: [route] });
     if (path === `${base}/${route.id}`) return Response.json(detail);
+    if (path.endsWith("/images")) return Response.json({ items: [] });
     return problem(404);
   });
   vi.stubGlobal("fetch", fetch);

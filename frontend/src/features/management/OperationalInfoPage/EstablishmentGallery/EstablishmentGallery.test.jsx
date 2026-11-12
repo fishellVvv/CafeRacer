@@ -5,7 +5,7 @@ import { createMemoryRouter, createRoutesFromElements, RouterProvider } from "re
 import { afterEach, expect, it, vi } from "vitest";
 import { routeElements } from "../../../../app/App/routeElements.jsx";
 import { anonymousSession, replaceSession } from "../../../auth/session.js";
-import { galleryKey } from "./gallery.js";
+import { galleryKey } from "../../../../components/ManagedImageGallery/gallery.js";
 
 const manager = { id: "8", name: "Gestor", administrativeRole: "establishment_manager", managedEstablishmentId: "7" };
 const admin = { id: "9", name: "Admin", administrativeRole: "general_administrator", managedEstablishmentId: null };
@@ -209,7 +209,7 @@ it("aborta la intención si cambia la sesión mientras se obtiene CSRF", async (
   fireEvent.submit(await selectFile()); await waitFor(() => expect(finish).toBeTypeOf("function"));
   await act(async () => { await replaceSession(client, anonymousSession); });
   await act(async () => finish(Response.json({ csrfToken: token })));
-  await waitFor(() => expect(screen.queryByLabelText("Nueva imagen")).not.toBeInTheDocument()); expect(client.getQueryData(galleryKey(manager.id, "7"))).toBeUndefined();
+  await waitFor(() => expect(screen.queryByLabelText("Nueva imagen")).not.toBeInTheDocument()); expect(client.getQueryData(galleryKey("establishment", manager.id, "7"))).toBeUndefined();
   expect(fetch.mock.calls.some(([path]) => path === uploads)).toBe(false); expect(writes(fetch)).toHaveLength(0);
 });
 
@@ -219,5 +219,5 @@ it("separa establecimientos y descarta una respuesta tardía del contexto anteri
   await act(async () => { await router.navigate("/gestion/establecimientos/9/informacion"); });
   expect(await screen.findByText("No hay imágenes asociadas.")).toBeVisible();
   await act(async () => finish(Response.json({ items: initial })));
-  expect(screen.queryByRole("img")).not.toBeInTheDocument(); expect(client.getQueryData(galleryKey(admin.id, "7"))).toBeUndefined();
+  expect(screen.queryByRole("img")).not.toBeInTheDocument(); expect(client.getQueryData(galleryKey("establishment", admin.id, "7"))).toBeUndefined();
 });
