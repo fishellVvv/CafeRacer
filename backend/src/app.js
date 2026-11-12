@@ -18,6 +18,7 @@ import { requestLimitRepository } from "./security/request-limits.repository.js"
 import { accountRequestLimits, accountRequestLimitErrors } from "./middleware/account-request-limits.js";
 import { vercelBoundary } from "./security/vercel-boundary.js";
 import { filesRouter } from "./modules/files/files.routes.js";
+import { imageContentRouter } from "./modules/files/image-content.routes.js";
 import { eventGalleryRouter, rideGalleryRouter, establishmentGalleryRouter, routeGalleryRouter, merchandiseGalleryRouter } from "./modules/files/event-gallery.routes.js";
 
 export function createApp({ sessionConfig, sessionPool = pool, sessionStore, requestLimiter = createRequestLimiter(requestLimitRepository(sessionPool)), vercelEnvironment, fileStorage, fileProofSecret } = {}) {
@@ -58,6 +59,7 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore, req
   app.use("/api/v1/parking-blocks", parkingReservationsRouter);
   app.use("/api/v1/me/reservations", ownReservationsRouter);
   app.use("/api/v1/files", filesRouter({ storage: fileStorage, proofSecret: fileProofSecret, sessionSecret: sessionConfig?.secret }));
+  app.use("/api/v1/images", imageContentRouter({ storage: fileStorage }));
   app.use(express.json());
 
   app.get("/api/v1/health", (req, res) => {

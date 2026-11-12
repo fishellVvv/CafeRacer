@@ -5,7 +5,8 @@ const resources = {
     images: "establishment_images", prefix: "esi", parent: "esi_est_id" },
   route: { table: "routes", id: "rte_id", establishment: "rte_est_responsible_id", publication: "rte_publication_status",
     images: "route_images", prefix: "rti", parent: "rti_rte_id" },
-  merchandise: { images: "merchandise_product_images", prefix: "mpi", parent: "mpi_mpr_id" },
+  merchandise: { table: "merchandise_products", id: "mpr_id", publication: "mpr_publication_status",
+    images: "merchandise_product_images", prefix: "mpi", parent: "mpi_mpr_id" },
   event: { table: "events", id: "evt_id", establishment: "evt_est_id", publication: "evt_publication_status",
     images: "event_images", prefix: "evi", parent: "evi_evt_id" },
   ride: { table: "organized_rides", id: "ord_id", establishment: "ord_est_id", publication: "ord_publication_status",
@@ -27,6 +28,20 @@ export const readEventGallery = (id, actor) => readGallery("event", id, actor);
 export const readRideGallery = (id, actor) => readGallery("ride", id, actor);
 export const readEstablishmentGallery = (id, actor) => readGallery("establishment", id, actor);
 export const readRouteGallery = (id, actor) => readGallery("route", id, actor);
+
+export async function findAccessibleImage(type, resourceId, fileId, actor) {
+  const r = resources[type];
+  const managerCondition = r.establishment ? `OR ($3::text='establishment_manager' AND resource.${r.establishment}=$4::bigint)` : "";
+  const { rows } = await pool.query(`SELECT f.fil_storage_locator,f.fil_mime_type FROM public.${r.table} resource
+    JOIN public.${r.images} image ON image.${r.parent}=resource.${r.id}
+    JOIN public.files f ON f.fil_id=image.${r.prefix}_fil_id
+    WHERE resource.${r.id}=$1 AND f.fil_id=$2 AND f.fil_file_kind='image'
+      AND f.fil_mime_type IN ('image/jpeg','image/png','image/webp')
+      AND (${r.publicCondition ?? `resource.${r.publication}='published'`} OR $3::text='general_administrator' ${managerCondition})`,
+  r.establishment ? [resourceId, fileId, actor?.administrativeRole ?? null, actor?.managedEstablishmentId ?? null]
+    : [resourceId, fileId, actor?.administrativeRole ?? null]);
+  return rows[0];
+}
 
 export async function listGalleryImages(client, type, id) {
   const r = resources[type];

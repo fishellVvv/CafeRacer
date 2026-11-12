@@ -24,6 +24,8 @@ export function sessionBoundary({ config, pool, store } = {}) {
       /^\/api\/v1\/establishments\/[^/?]+\/operational-info\/?(?:\?|$)/i.test(req.originalUrl) ||
       (/^\/api\/v1\/(?:establishments|routes)\/[^/?]+\/images\/?(?:\?|$)/i.test(req.originalUrl) &&
         /(?:^|;\s*)(?:caferacer\.sid|__Host-caferacer\.sid)=/u.test(req.headers.cookie ?? '')) ||
+      (/^\/api\/v1\/images\/[^/?]+\/content\/?(?:\?|$)/i.test(req.originalUrl) &&
+        /(?:^|;\s*)(?:caferacer\.sid|__Host-caferacer\.sid)=/u.test(req.headers.cookie ?? '')) ||
       /^\/api\/v1\/(?:events|organized-rides)\/[^/?]+\/images\/?(?:\?|$)/i.test(req.originalUrl) ||
       /^\/api\/v1\/me\/reservations(?:\/|\?|$)/i.test(req.originalUrl) ||
       /^\/api\/v1\/admin(?:\/|\?|$)/i.test(req.originalUrl);
