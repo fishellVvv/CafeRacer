@@ -23,7 +23,7 @@ export async function listRoutePoints(id, client = pool) {
   return rows;
 }
 
-const managedFields = `${routeSummaryFields}, rte_full_description, rte_publication_status, rte_est_origin_id, rte_est_responsible_id`;
+const managedFields = `${routeSummaryFields}, rte_full_description, rte_publication_status, rte_est_origin_id, rte_est_responsible_id, rte_fil_gpx_id`;
 
 export async function listManagedRoutes(originId) {
   const { rows } = await pool.query(`SELECT ${managedFields} FROM public.routes
@@ -51,6 +51,26 @@ export async function insertRoute(client, data, originId) {
 export async function lockManagedRoute(client, id) {
   const { rows } = await client.query(`SELECT ${managedFields} FROM public.routes WHERE rte_id=$1 FOR UPDATE`, [id]);
   return rows[0];
+}
+
+export async function findGpxSourceRoutes(client, fileId, context) {
+  const { rows } = await client.query(`SELECT rte_id,rte_est_responsible_id,rte_publication_status,rte_fil_gpx_id
+    FROM public.routes WHERE rte_fil_gpx_id=$1 AND ($2::text='general_administrator' OR
+      ($2::text='establishment_manager' AND rte_est_responsible_id=$3::bigint))`,
+  [fileId, context.administrativeRole, context.managedEstablishmentId]);
+  return rows;
+}
+
+export async function findGpxRouteRoot(client, id) {
+  return (await client.query("SELECT rte_id,rte_est_responsible_id,rte_publication_status,rte_fil_gpx_id FROM public.routes WHERE rte_id=$1", [id])).rows[0];
+}
+
+export async function findGpxFile(client, id) {
+  return (await client.query("SELECT fil_file_kind,fil_mime_type,fil_size_bytes,fil_width,fil_height FROM public.files WHERE fil_id=$1", [id])).rows[0];
+}
+
+export async function setRouteGpx(client, id, fileId) {
+  await client.query("UPDATE public.routes SET rte_fil_gpx_id=$2 WHERE rte_id=$1", [id, fileId]);
 }
 
 export async function hasProtectedRide(client, id) {

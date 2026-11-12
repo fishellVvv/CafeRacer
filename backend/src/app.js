@@ -19,6 +19,7 @@ import { accountRequestLimits, accountRequestLimitErrors } from "./middleware/ac
 import { vercelBoundary } from "./security/vercel-boundary.js";
 import { filesRouter } from "./modules/files/files.routes.js";
 import { imageContentRouter } from "./modules/files/image-content.routes.js";
+import { routeGpxRouter } from "./modules/routes/route-gpx.routes.js";
 import { eventGalleryRouter, rideGalleryRouter, establishmentGalleryRouter, routeGalleryRouter, merchandiseGalleryRouter } from "./modules/files/event-gallery.routes.js";
 
 export function createApp({ sessionConfig, sessionPool = pool, sessionStore, requestLimiter = createRequestLimiter(requestLimitRepository(sessionPool)), vercelEnvironment, fileStorage, fileProofSecret } = {}) {
@@ -44,6 +45,7 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore, req
   app.use("/api/v1/establishments", establishmentGalleryRouter({ proofSecret: fileProofSecret }));
   app.use("/api/v1/establishments", establishmentsRouter);
   app.use("/api/v1/routes", routeGalleryRouter({ proofSecret: fileProofSecret }));
+  app.use("/api/v1/routes", routeGpxRouter({ proofSecret: fileProofSecret }));
   app.use("/api/v1/routes", routesRouter);
   app.use("/api/v1/admin/routes", adminRoutesRouter);
   app.use("/api/v1/activities", activitiesRouter);
