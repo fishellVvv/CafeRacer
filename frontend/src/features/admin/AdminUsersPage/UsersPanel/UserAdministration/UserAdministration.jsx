@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCsrf } from "../../../../auth/auth.js";
 import { sessionKey } from "../../../../auth/session.js";
-import { activateAccount, detailKey, detailOptions, roleLabels, updateAdministration, usersKey, validateAdministration } from "../../users.js";
+import { activateAccount, deactivateAccount, detailKey, detailOptions, roleLabels, updateAdministration, usersKey, validateAdministration } from "../../users.js";
 import styles from "../../../../workspace.module.css";
 
 export default function UserAdministration({ actor, userId, onAccessError, onLockChange }) {
@@ -13,7 +13,7 @@ export default function UserAdministration({ actor, userId, onAccessError, onLoc
   const source = client.getQueryData(sessionKey);
   const user = query.data, own = actor.id === userId;
   const role = draft?.role ?? user?.administrativeRole ?? "", establishment = draft?.establishment ?? user?.managedEstablishmentId ?? "";
-  const activating = proposal?.action === "activate";
+  const activating = proposal?.action === "activate", deactivating = proposal?.action === "deactivate";
   useEffect(() => { onLockChange(mode !== "editing"); }, [mode, onLockChange]);
   useEffect(() => () => { request.current?.abort(); onLockChange(false); }, [onLockChange]);
   useEffect(() => {
@@ -32,6 +32,9 @@ export default function UserAdministration({ actor, userId, onAccessError, onLoc
     const key = [...usersKey(actor.id), "list"];
     client.setQueriesData({ queryKey: key }, data => data ? { ...data, items: data.items.map(item => item.id === userId ? updated : item) } : data);
     void client.invalidateQueries({ queryKey: key });
+  }
+  function invalidateRelated() {
+    void client.invalidateQueries({ predicate: query => query.queryKey[0] === "private" && query.queryKey[2] === actor.id && query.queryKey[1] !== "adminUsers" });
   }
   function review(event) {
     event.preventDefault();
@@ -57,12 +60,13 @@ export default function UserAdministration({ actor, userId, onAccessError, onLoc
       const csrfToken = await getCsrf({ signal: controller.signal });
       if (!current()) return;
       const options = { csrfToken, signal: controller.signal };
-      const updated = activating ? await activateAccount(userId, options) : await updateAdministration(userId, proposal, options);
+      const updated = activating ? await activateAccount(userId, options) : deactivating ? await deactivateAccount(userId, options) : await updateAdministration(userId, proposal, options);
       if (!current()) return;
-      updateCaches(updated); setDraft(null); setProposal(null); setMode("editing"); setErrors({});
+      updateCaches(updated); if (deactivating) invalidateRelated(); setDraft(null); setProposal(null); setMode("editing"); setErrors({});
       setFeedback({ kind: "success", text: activating
         ? "Cuenta activada. La persona titular deberá iniciar sesión de nuevo; no se han restaurado reservas ni sesiones anteriores."
-        : "Rol y asignación actualizados. Las sesiones anteriores de esta cuenta se han invalidado." });
+        : deactivating ? "Cuenta desactivada. Se han invalidado sus sesiones y cancelado las reservas futuras confirmadas con los reintegros correspondientes."
+          : "Rol y asignación actualizados. Las sesiones anteriores de esta cuenta se han invalidado." });
     } catch (error) {
       if (!current()) return;
       if ([401, 403].includes(error.status)) { await onAccessError(error.status, session); return; }
@@ -71,10 +75,11 @@ export default function UserAdministration({ actor, userId, onAccessError, onLoc
         ? "No se ha podido confirmar el resultado. Comprueba el estado de la cuenta antes de volver a modificarla."
         : error.status === 404 ? "La cuenta ya no está disponible. Comprueba sus datos antes de continuar."
           : error.status === 409 ? activating ? "La cuenta ya está activa. Comprueba su estado antes de continuar."
+            : deactivating ? "La cuenta ha cambiado o la desactivación entra en conflicto con la protección administrativa. Comprueba su estado."
             : "El cambio entra en conflicto con la protección de administradores generales. No se ha aplicado."
             : error.status === 422 ? "El servidor ha rechazado los datos. Revisa el rol y que el establecimiento exista."
               : "No se ha podido preparar el cambio. Revisa la conexión y vuelve a intentarlo." });
-      if (error.status === 404 || (activating && error.status === 409)) setMode("uncertain");
+      if (error.status === 404 || ((activating || deactivating) && error.status === 409)) setMode("uncertain");
     } finally { busy.current = false; }
   }
   async function check() {
@@ -84,7 +89,7 @@ export default function UserAdministration({ actor, userId, onAccessError, onLoc
     const result = await query.refetch(); busy.current = false;
     if (client.getQueryData(sessionKey) !== session || client.getQueryCache().find({ queryKey: detailKey(actor.id, userId), exact: true }) !== cached) return;
     if (result.isSuccess) {
-      updateCaches(result.data); setDraft(null); setProposal(null); setErrors({}); setMode("editing");
+      updateCaches(result.data); if (deactivating) invalidateRelated(); setDraft(null); setProposal(null); setErrors({}); setMode("editing");
       setFeedback({ kind: "success", text: "Estado actual comprobado con el servidor. Revisa los datos antes de realizar otro cambio." });
     }
   }
@@ -129,6 +134,10 @@ export default function UserAdministration({ actor, userId, onAccessError, onLoc
             </fieldset>
             {mode === "editing" && <div className={styles.actions}>
               <button type="submit" className={styles.button} disabled={own || query.isFetching}>Revisar cambios</button>
+              {user.active && !own && <button type="button" className={styles.secondary} disabled={query.isFetching} onClick={() => {
+                if (busy.current) return;
+                setErrors({}); setFeedback(null); setProposal({ action: "deactivate" }); setMode("confirming");
+              }}>Desactivar cuenta</button>}
               {!user.active && <button type="button" className={styles.secondary} disabled={query.isFetching} onClick={() => {
                 if (busy.current) return;
                 setErrors({}); setFeedback(null); setProposal({ action: "activate" }); setMode("confirming");
@@ -136,14 +145,17 @@ export default function UserAdministration({ actor, userId, onAccessError, onLoc
             </div>}
           </form>
           {(mode === "confirming" || mode === "saving") && <section className={styles.confirmation} aria-labelledby="confirm-administration-title">
-            <h3 id="confirm-administration-title">{activating ? "Confirmar activación de cuenta" : "Confirmar cambio de administración"}</h3>
+            <h3 id="confirm-administration-title">{activating ? "Confirmar activación de cuenta" : deactivating ? "Confirmar desactivación de cuenta" : "Confirmar cambio de administración"}</h3>
             <p>Cuenta: {user.name} {user.lastName} ({user.email}).</p>
             {activating ? <p>La cuenta recuperará el acceso con su rol y establecimiento actuales. Deberá iniciar sesión de nuevo. No se restaurarán reservas ni sesiones anteriores.</p>
+              : deactivating ? <><p>La cuenta perderá el acceso a las funciones privadas y se invalidarán sus sesiones.</p>
+                <p>Se cancelarán automáticamente sus reservas confirmadas cuyo inicio sea estrictamente posterior al instante de desactivación y se devolverán los créditos históricos consumidos.</p>
+                <p>Se conservarán las reservas ya iniciadas, las históricas y los movimientos de créditos. La reactivación posterior no restaurará reservas canceladas.</p></>
               : <><p>Rol: {roleLabels[user.administrativeRole ?? ""]} → {roleLabels[proposal.administrativeRole ?? ""]}.</p>
                 <p>Establecimiento: {user.managedEstablishmentId ?? "Sin asignación"} → {proposal.managedEstablishmentId ?? "Sin asignación"}.</p>
                 <p>Las sesiones de esta cuenta dejarán de ser válidas y deberá iniciar sesión de nuevo.</p></>}
             <div className={styles.actions}>
-              <button ref={confirm} type="button" className={styles.button} disabled={mode === "saving"} onClick={save}>{activating ? "Confirmar activación" : "Confirmar cambios"}</button>
+              <button ref={confirm} type="button" className={styles.button} disabled={mode === "saving"} onClick={save}>{activating ? "Confirmar activación" : deactivating ? "Confirmar desactivación" : "Confirmar cambios"}</button>
               <button type="button" className={styles.secondary} disabled={mode === "saving"} onClick={() => { setMode("editing"); setProposal(null); }}>Volver al formulario</button>
             </div>
           </section>}

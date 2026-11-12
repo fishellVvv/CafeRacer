@@ -63,3 +63,12 @@ export async function activateAccount(id, { csrfToken, signal }) {
   if (status !== 200 || !isAdminUser(data) || data.id !== id || !data.active) throw new AuthRequestError(undefined, { uncertain: true });
   return data;
 }
+
+export async function deactivateAccount(id, { csrfToken, signal }) {
+  const { status, data } = await authJson(`/api/v1/admin/users/${id}/deactivate`, { method: "POST", signal,
+    headers: { Accept: "application/json", "X-CSRF-Token": csrfToken },
+  }, { mutation: true });
+  signal.throwIfAborted();
+  if (status !== 200 || !isAdminUser(data) || data.id !== id || data.active) throw new AuthRequestError(undefined, { uncertain: true });
+  return data;
+}

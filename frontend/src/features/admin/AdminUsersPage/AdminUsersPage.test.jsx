@@ -14,7 +14,7 @@ const target = { id: "9223372036854775807", name: "Eva", lastName: "Ríos", emai
 const self = { ...target, ...actor, email: "ana@example.test", active: true };
 const problem = (status, errors) => Response.json({ status, detail: "private-marker", errors }, { status, headers: { "Content-Type": "application/problem+json" } });
 const collection = (items, page = 1, hasNextPage = false) => Response.json({ items, pagination: { page, pageSize: 20, hasNextPage } });
-let client, fetch, stored, sessionResponse, listResponse, detailResponse, patchResponse, activationResponse;
+let client, fetch, stored, sessionResponse, listResponse, detailResponse, patchResponse, activationResponse, deactivationResponse, csrfResponse;
 const page = () => render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
 const selectTarget = async () => userEvent.setup().click(await screen.findByRole("button", { name: "Ver cuenta de Eva Ríos" }));
 const form = () => within(screen.getByRole("form", { name: "Administración de la cuenta" }));
@@ -24,6 +24,7 @@ const review = async () => userEvent.setup().click(form().getByRole("button", { 
 const confirm = async () => userEvent.setup().click(screen.getByRole("button", { name: "Confirmar cambios" }));
 const mutations = () => fetch.mock.calls.filter(([, options]) => options.method === "PATCH");
 const activations = () => fetch.mock.calls.filter(([url]) => url.endsWith("/activate"));
+const deactivations = () => fetch.mock.calls.filter(([url]) => url.endsWith("/deactivate"));
 async function reviewActivation() {
   await selectTarget(); await screen.findByRole("form", { name: "Administración de la cuenta" });
   await userEvent.setup().click(screen.getByRole("button", { name: "Activar cuenta", exact: true }));
@@ -40,11 +41,14 @@ beforeEach(() => {
   detailResponse = id => Response.json(id === actor.id ? self : stored);
   patchResponse = options => { stored = { ...stored, ...JSON.parse(options.body) }; return Response.json(stored); };
   activationResponse = () => { stored = { ...stored, active: true }; return Response.json(stored); };
+  deactivationResponse = () => { stored = { ...stored, active: false }; return Response.json(stored); };
+  csrfResponse = () => Response.json({ csrfToken: csrf });
   fetch = vi.fn(async (url, options = {}) => {
     if (url === "/api/v1/auth/session") return sessionResponse();
-    if (url === "/api/v1/auth/csrf") return Response.json({ csrfToken: csrf });
+    if (url === "/api/v1/auth/csrf") return csrfResponse();
     if (url === "/api/v1/auth/logout") return new Response(null, { status: 204 });
     if (url.endsWith("/activate")) return activationResponse();
+    if (url.endsWith("/deactivate")) return deactivationResponse();
     if (options.method === "PATCH") return patchResponse(options);
     if (url.startsWith("/api/v1/admin/users?")) return listResponse(Number(new URL(url, window.location.origin).searchParams.get("page")));
     if (url.startsWith("/api/v1/admin/users/")) return detailResponse(url.split("/").at(-1));
@@ -231,4 +235,79 @@ describe("IF-27 / CU-24 user administration with controlled HTTP", () => {
     expect(client.getQueryData(detailKey(actor.id, target.id)).active).toBe(true); expect(role()).toBeEnabled();
     expect(activations()).toHaveLength(1); expect(mutations()).toHaveLength(0); expect(screen.queryByText("private-marker")).not.toBeInTheDocument();
   });
+  it("requires explicit deactivation, preserves role, updates both views and permits reactivation", async () => {
+    stored = { ...target, active: true }; const invalidate = vi.spyOn(client, "invalidateQueries"); page(); await selectTarget();
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Desactivar cuenta" }));
+    expect(screen.getByText(/inicio sea estrictamente posterior al instante de desactivación/u)).toBeVisible();
+    expect(screen.getByText(/Se conservarán las reservas ya iniciadas, las históricas y los movimientos/u)).toBeVisible();
+    expect(screen.getByText(/se invalidarán sus sesiones/u)).toBeVisible();
+    expect(deactivations()).toHaveLength(0);
+    const button = screen.getByRole("button", { name: "Confirmar desactivación" }); fireEvent.click(button); fireEvent.click(button);
+    expect(await screen.findByText(/Cuenta desactivada\./u)).toBeVisible();
+    expect(deactivations()).toHaveLength(1); expect(deactivations()[0][1].body).toBeUndefined();
+    expect(deactivations()[0][1].headers["X-CSRF-Token"]).toBe(csrf);
+    expect(client.getQueryData(detailKey(actor.id, target.id))).toEqual({ ...target, active: false });
+    expect(invalidate.mock.calls.some(([options]) => typeof options.predicate === "function" &&
+      options.predicate({ queryKey: ["private", "parking", actor.id] }) && !options.predicate({ queryKey: ["private", "parking", "99"] }))).toBe(true);
+    await waitFor(() => expect(client.getQueryData(listKey(actor.id, 1)).items[0].active).toBe(false));
+    expect(role()).toHaveValue("establishment_manager"); expect(establishment()).toHaveValue(target.managedEstablishmentId);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Activar cuenta" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Confirmar activación" }));
+    expect(await screen.findByText(/Cuenta activada\./u)).toBeVisible(); expect(activations()).toHaveLength(1);
+  });
+  it("never offers self-deactivation", async () => {
+    page(); await userEvent.setup().click(await screen.findByRole("button", { name: "Ver cuenta de Ana Ríos" }));
+    await screen.findByRole("form", { name: "Administración de la cuenta" });
+    expect(screen.queryByRole("button", { name: "Desactivar cuenta" })).not.toBeInTheDocument();
+  });
+  it.each([409, 404])("requires inspection after deactivation rejection %s", async status => {
+    stored = { ...target, active: true }; deactivationResponse = () => problem(status);
+    page(); await selectTarget(); await userEvent.setup().click(await screen.findByRole("button", { name: "Desactivar cuenta" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Confirmar desactivación" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(status === 409 ? "conflicto" : "no está disponible");
+    expect(role()).toBeDisabled(); await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar cuenta" }));
+    expect(await screen.findByText(/Estado actual comprobado/u)).toBeVisible(); expect(deactivations()).toHaveLength(1);
+  });
+  it("keeps uncertain deactivation protected through a failed GET and checks again without another POST", async () => {
+    stored = { ...target, active: true };
+    deactivationResponse = () => { stored = { ...stored, active: false }; throw new TypeError("private-marker"); };
+    page(); await selectTarget(); await userEvent.setup().click(await screen.findByRole("button", { name: "Desactivar cuenta" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Confirmar desactivación" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido confirmar el resultado");
+    detailResponse = () => problem(503); await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar cuenta" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido consultar");
+    expect(screen.getByRole("button", { name: "Ver cuenta de Ana Ríos" })).toBeDisabled();
+    detailResponse = () => Response.json(stored); await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar cuenta" }));
+    await screen.findByText(/Estado actual comprobado/u); expect(client.getQueryData(detailKey(actor.id, target.id)).active).toBe(false);
+    expect(deactivations()).toHaveLength(1); expect(screen.queryByText("private-marker")).not.toBeInTheDocument();
+  });
+  it("does not send deactivation when the session changes while obtaining CSRF", async () => {
+    stored = { ...target, active: true }; let resolve;
+    csrfResponse = () => new Promise(done => { resolve = done; });
+    page(); await selectTarget(); await userEvent.setup().click(await screen.findByRole("button", { name: "Desactivar cuenta" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Confirmar desactivación" }));
+    await waitFor(() => expect(resolve).toBeTypeOf("function"));
+    await act(async () => { await replaceSession(client, anonymousSession); });
+    await act(async () => resolve(Response.json({ csrfToken: csrf })));
+    expect(deactivations()).toHaveLength(0); expect(client.getQueryData(detailKey(actor.id, target.id))).toBeUndefined();
+  });
+
+  it.each([401, 403])("clears private data after a %s deactivation rejection", async status => {
+    stored = { ...target, active: true }; deactivationResponse = () => problem(status);
+    page(); await selectTarget(); await userEvent.setup().click(await screen.findByRole("button", { name: "Desactivar cuenta" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Confirmar desactivación" }));
+    if (status === 401) await screen.findByRole("form", { name: "Inicio de sesión" });
+    else expect(await screen.findByRole("alert")).toHaveTextContent("Acceso denegado");
+    expect(client.getQueryData(detailKey(actor.id, target.id))).toBeUndefined(); expect(deactivations()).toHaveLength(1);
+  });
+
+  it("treats an invalid successful deactivation response as uncertain", async () => {
+    stored = { ...target, active: true }; deactivationResponse = () => Response.json(stored);
+    page(); await selectTarget(); await userEvent.setup().click(await screen.findByRole("button", { name: "Desactivar cuenta" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Confirmar desactivación" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido confirmar el resultado");
+    expect(screen.getByRole("button", { name: "Ver cuenta de Ana Ríos" })).toBeDisabled();
+    expect(deactivations()).toHaveLength(1); expect(screen.getByRole("button", { name: "Comprobar cuenta" })).toBeVisible();
+  });
+
 });
