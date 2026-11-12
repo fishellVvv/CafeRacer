@@ -1,7 +1,8 @@
+import { validateConfirmationBody } from "../reservations/reservations.validation.js";
 import { HttpError } from "../../http/http-error.js";
 import { validateId, validateEmptyQuery } from "../../http/validation.js";
 import { validateAvailabilityQuery, validateParkingBody } from "./parking.validation.js";
-import { getParkingAvailability, getManagedParking, saveParkingBlock, ParkingError } from "./parking.service.js";
+import { getParkingAvailability, getManagedParking, saveParkingBlock, cancelParkingBlock, ParkingError } from "./parking.service.js";
 
 export async function getAvailability(req, res) {
   const establishmentId = validateId(req.params.establishmentId), date = validateAvailabilityQuery(req);
@@ -32,6 +33,16 @@ export async function saveBlock(req, res) {
     req.session = null;
     parkingError(error);
   }
+}
+
+export async function cancelBlock(req, res) {
+  const establishmentId = validateId(req.params.establishmentId), blockId = validateId(req.params.blockId);
+  validateEmptyQuery(req);
+  const hasBody = req.headers["transfer-encoding"] !== undefined || Number(req.headers["content-length"]) > 0;
+  if (hasBody && !req.is("application/json")) throw new HttpError(415, "Se requiere contenido JSON cuando se envía un cuerpo.");
+  validateConfirmationBody(req.body);
+  try { res.json(await cancelParkingBlock(req.session?.user, req.sessionID, establishmentId, blockId)); }
+  catch (error) { req.session = null; parkingError(error); }
 }
 
 function parkingError(error) {

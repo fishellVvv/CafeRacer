@@ -1,10 +1,12 @@
 import { pool } from "../../db/pool.js";
 import { currentSessionUser, isSessionContext } from "../auth/auth.service.js";
-import { findSessionUser } from "../users/users.repository.js";
+import { findSessionUser, lockAdministrationUserSet } from "../users/users.repository.js";
 import { lockAdministrativeContext, ProfileAuthenticationError } from "../users/users.service.js";
-import { recordParkingChange } from "../audit/audit.service.js";
+import { recordParkingChange, recordParkingCancellation } from "../audit/audit.service.js";
 import { findParkingEstablishment, lockParkingEstablishments, listParkingBlocks, findParkingBlock,
-  lockParkingBlock, parkingIntervalIsOrdered, sameParkingSchedule, insertParkingBlock, updateParkingBlock } from "./parking.repository.js";
+  lockParkingBlock, listConfirmedParkingReservations, cancelParkingIfOpen, cancelParkingReservations, parkingBeforeEnd, parkingIntervalIsOrdered, sameParkingSchedule, insertParkingBlock, updateParkingBlock } from "./parking.repository.js";
+import { lockReservationAccounts } from "../activities/activities.repository.js";
+import { refundReservationCredits } from "../credits/credits.service.js";
 import { toParkingBlock } from "./parking.mapper.js";
 
 export class ParkingError extends Error {
@@ -82,4 +84,52 @@ export async function saveParkingBlock(context, sid, establishmentId, changes, b
     }
     throw error;
   } finally { client.release(); }
+}
+
+class ParkingCancellationRootsChanged extends Error {}
+
+export async function cancelParkingBlock(context, sid, establishmentId, blockId) {
+  authorizeManagement(await activeParkingUser(context), establishmentId);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+      const establishments = await lockParkingEstablishments(client, [establishmentId]);
+      const discovered = await listConfirmedParkingReservations(client, blockId);
+      const users = [...new Set([context.id, ...discovered.map(row => row.rsv_usr_id)])]
+        .sort((a, b) => BigInt(a) < BigInt(b) ? -1 : BigInt(a) > BigInt(b) ? 1 : 0);
+      await lockAdministrationUserSet(client, users);
+      const { validSession } = await lockAdministrativeContext(client, context, sid, context.id);
+      authorizeManagement(context, establishmentId);
+      if (!establishments.length) throw new ParkingError("notFound");
+      const block = await lockParkingBlock(client, establishmentId, blockId);
+      if (!block) throw new ParkingError("notFound");
+      const confirmed = await listConfirmedParkingReservations(client, blockId, true);
+      if (confirmed.some(row => !users.includes(row.rsv_usr_id))) throw new ParkingCancellationRootsChanged();
+      const affectedUsers = [...new Set(confirmed.map(row => row.rsv_usr_id))];
+      const accounts = await lockReservationAccounts(client, affectedUsers);
+      if (accounts.length !== affectedUsers.length) throw new Error("Missing reservation credit account");
+      if (!await cancelParkingIfOpen(client, establishmentId, blockId)) throw new ParkingError("conflict");
+      const cancelled = await cancelParkingReservations(client, blockId);
+      if (cancelled.length !== confirmed.length) throw new Error("Reservation set changed during cancellation");
+      for (const row of cancelled) await refundReservationCredits(client, row.rsv_id);
+      await recordParkingCancellation(client, context.id, blockId);
+      if (!await parkingBeforeEnd(client, blockId)) throw new ParkingError("conflict");
+      if (!validSession()) throw new ProfileAuthenticationError();
+      const result = toParkingBlock(await findParkingBlock(establishmentId, blockId, client));
+      await client.query("COMMIT");
+      return result;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      if (error instanceof ProfileAuthenticationError) {
+        if ((await findSessionUser(context.id))?.usr_active === false) throw new ParkingError("forbidden");
+        throw new ParkingError("authentication");
+      }
+      if (error instanceof ParkingCancellationRootsChanged || ["40001", "40P01"].includes(error.code)) {
+        if (attempt < 2) continue;
+        throw new ParkingError("conflict");
+      }
+      throw error;
+    } finally { client.release(); }
+  }
 }

@@ -41,6 +41,11 @@ export async function recordParkingChange(client, actorId, previous, updated) {
     newValues: Object.fromEntries(fields.map(field => [field, updated[field]])) });
 }
 
+export async function recordParkingCancellation(client, actorId, blockId) {
+  await insertParkingOperation(client, { actorId, blockId, operationType: "cancel",
+    previousValues: { cancelled: false }, newValues: { cancelled: true } });
+}
+
 export async function recordCreditAdjustment(client, actorId, movement, increase) {
   // The immutable movement already explains the amount, reason, comment and resulting balance.
   await insertCreditOperation(client, { actorId, movementId: movement.cmv_id,

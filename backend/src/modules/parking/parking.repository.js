@@ -66,3 +66,23 @@ export async function updateParkingBlock(client, blockId, data) {
     pbl_ends_at=$4,pbl_capacity=$5,pbl_credit_cost=$6 WHERE pbl_id=$1`,
   [blockId, data.establishmentId, data.startsAt, data.endsAt, data.capacity, data.creditCost]);
 }
+
+export async function listConfirmedParkingReservations(client, blockId, lock = false) {
+  return (await client.query(`SELECT rsv_id,rsv_usr_id FROM public.reservations WHERE rsv_pbl_id=$1 AND rsv_status='confirmed'
+    ORDER BY rsv_id ASC${lock ? " FOR UPDATE" : ""}`, [blockId])).rows;
+}
+
+export async function cancelParkingIfOpen(client, establishmentId, blockId) {
+  return (await client.query(`UPDATE public.parking_blocks SET pbl_cancelled=true
+    WHERE pbl_id=$1 AND pbl_est_id=$2 AND NOT pbl_cancelled AND pbl_ends_at>clock_timestamp() RETURNING pbl_id`, [blockId, establishmentId])).rowCount === 1;
+}
+
+export async function cancelParkingReservations(client, blockId) {
+  return (await client.query(`UPDATE public.reservations SET rsv_status='cancelled',rsv_cancelled_at=clock_timestamp(),
+    rsv_cancellation_origin='resource_cancellation',rsv_usr_cancelled_by_id=NULL
+    WHERE rsv_pbl_id=$1 AND rsv_status='confirmed' RETURNING rsv_id`, [blockId])).rows;
+}
+
+export async function parkingBeforeEnd(client, blockId) {
+  return (await client.query("SELECT pbl_ends_at>clock_timestamp() AS open FROM public.parking_blocks WHERE pbl_id=$1", [blockId])).rows[0]?.open === true;
+}
