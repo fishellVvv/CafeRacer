@@ -2,7 +2,7 @@
 
 [Documento principal](../09_contratos_api.md) · [Mapa de bloques](../09_contratos_api.md#42-mapa-general-de-bloques) · [Seguimiento de API-B08](../09_contratos_api.md#410-seguimiento-interno-de-api-b08) · [Registro de decisiones](../09_contratos_api.md#6-registro-general-de-decisiones-y-aspectos-pendientes)
 
-**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-205–API-222 están CONFIRMADAS. API-205–API-216 implementadas y verificadas localmente en I05.1; API-220/API-221 con cobertura parcial. API-217–API-219, integración con reservas y reintegros y despliegue pendientes. Véase el [estado de implementación](#estado-de-implementación-al-cierre-de-i051).
+**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-205–API-222 están CONFIRMADAS. API-205–API-216 implementadas y verificadas localmente en I05.1; API-220/API-221 con cobertura parcial. API-217–API-219 e IF-23 incorporados localmente en I05.6; validación global y despliegue pendientes. Véase el [estado de implementación](#estado-de-implementación-al-cierre-de-i051).
 
 ## Índice del bloque
 
@@ -508,3 +508,7 @@ IF-18 implementa la consulta y IF-23 el listado, detalle, alta y edición, con r
 La [bitácora de I05.1](../10_bitacora_de_desarrollo.md#i051--cierre-local-de-gestión-y-disponibilidad-de-aparcamiento) concentra las evidencias reutilizadas: 12 pruebas nuevas HTTP/PostgreSQL, 29 de regresión, 17 frontend y un recorrido integrado React–HTTP–PostgreSQL en Chrome a 1440/390 px. Las pruebas y fixtures están versionadas; no se repiten para este cierre. No se acreditan confirmaciones de reservas, consumo de créditos, cancelaciones completas/reintegros, despliegue remoto de estas funciones, validación global del protocolo de bloqueos ni conformidad WCAG. Queda cerrado únicamente el alcance local de I05.1.
 
 **Actualización posterior de I05.4:** la confirmación real de aparcamiento y su consumo están integrados con el servicio común y las consultas propias anticipadas, según el [estado de API-B09](b09_reservas.md#estado-de-implementación-al-cierre-de-i054) y sus [evidencias por unidad](../10_bitacora_de_desarrollo.md#i054--cierre-local-de-confirmación-de-reservas-de-aparcamiento). Las reservas de fixture de I05.1 se distinguen de este recorrido posterior. Se mantienen pendientes cancelación completa/reintegros de I05.6 y verificación conjunta restante de I05.7; no se declara completa API-B08.
+
+## Estado de implementación al cierre local de I05.6
+
+`bbf755a` implementa API-217–API-219 con autorización, plazo estricto, cancelación irreversible, reintegros históricos y auditoría única en una transacción; se conservan los bloques y sus reservas y se permite crear otro bloque independiente en la franja. `816f79e` incorpora la acción a IF-23 y `cda2468` protege la recuperación incierta y el cambio de sesión durante CSRF. Las [evidencias por unidad](../10_bitacora_de_desarrollo.md#i056--cierre-local-de-cancelaciones-y-reintegros) distinguen HTTP/PostgreSQL, React e integración real. El estado anterior de I05.1 describe sus límites históricos. Permanecen I05.7, AT-21 global, API-B12 y despliegue; no se declara completa API-B08.

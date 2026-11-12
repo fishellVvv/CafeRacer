@@ -1270,7 +1270,7 @@ Entidades conceptuales: usuario, membresía, establecimiento, evento, reserva, s
 - Acción y confirmación de reserva.
 - Presentación del resultado de la operación.
 
-**Diseño y componentes:** IF-07 permite revisión, confirmación expresa y resultado; la consulta de IF-17 se incorpora en I05.5 y su cancelación permanece pendiente. Véanse 2.5 y el [cierre local](10_bitacora_de_desarrollo.md#i052--cierre-local-de-confirmación-de-reservas-de-eventos).
+**Diseño y componentes:** IF-07 permite revisión, confirmación expresa y resultado; la consulta de IF-17 se incorpora en I05.5 y su cancelación se incorpora después en I05.6. Véanse 2.5 y el [cierre local](10_bitacora_de_desarrollo.md#i052--cierre-local-de-confirmación-de-reservas-de-eventos).
 
 #### CU-11 · Componentes y clases
 
@@ -1294,7 +1294,7 @@ La implementación requerirá validaciones de autorización, disponibilidad, dup
 
 **Estado:** IMPLEMENTADO Y VERIFICADO LOCALMENTE EN EL ALCANCE DE I05.3
 
-La confirmación propia y su consulta desde IF-08 se describen en el [cierre local de I05.3](10_bitacora_de_desarrollo.md#i053--cierre-local-de-reservas-de-salidas-organizadas); la consulta de IF-17 se incorpora en I05.5 y la cancelación individual permanece pendiente.
+La confirmación propia y su consulta desde IF-08 se describen en el [cierre local de I05.3](10_bitacora_de_desarrollo.md#i053--cierre-local-de-reservas-de-salidas-organizadas); la consulta de IF-17 se incorpora en I05.5 y la cancelación individual se incorpora después en I05.6.
 
 | Campo                   | Descripción                                                                                |
 | ----------------------- | ------------------------------------------------------------------------------------------ |
@@ -1489,7 +1489,7 @@ Se consulta la disponibilidad efectiva de los bloques y se aplican comprobacione
 
 ### CU-14 · Consultar y cancelar reservas propias
 
-**Estado:** PARCIAL — CONSULTA PROPIA DE LOS TRES TIPOS E IF-17 IMPLEMENTADAS LOCALMENTE; CANCELACIÓN PENDIENTE
+**Estado:** CONSULTA Y CANCELACIÓN VOLUNTARIA IMPLEMENTADAS Y VERIFICADAS LOCALMENTE; VERIFICACIÓN GLOBAL PENDIENTE
 
 | Campo                   | Descripción                                                                                   |
 | ----------------------- | --------------------------------------------------------------------------------------------- |
@@ -1557,7 +1557,7 @@ Las cancelaciones válidas devolverán los créditos efectivamente consumidos po
 
 Entidades conceptuales: usuario, reserva, evento, salida organizada, bloque de aparcamiento, saldo y movimiento de créditos.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); consultas propias de los tres tipos implementadas, sin cancelación individual.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); consultas propias y cancelación individual de los tres tipos implementadas localmente.
 
 #### CU-14 · Interfaces implicadas
 
@@ -1565,11 +1565,11 @@ Entidades conceptuales: usuario, reserva, evento, salida organizada, bloque de a
 - Consulta del estado e información de cada reserva.
 - Acción de cancelación voluntaria y presentación del resultado.
 
-**Diseño y componentes:** véase 2.5; IF-17 implementa la consulta propia y su detalle; la acción de cancelación permanece pendiente de I05.6.
+**Diseño y componentes:** véase 2.5; IF-17 implementa consulta propia, detalle y cancelación voluntaria; las evidencias figuran en el [cierre de I05.6](10_bitacora_de_desarrollo.md#i056--cierre-local-de-cancelaciones-y-reintegros).
 
 #### CU-14 · Componentes y clases
 
-El backend `reservations` implementa listado y detalle propios de los tres tipos con titularidad, paginación, historial y `canCancel`; IF-17 incorpora su consulta. Véase el [estado de API-B09](api/b09_reservas.md#estado-de-implementación-al-cierre-local-de-i055). La cancelación individual y sus devoluciones permanecen pendientes de I05.6; no se declara completo CU-14.
+El backend `reservations` implementa listado y detalle propios de los tres tipos con titularidad, paginación, historial y `canCancel`; IF-17 incorpora su consulta. Véase el [estado de API-B09](api/b09_reservas.md#estado-de-implementación-al-cierre-local-de-i055). I05.6 añade cancelación voluntaria y devolución histórica; la verificación global permanece pendiente.
 
 #### CU-14 · Observaciones y límites
 
@@ -2072,7 +2072,7 @@ Cada punto conserva coordenadas propias obligatorias y orden único dentro de la
 
 ### CU-20 · Gestionar bloques de aparcamiento
 
-**Estado:** DEFINIDO FUNCIONALMENTE — CONSULTA, ALTA Y EDICIÓN IMPLEMENTADAS Y VERIFICADAS LOCALMENTE EN I05.1; CANCELACIÓN COMPLETA Y REINTEGROS PENDIENTES DE I05.6
+**Estado:** GESTIÓN Y CANCELACIÓN COMPLETA IMPLEMENTADAS Y VERIFICADAS LOCALMENTE; VERIFICACIÓN GLOBAL PENDIENTE
 
 | Campo                   | Descripción                                    |
 | ----------------------- | ---------------------------------------------- |
@@ -2139,7 +2139,7 @@ Cada bloque representa una fecha, una franja horaria, una capacidad de plazas ge
 
 Entidades conceptuales: establecimiento, bloque de aparcamiento, reserva, usuario, saldo y movimientos de créditos.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); I05.1 implementa consultas y escritura de bloques, con cancelación completa y reintegros pendientes de I05.6.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); I05.1 implementa consultas y escritura de bloques, con cancelación completa y reintegros incorporados después en I05.6.
 
 #### CU-20 · Interfaces implicadas
 
@@ -2147,11 +2147,11 @@ Entidades conceptuales: establecimiento, bloque de aparcamiento, reserva, usuari
 - Formulario de creación y edición.
 - Acción de cancelación y consulta de su resultado.
 
-**Diseño y componentes:** véase 2.5; listado, detalle, creación y edición de IF-23 implementados en I05.1, con cancelación completa pendiente de I05.6.
+**Diseño y componentes:** véase 2.5; listado, detalle, creación y edición de IF-23 implementados en I05.1, con cancelación completa incorporada después en I05.6.
 
 #### CU-20 · Componentes y clases
 
-El módulo backend `parking` e IF-23 implementan consulta, creación y edición en I05.1, con el [alcance y límites de API-B08](api/b08_aparcamiento.md#estado-de-implementación-al-cierre-de-i051). Se reutilizan sesión, autorización, validación y auditoría compartidas; las protecciones con confirmadas se prueban mediante fixtures. La cancelación completa y su integración con reservas/créditos permanecen pendientes de I05.6; este caso de uso no se declara completo.
+El módulo backend `parking` e IF-23 implementan consulta, creación y edición en I05.1, con el [alcance y límites de API-B08](api/b08_aparcamiento.md#estado-de-implementación-al-cierre-de-i051). Se reutilizan sesión, autorización, validación y auditoría compartidas; las protecciones con confirmadas se prueban mediante fixtures. La cancelación completa y su integración con reservas/créditos se incorporan en I05.6; la verificación global permanece pendiente.
 
 La implementación deberá validar franjas horarias, solapamientos, capacidad, permisos y cambios sobre bloques con reservas.
 
@@ -2171,9 +2171,9 @@ Las cancelaciones deberán integrar de forma consistente los estados de los bloq
 
 ### CU-21 · Gestionar reservas y participantes del establecimiento
 
-**Estado:** PARCIAL — CONSULTAS E IF-24 IMPLEMENTADAS LOCALMENTE; CANCELACIÓN INDIVIDUAL PENDIENTE
+**Estado:** CONSULTAS Y CANCELACIÓN ADMINISTRATIVA IMPLEMENTADAS LOCALMENTE; VERIFICACIÓN GLOBAL PENDIENTE
 
-El [cierre local de I05.5](10_bitacora_de_desarrollo.md#i055--cierre-local-de-consultas-de-reservas-y-participantes) acredita consulta y participantes; la cancelación administrativa permanece pendiente de I05.6.
+El [cierre local de I05.5](10_bitacora_de_desarrollo.md#i055--cierre-local-de-consultas-de-reservas-y-participantes) acredita consulta y participantes; la cancelación administrativa se incorpora después en I05.6.
 
 | Campo                   | Descripción                                            |
 | ----------------------- | ------------------------------------------------------ |
