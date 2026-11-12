@@ -79,7 +79,7 @@ Las [migraciones Dbmate](../backend/db/migrations/) son la fuente de verdad. No 
 
 El repositorio contiene cuatro migraciones: `20261105195930` crea las 23 tablas funcionales, 206 columnas y 51 FK; `20261108101921` añade `http_sessions`; `20261108185602` añade `request_rate_limits`; [20261110133000](../backend/db/migrations/20261110133000_recipient_lookup_limits.sql) amplía sus contadores para API-131, conservando los límites de registro/login y sin añadir tablas. Junto con `schema_migrations` son 26 tablas en el esquema completo. Las dos tablas técnicas no amplían el modelo funcional.
 
-**Estado de la migración de I04.5:** `20261110133000` está aplicada y verificada únicamente en `caferacer_test`. Su aplicación en `caferacer_dev`, Neon y cualquier otro entorno continúa pendiente y requiere una ejecución autorizada; la materialización remota y el primer despliegue registrados en I06.5 no la incluyen. Los [resultados del cierre local](10_bitacora_de_desarrollo.md#i045--cierre-local-de-ajustes-y-transferencias-promocionales) no acreditan despliegue de las nuevas funcionalidades.
+**Estado de la migración de I04.5:** `20261110133000` está aplicada y verificada en `caferacer_test`; la actualización aditiva de `caferacer_dev` se recoge en la [integración manual de desarrollo](10_bitacora_de_desarrollo.md#i061-e-i065--integración-manual-de-merchandising-con-blob-de-development). Su aplicación en Neon y otros entornos continúa pendiente y requiere autorización; la materialización remota y el primer despliegue registrados en I06.5 no la incluyen.
 
 Sobre `caferacer_dev` previamente creada y vacía, ejecutar desde la raíz, continuando solo tras código cero:
 
@@ -274,7 +274,15 @@ node backend/db/security/session-infrastructure.js permissions
 node backend/db/security/session-infrastructure.js verify
 ```
 
-La opción explícita `--development` selecciona desarrollo para esas mismas etapas, después de revisar el destino y autorizar su aplicación. La primera etapa de sesiones está acreditada en desarrollo y pruebas; API-80 se aplicó y probó en `caferacer_test`. La aplicación efectiva de esta última migración y sus permisos en desarrollo queda por confirmar: no se deduce del volcado ni de su presencia en Git.
+La opción explícita `--development` selecciona desarrollo para esas mismas etapas, después de revisar el destino y autorizar su aplicación. La actualización de desarrollo se realiza desde la raíz, continuando solo tras código cero y `passed: true` en cada etapa:
+
+```powershell
+node backend/db/security/session-infrastructure.js migrate --development
+node backend/db/security/session-infrastructure.js permissions --development
+node backend/db/security/session-infrastructure.js verify --development
+```
+
+La [integración manual de desarrollo](10_bitacora_de_desarrollo.md#i061-e-i065--integración-manual-de-merchandising-con-blob-de-development) registra su ejecución comunicada y la recuperación del registro y login tras incorporar `request_rate_limits`. La presencia de SQL en Git o en el volcado no acredita su aplicación en otro entorno.
 
 La política de sesiones concede lectura, inserción de sus tres columnas, actualización de contenido/caducidad y borrado, sin modificar el SID. La política de contadores permite lectura e inserción y actualización de `events`, sin borrar contadores ni modificar sus claves desde la aplicación. Ambas mantienen la separación del migrador, DDL denegado y ausencia de acceso a metadatos o secuencias. Los esquemas funcionales y sus permisos no se amplían.
 
@@ -301,7 +309,77 @@ try {
 }
 ```
 
-I02.6 ejecuta las ocho suites backend anteriores y los tres recorridos de la suite Chrome existente; los resultados efectivos se registran en la [bitácora](10_bitacora_de_desarrollo.md#i026--verificación-conjunta-y-cierre-local-de-identidad). Las suites usan fixtures propias, nunca administradores persistentes de desarrollo; no se reconstruye la base ni se ejecutan migraciones. Quedan pendientes API-73/I06.4, la ejecución manual de la asignación del primer administrador, el resumen completo de Mi cuenta y las autorizaciones de módulos futuros, además de despliegue y limpieza remota. IF-27 sigue parcial respecto al cambio de estado y REC-02 solo admite sus tres rutas implementadas.
+I02.6 ejecuta las ocho suites backend anteriores y los tres recorridos de la suite Chrome existente; los resultados efectivos y los pendientes de aquel cierre se registran en la [bitácora](10_bitacora_de_desarrollo.md#i026--verificación-conjunta-y-cierre-local-de-identidad). Las suites usan fixtures propias, nunca administradores persistentes de desarrollo; no se reconstruye la base ni se ejecutan migraciones. La desactivación completa se incorporó después en [I06.4](10_bitacora_de_desarrollo.md#i064--cierre-local-de-desactivación-completa-de-cuentas); la preparación manual del primer administrador local se concreta a continuación. Estas actuaciones no acreditan por sí solas las autorizaciones restantes ni el despliegue y mantenimiento remotos.
+
+### 10.4. Preparación manual excepcional del primer administrador de desarrollo
+
+Esta intervención inicial se limita a `caferacer_dev` local cuando todavía no existe ningún administrador general. Se utiliza pgAdmin con una conexión administrativa autorizada; no se modifican los roles PostgreSQL ni se amplían los permisos de `caferacer_app`. La cuenta objetivo debe haberse registrado por HTTP, estar activa, carecer de rol administrativo y establecimiento asignado y corresponder al operador autorizado. El registro público conserva sus restricciones. Con un administrador ya existente se utilizan las operaciones ordinarias de IF-27, no este procedimiento.
+
+La secuencia siguiente es una guía de reproducción manual, no una transcripción del SQL de la sesión comunicada ni un programa de bootstrap. No requiere guardar un script, crear funciones o introducir datos personales. En Query Tool, comprobar la conexión antes de iniciar la transacción:
+
+```sql
+SELECT current_database() AS database, current_user AS database_role,
+       host(inet_server_addr()) AS server_address, inet_server_port() AS port;
+SELECT count(*) AS administrators
+FROM public.users WHERE usr_administrative_role = 'general_administrator';
+```
+
+Continuar únicamente si el servidor es local, la base es `caferacer_dev`, el rol de conexión es el autorizado para la intervención y el recuento es cero. No utilizar `caferacer_test`, Neon ni conexiones Production. Mantener detenidos los demás escritores durante la preparación. Identificar privadamente la cuenta registrada y sustituir `ID_OBJETIVO` por su identificador decimal en las sentencias siguientes; nunca seleccionar por posición, nombre supuesto o primer registro disponible. No copiar contraseñas, tokens ni datos de contacto al SQL o a las evidencias.
+
+Ejecutar cada sentencia por separado y revisar el resultado antes de continuar; no confirmar automáticamente el conjunto. Bloquear y comprobar que se obtiene exactamente la cuenta activa sin rol ni asignación:
+
+```sql
+BEGIN;
+SELECT usr_id, usr_active, usr_administrative_role, usr_est_managed_id
+FROM public.users WHERE usr_id = ID_OBJETIVO FOR UPDATE;
+```
+
+Actualizar solo el rol de aplicación y exigir exactamente una fila devuelta. Se conservan credenciales, perfil, membresía y saldos:
+
+```sql
+UPDATE public.users
+SET usr_administrative_role = 'general_administrator'
+WHERE usr_id = ID_OBJETIVO AND usr_active
+  AND usr_administrative_role IS NULL AND usr_est_managed_id IS NULL
+RETURNING usr_id, usr_active, usr_administrative_role, usr_est_managed_id;
+DELETE FROM public.http_sessions
+WHERE sess->'user'->>'id' = ID_OBJETIVO::text;
+```
+
+Antes de confirmar, insertar un único registro de auditoría `set_role` en la misma transacción, conforme al [origen, responsable y recurso principal](05_modelo_de_datos.md#5316-registro-común-origen-recurso-y-cambios-mínimos). En este procedimiento el operador es el titular de la cuenta objetivo: se atribuye origen humano a esa cuenta y se registra el cambio mínimo. No inventar otro responsable ni clasificar la intervención manual como proceso automático:
+
+```sql
+INSERT INTO public.operation_records
+  (orc_occurred_at, orc_operation_type, orc_origin,
+   orc_usr_responsible_id, orc_usr_id, orc_change_summary,
+   orc_previous_values, orc_new_values)
+VALUES
+  (clock_timestamp(), 'set_role', 'human', ID_OBJETIVO, ID_OBJETIVO,
+   'Asignación manual excepcional del primer administrador de desarrollo',
+   jsonb_build_object('administrativeRole', NULL::text),
+   jsonb_build_object('administrativeRole', 'general_administrator'))
+RETURNING orc_id, orc_operation_type, orc_origin, orc_usr_responsible_id, orc_usr_id;
+```
+
+Revisar la única fila modificada, la única auditoría insertada y la ausencia de sesiones de la cuenta. Ante cualquier discrepancia o error, ejecutar `ROLLBACK` y detenerse. Solo tras esas comprobaciones ejecutar `COMMIT` explícito. En una consulta posterior a la confirmación, repetir la lectura del rol y comprobar sesiones y auditoría sin recuperar datos personales:
+
+```sql
+SELECT usr_id, usr_active, usr_administrative_role, usr_est_managed_id
+FROM public.users WHERE usr_id = ID_OBJETIVO;
+SELECT count(*) AS remaining_sessions FROM public.http_sessions
+WHERE sess->'user'->>'id' = ID_OBJETIVO::text;
+SELECT orc_id, orc_operation_type, orc_origin, orc_usr_responsible_id, orc_usr_id
+FROM public.operation_records
+WHERE orc_usr_id = ID_OBJETIVO AND orc_operation_type = 'set_role';
+```
+
+Iniciar una sesión HTTP nueva y comprobar el acceso administrativo. La revocación de sesiones evita reutilizar el contexto anterior al cambio. La [bitácora de integración](10_bitacora_de_desarrollo.md#i061-e-i065--integración-manual-de-merchandising-con-blob-de-development) distingue la ejecución manual comunicada de las pruebas automatizadas con fixtures. Este procedimiento local no autoriza preparar administradores ni reutilizar credenciales en Production o Preview.
+
+### 10.5. Comprobación manual con Blob privado de Development
+
+Antes del recorrido React, comprobar que Express utiliza exclusivamente `caferacer_dev` local y que el almacén Blob es privado y está reservado para Development, separado de Production. `backend/.env` debe contener `CAFERACER_BLOB_LOCAL_READ_WRITE_TOKEN` del almacén aislado y `FILE_ASSOCIATION_PROOF_SECRET` privado de al menos 32 caracteres, distinto de `SESSION_SECRET`; no mostrar sus valores ni compartirlos entre entornos. El [adaptador](../backend/src/modules/files/blob-storage.js) selecciona expresamente la credencial local. Si falta aislamiento o configuración, detenerse sin sustituirla por un token productivo. Reiniciar el backend tras una modificación manual de su entorno.
+
+Con una imagen pequeña de prueba sin datos personales, iniciar sesión con el administrador local, guardar primero el producto como borrador sin imágenes e incorporar su primera principal desde IF-31. El frontend sube el archivo y reconsulta el producto antes de asociarlo; el recorrido y sus límites se concretan en [API-B11](api/b11_archivos_e_imagenes.md#api-b112--carga-privada-y-legitimidad) y en [FirstProductImage](../frontend/src/features/admin/AdminMerchandisePage/FirstProductImage/FirstProductImage.jsx). Completar los campos obligatorios, publicar y comprobar catálogo y ficha en una ventana de incógnito. No borrar automáticamente el producto ni el objeto de prueba. Los resultados comunicados y las verificaciones no acreditadas se mantienen únicamente en la [bitácora](10_bitacora_de_desarrollo.md#i061-e-i065--integración-manual-de-merchandising-con-blob-de-development).
 
 ## 11. Materialización en Neon · I06.5
 
