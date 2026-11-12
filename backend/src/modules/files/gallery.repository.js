@@ -41,6 +41,20 @@ export async function findImageFiles(client, ids) {
   return rows;
 }
 
+export async function findReusableActivityImages(client, ids, actor) {
+  if (!ids.length || !["general_administrator", "establishment_manager"].includes(actor.administrativeRole)) return [];
+  const { rows } = await client.query(`
+    SELECT 'event' AS type,e.evt_id AS id,e.evt_est_id AS establishment_id,NULL::bigint AS route_id,i.evi_fil_id AS file_id
+    FROM public.event_images i JOIN public.events e ON e.evt_id=i.evi_evt_id
+    WHERE i.evi_fil_id=ANY($1::bigint[]) AND ($2::text='general_administrator' OR e.evt_est_id=$3::bigint)
+    UNION ALL
+    SELECT 'ride',r.ord_id,r.ord_est_id,r.ord_rte_id,i.ori_fil_id
+    FROM public.organized_ride_images i JOIN public.organized_rides r ON r.ord_id=i.ori_ord_id
+    WHERE i.ori_fil_id=ANY($1::bigint[]) AND ($2::text='general_administrator' OR r.ord_est_id=$3::bigint)`,
+  [ids, actor.administrativeRole, actor.managedEstablishmentId]);
+  return rows;
+}
+
 export async function replaceGalleryImages(client, type, id, images) {
   const r = resources[type];
   await client.query(`DELETE FROM public.${r.images} WHERE ${r.parent}=$1`, [id]);
