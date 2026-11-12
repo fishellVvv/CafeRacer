@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, createRoutesFromElements, RouterProvider } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
@@ -36,7 +36,7 @@ it("crea borrador vacío con CSRF y muestra su detalle", async () => {
   await user.click(await screen.findByRole("button", { name: "Crear borrador" })); await user.click(screen.getByRole("button", { name: "Guardar producto" }));
   expect(await screen.findByText("Producto guardado.")).toBeVisible(); const call = fetch.mock.calls.find(([path, options]) => path === base && options.method === "POST");
   expect(JSON.parse(call[1].body)).toEqual({}); expect(call[1].headers["X-CSRF-Token"]).toBe(token);
-  expect(screen.getByRole("button", { name: "Publicar producto" })).toBeDisabled(); expect(screen.getByText(/gestión está pendiente de API-B11/u)).toBeVisible();
+  expect(screen.getByRole("button", { name: "Publicar producto" })).toBeDisabled(); expect(screen.getByLabelText("Primera imagen principal")).toBeVisible();
 });
 it("edita parcialmente y valida precio y obligatorios de un publicado", async () => {
   const user = userEvent.setup(); let body; setup((path, options) => { if (path === `${base}/9` && options.method === "PATCH") { body = JSON.parse(options.body); return Response.json({ ...published, ...body }); } });
@@ -80,4 +80,164 @@ it("evita envíos simultáneos y recupera una creación incierta sin limitar el 
   await user.click(screen.getByRole("button", { name: "Consultar estado persistido" }));
   expect(await screen.findByText(/Revisa el listado/u)).toBeVisible(); expect(screen.getByLabelText("Estado")).toHaveValue("");
   expect(fetch.mock.calls.filter(([path, options]) => path === base && options.method === "POST")).toHaveLength(1);
+});
+
+const uploads = "/api/v1/files/uploads", images = `${base}/${draft.id}/images`;
+const uploadResult = { fileId: "9007199254740995", kind: "image", originalName: "producto.png", mimeType: "image/png", sizeBytes: "3",
+  width: 640, height: 480, associationProof: "opaque-upload-proof" };
+const association = { fileId: uploadResult.fileId, isPrimary: true, sortOrder: 0 };
+const imageFile = (type = "image/png", size = 3) => new File([new Uint8Array(size)], "producto.png", { type });
+async function selectImage(file = imageFile()) {
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: "Ver producto Camiseta" }));
+  const input = await screen.findByLabelText("Primera imagen principal");
+  fireEvent.change(input, { target: { files: [file] } });
+  return { user, input, file, form: input.closest("form") };
+}
+
+it("carga FormData, reconsulta, asocia con comprobante y permite publicar tras consultar el detalle", async () => {
+  let stored = { ...draft, description: "Algodón", category: "clothing", priceEur: "29.90" };
+  const { fetch } = setup(path => {
+    if (path === uploads) return Response.json(uploadResult, { status: 201 });
+    if (path === `${base}/${draft.id}`) return Response.json(stored);
+    if (path === images) { stored = { ...stored, primaryImageFileId: association.fileId, images: [association] }; return Response.json({ items: [association] }); }
+    if (path === `${base}/${draft.id}/publish`) { stored = { ...stored, publicationStatus: "published" }; return Response.json(stored); }
+  });
+  const { user, file } = await selectImage();
+  const invalidations = vi.spyOn(client, "invalidateQueries");
+  await user.click(screen.getByRole("button", { name: "Incorporar imagen principal" }));
+  expect(await screen.findByText("Imagen principal incorporada. Detalle actualizado.")).toBeVisible();
+  const start = fetch.mock.calls.findIndex(([path]) => path === uploads);
+  expect(fetch.mock.calls.slice(start, start + 4).map(([path, options]) => [path, options.method ?? "GET"]))
+    .toEqual([[uploads, "POST"], [`${base}/${draft.id}`, "GET"], [images, "PUT"], [`${base}/${draft.id}`, "GET"]]);
+  const uploadOptions = fetch.mock.calls[start][1];
+  expect(uploadOptions).toMatchObject({ credentials: "same-origin", cache: "no-store", headers: { "X-CSRF-Token": token } });
+  expect(uploadOptions.headers).not.toHaveProperty("Content-Type");
+  expect(uploadOptions.body).toBeInstanceOf(FormData);
+  expect([...uploadOptions.body.keys()]).toEqual(["file", "kind", "targetType", "targetId"]);
+  expect(uploadOptions.body.get("file").name).toBe(file.name);
+  expect(uploadOptions.body.get("kind")).toBe("image"); expect(uploadOptions.body.get("targetType")).toBe("merchandise");
+  expect(uploadOptions.body.get("targetId")).toBe(draft.id);
+  const put = fetch.mock.calls.find(([path]) => path === images)[1];
+  expect(put).toMatchObject({ method: "PUT", credentials: "same-origin", headers: { "X-CSRF-Token": token, "Content-Type": "application/json" } });
+  expect(JSON.parse(put.body)).toEqual({ images: [{ ...association, associationProof: uploadResult.associationProof }] });
+  expect(screen.getByRole("img", { name: "Imagen principal de Camiseta" })).toHaveAttribute("src",
+    `/api/v1/images/${association.fileId}/content?resourceType=merchandise&resourceId=${draft.id}`);
+  expect(screen.queryByLabelText("Primera imagen principal")).not.toBeInTheDocument();
+  expect(document.body).not.toHaveTextContent(uploadResult.associationProof);
+  expect(invalidations).toHaveBeenCalledWith({ queryKey: ["merchandise"] });
+  expect(invalidations).toHaveBeenCalledWith({ queryKey: ["private", "admin-merchandise", actor.id, "list"] });
+  expect(stored.name).toBe(draft.name); expect(stored.description).toBe("Algodón"); expect(stored.priceEur).toBe("29.90");
+  await user.click(screen.getByRole("button", { name: "Publicar producto" }));
+  await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Confirmar publicación" }));
+  expect(await screen.findByText("Producto publicado.")).toBeVisible();
+});
+
+it.each(["image/jpeg", "image/png", "image/webp"])("acepta %s y bloquea envíos simultáneos y otras operaciones", async type => {
+  let finish;
+  const { fetch, router } = setup(path => path === uploads ? new Promise(resolve => { finish = () => resolve(problem(422)); }) : null);
+  const { user, form, input } = await selectImage(imageFile(type, 4 * 1024 * 1024));
+  expect(input).toHaveAttribute("accept", "image/jpeg,image/png,image/webp");
+  fireEvent.submit(form); fireEvent.submit(form);
+  await waitFor(() => expect(fetch.mock.calls.filter(([path]) => path === uploads)).toHaveLength(1));
+  expect(input).toBeDisabled(); expect(screen.getByRole("button", { name: "Editar producto" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Crear borrador" })).toBeDisabled();
+  await user.click(within(screen.getByRole("navigation", { name: "Navegación de administración general" })).getByRole("link", { name: "Rutas" }));
+  const dialog = await screen.findByRole("alertdialog");
+  expect(within(dialog).getByRole("button", { name: "Descartar y salir" })).toBeDisabled();
+  await user.click(within(dialog).getByRole("button", { name: "Seguir editando" }));
+  expect(router.state.location.pathname).toBe("/admin/merchandising");
+  await act(async () => finish());
+  expect(await screen.findByRole("alert")).toHaveTextContent("La carga ha sido rechazada");
+  expect(input).toBeEnabled(); expect(fetch.mock.calls.some(([path]) => path === images)).toBe(false);
+});
+
+it.each([["image/gif", 3], ["image/svg+xml", 3], ["image/png", 4 * 1024 * 1024 + 1], ["image/png", 0]])(
+  "rechaza formato o tamaño inválido (%s, %i)", async (type, size) => {
+    const { fetch } = setup(); const { form } = await selectImage(imageFile(type, size));
+    fireEvent.submit(form);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Selecciona una imagen JPEG, PNG o WebP no vacía de hasta 4 MiB");
+    expect(fetch.mock.calls.some(([path]) => path === uploads || path === images || path === "/api/v1/auth/csrf")).toBe(false);
+  });
+
+it.each(["gallery", "status"])("no reemplaza el producto si cambia su %s durante la carga", async change => {
+  let stored = draft;
+  const { fetch } = setup(path => {
+    if (path === uploads) { stored = change === "gallery" ? { ...draft, primaryImageFileId: "10", images: published.images }
+      : { ...published, id: draft.id }; return Response.json(uploadResult, { status: 201 }); }
+    if (path === `${base}/${draft.id}`) return Response.json(stored);
+  });
+  const { user } = await selectImage(); await user.click(screen.getByRole("button", { name: "Incorporar imagen principal" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("El producto ha cambiado");
+  expect(fetch.mock.calls.some(([path]) => path === images)).toBe(false);
+  expect(screen.queryByLabelText("Primera imagen principal")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Editar producto" })).toBeEnabled();
+});
+
+it.each(["upload", "association", "invalid-upload", "invalid-association"])("consulta el estado tras %s sin repetir cargas ni asociaciones", async failure => {
+  let stored = draft;
+  const { fetch } = setup(path => {
+    if (path === uploads) return failure === "upload" ? problem(503)
+      : Response.json(failure === "invalid-upload" ? { ...uploadResult, fileId: "invalid" } : uploadResult, { status: 201 });
+    if (path === `${base}/${draft.id}`) return Response.json(stored);
+    if (path === images) {
+      if (failure === "invalid-association") { stored = { ...draft, primaryImageFileId: association.fileId, images: [association] }; return Response.json({ unexpected: true }); }
+      return problem(422);
+    }
+  });
+  const { user } = await selectImage(); await user.click(screen.getByRole("button", { name: "Incorporar imagen principal" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(/Consulta el estado/u);
+  expect(screen.getByRole("button", { name: "Editar producto" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Crear borrador" })).toBeDisabled();
+  const writes = fetch.mock.calls.filter(([path]) => path === uploads || path === images).length;
+  await user.click(screen.getByRole("button", { name: "Consultar estado de las imágenes" }));
+  expect(await screen.findByText(/Estado consultado. Revisa las imágenes/u)).toBeVisible();
+  expect(screen.getByRole("button", { name: "Editar producto" })).toBeEnabled();
+  expect(fetch.mock.calls.filter(([path]) => path === uploads)).toHaveLength(1);
+  expect(fetch.mock.calls.filter(([path]) => path === uploads || path === images)).toHaveLength(writes);
+  expect(document.body).not.toHaveTextContent(uploadResult.associationProof);
+  if (failure.startsWith("invalid-upload") || failure === "upload") expect(fetch.mock.calls.some(([path]) => path === images)).toBe(false);
+});
+
+it.each([[401, "upload"], [403, "upload"], [401, "association"], [403, "association"]])(
+  "gestiona pérdida de sesión o permisos (%i en %s) sin mostrar comprobantes", async (status, stage) => {
+  const { fetch } = setup(path => path === uploads ? stage === "upload" ? problem(status) : Response.json(uploadResult, { status: 201 })
+    : path === images ? problem(status) : null);
+  const { user } = await selectImage(); await user.click(screen.getByRole("button", { name: "Incorporar imagen principal" }));
+  if (status === 401) expect(await screen.findByRole("heading", { name: "Iniciar sesión" })).toBeVisible();
+  else expect(await screen.findByRole("alert")).toHaveTextContent("Acceso denegado");
+  expect(screen.queryByLabelText("Primera imagen principal")).not.toBeInTheDocument();
+  expect(fetch.mock.calls.filter(([path]) => path === images)).toHaveLength(stage === "upload" ? 0 : 1);
+  expect(document.body).not.toHaveTextContent(uploadResult.associationProof);
+});
+
+it.each(["published", "withdrawn"])("no ofrece carga durante creación ni para %s o borradores con imágenes", async publicationStatus => {
+  const user = userEvent.setup();
+  setup(path => path === `${base}/${draft.id}` ? Response.json({ ...draft, primaryImageFileId: "10", images: published.images })
+    : path === `${base}/9` ? Response.json({ ...published, publicationStatus }) : null);
+  await user.click(await screen.findByRole("button", { name: "Crear borrador" }));
+  expect(screen.queryByLabelText("Primera imagen principal")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Cancelar edición" }));
+  await user.click(screen.getByRole("button", { name: "Ver producto Taza" }));
+  expect(await screen.findByText(`${publicationStatus === "published" ? "Publicado" : "Retirado"} · Identificador 9`)).toBeVisible();
+  expect(screen.queryByLabelText("Primera imagen principal")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Ver producto Camiseta" }));
+  expect(await screen.findByText(`Borrador · Identificador ${draft.id}`)).toBeVisible();
+  expect(screen.queryByLabelText("Primera imagen principal")).not.toBeInTheDocument();
+});
+
+it("mantiene el bloqueo si falla la consulta posterior y permite recuperarla sin nuevas escrituras", async () => {
+  let reads = 0;
+  const { fetch } = setup(path => path === uploads ? Response.json(uploadResult, { status: 201 })
+    : path === images ? problem(503)
+      : path === `${base}/${draft.id}` && ++reads === 3 ? problem(503) : null);
+  const { user } = await selectImage(); await user.click(screen.getByRole("button", { name: "Incorporar imagen principal" }));
+  await user.click(await screen.findByRole("button", { name: "Consultar estado de las imágenes" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido consultar el estado");
+  expect(screen.getByRole("button", { name: "Editar producto" })).toBeDisabled();
+  await user.click(screen.getByRole("button", { name: "Consultar estado de las imágenes" }));
+  expect(await screen.findByText(/Estado consultado. Revisa las imágenes/u)).toBeVisible();
+  expect(screen.getByRole("button", { name: "Editar producto" })).toBeEnabled();
+  expect(fetch.mock.calls.filter(([path]) => path === uploads)).toHaveLength(1);
+  expect(fetch.mock.calls.filter(([path]) => path === images)).toHaveLength(1);
 });
