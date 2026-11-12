@@ -8,8 +8,7 @@ export default function OperationalInfoPage() {
   const { establecimientoId } = useParams();
   return <ParkingPage title="Información operativa" establishmentId={establecimientoId} accessLabel="a la información operativa" showParkingLink={false}>
     {(actor, onAccessError) => <div className={shared.workspace}>
-      <EstablishmentNavigation establishmentId={establecimientoId} activeSection="information"
-        showPromotionalCredits={actor.administrativeRole === "establishment_manager"} />
+      <EstablishmentNavigation establishmentId={establecimientoId} activeSection="information" />
       <OperationalPanel key={`${actor.id}:${establecimientoId}`} actor={actor} establishmentId={establecimientoId} onAccessError={onAccessError} />
     </div>}
   </ParkingPage>;

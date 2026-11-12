@@ -34,21 +34,13 @@ export default function ManagementPanel({ actor, establishmentId, onAccessError 
     await client.invalidateQueries({ queryKey: parkingKey(actor.id) });
     setSelection(null); setFeedback("Consulta el listado y el detalle antes de decidir una nueva operación. El envío anterior no se repetirá automáticamente.");
   }
-  return <div className={styles.stack}>
+  return <div className={`${shared.content} ${styles.stack}`}>
     <p>Establecimiento {establishmentId} · Horarios de Europe/Madrid.</p>
     {blocker.state === "blocked" && <section role="dialog" aria-label="Operación pendiente" className={shared.confirmation}>
       <p>Comprueba el resultado de la operación antes de abandonar esta pantalla.</p>
       <button type="button" className={shared.secondary} onClick={() => blocker.reset()}>Continuar aquí</button>
     </section>}
-    <nav className={shared.actions} aria-label="Navegación de gestión de aparcamiento">
-      <Link to={`/gestion/establecimientos/${establishmentId}/informacion`}>Información operativa</Link>
-      <Link to={`/gestion/establecimientos/${establishmentId}/eventos`}>Eventos</Link>
-      <Link to={`/gestion/establecimientos/${establishmentId}/salidas`}>Salidas</Link>
-      <Link to={`/gestion/establecimientos/${establishmentId}/rutas`}>Rutas</Link>
-      <Link to={`/gestion/establecimientos/${establishmentId}/reservas`}>Reservas y participantes</Link>
-      <Link to={`/aparcamiento?establecimiento=${establishmentId}`}>Disponibilidad del establecimiento</Link>
-      {actor.administrativeRole === "establishment_manager" && <Link to={`/gestion/establecimientos/${establishmentId}/creditos`}>Créditos promocionales</Link>}
-    </nav>
+    <p><Link to={`/aparcamiento?establecimiento=${establishmentId}`}>Disponibilidad del establecimiento</Link></p>
     {feedback && <p role="status" className={shared.success}>{feedback}</p>}
     <div className={shared.layout}>
       <section className={shared.panel} aria-labelledby="parking-block-list" aria-busy={query.isFetching}>

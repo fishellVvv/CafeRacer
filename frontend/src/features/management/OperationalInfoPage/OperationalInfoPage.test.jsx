@@ -88,9 +88,9 @@ describe("IF-19 operational information", () => {
     http(undefined, () => Response.json({ authenticated: true, user: { ...actor, administrativeRole: "general_administrator", managedEstablishmentId: null } }));
     const rendered = page(); expect(await screen.findByLabelText("Horarios")).toBeVisible();
     const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
-    expect(nav.getAllByRole("link")).toHaveLength(6);
+    expect(nav.getAllByRole("link")).toHaveLength(7);
     expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", route);
-    expect(nav.queryByRole("link", { name: "Créditos promocionales" })).not.toBeInTheDocument();
+    expect(nav.getByRole("link", { name: "Créditos promocionales" })).toHaveAttribute("href", "/gestion/establecimientos/7/creditos");
     rendered.unmount(); client.clear();
     window.history.replaceState(null, "", route); http(undefined, () => Response.json(anonymousSession)); page();
     await screen.findByRole("heading", { name: "Iniciar sesión" });

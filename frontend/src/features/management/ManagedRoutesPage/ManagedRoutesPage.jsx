@@ -18,7 +18,7 @@ export default function ManagedRoutesPage() {
   const { establecimientoId } = useParams();
   return <ParkingPage title="Rutas del establecimiento" establishmentId={establecimientoId} accessLabel="a las rutas" showParkingLink={false}>
     {(actor, onAccessError) => <div className={shared.workspace}>
-      <EstablishmentNavigation establishmentId={establecimientoId} activeSection="routes" showReservations={false} />
+      <EstablishmentNavigation establishmentId={establecimientoId} activeSection="routes" />
       <RoutesPanel key={`${actor.id}:${establecimientoId}`} actor={actor} establishmentId={establecimientoId} onAccessError={onAccessError} />
     </div>}
   </ParkingPage>;

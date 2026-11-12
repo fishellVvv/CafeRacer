@@ -59,9 +59,9 @@ async function fillCreation() {
 it.each([actor, admin])("muestra listado, detalle, datos opcionales, ruta y navegación para $administrativeRole", async sessionActor => {
   setup(undefined, sessionActor); await user.click(await screen.findByRole("button", { name: "Ver salida Salida" }));
   const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
-  expect(nav.getAllByRole("link")).toHaveLength(6);
+  expect(nav.getAllByRole("link")).toHaveLength(7);
   expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", "/gestion/establecimientos/7/salidas");
-  expect(nav.queryByRole("link", { name: "Créditos promocionales" })).not.toBeInTheDocument();
+  expect(nav.getByRole("link", { name: "Créditos promocionales" })).toHaveAttribute("href", "/gestion/establecimientos/7/creditos");
   expect(await screen.findByText("Punto de encuentro: Plaza")).toBeVisible();
   expect(screen.getByText(/Plazas disponibles: 4/u)).toBeVisible(); expect(screen.getByText("Ruta: Ruta local")).toBeVisible();
   expect(screen.getByRole("heading", { name: "Llegada", level: 3 })).toBeVisible();

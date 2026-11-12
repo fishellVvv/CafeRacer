@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider, useLocation } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -84,9 +84,24 @@ describe("IF-18 / R09F02 consultation and private navigation with controlled HTT
 });
 
 describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
+  it.each([manager, admin])("shows the seven management sections for $user.administrativeRole", async context => {
+    http({ context }); page(management);
+    const nav = within(await screen.findByRole("navigation", { name: "Gestión del establecimiento" }));
+    expect(nav.getAllByRole("link").map(link => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Información", "/gestion/establecimientos/7/informacion"], ["Eventos", "/gestion/establecimientos/7/eventos"],
+      ["Salidas", "/gestion/establecimientos/7/salidas"], ["Rutas", "/gestion/establecimientos/7/rutas"],
+      ["Aparcamiento", management], ["Reservas y participantes", "/gestion/establecimientos/7/reservas"],
+      ["Créditos promocionales", "/gestion/establecimientos/7/creditos"],
+    ]);
+    expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", management);
+    expect(screen.queryByRole("navigation", { name: "Navegación de gestión de aparcamiento" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Disponibilidad del establecimiento" })).toHaveAttribute("href", "/aparcamiento?establecimiento=7");
+    expect(await screen.findByRole("button", { name: "Crear bloque", exact: true })).toBeVisible();
+  });
   it.each([session, { authenticated: true, user: { ...manager.user, managedEstablishmentId: "8" } }])("denies a session outside the authorized establishment", async context => {
     const fetch = http({ context }); page(management);
     expect(await screen.findByRole("alert")).toHaveTextContent("Acceso denegado");
+    expect(screen.queryByRole("navigation", { name: "Gestión del establecimiento" })).not.toBeInTheDocument();
     expect(fetch.mock.calls.some(([path]) => path.includes("parking-blocks"))).toBe(false);
   });
   it("creates with Madrid instants and CSRF, then edits with only changed fields and no manager reassignment", async () => {
@@ -211,7 +226,7 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
     await user.click(screen.getByRole("button", { name: "Confirmar cancelación" }));
     expect(await screen.findByText(/El resultado es incierto/u)).toBeVisible();
     expect(screen.getByRole("button", { name: "Crear bloque" })).toBeDisabled();
-    await user.click(screen.getAllByRole("link", { name: "Información operativa" })[0]);
+    await user.click(within(screen.getByRole("navigation", { name: "Gestión del establecimiento" })).getByRole("link", { name: "Información" }));
     expect(await screen.findByRole("dialog", { name: "Operación pendiente" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Continuar aquí" }));
     await user.click(screen.getByRole("button", { name: "Comprobar estado del bloque" }));
@@ -261,7 +276,7 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
     expect(await screen.findByText(/No se ha podido comprobar el estado/u)).toBeVisible();
     expect(screen.getByRole("button", { name: "Crear bloque" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Editar bloque" })).toBeDisabled();
-    await user.click(screen.getAllByRole("link", { name: "Información operativa" })[0]);
+    await user.click(within(screen.getByRole("navigation", { name: "Gestión del establecimiento" })).getByRole("link", { name: "Información" }));
     expect(await screen.findByRole("dialog", { name: "Operación pendiente" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Continuar aquí" }));
     await user.click(screen.getByRole("button", { name: "Comprobar estado del bloque" }));

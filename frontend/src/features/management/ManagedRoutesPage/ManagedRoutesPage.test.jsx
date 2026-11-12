@@ -41,9 +41,10 @@ it("muestra rutas transferidas y detalle con puntos", async () => {
   setup(); await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
   expect(await screen.findByText("Responsabilidad: administración central")).toBeVisible();
   const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
-  expect(nav.getAllByRole("link")).toHaveLength(5);
+  expect(nav.getAllByRole("link")).toHaveLength(7);
   expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", "/gestion/establecimientos/7/rutas");
-  expect(nav.queryByRole("link", { name: "Reservas y participantes" })).not.toBeInTheDocument();
+  expect(nav.getByRole("link", { name: "Reservas y participantes" })).toHaveAttribute("href", "/gestion/establecimientos/7/reservas");
+  expect(nav.getByRole("link", { name: "Créditos promocionales" })).toHaveAttribute("href", "/gestion/establecimientos/7/creditos");
   expect(screen.getByRole("heading", { name: "Salida · Inicio" })).toBeVisible();
   expect(screen.queryByRole("button", { name: /Editar/u })).not.toBeInTheDocument();
 });
@@ -124,7 +125,7 @@ it("permite al administrador consultar sin ofrecer creación", async () => {
   setup(undefined, { ...actor, administrativeRole: "general_administrator", managedEstablishmentId: null });
   expect(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" })).toBeVisible();
   const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
-  expect(nav.getAllByRole("link")).toHaveLength(5);
+  expect(nav.getAllByRole("link")).toHaveLength(7);
   expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", "/gestion/establecimientos/7/rutas");
   expect(screen.queryByRole("button", { name: "Crear ruta" })).not.toBeInTheDocument();
 });
