@@ -25,7 +25,7 @@ afterEach(() => {
 });
 function page() { return render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>); }
 function http(items = [far, near]) {
-  const fetch = vi.fn(async url => Response.json(url === "/api/v1/establishments" ? { items } : makeEstablishmentDetail(near)));
+  const fetch = vi.fn(async url => Response.json(url.endsWith("/images") ? { items: [] } : url === "/api/v1/establishments" ? { items } : makeEstablishmentDetail(near)));
   vi.stubGlobal("fetch", fetch); return fetch;
 }
 const search = () => screen.getByRole("button", { name: "Buscar cerca de mí" });
@@ -46,7 +46,7 @@ describe("IF-02 / CU-02 / R05F06 / optional proximity with controlled location a
     expect(screen.getByText(/Distancia geográfica aproximada: 111,2 km/u)).toBeVisible();
     expect(within(screen.getByRole("list", { name: "Establecimientos" })).getAllByRole("heading").map(el => el.textContent))
       .toEqual([far.tradeName, near.tradeName]);
-    expect(fetch).toHaveBeenCalledOnce(); expect(fetch.mock.calls[0][0]).toBe("/api/v1/establishments");
+    expect(fetch).toHaveBeenCalledTimes(3); expect(fetch.mock.calls[0][0]).toBe("/api/v1/establishments");
     expect(fetch.mock.calls[0][1]).toMatchObject({ headers: { Accept: "application/json" } });
     expect(fetch.mock.calls[0][1].body).toBeUndefined();
   });
@@ -64,12 +64,13 @@ describe("IF-02 / CU-02 / R05F06 / optional proximity with controlled location a
     expect(window.location.href).toBe(url); expect(watch).not.toHaveBeenCalled();
     expect(client.getQueryData(["establishments", "list"])).toBe(saved);
     const cache = JSON.stringify(client.getQueryCache().getAll().map(query => ({ key: query.queryKey, data: query.state.data })));
-    expect(cache).not.toMatch(/0\.123456789|0\.987654321|0\.456789123/u); expect(fetch).toHaveBeenCalledOnce();
+    expect(cache).not.toMatch(/0\.123456789|0\.987654321|0\.456789123/u); expect(fetch).toHaveBeenCalledTimes(3);
     expect(JSON.stringify(fetch.mock.calls)).not.toMatch(/0\.123456789|0\.987654321|0\.456789123/u);
     await user.click(result());
     expect(window.location.pathname).toBe(`/establecimientos/${near.id}`); expect(window.location.search).toBe("");
     expect(await screen.findByRole("heading", { level: 1, name: near.tradeName })).toBeVisible();
-    expect(fetch.mock.calls.map(([path]) => path)).toEqual(["/api/v1/establishments", `/api/v1/establishments/${near.id}`]);
+    expect(fetch.mock.calls.map(([path]) => path)).toEqual(["/api/v1/establishments", `/api/v1/establishments/${far.id}/images`,
+      `/api/v1/establishments/${near.id}/images`, `/api/v1/establishments/${near.id}`]);
   });
 
   it.each([[1, "No has autorizado"], [2, "ubicación utilizable"], [3, "Se ha agotado el tiempo"]])(
@@ -79,7 +80,7 @@ describe("IF-02 / CU-02 / R05F06 / optional proximity with controlled location a
       expect(screen.getByRole("alert")).toHaveTextContent(message); expect(document.body).not.toHaveTextContent("private location details");
       expect(result()).not.toBeInTheDocument(); expect(search()).toBeEnabled();
       expect(within(screen.getByRole("list", { name: "Establecimientos" })).getAllByRole("link")).toHaveLength(2);
-      expect(fetch).toHaveBeenCalledOnce();
+      expect(fetch).toHaveBeenCalledTimes(3);
     });
 
   it("supports browsers without geolocation and handles a synchronous browser failure without blocking manual links", async () => {

@@ -1,0 +1,7 @@
+.frame { display: grid; place-items: center; min-inline-size: 0; min-block-size: var(--size-card-feature-height); overflow: hidden; color: var(--color-text-secondary); background-color: var(--color-image-placeholder); font-size: var(--font-size-card-description); }
+.image { display: block; inline-size: 100%; block-size: 100%; min-block-size: var(--size-card-feature-height); aspect-ratio: 4 / 3; object-fit: cover; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-24); list-style: none; padding: 0; margin: 0; min-inline-size: 0; }
+.gallery > li { min-inline-size: 0; }
+.figure { margin: 0; }
+.figure .frame { border-radius: var(--radius-8); }
+.figure figcaption { color: var(--color-text-secondary); margin-block-start: var(--space-8); }

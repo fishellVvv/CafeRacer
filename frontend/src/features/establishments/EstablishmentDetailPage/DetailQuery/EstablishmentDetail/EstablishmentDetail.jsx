@@ -1,6 +1,7 @@
 import EstablishmentServices from "./EstablishmentServices/EstablishmentServices.jsx";
 import { Link } from "react-router";
 import styles from "./EstablishmentDetail.module.css";
+import PublicEstablishmentImages from "../../../PublicEstablishmentImages/PublicEstablishmentImages.jsx";
 
 export default function EstablishmentDetail({ establishment: venue, feedback }) {
   const hasContact = venue.contactPhone !== null || venue.contactEmail !== null;
@@ -14,16 +15,15 @@ export default function EstablishmentDetail({ establishment: venue, feedback }) 
         </div>
       </header>
       {feedback && <div className={styles.feedback}>{feedback}</div>}
-      {venue.description !== null && (
-        <section className={`${styles.container} ${styles.section} ${styles.about}`} aria-labelledby="sobre-local">
-          <div>
-            <p className={styles.eyebrow}>El local</p>
-            <h2 className={styles.sectionTitle} id="sobre-local">Sobre el establecimiento</h2>
-            <p className={styles.prose}>{venue.description}</p>
-          </div>
-          <div className={styles.imagePlaceholder} aria-hidden="true">Imágenes no disponibles</div>
-        </section>
-      )}
+      <section className={`${styles.container} ${styles.section} ${venue.description !== null ? styles.about : ""}`}
+        aria-label={venue.description === null ? "Imágenes del establecimiento" : undefined} aria-labelledby={venue.description !== null ? "sobre-local" : undefined}>
+        {venue.description !== null && <div>
+          <p className={styles.eyebrow}>El local</p>
+          <h2 className={styles.sectionTitle} id="sobre-local">Sobre el establecimiento</h2>
+          <p className={styles.prose}>{venue.description}</p>
+        </div>}
+        <PublicEstablishmentImages establishment={venue} />
+      </section>
       <section className={styles.services} aria-labelledby="servicios-local">
         <div className={`${styles.container} ${styles.section}`}>
           <p className={styles.eyebrow}>Servicios del local</p>

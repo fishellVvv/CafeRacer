@@ -26,7 +26,7 @@ function renderPage() {
   return render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
 }
 function respond(items) {
-  const mock = vi.fn().mockImplementation(async () => Response.json({ items }));
+  const mock = vi.fn().mockImplementation(async url => Response.json({ items: url.endsWith("/images") ? [] : items }));
   vi.stubGlobal("fetch", mock);
   return mock;
 }
@@ -45,7 +45,7 @@ describe("IF-02 with controlled HTTP responses", () => {
     expect(screen.queryByText("Cargando establecimientos…")).not.toBeInTheDocument();
   });
 
-  it("renders backend order, original response fields and optional proximity without image requests", async () => {
+  it("renders backend order, original response fields and proximity with independent image queries", async () => {
     respond([first, second]); renderPage();
     const list = await screen.findByRole("list", { name: "Establecimientos" });
     expect(within(list).getAllByRole("heading").map((heading) => heading.textContent))
@@ -55,7 +55,7 @@ describe("IF-02 with controlled HTTP responses", () => {
     expect(screen.getByText("2 establecimientos")).toBeVisible();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Buscar cerca de mí" })).toBeEnabled();
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(3);
   });
 
   it("shows a contextual empty state only after a successful response", async () => {
@@ -106,7 +106,7 @@ describe("IF-02 with controlled HTTP responses", () => {
   });
 
   it("navigates to the exact BIGINT detail URL and back through cached history", async () => {
-    const mock = vi.fn().mockImplementation(async url => Response.json(url === "/api/v1/establishments"
+    const mock = vi.fn().mockImplementation(async url => Response.json(url.endsWith("/images") ? { items: [] } : url === "/api/v1/establishments"
       ? { items: [first] } : makeEstablishmentDetail({ ...first })));
     vi.stubGlobal("fetch", mock); renderPage();
     const link = await screen.findByRole("link", { name: `Ver establecimiento: ${first.tradeName}` });
@@ -118,10 +118,10 @@ describe("IF-02 with controlled HTTP responses", () => {
     expect(window.document).toBe(originalDocument);
     expect(window.location.pathname).toBe(`/establecimientos/${first.id}`);
     expect(await screen.findByRole("heading", { name: first.tradeName, level: 1 })).toBeVisible();
-    expect(mock).toHaveBeenCalledTimes(2);
+    expect(mock).toHaveBeenCalledTimes(3);
     await act(async () => { window.history.back(); });
     expect(await screen.findByRole("heading", { name: first.tradeName })).toBeVisible();
-    expect(mock).toHaveBeenCalledTimes(2);
+    expect(mock).toHaveBeenCalledTimes(3);
   });
 
   it("exposes landmarks, an active navigation link, a skip target and keyboard access", async () => {

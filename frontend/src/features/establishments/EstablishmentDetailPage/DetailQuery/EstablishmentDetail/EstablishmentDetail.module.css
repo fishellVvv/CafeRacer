@@ -51,16 +51,6 @@
   border-block-start: var(--stroke-accent) solid var(--color-accent);
 }
 
-.imagePlaceholder {
-  display: grid;
-  place-items: center;
-  min-block-size: var(--size-card-feature-height);
-  border-radius: var(--radius-8);
-  color: var(--color-text-secondary);
-  background-color: var(--color-image-placeholder);
-  font-size: var(--font-size-card-description);
-}
-
 .services { background-color: var(--color-header); }
 .practical { display: grid; gap: var(--space-24); }
 

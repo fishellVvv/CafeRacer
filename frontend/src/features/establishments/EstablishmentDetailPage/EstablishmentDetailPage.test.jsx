@@ -24,7 +24,7 @@ function renderPage({ navigation = false } = {}) {
   </BrowserRouter></QueryClientProvider>);
 }
 function respond(value = detail) {
-  const mock = vi.fn().mockImplementation(async () => Response.json(value)); vi.stubGlobal("fetch", mock); return mock;
+  const mock = vi.fn().mockImplementation(async url => Response.json(url.endsWith("/images") ? { items: [] } : value)); vi.stubGlobal("fetch", mock); return mock;
 }
 function problem(status) {
   return Response.json({ type: "about:blank", title: "private-marker", status, detail: "SELECT private-marker" },
@@ -36,7 +36,7 @@ describe("IF-03 with controlled HTTP responses", () => {
     let resolve;
     vi.stubGlobal("fetch", vi.fn().mockImplementation(() => new Promise(done => { resolve = done; })));
     renderPage();
-    expect(screen.getByRole("status")).toHaveTextContent("Cargando establecimiento");
+    expect(await screen.findByText("Cargando establecimiento…")).toHaveAttribute("role", "status");
     expect(screen.getByRole("heading", { name: "Ficha del establecimiento" })).toBeVisible();
     expect(screen.queryByText("Disponible")).not.toBeInTheDocument();
     resolve(Response.json(detail));
@@ -61,9 +61,9 @@ describe("IF-03 with controlled HTTP responses", () => {
     expect(within(services).getByText("No disponible")).toBeVisible();
     expect(detail.services[1].name).toBeNull();
     expect(screen.getByRole("link", { name: "Consultar aparcamiento" })).toHaveAttribute("href", `/aparcamiento?establecimiento=${detail.id}`);
-    expect(screen.queryByRole("link", { name: /mapa|agenda/i })).not.toBeInTheDocument();
+    expect(within(screen.getByRole("main")).queryByRole("link", { name: /mapa|agenda/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 
   it("omits optional empty sections while keeping location and contextual empty services", async () => {
@@ -123,13 +123,15 @@ describe("IF-03 with controlled HTTP responses", () => {
   it("manually retries once, disables repeat activation and replaces the error on success", async () => {
     let resolve;
     const mock = vi.fn().mockRejectedValueOnce(new TypeError("offline"))
-      .mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+      .mockImplementationOnce(() => new Promise(done => { resolve = done; }))
+      .mockImplementation(async () => Response.json({ items: [] }));
     vi.stubGlobal("fetch", mock); renderPage();
     await userEvent.setup().click(await screen.findByRole("button", { name: "Reintentar" }));
     expect(screen.getByRole("button", { name: "Reintentando…" })).toBeDisabled();
     resolve(Response.json(detail));
     expect(await screen.findByRole("heading", { level: 1, name: detail.tradeName })).toBeVisible();
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument(); expect(mock).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(mock.mock.calls.filter(([url]) => url === `/api/v1/establishments/${detail.id}`)).toHaveLength(2);
   });
 
   it("cancels a pending request on unmount", async () => {
