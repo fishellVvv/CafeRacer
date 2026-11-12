@@ -38,7 +38,7 @@ function setup() {
 describe("IF-12 with controlled HTTP", () => {
   it.each([
     ["/cuenta", null, "/cuenta"], ["/cuenta/perfil", null, "/cuenta/perfil"],
-    ["/cuenta/creditos", null, "/cuenta/creditos"],
+    ["/cuenta/creditos", null, "/cuenta/creditos"], ["/cuenta/reservas", null, "/cuenta/reservas"],
     ["/cuenta/membresia", null, "/cuenta/membresia"],
     ["/admin/usuarios", "general_administrator", "/admin/usuarios"],
     ["/admin/membresias", "general_administrator", "/admin/membresias"],
@@ -64,6 +64,7 @@ describe("IF-12 with controlled HTTP", () => {
         { code: "semiannual", months: 6, totalPriceEur: "48.00", monthlyPriceEur: "8.00" },
         { code: "annual", months: 12, totalPriceEur: "84.00", monthlyPriceEur: "7.00" },
       ] });
+      if (path.startsWith("/api/v1/me/reservations?")) return Response.json({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
       if (path.startsWith("/api/v1/credits/me/movements?")) return Response.json({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
       if (path.startsWith("/api/v1/admin/users?")) return Response.json({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
       if (path.startsWith("/api/v1/admin/membership-requests?")) return Response.json({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
@@ -76,15 +77,22 @@ describe("IF-12 with controlled HTTP", () => {
     if (expected === "/cuenta") await screen.findByRole("heading", { name: "Hola, Eva 李." });
     else if (expected === "/cuenta/perfil") await screen.findByText("+34 000");
     else if (expected === "/cuenta/creditos") await screen.findByText("Todavía no tienes movimientos de créditos.");
+    else if (expected === "/cuenta/reservas") await screen.findByText("Todavía no tienes reservas.");
     else if (expected === "/cuenta/membresia") await screen.findByText("No tienes una membresía confirmada.");
     else if (expected === "/admin/membresias") await screen.findByText("No hay solicitudes pendientes en esta página.");
     else await screen.findByText("No hay usuarios en esta página.");
+    if (expected === "/cuenta/reservas") {
+      const paths = fetch.mock.calls.map(([path]) => path), login = paths.indexOf("/api/v1/auth/login");
+      const reservations = paths.findIndex(path => path.startsWith("/api/v1/me/reservations?"));
+      expect(reservations).toBeGreaterThan(login);
+      expect(paths.slice(login + 1, reservations)).toContain("/api/v1/auth/session");
+    }
     expect(fetch.mock.calls.filter(([, options]) => options.method && options.method !== "GET").map(([path]) => path)).toEqual(["/api/v1/auth/login"]);
     if (administrativeRole !== "general_administrator") expect(fetch.mock.calls.some(([path]) => path.startsWith("/api/v1/admin/users"))).toBe(false);
   });
 
   it.each([
-    "?returnTo=https%3A%2F%2Fattacker.test%2Fcuenta", "?returnTo=%2F%2Fattacker.test", "?returnTo=%2Fcuenta%2Freservas",
+    "?returnTo=https%3A%2F%2Fattacker.test%2Fcuenta", "?returnTo=%2F%2Fattacker.test",
     "?returnTo=%2Fcuenta%2Fperfil&returnTo=%2Fadmin%2Fusuarios",
   ])("uses /cuenta for an unsafe or unsupported return: %s", async search => {
     window.history.replaceState(null, "", "/iniciar-sesion" + search);
@@ -211,7 +219,7 @@ describe("IF-12 with controlled HTTP", () => {
       .mockResolvedValueOnce(anonymous()); vi.stubGlobal("fetch", fetch);
     client.setQueryData(["auth", "session"], { authenticated: false, user: null });
     window.history.replaceState(null, "", "/registro"); page();
-    expect(within(screen.getByRole("main")).getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/iniciar-sesion");
+    expect(await within(screen.getByRole("main")).findByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/iniciar-sesion");
     for (const [label, value] of [["Nombre", "Eva"], ["Apellidos", "Ríos"], ["Teléfono", "+34000"],
       ["Correo electrónico", credentials.email], ["Contraseña", credentials.password]]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
     await userEvent.setup().click(screen.getByRole("button", { name: "Crear cuenta" }));

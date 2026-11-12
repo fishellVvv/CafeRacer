@@ -17,20 +17,21 @@ beforeEach(() => {
 });
 afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); });
 const page = () => render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
-function fill(overrides = {}) {
+async function fill(overrides = {}) {
+  await screen.findByRole("form", { name: "Registro de usuario" });
   for (const [name, value] of Object.entries({ ...values, ...overrides })) {
     fireEvent.change(screen.getByLabelText(labels[name]), { target: { value } });
   }
 }
-const submit = () => userEvent.setup().click(screen.getByRole("button", { name: "Crear cuenta" }));
+const submit = async () => userEvent.setup().click(await screen.findByRole("button", { name: "Crear cuenta" }));
 const response = (status, errors = []) => Response.json({ type: "about:blank", status, title: "private-marker", detail: "SELECT private-marker", errors },
   { status, headers: { "Content-Type": "application/problem+json" } });
 const mockCsrf = () => Response.json({ csrfToken: csrf });
 
 describe("IF-11 registration with controlled HTTP responses", () => {
-  it("renders in the public layout, labels required fields and links only to existing routes", () => {
+  it("renders in the public layout, labels required fields and links only to existing routes", async () => {
     vi.stubGlobal("fetch", vi.fn()); page();
-    expect(screen.getByRole("heading", { name: "Crear una cuenta", level: 1 })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Crear una cuenta", level: 1 })).toBeVisible();
     expect(screen.getByRole("main")).toContainElement(screen.getByRole("form", { name: "Registro de usuario" }));
     expect(screen.getByRole("link", { name: "Crear cuenta" })).toHaveAttribute("aria-current", "page");
     for (const [name, label] of Object.entries(labels)) {
@@ -40,7 +41,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     expect(screen.getByLabelText("Contraseña")).toHaveAttribute("type", "password");
     expect(screen.getByLabelText("Contraseña")).toHaveAttribute("autocomplete", "new-password");
     expect(screen.getByLabelText("Teléfono")).toHaveAttribute("type", "tel");
-    for (const link of screen.getAllByRole("link")) expect(["/", "/registro", "/iniciar-sesion", "/establecimientos", "#contenido"]).toContain(link.getAttribute("href"));
+    for (const link of screen.getAllByRole("link")) expect(["/", "/registro", "/iniciar-sesion", "/establecimientos", "/rutas", "/agenda", "/merchandising", "/aparcamiento", "#contenido"]).toContain(link.getAttribute("href"));
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -59,7 +60,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
   it("confirms registration without login, navigation, cached credentials or persistent application storage", async () => {
     const setItem = vi.spyOn(Storage.prototype, "setItem");
     const fetch = vi.fn().mockResolvedValueOnce(mockCsrf()).mockResolvedValueOnce(Response.json({ id: "25" }, { status: 201 }));
-    vi.stubGlobal("fetch", fetch); page(); fill(); await submit();
+    vi.stubGlobal("fetch", fetch); page(); await fill(); await submit();
     expect(await screen.findByRole("heading", { name: "Cuenta creada" })).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Todavía no has iniciado sesión");
     expect(screen.getByRole("status")).toHaveFocus();
@@ -76,7 +77,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     let resolveCsrf, resolvePost;
     const fetch = vi.fn().mockImplementationOnce(() => new Promise(resolve => { resolveCsrf = resolve; }))
       .mockImplementationOnce(() => new Promise(resolve => { resolvePost = resolve; }));
-    vi.stubGlobal("fetch", fetch); page(); fill();
+    vi.stubGlobal("fetch", fetch); page(); await fill();
     const form = screen.getByRole("form");
     fireEvent.submit(form); fireEvent.submit(form);
     expect(fetch).toHaveBeenCalledOnce(); expect(screen.getByRole("button", { name: "Enviando…" })).toBeDisabled();
@@ -92,7 +93,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(mockCsrf()).mockResolvedValueOnce(response(422, [
       { source: "body", field: "/phone", detail: "private-marker" },
     ])));
-    page(); fill(); await submit();
+    page(); await fill(); await submit();
     expect(await screen.findByRole("alert")).toHaveTextContent("Revisa los datos del formulario");
     expect(screen.getByLabelText("Teléfono")).toHaveFocus();
     expect(screen.getByLabelText("Teléfono")).toHaveAttribute("aria-invalid", "true");
@@ -104,7 +105,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
 
   it("presents duplicate email 409 accessibly and offers the implemented login route", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(mockCsrf()).mockResolvedValueOnce(response(409)));
-    page(); fill(); await submit();
+    page(); await fill(); await submit();
     expect(await screen.findByRole("alert")).toHaveTextContent("ese correo electrónico");
     expect(screen.getByLabelText("Correo electrónico")).toHaveFocus();
     expect(screen.getByLabelText("Correo electrónico")).toHaveAccessibleDescription("Ya existe una cuenta con este correo electrónico.");
@@ -114,7 +115,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
   it("recovers CSRF only on the next explicit submission and never replays the rejected mutation", async () => {
     const fetch = vi.fn().mockResolvedValueOnce(mockCsrf()).mockResolvedValueOnce(response(403))
       .mockResolvedValueOnce(Response.json({ csrfToken: freshCsrf })).mockResolvedValueOnce(Response.json({ id: "2" }, { status: 201 }));
-    vi.stubGlobal("fetch", fetch); page(); fill(); await submit();
+    vi.stubGlobal("fetch", fetch); page(); await fill(); await submit();
     expect(await screen.findByRole("alert")).toHaveTextContent("seguridad del envío");
     expect(fetch).toHaveBeenCalledTimes(2);
     fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: values.password } });
@@ -126,7 +127,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
   it("can recover an initial connection failure without sending POST until another explicit submit", async () => {
     const fetch = vi.fn().mockRejectedValueOnce(new TypeError("private-marker")).mockResolvedValueOnce(mockCsrf())
       .mockResolvedValueOnce(Response.json({ id: "3" }, { status: 201 }));
-    vi.stubGlobal("fetch", fetch); page(); fill(); await submit();
+    vi.stubGlobal("fetch", fetch); page(); await fill(); await submit();
     expect(await screen.findByRole("alert")).toHaveTextContent("Revisa la conexión");
     expect(fetch).toHaveBeenCalledOnce(); expect(document.body).not.toHaveTextContent("private-marker");
     fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: values.password } });
@@ -137,7 +138,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     const fetch = vi.fn().mockResolvedValueOnce(mockCsrf());
     if (mode === "network") fetch.mockRejectedValueOnce(new TypeError("private-marker"));
     else fetch.mockResolvedValueOnce(mode === "server" ? response(503) : Response.json({ id: 3 }, { status: 201 }));
-    vi.stubGlobal("fetch", fetch); page(); fill(); await submit();
+    vi.stubGlobal("fetch", fetch); page(); await fill(); await submit();
     expect(await screen.findByRole("alert")).toHaveTextContent("La cuenta podría haberse creado");
     expect(screen.getByRole("button", { name: "Crear cuenta" })).toBeDisabled();
     fireEvent.submit(screen.getByRole("form")); expect(fetch).toHaveBeenCalledTimes(2);
@@ -149,12 +150,12 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     let resolveCsrf;
     const fetch = vi.fn().mockImplementationOnce(() => new Promise(resolve => { resolveCsrf = resolve; }))
       .mockResolvedValueOnce(mockCsrf()).mockResolvedValueOnce(Response.json({ id: "1" }, { status: 201 }));
-    vi.stubGlobal("fetch", fetch); const view = page(); fill(); fireEvent.submit(screen.getByRole("form"));
+    vi.stubGlobal("fetch", fetch); const view = page(); await fill(); fireEvent.submit(screen.getByRole("form"));
     const signal = fetch.mock.calls[0][1].signal;
     view.unmount(); expect(signal.aborted).toBe(true);
     await act(async () => { resolveCsrf(mockCsrf()); });
     expect(fetch).toHaveBeenCalledOnce();
-    page(); fill(); await submit(); expect(await screen.findByRole("heading", { name: "Cuenta creada" })).toBeVisible();
+    page(); await fill(); await submit(); expect(await screen.findByRole("heading", { name: "Cuenta creada" })).toBeVisible();
     expect(fetch.mock.calls[1][0]).toBe("/api/v1/auth/csrf");
   });
 
@@ -164,6 +165,6 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     const documentBefore = window.document;
     await userEvent.setup().click(within(screen.getByRole("navigation", { name: "Navegación principal" })).getByRole("link", { name: "Crear cuenta" }));
     expect(window.location.pathname).toBe("/registro"); expect(window.document).toBe(documentBefore);
-    expect(screen.getByRole("heading", { name: "Crear una cuenta" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Crear una cuenta" })).toBeVisible();
   });
 });
