@@ -20,10 +20,10 @@ function page(path = "/aparcamiento?establecimiento=7") {
   const router = createMemoryRouter([{ path: "*", element: <><App /><Location /></> }], { initialEntries: [path] });
   render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>);
 }
-function http({ context = session, handle, sessionResponse } = {}) {
+function http({ context = session, handle, sessionResponse, csrfResponse } = {}) {
   const fetch = vi.fn(async (path, options) => {
     if (path === "/api/v1/auth/session") return sessionResponse ? sessionResponse() : Response.json(context);
-    if (path === "/api/v1/auth/csrf") return Response.json({ csrfToken: token });
+    if (path === "/api/v1/auth/csrf") return csrfResponse ? csrfResponse() : Response.json({ csrfToken: token });
     if (path === "/api/v1/establishments") return Response.json({ items: [venue] });
     if (path === "/api/v1/admin/establishments") return Response.json({ items: [{ id: "7", tradeName: venue.tradeName, address: venue.address, active: true },
       { id: "8", tradeName: "CafeRacer Norte", address: "Calle Norte", active: false }] });
@@ -245,6 +245,40 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
     await waitFor(() => expect(screen.queryByRole("heading", { name: "Detalle del bloque 11" })).not.toBeInTheDocument());
     await waitFor(() => expect(client.getQueryCache().findAll({ queryKey: parkingKey(actor.id) })).toHaveLength(0));
     expect(fetch.mock.calls.filter(([path]) => path.endsWith("/cancel"))).toHaveLength(1);
+  });
+
+  it("keeps the uncertain cancellation protected when the first detail refresh fails", async () => {
+    let reads = 0;
+    const fetch = http({ context: manager, handle: (path, options) => {
+      if (path === api + "/11/cancel" && options?.method === "POST") throw new TypeError("lost response");
+      if (path === api + "/11" && ++reads === 2) return problem(503);
+    } });
+    page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
+    await user.click(await screen.findByRole("button", { name: "Cancelar bloque" }));
+    await user.click(screen.getByRole("button", { name: "Confirmar cancelación" }));
+    expect(await screen.findByText(/El resultado es incierto/u)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Comprobar estado del bloque" }));
+    expect(await screen.findByText(/No se ha podido comprobar el estado/u)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Crear bloque" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Editar bloque" })).toBeDisabled();
+    await user.click(screen.getAllByRole("link", { name: "Información operativa" })[0]);
+    expect(await screen.findByRole("dialog", { name: "Operación pendiente" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Continuar aquí" }));
+    await user.click(screen.getByRole("button", { name: "Comprobar estado del bloque" }));
+    expect(await screen.findByText(/La consulta muestra el bloque sin cancelar/u)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Crear bloque" })).toBeEnabled();
+    expect(fetch.mock.calls.filter(([path]) => path === api + "/11/cancel")).toHaveLength(1);
+  });
+  it("does not submit if the session changes while CSRF is being obtained", async () => {
+    let resolveCsrf;
+    const fetch = http({ context: manager, csrfResponse: () => new Promise(resolve => { resolveCsrf = resolve; }) });
+    page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
+    await user.click(await screen.findByRole("button", { name: "Cancelar bloque" }));
+    await user.click(screen.getByRole("button", { name: "Confirmar cancelación" }));
+    await waitFor(() => expect(resolveCsrf).toBeTypeOf("function"));
+    await act(async () => { client.setQueryData(sessionKey, { authenticated: true, user: { ...manager.user, id: "6" } }); });
+    await act(async () => resolveCsrf(Response.json({ csrfToken: token })));
+    expect(fetch.mock.calls.filter(([path]) => path === api + "/11/cancel")).toHaveLength(0);
   });
 
 });

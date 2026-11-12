@@ -16,7 +16,12 @@ export default function BlockCancellation({ block, actor, establishmentId, onAcc
     return () => clearTimeout(timer);
   }, [block.endsAt, now]);
   const mutation = useMutation({ retry: false, meta: { private: true }, gcTime: 0,
-    mutationFn: async ({ signal }) => cancelBlock(establishmentId, block.id, { signal, csrfToken: await getCsrf({ signal }) }) });
+    mutationFn: async ({ signal, source }) => {
+      const csrfToken = await getCsrf({ signal });
+      signal.throwIfAborted();
+      if (client.getQueryData(sessionKey) !== source) throw new DOMException("Session changed", "AbortError");
+      return cancelBlock(establishmentId, block.id, { signal, csrfToken });
+    } });
   useEffect(() => () => { controller.current?.abort(); onLockChange(false); }, [onLockChange]);
   const refresh = () => Promise.all([
     client.invalidateQueries({ queryKey: parkingKey(actor.id) }),
@@ -29,7 +34,7 @@ export default function BlockCancellation({ block, actor, establishmentId, onAcc
     const request = new AbortController(); controller.current = request;
     const source = client.getQueryData(sessionKey), current = () => !request.signal.aborted && client.getQueryData(sessionKey) === source;
     try {
-      const result = await mutation.mutateAsync({ signal: request.signal });
+      const result = await mutation.mutateAsync({ signal: request.signal, source });
       if (!current()) return;
       client.setQueryData(blockOptions(actor.id, establishmentId, block.id).queryKey, result);
       await refresh();

@@ -12,7 +12,7 @@ export default function BlockDetails({ actor, establishmentId, blockId, onAccess
   const denied = useParkingAccess(query.error, onAccessError);
   if (denied) return <p role="status">Actualizando el acceso…</p>;
   if (query.isPending) return <p role="status">Cargando detalle del bloque…</p>;
-  if (query.isError) return <section className={styles.panel}><h2 className={styles.subtitle}>Detalle del bloque</h2>
+  if (query.isError && (!cancelLocked || !query.data)) return <section className={styles.panel}><h2 className={styles.subtitle}>Detalle del bloque</h2>
     <p role="alert">{query.error.status === 404 ? "El bloque no existe en este establecimiento. Puede haber sido reasignado." : "No se ha podido consultar el bloque."}</p>
     <button className={styles.secondary} onClick={() => query.refetch()}>Reintentar detalle</button></section>;
   if (editing) return <BlockForm key={JSON.stringify(query.data)} block={query.data} actor={actor} establishmentId={establishmentId} onAccessError={onAccessError}
