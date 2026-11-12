@@ -44,17 +44,21 @@ export async function findImageFiles(client, ids) {
 export async function findReusableManagedImages(client, ids, actor) {
   if (!ids.length || !["general_administrator", "establishment_manager"].includes(actor.administrativeRole)) return [];
   const { rows } = await client.query(`
-    SELECT 'establishment' AS type,e.est_id AS id,e.est_id AS establishment_id,NULL::bigint AS route_id,i.esi_fil_id AS file_id
+    SELECT 'establishment' AS type,e.est_id AS id,e.est_id AS establishment_id,NULL::bigint AS route_id,i.esi_fil_id AS file_id,NULL::text AS publication_status
     FROM public.establishment_images i JOIN public.establishments e ON e.est_id=i.esi_est_id
     WHERE i.esi_fil_id=ANY($1::bigint[]) AND ($2::text='general_administrator' OR e.est_id=$3::bigint)
     UNION ALL
-    SELECT 'event',e.evt_id,e.evt_est_id,NULL::bigint,i.evi_fil_id
+    SELECT 'event',e.evt_id,e.evt_est_id,NULL::bigint,i.evi_fil_id,NULL::text
     FROM public.event_images i JOIN public.events e ON e.evt_id=i.evi_evt_id
     WHERE i.evi_fil_id=ANY($1::bigint[]) AND ($2::text='general_administrator' OR e.evt_est_id=$3::bigint)
     UNION ALL
-    SELECT 'ride',r.ord_id,r.ord_est_id,r.ord_rte_id,i.ori_fil_id
+    SELECT 'ride',r.ord_id,r.ord_est_id,r.ord_rte_id,i.ori_fil_id,NULL::text
     FROM public.organized_ride_images i JOIN public.organized_rides r ON r.ord_id=i.ori_ord_id
-    WHERE i.ori_fil_id=ANY($1::bigint[]) AND ($2::text='general_administrator' OR r.ord_est_id=$3::bigint)`,
+    WHERE i.ori_fil_id=ANY($1::bigint[]) AND ($2::text='general_administrator' OR r.ord_est_id=$3::bigint)
+    UNION ALL
+    SELECT 'route',r.rte_id,r.rte_est_responsible_id,r.rte_id,i.rti_fil_id,r.rte_publication_status
+    FROM public.route_images i JOIN public.routes r ON r.rte_id=i.rti_rte_id
+    WHERE i.rti_fil_id=ANY($1::bigint[]) AND ($2::text='general_administrator' OR r.rte_est_responsible_id=$3::bigint)`,
   [ids, actor.administrativeRole, actor.managedEstablishmentId]);
   return rows;
 }
