@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, useLocation } from "react-router";
+import { createMemoryRouter, RouterProvider, useLocation } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../app/App/App.jsx";
 import { sessionKey } from "../../auth/session.js";
@@ -17,7 +17,8 @@ const problem = status => Response.json({ status }, { status, headers: { "conten
 let client, user;
 function Location() { const location = useLocation(); return <output data-testid="location">{location.pathname + location.search}</output>; }
 function page(path = "/aparcamiento?establecimiento=7") {
-  render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[path]}><App /><Location /></MemoryRouter></QueryClientProvider>);
+  const router = createMemoryRouter([{ path: "*", element: <><App /><Location /></> }], { initialEntries: [path] });
+  render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>);
 }
 function http({ context = session, handle, sessionResponse } = {}) {
   const fetch = vi.fn(async (path, options) => {
@@ -175,4 +176,75 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
     expect(await screen.findByText(/Este bloque está cancelado y conserva su historial/u)).toBeVisible();
     expect(screen.queryByRole("button", { name: "Editar bloque" })).not.toBeInTheDocument();
   });
+  it("requires explicit confirmation and updates the cancelled block without a duplicate POST", async () => {
+    let current = block, resolve;
+    const invalidations = vi.spyOn(client, "invalidateQueries");
+    const fetch = http({ context: manager, handle: path => {
+      if (path === api + "/11/cancel") return new Promise(done => { resolve = () => { current = { ...block, cancelled: true, acceptingReservations: false }; done(Response.json(current)); }; });
+      if (path === api) return Response.json({ items: [current] });
+      if (path === api + "/11") return Response.json(current);
+    } });
+    page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
+    await user.click(await screen.findByRole("button", { name: "Cancelar bloque" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("irreversible");
+    expect(fetch.mock.calls.filter(([path]) => path.endsWith("/cancel"))).toHaveLength(0);
+    await user.click(screen.getByRole("button", { name: "Confirmar cancelación" }));
+    expect(await screen.findByText("Cancelando el bloque…")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Editar bloque" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Crear bloque" })).toBeDisabled();
+    await act(async () => resolve());
+    expect(await screen.findByText(/Este bloque está cancelado y conserva su historial/u)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Cancelar bloque" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Editar bloque" })).not.toBeInTheDocument();
+    const writes = fetch.mock.calls.filter(([path]) => path.endsWith("/cancel"));
+    expect(writes).toHaveLength(1); expect(writes[0][1].headers["X-CSRF-Token"]).toBe(token); expect(writes[0][1].body).toBeUndefined();
+    expect(invalidations).toHaveBeenCalledWith({ queryKey: parkingKey(actor.id) });
+    expect(invalidations).toHaveBeenCalledWith({ queryKey: ["private", "credits", actor.id] });
+    expect(invalidations).toHaveBeenCalledWith({ queryKey: ["private", "managed-reservations", actor.id, "7"] });
+  });
+  it("protects uncertain cancellation until the persisted detail is checked", async () => {
+    const fetch = http({ context: manager, handle: (path, options) => {
+      if (path === api + "/11/cancel" && options?.method === "POST") throw new TypeError("lost response");
+    } });
+    page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
+    await user.click(await screen.findByRole("button", { name: "Cancelar bloque" }));
+    await user.click(screen.getByRole("button", { name: "Confirmar cancelación" }));
+    expect(await screen.findByText(/El resultado es incierto/u)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Crear bloque" })).toBeDisabled();
+    await user.click(screen.getAllByRole("link", { name: "Información operativa" })[0]);
+    expect(await screen.findByRole("dialog", { name: "Operación pendiente" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Continuar aquí" }));
+    await user.click(screen.getByRole("button", { name: "Comprobar estado del bloque" }));
+    expect(await screen.findByText(/La consulta muestra el bloque sin cancelar/u)).toBeVisible();
+    expect(fetch.mock.calls.filter(([path]) => path.endsWith("/cancel"))).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Revisar otra vez" })).toBeVisible();
+  });
+  it("does not offer cancellation for an ended block", async () => {
+    const ended = { ...block, startsAt: "2020-01-01T08:00:00Z", endsAt: "2020-01-01T09:00:00Z", acceptingReservations: false };
+    http({ context: manager, handle: path => path === api + "/11" ? Response.json(ended) : undefined });
+    page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
+    await screen.findByRole("heading", { name: "Detalle del bloque 11" });
+    expect(screen.queryByRole("button", { name: "Cancelar bloque" })).not.toBeInTheDocument();
+  });
+
+  it("requires an updated detail after a concurrent conflict", async () => {
+    const fetch = http({ context: manager, handle: (path, options) => path === api + "/11/cancel" && options?.method === "POST" ? problem(409) : undefined });
+    page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
+    await user.click(await screen.findByRole("button", { name: "Cancelar bloque" }));
+    await user.click(screen.getByRole("button", { name: "Confirmar cancelación" }));
+    expect(await screen.findByText(/El bloque ha cambiado o ha finalizado/u)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Comprobar estado del bloque" }));
+    expect(await screen.findByText(/La consulta muestra el bloque sin cancelar/u)).toBeVisible();
+    expect(fetch.mock.calls.filter(([path]) => path.endsWith("/cancel"))).toHaveLength(1);
+  });
+  it.each([401, 403])("clears private data when cancellation loses access (%s)", async status => {
+    const fetch = http({ context: manager, handle: (path, options) => path === api + "/11/cancel" && options?.method === "POST" ? problem(status) : undefined });
+    page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
+    await user.click(await screen.findByRole("button", { name: "Cancelar bloque" }));
+    await user.click(screen.getByRole("button", { name: "Confirmar cancelación" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Detalle del bloque 11" })).not.toBeInTheDocument());
+    await waitFor(() => expect(client.getQueryCache().findAll({ queryKey: parkingKey(actor.id) })).toHaveLength(0));
+    expect(fetch.mock.calls.filter(([path]) => path.endsWith("/cancel"))).toHaveLength(1);
+  });
+
 });

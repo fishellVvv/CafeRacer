@@ -50,3 +50,13 @@ export function preselectedEstablishment(search) {
   const values = new URLSearchParams(search).getAll("establecimiento");
   return values.length === 1 && isIdentifier(values[0]) ? values[0] : "";
 }
+
+export async function cancelBlock(establishmentId, blockId, { csrfToken, signal }) {
+  const { status, data } = await authJson(`${base(establishmentId)}/${blockId}/cancel`, {
+    method: "POST", signal, headers: { Accept: "application/json", "X-CSRF-Token": csrfToken },
+  }, { mutation: true });
+  signal.throwIfAborted();
+  if (status !== 200 || !isParkingBlock(data) || data.id !== blockId || data.establishmentId !== establishmentId ||
+      !data.cancelled || data.acceptingReservations) throw new AuthRequestError(undefined, { uncertain: true });
+  return data;
+}

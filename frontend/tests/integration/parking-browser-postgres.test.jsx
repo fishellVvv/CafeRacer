@@ -51,6 +51,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.1 / IF-
         await db.owner.query("ROLLBACK");
         const blocks = (await db.owner.query("SELECT pbl_id FROM public.parking_blocks WHERE pbl_est_id=ANY($1::bigint[])", [venues])).rows.map(row => row.pbl_id);
         await db.owner.query("DELETE FROM public.operation_records WHERE orc_pbl_id=ANY($1::bigint[])", [blocks]);
+        await db.owner.query("DELETE FROM public.credit_movements WHERE cmv_rsv_id IN (SELECT rsv_id FROM public.reservations WHERE rsv_pbl_id=ANY($1::bigint[]))", [blocks]);
+        await db.owner.query("DELETE FROM public.reservations WHERE rsv_pbl_id=ANY($1::bigint[])", [blocks]);
         await db.owner.query("DELETE FROM public.parking_blocks WHERE pbl_id=ANY($1::bigint[])", [blocks]);
         await db.owner.query("DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[])", [[...sessions]]);
         await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[]) OR cac_est_id=ANY($2::bigint[])", [users, venues]);
@@ -143,4 +145,41 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.1 / IF-
       expect(errors).toEqual([]);
     } finally { await Promise.all(contexts.map(context => context.close())); }
   }, 60000);
+  it("cancels a reserved block and refunds its historical consumption through IF-23", async () => {
+    const block = (await db.owner.query(`INSERT INTO public.parking_blocks
+      (pbl_est_id,pbl_starts_at,pbl_ends_at,pbl_capacity,pbl_credit_cost,pbl_cancelled)
+      VALUES ($1,'2099-07-01T10:00Z','2099-07-01T11:00Z',3,8,false) RETURNING pbl_id`, [venues[0]])).rows[0].pbl_id;
+    await db.owner.query("UPDATE public.credit_accounts SET cac_balance=30 WHERE cac_usr_id=$1", [users[2]]);
+    const { consumeReservationCredits } = await import("../../../backend/src/modules/credits/credits.service.js");
+    await db.application.query("BEGIN");
+    let reservation;
+    try {
+      reservation = (await db.application.query(`INSERT INTO public.reservations
+        (rsv_usr_id,rsv_pbl_id,rsv_est_historical_id,rsv_confirmed_at,rsv_status,rsv_credits_spent)
+        VALUES ($1,$2,$3,clock_timestamp(),'confirmed',8) RETURNING rsv_id`, [users[2],block,venues[0]])).rows[0].rsv_id;
+      await consumeReservationCredits(db.application,reservation); await db.application.query("COMMIT");
+    } catch (error) { await db.application.query("ROLLBACK"); throw error; }
+    const context = await browser.newContext(), page = await context.newPage(), errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    try {
+      await page.goto(origin + `/gestion/establecimientos/${venues[0]}/aparcamiento`);
+      await page.getByLabel("Correo electrónico", { exact: true }).fill(email("manager"));
+      await page.getByLabel("Contraseña", { exact: true }).fill(password);
+      await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+      await page.getByRole("button", { name: `Consultar bloque ${block}` }).click();
+      await page.getByRole("button", { name: "Cancelar bloque", exact: true }).click();
+      await page.getByRole("dialog").getByText(/irreversible/u).waitFor();
+      const response = page.waitForResponse(value => value.url().endsWith(`/parking-blocks/${block}/cancel`) && value.request().method() === "POST");
+      await page.getByRole("button", { name: "Confirmar cancelación" }).click();
+      expect((await response).status()).toBe(200);
+      await page.getByText(/Este bloque está cancelado y conserva su historial/u).waitFor();
+      expect(await page.getByRole("button", { name: "Cancelar bloque", exact: true }).count()).toBe(0);
+      expect((await db.owner.query("SELECT rsv_status,rsv_cancellation_origin FROM public.reservations WHERE rsv_id=$1",[reservation])).rows[0]).toEqual({ rsv_status: "cancelled", rsv_cancellation_origin: "resource_cancellation" });
+      expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=$1",[users[2]])).rows[0].cac_balance).toBe(30);
+      expect((await db.owner.query("SELECT cmv_operation_type,cmv_amount FROM public.credit_movements WHERE cmv_rsv_id=$1 ORDER BY cmv_id",[reservation])).rows).toEqual([
+        { cmv_operation_type: "reservation_consumption", cmv_amount: 8 }, { cmv_operation_type: "reservation_refund", cmv_amount: 8 }]);
+      expect(errors).toEqual([]);
+    } finally { await context.close(); }
+  }, 60000);
+
 });
