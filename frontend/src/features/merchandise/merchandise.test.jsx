@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -22,16 +22,19 @@ function page(path = "/merchandising", session = true) {
 afterEach(() => { client?.clear(); vi.unstubAllGlobals(); });
 
 describe("IF-09/IF-10 public merchandising", () => {
-  it("preserves API order, decimal strings and BIGINT links without requesting photographs", async () => {
+  it("preserves API order, decimal strings and BIGINT links with contextual primary images", async () => {
     const fetch = vi.fn(async () => Response.json({ items: [first, second] }));
     vi.stubGlobal("fetch", fetch); page();
     const list = await screen.findByRole("list", { name: "Productos" });
     expect(within(list).getAllByRole("heading").map(item => item.textContent)).toEqual(["Camiseta", "Taza"]);
     expect(within(list).getByText("29,90 €")).toBeVisible();
     expect(within(list).getByText("9999999999,99 €")).toBeVisible();
-    expect(within(list).getAllByText("Fotografía no disponible")).toHaveLength(2);
+    expect(within(list).getByRole("img", { name: "Imagen principal de Camiseta" })).toHaveAttribute("src",
+      `/api/v1/images/${first.primaryImageFileId}/content?resourceType=merchandise&resourceId=${first.id}`);
+    expect(within(list).getByRole("img", { name: "Imagen principal de Taza" })).toHaveAttribute("src",
+      "/api/v1/images/7/content?resourceType=merchandise&resourceId=2");
     expect(within(list).getByRole("link", { name: "Ver producto: Camiseta" })).toHaveAttribute("href", `/merchandising/${first.id}`);
-    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(within(list).queryByText("Fotografía no disponible")).not.toBeInTheDocument();
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/merchandise"]);
   });
 
@@ -67,14 +70,60 @@ describe("IF-09/IF-10 public merchandising", () => {
     expect(screen.getByText("Algodón")).toBeVisible(); expect(screen.getByText("S y M")).toBeVisible();
     expect(screen.getByText("Diseño motero")).toBeVisible();
     expect(screen.queryByText("Colores")).not.toBeInTheDocument();
-    expect(screen.getByText("Fotografías no disponibles")).toBeVisible();
+    const gallery = within(screen.getByRole("list", { name: "Imágenes del producto" }));
+    expect(gallery.getAllByRole("img").map(image => [image.getAttribute("src"), image.getAttribute("alt")])).toEqual([
+      [`/api/v1/images/8/content?resourceType=merchandise&resourceId=${first.id}`, "Imagen 1 de Camiseta"],
+      [`/api/v1/images/${first.primaryImageFileId}/content?resourceType=merchandise&resourceId=${first.id}`, "Imagen principal de Camiseta"],
+    ]);
+    const figures = gallery.getAllByRole("figure");
+    expect(within(figures[1]).getByText("Imagen principal")).toBeVisible();
     expect(screen.getByText("Consulta disponibilidad en tu establecimiento CafeRacer")).toBeVisible();
     expect(screen.getByRole("link", { name: "Ver establecimientos" })).toHaveAttribute("href", "/establecimientos");
-    expect(screen.queryByRole("img")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /comprar|reservar/i })).not.toBeInTheDocument();
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/merchandise", `/api/v1/merchandise/${first.id}`]);
     await userEvent.setup().click(screen.getByRole("link", { name: "← Volver a merchandising" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Merchandising" })).toBeVisible();
+  });
+
+  it("replaces only a failed catalogue image while preserving the product link and other images", async () => {
+    const fetch = vi.fn(async () => Response.json({ items: [first, second] }));
+    vi.stubGlobal("fetch", fetch); page();
+    const image = await screen.findByRole("img", { name: "Imagen principal de Camiseta" });
+    fireEvent.error(image);
+    expect(image).not.toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Imagen principal de Camiseta. Fotografía no disponible" })).toHaveTextContent("Fotografía no disponible");
+    expect(screen.getByRole("img", { name: "Imagen principal de Taza" }).tagName).toBe("IMG");
+    expect(screen.getByRole("link", { name: "Ver producto: Camiseta" })).toHaveAttribute("href", `/merchandising/${first.id}`);
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("replaces a failed gallery image without changing the order or losing the primary label", async () => {
+    const fetch = vi.fn(async () => Response.json(detail));
+    vi.stubGlobal("fetch", fetch); page(`/merchandising/${first.id}`);
+    const gallery = within(await screen.findByRole("list", { name: "Imágenes del producto" }));
+    const primary = gallery.getByRole("img", { name: "Imagen principal de Camiseta" });
+    fireEvent.error(primary);
+    expect(primary).not.toBeInTheDocument();
+    expect(gallery.getAllByRole("img").map(image => image.getAttribute("alt") || image.getAttribute("aria-label"))).toEqual([
+      "Imagen 1 de Camiseta", "Imagen principal de Camiseta. Fotografía no disponible",
+    ]);
+    expect(gallery.getByText("Imagen principal")).toBeVisible();
+    fireEvent.error(gallery.getByRole("img", { name: "Imagen 1 de Camiseta" }));
+    expect(gallery.getAllByText("Fotografía no disponible")).toHaveLength(2);
+    expect(screen.getByRole("link", { name: "← Volver a merchandising" })).toHaveAttribute("href", "/merchandising");
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("loads a changed primary image after a previous failure when applying filters", async () => {
+    const fetch = vi.fn(async url => Response.json({ items: [{ ...first, primaryImageFileId: url.includes("?") ? "9" : first.primaryImageFileId }] }));
+    vi.stubGlobal("fetch", fetch); page();
+    fireEvent.error(await screen.findByRole("img", { name: "Imagen principal de Camiseta" }));
+    const user = userEvent.setup();
+    await user.selectOptions(screen.getByLabelText("Categoría"), "clothing");
+    await user.click(screen.getByRole("button", { name: "Buscar", exact: true }));
+    expect(await screen.findByAltText("Imagen principal de Camiseta")).toHaveAttribute("src",
+      `/api/v1/images/9/content?resourceType=merchandise&resourceId=${first.id}`);
+    expect(screen.queryByText("Fotografía no disponible")).not.toBeInTheDocument();
   });
 
   it("omits absent optional characteristics without inventing variants", async () => {

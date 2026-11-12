@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
 import QueryFailure from "../establishments/QueryFailure/QueryFailure.jsx";
 import { categories, formatPrice, getProduct } from "./merchandise.js";
+import MerchandiseImage from "./MerchandiseImage/MerchandiseImage.jsx";
 import styles from "./merchandise.module.css";
 
 export default function MerchandiseDetailPage() {
@@ -26,7 +27,15 @@ export default function MerchandiseDetailPage() {
       {visible && <article>
         <header className={styles.introduction}><p className={styles.eyebrow}>{categories[visible.category]}</p>
           <h1>{visible.name}</h1><p className={styles.price}>{formatPrice(visible.priceEur)} · IVA incluido</p></header>
-        <div className={styles.placeholder}>Fotografías no disponibles</div>
+        <ul className={styles.gallery} aria-label="Imágenes del producto">
+          {visible.images.map((image, index) => <li key={`${visible.id}:${image.fileId}`}>
+            <figure className={styles.figure}>
+              <MerchandiseImage productId={visible.id} fileId={image.fileId}
+                alt={image.isPrimary ? `Imagen principal de ${visible.name}` : `Imagen ${index + 1} de ${visible.name}`} />
+              <figcaption>{image.isPrimary ? "Imagen principal" : `Imagen ${index + 1}`}</figcaption>
+            </figure>
+          </li>)}
+        </ul>
         <section aria-labelledby="product-description"><h2 id="product-description">Descripción</h2>
           <p className={styles.description}>{visible.description}</p></section>
         {(visible.sizesDescription || visible.coloursDescription || visible.featuresDescription) &&

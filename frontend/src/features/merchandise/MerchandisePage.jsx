@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import QueryFailure from "../establishments/QueryFailure/QueryFailure.jsx";
 import { categories, formatPrice, getMerchandise } from "./merchandise.js";
+import MerchandiseImage from "./MerchandiseImage/MerchandiseImage.jsx";
 import styles from "./merchandise.module.css";
 
 export default function MerchandisePage() {
@@ -42,7 +43,8 @@ export default function MerchandisePage() {
           ? "No hay productos que coincidan con los filtros." : "Todavía no hay productos publicados."}</p>}
         {!isError && data?.items.length > 0 && <ul className={styles.list} aria-label="Productos">
           {data.items.map(product => <li key={product.id} className={styles.card}><article>
-            <div className={styles.placeholder}>Fotografía no disponible</div>
+            <MerchandiseImage key={product.primaryImageFileId} productId={product.id} fileId={product.primaryImageFileId}
+              alt={`Imagen principal de ${product.name}`} />
             <h3>{product.name}</h3><p>{categories[product.category]}</p><p>{formatPrice(product.priceEur)}</p>
             <Link className={styles.link} to={`/merchandising/${product.id}`} aria-label={`Ver producto: ${product.name}`}>Ver producto →</Link>
           </article></li>)}
