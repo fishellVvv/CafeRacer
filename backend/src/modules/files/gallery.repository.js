@@ -41,10 +41,14 @@ export async function findImageFiles(client, ids) {
   return rows;
 }
 
-export async function findReusableActivityImages(client, ids, actor) {
+export async function findReusableManagedImages(client, ids, actor) {
   if (!ids.length || !["general_administrator", "establishment_manager"].includes(actor.administrativeRole)) return [];
   const { rows } = await client.query(`
-    SELECT 'event' AS type,e.evt_id AS id,e.evt_est_id AS establishment_id,NULL::bigint AS route_id,i.evi_fil_id AS file_id
+    SELECT 'establishment' AS type,e.est_id AS id,e.est_id AS establishment_id,NULL::bigint AS route_id,i.esi_fil_id AS file_id
+    FROM public.establishment_images i JOIN public.establishments e ON e.est_id=i.esi_est_id
+    WHERE i.esi_fil_id=ANY($1::bigint[]) AND ($2::text='general_administrator' OR e.est_id=$3::bigint)
+    UNION ALL
+    SELECT 'event',e.evt_id,e.evt_est_id,NULL::bigint,i.evi_fil_id
     FROM public.event_images i JOIN public.events e ON e.evt_id=i.evi_evt_id
     WHERE i.evi_fil_id=ANY($1::bigint[]) AND ($2::text='general_administrator' OR e.evt_est_id=$3::bigint)
     UNION ALL

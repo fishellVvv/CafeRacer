@@ -9,13 +9,15 @@ import { hashPassword } from "../src/security/passwords.js";
 import { createAssociationProof } from "../src/modules/files/association-proof.js";
 import * as audit from "../src/modules/audit/audit.repository.js";
 import * as activities from "../src/modules/activities/activities.repository.js";
+import * as establishments from "../src/modules/establishments/establishments.repository.js";
+import * as userRepository from "../src/modules/users/users.repository.js";
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("reuse of activity images", () => {
   let db, restore, pool, store, app, manager, admin, other;
   const ids = {}, users = [], files = [], sessions = new Set();
   const marker = `reuse-${randomUUID()}`, origin = "http://localhost:5173", password = "contraseña ficticia";
   const secret = randomBytes(48).toString("base64url");
-  const url = (type, id) => `/api/v1/${type === "event" ? "events" : "organized-rides"}/${id}/images`;
+  const url = (type, id) => `/api/v1/${type === "event" ? "events" : type === "ride" ? "organized-rides" : "establishments"}/${id}/images`;
   async function login(label) {
     const agent = request.agent(app), token = (await agent.get("/api/v1/auth/csrf")).body.csrfToken;
     await agent.post("/api/v1/auth/login").set("Origin", origin).set("X-CSRF-Token", token)
@@ -66,7 +68,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("reuse of ac
       await store?.close(); await pool?.end();
       if (db?.before) {
         await db.owner.query("ROLLBACK");
-        await db.owner.query("DELETE FROM public.operation_records WHERE orc_evt_id=ANY($1::bigint[]) OR orc_ord_id=ANY($2::bigint[])", [[ids.e1, ids.e2, ids.e3], [ids.r1, ids.r2]]);
+        await db.owner.query("DELETE FROM public.operation_records WHERE orc_evt_id=ANY($1::bigint[]) OR orc_ord_id=ANY($2::bigint[]) OR orc_est_id=ANY($3::bigint[])", [[ids.e1, ids.e2, ids.e3], [ids.r1, ids.r2], [ids.one, ids.two]]);
+        await db.owner.query("DELETE FROM public.establishment_images WHERE esi_est_id=ANY($1::bigint[])", [[ids.one, ids.two]]);
         await db.owner.query("DELETE FROM public.event_images WHERE evi_evt_id=ANY($1::bigint[])", [[ids.e1, ids.e2, ids.e3]]);
         await db.owner.query("DELETE FROM public.organized_ride_images WHERE ori_ord_id=ANY($1::bigint[])", [[ids.r1, ids.r2]]);
         await db.owner.query("DELETE FROM public.files WHERE fil_id=ANY($1::bigint[])", [files]);
@@ -131,5 +134,70 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("reuse of ac
     expect(results.map(result => result.status)).toEqual([200, 200]);
     expect((await manager.get(url("event", ids.e2))).body.items).toEqual(eventImages);
     expect((await admin.get(url("ride", ids.r1))).body.items).toEqual(rideImages);
+  });
+  it("reuses images in both directions between establishments, events and rides", async () => {
+    for (const label of ["estFile", "eventFile", "rideFile", "foreign", "raceEst", "userRace"]) {
+      ids[label] = (await db.owner.query("INSERT INTO public.files(fil_file_kind,fil_storage_locator,fil_original_name,fil_mime_type,fil_size_bytes,fil_width,fil_height) VALUES ('image',$1,'test','image/png',1,1,1) RETURNING fil_id", [marker + label])).rows[0].fil_id;
+      files.push(ids[label]);
+    }
+    for (const [file, position] of [[ids.estFile, 0], [ids.raceEst, 1], [ids.userRace, 2]])
+      await db.owner.query("INSERT INTO public.establishment_images(esi_est_id,esi_fil_id,esi_is_primary,esi_sort_order) VALUES ($1,$2,false,$3)", [ids.one, file, position]);
+    await db.owner.query("INSERT INTO public.establishment_images(esi_est_id,esi_fil_id,esi_is_primary,esi_sort_order) VALUES ($1,$2,false,0)", [ids.two, ids.foreign]);
+    await db.owner.query("INSERT INTO public.event_images(evi_evt_id,evi_fil_id,evi_is_primary,evi_sort_order) VALUES ($1,$2,false,9)", [ids.e2, ids.eventFile]);
+    await db.owner.query("INSERT INTO public.organized_ride_images(ori_ord_id,ori_fil_id,ori_is_primary,ori_sort_order) VALUES ($1,$2,false,9)", [ids.r2, ids.rideFile]);
+    const expired = createAssociationProof({ userId: ids.manager, fileId: ids.estFile, kind: "image", targetType: "event", targetId: ids.e2 }, secret, Date.now() - 3600000);
+    expect((await put(manager, "event", ids.e2, [{ ...entry(ids.estFile), associationProof: expired }, { ...entry(ids.eventFile), sortOrder: 2 }])).status).toBe(200);
+    expect((await put(manager, "ride", ids.r2, [entry(ids.estFile), { ...entry(ids.rideFile), sortOrder: 2 }])).status).toBe(200);
+    expect((await put(admin, "establishment", ids.two, [entry(ids.estFile), { ...entry(ids.foreign), sortOrder: 2 }])).status).toBe(200);
+    const auditBefore = (await db.owner.query("SELECT count(*)::int AS n FROM public.operation_records WHERE orc_est_id=$1", [ids.one])).rows[0].n;
+    expect((await put(manager, "establishment", ids.one, [entry(ids.eventFile), { ...entry(ids.rideFile), sortOrder: 2 },
+      { ...entry(ids.estFile), sortOrder: 3 }, { ...entry(ids.raceEst), sortOrder: 4 }, { ...entry(ids.userRace), sortOrder: 5 }])).status).toBe(200);
+    expect((await db.owner.query("SELECT count(*)::int AS n FROM public.operation_records WHERE orc_est_id=$1", [ids.one])).rows[0].n).toBe(auditBefore + 1);
+    const rows = (await db.owner.query("SELECT esi_fil_id FROM public.establishment_images WHERE esi_est_id=$1 ORDER BY esi_sort_order", [ids.one])).rows;
+    expect(rows.map(row => row.esi_fil_id)).toEqual([ids.eventFile, ids.rideFile, ids.estFile, ids.raceEst, ids.userRace]);
+    await db.owner.query("DELETE FROM public.event_images WHERE evi_evt_id=$1 AND evi_fil_id=$2", [ids.e2, ids.eventFile]);
+    expect((await manager.get(url("establishment", ids.one))).body.items.map(image => image.fileId)).toContain(ids.eventFile);
+  });
+  it("requires authority on both resources even when the origin is public or inactive", async () => {
+    await request(app).get(url("establishment", ids.two)).expect(200);
+    expect((await put(manager, "event", ids.e2, [entry(ids.foreign)])).status).toBe(422);
+    expect((await put(other, "establishment", ids.one, [entry(ids.foreign)])).status).toBe(403);
+    expect((await put(manager, "establishment", ids.one, [entry(ids.orphan)])).status).toBe(422);
+    await db.owner.query("UPDATE public.establishments SET est_active=false WHERE est_id=$1", [ids.two]);
+    try {
+      await request(app).get(url("establishment", ids.two)).expect(404);
+      expect((await put(admin, "event", ids.e2, [entry(ids.foreign)])).status).toBe(200);
+    } finally { await db.owner.query("UPDATE public.establishments SET est_active=true WHERE est_id=$1", [ids.two]); }
+  });
+  it("revalidates concurrent unlinking of an establishment origin", async () => {
+    await db.owner.query("BEGIN"); await db.owner.query("SELECT est_id FROM public.establishments WHERE est_id=$1 FOR UPDATE", [ids.one]);
+    await db.owner.query("DELETE FROM public.establishment_images WHERE esi_est_id=$1 AND esi_fil_id=$2", [ids.one, ids.raceEst]);
+    let announce; const started = new Promise(resolve => { announce = resolve; }), original = establishments.lockEstablishment;
+    const spy = vi.spyOn(establishments, "lockEstablishment").mockImplementationOnce(async (client, id) => { announce(); return original(client, id); });
+    try {
+      const pending = put(manager, "event", ids.e2, [entry(ids.raceEst)]); await started; await db.owner.query("COMMIT");
+      expect((await pending).status).toBe(422);
+    } finally { spy.mockRestore(); await db.owner.query("ROLLBACK"); }
+  });
+  it("coordinates opposite directions and rolls back an establishment audit failure", async () => {
+    const e = [{ ...entry(ids.foreign), sortOrder: 0 }, { ...entry(ids.estFile), sortOrder: 1 }];
+    const s = [{ ...entry(ids.eventFile), sortOrder: 0 }, { ...entry(ids.rideFile), sortOrder: 1 },
+      { ...entry(ids.estFile), sortOrder: 2 }, { ...entry(ids.userRace), sortOrder: 3 }];
+    const results = await Promise.all([put(admin, "event", ids.e2, e), put(manager, "establishment", ids.one, s)]);
+    expect(results.map(result => result.status)).toEqual([200, 200]);
+    const before = (await manager.get(url("establishment", ids.one))).body;
+    const auditSpy = vi.spyOn(audit, "insertEstablishmentUpdate").mockRejectedValueOnce(new Error("audit failure"));
+    try { expect((await put(manager, "establishment", ids.one, [entry(ids.rideFile)])).status).toBe(500); }
+    finally { auditSpy.mockRestore(); }
+    expect((await manager.get(url("establishment", ids.one))).body).toEqual(before);
+  });
+  it("rejects a changed manager assignment after waiting", async () => {
+    await db.owner.query("BEGIN"); await db.owner.query("UPDATE public.users SET usr_est_managed_id=$2 WHERE usr_id=$1", [ids.manager, ids.two]);
+    let announce; const started = new Promise(resolve => { announce = resolve; }), original = userRepository.lockAdministrationUsers;
+    const spy = vi.spyOn(userRepository, "lockAdministrationUsers").mockImplementationOnce(async (...args) => { announce(); return original(...args); });
+    try {
+      const pending = put(manager, "event", ids.e2, [entry(ids.userRace)]); await started; await db.owner.query("COMMIT");
+      expect((await pending).status).toBe(401);
+    } finally { spy.mockRestore(); await db.owner.query("ROLLBACK"); await db.owner.query("UPDATE public.users SET usr_est_managed_id=$2 WHERE usr_id=$1", [ids.manager, ids.one]); }
   });
 });
