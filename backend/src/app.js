@@ -18,7 +18,7 @@ import { requestLimitRepository } from "./security/request-limits.repository.js"
 import { accountRequestLimits, accountRequestLimitErrors } from "./middleware/account-request-limits.js";
 import { vercelBoundary } from "./security/vercel-boundary.js";
 import { filesRouter } from "./modules/files/files.routes.js";
-import { eventGalleryRouter } from "./modules/files/event-gallery.routes.js";
+import { eventGalleryRouter, rideGalleryRouter } from "./modules/files/event-gallery.routes.js";
 
 export function createApp({ sessionConfig, sessionPool = pool, sessionStore, requestLimiter = createRequestLimiter(requestLimitRepository(sessionPool)), vercelEnvironment, fileStorage, fileProofSecret } = {}) {
   const app = express();
@@ -48,6 +48,7 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore, req
   app.use("/api/v1/events", eventGalleryRouter({ proofSecret: fileProofSecret }));
   app.use("/api/v1/events", eventsRouter);
   app.use("/api/v1/organized-rides", rideReservationsRouter);
+  app.use("/api/v1/organized-rides", rideGalleryRouter({ proofSecret: fileProofSecret }));
   app.use("/api/v1/organized-rides", organizedRidesRouter);
   app.use("/api/v1/merchandise", merchandiseRouter);
   app.use("/api/v1/admin/merchandise", adminMerchandiseRouter);

@@ -5,8 +5,7 @@ import { lockEstablishment } from "../establishments/establishments.repository.j
 import { lockEvent } from "../activities/activities.repository.js";
 import { lockAdministrativeContext, ProfileAuthenticationError } from "../users/users.service.js";
 import { recordEventChange } from "../audit/audit.service.js";
-import { verifyAssociationProof } from "./association-proof.js";
-import { findImageFiles, listEventImages, replaceEventImages } from "./gallery.repository.js";
+import { applyGalleryUpdate } from "./gallery.service.js";
 
 export async function replaceEventGallery(context, sid, eventId, images, proofSecret) {
   const client = await pool.connect();
@@ -21,22 +20,10 @@ export async function replaceEventGallery(context, sid, eventId, images, proofSe
     const event = await lockEvent(client, eventId);
     if (!event) throw new HttpError(404, "No se ha encontrado el evento solicitado.");
     if (event.evt_est_id !== establishmentId) throw new HttpError(409, "El evento ha cambiado; vuelva a consultarlo.");
-    const previous = await listEventImages(client, eventId);
-    const existing = new Set(previous.map(image => image.fileId));
-    const files = await findImageFiles(client, images.map(image => image.fileId));
-    if (files.length !== images.length || files.some(file => file.fil_file_kind !== "image"))
-      throw new HttpError(422, "Algún archivo no existe o no es una imagen válida.");
-    for (const image of images) {
-      if (!existing.has(image.fileId) && !verifyAssociationProof(image.associationProof,
-        { userId: context.id, fileId: image.fileId, kind: "image", targetType: "event", targetId: eventId }, proofSecret))
-        throw new HttpError(422, "No se ha acreditado la autorización para asociar una imagen.");
-    }
-    await replaceEventImages(client, eventId, images);
-    const updated = await listEventImages(client, eventId);
-    await recordEventChange(client, context.id, eventId, { images: previous }, { images: updated });
+    const result = await applyGalleryUpdate(client, context, "event", eventId, images, proofSecret, recordEventChange);
     if (!validSession()) throw new ProfileAuthenticationError();
     await client.query("COMMIT");
-    return { items: updated };
+    return result;
   } catch (error) {
     await client.query("ROLLBACK");
     if (error.code === "23503") throw new HttpError(422, "Algún archivo ya no está disponible.");

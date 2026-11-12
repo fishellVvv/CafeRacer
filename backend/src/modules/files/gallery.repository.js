@@ -1,18 +1,30 @@
 import { pool } from "../../db/pool.js";
 
-export async function readEventGallery(id, actor) {
+const resources = {
+  event: { table: "events", id: "evt_id", establishment: "evt_est_id", publication: "evt_publication_status",
+    images: "event_images", prefix: "evi", parent: "evi_evt_id" },
+  ride: { table: "organized_rides", id: "ord_id", establishment: "ord_est_id", publication: "ord_publication_status",
+    images: "organized_ride_images", prefix: "ori", parent: "ori_ord_id" },
+};
+
+async function readGallery(type, id, actor) {
+  const r = resources[type];
   const { rows } = await pool.query(`SELECT COALESCE(
-    (SELECT jsonb_agg(jsonb_build_object('fileId',evi_fil_id::text,'isPrimary',evi_is_primary,'sortOrder',evi_sort_order)
-       ORDER BY evi_sort_order) FROM public.event_images WHERE evi_evt_id=e.evt_id),'[]'::jsonb) AS items
-    FROM public.events e WHERE e.evt_id=$1 AND (e.evt_publication_status='published' OR $2::text='general_administrator'
-      OR ($2::text='establishment_manager' AND e.evt_est_id=$3::bigint))`,
+    (SELECT jsonb_agg(jsonb_build_object('fileId',${r.prefix}_fil_id::text,'isPrimary',${r.prefix}_is_primary,'sortOrder',${r.prefix}_sort_order)
+       ORDER BY ${r.prefix}_sort_order) FROM public.${r.images} WHERE ${r.parent}=resource.${r.id}),'[]'::jsonb) AS items
+    FROM public.${r.table} resource WHERE resource.${r.id}=$1 AND (resource.${r.publication}='published' OR $2::text='general_administrator'
+      OR ($2::text='establishment_manager' AND resource.${r.establishment}=$3::bigint))`,
   [id, actor?.administrativeRole ?? null, actor?.managedEstablishmentId ?? null]);
   return rows[0];
 }
 
-export async function listEventImages(client, id) {
-  const { rows } = await client.query(`SELECT evi_fil_id AS "fileId",evi_is_primary AS "isPrimary",evi_sort_order AS "sortOrder"
-    FROM public.event_images WHERE evi_evt_id=$1 ORDER BY evi_sort_order`, [id]);
+export const readEventGallery = (id, actor) => readGallery("event", id, actor);
+export const readRideGallery = (id, actor) => readGallery("ride", id, actor);
+
+export async function listGalleryImages(client, type, id) {
+  const r = resources[type];
+  const { rows } = await client.query(`SELECT ${r.prefix}_fil_id AS "fileId",${r.prefix}_is_primary AS "isPrimary",${r.prefix}_sort_order AS "sortOrder"
+    FROM public.${r.images} WHERE ${r.parent}=$1 ORDER BY ${r.prefix}_sort_order`, [id]);
   return rows;
 }
 
@@ -22,11 +34,12 @@ export async function findImageFiles(client, ids) {
   return rows;
 }
 
-export async function replaceEventImages(client, id, images) {
-  await client.query("DELETE FROM public.event_images WHERE evi_evt_id=$1", [id]);
+export async function replaceGalleryImages(client, type, id, images) {
+  const r = resources[type];
+  await client.query(`DELETE FROM public.${r.images} WHERE ${r.parent}=$1`, [id]);
   // Stable numeric file order coordinates FK checks with concurrent cleanup and other galleries.
   for (const image of [...images].sort((a, b) => BigInt(a.fileId) < BigInt(b.fileId) ? -1 : 1)) {
-    await client.query("INSERT INTO public.event_images(evi_evt_id,evi_fil_id,evi_is_primary,evi_sort_order) VALUES ($1,$2,$3,$4)",
+    await client.query(`INSERT INTO public.${r.images}(${r.parent},${r.prefix}_fil_id,${r.prefix}_is_primary,${r.prefix}_sort_order) VALUES ($1,$2,$3,$4)`,
       [id, image.fileId, image.isPrimary, image.sortOrder]);
   }
 }
