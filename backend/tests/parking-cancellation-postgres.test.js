@@ -12,6 +12,7 @@ import * as usersRepository from "../src/modules/users/users.repository.js";
 import * as auditRepository from "../src/modules/audit/audit.repository.js";
 import * as creditsRepository from "../src/modules/credits/credits.repository.js";
 import * as parkingRepository from "../src/modules/parking/parking.repository.js";
+import * as reservationsRepository from "../src/modules/reservations/reservations.repository.js";
 
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-221 parking cancellation", () => {
@@ -48,6 +49,19 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-221 par
       [users.get(user),id,fixtures.venues.full.est_id,cost])).rows[0];
       await consumeReservationCredits(db.application,row.rsv_id); await db.application.query("COMMIT"); return row.rsv_id;
     } catch (error) { await db.application.query("ROLLBACK"); throw error; }
+  }
+  async function waitForSignal(promise) {
+    let timer;
+    try { return await Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("Expected operation was not reached")), 4000); })]); }
+    finally { clearTimeout(timer); }
+  }
+  async function waitForLock(pid) {
+    const deadline = performance.now() + 3000;
+    while (performance.now() < deadline) {
+      if ((await db.owner.query("SELECT cardinality(pg_blocking_pids($1)) > 0 AS waiting", [pid])).rows[0].waiting) return;
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    throw new Error("Expected PostgreSQL lock wait was not observed");
   }
   beforeAll(async () => {
     db = await new PostgresSandbox().open(); restore = installTestEnvironment(db.config.app);
@@ -193,6 +207,88 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-221 par
       expect((await db.owner.query("SELECT rsv_status FROM public.reservations WHERE rsv_id=$1",[row.rsv_id])).rows[0].rsv_status).toBe("cancelled");
     } finally { spy.mockRestore(); await db.application.query("ROLLBACK"); }
   });
+  it("rechecks a real confirmation before full cancellation after the block lock wait", async () => {
+    const admin = await login("admin"), user = await login("user"), id = await create();
+    const held = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
+    const insert = reservationsRepository.insertParkingReservation, lock = parkingRepository.lockParkingBlock;
+    const insertSpy = vi.spyOn(reservationsRepository, "insertParkingReservation").mockImplementationOnce(async (...args) => {
+      const reservation = await insert(...args); held.resolve(); await release.promise; return reservation;
+    });
+    let locks = 0;
+    const lockSpy = vi.spyOn(parkingRepository, "lockParkingBlock").mockImplementation(async (...args) => {
+      if (++locks === 2) waiting.resolve((await args[0].query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+      return lock(...args);
+    });
+    const confirmation = send(user, `/api/v1/parking-blocks/${id}/reservations`).then(result => result); let cancellation;
+    try {
+      await waitForSignal(held.promise);
+      cancellation = send(admin, `${path()}/${id}/cancel`).then(result => result);
+      await waitForLock(await waitForSignal(waiting.promise));
+    } finally { release.resolve(); }
+    try {
+      expect((await confirmation).status).toBe(201); expect((await cancellation).status).toBe(200);
+      const rows = (await db.owner.query("SELECT rsv_id,rsv_status,rsv_cancellation_origin FROM public.reservations WHERE rsv_pbl_id=$1", [id])).rows;
+      expect(rows).toHaveLength(1); expect(rows[0]).toMatchObject({ rsv_status: "cancelled", rsv_cancellation_origin: "resource_cancellation" });
+      const movements = (await db.owner.query("SELECT cmv_operation_type,cmv_amount,cmv_balance_after FROM public.credit_movements WHERE cmv_rsv_id=$1 ORDER BY cmv_id", [rows[0].rsv_id])).rows;
+      expect(movements).toEqual([{ cmv_operation_type: "reservation_consumption", cmv_amount: 10, cmv_balance_after: 90 },
+        { cmv_operation_type: "reservation_refund", cmv_amount: 10, cmv_balance_after: 100 }]);
+      expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=$1", [users.get("user")])).rows[0].cac_balance).toBe(100);
+      expect((await db.owner.query("SELECT count(*)::int AS n FROM public.operation_records WHERE orc_pbl_id=$1 AND orc_operation_type='cancel'", [id])).rows[0].n).toBe(1);
+    } finally { insertSpy.mockRestore(); lockSpy.mockRestore(); }
+  });
+  it("serializes voluntary and administrative cancellation of one reservation after a real holder lock wait", async () => {
+    const admin = await login("admin"), user = await login("user"), id = await create(), reservation = await reserve(id, "user", 11);
+    const held = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
+    const cancel = reservationsRepository.cancelOwnReservation, lock = usersRepository.lockAdministrationUsers;
+    const cancelSpy = vi.spyOn(reservationsRepository, "cancelOwnReservation").mockImplementationOnce(async (...args) => {
+      const result = await cancel(...args); held.resolve(); await release.promise; return result;
+    });
+    let locks = 0;
+    const lockSpy = vi.spyOn(usersRepository, "lockAdministrationUsers").mockImplementation(async (...args) => {
+      if (++locks === 2) waiting.resolve((await args[0].query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+      return lock(...args);
+    });
+    const own = send(user, `/api/v1/me/reservations/${reservation}/cancel`).then(result => result); let managed;
+    try {
+      await waitForSignal(held.promise);
+      managed = send(admin, `/api/v1/establishments/${fixtures.venues.full.est_id}/reservations/${reservation}/cancel`).then(result => result);
+      await waitForLock(await waitForSignal(waiting.promise));
+    } finally { release.resolve(); }
+    try {
+      expect((await own).status).toBe(200); expect((await managed).status).toBe(409);
+      const moves = (await db.owner.query("SELECT cmv_operation_type,cmv_amount FROM public.credit_movements WHERE cmv_rsv_id=$1 ORDER BY cmv_id", [reservation])).rows;
+      expect(moves).toEqual([{ cmv_operation_type: "reservation_consumption", cmv_amount: 11 }, { cmv_operation_type: "reservation_refund", cmv_amount: 11 }]);
+      expect((await db.owner.query("SELECT count(*)::int AS n FROM public.operation_records WHERE orc_rsv_id=$1", [reservation])).rows[0].n).toBe(0);
+    } finally { cancelSpy.mockRestore(); lockSpy.mockRestore(); }
+  });
+  it("serializes refunds of two reservations belonging to the same account", async () => {
+    const user = await login("user"), secondSession = await login("user"), firstBlock = await create(), secondBlock = await create();
+    const first = await reserve(firstBlock, "user", 11), second = await reserve(secondBlock, "user", 9);
+    const held = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
+    const cancel = reservationsRepository.cancelOwnReservation, lock = usersRepository.lockAdministrationUsers;
+    const cancelSpy = vi.spyOn(reservationsRepository, "cancelOwnReservation").mockImplementationOnce(async (...args) => {
+      const result = await cancel(...args); held.resolve(); await release.promise; return result;
+    });
+    let locks = 0;
+    const lockSpy = vi.spyOn(usersRepository, "lockAdministrationUsers").mockImplementation(async (...args) => {
+      if (++locks === 2) waiting.resolve((await args[0].query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+      return lock(...args);
+    });
+    const one = send(user, `/api/v1/me/reservations/${first}/cancel`).then(result => result); let two;
+    try {
+      await waitForSignal(held.promise); two = send(secondSession, `/api/v1/me/reservations/${second}/cancel`).then(result => result);
+      await waitForLock(await waitForSignal(waiting.promise));
+    } finally { release.resolve(); }
+    try {
+      expect((await one).status).toBe(200); expect((await two).status).toBe(200);
+      const movements = (await db.owner.query("SELECT cmv_operation_type,cmv_amount,cmv_balance_after FROM public.credit_movements WHERE cmv_rsv_id=ANY($1::bigint[]) ORDER BY cmv_id", [[first, second]])).rows;
+      expect(movements.map(row => row.cmv_balance_after)).toEqual([89, 80, 91, 100]);
+      expect(movements.map(row => row.cmv_operation_type)).toEqual(["reservation_consumption", "reservation_consumption", "reservation_refund", "reservation_refund"]);
+      expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=$1", [users.get("user")])).rows[0].cac_balance).toBe(100);
+      expect((await db.owner.query("SELECT count(*)::int AS n FROM public.reservations WHERE rsv_id=ANY($1::bigint[]) AND rsv_status='cancelled'", [[first, second]])).rows[0].n).toBe(2);
+    } finally { cancelSpy.mockRestore(); lockSpy.mockRestore(); }
+  });
+
 });
 
 

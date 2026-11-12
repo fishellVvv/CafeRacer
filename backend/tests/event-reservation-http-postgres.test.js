@@ -8,6 +8,9 @@ import { sessionConfiguration } from "../src/security/session-config.js";
 import { hashPassword } from "../src/security/passwords.js";
 import { insertUser } from "../src/modules/users/users.repository.js";
 import * as credits from "../src/modules/credits/credits.repository.js";
+import * as reservations from "../src/modules/reservations/reservations.repository.js";
+import * as establishments from "../src/modules/establishments/establishments.repository.js";
+import * as usersRepository from "../src/modules/users/users.repository.js";
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("event reservation HTTP with PostgreSQL", () => {
   let db, restore, pool, store, app, venue, membership, membershipRequest;
@@ -23,6 +26,19 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("event reser
     const id = (await db.owner.query(`INSERT INTO public.events(evt_est_id,evt_title,evt_description,evt_starts_at,evt_expected_end_at,evt_access_mode,evt_publication_status,evt_cancelled,evt_capacity,evt_credit_cost,evt_registration_starts_at,evt_registration_ends_at)
       VALUES ($1,$2,'Evento','2099-01-03T12:00Z','2099-01-03T14:00Z',$3,'published',false,$4,$5,$6,$7) RETURNING evt_id`,
     [venue, marker, mode, mode === "informational" ? null : capacity, mode === "informational" ? null : cost, mode === "informational" ? null : "2020-01-01T00:00Z", mode === "informational" ? null : "2099-01-03T10:00Z"])).rows[0].evt_id; events.push(id); return id;
+  }
+  async function waitForSignal(promise) {
+    let timer;
+    try { return await Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("Expected operation was not reached")), 4000); })]); }
+    finally { clearTimeout(timer); }
+  }
+  async function waitForLock(pid) {
+    const deadline = performance.now() + 3000;
+    while (performance.now() < deadline) {
+      if ((await db.owner.query("SELECT cardinality(pg_blocking_pids($1)) > 0 AS waiting", [pid])).rows[0].waiting) return;
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    throw new Error("Expected PostgreSQL lock wait was not observed");
   }
   beforeAll(async () => {
     db = await new PostgresSandbox().open(); restore = installTestEnvironment(db.config.app); ({ pool } = await import("../src/db/pool.js"));
@@ -128,6 +144,80 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("event reser
     await user.agent.post(url(id)).set("Origin", "https://foreign.test").set("X-CSRF-Token", user.token).expect(403);
     await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_id=$1", [users.get("other")]);
     try { await post(user, url(id)).expect(403); } finally { await db.owner.query("UPDATE public.users SET usr_active=true WHERE usr_id=$1", [users.get("other")]); }
+  });
+
+  it("rechecks event membership after a real holder lock wait", async () => {
+    const member = await login("member"), id = await event("active_members", 0), waiting = Promise.withResolvers();
+    const lock = usersRepository.lockAdministrationUsers;
+    const spy = vi.spyOn(usersRepository, "lockAdministrationUsers").mockImplementationOnce(async (...args) => {
+      waiting.resolve((await args[0].query("SELECT pg_backend_pid() AS pid")).rows[0].pid); return lock(...args);
+    });
+    await db.owner.query("BEGIN");
+    let confirmation;
+    try {
+      await db.owner.query("SELECT usr_id FROM public.users WHERE usr_id=$1 FOR UPDATE", [users.get("member")]);
+      confirmation = post(member, url(id)).then(result => result);
+      await waitForLock(await waitForSignal(waiting.promise));
+      await db.owner.query(`UPDATE public.membership_periods SET
+        mpe_start_date=(date_trunc('month',clock_timestamp() AT TIME ZONE 'Europe/Madrid')-interval '1 month')::date,
+        mpe_end_date=date_trunc('month',clock_timestamp() AT TIME ZONE 'Europe/Madrid')::date WHERE mpe_mbr_id=$1`, [membership]);
+      await db.owner.query("COMMIT");
+      expect((await confirmation).status).toBe(403);
+      expect((await db.owner.query("SELECT count(*)::int n FROM public.reservations WHERE rsv_evt_id=$1", [id])).rows[0].n).toBe(0);
+      expect((await db.owner.query("SELECT count(*)::int n FROM public.credit_movements WHERE cmv_cac_id=$1", [accounts[0]])).rows[0].n).toBe(0);
+    } finally { await db.owner.query("ROLLBACK"); spy.mockRestore(); if (confirmation) await confirmation; }
+  });
+  it("prevents an event cost edit after waiting for a concurrent confirmation", async () => {
+    const user = await login("other"), admin = await login("admin"), id = await event("registered_users", 5);
+    const held = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
+    const insert = reservations.insertEventReservation, lock = establishments.lockEstablishment;
+    const insertSpy = vi.spyOn(reservations, "insertEventReservation").mockImplementationOnce(async (...args) => {
+      const row = await insert(...args); held.resolve(); await release.promise; return row;
+    });
+    let calls = 0;
+    const lockSpy = vi.spyOn(establishments, "lockEstablishment").mockImplementation(async (...args) => {
+      if (++calls === 1) waiting.resolve((await args[0].query("SELECT pg_backend_pid() AS pid")).rows[0].pid);
+      return lock(...args);
+    });
+    const confirmation = post(user, url(id)).then(result => result); let editing;
+    try {
+      await waitForSignal(held.promise);
+      editing = admin.agent.patch(`/api/v1/establishments/${venue}/events/${id}`).set("Origin", origin).set("X-CSRF-Token", admin.token).send({ creditCost: 6 }).then(result => result);
+      await waitForLock(await waitForSignal(waiting.promise));
+    } finally { release.resolve(); }
+    try {
+      const result = await confirmation; expect(result.status).toBe(201); expect((await editing).status).toBe(409);
+      expect((await db.owner.query("SELECT evt_credit_cost FROM public.events WHERE evt_id=$1", [id])).rows[0].evt_credit_cost).toBe(5);
+      expect((await db.owner.query("SELECT cmv_amount FROM public.credit_movements WHERE cmv_rsv_id=$1", [result.body.id])).rows[0].cmv_amount).toBe(5);
+    } finally { insertSpy.mockRestore(); lockSpy.mockRestore(); }
+  });
+
+  it("coordinates a confirmed event with full cancellation after an observed lock wait", async () => {
+    const user = await login("other"), admin = await login("admin"), id = await event("registered_users", 6);
+    const before = (await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=$1", [users.get("other")])).rows[0].cac_balance;
+    const held = Promise.withResolvers(), release = Promise.withResolvers(), waiting = Promise.withResolvers();
+    const insert = reservations.insertEventReservation, lock = establishments.lockEstablishment;
+    const insertSpy = vi.spyOn(reservations, "insertEventReservation").mockImplementationOnce(async (...args) => {
+      const row = await insert(...args); held.resolve(); await release.promise; return row;
+    });
+    const lockSpy = vi.spyOn(establishments, "lockEstablishment").mockImplementationOnce(async (...args) => {
+      waiting.resolve((await args[0].query("SELECT pg_backend_pid() AS pid")).rows[0].pid); return lock(...args);
+    });
+    const confirmation = post(user, url(id)).then(result => result); let cancellation;
+    try {
+      await waitForSignal(held.promise);
+      cancellation = post(admin, `/api/v1/establishments/${venue}/events/${id}/cancel`).then(result => result);
+      await waitForLock(await waitForSignal(waiting.promise));
+    } finally { release.resolve(); }
+    try {
+      const result = await confirmation; expect(result.status).toBe(201); expect((await cancellation).status).toBe(200);
+      expect((await db.owner.query("SELECT rsv_status,rsv_cancellation_origin FROM public.reservations WHERE rsv_id=$1", [result.body.id])).rows[0])
+        .toEqual({ rsv_status: "cancelled", rsv_cancellation_origin: "resource_cancellation" });
+      expect((await db.owner.query("SELECT cmv_operation_type,cmv_amount FROM public.credit_movements WHERE cmv_rsv_id=$1 ORDER BY cmv_id", [result.body.id])).rows)
+        .toEqual([{ cmv_operation_type: "reservation_consumption", cmv_amount: 6 }, { cmv_operation_type: "reservation_refund", cmv_amount: 6 }]);
+      expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=$1", [users.get("other")])).rows[0].cac_balance).toBe(before);
+      expect((await db.owner.query("SELECT count(*)::int n FROM public.operation_records WHERE orc_evt_id=$1 AND orc_operation_type='cancel'", [id])).rows[0].n).toBe(1);
+    } finally { insertSpy.mockRestore(); lockSpy.mockRestore(); }
   });
 
 });
