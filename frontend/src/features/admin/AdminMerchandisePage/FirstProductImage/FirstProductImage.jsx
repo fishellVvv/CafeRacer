@@ -3,7 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getCsrf } from "../../../auth/auth.js";
 import { sessionKey } from "../../../auth/session.js";
 import { detailOptions, key } from "../adminMerchandise.js";
-import { associateImage, imageTypes, maxImageBytes, uploadImage } from "./imageUpload.js";
+import { associateImage } from "./imageUpload.js";
+import { imageTypes, maxImageBytes, uploadImage } from "../../../imageUploads.js";
 import shared from "../../../workspace.module.css";
 
 export default function FirstProductImage({ product, actor, disabled, onLockChange, onAccessError }) {
@@ -31,7 +32,7 @@ export default function FirstProductImage({ product, actor, disabled, onLockChan
         setNotice({ text: "Estado consultado. Revisa las imágenes del producto antes de iniciar otra carga." });
       } else {
         const csrf = await getCsrf({ signal: controller.signal }); if (!current()) return;
-        const upload = await uploadImage(product.id, file, csrf, controller.signal); uploaded = true; if (!current()) return;
+        const upload = await uploadImage("merchandise", product.id, file, csrf, controller.signal); uploaded = true; if (!current()) return;
         const persisted = await client.fetchQuery(detailOptions(actor.id, product.id)); if (!current()) return;
         if (persisted.publicationStatus !== "draft" || persisted.images.length > 0) {
           await invalidate(); if (!current()) return;

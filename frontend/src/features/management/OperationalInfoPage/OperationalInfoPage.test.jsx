@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { BrowserRouter } from "react-router";
+import { createBrowserRouter, createRoutesFromElements, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import App from "../../../app/App/App.jsx";
+import { routeElements } from "../../../app/App/routeElements.jsx";
 import { anonymousSession, replaceSession } from "../../auth/session.js";
 import { operationalKey } from "../operational.js";
 
@@ -14,10 +14,10 @@ const service = { id: "9007199254740993", type: { id: "2", name: "Cafetería" },
 const info = { openingHours: "Lunes", contactPhone: "+34 900 000 000", contactEmail: "cafe@example.test", operationalNotices: null,
   services: [service, { id: "4", type: { id: "3", name: "Taller" }, name: null, description: null, available: false }] };
 const problem = status => Response.json({ status, detail: "private-marker SELECT" }, { status, headers: { "Content-Type": "application/problem+json" } });
-let client, user;
+let client, user, router;
 beforeEach(() => { client = new QueryClient(); user = userEvent.setup(); window.history.replaceState(null, "", route); });
-afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); vi.unstubAllGlobals(); });
-const page = () => render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
+afterEach(() => { router?.dispose(); client.clear(); window.history.replaceState(null, "", "/"); vi.unstubAllGlobals(); });
+const page = () => { router?.dispose(); router = createBrowserRouter(createRoutesFromElements(routeElements())); return render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>); };
 function http(handler, currentSession = () => Response.json(session)) {
   const fetch = vi.fn(async (path, options = {}) => {
     if (path === "/api/v1/auth/session") return currentSession();
@@ -25,6 +25,7 @@ function http(handler, currentSession = () => Response.json(session)) {
     const response = await handler?.(path, options);
     if (response) return response;
     if (path === base + "/operational-info") return Response.json(info);
+    if (path.endsWith("/images")) return Response.json({ items: [] });
     if (path === "/api/v1/establishments") return Response.json({ items: [] });
     return problem(500);
   });
@@ -48,7 +49,7 @@ describe("IF-19 operational information", () => {
     expect(within(region).getByText("Servicio de café")).toBeVisible();
     expect(within(region).getByText("Estado: Disponible")).toBeVisible();
     expect(within(region).getByText("Estado: No disponible")).toBeVisible();
-    expect(screen.getByText(/gestión de imágenes todavía no está disponible/u)).toBeVisible();
+    expect(await screen.findByText("No hay imágenes asociadas.")).toBeVisible();
     expect(screen.queryByLabelText("Nombre comercial")).not.toBeInTheDocument();
     expect(fetch.mock.calls.some(([path]) => path === base + "/operational-info")).toBe(true);
   });

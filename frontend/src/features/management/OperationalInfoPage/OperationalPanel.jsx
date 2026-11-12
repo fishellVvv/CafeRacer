@@ -4,6 +4,7 @@ import { getCsrf } from "../../auth/auth.js";
 import { sessionKey } from "../../auth/session.js";
 import { useParkingAccess } from "../../parking/useParkingAccess.js";
 import { operationalFields, operationalKey, operationalOptions, saveAvailability, saveOperationalInfo } from "../operational.js";
+import EstablishmentGallery from "./EstablishmentGallery/EstablishmentGallery.jsx";
 import shared from "../../workspace.module.css";
 import styles from "./OperationalPanel.module.css";
 
@@ -28,12 +29,12 @@ export default function OperationalPanel({ actor, establishmentId, onAccessError
 
 function OperationalEditor({ actor, establishmentId, initial, onAccessError, onRefresh }) {
   const client = useQueryClient(), [info, setInfo] = useState(initial), [values, setValues] = useState(() => formValues(initial));
-  const [feedback, setFeedback] = useState(null), [uncertain, setUncertain] = useState(false), [pending, setPending] = useState(false);
+  const [feedback, setFeedback] = useState(null), [uncertain, setUncertain] = useState(false), [pending, setPending] = useState(false), [galleryLocked, setGalleryLocked] = useState(false);
   const request = useRef(null), busy = useRef(false);
   useEffect(() => () => request.current?.abort(), []);
 
   async function mutate(action) {
-    if (busy.current || uncertain) return;
+    if (busy.current || uncertain || galleryLocked) return;
     busy.current = true; setPending(true); setFeedback(null);
     const controller = new AbortController(); request.current = controller;
     const source = client.getQueryData(sessionKey);
@@ -67,12 +68,12 @@ function OperationalEditor({ actor, establishmentId, initial, onAccessError, onR
   }
   return <div className={styles.stack}>
     {feedback && <p role={feedback.kind === "error" ? "alert" : "status"} className={feedback.kind === "error" ? shared.error : shared.success}>{feedback.text}</p>}
-    {uncertain && <button className={shared.secondary} type="button" onClick={onRefresh}>Consultar estado actual</button>}
+    {uncertain && <button className={shared.secondary} type="button" disabled={galleryLocked} onClick={onRefresh}>Consultar estado actual</button>}
     <section className={shared.panel} aria-labelledby="operational-form-title">
       <h2 className={shared.subtitle} id="operational-form-title">Datos operativos</h2>
       <p className={styles.note}>Deja un campo vacío para eliminar su contenido.</p>
       <form onSubmit={submit}>
-        <fieldset className={shared.fields} disabled={pending || uncertain}>
+        <fieldset className={shared.fields} disabled={pending || uncertain || galleryLocked}>
           <legend>Horarios y contacto</legend>
           {operationalFields.map(field => <div className={shared.field} key={field}>
             <label htmlFor={`operational-${field}`}>{labels[field]}</label>
@@ -81,7 +82,7 @@ function OperationalEditor({ actor, establishmentId, initial, onAccessError, onR
               : <input id={`operational-${field}`} type={field === "contactEmail" ? "email" : "tel"} value={values[field]} onChange={event => setValues(old => ({ ...old, [field]: event.target.value }))} />}
           </div>)}
         </fieldset>
-        <button type="submit" className={shared.button} disabled={pending || uncertain}>{pending ? "Guardando…" : "Guardar información"}</button>
+        <button type="submit" className={shared.button} disabled={pending || uncertain || galleryLocked}>{pending ? "Guardando…" : "Guardar información"}</button>
       </form>
     </section>
     <section className={shared.panel} aria-labelledby="operational-services-title">
@@ -92,13 +93,14 @@ function OperationalEditor({ actor, establishmentId, initial, onAccessError, onR
           <h3>{item.name ?? item.type.name}</h3><p>Tipo: {item.type.name}</p>
           {item.description && <p>{item.description}</p>}
           <p>Estado: {item.available ? "Disponible" : "No disponible"}</p>
-          <button type="button" className={shared.secondary} disabled={pending || uncertain}
+          <button type="button" className={shared.secondary} disabled={pending || uncertain || galleryLocked}
             onClick={() => void mutate(options => saveAvailability(establishmentId, item.id, !item.available, options))}>
             {item.available ? "Marcar no disponible" : "Marcar disponible"}<span className={styles.srOnly}>: {item.name ?? item.type.name}</span>
           </button>
         </li>)}
       </ul>}
     </section>
-    <section className={shared.panel}><h2 className={shared.subtitle}>Imágenes</h2><p>La gestión de imágenes todavía no está disponible.</p></section>
+    <EstablishmentGallery actor={actor} establishmentId={establishmentId} disabled={pending || uncertain}
+      onLockChange={setGalleryLocked} onAccessError={onAccessError} />
   </div>;
 }
