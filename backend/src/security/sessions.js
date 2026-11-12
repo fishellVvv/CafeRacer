@@ -22,6 +22,7 @@ export function sessionBoundary({ config, pool, store } = {}) {
       /^\/api\/v1\/establishments\/[^/?]+\/parking-(?:availability|blocks)(?:\/|\?|$)/i.test(req.originalUrl) ||
       /^\/api\/v1\/establishments\/[^/?]+\/(?:routes|events|organized-rides|reservations)(?:\/|\?|$)/i.test(req.originalUrl) ||
       /^\/api\/v1\/establishments\/[^/?]+\/operational-info\/?(?:\?|$)/i.test(req.originalUrl) ||
+      /^\/api\/v1\/events\/[^/?]+\/images\/?(?:\?|$)/i.test(req.originalUrl) ||
       /^\/api\/v1\/me\/reservations(?:\/|\?|$)/i.test(req.originalUrl) ||
       /^\/api\/v1\/admin(?:\/|\?|$)/i.test(req.originalUrl);
     // Existing anonymous public reads need neither a session nor a database round trip.
