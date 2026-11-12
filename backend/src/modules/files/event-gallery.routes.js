@@ -3,10 +3,11 @@ import { HttpError } from "../../http/http-error.js";
 import { validateId, validateStrictEmptyQuery } from "../../http/validation.js";
 import { currentSessionUser } from "../auth/auth.service.js";
 import { ProfileAuthenticationError } from "../users/users.service.js";
-import { readEventGallery, readRideGallery } from "./gallery.repository.js";
+import { readEventGallery, readRideGallery, readEstablishmentGallery } from "./gallery.repository.js";
 import { validateGallery } from "./gallery.validation.js";
 import { replaceEventGallery } from "./event-gallery.service.js";
 import { replaceRideGallery } from "./ride-gallery.service.js";
+import { replaceEstablishmentGallery } from "./establishment-gallery.service.js";
 
 function galleryRouter({ proofSecret, readGallery, replaceGallery, resourceName }) {
   const router = Router();
@@ -40,3 +41,5 @@ export const eventGalleryRouter = ({ proofSecret } = {}) => galleryRouter({ proo
   replaceGallery: replaceEventGallery, resourceName: "el evento solicitado" });
 export const rideGalleryRouter = ({ proofSecret } = {}) => galleryRouter({ proofSecret, readGallery: readRideGallery,
   replaceGallery: replaceRideGallery, resourceName: "la salida solicitada" });
+export const establishmentGalleryRouter = ({ proofSecret } = {}) => galleryRouter({ proofSecret, readGallery: readEstablishmentGallery,
+  replaceGallery: replaceEstablishmentGallery, resourceName: "el establecimiento solicitado" });

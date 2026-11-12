@@ -18,7 +18,7 @@ import { requestLimitRepository } from "./security/request-limits.repository.js"
 import { accountRequestLimits, accountRequestLimitErrors } from "./middleware/account-request-limits.js";
 import { vercelBoundary } from "./security/vercel-boundary.js";
 import { filesRouter } from "./modules/files/files.routes.js";
-import { eventGalleryRouter, rideGalleryRouter } from "./modules/files/event-gallery.routes.js";
+import { eventGalleryRouter, rideGalleryRouter, establishmentGalleryRouter } from "./modules/files/event-gallery.routes.js";
 
 export function createApp({ sessionConfig, sessionPool = pool, sessionStore, requestLimiter = createRequestLimiter(requestLimitRepository(sessionPool)), vercelEnvironment, fileStorage, fileProofSecret } = {}) {
   const app = express();
@@ -40,6 +40,7 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore, req
   app.use("/api/v1/membership-requests", membershipRequestsRouter);
   app.use("/api/v1/admin/membership-requests", adminMembershipRequestsRouter);
   // Writing routers apply their own JSON contract before the generic fallback parser.
+  app.use("/api/v1/establishments", establishmentGalleryRouter({ proofSecret: fileProofSecret }));
   app.use("/api/v1/establishments", establishmentsRouter);
   app.use("/api/v1/routes", routesRouter);
   app.use("/api/v1/admin/routes", adminRoutesRouter);

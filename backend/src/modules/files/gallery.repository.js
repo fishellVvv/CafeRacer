@@ -1,6 +1,8 @@
 import { pool } from "../../db/pool.js";
 
 const resources = {
+  establishment: { table: "establishments", id: "est_id", establishment: "est_id", publicCondition: "resource.est_active=true",
+    images: "establishment_images", prefix: "esi", parent: "esi_est_id" },
   event: { table: "events", id: "evt_id", establishment: "evt_est_id", publication: "evt_publication_status",
     images: "event_images", prefix: "evi", parent: "evi_evt_id" },
   ride: { table: "organized_rides", id: "ord_id", establishment: "ord_est_id", publication: "ord_publication_status",
@@ -12,7 +14,7 @@ async function readGallery(type, id, actor) {
   const { rows } = await pool.query(`SELECT COALESCE(
     (SELECT jsonb_agg(jsonb_build_object('fileId',${r.prefix}_fil_id::text,'isPrimary',${r.prefix}_is_primary,'sortOrder',${r.prefix}_sort_order)
        ORDER BY ${r.prefix}_sort_order) FROM public.${r.images} WHERE ${r.parent}=resource.${r.id}),'[]'::jsonb) AS items
-    FROM public.${r.table} resource WHERE resource.${r.id}=$1 AND (resource.${r.publication}='published' OR $2::text='general_administrator'
+    FROM public.${r.table} resource WHERE resource.${r.id}=$1 AND (${r.publicCondition ?? `resource.${r.publication}='published'`} OR $2::text='general_administrator'
       OR ($2::text='establishment_manager' AND resource.${r.establishment}=$3::bigint))`,
   [id, actor?.administrativeRole ?? null, actor?.managedEstablishmentId ?? null]);
   return rows[0];
@@ -20,6 +22,7 @@ async function readGallery(type, id, actor) {
 
 export const readEventGallery = (id, actor) => readGallery("event", id, actor);
 export const readRideGallery = (id, actor) => readGallery("ride", id, actor);
+export const readEstablishmentGallery = (id, actor) => readGallery("establishment", id, actor);
 
 export async function listGalleryImages(client, type, id) {
   const r = resources[type];

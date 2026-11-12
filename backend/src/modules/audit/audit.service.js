@@ -28,6 +28,10 @@ export async function recordEstablishmentUpdate(client, actorId, previous, updat
     newValues: Object.fromEntries(changed.map(field => [field, updated[field]])) });
 }
 
+export async function recordEstablishmentGalleryChange(client, actorId, establishmentId, previousValues, newValues) {
+  await insertEstablishmentUpdate(client, { actorId, establishmentId, previousValues, newValues });
+}
+
 export async function recordEstablishmentCreation(client, actorId, establishmentId) {
   await insertEstablishmentOperation(client, { actorId, establishmentId });
 }
