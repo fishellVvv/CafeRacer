@@ -83,6 +83,11 @@ export async function recordAccountActivation(client, actorId, userId) {
     previousValues: { active: false }, newValues: { active: true } });
 }
 
+export async function recordAccountDeactivation(client, actorId, userId) {
+  await insertUserOperation(client, { actorId, userId, operationType: "deactivate",
+    previousValues: { active: true }, newValues: { active: false } });
+}
+
 export async function recordRouteCreation(client, actorId, routeId) {
   await insertRouteCreation(client, { actorId, routeId });
 }

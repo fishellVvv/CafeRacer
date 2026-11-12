@@ -54,6 +54,10 @@ export function validateActivation(body) {
   if (body !== undefined) validateBody(activationSchema, body, "La activación no admite datos de negocio.");
 }
 
+export function validateDeactivation(body) {
+  if (body !== undefined) validateBody(activationSchema, body, "La desactivación no admite datos de negocio.");
+}
+
 function validateBody(schema, body, detail) {
   const result = schema.safeParse(body);
   if (result.success) return result.data;

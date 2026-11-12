@@ -5,8 +5,8 @@ import { validateRegistration, validateRegistrationQuery, validateProfile, valid
 import { validateId } from "../../http/validation.js";
 import { recordSessionActivity } from "../../security/session-lifetime.js";
 import { saveSession } from "../../security/session-persistence.js";
-import { changeAdministration, AdministrationConflictError, UserNotFoundError, InvalidEstablishmentError, activateAccount, AccountAlreadyActiveError } from "./users.service.js";
-import { validateAdministration, validateActivation } from "./users.validation.js";
+import { changeAdministration, AdministrationConflictError, UserNotFoundError, InvalidEstablishmentError, activateAccount, AccountAlreadyActiveError, deactivateAccount, AccountAlreadyInactiveError } from "./users.service.js";
+import { validateAdministration, validateActivation, validateDeactivation } from "./users.validation.js";
 
 export async function activateAdminUser(req, res) {
   validateRegistrationQuery(req);
@@ -18,6 +18,20 @@ export async function activateAdminUser(req, res) {
     if (error instanceof ProfileAuthenticationError) throw new HttpError(401, "Se requiere una sesión autenticada válida.");
     if (error instanceof UserNotFoundError) throw new HttpError(404, "No se ha encontrado el usuario solicitado.");
     if (error instanceof AccountAlreadyActiveError) throw new HttpError(409, "La cuenta ya está activa.");
+    throw error;
+  }
+}
+
+export async function deactivateAdminUser(req, res) {
+  validateRegistrationQuery(req);
+  const id = validateId(req.params.id);
+  validateDeactivation(req.body);
+  try { res.json(await deactivateAccount(req.session.user, req.sessionID, id)); }
+  catch (error) {
+    req.session = null;
+    if (error instanceof ProfileAuthenticationError) throw new HttpError(401, "Se requiere una sesión autenticada válida.");
+    if (error instanceof UserNotFoundError) throw new HttpError(404, "No se ha encontrado el usuario solicitado.");
+    if (error instanceof AccountAlreadyInactiveError || error instanceof AdministrationConflictError) throw new HttpError(409, "No se puede desactivar esta cuenta.");
     throw error;
   }
 }

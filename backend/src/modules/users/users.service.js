@@ -1,11 +1,15 @@
 import { hashPassword, verifyPassword } from "../../security/passwords.js";
-import { insertUser, findOwnProfile, updateOwnProfile, lockOwnCredentials, lockOwnSession, updateOwnEmail, updateOwnPassword, deleteUserSessions, findAdminUsers, findAdminUser, lockAdministrationUsers, lockManagedEstablishment, updateAdministration, activateUser } from "./users.repository.js";
-import { recordAdministrationChange, recordAccountActivation } from "../audit/audit.service.js";
-import { insertUserCreditAccount } from "../credits/credits.repository.js";
+import { insertUser, findOwnProfile, updateOwnProfile, lockOwnCredentials, lockOwnSession, updateOwnEmail, updateOwnPassword, deleteUserSessions, findAdminUsers, findAdminUser, lockAdministrationUsers, lockManagedEstablishment, updateAdministration, activateUser, deactivateUser } from "./users.repository.js";
+import { recordAdministrationChange, recordAccountActivation, recordAccountDeactivation } from "../audit/audit.service.js";
+import { insertUserCreditAccount, lockPersonalCreditAccount } from "../credits/credits.repository.js";
 import { pool } from "../../db/pool.js";
 import { isSessionContext } from "../auth/auth.service.js";
 import { toAccountProfile, toAdminUser } from "./users.mapper.js";
 import { sessionDeadline } from "../../security/session-lifetime.js";
+import { lockParkingEstablishments } from "../parking/parking.repository.js";
+import { lockManagedRoute } from "../routes/routes.repository.js";
+import { findAccountDeactivationRoots, lockAccountDeactivationResources, cancelAccountReservations } from "../reservations/reservations.repository.js";
+import { refundReservationCredits } from "../credits/credits.service.js";
 
 export class DuplicateEmailError extends Error {}
 export class ProfileAuthenticationError extends Error {}
@@ -14,6 +18,8 @@ export class AdministrationConflictError extends Error {}
 export class UserNotFoundError extends Error {}
 export class InvalidEstablishmentError extends Error {}
 export class AccountAlreadyActiveError extends Error {}
+export class AccountAlreadyInactiveError extends Error {}
+class AccountRootsChanged extends Error {}
 
 export async function listUsers(pagination) {
   const rows = await findAdminUsers(pagination);
@@ -59,6 +65,45 @@ export async function activateAccount(context, sid, targetId) {
     await client.query("ROLLBACK");
     throw error;
   } finally { client.release(); }
+}
+
+export async function deactivateAccount(context, sid, targetId) {
+  if (!isSessionContext(context) || context.administrativeRole !== "general_administrator") throw new ProfileAuthenticationError();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+      const discovered = await findAccountDeactivationRoots(client, targetId);
+      const keys = row => [row.rsv_id, row.rsv_evt_id, row.rsv_ord_id, row.rsv_pbl_id, row.establishment_id, row.ord_rte_id].join(":");
+      const known = new Set(discovered.map(keys));
+      await lockParkingEstablishments(client, [...new Set(discovered.map(row => row.establishment_id))]);
+      const { actor, target, validSession } = await lockAdministrativeContext(client, context, sid, targetId);
+      if (actor.usr_id === target.usr_id) throw new AdministrationConflictError();
+      if (!target.usr_active) throw new AccountAlreadyInactiveError();
+      let current = await findAccountDeactivationRoots(client, targetId);
+      if (current.some(row => !known.has(keys(row)))) throw new AccountRootsChanged();
+      const routeIds = [...new Set(current.map(row => row.ord_rte_id).filter(Boolean))]
+        .sort((a, b) => BigInt(a) < BigInt(b) ? -1 : BigInt(a) > BigInt(b) ? 1 : 0);
+      for (const id of routeIds) await lockManagedRoute(client, id);
+      await lockAccountDeactivationResources(client, current);
+      current = await findAccountDeactivationRoots(client, targetId);
+      if (current.some(row => !known.has(keys(row)))) throw new AccountRootsChanged();
+      if (current.length && !await lockPersonalCreditAccount(client, targetId)) throw new Error("Missing reservation credit account");
+      const cancelled = await cancelAccountReservations(client, targetId, current.map(row => row.rsv_id));
+      for (const row of cancelled) await refundReservationCredits(client, row.rsv_id);
+      const result = toAdminUser(await deactivateUser(client, targetId));
+      await deleteUserSessions(client, targetId);
+      await recordAccountDeactivation(client, actor.usr_id, targetId);
+      if (!validSession()) throw new ProfileAuthenticationError();
+      await client.query("COMMIT");
+      return result;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      if ((error instanceof AccountRootsChanged || ["40001", "40P01"].includes(error.code)) && attempt < 2) continue;
+      if (error instanceof AccountRootsChanged || ["40001", "40P01"].includes(error.code)) throw new AdministrationConflictError();
+      throw error;
+    } finally { client.release(); }
+  }
 }
 
 export async function changeAdministration(context, sid, targetId, changes) {

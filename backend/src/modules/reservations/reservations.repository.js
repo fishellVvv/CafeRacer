@@ -189,3 +189,34 @@ export async function cancelManagedReservation(client, actorId, reservationId, r
       (SELECT evt_expected_end_at FROM public.events WHERE evt_id=r.rsv_evt_id),
       (SELECT ord_expected_end_at FROM public.organized_rides WHERE ord_id=r.rsv_ord_id)) RETURNING r.rsv_id`, [reservationId, actorId, reason])).rowCount === 1;
 }
+
+// Discovery is provisional; callers lock the roots and reread the set before acting.
+export async function findAccountDeactivationRoots(client, userId) {
+  return (await client.query(`SELECT r.rsv_id,r.rsv_evt_id,r.rsv_ord_id,r.rsv_pbl_id,
+    COALESCE(e.evt_est_id,o.ord_est_id,p.pbl_est_id) AS establishment_id,o.ord_rte_id
+    FROM public.reservations r LEFT JOIN public.events e ON e.evt_id=r.rsv_evt_id
+    LEFT JOIN public.organized_rides o ON o.ord_id=r.rsv_ord_id
+    LEFT JOIN public.parking_blocks p ON p.pbl_id=r.rsv_pbl_id
+    WHERE r.rsv_usr_id=$1 AND r.rsv_status='confirmed'
+      AND COALESCE(e.evt_starts_at,o.ord_starts_at,p.pbl_starts_at)>clock_timestamp()
+    ORDER BY r.rsv_id`, [userId])).rows;
+}
+
+export async function lockAccountDeactivationResources(client, roots) {
+  const ids = key => [...new Set(roots.map(row => row[key]).filter(Boolean))];
+  for (const [table, column, key] of [["events", "evt_id", "rsv_evt_id"],
+    ["organized_rides", "ord_id", "rsv_ord_id"], ["parking_blocks", "pbl_id", "rsv_pbl_id"]]) {
+    await client.query(`SELECT ${column} FROM public.${table} WHERE ${column}=ANY($1::bigint[]) ORDER BY ${column} FOR UPDATE`, [ids(key)]);
+  }
+  await client.query("SELECT rsv_id FROM public.reservations WHERE rsv_id=ANY($1::bigint[]) ORDER BY rsv_id FOR UPDATE", [ids("rsv_id")]);
+}
+
+export async function cancelAccountReservations(client, userId, ids) {
+  const { rows: [clock] } = await client.query("SELECT clock_timestamp()::text AS now");
+  return (await client.query(`UPDATE public.reservations r SET rsv_status='cancelled',rsv_cancelled_at=$3::timestamptz,
+    rsv_cancellation_origin='account_deactivation',rsv_usr_cancelled_by_id=NULL
+    WHERE r.rsv_usr_id=$1 AND r.rsv_id=ANY($2::bigint[]) AND r.rsv_status='confirmed' AND $3::timestamptz < COALESCE(
+      (SELECT evt_starts_at FROM public.events WHERE evt_id=r.rsv_evt_id),
+      (SELECT ord_starts_at FROM public.organized_rides WHERE ord_id=r.rsv_ord_id),
+      (SELECT pbl_starts_at FROM public.parking_blocks WHERE pbl_id=r.rsv_pbl_id)) RETURNING rsv_id`, [userId, ids, clock.now])).rows;
+}

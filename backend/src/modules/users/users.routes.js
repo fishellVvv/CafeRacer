@@ -1,5 +1,5 @@
 import { Router, json } from "express";
-import { createUser, getOwnProfile, patchOwnProfile, changeOwnEmail, changeOwnPassword, listAdminUsers, getAdminUser, patchAdministration, activateAdminUser } from "./users.controller.js";
+import { createUser, getOwnProfile, patchOwnProfile, changeOwnEmail, changeOwnPassword, listAdminUsers, getAdminUser, patchAdministration, activateAdminUser, deactivateAdminUser } from "./users.controller.js";
 import { requireGeneralAdministrator } from "../../middleware/authorization.js";
 import { adminCreditsRouter } from "../credits/credits.routes.js";
 
@@ -18,3 +18,4 @@ adminUsersRouter.get("/", listAdminUsers);
 adminUsersRouter.get("/:id", getAdminUser);
 adminUsersRouter.patch("/:id/administration", json({ strict: false }), patchAdministration);
 adminUsersRouter.post("/:id/activate", json({ strict: false }), activateAdminUser);
+adminUsersRouter.post("/:id/deactivate", json({ strict: false }), deactivateAdminUser);
