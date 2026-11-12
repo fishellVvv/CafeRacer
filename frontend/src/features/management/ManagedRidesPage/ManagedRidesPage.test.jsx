@@ -56,8 +56,12 @@ async function fillCreation() {
   change("Apertura de inscripción (Europe/Madrid)", "2030-06-01T10:00"); change("Cierre de inscripción (Europe/Madrid)", "2030-06-02T11:00");
   change("Capacidad", "5"); change("Coste en créditos", "2");
 }
-it("muestra listado, detalle, datos opcionales y ruta ordenada", async () => {
-  setup(); await user.click(await screen.findByRole("button", { name: "Ver salida Salida" }));
+it.each([actor, admin])("muestra listado, detalle, datos opcionales, ruta y navegación para $administrativeRole", async sessionActor => {
+  setup(undefined, sessionActor); await user.click(await screen.findByRole("button", { name: "Ver salida Salida" }));
+  const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
+  expect(nav.getAllByRole("link")).toHaveLength(6);
+  expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", "/gestion/establecimientos/7/salidas");
+  expect(nav.queryByRole("link", { name: "Créditos promocionales" })).not.toBeInTheDocument();
   expect(await screen.findByText("Punto de encuentro: Plaza")).toBeVisible();
   expect(screen.getByText(/Plazas disponibles: 4/u)).toBeVisible(); expect(screen.getByText("Ruta: Ruta local")).toBeVisible();
   expect(screen.getByRole("heading", { name: "Llegada", level: 3 })).toBeVisible();

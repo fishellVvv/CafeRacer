@@ -24,9 +24,13 @@ function setup(handler, sessionActor = actor, path = "/gestion/establecimientos/
   vi.stubGlobal("fetch", fetch); const router = createMemoryRouter(createRoutesFromElements(routeElements()), { initialEntries: [path] });
   render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>); return { fetch, router };
 }
-it("consulta los tres tipos, participante mínimo y detalle con plazos independientes", async () => {
-  setup(url => url.startsWith(base + "?") ? response([row, { ...row, id: "2", resourceType: "ride", resourceTitle: "Salida" }, { ...row, id: "3", resourceType: "parking", resourceTitle: null }]) : null);
+it.each([actor, admin])("consulta tipos, participante, plazos y navegación para $administrativeRole", async sessionActor => {
+  setup(url => url.startsWith(base + "?") ? response([row, { ...row, id: "2", resourceType: "ride", resourceTitle: "Salida" }, { ...row, id: "3", resourceType: "parking", resourceTitle: null }]) : null, sessionActor);
   expect(await screen.findByText("Evento · Evento")).toBeVisible(); expect(screen.getByText("Salida organizada · Salida")).toBeVisible();
+  const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
+  expect(nav.getAllByRole("link")).toHaveLength(6);
+  expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", "/gestion/establecimientos/7/reservas");
+  expect(nav.queryByRole("link", { name: "Créditos promocionales" })).not.toBeInTheDocument();
   expect(within(screen.getByRole("list", { name: "Reservas del establecimiento" })).getByText("Aparcamiento")).toBeVisible();
   expect(screen.getAllByText(/Participante 5: Eva Prueba/u)).toHaveLength(3);
   await user.click(screen.getByRole("button", { name: `Ver reserva ${row.id}` }));

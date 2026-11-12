@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useBlocker, useNavigate, useParams } from "react-router";
+import { useBlocker, useNavigate, useParams } from "react-router";
+import EstablishmentNavigation from "../EstablishmentNavigation/EstablishmentNavigation.jsx";
 import ParkingPage from "../../parking/ParkingPage/ParkingPage.jsx";
 import { useParkingAccess } from "../../parking/useParkingAccess.js";
 import { formatParkingTime } from "../../parking/dates.js";
@@ -36,12 +37,7 @@ function RidesPanel({ actor, establishmentId, onAccessError }) {
     setDirty(false); setSelected(result.id); setEditing(false); setMessage("Salida guardada correctamente.");
   }
   return <div className={shared.workspace}>
-    <nav className={shared.navigation} aria-label="Gestión del establecimiento"><Link className={shared.navLink} to={`/gestion/establecimientos/${establishmentId}/informacion`}>Información</Link>
-      <Link className={shared.navLink} to={`/gestion/establecimientos/${establishmentId}/eventos`}>Eventos</Link>
-      <Link className={shared.navLink} aria-current="page" to={`/gestion/establecimientos/${establishmentId}/salidas`}>Salidas</Link>
-      <Link className={shared.navLink} to={`/gestion/establecimientos/${establishmentId}/rutas`}>Rutas</Link>
-      <Link className={shared.navLink} to={`/gestion/establecimientos/${establishmentId}/aparcamiento`}>Aparcamiento</Link>
-        <Link className={shared.navLink} to={`/gestion/establecimientos/${establishmentId}/reservas`}>Reservas y participantes</Link></nav>
+    <EstablishmentNavigation establishmentId={establishmentId} activeSection="rides" />
     {blocker.state === "blocked" && <section role="alertdialog" aria-modal="true" aria-labelledby="rides-unsaved" className={shared.confirmation}>
       <h2 id="rides-unsaved">Cambios sin guardar</h2><p>¿Quieres seguir editando o descartar los cambios?</p>
       <button ref={stay} type="button" className={shared.secondary} onClick={() => blocker.reset()}>Seguir editando</button>

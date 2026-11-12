@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useParams, useBlocker } from "react-router";
+import { useParams, useBlocker } from "react-router";
+import EstablishmentNavigation from "../EstablishmentNavigation/EstablishmentNavigation.jsx";
 import ParkingPage from "../../parking/ParkingPage/ParkingPage.jsx";
 import { useParkingAccess } from "../../parking/useParkingAccess.js";
 import RouteFacts from "../../routes/RouteFacts.jsx";
@@ -17,13 +18,7 @@ export default function ManagedRoutesPage() {
   const { establecimientoId } = useParams();
   return <ParkingPage title="Rutas del establecimiento" establishmentId={establecimientoId} accessLabel="a las rutas" showParkingLink={false}>
     {(actor, onAccessError) => <div className={shared.workspace}>
-      <nav className={shared.navigation} aria-label="Gestión del establecimiento">
-        <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/informacion`}>Información</Link>
-        <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/eventos`}>Eventos</Link>
-        <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/salidas`}>Salidas</Link>
-        <Link className={shared.navLink} aria-current="page" to={`/gestion/establecimientos/${establecimientoId}/rutas`}>Rutas</Link>
-        <Link className={shared.navLink} to={`/gestion/establecimientos/${establecimientoId}/aparcamiento`}>Aparcamiento</Link>
-      </nav>
+      <EstablishmentNavigation establishmentId={establecimientoId} activeSection="routes" showReservations={false} />
       <RoutesPanel key={`${actor.id}:${establecimientoId}`} actor={actor} establishmentId={establecimientoId} onAccessError={onAccessError} />
     </div>}
   </ParkingPage>;

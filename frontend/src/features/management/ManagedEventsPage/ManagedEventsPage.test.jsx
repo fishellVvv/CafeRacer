@@ -43,8 +43,12 @@ async function fillCreation(mode) {
     change("Apertura de inscripción (Europe/Madrid)", "2030-06-01T10:00"); change("Cierre de inscripción (Europe/Madrid)", "2030-06-02T11:00");
     change("Capacidad", "5"); change("Coste en créditos", "2"); }
 }
-it("consulta listado y detalle privado con sus estados y sin controles de publicación", async () => {
-  setup(); await user.click(await screen.findByRole("button", { name: "Ver evento Encuentro" }));
+it.each([actor, admin])("consulta listado y detalle privado con sus estados y navegación para $administrativeRole", async sessionActor => {
+  setup(undefined, sessionActor); await user.click(await screen.findByRole("button", { name: "Ver evento Encuentro" }));
+  const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
+  expect(nav.getAllByRole("link")).toHaveLength(6);
+  expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", "/gestion/establecimientos/7/eventos");
+  expect(nav.queryByRole("link", { name: "Créditos promocionales" })).not.toBeInTheDocument();
   expect(await screen.findByText(/Plazas disponibles: 4/u)).toBeVisible(); expect(screen.getByText(/Reservable para usuarios/u)).toBeVisible();
   expect(screen.getByRole("button", { name: "Publicar evento" })).toBeVisible();
   expect(screen.getByRole("button", { name: "Cancelar evento" })).toBeVisible();

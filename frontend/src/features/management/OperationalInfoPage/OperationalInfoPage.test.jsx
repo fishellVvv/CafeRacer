@@ -35,6 +35,14 @@ describe("IF-19 operational information", () => {
   it("checks session and reads all services without exposing structural editing", async () => {
     const fetch = http(); page();
     expect(await screen.findByLabelText("Horarios")).toHaveValue("Lunes");
+    const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
+    expect(nav.getByRole("link", { current: "page" })).toHaveTextContent("Información");
+    expect(nav.getAllByRole("link").map(link => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Información", route], ["Eventos", "/gestion/establecimientos/7/eventos"],
+      ["Salidas", "/gestion/establecimientos/7/salidas"], ["Rutas", "/gestion/establecimientos/7/rutas"],
+      ["Aparcamiento", "/gestion/establecimientos/7/aparcamiento"], ["Reservas y participantes", "/gestion/establecimientos/7/reservas"],
+      ["Créditos promocionales", "/gestion/establecimientos/7/creditos"],
+    ]);
     expect(screen.getByText("7", { selector: "strong" })).toBeVisible();
     const region = screen.getByRole("region", { name: "Servicios del establecimiento" });
     expect(within(region).getByText("Servicio de café")).toBeVisible();
@@ -78,7 +86,12 @@ describe("IF-19 operational information", () => {
 
   it("allows administrators and redirects anonymous visitors with a safe return path", async () => {
     http(undefined, () => Response.json({ authenticated: true, user: { ...actor, administrativeRole: "general_administrator", managedEstablishmentId: null } }));
-    const rendered = page(); expect(await screen.findByLabelText("Horarios")).toBeVisible(); rendered.unmount(); client.clear();
+    const rendered = page(); expect(await screen.findByLabelText("Horarios")).toBeVisible();
+    const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
+    expect(nav.getAllByRole("link")).toHaveLength(6);
+    expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", route);
+    expect(nav.queryByRole("link", { name: "Créditos promocionales" })).not.toBeInTheDocument();
+    rendered.unmount(); client.clear();
     window.history.replaceState(null, "", route); http(undefined, () => Response.json(anonymousSession)); page();
     await screen.findByRole("heading", { name: "Iniciar sesión" });
     expect(new URLSearchParams(window.location.search).get("returnTo")).toBe(route);

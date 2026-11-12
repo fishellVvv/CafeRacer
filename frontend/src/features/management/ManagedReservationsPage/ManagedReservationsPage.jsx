@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
+import EstablishmentNavigation from "../EstablishmentNavigation/EstablishmentNavigation.jsx";
 import { isIdentifier } from "../../auth/auth.js";
 import ParkingPage from "../../parking/ParkingPage/ParkingPage.jsx";
 import { useParkingAccess } from "../../parking/useParkingAccess.js";
@@ -28,14 +29,7 @@ function Panel({ actor, establishment, onAccessError }) {
     setInvalid(false); setSelected(null); setPage(1); setFilter(type ? { type, id: resourceId } : null);
   }
   return <div className={shared.workspace}>
-    <nav className={shared.navigation} aria-label="Gestión del establecimiento">
-      <Link className={shared.navLink} to={`/gestion/establecimientos/${establishment}/informacion`}>Información</Link>
-      <Link className={shared.navLink} to={`/gestion/establecimientos/${establishment}/eventos`}>Eventos</Link>
-      <Link className={shared.navLink} to={`/gestion/establecimientos/${establishment}/salidas`}>Salidas</Link>
-      <Link className={shared.navLink} to={`/gestion/establecimientos/${establishment}/rutas`}>Rutas</Link>
-      <Link className={shared.navLink} to={`/gestion/establecimientos/${establishment}/aparcamiento`}>Aparcamiento</Link>
-      <Link className={shared.navLink} aria-current="page" to={`/gestion/establecimientos/${establishment}/reservas`}>Reservas y participantes</Link>
-    </nav>
+    <EstablishmentNavigation establishmentId={establishment} activeSection="reservations" />
     <div className={shared.content}><p>Establecimiento <strong>{establishment}</strong> · Horarios de Europe/Madrid.</p>
       <section className={shared.panel}><h2 className={shared.subtitle}>Reservas</h2>
         <form onSubmit={submit}><div className={shared.fields}>
