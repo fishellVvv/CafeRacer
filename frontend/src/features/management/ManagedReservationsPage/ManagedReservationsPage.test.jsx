@@ -31,7 +31,7 @@ it("consulta los tres tipos, participante mínimo y detalle con plazos independi
   expect(screen.getAllByText(/Participante 5: Eva Prueba/u)).toHaveLength(3);
   await user.click(screen.getByRole("button", { name: `Ver reserva ${row.id}` }));
   expect(await screen.findByText("Plazo voluntario del titular: No disponible.")).toBeVisible(); expect(screen.getByText("Plazo administrativo: Disponible.")).toBeVisible();
-  expect(screen.getByText(/Correo: No disponible · Teléfono: No disponible/u)).toBeVisible(); expect(screen.queryByRole("button", { name: /cancelar/i })).not.toBeInTheDocument();
+  expect(screen.getByText(/Correo: No disponible · Teléfono: No disponible/u)).toBeVisible(); expect(screen.getByRole("button", { name: "Cancelar reserva" })).toBeVisible();
 });
 it("aplica filtros conjuntos y vuelve a la primera página sin mezclar datos", async () => {
   const { fetch } = setup(url => { if (url.includes("page=2")) return response([{ ...row, id: "2", resourceTitle: "Anterior" }], 2);
@@ -73,4 +73,30 @@ it("oculta resultados tras un 403 y no revela reservas con 404", async () => {
   await user.selectOptions(screen.getByLabelText("Tipo de recurso"), "event"); await user.type(screen.getByLabelText("Identificador del recurso"), "11"); await user.click(screen.getByRole("button", { name: "Aplicar filtro" }));
   await waitFor(() => expect(screen.queryByText("Evento · Evento")).not.toBeInTheDocument());
   expect(screen.queryByText(/private-marker/u)).not.toBeInTheDocument();
+});
+
+it("valida el motivo y confirma la cancelación administrativa una sola vez", async () => {
+  let saved = row, writes = 0; const { fetch } = setup(url => {
+    if (url === "/api/v1/auth/csrf") return Response.json({ csrfToken: "x".repeat(43) });
+    if (url.endsWith("/cancel")) { writes++; saved = { ...row, status: "cancelled", cancelledAt: "2026-11-11T12:00:00Z", cancellationOrigin: "administrative", canCancel: false, canCancelAdministratively: false }; return Response.json({ ...saved, participant: { ...saved.participant, email: null, phone: null } }); }
+    if (url.startsWith(base + "?")) return response([saved]);
+    if (url === `${base}/${row.id}`) return Response.json({ ...saved, participant: { ...saved.participant, email: null, phone: null } });
+  });
+  await user.click(await screen.findByRole("button", { name: `Ver reserva ${row.id}` })); await user.click(await screen.findByRole("button", { name: "Cancelar reserva" }));
+  expect(screen.getByRole("dialog")).toHaveTextContent("Eva Prueba"); await user.type(screen.getByLabelText("Motivo opcional"), "   ");
+  await user.click(screen.getByRole("button", { name: "Confirmar cancelación" })); expect(screen.getByText(/motivo no vacío/u)).toBeVisible(); expect(writes).toBe(0);
+  await user.clear(screen.getByLabelText("Motivo opcional")); await user.type(screen.getByLabelText("Motivo opcional"), "Gestión"); await user.dblClick(screen.getByRole("button", { name: "Confirmar cancelación" }));
+  await waitFor(() => expect(writes).toBe(1)); expect(JSON.parse(fetch.mock.calls.find(([url]) => url.endsWith("/cancel"))[1].body)).toEqual({ reason: "Gestión" });
+  expect(await screen.findByText(/Reserva cancelada. El reintegro/u)).toBeVisible();
+});
+it("comprueba tras conflicto y no reenvía automáticamente", async () => {
+  let saved = row, writes = 0; setup((url, options) => {
+    if (url === "/api/v1/auth/csrf") return Response.json({ csrfToken: "x".repeat(43) });
+    if (options?.method === "POST") { writes++; saved = { ...row, status: "cancelled", cancelledAt: "2026-11-11T12:00:00Z", cancellationOrigin: "user", canCancelAdministratively: false }; return problem(409); }
+    if (url.startsWith(base + "?")) return response([saved]);
+    if (url === `${base}/${row.id}`) return Response.json({ ...saved, participant: { ...saved.participant, email: null, phone: null } });
+  });
+  await user.click(await screen.findByRole("button", { name: `Ver reserva ${row.id}` })); await user.click(await screen.findByRole("button", { name: "Cancelar reserva" }));
+  await user.click(screen.getByRole("button", { name: "Confirmar cancelación" })); expect(await screen.findByRole("alert")).toHaveTextContent("plazo ha vencido");
+  await user.click(screen.getByRole("button", { name: "Comprobar estado de la reserva" })); expect(await screen.findByText("La consulta muestra la reserva cancelada.")).toBeVisible(); expect(writes).toBe(1);
 });

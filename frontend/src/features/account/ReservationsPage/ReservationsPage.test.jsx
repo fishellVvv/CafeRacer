@@ -18,7 +18,7 @@ afterEach(() => { client.clear(); vi.unstubAllGlobals(); window.history.replaceS
 const page = () => render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
 function http(handler) { const fetch = vi.fn(async (path, options) => path === "/api/v1/auth/session" ? Response.json(session) : handler(path, options)); vi.stubGlobal("fetch", fetch); return fetch; }
 
-it("muestra los tres tipos, historial y detalle propio sin acción de cancelación", async () => {
+it("muestra los tres tipos, historial y detalle propio con cancelación disponible", async () => {
   const items = [reservation, { ...reservation, id: "2", resourceType: "event", resourceTitle: "Evento", status: "cancelled", cancelledAt: "2026-11-11T12:00:00Z", cancellationOrigin: "resource_cancellation", canCancel: false }, { ...reservation, id: "3", resourceType: "parking", resourceTitle: null }];
   const fetch = http(async path => Response.json(path.includes("?page=") ? history(items) : reservation)); page();
   expect(await screen.findByText("Salida organizada · Ruta histórica")).toBeVisible();
@@ -26,7 +26,7 @@ it("muestra los tres tipos, historial y detalle propio sin acción de cancelaci�
   expect(screen.getByText("Reserva 2 · Cancelada")).toBeVisible();
   await userEvent.setup().click(screen.getByRole("button", { name: `Ver detalle de la reserva ${reservation.id}` }));
   expect(await screen.findByText(/Se encuentra dentro del plazo de cancelación/u)).toBeVisible();
-  expect(screen.queryByRole("button", { name: /cancelar reserva/i })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Cancelar reserva" })).toBeVisible();
   expect(fetch.mock.calls.some(([path]) => path === `/api/v1/me/reservations/${reservation.id}`)).toBe(true);
   expect(within(screen.getByRole("navigation", { name: "Navegación de Mi cuenta" })).getByRole("link", { name: "Reservas" })).toHaveAttribute("aria-current", "page");
 });
@@ -70,4 +70,37 @@ it("limpia la sesión cuando la consulta recibe un 401", async () => {
   http(async () => problem(401)); page();
   await waitFor(() => expect(client.getQueryData(["auth", "session"])?.authenticated).toBe(false));
   expect(screen.queryByText("Ruta histórica")).not.toBeInTheDocument();
+});
+
+it("confirma explícitamente una sola cancelación y actualiza el historial", async () => {
+  const user = userEvent.setup(), pending = Promise.withResolvers(); let saved = reservation;
+  const fetch = http(async (path, options) => {
+    if (path === "/api/v1/auth/csrf") return Response.json({ csrfToken: "x".repeat(43) });
+    if (options?.method === "POST") return pending.promise;
+    return Response.json(path.includes("?page=") ? history([saved]) : saved);
+  }); page(); await user.click(await screen.findByRole("button", { name: `Ver detalle de la reserva ${reservation.id}` }));
+  await user.click(await screen.findByRole("button", { name: "Cancelar reserva" }));
+  expect(screen.getByRole("dialog")).toHaveTextContent("12 créditos"); await user.dblClick(screen.getByRole("button", { name: "Confirmar cancelación" }));
+  await waitFor(() => expect(fetch.mock.calls.filter(([, options]) => options?.method === "POST")).toHaveLength(1));
+  const call = fetch.mock.calls.find(([, options]) => options?.method === "POST"); expect(call[1].body).toBeUndefined(); expect(call[1].headers["X-CSRF-Token"]).toBe("x".repeat(43));
+  saved = { ...reservation, status: "cancelled", cancelledAt: "2026-11-11T12:00:00Z", cancellationOrigin: "user", canCancel: false };
+  await act(async () => pending.resolve(Response.json(saved)));
+  expect(await screen.findByText(/Reserva cancelada. El reintegro/u)).toBeVisible();
+  await waitFor(() => expect(screen.getByText(`Reserva ${reservation.id} · Cancelada`)).toBeVisible());
+});
+it("consulta el resultado incierto sin repetir el POST", async () => {
+  const user = userEvent.setup(); let saved = reservation, posts = 0;
+  http(async (path, options) => { if (path === "/api/v1/auth/csrf") return Response.json({ csrfToken: "x".repeat(43) });
+    if (options?.method === "POST") { posts++; saved = { ...reservation, status: "cancelled", cancelledAt: "2026-11-11T12:00:00Z", cancellationOrigin: "user", canCancel: false }; return problem(503); }
+    return Response.json(path.includes("?page=") ? history([saved]) : saved); }); page();
+  await user.click(await screen.findByRole("button", { name: `Ver detalle de la reserva ${reservation.id}` }));
+  await user.click(await screen.findByRole("button", { name: "Cancelar reserva" })); await user.click(screen.getByRole("button", { name: "Confirmar cancelación" }));
+  expect(await screen.findByText(/resultado es incierto/u)).toBeVisible(); await user.click(screen.getByRole("button", { name: "Comprobar estado de la reserva" }));
+  expect(await screen.findByText("La consulta muestra la reserva cancelada.")).toBeVisible(); expect(posts).toBe(1);
+});
+it("no ofrece cancelación fuera de plazo y distingue la gratuidad", async () => {
+  const user = userEvent.setup(), free = { ...reservation, creditsSpent: 0 }; let item = { ...free, canCancel: false };
+  http(async path => Response.json(path.includes("?page=") ? history([item]) : item)); page();
+  await user.click(await screen.findByRole("button", { name: `Ver detalle de la reserva ${reservation.id}` }));
+  await screen.findByText(/No se encuentra disponible para cancelación/u); expect(screen.queryByRole("button", { name: "Cancelar reserva" })).not.toBeInTheDocument();
 });

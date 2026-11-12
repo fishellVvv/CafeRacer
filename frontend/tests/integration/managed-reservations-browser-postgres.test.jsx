@@ -61,6 +61,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.5 / IF-
         const created = (await db.owner.query("SELECT est_id FROM public.establishments WHERE est_trade_name LIKE $1", [marker + "%"])).rows.map(row => row.est_id);
         const ids = [...new Set([...venues, ...created])];
         await db.owner.query("DELETE FROM public.operation_records WHERE orc_est_id=ANY($1::bigint[])", [ids]);
+        await db.owner.query("DELETE FROM public.operation_records WHERE orc_rsv_id IN (SELECT rsv_id FROM public.reservations WHERE rsv_pbl_id=ANY($1::bigint[]))", [blocks]);
+        await db.owner.query("DELETE FROM public.credit_movements WHERE cmv_rsv_id IN (SELECT rsv_id FROM public.reservations WHERE rsv_pbl_id=ANY($1::bigint[]))", [blocks]);
         await db.owner.query("DELETE FROM public.reservations WHERE rsv_pbl_id=ANY($1::bigint[])", [blocks]);
         await db.owner.query("DELETE FROM public.parking_blocks WHERE pbl_id=ANY($1::bigint[])", [blocks]);
         await db.owner.query("DELETE FROM public.establishment_services WHERE esv_est_id=ANY($1::bigint[])", [ids]);
@@ -84,7 +86,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.5 / IF-
     const block = (await db.owner.query(`INSERT INTO public.parking_blocks(pbl_est_id,pbl_starts_at,pbl_ends_at,pbl_capacity,pbl_credit_cost,pbl_cancelled)
       VALUES ($1,'2099-01-04T12:00Z','2099-01-04T14:00Z',2,0,false) RETURNING pbl_id`, [venues[0]])).rows[0].pbl_id; blocks.push(block);
     const reservation = (await db.owner.query(`INSERT INTO public.reservations(rsv_usr_id,rsv_pbl_id,rsv_est_historical_id,rsv_confirmed_at,rsv_status,rsv_credits_spent)
-      VALUES ($1,$2,$3,clock_timestamp(),'confirmed',0) RETURNING rsv_id`, [users.get("ordinary"),block,venues[0]])).rows[0].rsv_id;
+      VALUES ($1,$2,$3,clock_timestamp(),'confirmed',12) RETURNING rsv_id`, [users.get("ordinary"),block,venues[0]])).rows[0].rsv_id;
+    await db.owner.query("UPDATE public.credit_accounts SET cac_balance=100 WHERE cac_usr_id=$1", [users.get("ordinary")]);
+    const { consumeReservationCredits } = await import("../../../backend/src/modules/credits/credits.service.js");
+    await db.application.query("BEGIN"); await consumeReservationCredits(db.application, reservation); await db.application.query("COMMIT");
     const context = await browser.newContext(), page = await context.newPage(), errors = [];
     page.on("pageerror", error => errors.push(error.message));
     try {
@@ -95,7 +100,14 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.5 / IF-
       await page.getByText("Correo: No disponible · Teléfono: No disponible").waitFor();
       await page.getByLabel("Tipo de recurso").selectOption("parking"); await page.getByLabel("Identificador del recurso").fill(block);
       await page.getByRole("button", { name: "Aplicar filtro" }).click();
-      await page.getByRole("button", { name: `Ver reserva ${reservation}` }).waitFor();
+      await page.getByRole("button", { name: `Ver reserva ${reservation}` }).click();
+      await page.getByRole("button", { name: "Cancelar reserva" }).click();
+      await page.getByLabel("Motivo opcional").fill("Gestión de prueba");
+      await page.getByRole("button", { name: "Confirmar cancelación" }).click();
+      await page.getByText(/Reserva cancelada. El reintegro/u).waitFor();
+      expect((await db.owner.query("SELECT rsv_status FROM public.reservations WHERE rsv_id=$1", [reservation])).rows[0].rsv_status).toBe("cancelled");
+      expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=$1", [users.get("ordinary")])).rows[0].cac_balance).toBe(100);
+      expect((await db.owner.query("SELECT count(*)::int n FROM public.credit_movements WHERE cmv_rsv_id=$1 AND cmv_operation_type='reservation_refund'", [reservation])).rows[0].n).toBe(1);
       expect(errors).toEqual([]);
     } finally { await context.close(); }
   }, 60000);

@@ -3,6 +3,7 @@ import { useOutletContext } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { anonymousSession, replaceSession, sessionKey } from "../../auth/session.js";
 import { ownParkingReservationsOptions, ownReservationDetailOptions } from "../../parking/reservations.js";
+import CancellationAction from "../../reservations/CancellationAction.jsx";
 import styles from "../CreditsPage/CreditsPage.module.css";
 
 const date = new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Madrid" });
@@ -26,7 +27,7 @@ function ReservationsPanel({ user }) {
   if (unauthorized) return <p role="status">Actualizando el acceso…</p>;
   return <section className={styles.panel} aria-labelledby="reservations-title">
     <h2 id="reservations-title" className={styles.title}>Mis reservas</h2>
-    <p>Consulta tus reservas confirmadas y canceladas. La cancelación todavía no está disponible.</p>
+    <p>Consulta tus reservas confirmadas y canceladas.</p>
     <div aria-busy={list.isFetching}>
       {list.isPending || list.isFetching ? <p role="status">Cargando tus reservas…</p>
         : list.isError ? <><p role="alert" className={styles.error}>No se han podido consultar tus reservas. Vuelve a intentarlo.</p>
@@ -55,7 +56,8 @@ function ReservationsPanel({ user }) {
           <p>Desde {time(detail.data.startsAt)} hasta {time(detail.data.endsAt)}</p>
           <p>Confirmada el {time(detail.data.confirmedAt)}</p>
           {detail.data.cancelledAt && <p>Cancelada el {time(detail.data.cancelledAt)}</p>}
-          <p>{detail.data.canCancel ? "Se encuentra dentro del plazo de cancelación." : "No se encuentra disponible para cancelación voluntaria."} La operación de cancelación está pendiente.</p></>}
+          <p>{detail.data.canCancel ? "Se encuentra dentro del plazo de cancelación." : "No se encuentra disponible para cancelación voluntaria."}</p></>}
+      {detail.data && <CancellationAction key={detail.data.id} reservation={detail.data} actor={user} readError={detail.isError} onInspect={() => detail.refetch()} />}
       <button type="button" className={styles.button} onClick={() => setSelected(null)}>Cerrar detalle</button>
     </section>}
   </section>;

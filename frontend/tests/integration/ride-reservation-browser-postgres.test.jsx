@@ -125,7 +125,12 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.3 / IF-
       await page.getByRole("heading", { name: "Mis reservas" }).waitFor();
       await page.getByRole("button", { name: `Ver detalle de la reserva ${reservation.rsv_id}` }).click();
       await page.getByRole("heading", { name: `Detalle de la reserva ${reservation.rsv_id}` }).waitFor();
-      await page.getByText("La operación de cancelación está pendiente.", { exact: false }).waitFor();
+      await page.getByRole("button", { name: "Cancelar reserva" }).click();
+      await page.getByRole("button", { name: "Confirmar cancelación" }).click();
+      await page.getByText(/Reserva cancelada. El reintegro/u).waitFor();
+      expect((await db.owner.query("SELECT rsv_status FROM public.reservations WHERE rsv_id=$1", [reservation.rsv_id])).rows[0].rsv_status).toBe("cancelled");
+      expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=$1", [users.get("ordinary")])).rows[0].cac_balance).toBe(100);
+      expect((await db.owner.query("SELECT count(*)::int n FROM public.credit_movements WHERE cmv_rsv_id=$1 AND cmv_operation_type='reservation_refund'", [reservation.rsv_id])).rows[0].n).toBe(1);
       expect(errors).toEqual([]);
     } finally { await context.close(); }
   }, 60000);

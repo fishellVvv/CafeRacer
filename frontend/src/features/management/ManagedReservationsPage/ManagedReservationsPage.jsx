@@ -6,6 +6,7 @@ import ParkingPage from "../../parking/ParkingPage/ParkingPage.jsx";
 import { useParkingAccess } from "../../parking/useParkingAccess.js";
 import { formatParkingTime } from "../../parking/dates.js";
 import { managedReservationDetailOptions, managedReservationsOptions } from "../managedReservations.js";
+import CancellationAction from "../../reservations/CancellationAction.jsx";
 import shared from "../../workspace.module.css";
 
 const labels = { event: "Evento", ride: "Salida organizada", parking: "Aparcamiento" };
@@ -67,7 +68,8 @@ function Panel({ actor, establishment, onAccessError }) {
           <p>Créditos consumidos: {detail.data.creditsSpent}</p>
           <p>Plazo voluntario del titular: {detail.data.canCancel ? "Disponible" : "No disponible"}.</p>
           <p>Plazo administrativo: {detail.data.canCancelAdministratively ? "Disponible" : "No disponible"}.</p>
-          <p>La cancelación individual todavía no está disponible.</p></>}
+          </>}
+        {detail.data && <CancellationAction key={detail.data.id} reservation={detail.data} actor={actor} establishment={establishment} readError={detail.isError} onAccessError={onAccessError} onInspect={() => detail.refetch()} />}
         <button type="button" className={shared.secondary} onClick={() => setSelected(null)}>Cerrar detalle</button>
       </section>}
     </div>
