@@ -3,6 +3,8 @@ import { pool } from "../../db/pool.js";
 const resources = {
   establishment: { table: "establishments", id: "est_id", establishment: "est_id", publicCondition: "resource.est_active=true",
     images: "establishment_images", prefix: "esi", parent: "esi_est_id" },
+  route: { table: "routes", id: "rte_id", establishment: "rte_est_responsible_id", publication: "rte_publication_status",
+    images: "route_images", prefix: "rti", parent: "rti_rte_id" },
   event: { table: "events", id: "evt_id", establishment: "evt_est_id", publication: "evt_publication_status",
     images: "event_images", prefix: "evi", parent: "evi_evt_id" },
   ride: { table: "organized_rides", id: "ord_id", establishment: "ord_est_id", publication: "ord_publication_status",
@@ -23,6 +25,7 @@ async function readGallery(type, id, actor) {
 export const readEventGallery = (id, actor) => readGallery("event", id, actor);
 export const readRideGallery = (id, actor) => readGallery("ride", id, actor);
 export const readEstablishmentGallery = (id, actor) => readGallery("establishment", id, actor);
+export const readRouteGallery = (id, actor) => readGallery("route", id, actor);
 
 export async function listGalleryImages(client, type, id) {
   const r = resources[type];
