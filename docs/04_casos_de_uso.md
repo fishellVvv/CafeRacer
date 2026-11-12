@@ -2462,7 +2462,9 @@ Entidades conceptuales: establecimiento, tipos de servicio del catálogo común,
 
 ### CU-24 · Administrar cuentas y roles de usuario
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Implementación local de I06.4:** desactivación completa e IF-27 verificadas en el alcance descrito en la [bitácora](10_bitacora_de_desarrollo.md#i064--cierre-local-de-desactivación-completa-de-cuentas); las verificaciones transversales y productivas permanecen pendientes.
+
+**Estado:** IMPLEMENTACIÓN Y VERIFICACIÓN LOCAL EN I02/I06.4; VERIFICACIÓN GLOBAL Y DESPLIEGUE PENDIENTES
 
 | Campo                   | Descripción                            |
 | ----------------------- | -------------------------------------- |
@@ -2554,7 +2556,7 @@ La desactivación de cuentas deberá coordinarse con las operaciones de reservas
 
 - La desactivación de una cuenta no supone su eliminación física.
 - Las reservas históricas y los movimientos de créditos deberán conservarse.
-- La cancelación automática por desactivación se aplicará a las reservas futuras confirmadas, no a las reservas históricas.
+- La cancelación automática por desactivación se aplica a las reservas confirmadas cuyo inicio sea estrictamente posterior al instante de decisión; las iniciadas, las coincidentes y los históricos se conservan, según [5.4.10 del modelo](05_modelo_de_datos.md#5410-cancelación-completa-y-desactivaciones).
 - Cada gestor podrá tener como máximo un establecimiento asignado; sin esa asignación no podrá realizar operaciones de gestión local. Un establecimiento podrá tener varios gestores.
 - La condición de gestor o administrador general es independiente de la membresía.
 - La asignación de un rol administrativo no concede automáticamente beneficios exclusivos de socio.

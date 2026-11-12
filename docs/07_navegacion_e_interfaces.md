@@ -413,7 +413,7 @@ Las siguientes rutas quedan reservadas al administrador general con cuenta activ
 
 `/admin` muestra **IF-34**, como entrada habitual confirmada por P-03 y revisión de N-04; su contenido se concreta en 8.8. El acceso permanece reservado al administrador general, que conserva «Mi cuenta» y `/gestion` para elegir establecimiento. `/admin/establecimientos` mantiene IF-26 para administración estructural. Se reutilizan IF-19 para edición operativa y los elementos de IF-22 para rutas cuando corresponda, sin cambiar permisos ni operaciones locales.
 
-**Implementación parcial de IF-27 en I02:** `/admin/usuarios` permite consulta paginada y detalle, cambios de rol/asignación y reactivación con confirmación, CSRF y recuperación de resultados inciertos. La desactivación completa y su control de interfaz permanecen pendientes de I06.4. El acceso visible conduce directamente a esta pantalla mientras IF-34 siga sin implementar, sin alterar la entrada administrativa final prevista.
+**Implementación parcial de IF-27 en I02:** `/admin/usuarios` permite consulta paginada y detalle, cambios de rol/asignación y reactivación con confirmación, CSRF y recuperación de resultados inciertos. La desactivación completa y su control se incorporan posteriormente en [I06.4](10_bitacora_de_desarrollo.md#i064--cierre-local-de-desactivación-completa-de-cuentas), con confirmación expresa, actualización de datos, protección de sesión y recuperación por consulta ante incertidumbre. El acceso visible conduce directamente a esta pantalla mientras IF-34 siga sin implementar, sin alterar la entrada administrativa final prevista.
 
 ### 4.6. Navegación contextual y transiciones
 

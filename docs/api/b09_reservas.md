@@ -2,7 +2,7 @@
 
 [Documento principal](../09_contratos_api.md) · [Mapa de bloques](../09_contratos_api.md#42-mapa-general-de-bloques) · [Seguimiento de API-B09](../09_contratos_api.md#411-seguimiento-interno-de-api-b09) · [Registro de decisiones](../09_contratos_api.md#6-registro-general-de-decisiones-y-aspectos-pendientes)
 
-**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-223–API-240 están CONFIRMADAS. Confirmación y consultas propias de aparcamiento implementadas y verificadas localmente según el [cierre de I05.4](#estado-de-implementación-al-cierre-de-i054); el [cierre de I05.2](#estado-de-implementación-al-cierre-local-de-i052) añade eventos y consultas combinadas; el [cierre de I05.3](#estado-de-implementación-al-cierre-local-de-i053) incorpora salidas; el [cierre de I05.5](#estado-de-implementación-al-cierre-local-de-i055) incorpora las consultas e interfaces restantes; I05.6 incorpora las cancelaciones individuales; desactivación de cuentas, validación global y despliegue permanecen pendientes.
+**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-223–API-240 están CONFIRMADAS. Confirmación y consultas propias de aparcamiento implementadas y verificadas localmente según el [cierre de I05.4](#estado-de-implementación-al-cierre-de-i054); el [cierre de I05.2](#estado-de-implementación-al-cierre-local-de-i052) añade eventos y consultas combinadas; el [cierre de I05.3](#estado-de-implementación-al-cierre-local-de-i053) incorpora salidas; el [cierre de I05.5](#estado-de-implementación-al-cierre-local-de-i055) incorpora las consultas e interfaces restantes; I05.6 incorpora las cancelaciones individuales y [I06.4](b02_usuarios_autenticacion_y_seguridad.md#estado-de-implementación-al-cierre-local-de-i064) la desactivación de cuentas; validación global y despliegue permanecen pendientes.
 
 ## Índice del bloque
 
@@ -208,7 +208,7 @@ Se reutilizan API-141/API-142: consumo original, misma reserva, misma cuenta y c
 | Actuación principal existente | Efecto en las reservas | Origen y responsable individual |
 | --- | --- | --- |
 | Cancelación completa de recurso en B07/B08 | Cancela sus confirmadas y devuelve consumos históricos según sus límites | `resource_cancellation`; FK de responsable individual ausente |
-| Desactivación administrativa de cuenta en API-73/R10F05 | Cancela las futuras confirmadas del titular y devuelve sus créditos; conserva históricos | `account_deactivation`; FK de responsable individual ausente |
+| Desactivación administrativa de cuenta en API-73/R10F05 | Cancela las confirmadas con inicio posterior al instante de decisión y devuelve sus créditos; conserva iniciadas e históricos | `account_deactivation`; FK de responsable individual ausente |
 | Expiración de membresía en API-114 | No cancela reservas ni reintegra créditos; restringe nuevas confirmaciones que exijan vigencia | Sin cancelación ni origen nuevo |
 
 Se preservan reservas y movimientos; no se inventa una persona responsable en la FK de efectos automáticos. La responsabilidad de la actuación principal permanece en su trazabilidad, con un solo registro común cuando corresponda. No se duplican operaciones ni reintegros y no se crean endpoints para estos efectos.
@@ -619,4 +619,4 @@ En ese cierre quedaban pendientes la verificación conjunta, incorporada posteri
 
 ## Estado de implementación al cierre local de I05.7
 
-`8bc9f76` amplía la comprobación conjunta con siete cruces entre confirmaciones, cancelaciones, edición protegida, membresía y reintegros, mediante esperas observadas en PostgreSQL. El [cierre de I05](../10_bitacora_de_desarrollo.md#i057--verificación-conjunta-y-cierre-local-de-i05) registra las ejecuciones solapadas y sus límites. El bloque I05 queda cerrado localmente en su alcance planificado y acreditado; I06.4, la validación global de AT-21 y las verificaciones productivas siguen pendientes. No se declara completo API-B09.
+`8bc9f76` amplía la comprobación conjunta con siete cruces entre confirmaciones, cancelaciones, edición protegida, membresía y reintegros, mediante esperas observadas en PostgreSQL. El [cierre de I05](../10_bitacora_de_desarrollo.md#i057--verificación-conjunta-y-cierre-local-de-i05) registra las ejecuciones solapadas y sus límites. El bloque I05 queda cerrado localmente en su alcance planificado y acreditado; la desactivación de cuentas se incorpora después en [I06.4](b02_usuarios_autenticacion_y_seguridad.md#estado-de-implementación-al-cierre-local-de-i064); la validación global de AT-21 y las verificaciones productivas siguen pendientes. No se declara completo API-B09.
