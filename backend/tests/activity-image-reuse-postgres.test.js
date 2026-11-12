@@ -12,13 +12,14 @@ import * as activities from "../src/modules/activities/activities.repository.js"
 import * as establishments from "../src/modules/establishments/establishments.repository.js";
 import * as userRepository from "../src/modules/users/users.repository.js";
 import * as routeRepository from "../src/modules/routes/routes.repository.js";
+import * as merchandiseRepository from "../src/modules/merchandise/merchandise.repository.js";
 
 describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("reuse of activity images", () => {
   let db, restore, pool, store, app, manager, admin, other;
-  const ids = {}, users = [], files = [], sessions = new Set();
+  const ids = {}, users = [], files = [], products = [], sessions = new Set();
   const marker = `reuse-${randomUUID()}`, origin = "http://localhost:5173", password = "contraseña ficticia";
   const secret = randomBytes(48).toString("base64url");
-  const url = (type, id) => `/api/v1/${type === "event" ? "events" : type === "ride" ? "organized-rides" : type === "route" ? "routes" : "establishments"}/${id}/images`;
+  const url = (type, id) => `/api/v1/${type === "event" ? "events" : type === "ride" ? "organized-rides" : type === "route" ? "routes" : type === "merchandise" ? "admin/merchandise" : "establishments"}/${id}/images`;
   async function login(label) {
     const agent = request.agent(app), token = (await agent.get("/api/v1/auth/csrf")).body.csrfToken;
     await agent.post("/api/v1/auth/login").set("Origin", origin).set("X-CSRF-Token", token)
@@ -69,12 +70,14 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("reuse of ac
       await store?.close(); await pool?.end();
       if (db?.before) {
         await db.owner.query("ROLLBACK");
-        await db.owner.query("DELETE FROM public.operation_records WHERE orc_evt_id=ANY($1::bigint[]) OR orc_ord_id=ANY($2::bigint[]) OR orc_est_id=ANY($3::bigint[]) OR orc_rte_id=ANY($4::bigint[])", [[ids.e1, ids.e2, ids.e3], [ids.r1, ids.r2], [ids.one, ids.two], [ids.route, ids.routeA, ids.routeB, ids.central].filter(Boolean)]);
+        await db.owner.query("DELETE FROM public.operation_records WHERE orc_evt_id=ANY($1::bigint[]) OR orc_ord_id=ANY($2::bigint[]) OR orc_est_id=ANY($3::bigint[]) OR orc_rte_id=ANY($4::bigint[]) OR orc_mpr_id=ANY($5::bigint[])", [[ids.e1, ids.e2, ids.e3], [ids.r1, ids.r2], [ids.one, ids.two], [ids.route, ids.routeA, ids.routeB, ids.central].filter(Boolean), products]);
+        await db.owner.query("DELETE FROM public.merchandise_product_images WHERE mpi_mpr_id=ANY($1::bigint[])", [products]);
         await db.owner.query("DELETE FROM public.route_images WHERE rti_rte_id=ANY($1::bigint[])", [[ids.route, ids.routeA, ids.routeB, ids.central].filter(Boolean)]);
         await db.owner.query("DELETE FROM public.establishment_images WHERE esi_est_id=ANY($1::bigint[])", [[ids.one, ids.two]]);
         await db.owner.query("DELETE FROM public.event_images WHERE evi_evt_id=ANY($1::bigint[])", [[ids.e1, ids.e2, ids.e3]]);
         await db.owner.query("DELETE FROM public.organized_ride_images WHERE ori_ord_id=ANY($1::bigint[])", [[ids.r1, ids.r2]]);
         await db.owner.query("DELETE FROM public.files WHERE fil_id=ANY($1::bigint[])", [files]);
+        await db.owner.query("DELETE FROM public.merchandise_products WHERE mpr_id=ANY($1::bigint[])", [products]);
         await db.owner.query("DELETE FROM public.events WHERE evt_id=ANY($1::bigint[])", [[ids.e1, ids.e2, ids.e3]]);
         await db.owner.query("DELETE FROM public.organized_rides WHERE ord_id=ANY($1::bigint[])", [[ids.r1, ids.r2]]);
         await db.owner.query("DELETE FROM public.routes WHERE rte_id=ANY($1::bigint[])", [[ids.route, ids.routeA, ids.routeB, ids.central].filter(Boolean)]);
@@ -271,5 +274,78 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("reuse of ac
     const auditSpy = vi.spyOn(audit, "insertRouteUpdate").mockRejectedValueOnce(new Error("audit failure"));
     try { expect((await put(admin, "route", ids.routeB, [entry(ids.publishRace)])).status).toBe(500); } finally { auditSpy.mockRestore(); }
     expect((await admin.get(url("route", ids.routeB))).body).toEqual(before);
+  });
+  it("reuses merchandise in all destinations and all other resource types into a draft", async () => {
+    for (const label of ["productDraft", "productPublished", "productWithdrawn", "productTarget"]) {
+      const status = label === "productPublished" ? "published" : label === "productWithdrawn" ? "withdrawn" : "draft";
+      ids[label] = (await db.owner.query(`INSERT INTO public.merchandise_products(mpr_name,mpr_description,mpr_category,mpr_price_eur,mpr_publication_status)
+        VALUES ($1,'test','clothing','12.30',$2) RETURNING mpr_id`, [marker + label, status])).rows[0].mpr_id;
+      products.push(ids[label]);
+    }
+    for (const label of ["merchDraft", "merchPublished", "merchWithdrawn", "merchRace", "fromEst", "fromRoute", "fromEvent", "fromRide"]) {
+      ids[label] = (await db.owner.query("INSERT INTO public.files(fil_file_kind,fil_storage_locator,fil_original_name,fil_mime_type,fil_size_bytes,fil_width,fil_height) VALUES ('image',$1,'test','image/png',1,1,1) RETURNING fil_id", [marker + label])).rows[0].fil_id;
+      files.push(ids[label]);
+    }
+    for (const [product, file, order, primary] of [[ids.productDraft, ids.merchDraft, 0, true], [ids.productDraft, ids.merchRace, 1, false], [ids.productPublished, ids.merchPublished, 0, true], [ids.productWithdrawn, ids.merchWithdrawn, 0, true]])
+      await db.owner.query("INSERT INTO public.merchandise_product_images(mpi_mpr_id,mpi_fil_id,mpi_is_primary,mpi_sort_order) VALUES ($1,$2,$3,$4)", [product, file, primary, order]);
+    await request(app).get(`/api/v1/merchandise/${ids.productPublished}`).expect(200);
+    expect((await put(manager, "event", ids.e2, [entry(ids.merchPublished)])).status).toBe(422);
+    const expired = createAssociationProof({ userId: ids.admin, fileId: ids.merchDraft, kind: "image", targetType: "establishment", targetId: ids.one }, secret, Date.now() - 3600000);
+    expect((await put(admin, "establishment", ids.one, [{ ...entry(ids.merchDraft), associationProof: expired }])).status).toBe(200);
+    for (const [type, target, file] of [["route", ids.routeB, ids.merchDraft], ["event", ids.e2, ids.merchPublished], ["ride", ids.r2, ids.merchWithdrawn], ["merchandise", ids.productTarget, ids.merchDraft]])
+      expect((await put(admin, type, target, [entry(file)])).status).toBe(200);
+    for (const [table, columns, target, file] of [
+      ["establishment_images", "esi_est_id,esi_fil_id,esi_is_primary,esi_sort_order", ids.one, ids.fromEst],
+      ["route_images", "rti_rte_id,rti_fil_id,rti_is_primary,rti_sort_order", ids.routeB, ids.fromRoute],
+      ["event_images", "evi_evt_id,evi_fil_id,evi_is_primary,evi_sort_order", ids.e2, ids.fromEvent],
+      ["organized_ride_images", "ori_ord_id,ori_fil_id,ori_is_primary,ori_sort_order", ids.r2, ids.fromRide],
+    ]) {
+      await db.owner.query(`INSERT INTO public.${table}(${columns}) VALUES ($1,$2,false,99)`, [target, file]);
+      expect((await put(admin, "merchandise", ids.productTarget, [{ ...entry(file), isPrimary: true }])).status).toBe(200);
+    }
+    const token = (await admin.get("/api/v1/auth/csrf")).body.csrfToken;
+    expect((await admin.post(`/api/v1/admin/merchandise/${ids.productTarget}/publish`).set("Origin", origin).set("X-CSRF-Token", token)).status).toBe(200);
+    const updated = await put(admin, "merchandise", ids.productTarget, [{ ...entry(ids.merchPublished), isPrimary: true }]);
+    expect(updated.status).toBe(200);
+    expect((await put(admin, "merchandise", ids.productTarget, [])).status).toBe(422);
+    const publicDto = (await request(app).get(`/api/v1/merchandise/${ids.productTarget}`).expect(200)).body;
+    const privateDto = (await admin.get(`/api/v1/admin/merchandise/${ids.productTarget}`).expect(200)).body;
+    expect(publicDto.primaryImageFileId).toBe(ids.merchPublished); expect(privateDto.images).toEqual(publicDto.images);
+    await db.owner.query("DELETE FROM public.merchandise_product_images WHERE mpi_mpr_id=$1 AND mpi_fil_id=$2", [ids.productDraft, ids.merchDraft]);
+    expect((await admin.get(url("route", ids.routeB))).body.items.map(image => image.fileId)).toContain(ids.merchDraft);
+  });
+  it("accepts an authorized origin even alongside an unauthorized product origin", async () => {
+    expect((await put(manager, "ride", ids.r2, [entry(ids.merchPublished)])).status).toBe(200);
+    expect((await put(manager, "event", ids.e2, [entry(ids.orphan)])).status).toBe(422);
+  });
+  it("revalidates a product origin unlinked while waiting", async () => {
+    await db.owner.query("BEGIN"); await db.owner.query("SELECT mpr_id FROM public.merchandise_products WHERE mpr_id=$1 FOR UPDATE", [ids.productDraft]);
+    await db.owner.query("DELETE FROM public.merchandise_product_images WHERE mpi_mpr_id=$1 AND mpi_fil_id=$2", [ids.productDraft, ids.merchRace]);
+    let announce; const started = new Promise(resolve => { announce = resolve; }), original = merchandiseRepository.lockProduct;
+    const spy = vi.spyOn(merchandiseRepository, "lockProduct").mockImplementationOnce(async (client, id) => { announce(); return original(client, id); });
+    try { const pending = put(admin, "event", ids.e2, [entry(ids.merchRace)]); await started; await db.owner.query("COMMIT"); expect((await pending).status).toBe(422); }
+    finally { spy.mockRestore(); await db.owner.query("ROLLBACK"); }
+  });
+  it("rechecks withdrawal after waiting and coordinates opposite product-route writes", async () => {
+    await db.owner.query("BEGIN"); await db.owner.query("UPDATE public.merchandise_products SET mpr_publication_status='withdrawn' WHERE mpr_id=$1", [ids.productTarget]);
+    let announce; const started = new Promise(resolve => { announce = resolve; }), original = merchandiseRepository.lockProduct;
+    const spy = vi.spyOn(merchandiseRepository, "lockProduct").mockImplementationOnce(async (client, id) => { announce(); return original(client, id); });
+    try { const pending = put(admin, "merchandise", ids.productTarget, []); await started; await db.owner.query("COMMIT"); expect((await pending).status).toBe(200); }
+    finally { spy.mockRestore(); await db.owner.query("ROLLBACK"); }
+    expect((await put(admin, "merchandise", ids.productTarget, [entry(ids.fromRoute)])).status).toBe(200);
+    const productImages = [{ ...entry(ids.fromRoute), sortOrder: 0 }, { ...entry(ids.merchPublished), sortOrder: 1 }];
+    const routeImages = [{ ...entry(ids.fromRoute), sortOrder: 0 }, { ...entry(ids.merchPublished), sortOrder: 1 }];
+    const result = await Promise.all([put(admin, "merchandise", ids.productTarget, productImages), put(admin, "route", ids.routeB, routeImages)]);
+    expect(result.map(value => value.status)).toEqual([200, 200]);
+    const csrf = (await admin.get("/api/v1/auth/csrf")).body.csrfToken;
+    const [gallery, edit] = await Promise.all([
+      put(admin, "merchandise", ids.productTarget, productImages),
+      admin.patch(`/api/v1/admin/merchandise/${ids.productTarget}`).set("Origin", origin).set("X-CSRF-Token", csrf).send({ description: "Edición concurrente" }),
+    ]);
+    expect([gallery.status, edit.status]).toEqual([200, 200]);
+    const before = (await admin.get(`/api/v1/admin/merchandise/${ids.productTarget}`)).body;
+    const spyAudit = vi.spyOn(audit, "insertMerchandiseOperation").mockRejectedValueOnce(new Error("audit failure"));
+    try { expect((await put(admin, "merchandise", ids.productTarget, [entry(ids.merchPublished)])).status).toBe(500); } finally { spyAudit.mockRestore(); }
+    expect((await admin.get(`/api/v1/admin/merchandise/${ids.productTarget}`)).body).toEqual(before);
   });
 });

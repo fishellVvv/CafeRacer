@@ -5,7 +5,9 @@ import { lockEstablishment } from "../establishments/establishments.repository.j
 import { lockManagedRoute } from "../routes/routes.repository.js";
 import { lockEvent, lockRide } from "../activities/activities.repository.js";
 import { lockAdministrativeContext, ProfileAuthenticationError } from "../users/users.service.js";
-import { recordEventChange, recordRideUpdate, recordEstablishmentGalleryChange, recordRouteUpdate } from "../audit/audit.service.js";
+import { recordEventChange, recordRideUpdate, recordEstablishmentGalleryChange, recordRouteUpdate, recordMerchandiseChange } from "../audit/audit.service.js";
+import { lockProduct, lockProductImages } from "../merchandise/merchandise.repository.js";
+import { validatePublishedProductImages } from "../merchandise/merchandise.validation.js";
 import { findReusableManagedImages } from "./gallery.repository.js";
 import { applyGalleryUpdate } from "./gallery.service.js";
 
@@ -14,7 +16,9 @@ const compareIds = (a, b) => BigInt(a) < BigInt(b) ? -1 : BigInt(a) > BigInt(b) 
 const rootKey = root => `${root.type}:${root.id}:${root.establishment_id ?? ""}:${root.route_id ?? ""}:${root.publication_status ?? ""}`;
 
 async function findDestination(client, type, id) {
-  const sql = type === "route"
+  const sql = type === "merchandise"
+    ? "SELECT 'merchandise' AS type,mpr_id AS id,NULL::bigint AS establishment_id,NULL::bigint AS route_id,mpr_publication_status AS publication_status FROM public.merchandise_products WHERE mpr_id=$1"
+    : type === "route"
     ? "SELECT 'route' AS type,rte_id AS id,rte_est_responsible_id AS establishment_id,rte_id AS route_id,rte_publication_status AS publication_status FROM public.routes WHERE rte_id=$1"
     : type === "establishment"
     ? "SELECT 'establishment' AS type,est_id AS id,est_id AS establishment_id,NULL::bigint AS route_id FROM public.establishments WHERE est_id=$1"
@@ -37,6 +41,12 @@ export async function replaceActivityGallery(context, sid, type, id, images, pro
       for (const establishment of establishments) if (!await lockEstablishment(client, establishment)) throw new RootsChanged();
       const { validSession } = await lockAdministrativeContext(client, context, sid, context.id);
       if (!destination) throw new HttpError(404, "No se ha encontrado la actividad solicitada.");
+      const productIds = [...new Set(roots.filter(root => root.type === "merchandise").map(root => root.id))].sort(compareIds);
+      for (const productId of productIds) {
+        const product = await lockProduct(client, productId);
+        const expected = roots.find(root => root.type === "merchandise" && root.id === productId);
+        if (!product || product.mpr_publication_status !== expected.publication_status) throw new RootsChanged();
+      }
       const routeIds = [...new Set(roots.map(root => root.route_id).filter(Boolean))].sort(compareIds);
       for (const routeId of routeIds) {
         const route = await lockManagedRoute(client, routeId);
@@ -55,7 +65,10 @@ export async function replaceActivityGallery(context, sid, type, id, images, pro
       }
       const currentDestination = await findDestination(client, type, id);
       if (!currentDestination || rootKey(currentDestination) !== rootKey(destination)) throw new RootsChanged();
-      if (type === "route") {
+      if (type === "merchandise") {
+        if (context.administrativeRole !== "general_administrator")
+          throw new HttpError(403, "No dispone de permisos para gestionar este producto.");
+      } else if (type === "route") {
         if (context.administrativeRole !== "general_administrator" &&
             !(context.administrativeRole === "establishment_manager" && context.managedEstablishmentId !== null &&
               context.managedEstablishmentId === currentDestination.establishment_id))
@@ -66,8 +79,10 @@ export async function replaceActivityGallery(context, sid, type, id, images, pro
       if (current.some(root => !locked.has(rootKey(root)))) throw new RootsChanged();
       const reusable = new Set(current.filter(root => root.type !== type || root.id !== id).map(root => root.file_id));
       const result = await applyGalleryUpdate(client, context, type, id, images, proofSecret,
-        type === "route" ? recordRouteUpdate : type === "establishment" ? recordEstablishmentGalleryChange :
+        type === "merchandise" ? recordMerchandiseChange : type === "route" ? recordRouteUpdate : type === "establishment" ? recordEstablishmentGalleryChange :
           type === "event" ? recordEventChange : recordRideUpdate, reusable);
+      if (type === "merchandise" && currentDestination.publication_status === "published")
+        validatePublishedProductImages(await lockProductImages(client, id));
       if (!validSession()) throw new ProfileAuthenticationError();
       await client.query("COMMIT");
       return result;

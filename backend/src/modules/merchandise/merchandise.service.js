@@ -10,8 +10,8 @@ export async function saveProduct(context, sid, data, id = null) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const existing = id === null ? null : await lockProduct(client, id);
     const { validSession } = await lockAdministrativeContext(client, context, sid, context.id);
+    const existing = id === null ? null : await lockProduct(client, id);
     if (id !== null && !existing) throw new HttpError(404, "No se ha encontrado el producto solicitado.");
     if (existing?.mpr_publication_status === "published") {
       const merged = Object.fromEntries(Object.entries(merchandiseFields).map(([field, column]) => [field, Object.hasOwn(data, field) ? data[field] : existing[column]]));
@@ -38,9 +38,9 @@ export async function changeProductPublication(context, sid, id, action) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
-    // Image association operations must coordinate on this product before touching its gallery.
-    const product = await lockProduct(client, id);
     const { validSession } = await lockAdministrativeContext(client, context, sid, context.id);
+    // Coordinate on the product after the user/session, before touching its gallery.
+    const product = await lockProduct(client, id);
     if (!product) throw new HttpError(404, "No se ha encontrado el producto solicitado.");
     const previous = product.mpr_publication_status;
     if ((action === "publish" && previous === "published") || (action === "withdraw" && previous !== "published")) {

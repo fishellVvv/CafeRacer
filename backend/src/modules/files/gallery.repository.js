@@ -58,7 +58,11 @@ export async function findReusableManagedImages(client, ids, actor) {
     UNION ALL
     SELECT 'route',r.rte_id,r.rte_est_responsible_id,r.rte_id,i.rti_fil_id,r.rte_publication_status
     FROM public.route_images i JOIN public.routes r ON r.rte_id=i.rti_rte_id
-    WHERE i.rti_fil_id=ANY($1::bigint[]) AND ($2::text='general_administrator' OR r.rte_est_responsible_id=$3::bigint)`,
+    WHERE i.rti_fil_id=ANY($1::bigint[]) AND ($2::text='general_administrator' OR r.rte_est_responsible_id=$3::bigint)
+    UNION ALL
+    SELECT 'merchandise',p.mpr_id,NULL::bigint,NULL::bigint,i.mpi_fil_id,p.mpr_publication_status
+    FROM public.merchandise_product_images i JOIN public.merchandise_products p ON p.mpr_id=i.mpi_mpr_id
+    WHERE i.mpi_fil_id=ANY($1::bigint[]) AND $2::text='general_administrator'`,
   [ids, actor.administrativeRole, actor.managedEstablishmentId]);
   return rows;
 }
