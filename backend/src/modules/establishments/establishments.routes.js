@@ -1,3 +1,4 @@
+import { getEstablishmentDashboard } from "../dashboards/dashboards.controller.js";
 import { getEstablishmentReservations, postAdministrativeCancellation } from "../reservations/reservations.controller.js";
 import { cancelPrivateActivity, changePrivateActivityPublication, patchPrivateRide, listPrivateRides, getPrivateRide, postPrivateRide, requireEventManagement, listPrivateEvents, getPrivateEvent, mutatePrivateEvent } from "../activities/activities.controller.js";
 import { Router, json } from "express";
@@ -27,6 +28,7 @@ adminServiceTypesRouter.get("/", listAdminServiceTypes);
 export const establishmentsRouter = Router();
 
 establishmentsRouter.get("/", listEstablishments);
+establishmentsRouter.get("/:id/dashboard", requireEstablishmentManagement, getEstablishmentDashboard);
 establishmentsRouter.get("/:id/reservations", getEstablishmentReservations);
 establishmentsRouter.get("/:id/reservations/:reservationId", getEstablishmentReservations);
 establishmentsRouter.post("/:id/reservations/:reservationId/cancel", json({ strict: false }), postAdministrativeCancellation);

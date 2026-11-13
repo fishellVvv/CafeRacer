@@ -21,7 +21,7 @@ export function sessionBoundary({ config, pool, store } = {}) {
       /^\/api\/v1\/establishments\/[^/?]+\/credits(?:\/(?:movements|recipients))?\/?(?:\?|$)/i.test(req.originalUrl) ||
       /^\/api\/v1\/establishments\/[^/?]+\/parking-(?:availability|blocks)(?:\/|\?|$)/i.test(req.originalUrl) ||
       /^\/api\/v1\/establishments\/[^/?]+\/(?:routes|events|organized-rides|reservations)(?:\/|\?|$)/i.test(req.originalUrl) ||
-      /^\/api\/v1\/establishments\/[^/?]+\/operational-info\/?(?:\?|$)/i.test(req.originalUrl) ||
+      /^\/api\/v1\/establishments\/[^/?]+\/(?:operational-info|dashboard)\/?(?:\?|$)/i.test(req.originalUrl) ||
       (/^\/api\/v1\/(?:establishments|routes)\/[^/?]+\/images\/?(?:\?|$)/i.test(req.originalUrl) &&
         /(?:^|;\s*)(?:caferacer\.sid|__Host-caferacer\.sid)=/u.test(req.headers.cookie ?? '')) ||
       (/^\/api\/v1\/images\/[^/?]+\/content\/?(?:\?|$)/i.test(req.originalUrl) &&

@@ -1,3 +1,4 @@
+import { adminDashboardRouter } from "./modules/dashboards/dashboards.routes.js";
 import express from "express";
 import { HttpError } from "./http/http-error.js";
 import { errorHandler } from "./middleware/error-handler.js";
@@ -37,6 +38,7 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore, req
   app.use("/api/v1/auth", authRouter);
   app.use("/api/v1/admin/users", adminUsersRouter);
   app.use("/api/v1/admin/operation-records", auditRouter);
+  app.use("/api/v1/admin/dashboard", adminDashboardRouter);
   app.use("/api/v1/admin/establishments", adminEstablishmentsRouter);
   app.use("/api/v1/admin/service-types", adminServiceTypesRouter);
   app.use("/api/v1/credits", creditsRouter);

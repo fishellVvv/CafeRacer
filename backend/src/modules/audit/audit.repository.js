@@ -1,6 +1,6 @@
 import { pool } from "../../db/pool.js";
 
-const recordSummaryColumns = `r.orc_id,
+export const recordSummaryColumns = `r.orc_id,
   to_char(r.orc_occurred_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS occurred_at,
   r.orc_operation_type,r.orc_origin,r.orc_usr_responsible_id,r.orc_system_origin,u.usr_name,u.usr_last_name,
   CASE WHEN r.orc_usr_id IS NOT NULL THEN 'user'
@@ -15,7 +15,7 @@ const recordSummaryColumns = `r.orc_id,
     WHEN r.orc_cmv_id IS NOT NULL THEN 'creditMovement' END AS resource_type,
   COALESCE(r.orc_usr_id,r.orc_mbr_id,r.orc_est_id,r.orc_rte_id,r.orc_evt_id,r.orc_ord_id,
     r.orc_pbl_id,r.orc_mpr_id,r.orc_rsv_id,r.orc_cmv_id) AS resource_id`;
-const recordSource = `FROM public.operation_records r
+export const recordSource = `FROM public.operation_records r
   LEFT JOIN public.users u ON u.usr_id=r.orc_usr_responsible_id`;
 
 export async function listOperationRecordRows({ page, pageSize }) {
