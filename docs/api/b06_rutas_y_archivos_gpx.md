@@ -2420,3 +2420,7 @@ En aquel cierre permanecían pendientes la gestión, edición, publicación y re
 API-B06.1 se verificó previamente en I03.2. API-B06.2–B06.4 incorporan en `c77a0aa` las consultas y gestión local y administrativa, sustitución completa de puntos, publicación, retirada y transferencia; IF-22 e IF-30 se incorporan en `6d379c3` y `76974ef`. La [bitácora](../10_bitacora_de_desarrollo.md#i036--cierre-local-de-gestión-de-rutas) distingue las ejecuciones y su alcance.
 
 API-B06.5 permanece pendiente: asociación, sustitución y descarga protegida de GPX dependen de API-B11; también quedan pendientes las imágenes. En API-B06.6 se verificaron parcialmente auditoría y garantías transaccionales, sin completar la coordinación con futuras confirmaciones y cambios de asociación de salidas ni la validación global de AT-21. No se acredita despliegue de estas operaciones ni accesibilidad global y no se declara completo API-B06.
+
+## Estado de implementación al cierre local de I06.1
+
+Imágenes y GPX se incorporan posteriormente en el [cierre local de I06.1](../10_bitacora_de_desarrollo.md#i061--cierre-local-de-archivos-y-gpx), con gestión y consulta React, asociación y sustitución GPX y descargas autorizadas desde rutas y salidas. La bitácora distingue las pruebas automatizadas, las comprobaciones manuales comunicadas de Development y los límites pendientes; este estado posterior no amplía las evidencias de I03.2/I03.6 ni acredita Production o AT-21 global.

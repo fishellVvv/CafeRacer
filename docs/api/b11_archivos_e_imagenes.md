@@ -2,7 +2,7 @@
 
 [Documento principal](../09_contratos_api.md) · [Mapa de bloques](../09_contratos_api.md#42-mapa-general-de-bloques) · [Seguimiento de API-B11](../09_contratos_api.md#413-seguimiento-interno-de-api-b11) · [Registro de decisiones](../09_contratos_api.md#6-registro-general-de-decisiones-y-aspectos-pendientes)
 
-**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-259–API-276 están CONFIRMADAS. Implementación, despliegue y pruebas PENDIENTES.
+**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-259–API-276 están CONFIRMADAS. El [cierre local de I06.1](#estado-de-implementación-al-cierre-local-de-i061) registra implementación y pruebas con sus límites; la verificación íntegra del bloque y Production permanecen pendientes.
 
 ## Índice del bloque
 
@@ -543,3 +543,7 @@ La concreción confirmada de transporte en API-275 resuelve la compatibilidad de
 **Resultado:** API-B11 y sus seis apartados quedan DEFINIDOS DOCUMENTALMENTE, sin contradicciones funcionales pendientes que impidan el cierre. Se conservan API-01–API-258 y los cierres de B01–B10; B12–B13 siguen PENDIENTES. Configuración, materialización, implementación, despliegue y pruebas permanecen pendientes. Los ejemplos son ilustrativos y los escenarios previstos, sin cargas o resultados de aplicación ejecutados. La cuestión funcional previa de API-154 permanece intacta.
 
 **Revisión posterior de API-B13 — 03/11/2026:** API-270 integra la excepción administrativa aprobada de API-183, conservando API-184, el almacenamiento privado, los comprobantes y las mutaciones. El [cierre transversal](b13_revision_y_cierre.md) recoge su verificación documental; el resultado anterior conserva su contexto histórico.
+
+## Estado de implementación al cierre local de I06.1
+
+El [cierre local de I06.1](../10_bitacora_de_desarrollo.md#i061--cierre-local-de-archivos-y-gpx) incorpora carga, galerías y entrega de imágenes de los cinco recursos, GPX y mantenimiento técnico, sin modificar los contratos anteriores. Se separan las pruebas React con HTTP simulado, HTTP con PostgreSQL aislado y Blob simulado, y las comprobaciones manuales comunicadas de Development. La limpieza de registrados no acredita borrado físico real y la eliminación de huérfanos continúa bloqueada por no poder excluir cargas pendientes; no se declara API-B11 íntegramente verificada ni se amplía la evidencia a Production.

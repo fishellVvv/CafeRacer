@@ -2,7 +2,7 @@
 
 [Documento principal](../09_contratos_api.md) · [Mapa de bloques](../09_contratos_api.md#42-mapa-general-de-bloques) · [Seguimiento de API-B10](../09_contratos_api.md#412-seguimiento-interno-de-api-b10) · [Registro de decisiones](../09_contratos_api.md#6-registro-general-de-decisiones-y-aspectos-pendientes)
 
-**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-241–API-258 están CONFIRMADAS. El [cierre local de I03.4](#estado-de-implementación-al-cierre-de-i034) acredita consultas públicas y referencias de imágenes; el [cierre local de I03.8](#estado-de-implementación-al-cierre-local-de-i038) acredita gestión administrativa. La gestión y entrega de imágenes y el despliegue permanecen pendientes.
+**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-241–API-258 están CONFIRMADAS. El [cierre local de I03.4](#estado-de-implementación-al-cierre-de-i034) acredita consultas públicas y referencias de imágenes; el [cierre local de I03.8](#estado-de-implementación-al-cierre-local-de-i038) acredita gestión administrativa. La gestión y entrega de imágenes se incorporan en el [cierre local de I06.1](../10_bitacora_de_desarrollo.md#i061--cierre-local-de-archivos-y-gpx); el despliegue completo y las verificaciones transversales conservan sus pendientes.
 
 ## Índice del bloque
 

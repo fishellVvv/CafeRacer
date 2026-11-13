@@ -381,6 +381,18 @@ Antes del recorrido React, comprobar que Express utiliza exclusivamente `caferac
 
 Con una imagen pequeña de prueba sin datos personales, iniciar sesión con el administrador local, guardar primero el producto como borrador sin imágenes e incorporar su primera principal desde IF-31. El frontend sube el archivo y reconsulta el producto antes de asociarlo; el recorrido y sus límites se concretan en [API-B11](api/b11_archivos_e_imagenes.md#api-b112--carga-privada-y-legitimidad) y en [FirstProductImage](../frontend/src/features/admin/AdminMerchandisePage/FirstProductImage/FirstProductImage.jsx). Completar los campos obligatorios, publicar y comprobar catálogo y ficha en una ventana de incógnito. No borrar automáticamente el producto ni el objeto de prueba. Los resultados comunicados y las verificaciones no acreditadas se mantienen únicamente en la [bitácora](10_bitacora_de_desarrollo.md#i061-e-i065--integración-manual-de-merchandising-con-blob-de-development).
 
+### 10.6. Inspección manual del almacenamiento de Development
+
+Antes de una inspección autorizada, confirmar el almacén privado exclusivo de Development y su separación de Production. El [CLI de mantenimiento](../backend/src/modules/files/cleanup-registered-cli.js) utiliza para `--scope=orphans` las cinco variables `PG*` del apartado 3, con destino loopback, `caferacer_dev` y `caferacer_app`, además de `CAFERACER_BLOB_LOCAL_READ_WRITE_TOKEN` y `CAFERACER_BLOB_LOCAL_STORE_ID`. El identificador admite el prefijo oficial `store_`; se compara completo con el token, preservando su caso. No se añade otra URL de conexión ni una variable duplicada del almacén. No mostrar estos valores ni cambiar secretos automáticamente.
+
+Desde la raíz, el comando siguiente solo inspecciona; no constituye autorización para acceder a otro entorno ni para eliminar objetos:
+
+```powershell
+node --env-file=backend/.env backend/src/modules/files/cleanup-registered-cli.js --environment=local --scope=orphans --limit=25
+```
+
+El CLI verifica la identidad PostgreSQL efectiva y el modo de solo lectura antes de consultar Blob. El límite máximo es 100 objetos de la primera página; `hasMore` indica inventario parcial, sin publicar el cursor o localizadores. Se comprueban ámbito privado, antigüedad mínima de 24 horas, metadatos, cambios del objeto y ausencia observada de registro. `blockedByUnknownOperations` no autoriza borrado: `--scope=orphans --execute` se rechaza porque no puede excluirse una carga pendiente. El mantenimiento de archivos registrados conserva su mecanismo y configuración anteriores, con eliminación solo por opción explícita; su borrado físico real permanece sin acreditar. Los resultados y límites comunicados se registran únicamente en el [cierre de I06.1](10_bitacora_de_desarrollo.md#i061--cierre-local-de-archivos-y-gpx).
+
 ## 11. Materialización en Neon · I06.5
 
 **Estado:** materialización real completada el 10/11/2026 en el proyecto CafeRacer, rama `production`, región Frankfurt, PostgreSQL 18.6, base `neondb`. Las cuatro fases finalizan con `passed: true`; `migrate` confirma `migrationsApplied: true`, y `permissions` confirma `permissionsApplied: true` con advertencia `01007`. Tanto `permissions` como `verify` acreditan `applicationTablesRead: 25`. El [registro de ejecución y catálogo](10_bitacora_de_desarrollo.md#i065--materialización-de-postgresql-en-neon) recoge la evidencia confirmada. El primer despliegue funcional de la aplicación está acreditado separadamente en el apartado 12; I06.5 permanece en curso.
