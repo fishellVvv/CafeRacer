@@ -5,7 +5,7 @@ export const operationLabels = { create: "Creación", update: "Modificación", a
 export const resourceLabels = Object.fromEntries(types.map((type, i) => [type, ["Usuario", "Membresía", "Establecimiento", "Ruta", "Evento", "Salida", "Aparcamiento", "Producto", "Reserva", "Movimiento de créditos"][i]]));
 const exact = (value, keys) => isObject(value) && Object.keys(value).sort().join(",") === [...keys].sort().join(",");
 const summaryFields = ["id", "occurredAt", "operationType", "origin", "responsibleUser", "systemOrigin", "resource"];
-function validRecord(value, detail) {
+export function validRecord(value, detail = false) {
   return exact(value, detail ? [...summaryFields, "changeSummary", "previousValues", "newValues"] : summaryFields) &&
     isIdentifier(value.id) && typeof value.occurredAt === "string" && value.occurredAt.endsWith("Z") && Number.isFinite(Date.parse(value.occurredAt)) &&
     Object.hasOwn(operationLabels, value.operationType) && exact(value.resource, ["type", "id"]) && types.includes(value.resource.type) && isIdentifier(value.resource.id) &&
