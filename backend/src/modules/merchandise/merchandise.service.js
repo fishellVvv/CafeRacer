@@ -25,8 +25,10 @@ export async function saveProduct(context, sid, data, id = null) {
     if (id !== null) await updateProduct(client, productId, data);
     const rows = await findAdminMerchandise(client, { id: productId });
     const result = toAdminMerchandise(rows);
-    const previous = existing ? Object.fromEntries(Object.keys(data).map(key => [key, existing[merchandiseFields[key]]])) : null;
-    await recordMerchandiseChange(client, context.id, productId, previous, data);
+    const changed = Object.keys(data).filter(key => !existing || existing[merchandiseFields[key]] !== result[key]);
+    if (!existing || changed.length) await recordMerchandiseChange(client, context.id, productId,
+      existing ? Object.fromEntries(changed.map(key => [key, existing[merchandiseFields[key]]])) : null,
+      existing ? Object.fromEntries(changed.map(key => [key, result[key]])) : data);
     if (!validSession()) throw new ProfileAuthenticationError();
     await client.query("COMMIT");
     return result;

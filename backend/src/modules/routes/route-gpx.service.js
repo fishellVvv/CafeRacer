@@ -47,7 +47,8 @@ export async function replaceRouteGpx(context, sid, id, fileId, proof, proofSecr
         throw new HttpError(422, "No se ha acreditado la autorización para asociar el archivo.");
       if (await hasProtectedRide(client, id)) throw new HttpError(409, "La ruta está protegida por reservas confirmadas de una salida no finalizada.");
       await setRouteGpx(client, id, fileId);
-      await recordRouteUpdate(client, context.id, id, { gpxFileId: target.rte_fil_gpx_id }, { gpxFileId: fileId });
+      if (target.rte_fil_gpx_id !== fileId)
+        await recordRouteUpdate(client, context.id, id, { gpxFileId: target.rte_fil_gpx_id }, { gpxFileId: fileId });
       const updated = await lockManagedRoute(client, id);
       const result = toManagedRouteDetail(updated, await listRoutePoints(id, client));
       if (!validSession()) throw new ProfileAuthenticationError();

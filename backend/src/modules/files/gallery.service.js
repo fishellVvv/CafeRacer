@@ -15,6 +15,8 @@ export async function applyGalleryUpdate(client, context, type, id, images, proo
   }
   await replaceGalleryImages(client, type, id, images);
   const updated = await listGalleryImages(client, type, id);
-  await record(client, context.id, id, { images: previous }, { images: updated });
+  const changed = previous.length !== updated.length || previous.some((image, index) =>
+    ["fileId", "isPrimary", "sortOrder"].some(key => image[key] !== updated[index][key]));
+  if (changed) await record(client, context.id, id, { images: previous }, { images: updated });
   return { items: updated };
 }

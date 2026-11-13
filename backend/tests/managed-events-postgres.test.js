@@ -70,6 +70,22 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-193/194
     expect((await db.owner.query("SELECT count(*)::int AS n FROM public.operation_records WHERE orc_evt_id=$1", [eventId])).rows[0].n).toBe(1);
     await manager.agent.patch(`${path()}/${eventId}`).set("Origin", origin).send({ title: "Sin CSRF" }).expect(403);
   });
+  it("audits only actual event changes, preserving timestamp offsets and microseconds", async () => {
+    const manager = await login("manager"), created = await send(manager, "post", path(), input).expect(201);
+    const id = created.body.id, url = `${path()}/${id}`; events.push(id);
+    const records = async () => (await db.owner.query("SELECT orc_previous_values,orc_new_values FROM public.operation_records WHERE orc_evt_id=$1 AND orc_operation_type='update' ORDER BY orc_id", [id])).rows;
+    const changes = { title: "Updated event", startsAt: "2035-04-02T14:00:00+02:00" };
+    await send(manager, "patch", url, changes).expect(200);
+    expect(await records()).toEqual([{ orc_previous_values: { title: input.title }, orc_new_values: { title: changes.title } }]);
+    await send(manager, "patch", url, changes).expect(200);
+    expect(await records()).toHaveLength(1);
+    const precise = { startsAt: "2035-04-02T12:00:00.000001Z" };
+    await send(manager, "patch", url, precise).expect(200);
+    expect((await records())[1].orc_new_values).toEqual({ startsAt: expect.stringContaining(".000001") });
+    await send(manager, "patch", url, precise).expect(200);
+    await send(manager, "patch", url, { capacity: 0 }).expect(422);
+    expect(await records()).toHaveLength(2);
+  });
   it("enforces authorization, strict input and contextual privacy", async () => {
     const manager = await login("manager"), user = await login("user"), admin = await login("admin");
     await request(app).get(path()).expect(401); await user.agent.get(path()).expect(403);

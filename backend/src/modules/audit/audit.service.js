@@ -16,6 +16,7 @@ export async function recordEstablishmentServiceChange(client, actorId, establis
   const asValues = item => ({ typeId: item.type.id, name: item.name, description: item.description, available: item.available });
   const next = asValues(updated), prior = previous ? asValues(previous) : {};
   const changed = fields.filter(field => !previous || prior[field] !== next[field]);
+  if (previous && !changed.length) return;
   await insertEstablishmentUpdate(client, { actorId, establishmentId,
     previousValues: { serviceId: updated.id, ...Object.fromEntries(previous ? changed.map(field => [field, prior[field]]) : []) },
     newValues: { serviceId: updated.id, ...Object.fromEntries(changed.map(field => [field, next[field]])) } });
@@ -23,6 +24,8 @@ export async function recordEstablishmentServiceChange(client, actorId, establis
 
 export async function recordEstablishmentUpdate(client, actorId, previous, updated) {
   const changed = establishmentAuditFields.filter(field => previous[field] !== updated[field]);
+  // Contact changes still require a record, without copying personal contact data.
+  if (!changed.length && previous.contactPhone === updated.contactPhone && previous.contactEmail === updated.contactEmail) return;
   await insertEstablishmentUpdate(client, { actorId, establishmentId: updated.id,
     previousValues: Object.fromEntries(changed.map(field => [field, previous[field]])),
     newValues: Object.fromEntries(changed.map(field => [field, updated[field]])) });
@@ -40,6 +43,7 @@ const parkingFields = ["establishmentId", "startsAt", "endsAt", "capacity", "cre
 
 export async function recordParkingChange(client, actorId, previous, updated) {
   const fields = parkingFields.filter(field => !previous || previous[field] !== updated[field]);
+  if (previous && !fields.length) return;
   await insertParkingOperation(client, { actorId, blockId: updated.id, operationType: previous ? "update" : "create",
     previousValues: previous ? Object.fromEntries(fields.map(field => [field, previous[field]])) : null,
     newValues: Object.fromEntries(fields.map(field => [field, updated[field]])) });

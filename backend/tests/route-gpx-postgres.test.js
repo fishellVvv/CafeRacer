@@ -89,6 +89,12 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("route GPX a
     expect(Object.keys(result.body)).toHaveLength(15);
     expect((await db.owner.query("SELECT count(*)::int AS n FROM public.operation_records WHERE orc_rte_id=$1", [ids.target])).rows[0].n).toBe(before + 1);
     expect((await put(manager, ids.target, { fileId: file.fileId })).status).toBe(200);
+    expect((await db.owner.query("SELECT count(*)::int n FROM public.operation_records WHERE orc_rte_id=$1", [ids.target])).rows[0].n).toBe(before + 1);
+    const replacement = await upload(manager, ids.target);
+    expect((await put(manager, ids.target, { fileId: replacement.fileId }, replacement.associationProof)).status).toBe(200);
+    const records = (await db.owner.query("SELECT orc_previous_values,orc_new_values FROM public.operation_records WHERE orc_rte_id=$1 ORDER BY orc_id", [ids.target])).rows;
+    expect(records).toHaveLength(before + 2);
+    expect(records.at(-1)).toEqual({ orc_previous_values: { gpxFileId: file.fileId }, orc_new_values: { gpxFileId: replacement.fileId } });
   });
   it("rejects wrong proofs, invalid bodies and incompatible metadata", async () => {
     const file = await upload(manager, ids.target);

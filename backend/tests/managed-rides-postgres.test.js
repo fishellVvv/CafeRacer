@@ -90,6 +90,21 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-196/197
       .send({ points: [] }).expect(422);
     expect((await manager.agent.get(`${path()}/${rides[0]}`).expect(200)).body.route.points).toHaveLength(2);
   });
+  it("audits only actual ride changes, preserving timestamp offsets and microseconds", async () => {
+    const manager = await login("manager"), created = await send(manager, path(), input(routes[0])).expect(201);
+    const id = created.body.id, url = `${path()}/${id}`; rides.push(id);
+    const records = async () => (await db.owner.query("SELECT orc_previous_values,orc_new_values FROM public.operation_records WHERE orc_ord_id=$1 AND orc_operation_type='update' ORDER BY orc_id", [id])).rows;
+    const changes = { title: "Updated ride", startsAt: "2035-04-02T14:00:00+02:00" };
+    await patch(manager, url, changes).expect(200);
+    expect(await records()).toEqual([{ orc_previous_values: { title: "Salida" }, orc_new_values: { title: changes.title } }]);
+    await patch(manager, url, changes).expect(200);
+    expect(await records()).toHaveLength(1);
+    const precise = { startsAt: "2035-04-02T12:00:00.000001Z" };
+    await patch(manager, url, precise).expect(200);
+    expect((await records())[1].orc_new_values).toEqual({ startsAt: expect.stringContaining(".000001") });
+    await patch(manager, url, precise).expect(200);
+    expect(await records()).toHaveLength(2);
+  });
   it("enforces contextual roles, CSRF, input and privacy", async () => {
     const manager = await login("manager"), user = await login("user"), admin = await login("admin");
     await request(app).get(path()).expect(401); await user.agent.get(path()).expect(403);

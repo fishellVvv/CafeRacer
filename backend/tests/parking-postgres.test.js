@@ -127,6 +127,20 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.1 / R09
     expect(past.body.acceptingReservations).toBe(false);
   });
 
+  it("does not audit identical persisted blocks, but retains subsequent microsecond changes", async () => {
+    const manager = await login(), created = await write(manager).expect(201), url = created.headers.location;
+    const records = async () => (await db.owner.query("SELECT orc_previous_values,orc_new_values FROM public.operation_records WHERE orc_pbl_id=$1 AND orc_operation_type='update' ORDER BY orc_id", [created.body.id])).rows;
+    const changes = { capacity: 3, startsAt: "2030-06-01T08:00:00Z" };
+    await write(manager, url, changes, "patch").expect(200);
+    expect(await records()).toEqual([{ orc_previous_values: { capacity: 2 }, orc_new_values: { capacity: 3 } }]);
+    await write(manager, url, changes, "patch").expect(200);
+    expect(await records()).toHaveLength(1);
+    const precise = { startsAt: "2030-06-01T08:00:00.000001Z" };
+    await write(manager, url, precise, "patch").expect(200);
+    await write(manager, url, precise, "patch").expect(200);
+    expect((await records())[1].orc_new_values).toEqual(precise);
+    expect(await records()).toHaveLength(2);
+  });
   it("uses Madrid start dates across midnight and both DST transitions, including all states without side effects", async () => {
     const context = await login("ordinary"), manager = await login();
     const springBefore = await seed("2026-03-28T22:59:59Z", "2026-03-28T23:00:00Z");

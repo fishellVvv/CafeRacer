@@ -341,8 +341,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-146–1
     expect((await saveService(admin, venue.id, { available: false }, token, prior.id).expect(200)).body).toEqual({ ...changed, available: false });
     await saveService(admin, venue.id, { available: false }, token, prior.id).expect(200);
     const records = (await db.owner.query("SELECT orc_previous_values,orc_new_values FROM public.operation_records WHERE orc_est_id=$1 AND orc_operation_type='update' ORDER BY orc_id", [venue.id])).rows;
-    expect(records).toHaveLength(3);
-    expect(records[2]).toEqual({ orc_previous_values: { serviceId: prior.id }, orc_new_values: { serviceId: prior.id } });
+    expect(records).toHaveLength(2);
+    await saveService(admin, venue.id, { available: true }, token, prior.id).expect(200);
+    expect((await db.owner.query("SELECT count(*)::int n FROM public.operation_records WHERE orc_est_id=$1 AND orc_operation_type='update'", [venue.id])).rows[0].n).toBe(3);
   });
 
   it("rejects invalid bodies, IDs, unknown types and services from another establishment without side effects", async () => {
@@ -664,6 +665,49 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-146–1
       await Promise.allSettled([confirmation, deactivation].filter(Boolean));
     }
   }, 15000);
+  it("audits effective operational changes without copying contact data or recording repetitions", async () => {
+    const admin = await login("admin"), token = await csrf(admin), venue = await createForEdit(admin, token);
+    const url = operationalPath(venue.id);
+    const records = async () => (await db.owner.query("SELECT orc_previous_values,orc_new_values FROM public.operation_records WHERE orc_est_id=$1 AND orc_operation_type='update' ORDER BY orc_id", [venue.id])).rows;
+    const changes = { openingHours: "Audit hours" };
+    await operationalPatch(admin, url, changes, token).expect(200);
+    expect((await records())[0].orc_new_values).toEqual(changes);
+    await operationalPatch(admin, url, changes, token).expect(200);
+    expect(await records()).toHaveLength(1);
+    await operationalPatch(admin, url, { contactEmail: "audit-contact@example.test" }, token).expect(200);
+    expect(await records()).toHaveLength(2);
+    expect((await records())[1]).toEqual({ orc_previous_values: {}, orc_new_values: {} });
+    await operationalPatch(admin, url, { contactEmail: "audit-contact@example.test" }, token).expect(200);
+    expect(await records()).toHaveLength(2);
+    const service = venue.services[0], availability = availabilityPath(venue.id, service.id);
+    await operationalPatch(admin, availability, { available: !service.available }, token).expect(200);
+    await operationalPatch(admin, availability, { available: !service.available }, token).expect(200);
+    expect(await records()).toHaveLength(3);
+    await operationalPatch(admin, availability, { available: service.available }, token).expect(200);
+    expect(await records()).toHaveLength(4);
+  });
+  it("audits route fields and points only when their persisted values change", async () => {
+    const admin = await login("admin"), token = await csrf(admin);
+    const created = await admin.post("/api/v1/admin/routes").set("Origin", origin).set("X-CSRF-Token", token)
+      .send({ name: marker + " audit", difficulty: "easy", routeType: "linear" }).expect(201);
+    const id = created.body.id, url = `/api/v1/admin/routes/${id}`; resources.routes.push(id);
+    const records = async () => (await db.owner.query("SELECT orc_previous_values,orc_new_values FROM public.operation_records WHERE orc_rte_id=$1 AND orc_operation_type='update' ORDER BY orc_id", [id])).rows;
+    const edit = data => admin.patch(url).set("Origin", origin).set("X-CSRF-Token", token).send(data);
+    await edit({ shortDescription: "First", offroadPercentage: 10.001 }).expect(200);
+    expect(await records()).toEqual([{ orc_previous_values: { shortDescription: null, offroadPercentage: null }, orc_new_values: { shortDescription: "First", offroadPercentage: 10.001 } }]);
+    await edit({ shortDescription: "First", offroadPercentage: 10.001 }).expect(200);
+    expect(await records()).toHaveLength(1);
+    await edit({ shortDescription: "Second" }).expect(200);
+    expect(await records()).toHaveLength(2);
+    const put = points => admin.put(`/api/v1/routes/${id}/points`).set("Origin", origin).set("X-CSRF-Token", token).send({ points });
+    await put([]).expect(200); expect(await records()).toHaveLength(2);
+    const first = (await put([{ sortOrder: 2, role: "intermediate", latitude: 40, longitude: -3, establishmentId: null }]).expect(200)).body.items;
+    expect(await records()).toHaveLength(3);
+    const withoutName = { ...first[0] }; delete withoutName.name;
+    await put([withoutName]).expect(200); expect(await records()).toHaveLength(3);
+    await put([{ ...first[0], latitude: 41 }]).expect(200);
+    expect((await records())[3]).toEqual({ orc_previous_values: { points: first }, orc_new_values: { points: [{ ...first[0], latitude: 41 }] } });
+  });
   it("consults managed routes by origin and administrative scope", async () => {
     const originId = fixtures.venues.full.est_id, otherId = fixtures.venues.empty.est_id, routeIds = [];
     for (const [name, status, origin, responsible] of [["alfa", "unpublished", originId, originId], ["Alfa", "published", originId, null], ["otra", "unpublished", otherId, otherId]]) {

@@ -65,6 +65,8 @@ const managedEventFields = `SELECT 'event'::text AS type, e.evt_id AS id, e.evt_
   e.evt_est_id AS establishment_id, s.est_trade_name AS establishment_name, e.evt_starts_at AS starts_at,
   e.evt_expected_end_at AS expected_end_at, e.evt_cancelled AS cancelled, e.evt_publication_status AS publication_status,
   e.evt_description AS description, e.evt_access_mode AS access_mode, e.evt_capacity AS capacity,
+  jsonb_build_object('startsAt',e.evt_starts_at,'expectedEndAt',e.evt_expected_end_at,
+    'registrationStartsAt',e.evt_registration_starts_at,'registrationEndsAt',e.evt_registration_ends_at) AS audit_dates,
   e.evt_credit_cost AS credit_cost, e.evt_registration_starts_at AS registration_starts_at,
   e.evt_registration_ends_at AS registration_ends_at, CASE WHEN e.evt_capacity IS NULL THEN NULL ELSE e.evt_capacity -
     (SELECT count(*)::integer FROM public.reservations WHERE rsv_evt_id=e.evt_id AND rsv_status='confirmed') END AS available_places
@@ -112,6 +114,8 @@ export async function findManagedRide(establishmentId, rideId, client = pool) {
     o.ord_cancelled AS cancelled, o.ord_publication_status AS publication_status,
     o.ord_description AS description, o.ord_participation_conditions AS participation_conditions,
     o.ord_meeting_point AS meeting_point, o.ord_capacity AS capacity, o.ord_credit_cost AS credit_cost,
+    jsonb_build_object('startsAt',o.ord_starts_at,'expectedEndAt',o.ord_expected_end_at,
+      'registrationStartsAt',o.ord_registration_starts_at,'registrationEndsAt',o.ord_registration_ends_at) AS audit_dates,
     o.ord_registration_starts_at AS registration_starts_at, o.ord_registration_ends_at AS registration_ends_at,
     o.ord_capacity - (SELECT count(*)::integer FROM public.reservations
       WHERE rsv_ord_id=o.ord_id AND rsv_status='confirmed') AS available_places,

@@ -66,6 +66,23 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("merchandise
       }
     } finally { restore?.(); await db?.close(); }
   }, 30000);
+  it("does not audit unchanged ordered associations or empty galleries", async () => {
+    const records = async () => (await db.owner.query("SELECT orc_previous_values,orc_new_values FROM public.operation_records WHERE orc_mpr_id=$1 AND orc_operation_type='update' ORDER BY orc_id", [ids.product])).rows;
+    expect((await put(admin, [])).status).toBe(200); expect(await records()).toEqual([]);
+    const a = await upload(), b = await upload();
+    const images = [{ fileId: a.fileId, associationProof: a.associationProof, isPrimary: true, sortOrder: 4 },
+      { fileId: b.fileId, associationProof: b.associationProof, isPrimary: false, sortOrder: 1 }];
+    const saved = (await put(admin, images)).body.items;
+    expect(await records()).toEqual([{ orc_previous_values: { images: [] }, orc_new_values: { images: saved } }]);
+    expect((await put(admin, images)).status).toBe(200);
+    expect((await put(admin, [...saved].reverse())).body.items).toEqual(saved);
+    expect(await records()).toHaveLength(1);
+    expect((await put(admin, saved.map(image => ({ ...image, isPrimary: image.fileId === b.fileId })))).status).toBe(200);
+    expect(await records()).toHaveLength(2);
+    expect((await put(admin, [])).status).toBe(200);
+    expect(await records()).toHaveLength(3);
+    expect((await put(admin, [])).status).toBe(200); expect(await records()).toHaveLength(3);
+  });
   it("supports draft, publication, replacement and withdrawal while preserving file data", async () => {
     expect((await put(admin, [])).body).toEqual({ items: [] });
     const a = await upload(), b = await upload();

@@ -31,12 +31,14 @@ export async function saveManagedEvent(context, sid, establishmentId, eventId, i
       throw new HttpError(403, "No dispone de permisos para reasignar el evento.");
     if (!establishments.get(establishmentId)) throw new HttpError(404, "No se ha encontrado el establecimiento solicitado.");
     if (!establishments.get(targetId)) throw new HttpError(422, "El establecimiento de destino no existe.");
-    let previous = null;
+    let previous = null, previousDates;
     if (eventId !== null) {
       // Future event confirmations must acquire this same row lock before checking availability.
       const locked = await lockEvent(client, eventId);
       if (!locked || locked.evt_est_id !== establishmentId) throw new HttpError(404, "No se ha encontrado el evento solicitado.");
-      previous = toManagedEventDetail(await findManagedEvent(establishmentId, eventId, client));
+      const row = await findManagedEvent(establishmentId, eventId, client);
+      previous = toManagedEventDetail(row);
+      previousDates = row.audit_dates;
     }
     const next = { capacity: null, creditCost: null, registrationStartsAt: null, registrationEndsAt: null,
       ...previous, ...input, establishmentId: targetId };
@@ -51,10 +53,13 @@ export async function saveManagedEvent(context, sid, establishmentId, eventId, i
     if (id === null) id = await insertEvent(client, next);
     else await updateEvent(client, id, next);
     const fields = ["title", "description", "startsAt", "expectedEndAt", "accessMode", ...bookingFields, "establishmentId"];
-    const changed = fields.filter(key => !previous || differs(key, previous[key], next[key]));
-    await recordEventChange(client, context.id, id, previous ? Object.fromEntries(changed.map(key => [key, previous[key]])) : null,
-      Object.fromEntries(changed.map(key => [key, next[key]])));
-    const result = toManagedEventDetail(await findManagedEvent(targetId, id, client));
+    const saved = await findManagedEvent(targetId, id, client), result = toManagedEventDetail(saved);
+    // PostgreSQL JSON preserves timestamp precision; JS Date would hide microsecond changes.
+    const before = { ...previous, ...previousDates }, after = { ...result, ...saved.audit_dates };
+    const changed = fields.filter(key => !previous || before[key] !== after[key]);
+    if (!previous || changed.length) await recordEventChange(client, context.id, id,
+      previous ? Object.fromEntries(changed.map(key => [key, before[key]])) : null,
+      Object.fromEntries(changed.map(key => [key, after[key]])));
     if (!validSession()) throw new ProfileAuthenticationError();
     await client.query("COMMIT");
     return result;
@@ -143,10 +148,11 @@ export async function editManagedRide(context, sid, establishmentId, rideId, inp
       const points = associationChanged ? await validateRideRoute(client, routes.get(targetRouteId), targetRouteId, targetId, context)
         : await listRoutePoints(targetRouteId, client);
       await updateRide(client, rideId, next);
-      const changed = rideFields.filter(key => differs(key, previous[key], next[key]));
-      await recordRideUpdate(client, context.id, rideId, Object.fromEntries(changed.map(key => [key, previous[key]])),
-        Object.fromEntries(changed.map(key => [key, next[key]])));
-      const result = toManagedRideDetail(await findManagedRide(targetId, rideId, client), points);
+      const saved = await findManagedRide(targetId, rideId, client), result = toManagedRideDetail(saved, points);
+      const before = { ...previous, ...row.audit_dates }, after = { ...result, routeId: targetRouteId, ...saved.audit_dates };
+      const changed = rideFields.filter(key => before[key] !== after[key]);
+      if (changed.length) await recordRideUpdate(client, context.id, rideId, Object.fromEntries(changed.map(key => [key, before[key]])),
+        Object.fromEntries(changed.map(key => [key, after[key]])));
       if (!validSession()) throw new ProfileAuthenticationError();
       await client.query("COMMIT");
       return result;

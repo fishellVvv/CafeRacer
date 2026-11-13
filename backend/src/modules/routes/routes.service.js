@@ -45,9 +45,11 @@ export async function editRoute(context, sid, id, changes, originId) {
     if (changed.some(key => protectedFields.includes(key)) && await hasProtectedRide(client, id))
       throw new HttpError(409, "La ruta está protegida por reservas confirmadas de una salida no finalizada.");
     const saved = await updateManagedRoute(client, id, updated);
-    await recordRouteUpdate(client, context.id, id, Object.fromEntries(changed.map(key => [key, previous[key]])),
-      Object.fromEntries(changed.map(key => [key, updated[key]])));
     const result = toManagedRouteDetail(saved, await listRoutePoints(id, client));
+    const persistedChanges = Object.keys(changes).filter(key => previous[key] !== result[key]);
+    if (persistedChanges.length) await recordRouteUpdate(client, context.id, id,
+      Object.fromEntries(persistedChanges.map(key => [key, previous[key]])),
+      Object.fromEntries(persistedChanges.map(key => [key, result[key]])));
     if (!validSession()) throw new ProfileAuthenticationError();
     await client.query("COMMIT");
     return result;
@@ -86,7 +88,7 @@ export async function replacePoints(context, sid, id, points) {
     if (changed && await hasProtectedRide(client, id)) throw new HttpError(409, "La ruta está protegida por reservas confirmadas de una salida no finalizada.");
     if (changed) await replaceRoutePoints(client, id, previousRows, sorted);
     const result = toManagedRouteDetail(route, await listRoutePoints(id, client)).points;
-    await recordRouteUpdate(client, context.id, id, { points: previous }, { points: result });
+    if (changed) await recordRouteUpdate(client, context.id, id, { points: previous }, { points: result });
     if (!validSession()) throw new ProfileAuthenticationError();
     await client.query("COMMIT");
     return result;

@@ -64,6 +64,19 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-247–2
     expect((await request(app).get(`/api/v1/merchandise/${id}`)).status).toBe(404);
     expect((await db.owner.query("SELECT count(*)::int AS n FROM public.operation_records WHERE orc_mpr_id=$1", [id])).rows[0].n).toBe(3);
   });
+  it("audits persisted edits once, including normalized prices and empty valid patches", async () => {
+    const admin = await login("admin"), created = await write(admin, "post", base, {}), id = created.body.id;
+    const url = `${base}/${id}`;
+    const records = async () => (await db.owner.query("SELECT orc_previous_values,orc_new_values FROM public.operation_records WHERE orc_mpr_id=$1 AND orc_operation_type='update' ORDER BY orc_id", [id])).rows;
+    const data = { name: "Audit product", priceEur: "00012.30" };
+    expect((await write(admin, "patch", url, data)).status).toBe(200);
+    expect(await records()).toEqual([{ orc_previous_values: { name: null, priceEur: null }, orc_new_values: { name: data.name, priceEur: "12.30" } }]);
+    expect((await write(admin, "patch", url, data)).body.priceEur).toBe("12.30");
+    expect((await write(admin, "patch", url, {})).status).toBe(200);
+    expect(await records()).toHaveLength(1);
+    expect((await write(admin, "patch", url, { ...data, priceEur: "00013.30" })).status).toBe(200);
+    expect((await records())[1]).toEqual({ orc_previous_values: { priceEur: "12.30" }, orc_new_values: { priceEur: "13.30" } });
+  });
   it("lists all statuses with an optional strict filter and full ordered galleries", async () => {
     const admin = await login("admin");
     const all = await admin.get(base).expect(200).expect("Cache-Control", "no-store");

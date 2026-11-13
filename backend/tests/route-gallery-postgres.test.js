@@ -82,6 +82,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("route image
     const before = (await db.owner.query("SELECT * FROM public.routes WHERE rte_id=$1", [ids.route])).rows[0];
     const points = (await db.owner.query("SELECT * FROM public.route_points WHERE rpt_rte_id=$1 ORDER BY rpt_sort_order", [ids.route])).rows;
     const saved = await put(manager, entries); expect(saved.status).toBe(200);
+    const auditCount = async () => (await db.owner.query("SELECT count(*)::int n FROM public.operation_records WHERE orc_rte_id=$1 AND orc_operation_type='update'", [ids.route])).rows[0].n;
+    const recorded = await auditCount();
+    expect((await put(manager, [...saved.body.items].reverse())).body).toEqual(saved.body);
+    expect(await auditCount()).toBe(recorded);
     expect(saved.body.items).toEqual([{ fileId: b.fileId, isPrimary: false, sortOrder: 2 }, { fileId: a.fileId, isPrimary: true, sortOrder: 8 }]);
     expect((await manager.get(path()).expect(200)).body).toEqual(saved.body);
     expect((await admin.get(path()).expect(200)).body).toEqual(saved.body);

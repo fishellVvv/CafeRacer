@@ -75,6 +75,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("event image
     const input = [{ fileId: a.fileId, associationProof: a.associationProof, isPrimary: true, sortOrder: 8 },
       { fileId: b.fileId, associationProof: b.associationProof, isPrimary: false, sortOrder: 1 }];
     const created = await put(manager, { images: input });
+    const auditCount = async () => (await db.owner.query("SELECT count(*)::int n FROM public.operation_records WHERE orc_evt_id=$1 AND orc_operation_type='update'", [ids.event])).rows[0].n;
+    const recorded = await auditCount();
+    expect((await put(manager, { images: [...created.body.items].reverse() })).body).toEqual(created.body);
+    expect(await auditCount()).toBe(recorded);
     expect(created.status).toBe(200); expect(created.headers["cache-control"]).toBe("no-store");
     expect(created.body.items).toEqual([{ fileId: b.fileId, isPrimary: false, sortOrder: 1 }, { fileId: a.fileId, isPrimary: true, sortOrder: 8 }]);
     expect((await manager.get(path()).expect(200)).body).toEqual(created.body);
