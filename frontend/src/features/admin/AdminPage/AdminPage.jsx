@@ -57,6 +57,7 @@ export default function AdminPage({ title, children }) {
         <NavLink className={styles.navLink} to="/admin/usuarios">Usuarios</NavLink>
         <NavLink className={styles.navLink} to="/admin/membresias">Membresías</NavLink>
         <NavLink className={styles.navLink} to="/admin/creditos">Créditos</NavLink>
+        <NavLink className={styles.navLink} to="/admin/trazabilidad">Trazabilidad</NavLink>
       </nav>
       <div className={styles.content}>{titleHeading}{children(session.data.user, accessError)}</div>
     </div> : <>{titleHeading}{pending ? <p role="status">Comprobando la sesión para acceder a la administración…</p>

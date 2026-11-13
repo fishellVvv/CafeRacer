@@ -16,6 +16,7 @@ const ProfilePage = lazyRoute(() => import("../../features/account/ProfilePage/P
 const ReservationsPage = lazyRoute(() => import("../../features/account/ReservationsPage/ReservationsPage.jsx"));
 const CreditsPage = lazyRoute(() => import("../../features/account/CreditsPage/CreditsPage.jsx"));
 const MembershipPage = lazyRoute(() => import("../../features/account/MembershipPage/MembershipPage.jsx"));
+const AdminAuditPage = lazyRoute(() => import("../../features/admin/AdminAuditPage/AdminAuditPage.jsx"));
 const AdminUsersPage = lazyRoute(() => import("../../features/admin/AdminUsersPage/AdminUsersPage.jsx"));
 const AdminMerchandisePage = lazyRoute(() => import("../../features/admin/AdminMerchandisePage/AdminMerchandisePage.jsx"));
 const AdminRoutesPage = lazyRoute(() => import("../../features/admin/AdminRoutesPage/AdminRoutesPage.jsx"));
@@ -44,6 +45,7 @@ export function routeElements() {
         <Route index element={<HomePage />} />
         <Route path="/registro" element={<RegistrationPage />} />
         <Route path="/iniciar-sesion" element={<LoginPage />} />
+        <Route path="/admin/trazabilidad" element={<AdminAuditPage />} />
         <Route path="/admin/usuarios" element={<AdminUsersPage />} />
         <Route path="/admin/merchandising" element={<AdminMerchandisePage />} />
         <Route path="/admin/rutas" element={<AdminRoutesPage />} />
