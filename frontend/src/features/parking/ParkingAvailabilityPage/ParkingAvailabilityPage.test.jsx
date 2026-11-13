@@ -88,7 +88,7 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
     http({ context }); page(management);
     const nav = within(await screen.findByRole("navigation", { name: "Gestión del establecimiento" }));
     expect(nav.getAllByRole("link").map(link => [link.textContent, link.getAttribute("href")])).toEqual([
-      ["Información", "/gestion/establecimientos/7/informacion"], ["Eventos", "/gestion/establecimientos/7/eventos"],
+      ["Resumen", "/gestion/establecimientos/7"], ["Información", "/gestion/establecimientos/7/informacion"], ["Eventos", "/gestion/establecimientos/7/eventos"],
       ["Salidas", "/gestion/establecimientos/7/salidas"], ["Rutas", "/gestion/establecimientos/7/rutas"],
       ["Aparcamiento", management], ["Reservas y participantes", "/gestion/establecimientos/7/reservas"],
       ["Créditos promocionales", "/gestion/establecimientos/7/creditos"],

@@ -47,7 +47,7 @@ async function fillCreation(mode) {
 it.each([actor, admin])("consulta listado y detalle privado con sus estados y navegación para $administrativeRole", async sessionActor => {
   setup(undefined, sessionActor); await user.click(await screen.findByRole("button", { name: "Ver evento Encuentro" }));
   const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
-  expect(nav.getAllByRole("link")).toHaveLength(7);
+  expect(nav.getAllByRole("link")).toHaveLength(8);
   expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", "/gestion/establecimientos/7/eventos");
   expect(nav.getByRole("link", { name: "Créditos promocionales" })).toHaveAttribute("href", "/gestion/establecimientos/7/creditos");
   expect(await screen.findByText(/Plazas disponibles: 4/u)).toBeVisible(); expect(screen.getByText(/Reservable para usuarios/u)).toBeVisible();

@@ -39,6 +39,7 @@ describe("IF-19 operational information", () => {
     const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
     expect(nav.getByRole("link", { current: "page" })).toHaveTextContent("Información");
     expect(nav.getAllByRole("link").map(link => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Resumen", "/gestion/establecimientos/7"],
       ["Información", route], ["Eventos", "/gestion/establecimientos/7/eventos"],
       ["Salidas", "/gestion/establecimientos/7/salidas"], ["Rutas", "/gestion/establecimientos/7/rutas"],
       ["Aparcamiento", "/gestion/establecimientos/7/aparcamiento"], ["Reservas y participantes", "/gestion/establecimientos/7/reservas"],
@@ -89,7 +90,7 @@ describe("IF-19 operational information", () => {
     http(undefined, () => Response.json({ authenticated: true, user: { ...actor, administrativeRole: "general_administrator", managedEstablishmentId: null } }));
     const rendered = page(); expect(await screen.findByLabelText("Horarios")).toBeVisible();
     const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
-    expect(nav.getAllByRole("link")).toHaveLength(7);
+    expect(nav.getAllByRole("link")).toHaveLength(8);
     expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", route);
     expect(nav.getByRole("link", { name: "Créditos promocionales" })).toHaveAttribute("href", "/gestion/establecimientos/7/creditos");
     rendered.unmount(); client.clear();

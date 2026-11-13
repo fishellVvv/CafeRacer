@@ -4,6 +4,7 @@ import shared from "../../workspace.module.css";
 export default function EstablishmentNavigation({ establishmentId, activeSection }) {
   const base = `/gestion/establecimientos/${establishmentId}`;
   return <nav className={shared.navigation} aria-label="Gestión del establecimiento">
+    <Link className={shared.navLink} aria-current={activeSection === "dashboard" ? "page" : undefined} to={base}>Resumen</Link>
     <Link className={shared.navLink} aria-current={activeSection === "information" ? "page" : undefined} to={`${base}/informacion`}>Información</Link>
     <Link className={shared.navLink} aria-current={activeSection === "events" ? "page" : undefined} to={`${base}/eventos`}>Eventos</Link>
     <Link className={shared.navLink} aria-current={activeSection === "rides" ? "page" : undefined} to={`${base}/salidas`}>Salidas</Link>

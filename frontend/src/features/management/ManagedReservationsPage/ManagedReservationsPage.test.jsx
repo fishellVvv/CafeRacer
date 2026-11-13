@@ -28,7 +28,7 @@ it.each([actor, admin])("consulta tipos, participante, plazos y navegación para
   setup(url => url.startsWith(base + "?") ? response([row, { ...row, id: "2", resourceType: "ride", resourceTitle: "Salida" }, { ...row, id: "3", resourceType: "parking", resourceTitle: null }]) : null, sessionActor);
   expect(await screen.findByText("Evento · Evento")).toBeVisible(); expect(screen.getByText("Salida organizada · Salida")).toBeVisible();
   const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
-  expect(nav.getAllByRole("link")).toHaveLength(7);
+  expect(nav.getAllByRole("link")).toHaveLength(8);
   expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", "/gestion/establecimientos/7/reservas");
   expect(nav.getByRole("link", { name: "Créditos promocionales" })).toHaveAttribute("href", "/gestion/establecimientos/7/creditos");
   expect(within(screen.getByRole("list", { name: "Reservas del establecimiento" })).getByText("Aparcamiento")).toBeVisible();

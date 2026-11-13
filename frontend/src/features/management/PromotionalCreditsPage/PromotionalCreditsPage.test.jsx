@@ -64,7 +64,7 @@ describe("IF-25 promotional credits with controlled HTTP", () => {
     await act(async () => resolve(Response.json(authenticated)));
     expect(await screen.findByText("Dotación promocional")).toBeVisible();
     const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
-    expect(nav.getAllByRole("link")).toHaveLength(7);
+    expect(nav.getAllByRole("link")).toHaveLength(8);
     expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", route);
     expect(within(screen.getByRole("region", { name: "Saldo promocional disponible" })).getByText("1000 créditos")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
@@ -88,7 +88,7 @@ describe("IF-25 promotional credits with controlled HTTP", () => {
     const fetch = http(undefined, () => Response.json({ authenticated: true, user: { ...actor, administrativeRole: "general_administrator", managedEstablishmentId: null } }));
     page(); expect(await screen.findByText("Dotación promocional")).toBeVisible();
     const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
-    expect(nav.getAllByRole("link")).toHaveLength(7);
+    expect(nav.getAllByRole("link")).toHaveLength(8);
     expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", route);
     expect(screen.getByText(/Consulta administrativa/u)).toBeVisible();
     expect(screen.queryByLabelText("Correo electrónico exacto del beneficiario")).not.toBeInTheDocument();
