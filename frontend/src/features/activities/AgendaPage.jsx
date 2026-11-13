@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import QueryFailure from "../establishments/QueryFailure/QueryFailure.jsx";
+import PublicImageGallery from "../../components/PublicImageGallery/PublicImageGallery.jsx";
 import { formatActivityTime, getActivities } from "./activities.js";
 import styles from "./activities.module.css";
 
@@ -29,6 +30,7 @@ export default function AgendaPage() {
         {!isError && data?.items.length === 0 && <p>No hay actividades disponibles para este filtro.</p>}
         {!isError && data?.items.length > 0 && <ul className={styles.list} aria-label="Actividades">
           {data.items.map(item => <li className={styles.card} key={`${item.type}:${item.id}`}><article>
+            <PublicImageGallery resourceType={item.type} resourceId={item.id} name={item.title} preview />
             <p className={styles.badge}>{item.type === "event" ? "Evento" : "Salida"}{item.cancelled ? " · Cancelada" : ""}</p>
             <h3>{item.title}</h3><p>{item.establishmentName}</p>
             <p>Inicio: <time dateTime={item.startsAt}>{formatActivityTime(item.startsAt)}</time></p>

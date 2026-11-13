@@ -42,7 +42,7 @@ describe("IF-06/IF-07/IF-08 public activity views", () => {
     expect(screen.queryByRole("link", { name: "Ver salida: Salida" })).not.toBeInTheDocument();
     await userEvent.setup().selectOptions(screen.getByLabelText("Tipo de actividad"), "rides");
     expect(await screen.findByRole("link", { name: "Ver salida: Salida" })).toBeVisible();
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+    expect(fetch.mock.calls.map(([url]) => url).filter(url => !url.endsWith("/images"))).toEqual([
       "/api/v1/activities?type=all", "/api/v1/activities?type=events", "/api/v1/activities?type=rides",
     ]);
     expect(screen.getAllByText(/2035/u).length).toBeGreaterThan(0);

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useBlocker, useNavigate, useParams } from "react-router";
 import EstablishmentNavigation from "../EstablishmentNavigation/EstablishmentNavigation.jsx";
+import ManagedActivityGallery from "../ManagedActivityGallery/ManagedActivityGallery.jsx";
 import ParkingPage from "../../parking/ParkingPage/ParkingPage.jsx";
 import { useParkingAccess } from "../../parking/useParkingAccess.js";
 import { formatParkingTime } from "../../parking/dates.js";
@@ -20,13 +21,14 @@ export default function ManagedRidesPage() {
 }
 function RidesPanel({ actor, establishmentId, onAccessError }) {
   const client = useQueryClient(), navigate = useNavigate(), [selected, setSelected] = useState(null), [editing, setEditing] = useState(false),
-    [dirty, setDirty] = useState(false), [busy, setBusy] = useState(false), [message, setMessage] = useState(""), [destination, setDestination] = useState(null);
+    [dirty, setDirty] = useState(false), [operationBusy, setBusy] = useState(false), [galleryLocked, setGalleryLocked] = useState(false), [actionsBlock, setActionsBlock] = useState(false), [message, setMessage] = useState(""), [destination, setDestination] = useState(null);
+  const busy = operationBusy || galleryLocked;
   const list = useQuery(rideListOptions(actor.id, establishmentId));
   const detail = useQuery(rideDetailOptions(actor.id, establishmentId, selected && selected !== "new" ? selected : null));
   const denied = useParkingAccess(list.error || detail.error, onAccessError);
   const blocker = useBlocker(dirty || busy), stay = useRef(null);
   useEffect(() => { if (blocker.state === "blocked") stay.current?.focus(); }, [blocker.state]);
-  useEffect(() => { if (!dirty) return; const warn = ride => { ride.preventDefault(); ride.returnValue = ""; }; window.addEventListener("beforeunload", warn); return () => window.removeEventListener("beforeunload", warn); }, [dirty]);
+  useEffect(() => { if (!dirty && !busy) return; const warn = ride => { ride.preventDefault(); ride.returnValue = ""; }; window.addEventListener("beforeunload", warn); return () => window.removeEventListener("beforeunload", warn); }, [dirty, busy]);
   useEffect(() => { if (destination && !dirty && !busy) navigate(`/gestion/establecimientos/${destination}/salidas`); }, [destination, dirty, busy, navigate]);
   function select(id) { if (busy) return; if (dirty && !window.confirm("Hay cambios sin guardar. ¿Descartarlos?")) return; setDirty(false); setSelected(id); setEditing(id === "new"); setMessage(""); }
   async function saved(result) {
@@ -39,9 +41,9 @@ function RidesPanel({ actor, establishmentId, onAccessError }) {
   return <div className={shared.workspace}>
     <EstablishmentNavigation establishmentId={establishmentId} activeSection="rides" />
     {blocker.state === "blocked" && <section role="alertdialog" aria-modal="true" aria-labelledby="rides-unsaved" className={shared.confirmation}>
-      <h2 id="rides-unsaved">Cambios sin guardar</h2><p>¿Quieres seguir editando o descartar los cambios?</p>
+      <h2 id="rides-unsaved">{galleryLocked ? "Operación de imágenes pendiente" : "Cambios sin guardar"}</h2><p>{galleryLocked ? "Consulta o completa la operación de imágenes antes de salir." : "¿Quieres seguir editando o descartar los cambios?"}</p>
       <button ref={stay} type="button" className={shared.secondary} onClick={() => blocker.reset()}>Seguir editando</button>
-      <button type="button" className={shared.button} onClick={() => blocker.proceed()}>Descartar y salir</button></section>}
+      <button type="button" className={shared.button} disabled={busy} onClick={() => blocker.proceed()}>Descartar y salir</button></section>}
     <p>Establecimiento <strong>{establishmentId}</strong> · Horarios de Europe/Madrid.</p>
     {message && <p role="status" className={shared.success}>{message}</p>}
     <section className={shared.panel}><h2 className={shared.subtitle}>Salidas</h2>
@@ -64,9 +66,10 @@ function RidesPanel({ actor, establishmentId, onAccessError }) {
         <p>Capacidad: {detail.data.capacity} · Plazas disponibles: {detail.data.availablePlaces} · Coste: {detail.data.creditCost} créditos</p>
         <p>Inscripción: {formatParkingTime(detail.data.registrationStartsAt)} — {formatParkingTime(detail.data.registrationEndsAt)}</p>
         <h3>Ruta: {detail.data.route.name}</h3><RoutePoints points={detail.data.route.points} />
+        <fieldset disabled={galleryLocked} style={{ border: 0, padding: 0, margin: 0, minInlineSize: 0 }}>
         {!editing && <button className={shared.secondary} disabled={busy} onClick={() => setEditing(true)}>Editar salida</button>}
         <EventActions key={`actions-${selected}`} event={detail.data} kind="ride" actor={actor} establishmentId={establishmentId} dirty={dirty || editing} busy={busy}
-          onBusy={setBusy} onAccessError={onAccessError} onRefresh={() => detail.refetch()} />
+          onBusy={setBusy} onGalleryBlock={setActionsBlock} onAccessError={onAccessError} onRefresh={() => detail.refetch()} />
         {editing && <RideForm key={selected} actor={actor} establishmentId={establishmentId} ride={detail.data} onAccessError={onAccessError} onDirty={setDirty} onBusy={setBusy} onSaved={saved} onClose={() => { if (!dirty || window.confirm("Hay cambios sin guardar. ¿Descartarlos?")) { setDirty(false); setEditing(false); } }} onRefresh={async target => {
           let result;
           if (target && target !== establishmentId) {
@@ -77,6 +80,10 @@ function RidesPanel({ actor, establishmentId, onAccessError }) {
             client.invalidateQueries({ queryKey: ["activities"] })]);
           return result;
         }} />}
+        </fieldset>
+        <ManagedActivityGallery key={selected} actor={actor} activity={detail.data} establishmentId={establishmentId}
+          unavailable={detail.isError && detail.error.status === 404} disabled={editing || operationBusy || actionsBlock}
+          onLockChange={setGalleryLocked} onAccessError={onAccessError} />
       </section>)}
   </div>;
 }

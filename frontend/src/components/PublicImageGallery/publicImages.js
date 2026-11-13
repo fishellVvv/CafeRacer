@@ -1,8 +1,8 @@
 import { AuthRequestError } from "../../features/auth/auth.js";
 import { parseImageGallery } from "../../features/imageGalleries.js";
 
-const collection = type => type === "route" ? "routes" : "establishments";
-export const publicImagesKey = (type, id) => [collection(type), "images", id];
+const collection = type => ({ route: "routes", establishment: "establishments", event: "events", ride: "organized-rides" })[type];
+export const publicImagesKey = (type, id) => ["event", "ride"].includes(type) ? ["activities", type, "images", id] : [collection(type), "images", id];
 export const publicImagesOptions = (type, id) => ({ queryKey: publicImagesKey(type, id), staleTime: 60_000, retry: false,
   refetchOnWindowFocus: false, refetchOnReconnect: false,
   queryFn: async ({ signal }) => {

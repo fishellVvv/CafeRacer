@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
 import QueryFailure from "../establishments/QueryFailure/QueryFailure.jsx";
+import PublicImageGallery from "../../components/PublicImageGallery/PublicImageGallery.jsx";
 import RouteFacts from "../routes/RouteFacts.jsx";
 import RoutePoints from "../routes/RoutePoints.jsx";
 import EventReservation from "./EventReservation.jsx";
@@ -51,6 +52,7 @@ export default function ActivityDetailPage({ type }) {
           {visible.cancelled && <p className={styles.badge}>Actividad cancelada</p>}
           {ended && <p className={styles.badge}>Actividad finalizada</p>}
         </header>
+        <PublicImageGallery resourceType={type} resourceId={visible.id} name={visible.title} />
         <section aria-labelledby="activity-information"><h2 id="activity-information">Información</h2>
           {visible.description && <p className={styles.description}>{visible.description}</p>}
           <dl className={styles.facts}>

@@ -21,6 +21,7 @@ function setup(handler, sessionActor = actor) {
     if (path === "/api/v1/auth/session") return Response.json({ authenticated: true, user: sessionActor });
     if (path === "/api/v1/auth/csrf") return Response.json({ csrfToken: token });
     const result = await handler?.(path, options); if (result) return result;
+    if (path.endsWith("/images")) return Response.json({ items: [] });
     if (path === base) return Response.json({ items: [summary] });
     if (path === `${base}/${summary.id}`) return Response.json(detail);
     if (path === "/api/v1/admin/establishments") return Response.json({ items: [{ id: "7", tradeName: "Cafe", address: "A", active: true }, { id: "8", tradeName: "Otro", address: "B", active: true }] });

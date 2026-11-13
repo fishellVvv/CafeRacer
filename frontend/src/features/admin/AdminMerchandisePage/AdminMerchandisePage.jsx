@@ -7,8 +7,7 @@ import { sessionKey } from "../../auth/session.js";
 import { useParkingAccess } from "../../parking/useParkingAccess.js";
 import { categories, formatPrice } from "../../merchandise/merchandise.js";
 import { detailOptions, fields, key, labels, listOptions, validPrice, writeProduct } from "./adminMerchandise.js";
-import FirstProductImage from "./FirstProductImage/FirstProductImage.jsx";
-import MerchandiseImage from "../../merchandise/MerchandiseImage/MerchandiseImage.jsx";
+import MerchandiseGallery from "./FirstProductImage/FirstProductImage.jsx";
 import shared from "../../workspace.module.css";
 
 const states = { draft: "Borrador", published: "Publicado", withdrawn: "Retirado" };
@@ -89,13 +88,8 @@ function Panel({ actor, onAccessError }) {
     {selected && selected !== "new" && (detail.isPending ? <p role="status">Cargando detalle…</p> : detail.isError && !detail.data ? <section className={shared.panel}><p role="alert">{detail.error.status === 404 ? "El producto no está disponible." : "No se ha podido cargar el detalle."}</p><button type="button" onClick={() => detail.refetch()}>Reintentar detalle</button></section> : <section className={shared.panel}>
       <h2 className={shared.subtitle}>{detail.data.name ?? "Producto sin nombre"}</h2><p>{states[detail.data.publicationStatus]} · Identificador {detail.data.id}</p>
       {fields.map(field => <p key={field}>{labels[field]}: {detail.data[field] ?? "No indicado"}</p>)}
-      <h3>Imágenes</h3><p>{detail.data.primaryImageFileId ? `Imagen principal: ${detail.data.primaryImageFileId}` : "Sin imagen principal. La publicación exige una imagen válida."}</p>
-      {detail.data.primaryImageFileId && <MerchandiseImage key={`${detail.data.id}:${detail.data.primaryImageFileId}`} productId={detail.data.id}
-        fileId={detail.data.primaryImageFileId} alt={`Imagen principal de ${detail.data.name ?? "producto sin nombre"}`} />}
-      {detail.data.images.length > 0 && <ul>{detail.data.images.map(image => <li key={image.fileId}>Archivo {image.fileId} · posición {image.sortOrder}{image.isPrimary ? " · principal" : ""}</li>)}</ul>}
-      <p>Se permite incorporar la primera imagen principal a un borrador guardado sin imágenes. La reordenación, retirada y sustitución no están disponibles.</p>
-      {!editing && !confirm && !uncertain && <FirstProductImage key={detail.data.id} product={detail.data} actor={actor} disabled={pending || detail.isFetching}
-        onLockChange={setImageLocked} onAccessError={onAccessError} />}
+      <MerchandiseGallery key={detail.data.id} product={detail.data} actor={actor} disabled={editing || Boolean(confirm) || pending || uncertain}
+        onLockChange={setImageLocked} onAccessError={onAccessError} />
       {!editing && <button type="button" className={shared.secondary} disabled={busy} onClick={edit}>Editar producto</button>}
       {!editing && !confirm && !uncertain && <button type="button" className={shared.secondary} disabled={busy || (detail.data.publicationStatus !== "published" && !detail.data.primaryImageFileId)} onClick={() => setConfirm(detail.data.publicationStatus === "published" ? "withdraw" : "publish")}>{detail.data.publicationStatus === "published" ? "Retirar producto" : "Publicar producto"}</button>}
       {confirm && <section role="alertdialog" aria-modal="true" aria-labelledby="product-confirm" className={shared.confirmation}><h3 id="product-confirm">{confirm === "publish" ? "Confirmar publicación" : "Confirmar retirada"}</h3><p>{confirm === "publish" ? "El producto aparecerá en el catálogo si cumple los requisitos." : "El producto dejará de aparecer públicamente; se conservan sus datos e imágenes."}</p>

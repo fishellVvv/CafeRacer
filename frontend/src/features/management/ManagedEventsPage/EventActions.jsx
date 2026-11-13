@@ -6,7 +6,7 @@ import { changeEventState, eventsKey } from "../managedEvents.js";
 import { changeRideState, ridesKey } from "../managedRides.js";
 import shared from "../../workspace.module.css";
 
-export default function EventActions({ event, kind = "event", actor, establishmentId, dirty, busy: blocked, onBusy, onAccessError, onRefresh }) {
+export default function EventActions({ event, kind = "event", actor, establishmentId, dirty, busy: blocked, onBusy, onAccessError, onRefresh, onGalleryBlock }) {
   const ride = kind === "ride", label = ride ? "salida" : "evento";
   const labels = { publish: `Publicar ${label}`, withdraw: `Retirar ${label}`, cancel: `Cancelar ${label}` };
   const success = ride ? { publish: "Salida publicada.", withdraw: "Salida retirada.", cancel: "Salida cancelada." } :
@@ -15,6 +15,7 @@ export default function EventActions({ event, kind = "event", actor, establishme
   const client = useQueryClient(), lock = useRef(false), request = useRef(null), dismiss = useRef(null);
   const [action, setAction] = useState(null), [pending, setPending] = useState(false), [uncertain, setUncertain] = useState(false), [unavailable, setUnavailable] = useState(false), [message, setMessage] = useState("");
   useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => { onGalleryBlock?.(Boolean(action) || pending || uncertain || unavailable); return () => onGalleryBlock?.(false); }, [action, pending, uncertain, unavailable, onGalleryBlock]);
   useEffect(() => { if (action) dismiss.current?.focus(); }, [action]);
   async function refreshRelated() {
     await Promise.all([client.invalidateQueries({ queryKey: keyFor(actor.id, establishmentId), exact: true }),
