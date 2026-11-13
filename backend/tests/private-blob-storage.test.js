@@ -49,7 +49,7 @@ describe("private Blob adapter", () => {
       [{ CAFERACER_BLOB_LOCAL_READ_WRITE_TOKEN: "local" }, "local"]]) {
       head.mockResolvedValueOnce({ pathname: "uploads/a", uploadedAt, etag: "etag", url: "private" });
       const storage = privateBlobStorage(env);
-      expect(await storage.metadata("uploads/a")).toEqual({ pathname: "uploads/a", uploadedAt, etag: "etag" });
+      expect(await storage.metadata("uploads/a")).toEqual({ pathname: "uploads/a", uploadedAt, etag: "etag", url: "private" });
       expect(head).toHaveBeenLastCalledWith("uploads/a", { token });
       await storage.remove("uploads/a", "etag");
       expect(del).toHaveBeenLastCalledWith("uploads/a", { token, ifMatch: "etag" });

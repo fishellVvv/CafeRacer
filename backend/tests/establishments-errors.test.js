@@ -24,8 +24,8 @@ describe("Supertest public queries and actual Pino serialization, controlled poo
     }] });
     const response = await request(app).get(`/api/v1/establishments/${maximumId}`).expect(200);
     expect(query).toHaveBeenCalledTimes(2);
-    for (const [sql, parameters] of query.mock.calls) {
-      expect(parameters).toEqual([maximumId]);
+    expect(query.mock.calls.map(([, parameters]) => parameters)).toEqual([[maximumId, true], [maximumId]]);
+    for (const [sql] of query.mock.calls) {
       expect(sql).toContain("$1"); expect(sql).not.toContain(maximumId);
     }
     expect(response.body).toMatchObject({ id: maximumId, latitude: 40.416775, longitude: -3.70379,
@@ -41,7 +41,7 @@ describe("Supertest public queries and actual Pino serialization, controlled poo
     const query = vi.spyOn(pool, "query").mockResolvedValue({ rows: [] });
     const response = await request(app).get("/api/v1/establishments/1").expect(404);
     expect(response.body).toMatchObject({ type: "about:blank", status: 404 });
-    expect(query).toHaveBeenCalledExactlyOnceWith(expect.any(String), ["1"]);
+    expect(query).toHaveBeenCalledExactlyOnceWith(expect.any(String), ["1", true]);
   });
 
   it("rejects invalid paths before SQL and logs only the declared route with server correlation", async () => {

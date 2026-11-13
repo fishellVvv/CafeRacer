@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { BrowserRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App.jsx";
 import Providers from "../Providers/Providers.jsx";
@@ -27,7 +28,7 @@ afterEach(() => {
 
 describe("public routes with the application providers", () => {
   it("renders the public home in the shared layout without requesting health", async () => {
-    render(<Providers><App /></Providers>);
+    render(<Providers><BrowserRouter><App /></BrowserRouter></Providers>);
 
     expect(screen.getByRole("heading", { name: "Ride. Coffee. Repeat.", level: 1 })).toBeVisible();
     await screen.findByRole("link", { name: "Iniciar sesión", exact: true });
@@ -39,7 +40,7 @@ describe("public routes with the application providers", () => {
     "renders the fallback at %s without requesting health",
     (path) => {
       window.history.replaceState(null, "", path);
-      render(<Providers><App /></Providers>);
+      render(<Providers><BrowserRouter><App /></BrowserRouter></Providers>);
 
       expect(screen.getByRole("heading", { name: "Página no encontrada" })).toBeVisible();
       expect(screen.getByRole("link", { name: "Volver al inicio" })).toHaveAttribute("href", "/");
@@ -49,7 +50,7 @@ describe("public routes with the application providers", () => {
 
   it("intercepts the return link and responds to back and forward history", async () => {
     window.history.replaceState(null, "", "/inexistente");
-    render(<Providers><App /></Providers>);
+    render(<Providers><BrowserRouter><App /></BrowserRouter></Providers>);
     const originalDocument = window.document;
     let navigationEvent;
     const recordClick = (event) => { navigationEvent = event; };
