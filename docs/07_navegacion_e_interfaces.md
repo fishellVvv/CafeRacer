@@ -281,6 +281,10 @@ IF-31 administra el catálogo global que se consulta públicamente en IF-09 e IF
 
 IF-32 consulta el registro común y no sustituye los historiales funcionales autorizados en las interfaces personales y de gestión local. No permite edición, eliminación, exportaciones, estadísticas ni dashboard de auditoría. La generación de registros sigue siendo un comportamiento transversal del backend, no una acción manual de esta interfaz.
 
+**Estado de implementación de I06.3:** IF-32 está implementada en `/admin/trazabilidad`, IF-33 en `/gestion/establecimientos/:establecimientoId` con entrada contextual desde `/gestion`, e IF-34 en `/admin`. Se conservan N-03, N-04 y P-03, los permisos por rol y establecimiento y las siete secciones de cada área. El [cierre local de I06.3](10_bitacora_de_desarrollo.md#i063--cierre-local-de-consultas-y-dashboards) distingue pruebas HTTP/PostgreSQL, React con HTTP simulado y comprobaciones manuales comunicadas.
+
+Los accesos rápidos de creación navegan a las secciones existentes cuando no hay apertura contextual confirmada del formulario. La implementación responsive no acredita validación en todos los dispositivos: siguen pendientes la revisión visual real de IF-34 y las comprobaciones visuales y de accesibilidad todavía no ejecutadas de IF-32/IF-33. La comprobación manual local comunicada de IF-33 no cubre todas sus variantes ni la validación global.
+
 Las confirmaciones, resultados y errores de estas operaciones permanecen asociados a sus ámbitos funcionales; no determinan páginas específicas ni su presentación visual.
 
 ### 3.7. Cobertura del inventario y decisiones pendientes

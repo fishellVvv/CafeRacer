@@ -1,6 +1,6 @@
 # API-B12 · Trazabilidad y consultas de resumen
 
-**Estado:** DEFINIDO DOCUMENTALMENTE — API-277–API-290 CONFIRMADAS. El mecanismo de escritura y protección de auditoría tiene [cierre local en I06.2](#estado-de-implementación-al-cierre-local-de-i062); las consultas del registro y dashboards de I06.3, el despliegue completo y la verificación íntegra del bloque permanecen pendientes.
+**Estado:** DEFINIDO DOCUMENTALMENTE — API-277–API-290 CONFIRMADAS. El mecanismo de escritura y protección de auditoría tiene [cierre local en I06.2](#estado-de-implementación-al-cierre-local-de-i062); las consultas del registro y dashboards tienen [cierre local en I06.3](#estado-de-implementación-al-cierre-local-de-i063). El despliegue completo y la verificación íntegra del bloque permanecen pendientes.
 
 Este bloque concreta las consultas de [R12](../03_requisitos_rftp.md#r12--trazabilidad-de-operaciones), CU-29 e IF-32 y los resúmenes IF-33/IF-34. Reutiliza el [modelo de auditoría](../05_modelo_de_datos.md#5316-registro-común-origen-recurso-y-cambios-mínimos), los contratos anteriores y las convenciones de [API-B01](b01_convenciones_generales_y_consulta_publica.md). El cierre es documental; la revisión integral de todos los bloques corresponde a API-B13.
 
@@ -227,3 +227,9 @@ API-B12 y sus cuatro apartados quedan **DEFINIDOS DOCUMENTALMENTE**, con API-277
 ## Estado de implementación al cierre local de I06.2
 
 El [cierre local de I06.2](../10_bitacora_de_desarrollo.md#i062--cierre-local-del-mecanismo-común-de-auditoría) consolida la escritura común de operaciones, la política central de datos auditables y las comprobaciones de atomicidad e inmutabilidad de API-282/API-287/API-288 en el alcance implementado. Conserva las definiciones anteriores y distingue pruebas ejecutadas de evidencias reutilizadas. R12F03, las consultas GET de API-277/API-278, las representaciones de consulta de API-279–API-281, IF-32 y los dashboards de API-283–API-286/IF-33/IF-34 siguen pendientes de I06.3. No acredita API-B12 íntegramente verificada, Production ni validación global de AT-21.
+
+## Estado de implementación al cierre local de I06.3
+
+El [cierre local de I06.3](../10_bitacora_de_desarrollo.md#i063--cierre-local-de-consultas-y-dashboards) incorpora los cuatro GET privados de API-277/API-278/API-283/API-285 y las interfaces IF-32/IF-33/IF-34, sin alterar API-277–API-290 ni la escritura de I06.2. Se implementan paginación y detalle, representaciones mínimas, autorización vigente, `no-store`, consultas sin auditoría adicional y resúmenes coherentes de API-289. La [trazabilidad](../03_requisitos_rftp.md#5-seguimiento-de-implementación) enlaza tareas, pruebas y los cinco commits de implementación.
+
+La bitácora identifica 14 pruebas HTTP/PostgreSQL y 41 React ejecutadas en este cierre, lint satisfactorio y evidencias anteriores reutilizadas sin sumar resultados solapados. Se separan de ellas las comprobaciones manuales comunicadas de Development y Production. Los accesos rápidos de creación remiten a las secciones existentes cuando no hay apertura contextual confirmada; permanecen pendientes la revisión visual real de IF-34 y las comprobaciones visuales y de accesibilidad no ejecutadas de IF-32/IF-33, la validación global de AT-21 y la verificación íntegra de API-B12 en Production. El cierre local no completa I06 ni I06.5.

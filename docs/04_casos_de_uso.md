@@ -3054,7 +3054,7 @@ Solicitud de consulta administrativa desde una sesión autenticada y autorizada.
 
 Entidades conceptuales: registro de trazabilidad, usuario responsable y referencias a recursos u operaciones administrativas.
 
-**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** `operation_records` y sus relaciones están implementadas conforme al [modelo de auditoría](05_modelo_de_datos.md#5316-registro-común-origen-recurso-y-cambios-mínimos); escritura y protección cerradas localmente en I06.2, consultas incorporadas en I06.3.
 
 #### CU-29 · Interfaces implicadas
 
@@ -3062,13 +3062,11 @@ Entidades conceptuales: registro de trazabilidad, usuario responsable y referenc
 - Listado de operaciones.
 - Consulta de información adicional de un registro, cuando exista.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-32 está implementada en `/admin/trazabilidad`, mediante [AdminAuditPage](../frontend/src/features/admin/AdminAuditPage/AdminAuditPage.jsx); véanse el [diseño de interfaces](07_navegacion_e_interfaces.md) y el [cierre local de I06.3](10_bitacora_de_desarrollo.md#i063--cierre-local-de-consultas-y-dashboards), con pruebas y límites visuales pendientes diferenciados.
 
 #### CU-29 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
-
-Se requerirán operaciones protegidas de consulta del registro común, comprobación del rol administrativo y recuperación de la información registrada.
+**Implementación:** el [módulo de auditoría](../backend/src/modules/audit/audit.routes.js) expone las dos consultas GET protegidas de [API-277/API-278](api/b12_trazabilidad_y_resumenes.md#api-b121--consulta-del-registro-común), con comprobación del administrador general activo, listado paginado y detalle histórico conservado. IF-32 consulta esas representaciones y no ofrece edición ni eliminación. La [trazabilidad RFTP](03_requisitos_rftp.md#5-seguimiento-de-implementación) relaciona R12F03T01/R12F03T02, pruebas y commits.
 
 #### CU-29 · Observaciones y límites
 
