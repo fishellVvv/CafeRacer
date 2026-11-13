@@ -17,6 +17,12 @@
       ]
     }
   },
+  "crons": [
+    {
+      "path": "/api/internal/cron/membership-credits",
+      "schedule": "0 1 * * *"
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",
