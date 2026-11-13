@@ -32,11 +32,12 @@ export async function insertEstablishmentOperation(client, { actorId, establishm
     VALUES (clock_timestamp(),'create','human',$1,$2)`, [actorId, establishmentId]);
 }
 
-export async function insertEstablishmentUpdate(client, { actorId, establishmentId, previousValues, newValues }) {
+export async function insertEstablishmentUpdate(client, { actorId, establishmentId, previousValues, newValues, changeSummary = null }) {
   await client.query(`INSERT INTO public.operation_records
-    (orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_est_id,orc_previous_values,orc_new_values)
-    VALUES (clock_timestamp(),'update','human',$1,$2,$3::jsonb,$4::jsonb)`,
-  [actorId, establishmentId, JSON.stringify(previousValues), JSON.stringify(newValues)]);
+    (orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_est_id,orc_previous_values,orc_new_values,orc_change_summary)
+    VALUES (clock_timestamp(),'update','human',$1,$2,$3::jsonb,$4::jsonb,$5)`,
+  [actorId, establishmentId, previousValues === null ? null : JSON.stringify(previousValues),
+    newValues === null ? null : JSON.stringify(newValues), changeSummary]);
 }
 
 export async function insertEstablishmentActivation(client, { actorId, establishmentId }) {

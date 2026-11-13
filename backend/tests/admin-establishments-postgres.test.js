@@ -480,15 +480,16 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-146–1
     expect(await db.snapshot(tables)).toEqual(before);
   });
 
-  it.each(["information", "availability"])("rolls back operational %s changes and audit on audit failure", async operation => {
+  it.each(["information", "availability", "contact"])("rolls back operational %s changes and audit on audit failure", async operation => {
     const manager = await login("manager"), token = await csrf(manager), id = fixtures.venues.full.est_id, before = await db.snapshot(tables);
     const original = auditRepository.insertEstablishmentUpdate;
     const spy = vi.spyOn(auditRepository, "insertEstablishmentUpdate").mockImplementationOnce(async (...args) => {
       await original(...args); throw new Error("Controlled failure after audit insertion");
     });
     try {
-      const path = operation === "information" ? operationalPath(id) : availabilityPath(id, fixtures.services.barHigh.esv_id);
-      problem(await operationalPatch(manager, path, operation === "information" ? { openingHours: "Revertido" } : { available: true }, token), 500);
+      const path = operation === "availability" ? availabilityPath(id, fixtures.services.barHigh.esv_id) : operationalPath(id);
+      const changes = operation === "contact" ? { contactEmail: "rollback@example.test" } : operation === "information" ? { openingHours: "Revertido" } : { available: true };
+      problem(await operationalPatch(manager, path, changes, token), 500);
     } finally { spy.mockRestore(); }
     expect(await db.snapshot(tables)).toEqual(before);
   });
@@ -668,7 +669,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-146–1
   it("audits effective operational changes without copying contact data or recording repetitions", async () => {
     const admin = await login("admin"), token = await csrf(admin), venue = await createForEdit(admin, token);
     const url = operationalPath(venue.id);
-    const records = async () => (await db.owner.query("SELECT orc_previous_values,orc_new_values FROM public.operation_records WHERE orc_est_id=$1 AND orc_operation_type='update' ORDER BY orc_id", [venue.id])).rows;
+    const records = async () => (await db.owner.query("SELECT orc_previous_values,orc_new_values,orc_change_summary FROM public.operation_records WHERE orc_est_id=$1 AND orc_operation_type='update' ORDER BY orc_id", [venue.id])).rows;
     const changes = { openingHours: "Audit hours" };
     await operationalPatch(admin, url, changes, token).expect(200);
     expect((await records())[0].orc_new_values).toEqual(changes);
@@ -676,15 +677,30 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-146–1
     expect(await records()).toHaveLength(1);
     await operationalPatch(admin, url, { contactEmail: "audit-contact@example.test" }, token).expect(200);
     expect(await records()).toHaveLength(2);
-    expect((await records())[1]).toEqual({ orc_previous_values: {}, orc_new_values: {} });
+    expect((await records())[1]).toEqual({ orc_previous_values: null, orc_new_values: null,
+      orc_change_summary: "Campos de contacto modificados: contactEmail" });
     await operationalPatch(admin, url, { contactEmail: "audit-contact@example.test" }, token).expect(200);
     expect(await records()).toHaveLength(2);
+    await operationalPatch(admin, url, { contactPhone: "000000001" }, token).expect(200);
+    expect((await records())[2]).toEqual({ orc_previous_values: null, orc_new_values: null,
+      orc_change_summary: "Campos de contacto modificados: contactPhone" });
+    await operationalPatch(admin, url, { contactPhone: "000000002", contactEmail: null }, token).expect(200);
+    expect((await records())[3]).toEqual({ orc_previous_values: null, orc_new_values: null,
+      orc_change_summary: "Campos de contacto modificados: contactPhone, contactEmail" });
+    const mixed = { openingHours: "Other audit hours", contactPhone: "000000003" };
+    await operationalPatch(admin, url, mixed, token).expect(200);
+    expect((await records())[4]).toEqual({ orc_previous_values: changes,
+      orc_new_values: { openingHours: mixed.openingHours }, orc_change_summary: "Campos de contacto modificados: contactPhone" });
+    await operationalPatch(admin, url, mixed, token).expect(200); expect(await records()).toHaveLength(5);
+    expect(JSON.stringify(await records())).not.toMatch(/audit-contact@example\.test|00000000[123]/u);
     const service = venue.services[0], availability = availabilityPath(venue.id, service.id);
     await operationalPatch(admin, availability, { available: !service.available }, token).expect(200);
     await operationalPatch(admin, availability, { available: !service.available }, token).expect(200);
-    expect(await records()).toHaveLength(3);
+    expect(await records()).toHaveLength(6);
     await operationalPatch(admin, availability, { available: service.available }, token).expect(200);
-    expect(await records()).toHaveLength(4);
+    expect(await records()).toHaveLength(7);
+    const attribution = (await db.owner.query("SELECT orc_origin,orc_usr_responsible_id,orc_operation_type,orc_est_id FROM public.operation_records WHERE orc_est_id=$1 AND orc_operation_type='update'", [venue.id])).rows;
+    expect(attribution).toEqual(Array.from({ length: 7 }, () => ({ orc_origin: "human", orc_usr_responsible_id: users.get("admin"), orc_operation_type: "update", orc_est_id: venue.id })));
   });
   it("audits route fields and points only when their persisted values change", async () => {
     const admin = await login("admin"), token = await csrf(admin);
