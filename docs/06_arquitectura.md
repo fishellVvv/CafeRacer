@@ -935,11 +935,11 @@ La elección conserva las 23 tablas funcionales, 206 columnas, 51 relaciones y D
 
 **CONFIRMADO — heredado:** mecanismo común de auditoría, un registro por operación administrativa completa cuando R12 lo exige, minimización de datos y protección de históricos. Se mantienen los 15 códigos y los objetos JSONB opcionales de cambios necesarios definidos en [5.3.16](05_modelo_de_datos.md#5316-registro-común-origen-recurso-y-cambios-mínimos), sin contraseñas, hashes, tokens ni credenciales.
 
-**CONFIRMADO:** AT-18 establece la separación de entornos, la protección de secretos y el principio de mínimo privilegio en 9.3, sin fijar todavía usuarios técnicos ni privilegios SQL concretos. AT-19 concreta la protección CSRF transversal en 6.2; no sustituye las validaciones, la autorización ni las garantías transaccionales existentes.
+**CONFIRMADO:** AT-18 establece la separación de entornos, la protección de secretos y el principio de mínimo privilegio en 9.3, con roles y privilegios locales materializados y diferenciados de los restantes entornos. AT-19 concreta la protección CSRF transversal en 6.2; no sustituye las validaciones, la autorización ni las garantías transaccionales existentes.
 
 El diagnóstico técnico se establece mediante AT-20, en 4.4, y permanece separado de la auditoría funcional R12 y de sus garantías transaccionales.
 
-**PENDIENTE:** concreción de privilegios y credenciales técnicas según AT-18, integración del mecanismo común, matriz de campos auditables e integración del diagnóstico técnico según AT-20. La auditoría requerida formará parte de la misma transacción funcional, conforme a R12 y 5.4.13.
+**Materialización y pendientes:** el [cierre local de I06.2](10_bitacora_de_desarrollo.md#i062--cierre-local-del-mecanismo-común-de-auditoría) registra el mecanismo común, selección central de campos, auditoría en la misma transacción funcional y comprobaciones PostgreSQL de inmutabilidad. AT-20 conserva el diagnóstico técnico separado, con la implementación descrita en [4.5](#45-concreciones-iniciales-de-i011). Las consultas y dashboards corresponden a I06.3; privilegios y credenciales de otros entornos, validación global de AT-21 y verificaciones transversales mantienen sus pendientes. La bitácora delimita los resultados sin declarar completo R12.
 
 ---
 

@@ -1,6 +1,6 @@
 # API-B12 · Trazabilidad y consultas de resumen
 
-**Estado:** DEFINIDO DOCUMENTALMENTE — API-277–API-290 CONFIRMADAS — IMPLEMENTACIÓN, DESPLIEGUE Y PRUEBAS PENDIENTES.
+**Estado:** DEFINIDO DOCUMENTALMENTE — API-277–API-290 CONFIRMADAS. El mecanismo de escritura y protección de auditoría tiene [cierre local en I06.2](#estado-de-implementación-al-cierre-local-de-i062); las consultas del registro y dashboards de I06.3, el despliegue completo y la verificación íntegra del bloque permanecen pendientes.
 
 Este bloque concreta las consultas de [R12](../03_requisitos_rftp.md#r12--trazabilidad-de-operaciones), CU-29 e IF-32 y los resúmenes IF-33/IF-34. Reutiliza el [modelo de auditoría](../05_modelo_de_datos.md#5316-registro-común-origen-recurso-y-cambios-mínimos), los contratos anteriores y las convenciones de [API-B01](b01_convenciones_generales_y_consulta_publica.md). El cierre es documental; la revisión integral de todos los bloques corresponde a API-B13.
 
@@ -223,3 +223,7 @@ GET /api/v1/admin/dashboard HTTP/1.1
 ### Resultado de la revisión integral de API-B12
 
 API-B12 y sus cuatro apartados quedan **DEFINIDOS DOCUMENTALMENTE**, con API-277–API-290 confirmadas. Se conservan las decisiones y contratos anteriores; API-B13 permanece pendiente. La revisión y los ejemplos no acreditan implementación, despliegue ni pruebas ejecutadas.
+
+## Estado de implementación al cierre local de I06.2
+
+El [cierre local de I06.2](../10_bitacora_de_desarrollo.md#i062--cierre-local-del-mecanismo-común-de-auditoría) consolida la escritura común de operaciones, la política central de datos auditables y las comprobaciones de atomicidad e inmutabilidad de API-282/API-287/API-288 en el alcance implementado. Conserva las definiciones anteriores y distingue pruebas ejecutadas de evidencias reutilizadas. R12F03, las consultas GET de API-277/API-278, las representaciones de consulta de API-279–API-281, IF-32 y los dashboards de API-283–API-286/IF-33/IF-34 siguen pendientes de I06.3. No acredita API-B12 íntegramente verificada, Production ni validación global de AT-21.
