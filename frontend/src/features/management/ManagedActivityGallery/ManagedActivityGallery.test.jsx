@@ -129,5 +129,5 @@ it("cancela una intención de carga si cambia la asignación del gestor mientras
   await act(async () => { client.setQueryData(["auth", "session"], { authenticated: true, user: { ...manager, managedEstablishmentId: "8" } }); });
   await act(async () => finish(Response.json({ csrfToken: token })));
   expect(fetch.mock.calls.some(([path]) => path === uploads)).toBe(false);
-  expect(screen.queryByLabelText("Nueva imagen")).not.toBeInTheDocument(); expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByLabelText("Nueva imagen")).not.toBeInTheDocument()); expect(screen.queryByRole("img")).not.toBeInTheDocument();
 });

@@ -2105,13 +2105,13 @@ Esta funcionalidad no supondrá que la ruta pase a estar publicada dentro del ca
 
 Incorporar las acciones necesarias para adjuntar o sustituir archivos GPX desde las interfaces de gestión de rutas, y la descarga de revisión administrativa de IF-30/CU-27. En las tareas existentes R06F05T03 y R06F05T05 se verificará la excepción directa en los tres estados de publicación, el rechazo a gestores sin membresía y la conservación de la membresía obligatoria en el endpoint de salida, sin nuevos identificadores de prueba.
 
-En las fichas públicas y salidas organizadas, mostrar la descarga únicamente cuando exista archivo y el usuario cumpla las condiciones correspondientes.
+En IF-05, mostrar «Descargar GPX» cuando exista archivo asociado; si el usuario no está autorizado, presentar la explicación prevista y orientar hacia registro, inicio de sesión o membresía, conforme a la [decisión posterior de IF-05](07_navegacion_e_interfaces.md#83-familia-3--fichas-públicas). La acción no concede acceso al archivo: la descarga efectiva conserva la autorización del backend. En las salidas organizadas se mantienen el contexto autorizado y la membresía activa obligatoria, también para administradores.
 
 La ausencia de un archivo GPX no deberá impedir consultar la información de la ruta.
 
 - **R06F05T05P01:** adjuntar un GPX desde una interfaz de gestión autorizada y comprobar que queda asociado
 - **R06F05T05P02:** acceder como miembro activo a una ruta publicada con GPX y comprobar que puede descargarlo
-- **R06F05T05P03:** comprobar que un usuario sin membresía activa no dispone de la acción de descarga exclusiva
+- **R06F05T05P03:** comprobar que un usuario sin autorización ve en IF-05 la explicación al usar «Descargar GPX», sin obtener el archivo; conservar las condiciones de membresía y la excepción administrativa directa de API-183
 - **R06F05T05P04:** consultar una ruta sin GPX y comprobar que su información permanece disponible
 - **R06F05T05P05:** comprobar que los controles visuales no sustituyen las restricciones aplicadas por el backend
 

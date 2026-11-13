@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCsrf } from "../../features/auth/auth.js";
 import { sessionKey } from "../../features/auth/session.js";
 import { useParkingAccess } from "../../features/parking/useParkingAccess.js";
-import { imageTypes, maxImageBytes, uploadImage } from "../../features/imageUploads.js";
+import { imageTypes, maxImageBytes, uploadImage } from "../../features/fileUploads.js";
 import { changeGallery, galleryInvalidationKeys, galleryKey, galleryOptions, sameGallery, saveGallery } from "./gallery.js";
 import GalleryImage from "./GalleryImage/GalleryImage.jsx";
 import shared from "../../features/workspace.module.css";

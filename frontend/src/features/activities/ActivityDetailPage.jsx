@@ -5,6 +5,7 @@ import QueryFailure from "../establishments/QueryFailure/QueryFailure.jsx";
 import PublicImageGallery from "../../components/PublicImageGallery/PublicImageGallery.jsx";
 import RouteFacts from "../routes/RouteFacts.jsx";
 import RoutePoints from "../routes/RoutePoints.jsx";
+import GpxDownload from "../routes/GpxDownload/GpxDownload.jsx";
 import EventReservation from "./EventReservation.jsx";
 import { formatActivityTime, getActivity } from "./activities.js";
 import styles from "./activities.module.css";
@@ -81,6 +82,7 @@ export default function ActivityDetailPage({ type }) {
           {visible.route.fullDescription && <p className={styles.description}>{visible.route.fullDescription}</p>}
           <RouteFacts route={visible.route} />
           <h3>Puntos del recorrido</h3><RoutePoints points={visible.route.points} />
+          <GpxDownload key={`ride:${visible.id}`} resourceType="ride" resourceId={visible.id} hasGpx={visible.route.hasGpx} />
         </section>}
       </article>}
     </div>

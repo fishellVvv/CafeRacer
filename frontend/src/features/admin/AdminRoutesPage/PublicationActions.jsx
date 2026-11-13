@@ -5,10 +5,11 @@ import { sessionKey } from "../../auth/session.js";
 import { changeRoutePublication, routesKey } from "../../management/managedRoutes.js";
 import shared from "../../workspace.module.css";
 
-export default function PublicationActions({ route, actor, dirty, onAccessError, onRefresh, onBusy }) {
+export default function PublicationActions({ route, actor, dirty, onAccessError, onRefresh, onBusy, onFileBlock }) {
   const client = useQueryClient(), busy = useRef(false), request = useRef(null), cancel = useRef(null);
   const [confirming, setConfirming] = useState(false), [pending, setPending] = useState(false), [uncertain, setUncertain] = useState(false), [message, setMessage] = useState("");
   useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => { onFileBlock?.(confirming || pending || uncertain); return () => onFileBlock?.(false); }, [confirming, pending, uncertain, onFileBlock]);
   useEffect(() => { if (confirming) cancel.current?.focus(); }, [confirming]);
   const action = route.publicationStatus === "published" ? "withdraw" : "publish";
   async function invalidate() {

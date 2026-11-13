@@ -51,6 +51,16 @@ export async function changeRoutePublication(routeId, action, { signal, csrfToke
   catch { throw new AuthRequestError(undefined, { uncertain: true }); }
 }
 
+export async function associateRouteGpx(routeId, upload, { signal, csrfToken }) {
+  const { status, data } = await authJson(`/api/v1/routes/${routeId}/gpx`, { method: "PUT", signal,
+    headers: { Accept: "application/json", "Content-Type": "application/json", "X-CSRF-Token": csrfToken, "X-Association-Proof": upload.associationProof },
+    body: JSON.stringify({ fileId: upload.fileId }) }, { mutation: true });
+  try {
+    if (status !== 200) throw new Error(); const route = parse(data, true, undefined, routeId);
+    if (!route.hasGpx) throw new Error(); return route;
+  } catch { throw new AuthRequestError(undefined, { uncertain: true }); }
+}
+
 export async function saveRoutePoints(routeId, points, { signal, csrfToken }) {
   const fields = ["sortOrder", "role", "name", "latitude", "longitude", "establishmentId", "id"];
   const fieldMessages = Object.fromEntries(points.flatMap((_, index) => fields.map(field => [`points/${index}/${field}`, "Revisa este campo."])));

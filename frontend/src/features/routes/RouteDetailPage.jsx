@@ -4,6 +4,7 @@ import QueryFailure from "../establishments/QueryFailure/QueryFailure.jsx";
 import PublicImageGallery from "../../components/PublicImageGallery/PublicImageGallery.jsx";
 import RouteFacts from "./RouteFacts.jsx";
 import RoutePoints from "./RoutePoints.jsx";
+import GpxDownload from "./GpxDownload/GpxDownload.jsx";
 import { getRoute } from "./routes.js";
 import styles from "./routes.module.css";
 
@@ -37,6 +38,7 @@ export default function RouteDetailPage() {
         <section aria-labelledby="route-facts">
           <h2 id="route-facts">Características</h2>
           <RouteFacts route={visible} />
+          <GpxDownload key={visible.id} resourceId={visible.id} hasGpx={visible.hasGpx} />
         </section>
         {visible.fullDescription && <section aria-labelledby="route-description">
           <h2 id="route-description">Sobre la ruta</h2>

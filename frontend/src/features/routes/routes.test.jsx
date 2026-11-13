@@ -41,7 +41,7 @@ describe("IF-04/IF-05 public routes", () => {
     expect(fetch.mock.calls[0][0]).toBe("/api/v1/routes");
   });
 
-  it("navigates between list and detail and presents ordered points without a download action", async () => {
+  it("navigates between list and detail and presents ordered points and the GPX action", async () => {
     const fetch = vi.fn(async url => Response.json(url.endsWith("/images") ? { items: [] } : url === "/api/v1/routes" ? { items: [first] } : detail));
     vi.stubGlobal("fetch", fetch); page();
     await userEvent.setup().click(await screen.findByRole("link", { name: "Ver ruta: Sierra" }));
@@ -52,7 +52,7 @@ describe("IF-04/IF-05 public routes", () => {
     expect(within(points).getAllByRole("heading").map(h => h.textContent)).toEqual(["Salida · Inicio", "Llegada"]);
     expect(screen.getByRole("link", { name: "Ver establecimiento" })).toHaveAttribute("href", "/establecimientos/12");
     expect(screen.queryByRole("link", { name: /descargar/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /descargar/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Descargar GPX" })).toBeEnabled();
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/routes", "/api/v1/routes/9007199254740993/images", "/api/v1/routes/9007199254740993"]);
     await userEvent.setup().click(screen.getByRole("link", { name: "← Volver a rutas" }));
     expect(await screen.findByRole("heading", { name: "Nuestras rutas" })).toBeVisible();

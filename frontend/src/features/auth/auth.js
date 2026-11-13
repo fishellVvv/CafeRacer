@@ -14,6 +14,11 @@ function isActivityDestination(path) {
   return isIdentifier(id);
 }
 
+function isRouteDestination(path) {
+  const id = typeof path === "string" ? /^\/rutas\/([1-9]\d*)(?![\s\S])/u.exec(path)?.[1] : null;
+  return isIdentifier(id);
+}
+
 function isParkingDestination(path) {
   if (path === "/aparcamiento") return true;
   const id = typeof path === "string" ? /^\/aparcamiento\?establecimiento=([1-9]\d*)$/u.exec(path)?.[1] : null;
@@ -21,14 +26,14 @@ function isParkingDestination(path) {
 }
 
 export function loginPath(pathname) {
-  const returnTo = privateReturnPaths.includes(pathname) || promotionalEstablishment(pathname) || isParkingDestination(pathname) || isActivityDestination(pathname) ? pathname : "/cuenta";
+  const returnTo = privateReturnPaths.includes(pathname) || promotionalEstablishment(pathname) || isParkingDestination(pathname) || isActivityDestination(pathname) || isRouteDestination(pathname) ? pathname : "/cuenta";
   return "/iniciar-sesion?" + new URLSearchParams({ returnTo });
 }
 
 export function loginReturnPath(search, user) {
   const values = new URLSearchParams(search).getAll("returnTo");
   const destination = values.length === 1 ? values[0] : null;
-  if (isParkingDestination(destination) || isActivityDestination(destination)) return destination;
+  if (isParkingDestination(destination) || isActivityDestination(destination) || isRouteDestination(destination)) return destination;
   const establishmentId = promotionalEstablishment(destination);
   if (establishmentId) return user?.administrativeRole === "general_administrator" ||
     (user?.administrativeRole === "establishment_manager" && user.managedEstablishmentId === establishmentId) ? destination : "/cuenta";
