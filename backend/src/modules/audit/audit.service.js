@@ -1,5 +1,18 @@
 import { insertReservationCancellation } from "./audit.repository.js";
 import { insertMerchandisePublication, insertMerchandiseOperation, insertRideCancellation, insertEventCancellation, insertActivityPublication, insertRideUpdate, insertRideCreation, insertEventOperation, insertRouteCreation, insertRouteUpdate, insertRoutePublication, insertUserOperation, insertMembershipOperation, insertCreditOperation, insertParkingOperation, insertEstablishmentOperation, insertEstablishmentUpdate, insertEstablishmentActivation, insertEstablishmentDeactivation } from "./audit.repository.js";
+import { listOperationRecordRows, findOperationRecord } from "./audit.repository.js";
+import { toOperationRecordSummary, toOperationRecordDetail } from "./audit.mapper.js";
+
+export async function listOperationRecords(pagination) {
+  const rows = await listOperationRecordRows(pagination);
+  return { items: rows.slice(0, pagination.pageSize).map(toOperationRecordSummary),
+    pagination: { ...pagination, hasNextPage: rows.length > pagination.pageSize } };
+}
+
+export async function getOperationRecord(id) {
+  const row = await findOperationRecord(id);
+  return row ? toOperationRecordDetail(row) : null;
+}
 
 export async function recordEstablishmentDeactivation(client, actorId, establishmentId) {
   await insertEstablishmentDeactivation(client, { actorId, establishmentId });

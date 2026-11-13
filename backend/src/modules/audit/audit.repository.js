@@ -1,3 +1,34 @@
+import { pool } from "../../db/pool.js";
+
+const recordSummaryColumns = `r.orc_id,
+  to_char(r.orc_occurred_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS occurred_at,
+  r.orc_operation_type,r.orc_origin,r.orc_usr_responsible_id,r.orc_system_origin,u.usr_name,u.usr_last_name,
+  CASE WHEN r.orc_usr_id IS NOT NULL THEN 'user'
+    WHEN r.orc_mbr_id IS NOT NULL THEN 'membership'
+    WHEN r.orc_est_id IS NOT NULL THEN 'establishment'
+    WHEN r.orc_rte_id IS NOT NULL THEN 'route'
+    WHEN r.orc_evt_id IS NOT NULL THEN 'event'
+    WHEN r.orc_ord_id IS NOT NULL THEN 'ride'
+    WHEN r.orc_pbl_id IS NOT NULL THEN 'parking'
+    WHEN r.orc_mpr_id IS NOT NULL THEN 'merchandise'
+    WHEN r.orc_rsv_id IS NOT NULL THEN 'reservation'
+    WHEN r.orc_cmv_id IS NOT NULL THEN 'creditMovement' END AS resource_type,
+  COALESCE(r.orc_usr_id,r.orc_mbr_id,r.orc_est_id,r.orc_rte_id,r.orc_evt_id,r.orc_ord_id,
+    r.orc_pbl_id,r.orc_mpr_id,r.orc_rsv_id,r.orc_cmv_id) AS resource_id`;
+const recordSource = `FROM public.operation_records r
+  LEFT JOIN public.users u ON u.usr_id=r.orc_usr_responsible_id`;
+
+export async function listOperationRecordRows({ page, pageSize }) {
+  const offset = (BigInt(page - 1) * BigInt(pageSize)).toString();
+  return (await pool.query(`SELECT ${recordSummaryColumns} ${recordSource}
+    ORDER BY r.orc_occurred_at DESC,r.orc_id DESC LIMIT $1 OFFSET $2`, [pageSize + 1, offset])).rows;
+}
+
+export async function findOperationRecord(id) {
+  return (await pool.query(`SELECT ${recordSummaryColumns},r.orc_change_summary,r.orc_previous_values,r.orc_new_values
+    ${recordSource} WHERE r.orc_id=$1`, [id])).rows[0] ?? null;
+}
+
 export async function insertUserOperation(client, { actorId, userId, operationType, previousValues, newValues }) {
   await client.query(`INSERT INTO public.operation_records
     (orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_usr_id,orc_previous_values,orc_new_values)

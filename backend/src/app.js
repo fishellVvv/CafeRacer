@@ -22,6 +22,7 @@ import { imageContentRouter } from "./modules/files/image-content.routes.js";
 import { routeGpxRouter } from "./modules/routes/route-gpx.routes.js";
 import { routeGpxDownloadRouter } from "./modules/routes/route-gpx-download.routes.js";
 import { eventGalleryRouter, rideGalleryRouter, establishmentGalleryRouter, routeGalleryRouter, merchandiseGalleryRouter } from "./modules/files/event-gallery.routes.js";
+import { auditRouter } from "./modules/audit/audit.routes.js";
 
 export function createApp({ sessionConfig, sessionPool = pool, sessionStore, requestLimiter = createRequestLimiter(requestLimitRepository(sessionPool)), vercelEnvironment, fileStorage, fileProofSecret } = {}) {
   const app = express();
@@ -35,6 +36,7 @@ export function createApp({ sessionConfig, sessionPool = pool, sessionStore, req
   app.use("/api/v1/users", usersRouter);
   app.use("/api/v1/auth", authRouter);
   app.use("/api/v1/admin/users", adminUsersRouter);
+  app.use("/api/v1/admin/operation-records", auditRouter);
   app.use("/api/v1/admin/establishments", adminEstablishmentsRouter);
   app.use("/api/v1/admin/service-types", adminServiceTypesRouter);
   app.use("/api/v1/credits", creditsRouter);
