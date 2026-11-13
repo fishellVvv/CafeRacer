@@ -23,9 +23,9 @@ function page(path = "/rutas") {
 afterEach(() => { client?.clear(); vi.unstubAllGlobals(); });
 
 describe("IF-04/IF-05 public routes", () => {
-  it("shows loading, API order, optional facts and BIGINT links without filters or images", async () => {
+  it("shows loading, API order, optional facts, BIGINT links and empty image placeholders", async () => {
     let resolve;
-    const fetch = vi.fn(() => new Promise(done => { resolve = done; }));
+    const fetch = vi.fn(url => url.endsWith("/images") ? Promise.resolve(Response.json({ items: [] })) : new Promise(done => { resolve = done; }));
     vi.stubGlobal("fetch", fetch); page();
     expect(await screen.findByText("Cargando rutas…")).toBeVisible();
     expect(screen.getByRole("main").querySelector('[aria-busy="true"]')).toBeInTheDocument();
@@ -37,12 +37,12 @@ describe("IF-04/IF-05 public routes", () => {
     expect(within(list).getByRole("link", { name: "Ver ruta: Sierra" })).toHaveAttribute("href", "/rutas/9007199254740993");
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(3);
     expect(fetch.mock.calls[0][0]).toBe("/api/v1/routes");
   });
 
   it("navigates between list and detail and presents ordered points without a download action", async () => {
-    const fetch = vi.fn(async url => Response.json(url === "/api/v1/routes" ? { items: [first] } : detail));
+    const fetch = vi.fn(async url => Response.json(url.endsWith("/images") ? { items: [] } : url === "/api/v1/routes" ? { items: [first] } : detail));
     vi.stubGlobal("fetch", fetch); page();
     await userEvent.setup().click(await screen.findByRole("link", { name: "Ver ruta: Sierra" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Sierra" })).toBeVisible();
@@ -53,7 +53,7 @@ describe("IF-04/IF-05 public routes", () => {
     expect(screen.getByRole("link", { name: "Ver establecimiento" })).toHaveAttribute("href", "/establecimientos/12");
     expect(screen.queryByRole("link", { name: /descargar/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /descargar/i })).not.toBeInTheDocument();
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/routes", "/api/v1/routes/9007199254740993"]);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/routes", "/api/v1/routes/9007199254740993/images", "/api/v1/routes/9007199254740993"]);
     await userEvent.setup().click(screen.getByRole("link", { name: "← Volver a rutas" }));
     expect(await screen.findByRole("heading", { name: "Nuestras rutas" })).toBeVisible();
   });
@@ -65,7 +65,7 @@ describe("IF-04/IF-05 public routes", () => {
   });
 
   it("shows nullable detail fields and empty points without inventing values", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ...second, fullDescription: null, points: [] })));
+    vi.stubGlobal("fetch", vi.fn(async url => Response.json(url.endsWith("/images") ? { items: [] } : { ...second, fullDescription: null, points: [] })));
     page("/rutas/2");
     expect(await screen.findByRole("heading", { name: "Costa" })).toBeVisible();
     expect(screen.getByText("No hay puntos disponibles.")).toBeVisible();
@@ -85,7 +85,7 @@ describe("IF-04/IF-05 public routes", () => {
 
   it("offers a retry on errors without exposing private response data", async () => {
     const fetch = vi.fn().mockResolvedValueOnce(new Response("private-marker", { status: 500 }))
-      .mockResolvedValueOnce(Response.json({ items: [first] }));
+      .mockResolvedValueOnce(Response.json({ items: [first] })).mockResolvedValue(Response.json({ items: [] }));
     vi.stubGlobal("fetch", fetch); page();
     expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido cargar el catálogo");
     expect(document.body).not.toHaveTextContent("private-marker");
@@ -117,7 +117,7 @@ describe("IF-04/IF-05 public routes", () => {
   });
 
   it("discards extra internal fields instead of rendering them", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ...detail, internal: "private-marker",
+    vi.stubGlobal("fetch", vi.fn(async url => Response.json(url.endsWith("/images") ? { items: [] } : { ...detail, internal: "private-marker",
       points: detail.points.map(point => ({ ...point, storageLocator: "private-marker" })) })));
     page("/rutas/9007199254740993");
     expect(await screen.findByRole("heading", { name: "Sierra" })).toBeVisible();
@@ -127,6 +127,7 @@ describe("IF-04/IF-05 public routes", () => {
   it("keeps the catalogue public when the independent session check fails", async () => {
     const fetch = vi.fn(async url => {
       if (url === "/api/v1/auth/session") throw new TypeError("offline");
+      if (url.endsWith("/images")) return Response.json({ items: [] });
       return Response.json({ items: [first] });
     });
     vi.stubGlobal("fetch", fetch);

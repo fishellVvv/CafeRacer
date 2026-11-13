@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import QueryFailure from "../establishments/QueryFailure/QueryFailure.jsx";
+import PublicImageGallery from "../../components/PublicImageGallery/PublicImageGallery.jsx";
 import RouteFacts from "./RouteFacts.jsx";
 import { getRoutes } from "./routes.js";
 import styles from "./routes.module.css";
@@ -27,6 +28,7 @@ export default function RoutesPage() {
         {!isError && data?.items.length > 0 && <ul className={styles.list} aria-label="Rutas publicadas">
           {data.items.map(route => <li className={styles.card} key={route.id}>
             <article>
+              <PublicImageGallery resourceType="route" resourceId={route.id} name={route.name} preview />
               <h3>{route.name}</h3>
               {route.shortDescription && <p className={styles.description}>{route.shortDescription}</p>}
               <RouteFacts route={route} />

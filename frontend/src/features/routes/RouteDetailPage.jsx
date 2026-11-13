@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
 import QueryFailure from "../establishments/QueryFailure/QueryFailure.jsx";
+import PublicImageGallery from "../../components/PublicImageGallery/PublicImageGallery.jsx";
 import RouteFacts from "./RouteFacts.jsx";
 import RoutePoints from "./RoutePoints.jsx";
 import { getRoute } from "./routes.js";
@@ -32,6 +33,7 @@ export default function RouteDetailPage() {
           <h1>{visible.name}</h1>
           {visible.shortDescription && <p className={styles.description}>{visible.shortDescription}</p>}
         </header>
+        <PublicImageGallery resourceType="route" resourceId={visible.id} name={visible.name} />
         <section aria-labelledby="route-facts">
           <h2 id="route-facts">Características</h2>
           <RouteFacts route={visible} />

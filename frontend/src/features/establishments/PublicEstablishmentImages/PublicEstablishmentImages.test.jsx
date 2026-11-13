@@ -5,7 +5,7 @@ import { createMemoryRouter, createRoutesFromElements, RouterProvider } from "re
 import { afterEach, expect, it, vi } from "vitest";
 import { routeElements } from "../../../app/App/routeElements.jsx";
 import { makeEstablishmentDetail } from "../../../../tests/fixtures/establishment.js";
-import { publicImagesKey } from "./publicImages.js";
+import { publicImagesKey } from "../../../components/PublicImageGallery/publicImages.js";
 
 const first = makeEstablishmentDetail(), second = makeEstablishmentDetail({ id: "2", tradeName: "Segundo local" });
 const base = `/api/v1/establishments/${first.id}/images`;
@@ -33,7 +33,7 @@ const src = fileId => `/api/v1/images/${fileId}/content?resourceType=establishme
 it("mantiene marcadores en tarjetas y ficha para una galería vacía y comparte la consulta", async () => {
   const fetch = setup({ items: [] });
   await screen.findByRole("list", { name: "Establecimientos" });
-  await waitFor(() => expect(client.getQueryState(publicImagesKey(first.id)).status).toBe("success"));
+  await waitFor(() => expect(client.getQueryState(publicImagesKey("establishment", first.id)).status).toBe("success"));
   expect(screen.getAllByText("Sin imagen")).toHaveLength(2);
   await userEvent.setup().click(screen.getByRole("link", { name: `Ver establecimiento: ${first.tradeName}` }));
   expect(await screen.findByText("Imágenes no disponibles")).toBeVisible();
@@ -62,11 +62,11 @@ it("consulta asociaciones anónimamente sin reutilizar la galería privada de un
     client.setQueryData(["auth", "session"], { authenticated: true, user: { id: "5", name: "Admin", administrativeRole: "general_administrator", managedEstablishmentId: null } });
     client.setQueryData(["private", "establishment-gallery", "5", first.id], [{ fileId: "777", isPrimary: true, sortOrder: 0 }]);
   } });
-  await waitFor(() => expect(client.getQueryState(publicImagesKey(first.id)).status).toBe("error"));
+  await waitFor(() => expect(client.getQueryState(publicImagesKey("establishment", first.id)).status).toBe("error"));
   expect(screen.queryByRole("img")).not.toBeInTheDocument();
   expect(fetch.mock.calls.find(([url]) => url === base)[1]).toMatchObject({ credentials: "omit", cache: "no-store", headers: { Accept: "application/json" } });
   expect(document.body).not.toHaveTextContent("private-marker");
-  expect(client.getQueryData(publicImagesKey(first.id))).toBeUndefined();
+  expect(client.getQueryData(publicImagesKey("establishment", first.id))).toBeUndefined();
 });
 
 it.each([
@@ -76,7 +76,7 @@ it.each([
   { items: [...images].reverse() }, { items: [images[0], images[0]] },
 ])("rechaza referencias inválidas o datos privados sin afectar al catálogo", async data => {
   setup({ handler: url => url === base ? Response.json(data) : null });
-  await waitFor(() => expect(client.getQueryState(publicImagesKey(first.id)).status).toBe("error"));
+  await waitFor(() => expect(client.getQueryState(publicImagesKey("establishment", first.id)).status).toBe("error"));
   expect(screen.queryByRole("img")).not.toBeInTheDocument();
   expect(screen.getByRole("heading", { name: first.tradeName })).toBeVisible();
   expect(screen.getByRole("button", { name: "Buscar cerca de mí" })).toBeEnabled(); expect(document.body).not.toHaveTextContent("private-marker");
@@ -95,7 +95,7 @@ it("un fallo de fotografía mantiene enlaces y proximidad y permite recuperarla 
 
 it.each([404, 503])("recupera una consulta de imágenes fallida (%i) al cambiar de vista", async status => {
   let failing = true; const fetch = setup({ handler: url => url === base && failing ? problem(status) : null });
-  await waitFor(() => expect(client.getQueryState(publicImagesKey(first.id)).status).toBe("error"));
+  await waitFor(() => expect(client.getQueryState(publicImagesKey("establishment", first.id)).status).toBe("error"));
   expect(screen.getByRole("heading", { name: first.tradeName })).toBeVisible(); failing = false;
   await userEvent.setup().click(screen.getByRole("link", { name: `Ver establecimiento: ${first.tradeName}` }));
   expect(await screen.findByRole("list", { name: `Imágenes de ${first.tradeName}` })).toBeVisible();
@@ -111,7 +111,7 @@ it("muestra imágenes aunque no exista descripción del establecimiento", async 
 it("retira imágenes cacheadas si una actualización de asociaciones confirma un 404", async () => {
   let inactive = false; setup({ path: detailPath, handler: url => url === base && inactive ? problem(404) : null });
   await screen.findByRole("img", { name: `Imagen principal de ${first.tradeName}` }); inactive = true;
-  await act(async () => { await client.invalidateQueries({ queryKey: publicImagesKey(first.id) }); });
+  await act(async () => { await client.invalidateQueries({ queryKey: publicImagesKey("establishment", first.id) }); });
   await waitFor(() => expect(screen.queryAllByRole("img")).toHaveLength(0)); expect(screen.getByText("Imágenes no disponibles")).toBeVisible();
   expect(screen.getByRole("heading", { level: 1, name: first.tradeName })).toBeVisible();
 });
@@ -122,7 +122,7 @@ it("descarta respuestas tardías y no muestra imágenes de otro establecimiento"
   await act(async () => { await router.navigate("/establecimientos/2"); });
   expect(await screen.findByRole("heading", { level: 1, name: second.tradeName })).toBeVisible();
   await act(async () => finish(Response.json({ items: images })));
-  expect(screen.queryByRole("img")).not.toBeInTheDocument(); expect(client.getQueryData(publicImagesKey(first.id))).toBeUndefined();
+  expect(screen.queryByRole("img")).not.toBeInTheDocument(); expect(client.getQueryData(publicImagesKey("establishment", first.id))).toBeUndefined();
 });
 
 it("una ficha no pública no inicia consultas de sus imágenes", async () => {
