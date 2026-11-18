@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** INVENTARIO VALIDADO (29 CASOS DE USO) — FICHAS Y DIAGRAMAS DOCUMENTADOS; IMPLEMENTACIÓN PENDIENTE
+**Estado:** INVENTARIO VALIDADO DE 29 CASOS DE USO — FICHAS Y DIAGRAMAS DOCUMENTADOS — IMPLEMENTACIÓN Y VERIFICACIÓN LOCAL SEGÚN EL ALCANCE DE CADA FICHA
 
 Este documento identifica y describe los casos de uso de CafeRacer, estableciendo las principales interacciones entre los actores y la aplicación.
 
@@ -96,7 +96,7 @@ Las especificaciones podrán identificar entidades conceptuales y recursos impli
 
 Las tablas y campos están definidos en el [modelo de datos](05_modelo_de_datos.md), y las responsabilidades y tecnologías generales, en [arquitectura](06_arquitectura.md). No se duplican aquí esos inventarios.
 
-El diseño general de las interfaces, la navegación y los componentes de diseño está definido en [navegación e interfaces](07_navegacion_e_interfaces.md), con una colección visual representativa que no sustituye al inventario completo. Los [contratos de API](09_contratos_api.md) están definidos documentalmente en API-B01–API-B12 y revisados transversalmente en API-B13. Las menciones de diseño de las fichas remiten a estas fuentes; permanecen pendientes los ajustes de implementación, los componentes y clases de código y las pruebas.
+El diseño general de las interfaces, la navegación y los componentes de diseño está definido en [navegación e interfaces](07_navegacion_e_interfaces.md), con una colección visual representativa que no sustituye al inventario completo. Los [contratos de API](09_contratos_api.md) están definidos documentalmente en API-B01–API-B12 y revisados transversalmente en API-B13. Las fichas remiten a estas fuentes para el diseño. El [seguimiento de implementación](08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación) recoge las evidencias de ejecución y las limitaciones por entorno.
 
 ---
 
@@ -235,7 +235,7 @@ Los requisitos transversales de autenticación, autorización, membresía, integ
 
 ## 5. Especificación detallada de casos de uso
 
-**Estado:** CU-01 A CU-29 REDACTADOS — REVISIÓN FUNCIONAL INICIAL REALIZADA; IMPLEMENTACIÓN PENDIENTE
+**Estado:** CU-01 A CU-29 DOCUMENTADOS — LAS FICHAS IDENTIFICAN LOS INCREMENTOS QUE ACREDITAN CADA RECORRIDO
 
 Cada caso de uso está documentado mediante una ficha individual que recoge, cuando corresponde:
 
@@ -371,7 +371,7 @@ Se identifican las siguientes interfaces a nivel funcional:
 
 #### CU-01 · Componentes y clases
 
-`home/HomePage` presenta el contenido corporativo estático bajo el layout público compartido. El módulo de establecimientos conserva listado y ficha de I01; las evidencias y límites posteriores de portada y proximidad se recogen en el [cierre local de I03.1](10_bitacora_de_desarrollo.md#i031--cierre-local-de-portada-pública-y-búsqueda-por-proximidad). No se completan imágenes, gestión ni todas las funciones públicas previstas.
+`home/HomePage` presenta el contenido corporativo estático bajo el layout público compartido. El módulo de establecimientos conserva listado y ficha de I01; las evidencias y límites posteriores de portada y proximidad se recogen en el [cierre local de I03.1](10_bitacora_de_desarrollo.md#i031--cierre-local-de-portada-pública-y-búsqueda-por-proximidad). La gestión se incorpora en I03.5 y las imágenes en I06.1.
 
 #### CU-01 · Observaciones y límites
 
@@ -512,14 +512,14 @@ Se identifican las siguientes interfaces a nivel funcional:
 - No se almacenará un historial de las ubicaciones obtenidas.
 - La consulta manual de establecimientos seguirá disponible aunque el usuario no autorice la geolocalización.
 - No será obligatoria la integración con servicios externos de mapas o navegación.
-- Los datos específicos de ubicación de los establecimientos de demostración se definirán posteriormente.
+- Las ubicaciones de los tres establecimientos de demostración constan en la [guía del entorno local](11_entorno_local.md#51-establecimientos-aprobados-de-demostración).
 - La consulta del listado y las fichas de establecimientos corresponde a CU-01.
 
 ---
 
 ### CU-03 · Consultar catálogo y fichas de rutas
 
-**Estado:** IMPLEMENTACIÓN LOCAL PARCIAL — CONSULTAS E IF-04/IF-05 VERIFICADAS; IMÁGENES Y REVISIÓN GLOBAL PENDIENTES
+**Estado:** IMPLEMENTACIÓN LOCAL PARCIAL — CONSULTAS E IF-04/IF-05 VERIFICADAS — GALERÍAS INCORPORADAS EN I06.1. REVISIÓN GLOBAL PENDIENTE.
 
 | Campo                   | Descripción                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------- |
@@ -588,7 +588,7 @@ Se identifican conceptualmente:
 
 #### CU-03 · Componentes y clases
 
-Las [consultas públicas API-162–API-167](api/b06_rutas_y_archivos_gpx.md#estado-de-implementación-al-cierre-de-i032) devuelven rutas publicadas y puntos ordenados. Imágenes y descarga de GPX mantienen sus dependencias; no se acredita despliegue productivo.
+Las [consultas públicas API-162–API-167](api/b06_rutas_y_archivos_gpx.md#estado-de-implementación-al-cierre-de-i032) devuelven rutas publicadas y puntos ordenados. El [cierre local de I06.1](10_bitacora_de_desarrollo.md#i061--cierre-local-de-archivos-y-gpx) incorpora galerías y descarga autorizada desde la ficha.
 
 #### CU-03 · Observaciones y límites
 
@@ -603,7 +603,7 @@ Las [consultas públicas API-162–API-167](api/b06_rutas_y_archivos_gpx.md#esta
 
 ### CU-04 · Consultar eventos y salidas organizadas
 
-**Estado:** CONSULTA PÚBLICA IMPLEMENTADA Y VERIFICADA LOCALMENTE; IMÁGENES Y REVISIÓN GLOBAL PENDIENTES
+**Estado:** CONSULTA PÚBLICA IMPLEMENTADA Y VERIFICADA LOCALMENTE — GALERÍAS INCORPORADAS EN I06.1. REVISIÓN GLOBAL PENDIENTE.
 
 | Campo                   | Descripción                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------- |
@@ -672,7 +672,7 @@ Entidades conceptuales: evento, salida organizada, establecimiento, ruta y reser
 
 #### CU-04 · Componentes y clases
 
-Las [consultas API-187–API-189](api/b07_eventos_y_salidas_organizadas.md#estado-de-implementación-al-cierre-de-i033) recuperan actividades publicadas y datos relacionados. Las reservas de fixture no acreditan confirmaciones ni cancelaciones operativas; imágenes y GPX permanecen pendientes.
+Las [consultas API-187–API-189](api/b07_eventos_y_salidas_organizadas.md#estado-de-implementación-al-cierre-de-i033) recuperan actividades publicadas y datos relacionados. En I03.3, las reservas de prueba sirvieron para comprobar la consulta pública. I05.2 e I05.3 incorporan la confirmación de reservas, e I05.6 su cancelación individual. I06.1 incorpora imágenes y GPX en el contexto autorizado de salidas.
 
 #### CU-04 · Observaciones y límites
 
@@ -686,7 +686,7 @@ Las [consultas API-187–API-189](api/b07_eventos_y_salidas_organizadas.md#estad
 
 ### CU-05 · Consultar catálogo de merchandising
 
-**Estado:** CONSULTAS E INTERFACES IMPLEMENTADAS Y VERIFICADAS LOCALMENTE; ENTREGA DE IMÁGENES Y REVISIÓN GLOBAL PENDIENTES
+**Estado:** CONSULTAS E INTERFACES IMPLEMENTADAS Y VERIFICADAS LOCALMENTE — GALERÍAS INCORPORADAS EN I06.1. REVISIÓN GLOBAL PENDIENTE.
 
 | Campo                   | Descripción                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------- |
@@ -754,11 +754,11 @@ Entidades conceptuales: producto de merchandising, categoría y recursos de imá
 - Búsqueda y filtro por categoría.
 - Ficha individual de producto.
 
-**Diseño y componentes:** IF-09/IF-10 están implementadas localmente con marcadores provisionales; véanse [interfaces](07_navegacion_e_interfaces.md#82-familia-2--catálogos-y-listados-públicos) y el [cierre de I03.4](10_bitacora_de_desarrollo.md#i034--cierre-local-del-catálogo-y-fichas-públicas-de-merchandising).
+**Diseño y componentes:** IF-09/IF-10 están implementadas localmente, con galerías incorporadas en I06.1; véanse [interfaces](07_navegacion_e_interfaces.md#82-familia-2--catálogos-y-listados-públicos) y el [cierre de I03.4](10_bitacora_de_desarrollo.md#i034--cierre-local-del-catálogo-y-fichas-públicas-de-merchandising).
 
 #### CU-05 · Componentes y clases
 
-Las [consultas API-241–API-246](api/b10_merchandising.md#estado-de-implementación-al-cierre-de-i034) excluyen productos no publicados y permiten búsqueda y categoría. La entrega real de imágenes depende de API-B11; no se acreditan operaciones comerciales ni despliegue productivo.
+Las [consultas API-241–API-246](api/b10_merchandising.md#estado-de-implementación-al-cierre-de-i034) excluyen productos no publicados y permiten búsqueda y categoría. El [cierre local de I06.1](10_bitacora_de_desarrollo.md#i061--cierre-local-de-archivos-y-gpx) acredita la entrega de imágenes en Development. La verificación productiva del catálogo sigue pendiente.
 
 #### CU-05 · Observaciones y límites
 
@@ -773,7 +773,7 @@ Las [consultas API-241–API-246](api/b10_merchandising.md#estado-de-implementac
 
 ### CU-06 · Registrarse en CafeRacer
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** REGISTRO CON VERIFICACIÓN EN EL ALCANCE LOCAL DE I02.6.
 
 | Campo                   | Descripción              |
 | ----------------------- | ------------------------ |
@@ -829,18 +829,18 @@ Confirmación del registro o información sobre los errores encontrados.
 
 Entidad conceptual: cuenta de usuario, incluidos sus datos personales, credenciales y estado administrativo.
 
-**Tablas y campos concretos:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y campos concretos:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-06 · Interfaces implicadas
 
 - Formulario público de registro.
 - Presentación del resultado y errores de validación.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-11, con el alcance local de I02.6.
 
 #### CU-06 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** registro según el cierre de [I02.6](10_bitacora_de_desarrollo.md#i026--verificación-conjunta-y-cierre-local-de-identidad).
 
 Se requerirá una operación de backend para validar y registrar cuentas, con almacenamiento seguro de credenciales y control de unicidad del correo electrónico.
 
@@ -855,7 +855,7 @@ Se requerirá una operación de backend para validar y registrar cuentas, con al
 
 ### CU-07 · Gestionar la sesión de usuario
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** INICIO Y CIERRE DE SESIÓN CON VERIFICACIÓN EN EL ALCANCE LOCAL DE I02.6.
 
 | Campo                   | Descripción                                                                   |
 | ----------------------- | ----------------------------------------------------------------------------- |
@@ -910,7 +910,7 @@ Permite iniciar sesión en CafeRacer mediante credenciales válidas y cerrar pos
 
 Entidad conceptual: cuenta de usuario, credenciales y estado administrativo.
 
-**Persistencia y mecanismo de sesión:** sesiones de servidor con `express-session` y PostgreSQL mediante `connect-pg-simple`, confirmadas en [AT-09](06_arquitectura.md#61-at-09--autenticación-y-sesiones-gestionadas-por-el-servidor); configuración, integración y pruebas pendientes.
+**Persistencia y mecanismo de sesión:** sesiones de servidor con `express-session` y PostgreSQL mediante `connect-pg-simple`, confirmadas en [AT-09](06_arquitectura.md#61-at-09--autenticación-y-sesiones-gestionadas-por-el-servidor), integradas y verificadas localmente en I02.6.
 
 #### CU-07 · Interfaces implicadas
 
@@ -918,11 +918,11 @@ Entidad conceptual: cuenta de usuario, credenciales y estado administrativo.
 - Acción de cierre de sesión.
 - Acceso a las áreas privadas correspondientes.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-12, con el alcance local de I02.6.
 
 #### CU-07 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** inicio y cierre de sesión según el cierre de [I02.6](10_bitacora_de_desarrollo.md#i026--verificación-conjunta-y-cierre-local-de-identidad).
 
 Se requerirán mecanismos de autenticación, mantenimiento y finalización de sesión, así como comprobaciones de autorización en el backend.
 
@@ -931,13 +931,13 @@ Se requerirán mecanismos de autenticación, mantenimiento y finalización de se
 - El sistema no permitirá utilizar funcionalidades privadas desde cuentas desactivadas, aunque exista una autenticación previa.
 - La identidad utilizada por el backend procederá del contexto autenticado.
 - Las comprobaciones específicas de rol y membresía corresponderán a las funcionalidades protegidas.
-- El mecanismo técnico de autenticación está definido en AT-09 y la protección CSRF en AT-19; sus concreciones e implementación permanecen pendientes en arquitectura.
+- El mecanismo técnico de autenticación está definido en AT-09 y la protección CSRF en AT-19. Ambas protecciones se integran en I02.
 
 ---
 
 ### CU-08 · Consultar y modificar el perfil propio
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** PERFIL Y CAMBIOS DE CREDENCIALES CON VERIFICACIÓN EN EL ALCANCE LOCAL DE I02.6.
 
 | Campo                   | Descripción                                                                   |
 | ----------------------- | ----------------------------------------------------------------------------- |
@@ -995,7 +995,7 @@ Permite consultar los datos personales de la cuenta autenticada y modificar los 
 
 Entidad conceptual: cuenta de usuario y sus credenciales.
 
-**Tablas y campos concretos:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y campos concretos:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-08 · Interfaces implicadas
 
@@ -1003,11 +1003,11 @@ Entidad conceptual: cuenta de usuario y sus credenciales.
 - Edición de datos personales.
 - Cambio de correo electrónico y contraseña.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-13 e IF-14, con el alcance local de I02.6.
 
 #### CU-08 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** perfil y cambios de credenciales según el cierre de [I02.6](10_bitacora_de_desarrollo.md#i026--verificación-conjunta-y-cierre-local-de-identidad).
 
 Se requerirán operaciones autenticadas de consulta y actualización, validación de campos y comprobación segura de credenciales.
 
@@ -1022,7 +1022,7 @@ Se requerirán operaciones autenticadas de consulta y actualización, validació
 
 ### CU-09 · Solicitar o renovar una membresía
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** SOLICITUDES DE ALTA O RENOVACIÓN DE MEMBRESÍA CON VERIFICACIÓN EN EL ALCANCE LOCAL DE I04.2.
 
 | Campo                   | Descripción                       |
 | ----------------------- | --------------------------------- |
@@ -1084,7 +1084,7 @@ Las solicitudes requieren confirmación administrativa y no conceden inmediatame
 
 Entidades conceptuales: usuario, membresía y solicitud de membresía.
 
-**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-09 · Interfaces implicadas
 
@@ -1092,11 +1092,11 @@ Entidades conceptuales: usuario, membresía y solicitud de membresía.
 - Consulta de modalidades y estado de vigencia.
 - Solicitud o renovación de membresía.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-15, con el alcance local de I04.2.
 
 #### CU-09 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** solicitudes de alta o renovación de membresía según el cierre de [I04.2](10_bitacora_de_desarrollo.md#i042--cierre-local-de-solicitudes-de-membresía).
 
 Se requerirán operaciones de consulta, creación y modificación de solicitudes, así como comprobaciones de su estado y de la vigencia de la membresía.
 
@@ -1115,7 +1115,7 @@ Las cuatro tarifas, equivalentes mensuales, cálculo proporcional y vencimientos
 
 ### CU-10 · Consultar saldo e historial de créditos
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** SALDO E HISTORIAL DE CRÉDITOS CON VERIFICACIÓN EN EL ALCANCE LOCAL DE I04.1.
 
 | Campo                   | Descripción                                                                                                   |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -1167,18 +1167,18 @@ Solicitud de consulta realizada desde la cuenta autenticada.
 
 Entidades conceptuales: cuenta de usuario, saldo y movimientos de créditos.
 
-**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-10 · Interfaces implicadas
 
 - Apartado privado de créditos del usuario.
 - Presentación del saldo y del historial de movimientos.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-16, con el alcance local de I04.1.
 
 #### CU-10 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** saldo e historial de créditos según el cierre de [I04.1](10_bitacora_de_desarrollo.md#i041--cierre-local-de-consultas-de-créditos).
 
 Se requerirán operaciones protegidas de consulta del saldo y del historial de movimientos de la cuenta autenticada.
 
@@ -1361,7 +1361,7 @@ La participación está reservada a usuarios con una membresía activa, independ
 
 Entidades conceptuales: usuario, membresía, establecimiento, salida organizada, ruta, reserva, saldo y movimiento de créditos.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-12 · Interfaces implicadas
 
@@ -1369,11 +1369,11 @@ Entidades conceptuales: usuario, membresía, establecimiento, salida organizada,
 - Acción y confirmación de reserva.
 - Presentación del resultado.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-08, con el alcance local de I05.3.
 
 #### CU-12 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** confirmación de una plaza en una salida según el cierre de [I05.3](10_bitacora_de_desarrollo.md#i053--cierre-local-de-reservas-de-salidas-organizadas).
 
 La implementación requerirá validación de la membresía, disponibilidad, capacidad, duplicidad y créditos, además de una confirmación consistente de la reserva.
 
@@ -1585,7 +1585,7 @@ El backend `reservations` implementa listado y detalle propios de los tres tipos
 
 ### CU-15 · Descargar un archivo GPX
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** DESCARGA AUTORIZADA DE GPX CON VERIFICACIÓN EN EL ALCANCE LOCAL DE I06.1.
 
 | Campo                   | Descripción                |
 | ----------------------- | -------------------------- |
@@ -1645,7 +1645,7 @@ La descarga puede realizarse desde una ruta publicada o desde una salida organiz
 
 Entidades conceptuales: usuario, membresía, ruta, archivo GPX y salida organizada cuando corresponda.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-15 · Interfaces implicadas
 
@@ -1653,11 +1653,11 @@ Entidades conceptuales: usuario, membresía, ruta, archivo GPX y salida organiza
 - Ficha de salida organizada.
 - Acción de descarga del archivo GPX.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-05 e IF-08, con el alcance local de I06.1.
 
 #### CU-15 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** descarga autorizada de GPX según el cierre de [I06.1](10_bitacora_de_desarrollo.md#i061--cierre-local-de-archivos-y-gpx).
 
 Se requerirá una operación protegida que compruebe la identidad, vigencia de membresía y condiciones de acceso antes de proporcionar el archivo.
 
@@ -1674,7 +1674,7 @@ Se requerirá una operación protegida que compruebe la identidad, vigencia de m
 
 ### CU-16 · Gestionar información operativa del establecimiento
 
-**Estado:** IMPLEMENTACIÓN LOCAL DE INFORMACIÓN OPERATIVA Y SERVICIOS VERIFICADA — IMÁGENES Y ACCESIBILIDAD GLOBAL PENDIENTES
+**Estado:** IMPLEMENTACIÓN LOCAL DE INFORMACIÓN OPERATIVA Y SERVICIOS VERIFICADA — GALERÍAS INCORPORADAS EN I06.1. REVISIÓN GLOBAL PENDIENTE.
 
 API-151–API-153 e IF-19 están implementadas localmente; el [cierre de I03.5](10_bitacora_de_desarrollo.md#i035--cierre-local-de-gestión-de-establecimientos-y-servicios) delimita permisos, pruebas y dependencias de imágenes.
 
@@ -1735,18 +1735,18 @@ El gestor podrá actualizar únicamente los datos operativos del establecimiento
 
 Entidades conceptuales: establecimiento, información operativa, servicios concretos del establecimiento y recursos de imágenes.
 
-**Tablas y relaciones concretas:** véase el apartado 4 del [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); gestión operativa local implementada, imágenes pendientes.
+**Tablas y relaciones concretas:** véase el apartado 4 del [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); gestión operativa local implementada.
 
 #### CU-16 · Interfaces implicadas
 
 - Área privada de gestión del establecimiento.
 - Consulta y edición de información operativa.
 
-**Diseño y componentes:** véanse IF-19 en [navegación](07_navegacion_e_interfaces.md#35-inventario-de-gestión-de-establecimientos--cu-16cu-22) y el cierre de I03.5; imágenes pendientes.
+**Diseño y componentes:** véanse IF-19 en [navegación](07_navegacion_e_interfaces.md#35-inventario-de-gestión-de-establecimientos--cu-16cu-22) y el cierre de I03.5.
 
 #### CU-16 · Componentes y clases
 
-**Definición técnica:** operaciones protegidas, validación y comprobación del establecimiento asignado implementadas según [API-B05](api/b05_gestion_y_localizacion_de_establecimientos.md#api-b053--gestión-operativa-y-servicios); imágenes pendientes.
+**Definición técnica:** operaciones protegidas, validación y comprobación del establecimiento asignado implementadas según [API-B05](api/b05_gestion_y_localizacion_de_establecimientos.md#api-b053--gestión-operativa-y-servicios).
 
 #### CU-16 · Observaciones y límites
 
@@ -1759,7 +1759,7 @@ Entidades conceptuales: establecimiento, información operativa, servicios concr
 
 ### CU-17 · Gestionar eventos del establecimiento
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** GESTIÓN, PUBLICACIÓN Y CANCELACIÓN COMPLETA DE EVENTOS CON VERIFICACIÓN EN EL ALCANCE LOCAL DE I03.7. IMÁGENES EN I06.1.
 
 | Campo                   | Descripción                                    |
 | ----------------------- | ---------------------------------------------- |
@@ -1828,7 +1828,7 @@ El gestor administrará los eventos de su establecimiento y podrá determinar su
 
 Entidades conceptuales: establecimiento, evento, reserva, usuario, saldo y movimientos de créditos, y recursos de imágenes.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-17 · Interfaces implicadas
 
@@ -1837,11 +1837,11 @@ Entidades conceptuales: establecimiento, evento, reserva, usuario, saldo y movim
 - Acciones de publicación, retirada y cancelación.
 - Consulta del estado del evento y de sus reservas asociadas.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-20, con el alcance local de I03.7.
 
 #### CU-17 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** gestión, publicación y cancelación completa de eventos según el cierre de [I03.7](10_bitacora_de_desarrollo.md#i037--cierre-local-de-gestión-de-eventos-y-salidas-organizadas).
 
 Se requerirán operaciones protegidas de gestión de eventos, validaciones específicas por modalidad y controles transaccionales sobre reservas confirmadas, incluida la conversión a informativo y su coordinación con nuevas reservas.
 
@@ -1864,7 +1864,7 @@ La cancelación completa deberá integrarse de manera consistente con los sistem
 
 ### CU-18 · Gestionar salidas organizadas
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** GESTIÓN, PUBLICACIÓN Y CANCELACIÓN COMPLETA DE SALIDAS CON VERIFICACIÓN EN EL ALCANCE LOCAL DE I03.7. IMÁGENES EN I06.1.
 
 | Campo                   | Descripción                                            |
 | ----------------------- | ------------------------------------------------------ |
@@ -1934,7 +1934,7 @@ Cada salida debe estar vinculada obligatoriamente a una ruta existente y su rese
 
 Entidades conceptuales: establecimiento, salida organizada, ruta, reserva, usuario, saldo, movimientos de créditos e imágenes.
 
-**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-18 · Interfaces implicadas
 
@@ -1943,11 +1943,11 @@ Entidades conceptuales: establecimiento, salida organizada, ruta, reserva, usuar
 - Selección de ruta.
 - Acciones de publicación, retirada y cancelación.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-21, con el alcance local de I03.7.
 
 #### CU-18 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** gestión, publicación y cancelación completa de salidas según el cierre de [I03.7](10_bitacora_de_desarrollo.md#i037--cierre-local-de-gestión-de-eventos-y-salidas-organizadas).
 
 Se requerirán operaciones de gestión de salidas, validación de rutas asociadas, control de permisos y protección de condiciones esenciales cuando existan reservas confirmadas.
 
@@ -1968,7 +1968,7 @@ Se requerirán operaciones de gestión de salidas, validación de rutas asociada
 
 ### CU-19 · Crear y gestionar rutas del establecimiento
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** GESTIÓN LOCAL DE RUTAS Y PUNTOS CON VERIFICACIÓN EN EL ALCANCE LOCAL DE I03.6. IMÁGENES Y GPX EN I06.1.
 
 | Campo                   | Descripción                                                    |
 | ----------------------- | -------------------------------------------------------------- |
@@ -2038,7 +2038,7 @@ Las rutas creadas por un gestor permanecen inicialmente fuera del catálogo púb
 
 Entidades conceptuales: ruta, establecimiento, puntos del recorrido, imágenes, archivo GPX, salida organizada y reservas relacionadas.
 
-**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-19 · Interfaces implicadas
 
@@ -2047,11 +2047,11 @@ Entidades conceptuales: ruta, establecimiento, puntos del recorrido, imágenes, 
 - Edición de puntos ordenados del recorrido.
 - Gestión de imágenes y archivos GPX.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-22, con el alcance local de I03.6.
 
 #### CU-19 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** gestión local de rutas y puntos según el cierre de [I03.6](10_bitacora_de_desarrollo.md#i036--cierre-local-de-gestión-de-rutas). I06.1 incorpora imágenes y GPX.
 
 Se requerirán operaciones de gestión de rutas, validación de datos y archivos, comprobación de la responsabilidad actual sobre la ruta y protección de recorridos vinculados a salidas con reservas confirmadas.
 
@@ -2238,7 +2238,7 @@ También permite cancelar administrativamente una reserva individual cuando exis
 
 Entidades conceptuales: establecimiento, usuario, evento, salida organizada, bloque de aparcamiento, reserva, saldo y movimientos de créditos.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-21 · Interfaces implicadas
 
@@ -2246,11 +2246,11 @@ Entidades conceptuales: establecimiento, usuario, evento, salida organizada, blo
 - Información de participantes.
 - Acción de cancelación administrativa individual.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-24, con el alcance local de I05.5.
 
 #### CU-21 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** consulta de reservas y participantes según el cierre de [I05.5](10_bitacora_de_desarrollo.md#i055--cierre-local-de-consultas-de-reservas-y-participantes). La cancelación administrativa se incorporó en I05.6.
 
 Se requerirán consultas protegidas por establecimiento, controles sobre el acceso a datos personales y operaciones consistentes de cancelación individual y devolución de créditos.
 
@@ -2268,7 +2268,7 @@ Se requerirán consultas protegidas por establecimiento, controles sobre el acce
 
 ### CU-22 · Gestionar créditos promocionales del establecimiento
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** CONSULTA DE SALDO Y TRANSFERENCIAS PROMOCIONALES CON VERIFICACIÓN EN EL ALCANCE LOCAL DE I04.5.
 
 | Campo                   | Descripción                                                                  |
 | ----------------------- | ---------------------------------------------------------------------------- |
@@ -2337,7 +2337,7 @@ Los créditos promocionales pertenecen al establecimiento y son independientes d
 
 Entidades conceptuales: establecimiento, cuenta de usuario, saldo promocional, saldo personal y movimientos de créditos.
 
-**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-22 · Interfaces implicadas
 
@@ -2346,11 +2346,11 @@ Entidades conceptuales: establecimiento, cuenta de usuario, saldo promocional, s
 - Formulario de transferencia de créditos.
 - Presentación del resultado y saldo actualizado.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-25, con el alcance local de I04.5.
 
 #### CU-22 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** consulta de saldo y transferencias promocionales según el cierre de [I04.5](10_bitacora_de_desarrollo.md#i045--cierre-local-de-ajustes-y-transferencias-promocionales).
 
 La implementación requerirá operaciones protegidas de consulta y transferencia, validación de saldos, comprobación del establecimiento autorizado y una actualización consistente de los saldos de origen y destino.
 
@@ -2533,7 +2533,7 @@ Incluye la asignación, modificación y retirada del rol administrativo de cada 
 
 Entidades conceptuales: cuenta de usuario, rol administrativo, establecimiento, asignación de gestor, reserva y movimientos de créditos.
 
-**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** véase el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-24 · Interfaces implicadas
 
@@ -2542,11 +2542,11 @@ Entidades conceptuales: cuenta de usuario, rol administrativo, establecimiento, 
 - Gestión de roles y asignaciones.
 - Acciones de activación y desactivación.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-27, con el alcance local de I06.4.
 
 #### CU-24 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** desactivación completa de cuentas según el cierre de [I06.4](10_bitacora_de_desarrollo.md#i064--cierre-local-de-desactivación-completa-de-cuentas). I02 cubre roles, asignaciones y reactivación.
 
 Se requerirán operaciones protegidas de administración de cuentas y roles, validación de asignaciones y aplicación inmediata de las restricciones de acceso derivadas de los cambios.
 
@@ -2563,13 +2563,13 @@ La desactivación de cuentas deberá coordinarse con las operaciones de reservas
 - Los gestores no podrán administrar las cuentas de otros usuarios.
 - Solo el administrador general podrá gestionar roles y asignaciones. Los cambios relevantes se conservarán mediante la trazabilidad de R12, sin un historial independiente de asignaciones ni un sistema de múltiples roles.
 - La recuperación de credenciales y la eliminación definitiva de cuentas no se incorporan mediante este caso.
-- La protección de administradores no impide actualizar el perfil ordinario ni cambiar la contraseña mediante CU-08. La preparación segura del primer administrador general sigue pendiente y no se habilita mediante el registro público.
+- La protección de administradores no impide actualizar el perfil ordinario ni cambiar la contraseña mediante CU-08. La asignación inicial del rol se realizó manualmente en Development y excepcionalmente en Production, fuera del registro público.
 
 ---
 
 ### CU-25 · Confirmar activaciones y renovaciones de membresía
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** CONFIRMACIÓN DE ACTIVACIONES Y RENOVACIONES CON VERIFICACIÓN EN EL ALCANCE LOCAL DE I04.3.
 
 | Campo                   | Descripción                                        |
 | ----------------------- | -------------------------------------------------- |
@@ -2638,7 +2638,7 @@ La confirmación establece o amplía el periodo de vigencia de la membresía y d
 
 Entidades conceptuales: usuario, solicitud de membresía, membresía, saldo y movimientos de créditos.
 
-**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-25 · Interfaces implicadas
 
@@ -2646,11 +2646,11 @@ Entidades conceptuales: usuario, solicitud de membresía, membresía, saldo y mo
 - Listado de solicitudes pendientes.
 - Consulta y confirmación de solicitudes.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-28, con el alcance local de I04.3.
 
 #### CU-25 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** confirmación de activaciones y renovaciones según el cierre de [I04.3](10_bitacora_de_desarrollo.md#i043--cierre-local-de-confirmación-de-membresías).
 
 Se requerirán operaciones protegidas para consultar y confirmar solicitudes, calcular fechas de vigencia e integrar las asignaciones de créditos correspondientes.
 
@@ -2671,7 +2671,7 @@ En activación inicial o tras caducar, los días de confirmación cuentan comple
 
 ### CU-26 · Realizar ajustes administrativos de créditos
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** AJUSTES ADMINISTRATIVOS DE CRÉDITOS CON VERIFICACIÓN EN EL ALCANCE LOCAL DE I04.5.
 
 | Campo                   | Descripción                                  |
 | ----------------------- | -------------------------------------------- |
@@ -2742,7 +2742,7 @@ Cada ajuste constituye una operación independiente que debe justificarse, confi
 
 Entidades conceptuales: cuenta de usuario, establecimiento, saldo personal, saldo promocional y movimientos de créditos.
 
-**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-26 · Interfaces implicadas
 
@@ -2751,11 +2751,11 @@ Entidades conceptuales: cuenta de usuario, establecimiento, saldo personal, sald
 - Formularios diferenciados de incremento y reducción.
 - Confirmación previa de ajustes.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-29, con el alcance local de I04.5.
 
 #### CU-26 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** ajustes administrativos de créditos según el cierre de [I04.5](10_bitacora_de_desarrollo.md#i045--cierre-local-de-ajustes-y-transferencias-promocionales).
 
 Se requerirán operaciones administrativas protegidas, validación de saldos y justificaciones, confirmación expresa y registro consistente de movimientos.
 
@@ -2775,7 +2775,7 @@ Cada movimiento conserva su saldo resultante; el movimiento, la actualización d
 
 ### CU-27 · Administrar rutas y su publicación oficial
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** GESTIÓN CENTRAL Y PUBLICACIÓN DE RUTAS CON VERIFICACIÓN EN EL ALCANCE LOCAL DE I03.6. IMÁGENES Y GPX EN I06.1.
 
 | Campo                   | Descripción                                |
 | ----------------------- | ------------------------------------------ |
@@ -2848,7 +2848,7 @@ La primera publicación de una ruta creada por un establecimiento transferirá p
 
 Entidades conceptuales: ruta, establecimiento de origen, puntos del recorrido, imágenes, archivo GPX, salida organizada y reservas relacionadas.
 
-**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-27 · Interfaces implicadas
 
@@ -2858,11 +2858,11 @@ Entidades conceptuales: ruta, establecimiento de origen, puntos del recorrido, i
 - Gestión de archivos GPX y descarga directa para revisión administrativa según API-183.
 - Acciones de publicación y retirada.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-30, con el alcance local de I03.6.
 
 #### CU-27 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** gestión central y publicación de rutas según el cierre de [I03.6](10_bitacora_de_desarrollo.md#i036--cierre-local-de-gestión-de-rutas). I06.1 incorpora imágenes y GPX.
 
 Se requerirán operaciones globales de gestión, validación de rutas y archivos, control de publicación y protección de los recorridos afectados por reservas confirmadas.
 
@@ -2883,7 +2883,7 @@ Asociar una ruta no publicada a una salida también exige recorrido completo y c
 
 ### CU-28 · Gestionar el catálogo global de merchandising
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** GESTIÓN ADMINISTRATIVA DE MERCHANDISING CON VERIFICACIÓN EN EL ALCANCE LOCAL DE I03.8. IMÁGENES EN I06.1.
 
 | Campo                   | Descripción                                   |
 | ----------------------- | --------------------------------------------- |
@@ -2957,7 +2957,7 @@ Entidades conceptuales: producto de merchandising y recursos de imágenes asocia
 
 Las categorías serán valores predefinidos, sin requerir una entidad administrativa independiente.
 
-**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); implementación pendiente.
+**Tablas y relaciones concretas:** definidas en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional).
 
 #### CU-28 · Interfaces implicadas
 
@@ -2967,11 +2967,11 @@ Las categorías serán valores predefinidos, sin requerir una entidad administra
 - Gestión de imágenes.
 - Acciones de publicación y retirada.
 
-**Diseño y componentes:** véase 2.5; implementación pendiente.
+**Diseño y componentes:** IF-31, con el alcance local de I03.8.
 
 #### CU-28 · Componentes y clases
 
-**Definición técnica:** PENDIENTE.
+**Implementación local:** gestión administrativa de merchandising según el cierre de [I03.8](10_bitacora_de_desarrollo.md#i038--cierre-local-de-administración-de-merchandising). I06.1 incorpora las galerías.
 
 Se requerirán operaciones administrativas protegidas, validación de productos e imágenes, tratamiento adecuado de importes decimales y control del estado de publicación.
 
@@ -2993,7 +2993,7 @@ Las imágenes pueden reutilizarse entre contenidos. Cada asociación conserva pr
 
 ### CU-29 · Consultar el registro de trazabilidad
 
-**Estado:** DEFINIDO FUNCIONALMENTE — IMPLEMENTACIÓN PENDIENTE
+**Estado:** CONSULTA DEL REGISTRO DE TRAZABILIDAD CON VERIFICACIÓN EN EL ALCANCE LOCAL DE I06.3.
 
 | Campo                   | Descripción                           |
 | ----------------------- | ------------------------------------- |

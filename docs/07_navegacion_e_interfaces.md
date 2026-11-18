@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** DISEÑO PREVIO DE NAVEGACIÓN E INTERFACES CERRADO Y APROBADO — INVENTARIO IF-01–IF-34, MAPAS DE NAVEGACIÓN Y DISEÑO VISUAL REPRESENTATIVO DOCUMENTADOS — CONCRECIONES DE IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** DISEÑO PREVIO APROBADO — INVENTARIO IF-01–IF-34 — IMPLEMENTACIÓN VERIFICADA POR INCREMENTOS. REVISIÓN VISUAL Y ACCESIBILIDAD GLOBAL PENDIENTES.
 
 Este documento define progresivamente la navegación, organización funcional, interfaces y sistema visual de CafeRacer.
 
@@ -10,7 +10,7 @@ Su objetivo es proporcionar una referencia estable para implementar el frontend 
 
 El cierre documental del 01/11/2026 registra la aprobación definitiva por el autor de ambos mapas de navegación y del diseño visual representativo realizado en Figma. Se distinguen las decisiones funcionales confirmadas, los valores utilizados en las maquetas, los recursos gráficos provisionales y las concreciones técnicas y verificaciones todavía pendientes. Las maquetas actuales constituyen la referencia visual previa a la implementación.
 
-La existencia de este documento no acredita por sí sola interfaces implementadas, pruebas ejecutadas ni funcionalidades verificadas. La materialización del listado público en I01.3 se describe en [3.11 de arquitectura](06_arquitectura.md#311-listado-público-de-i013), con alcance parcial de IF-02. I01.4 incorpora la [ficha pública IF-03](06_arquitectura.md#312-ficha-pública-react-de-i014) con datos, servicios y estados de la API existente, adaptando la maqueta sin recursos ilustrativos ni accesos futuros. Las [evidencias de I01.4 y sus límites](10_bitacora_de_desarrollo.md#i014--ficha-pública-react-de-establecimiento) distinguen pruebas controladas y lectura SQL/HTTP/React real en jsdom. I01.5 añade la [verificación del recorrido con PostgreSQL independiente y Chrome real](10_bitacora_de_desarrollo.md#i015--integración-y-pruebas-del-recorrido-público), con comprobaciones focalizadas de escritorio/móvil, fuentes, semántica y teclado. I05.1 incorpora el alcance local de consulta y gestión de aparcamiento de [IF-18](#86-familia-6--aparcamiento-privado) e [IF-23](#87-familia-7--gestión-local). I05.4 añade confirmación y consumo desde IF-18 según su cierre local. Permanecen la revisión estética definitiva, accesibilidad completa, CLS, imágenes; [I05.6](10_bitacora_de_desarrollo.md#i056--cierre-local-de-cancelaciones-y-reintegros) incorpora las cancelaciones individuales y de aparcamiento; I03.1 añade portada IF-01 y proximidad de IF-02 según su [cierre local](10_bitacora_de_desarrollo.md#i031--cierre-local-de-portada-pública-y-búsqueda-por-proximidad), sin completar I03 ni la revisión global; estas implementaciones no modifican el diseño aprobado.
+El [seguimiento de implementación](08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación) delimita las interfaces verificadas en local. I01–I03 cubren la consulta pública, la identidad y la gestión de contenidos. I04 e I05 añaden membresías, créditos y reservas. I06.1 incorpora galerías y GPX con comprobaciones manuales en Development, I06.3 la consulta de auditoría IF-32 y los dashboards IF-33 e IF-34, e I06.4 la desactivación completa desde IF-27. Las pruebas por interfaz y las observaciones puntuales en navegador conservan su alcance. Siguen pendientes la revisión visual detallada, la comprobación responsive global y la evaluación completa de accesibilidad.
 
 ---
 
@@ -122,7 +122,7 @@ Este inventario registra las vistas, ámbitos funcionales, secciones, formulario
 - Las fichas públicas de establecimientos, rutas, eventos, salidas y productos se comparten entre visitantes y usuarios autenticados. Sus acciones se adaptarán a autenticación, membresía y permisos; la autorización efectiva seguirá correspondiendo al backend.
 - Las confirmaciones, errores y resultados no originan automáticamente nuevas páginas: podrán resolverse mediante estados o componentes, cuya presentación queda pendiente.
 
-Las vistas e integraciones descritas a continuación están acordadas. El apartado 4 concreta áreas, rutas principales, accesos y navegación contextual; 5 y 6 desarrollan recorridos y layouts; 7 y 8 establecen identidad visual y patrones funcionales. Los apartados 9 y 10 completan el diseño general responsive, de accesibilidad y estados. Las maquetas representativas completan el diseño visual previo según 11.2; la materialización técnica y las pruebas siguen pendientes.
+Las vistas e integraciones descritas a continuación están acordadas. El apartado 4 concreta áreas, rutas principales, accesos y navegación contextual; 5 y 6 desarrollan recorridos y layouts; 7 y 8 establecen identidad visual y patrones funcionales. Los apartados 9 y 10 completan el diseño general responsive, de accesibilidad y estados. Las maquetas representativas completan el diseño visual previo según 11.2; el seguimiento por incremento registra su implementación y las pruebas ejecutadas.
 
 Dentro de la misma SPA se diferencian tres espacios funcionales privados, junto con la consulta pública ya inventariada:
 
@@ -218,15 +218,15 @@ IF-19–IF-25 identifican ámbitos de consulta, listados, formularios y acciones
 | IF-25 | Gestión de créditos promocionales | [CU-22](04_casos_de_uso.md#cu-22--gestionar-créditos-promocionales-del-establecimiento) | R04F01, R04F04, R04F05 | Consulta de saldo e historial promocionales; formulario de transferencia con beneficiario, cantidad y motivo o concepto; presentación del resultado y saldo actualizado. No incluye ajustes administrativos de saldo. |
 | IF-33 | Dashboard del establecimiento | CU-17, CU-18, CU-20, CU-21, CU-22 | R07F03, R08F03, R09F03, R10F03, R04F01 | Resúmenes de próximos eventos y salidas, reservas futuras confirmadas, próximos bloques y saldo promocional; listados breves de actividades y bloques y accesos a crear eventos, salidas y bloques. Datos limitados al establecimiento autorizado; desarrollo en 8.7. |
 
-**Implementación local de I03.5:** [IF-19](../frontend/src/features/management/OperationalInfoPage/OperationalInfoPage.jsx), en `/gestion/establecimientos/:establecimientoId/informacion`, consulta y edita horarios, contacto, avisos y disponibilidad de servicios en el ámbito autorizado. Las imágenes permanecen pendientes de API-B11. La [verificación integrada](10_bitacora_de_desarrollo.md#i035--cierre-local-de-gestión-de-establecimientos-y-servicios) no acredita accesibilidad global ni IF-33.
+**Implementación local de I03.5:** [IF-19](../frontend/src/features/management/OperationalInfoPage/OperationalInfoPage.jsx), en `/gestion/establecimientos/:establecimientoId/informacion`, consulta y edita horarios, contacto, avisos y disponibilidad de servicios en el ámbito autorizado. La gestión de imágenes se incorporó después en I06.1. La [verificación integrada](10_bitacora_de_desarrollo.md#i035--cierre-local-de-gestión-de-establecimientos-y-servicios) no acredita accesibilidad global ni IF-33.
 
 La Agenda pública unificada no unifica las operaciones administrativas de eventos y salidas: IF-20 e IF-21 conservan sus respectivos formularios, modalidades, datos y restricciones. Para seleccionar la ruta de una salida, el gestor podrá utilizar rutas publicadas del catálogo o rutas no publicadas que continúen bajo gestión de su establecimiento, con recorrido completo y correctamente ordenado; la selección respetará el ámbito autorizado de cada actor.
 
-**Estado local de I03.7:** [IF-20](../frontend/src/features/management/ManagedEventsPage/ManagedEventsPage.jsx) e [IF-21](../frontend/src/features/management/ManagedRidesPage/ManagedRidesPage.jsx) implementan consulta, creación, edición y acciones de publicación, retirada y cancelación completa en el ámbito autorizado, con integración de Agenda y fichas públicas. La [bitácora](10_bitacora_de_desarrollo.md#i037--cierre-local-de-gestión-de-eventos-y-salidas-organizadas) recoge evidencias y límites; imágenes y GPX permanecen pendientes; las cancelaciones individuales se incorporan después en I05.6; las confirmaciones se incorporan después en I05.2 e I05.3.
+**Estado local de I03.7:** [IF-20](../frontend/src/features/management/ManagedEventsPage/ManagedEventsPage.jsx) e [IF-21](../frontend/src/features/management/ManagedRidesPage/ManagedRidesPage.jsx) implementan consulta, creación, edición y acciones de publicación, retirada y cancelación completa en el ámbito autorizado, con integración de Agenda y fichas públicas. La [bitácora](10_bitacora_de_desarrollo.md#i037--cierre-local-de-gestión-de-eventos-y-salidas-organizadas) recoge evidencias y límites; I06.1 incorpora las galerías y la descarga de GPX desde la salida autorizada; las cancelaciones individuales se incorporan después en I05.6; las confirmaciones se incorporan después en I05.2 e I05.3.
 
 La retirada de publicación y la cancelación completa son acciones distintas. La retirada conserva el recurso y su historial y respeta la protección de reservas futuras confirmadas; la cancelación gestiona las reservas afectadas y las devoluciones de créditos cuando correspondan. Las reglas completas permanecen en CU-17, CU-18 y CU-20. La cancelación individual de IF-24 se mantiene diferenciada de la cancelación completa del recurso.
 
-**Estado local de I03.6:** IF-22 permite consultar, crear y editar datos generales y puntos cuando corresponde, con protección de borradores; imágenes y GPX siguen pendientes de API-B11. La evidencia y sus límites constan en la [bitácora](10_bitacora_de_desarrollo.md#i036--cierre-local-de-gestión-de-rutas).
+**Estado local de I03.6:** IF-22 permite consultar, crear y editar datos generales y puntos cuando corresponde, con protección de borradores; I06.1 incorpora la gestión de imágenes y GPX. La evidencia y sus límites constan en la [bitácora](10_bitacora_de_desarrollo.md#i036--cierre-local-de-gestión-de-rutas).
 
 IF-22 no incorpora la publicación oficial de rutas como operación del gestor. Esta corresponde exclusivamente al administrador general en CU-27; la primera publicación transfiere permanentemente la responsabilidad a la administración central y una retirada posterior no devuelve la gestión al establecimiento original. La administración global y la publicación oficial se recogen en IF-30.
 
@@ -271,7 +271,7 @@ IF-29 distingue los ajustes de las transferencias promocionales de IF-25. Cada a
 
 **Precisión posterior aprobada en API-B13, 03/11/2026:** IF-30 permite al administrador general autenticado y activo descargar el GPX asociado a cualquier ruta para revisarlo antes de publicar, sin membresía, mediante el endpoint directo de API-183. No altera la ruta, los permisos del gestor ni la descarga desde salidas, que conserva membresía obligatoria.
 
-**Estado local de I03.6:** IF-30 implementa consulta y creación central, edición de datos y puntos, publicación y retirada; imágenes y operaciones GPX permanecen pendientes de API-B11.
+**Estado local de I03.6:** IF-30 implementa consulta y creación central, edición de datos y puntos, publicación y retirada; I06.1 añade las galerías y las operaciones GPX.
 
 IF-30 conserva la protección del recorrido y del GPX cuando la ruta está asociada a una salida no finalizada con reservas confirmadas, también frente al administrador general. La primera publicación transfiere permanentemente la responsabilidad a gestión central; la retirada conserva esa responsabilidad y las relaciones históricas. No se crea un sistema independiente de solicitudes de publicación, modificación o retirada.
 
@@ -295,7 +295,7 @@ Las tablas de 3.2–3.6 cubren CU-01–CU-29 mediante IF-01–IF-32 y las accion
 
 [SEGUIMIENTO DE CONCRECIONES]
 
-Las 16 maquetas de 11.2 representan 12 interfaces distintas y los patrones de las ocho familias; no sustituyen ni reducen el inventario funcional de 34 interfaces. No se requiere maquetar las restantes antes de implementar. Permanecen pendientes:
+Las 16 maquetas de 11.2 representan 12 interfaces distintas y los patrones de las ocho familias; no sustituyen ni reducen el inventario funcional de 34 interfaces. No se requiere maquetar las restantes antes de implementar. Al aprobarse el diseño se identificaron las siguientes concreciones para la implementación:
 
 - Las rutas secundarias de detalle, creación y edición cuya separación en páginas todavía no se ha cerrado; la composición visual detallada de menús y los mecanismos concretos de cambio entre espacios.
 - La traducción a componentes reales de los layouts y patrones diseñados, la materialización de la tipografía y los tokens aprobados en 7 y los recursos gráficos definitivos. El filtro visual de Agenda está representado conforme a P-04, sin añadir otros filtros.
@@ -307,11 +307,11 @@ Las 16 maquetas de 11.2 representan 12 interfaces distintas y los patrones de la
 
 La recuperación de contraseña continúa pendiente de decisión funcional y no se incorpora al inventario confirmado. Se conservan «Agenda» y «Mi cuenta» como entradas de navegación acordadas, sin introducir terminología de marca adicional.
 
-El inventario y el diseño documental funcional y técnico de navegación están definidos, con N-03 y N-04 revisadas por P-03. Los apartados 5–10 documentan REC-01–REC-10, L-01–L-06, V-01–V-05, P-01–P-04, RD-01, AC-01 y EI-01. El diseño previo queda cerrado y aprobado; permanecen pendientes su materialización, los ajustes técnicos y las verificaciones asignadas a implementación y pruebas. El cierre no acredita funcionalidades implementadas ni pruebas ejecutadas.
+El inventario y el diseño documental funcional y técnico de navegación están definidos, con N-03 y N-04 revisadas por P-03. Los apartados 5–10 documentan REC-01–REC-10, L-01–L-06, V-01–V-05, P-01–P-04, RD-01, AC-01 y EI-01. El [seguimiento de implementación](08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación) recoge posteriormente la materialización y las pruebas de los recorridos, incluidos IF-17 e IF-24 en I05.5–I05.6.
 
 ## 4. Áreas, rutas y mapa de navegación
 
-**Estado:** DISEÑO DOCUMENTAL FUNCIONAL Y TÉCNICO DE NAVEGACIÓN CERRADO — MAPAS APROBADOS DEFINITIVAMENTE — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** DISEÑO DOCUMENTAL FUNCIONAL Y TÉCNICO DE NAVEGACIÓN CERRADO — MAPAS APROBADOS DEFINITIVAMENTE — NAVEGACIÓN IMPLEMENTADA POR INCREMENTOS. REVISIÓN TRANSVERSAL PENDIENTE.
 
 ### 4.1. Criterios y arquitectura de navegación
 
@@ -331,7 +331,7 @@ La protección de formularios con modificaciones pendientes utilizará `useBlock
 
 Los segmentos estáticos utilizan los nombres acordados en las tablas. Los parámetros de recurso conservan sus nombres actuales, como `:establecimientoId`, `:rutaId`, `:eventoId`, `:salidaId` y `:productoId`, y utilizarán los identificadores numéricos de las entidades basados en las claves primarias `BIGINT` del [modelo de datos](05_modelo_de_datos.md#421-identidad-de-los-registros). Este criterio se aplica a las rutas públicas, personales cuando corresponda, de gestión y de administración. No se introducirán slugs, columnas ni mecanismos alternativos de generación de identificadores para las rutas iniciales. Las tablas definen el diseño de navegación y no son contratos de API; la preparación parcial de `/` y del estado de URL inexistente se registra en [3.9 de arquitectura](06_arquitectura.md#39-preparación-parcial-de-i003-navegación-y-proveedores), sin acreditar las interfaces funcionales completas.
 
-La validación de los identificadores y la autorización sobre el recurso corresponden al backend, independientemente de que el valor sea numérico o figure en una URL válida. Durante la implementación JavaScript deberá evitarse la pérdida de precisión al tratar valores `BIGINT`; API-05/API-19 definen su representación decimal como string; su aplicación y comprobación siguen pendientes, sin modificar el modelo de datos.
+La validación de los identificadores y la autorización sobre el recurso corresponden al backend, independientemente de que el valor sea numérico o figure en una URL válida. Durante la implementación JavaScript deberá evitarse la pérdida de precisión al tratar valores `BIGINT`; API-05/API-19 definen su representación decimal como string; I06.3 verifica esta representación en las consultas de auditoría y dashboards.
 
 React y Express mantienen el mismo origen web. `/api/*` queda reservado para el backend y los recursos estáticos conservan su entrega propia. El fallback de la SPA deberá permitir acceso directo y recarga de rutas del frontend sin sustituir respuestas de la API por HTML ni capturar recursos estáticos. Su configuración y comprobación real permanecen pendientes conforme a AT-13.
 
@@ -427,7 +427,7 @@ El acceso privado sin sesión válida conduce a `/iniciar-sesion` con el paráme
 
 Tras autenticarse, se podrá volver al destino original si continúa existiendo y el usuario está autorizado. **Volver al destino no ejecuta automáticamente la operación pendiente:** reservas, ajustes, transferencias y demás operaciones sensibles deben iniciarse o confirmarse expresamente conforme a sus casos de uso. No se reproducen mutaciones como efecto de una redirección o de recuperar la sesión.
 
-Los cambios de sesión, rol, asignación de establecimiento, membresía o estado de cuenta deberán reflejarse en las opciones y accesos disponibles. I02 implementa la revalidación de entrada, navegación por sesión y limpieza de caché privada al perder o cambiar identidad, rol o asignación, conforme a AT-14. La integración de membresías y recursos todavía no implementados permanece pendiente.
+Los cambios de sesión, rol, asignación de establecimiento, membresía o estado de cuenta deberán reflejarse en las opciones y accesos disponibles. I02 implementa la revalidación de entrada, navegación por sesión y limpieza de caché privada al perder o cambiar identidad, rol o asignación, conforme a AT-14. I05 integra los controles de acceso y membresía de reservas, e I06.1 los de descarga de GPX.
 
 ### 4.7. Acceso protegido y estados especiales
 
@@ -444,7 +444,7 @@ Se mantienen R02F01–R02F06, las restricciones de titularidad y ámbito de [act
 | Recurso inexistente o no disponible públicamente | No mostrar como contenido público recursos inexistentes, inactivos cuando corresponda, retirados o no publicados; no revelar información protegida. |
 | URL inexistente | Presentar un tratamiento de página no encontrada, sin confundirlo con falta de sesión o de permisos. |
 
-Las reservas de salidas y eventos exclusivos y las descargas GPX ordinarias requieren membresía activa según sus propias reglas; la revisión administrativa directa conserva la excepción de IF-30; no es un requisito general de las fichas públicas ni del aparcamiento privado. La expiración posterior de membresía conserva las reservas exclusivas ya confirmadas conforme a CU-14. EI-01 define el tratamiento común de estos estados en 10.3, con mensajes y materialización en componentes reales pendientes de implementación, sin añadir endpoints, códigos HTTP ni implementación de guards.
+Las reservas de salidas y eventos exclusivos y las descargas GPX ordinarias requieren membresía activa según sus propias reglas; la revisión administrativa directa conserva la excepción de IF-30; no es un requisito general de las fichas públicas ni del aparcamiento privado. La expiración posterior de membresía conserva las reservas exclusivas ya confirmadas conforme a CU-14. EI-01 define el tratamiento común de estos estados en 10.3. Las comprobaciones de acceso a reservas y archivos se delimitan en I05 e I06.1.
 
 La diferenciación funcional de cuenta desactivada en operaciones privadas no implica revelar ese motivo en un intento público de inicio de sesión. IF-12 aplica el rechazo genérico definido en [8.4](#84-familia-4--registro-y-autenticación) y API-61; el backend mantiene las comprobaciones y los efectos de CU-24.
 
@@ -468,7 +468,7 @@ Ambas páginas y sus SVG están aprobados como representación de las rutas y pe
 
 ## 5. Recorridos principales por actor
 
-**Estado:** REC-01–REC-10 DOCUMENTADOS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** REC-01–REC-10 DOCUMENTADOS — RECORRIDOS EJECUTADOS Y LÍMITES EN EL SEGUIMIENTO POR INCREMENTO.
 
 Los recorridos siguientes concretan transiciones entre las interfaces del apartado 3 y las rutas del apartado 4. Son representativos de los cinco actores funcionales y reutilizan los [casos de uso](04_casos_de_uso.md) y su [trazabilidad RFTP](03_requisitos_rftp.md); los resultados descritos son los previstos, sin acreditar ejecución. Las reglas completas siguen en esas fuentes y en [actores y permisos](02_actores_y_permisos.md).
 
@@ -536,7 +536,7 @@ La comprobación de sesión, su ausencia o expiración, la cuenta desactivada, e
 
 **Alternativas y restricciones:** la membresía activa es obligatoria para reservar incluso con coste cero. Se comprueban publicación, establecimiento, plazo, capacidad, duplicidad y saldo, además de la vigencia al confirmar. La descarga exige autorización propia y membresía activa en ese momento; no deriva automáticamente de tener reserva ni publica una ruta fuera del catálogo. Si no existe GPX, continúa la consulta sin descarga. No se genera un archivo automáticamente ni se permite eludir el control mediante una URL directa.
 
-**Implementación local de I05.3:** IF-08 permite revisar y confirmar una plaza con membresía activa, regresar tras autenticación y consultar el resultado incierto sin repetir el POST. Las plazas y créditos se actualizan; la consulta de IF-17 se incorpora después en I05.5; la cancelación individual se incorpora después en I05.6 y la descarga GPX sigue pendiente. Las [evidencias](10_bitacora_de_desarrollo.md#i053--cierre-local-de-reservas-de-salidas-organizadas) distinguen HTTP simulado de integración real.
+**Implementación local de I05.3:** IF-08 permite revisar y confirmar una plaza con membresía activa, regresar tras autenticación y consultar el resultado incierto sin repetir el POST. Las plazas y créditos se actualizan; la consulta de IF-17 se incorpora después en I05.5; la cancelación individual se incorpora después en I05.6. I06.1 incorpora la descarga autorizada de GPX. Las [evidencias](10_bitacora_de_desarrollo.md#i053--cierre-local-de-reservas-de-salidas-organizadas) distinguen HTTP simulado de integración real.
 
 **Trazabilidad:** CU-03, CU-04, CU-12 y CU-15; R06F01, R06F02, R06F05, R08F01, R08F02, R10F01, R10F02 y R04F06.
 
@@ -620,7 +620,7 @@ La comprobación de sesión, su ausencia o expiración, la cuenta desactivada, e
 
 ## 6. Layouts y navegación compartida
 
-**Estado:** L-01–L-06 CONFIRMADAS Y DOCUMENTADAS — ESTRUCTURA PÚBLICA PARCIAL EN I01.3; RESTO DE IMPLEMENTACIÓN Y VERIFICACIÓN PENDIENTES.
+**Estado:** L-01–L-06 CONFIRMADAS Y DOCUMENTADAS — LAYOUTS PÚBLICOS Y PRIVADOS EN USO. REVISIÓN VISUAL GLOBAL PENDIENTE.
 
 Se define la estructura común de las áreas, coherente con las interfaces y rutas de 3 y 4. Según [AT-13, AT-14 y AT-15](06_arquitectura.md#34-at-13--renderizado-y-enrutamiento-del-frontend), se utilizarán React Router Data Mode, rutas anidadas, organización por funcionalidades y elementos reutilizables; la migración a `createBrowserRouter` y `RouterProvider` está implementada y verificada localmente. Estas decisiones no fijan todavía carpetas, nombres o inventario definitivo de componentes React, endpoints ni rutas adicionales.
 
@@ -683,7 +683,7 @@ L-01–L-06 concretan estructura y responsabilidades y se complementan con la ba
 
 ## 7. Identidad visual y componentes
 
-**Estado:** V-01–V-05 DOCUMENTADAS — FUNDAMENTOS CSS Y FUENTES INCORPORADOS EN I00.3 — CATÁLOGO DE COMPONENTES, PANTALLAS Y VALIDACIÓN VISUAL PENDIENTES.
+**Estado:** V-01–V-05 DOCUMENTADAS — FUNDAMENTOS CSS Y FUENTES INCORPORADOS EN I00.3 — COMPONENTES Y PANTALLAS INCORPORADOS POR INCREMENTOS. VALIDACIÓN VISUAL GLOBAL PENDIENTE.
 
 La referencia visual aprobada es el diseño editable de Figma y sus exportaciones, localizados en 11.2. La página «00 · Guía visual» reúne fundamentos y biblioteca. Las decisiones siguientes concretan AT-15 para la parte pública, «Mi cuenta», gestión y administración, sin acreditar CSS ni componentes implementados. Se distinguen las referencias históricas de las maquetas de las concreciones posteriores aprobadas para implementación, que prevalecen donde revisan expresamente aquellas referencias. Se conserva el resto del diseño aprobado; sus ajustes durante el desarrollo deberán estar justificados y comprobados.
 
@@ -938,7 +938,7 @@ La escala orienta el uso y no constituye una restricción absoluta para casos es
 
 ## 8. Diseño funcional de las pantallas
 
-**Estado:** OCHO FAMILIAS CON DISEÑO VISUAL REPRESENTATIVO ELABORADO — P-01–P-04 REGISTRADAS — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** OCHO FAMILIAS CON DISEÑO VISUAL REPRESENTATIVO ELABORADO — P-01–P-04 REGISTRADAS — PANTALLAS IMPLEMENTADAS POR INCREMENTOS. REVISIÓN VISUAL GLOBAL PENDIENTE.
 
 Las familias agrupan patrones reutilizables para IF-01–IF-34; no equivalen a ocho pantallas únicas ni fijan el número final de páginas. Se aplican L-01–L-06 y V-01–V-05. El inventario del apartado 3 mantiene la trazabilidad exacta con [RFTP](03_requisitos_rftp.md#3-requisitos-rftp) y [casos de uso](04_casos_de_uso.md#5-especificación-detallada-de-casos-de-uso); aquí se concretan presentación, agrupaciones y relaciones sin repetir todas sus reglas.
 
@@ -967,11 +967,11 @@ Los campos y relaciones proceden del [modelo lógico-relacional](05_modelo_de_da
 
 **Implementación local de proximidad en I03.1:** IF-02 incorpora «Buscar cerca de mí» y un resultado con distancia geográfica aproximada y enlace a IF-03. Solicita ubicación solo al activar el control, calcula localmente y mantiene el listado manual y su orden ante denegación, fallo o vacío. La posición no se envía ni se almacena; resultados y solicitudes anteriores se descartan cuando se actualiza el catálogo. El [estado de API-B05](api/b05_gestion_y_localizacion_de_establecimientos.md#estado-de-implementación-al-cierre-de-i031) delimita contratos y privacidad; las [evidencias de I03.1](10_bitacora_de_desarrollo.md#i031--cierre-local-de-portada-pública-y-búsqueda-por-proximidad) acreditan dos anchuras, teclado y texto al 200 %, sin conformidad global de accesibilidad.
 
-**Implementación local de I03.2:** [IF-04](../frontend/src/features/routes/RoutesPage.jsx) muestra el catálogo público en el orden de la API y enlaza a IF-05; [IF-05](../frontend/src/features/routes/RouteDetailPage.jsx) presenta características, descripciones disponibles y puntos ordenados. Ambas conservan carga, vacío y error; la ficha distingue ruta no disponible. La portada y la cabecera enlazan a Rutas. `hasGpx` es informativo y no ofrece descarga; imágenes y accesibilidad global siguen pendientes. Las [evidencias locales](10_bitacora_de_desarrollo.md#i032--cierre-local-del-catálogo-y-fichas-públicas-de-rutas) no acreditan despliegue productivo.
+**Implementación local de I03.2:** [IF-04](../frontend/src/features/routes/RoutesPage.jsx) muestra el catálogo público en el orden de la API y enlaza a IF-05; [IF-05](../frontend/src/features/routes/RouteDetailPage.jsx) presenta características, descripciones disponibles y puntos ordenados. Ambas conservan carga, vacío y error; la ficha distingue ruta no disponible. La portada y la cabecera enlazan a Rutas. En I03.2, `hasGpx` solo indicaba disponibilidad. I06.1 incorpora imágenes y descarga protegida. La revisión global de accesibilidad sigue abierta. Las [evidencias locales](10_bitacora_de_desarrollo.md#i032--cierre-local-del-catálogo-y-fichas-públicas-de-rutas) no acreditan despliegue productivo.
 
 **Implementación local de I03.3:** [IF-06](../frontend/src/features/activities/AgendaPage.jsx) ofrece Agenda con filtro Todos/Eventos/Salidas; [IF-07/IF-08](../frontend/src/features/activities/ActivityDetailPage.jsx) presentan datos, condiciones y estados públicos, incluidos puntos de una ruta asociada no publicada. Las fechas se muestran en Europe/Madrid y las consultas permanecen públicas al resolver la sesión. En I03.3 no había acciones operativas de reserva o descarga; I05.2 incorpora después la confirmación de eventos en IF-07. I05.3 incorpora después la confirmación de salidas desde IF-08; descarga GPX, imágenes y accesibilidad global permanecen pendientes. Las [evidencias locales](10_bitacora_de_desarrollo.md#i033--cierre-local-de-agenda-y-fichas-públicas-de-actividades) no acreditan despliegue productivo.
 
-**Implementación local de I03.4:** [IF-09](../frontend/src/features/merchandise/MerchandisePage.jsx) ofrece catálogo con búsqueda y categoría; [IF-10](../frontend/src/features/merchandise/MerchandiseDetailPage.jsx) muestra precio con IVA, descripción, características disponibles y enlace a establecimientos. Se validan referencias de imágenes, pero se muestran marcadores provisionales hasta la entrega de API-B11. Las [evidencias locales](10_bitacora_de_desarrollo.md#i034--cierre-local-del-catálogo-y-fichas-públicas-de-merchandising) no acreditan experiencia visual completa ni despliegue productivo.
+**Implementación local de I03.4:** [IF-09](../frontend/src/features/merchandise/MerchandisePage.jsx) ofrece catálogo con búsqueda y categoría; [IF-10](../frontend/src/features/merchandise/MerchandiseDetailPage.jsx) muestra precio con IVA, descripción, características disponibles y enlace a establecimientos. I03.4 validó referencias con marcadores provisionales. I06.1 incorpora las imágenes del catálogo y la ficha. Las [evidencias locales](10_bitacora_de_desarrollo.md#i034--cierre-local-del-catálogo-y-fichas-públicas-de-merchandising) no acreditan experiencia visual completa ni despliegue productivo.
 
 **Objetivo y ámbito:** explorar recursos y acceder a sus fichas. **Interfaces y acceso:** IF-02, IF-04, IF-06 e IF-09, públicas, bajo L-02.
 
@@ -1108,7 +1108,7 @@ Ante conflicto se recupera el listado y se exige nueva revisión. Ante resultado
 
 ## 9. Diseño responsive y accesibilidad
 
-**Estado:** RD-01 Y AC-01 CONFIRMADAS — DISEÑO GENERAL DOCUMENTADO Y CUATRO ADAPTACIONES MÓVILES ELABORADAS — AJUSTES EN COMPONENTES REALES, IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** RD-01 Y AC-01 CONFIRMADAS — DISEÑO GENERAL DOCUMENTADO Y CUATRO ADAPTACIONES MÓVILES ELABORADAS — COMPROBACIONES PARCIALES EN NAVEGADOR. REVISIÓN GLOBAL PENDIENTE.
 
 Las cuatro adaptaciones móviles de 11.2 muestran decisiones visuales a 390 px, frente a las referencias de escritorio de 1448 px; son ejemplos estáticos, no breakpoints técnicos ni pruebas responsive. Los criterios siguientes se aplican a IF-01–IF-34 y a las ocho familias del apartado 8, reutilizando L-01–L-06 y V-01–V-05. Adaptan la presentación y el acceso a los controles sin cambiar rutas, funcionalidades, titularidad, membresía o permisos. La accesibilidad se integra en los componentes compartidos de la misma aplicación, sin una versión independiente.
 
@@ -1192,7 +1192,7 @@ Tras errores de validación se conservarán razonablemente los valores que sea a
 
 ### 9.3. Comprobación prevista de RD-01 y AC-01
 
-**Estado de todas las comprobaciones siguientes:** PENDIENTES DE EJECUCIÓN EN LA IMPLEMENTACIÓN.
+**Estado de las comprobaciones:** I01.5 acredita comprobaciones puntuales en Chrome. La revisión detallada del conjunto de interfaces permanece pendiente.
 
 | Método previsto | Aspectos que deberá comprobar |
 | --- | --- |
@@ -1208,7 +1208,7 @@ La verificación deberá abarcar las familias de 8.1–8.8 y sus componentes com
 
 ## 10. Estados de interfaz e interacción
 
-**Estado:** EI-01 CONFIRMADA — TRATAMIENTO GENERAL DOCUMENTADO — PRESENTACIÓN FINAL, IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** EI-01 CONFIRMADA — TRATAMIENTO GENERAL DOCUMENTADO — ESTADOS VERIFICADOS EN LOS RECORRIDOS DOCUMENTADOS. REVISIÓN GLOBAL PENDIENTE.
 
 ### 10.1. EI-01 · Criterios comunes y responsabilidades
 
@@ -1294,7 +1294,7 @@ Los patrones se presentarán mediante mensajes de formulario, avisos contextuale
 
 EI-01 conecta los patrones de P-01–P-04 y los recorridos del apartado 5 con las condiciones de R02, R03, R04 y R07–R12 y sus casos de uso ya inventariados. El bloqueo de un botón o un mensaje de confirmación no sustituye validación, autorización, capacidad, saldo, protección de reservas, devolución única ni consistencia transaccional en el backend.
 
-Quedan definidos documentalmente el tratamiento general de estados, las confirmaciones selectivas y los criterios de continuación. Las maquetas y la biblioteca aportan referencias visuales; permanecen pendientes los estados no representados, textos concretos, ajustes técnicos de tokens, implementación de foco y anuncios accesibles, integración de los contratos de errores y recuperación de la API ya definidos, sesiones y caché y ejecución de pruebas. Completar EI-01 no acredita componentes implementados ni resultados funcionales, responsive o de accesibilidad.
+Quedan definidos documentalmente el tratamiento general de estados, las confirmaciones selectivas y los criterios de continuación. Las maquetas y la biblioteca aportan referencias visuales. Los cierres locales delimitan las pruebas de estados, errores, sesiones, caché y recuperación en los recorridos implementados. Permanecen pendientes la comprobación transversal del foco, los anuncios accesibles y los ajustes visuales.
 
 ## 11. Diagramas, diseño visual y seguimiento
 
@@ -1306,7 +1306,7 @@ La necesidad de un diagrama de clases para la memoria académica permanece pendi
 
 ### 11.1. Diagrama de navegación
 
-**Estado:** AMBOS MAPAS REVISADOS Y APROBADOS DEFINITIVAMENTE POR EL AUTOR EL 01/11/2026 — SVG VERIFICADOS TÉCNICAMENTE — IMPLEMENTACIÓN Y PRUEBAS PENDIENTES.
+**Estado:** AMBOS MAPAS REVISADOS Y APROBADOS DEFINITIVAMENTE POR EL AUTOR EL 01/11/2026 — SVG VERIFICADOS TÉCNICAMENTE — NAVEGACIÓN POSTERIOR VERIFICADA EN LOS RECORRIDOS DOCUMENTADOS.
 
 | Recurso | Archivo | Contenido |
 | --- | --- | --- |
@@ -1319,7 +1319,7 @@ La necesidad de un diagrama de clases para la memoria académica permanece pendi
 | Elaboración y publicación | REALIZADAS. |
 | Verificación técnica | REALIZADA para ambas páginas y sus SVG regenerados, según las comprobaciones documentadas. |
 | Revisión y aprobación gráfica definitiva | REALIZADAS por el autor del TFG el 01/11/2026, para la composición y el contenido actuales de ambos mapas. |
-| Implementación y pruebas de navegación | PENDIENTES. |
+| Implementación y pruebas de navegación | Recorridos públicos, personales y administrativos con pruebas locales según el incremento. |
 
 Los mapas se presentan en [4.8](#48-diagramas-de-navegación). Durante su elaboración se comprobaron la estructura XML, las dos páginas y sus elementos editables, la correspondencia con IF y las rutas entonces documentadas, la apertura mediante el motor mxGraph de Draw.io instalado y el renderizado de los SVG en un navegador local. Las capturas a escala de página y los límites de texto y geometría se utilizaron como comprobación técnica de renderizado, desbordamientos y recortes, diferenciada de la aprobación gráfica del autor. No se instalaron dependencias ni se ejecutaron pruebas de aplicación.
 
@@ -1378,7 +1378,7 @@ Los apartados 9 y 10 quedan definidos documentalmente mediante RD-01, AC-01 y EI
 | --- | --- | --- |
 | Inventario | IF-01–IF-34 · apartado 3 | Definido, con trazabilidad a CU y RFTP. |
 | Navegación | N-01–N-05 · apartado 4 | Definida con P-03; ambos mapas aprobados definitivamente por el autor y SVG verificados técnicamente. |
-| Recorridos | REC-01–REC-10 · apartado 5 | Definidos como resultados previstos, sin ejecución. |
+| Recorridos | REC-01–REC-10 · apartado 5 | Definidos en el diseño y contrastados en los recorridos documentados por incremento. |
 | Layouts | L-01–L-06 · apartado 6 | Estructuras compartidas definidas. |
 | Identidad | V-01–V-05 · apartado 7 | Referencia Figma conservada; concreciones de tipografía, estilos, controles y estados aprobadas documentalmente; implementación y validación pendientes. |
 | Familias y patrones | P-01–P-04 · apartados 8 y 11.2 | Ocho familias con diseño representativo aprobado: 12 interfaces distintas y cuatro adaptaciones móviles. |
@@ -1390,8 +1390,8 @@ Permanecen pendientes:
 
 - Verificación de carga visual, sustitución y rendimiento de las fuentes locales incorporadas en I00.3; aplicación de la base CSS a componentes y pantallas; recursos gráficos y recurso del logotipo definitivos, selección concreta de iconos y adopción técnica de Lucide como biblioteca propuesta; correspondencia cromática de `StatusBadge` neutral y materialización de estados e interacciones.
 - Verificación visual de las escalas CSS y de la interpolación inicial de `clamp()` documentada en arquitectura, breakpoints y adaptación responsive, incluidos objetivos táctiles, uso concreto de Container Queries y comportamiento móvil y accesible de notificaciones; comprobación de contraste, ampliación, movimiento reducido y estabilidad visual en navegador. Cualquier cambio de valores aprobados requerirá revisión previa.
-- Rutas secundarias todavía no cerradas e integración de sesiones, caché, errores y recuperación de ámbitos no implementados conforme a los [contratos de API](09_contratos_api.md) ya definidos; I02 e I04.1 cubren las rutas privadas actuales y REC-02, sin resolver los detalles restantes.
-- Implementación y ejecución de pruebas funcionales, de seguridad, responsive y de accesibilidad de las interfaces restantes, combinando los métodos previstos en 9.3; las verificaciones locales de I02 no acreditan la conformidad global.
+- Revisión de las rutas secundarias y de la navegación entre espacios en los contextos aún sin comprobar. I06.3 incorpora las entradas de gestión y administración.
+- Verificación transversal de seguridad, responsive y accesibilidad de las interfaces. Permanecen pendientes la revisión visual real de IF-34 y las comprobaciones visuales y accesibles restantes de IF-32 e IF-33.
 
 El 01/11/2026 queda cerrado el diseño previo de navegación e interfaces, con ambos mapas y el diseño visual representativo revisados y aprobados por el autor. Los pendientes anteriores corresponden a su implementación y comprobación. No declara conformidad WCAG ni funcionalidades implementadas o verificadas.
 

@@ -15,7 +15,7 @@
 
 **Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE.
 
-API-162–API-186 están CONFIRMADAS y los seis apartados de API-B06 quedan DEFINIDOS DOCUMENTALMENTE tras la revisión integral del 03/11/2026. El [cierre local de I03.2](#estado-de-implementación-al-cierre-de-i032) materializa las consultas públicas API-162–API-167; la gestión se implementó posteriormente en I03.6; GPX, imágenes, coordinación global y despliegue conservan las dependencias delimitadas al final del documento.
+API-162–API-186 están CONFIRMADAS y los seis apartados de API-B06 quedan DEFINIDOS DOCUMENTALMENTE tras la revisión integral del 03/11/2026. El [cierre local de I03.2](#estado-de-implementación-al-cierre-de-i032) materializa las consultas públicas API-162–API-167; la gestión se implementó posteriormente en I03.6. El [cierre local de I06.1](#estado-de-implementación-al-cierre-local-de-i061) incorpora imágenes y GPX. Quedan pendientes la coordinación global y la verificación productiva del bloque.
 
 El bloque relaciona las consultas públicas de R06F01/R06F02, CU-03 e IF-04/IF-05 con los datos y validaciones de gestión de R06F01/R06F03/R06F04, CU-19/CU-27 e IF-22/IF-30. Se conservan los permisos de `02`, el modelo de rutas y puntos de `05`, AT-07/AT-08/AT-21 y las convenciones de API-B01. Los contratos por actor se recogen en API-B06.3 y API-B06.4.
 

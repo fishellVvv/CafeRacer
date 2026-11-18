@@ -5,7 +5,7 @@
 **Alumno:** Víctor García Vigil  
 **Tutor:** José Manuel Prieto Gordo  
 **Curso:** 2026  
-**Estado:** Definición y diseño documental consolidados · Bases técnicas y recorrido público de I01 implementados · Alcances de I02, I03.1–I03.4, I04.1–I04.7 e I05.1/I05.4 implementados y cerrados localmente · Neon materializado y primer despliegue funcional en Vercel Production comprobado manualmente · I06.5 en curso, con pendientes de verificación global
+**Estado:** Implementación verificada por incrementos hasta I06.4 en sus alcances locales. I06.5 cerrado en su alcance técnico mínimo, con PostgreSQL en Neon y despliegue funcional en Vercel Production.
 
 ## Descripción
 
@@ -15,7 +15,7 @@ El proyecto plantea una plataforma para una franquicia ficticia de establecimien
 
 Los establecimientos se conciben como espacios de encuentro para moteros, combinando cafetería, aparcamiento, eventos, actividades, rutas y merchandising dentro de una experiencia de franquicia orientada a la cultura de la moto.
 
-La plataforma contará con una zona pública y diferentes áreas privadas según los permisos de cada usuario.
+La plataforma cuenta con una zona pública y diferentes áreas privadas según los permisos de cada usuario.
 
 ## Objetivo académico
 
@@ -46,9 +46,9 @@ CafeRacer contempla cinco actores funcionales:
 - **Gestor de establecimiento:** gestión operativa de los recursos correspondientes a su establecimiento
 - **Administrador general:** gestión global de la plataforma
 
-El registro de usuarios será gratuito. La membresía será opcional y se diferenciará del rol administrativo de cada cuenta.
+El registro de usuarios es gratuito. La membresía es opcional y se diferencia del rol administrativo de cada cuenta.
 
-Las funcionalidades previstas incluyen:
+El alcance funcional incluye:
 
 - Consulta de establecimientos y sus servicios
 - Localización del establecimiento CafeRacer más cercano mediante geolocalización autorizada
@@ -64,24 +64,24 @@ Las funcionalidades previstas incluyen:
 - Administración de establecimientos y recursos según los permisos de cada rol
 - Trazabilidad de operaciones relevantes e historiales funcionales
 
-Las reservas estarán sujetas a las condiciones de acceso, disponibilidad, capacidad y créditos correspondientes.
+Las reservas están sujetas a las condiciones de acceso, disponibilidad, capacidad y créditos correspondientes.
 
-El catálogo de merchandising tendrá carácter informativo y será gestionado de forma centralizada por el administrador general.
+El catálogo de merchandising tiene carácter informativo y lo gestiona el administrador general.
 
 El comercio electrónico completo, los pagos online, los pedidos y otras funcionalidades avanzadas quedan fuera del alcance inicial del TFG.
 
 ## Arquitectura y tecnologías confirmadas
 
-CafeRacer seguirá una arquitectura cliente-servidor con backend monolítico modular:
+CafeRacer sigue una arquitectura cliente-servidor con backend monolítico modular:
 
 - **Frontend:** React SPA con JavaScript y JSX, Vite, React Router, hooks y Context; TanStack Query y `fetch` para datos de la API; HTML semántico, CSS Modules y tokens mediante propiedades CSS.
 - **Backend:** Node.js 24 LTS, ES Modules y Express 5; API HTTP orientada a REST con intercambio principalmente JSON, validación con Zod y errores conforme a RFC 9457.
 - **Datos:** PostgreSQL 18, SQL directo y parametrizado mediante `pg`, sin ORM; migraciones versionadas con Dbmate.
-- **Infraestructura:** primer despliegue funcional en Vercel Services, con distribución estática y backend mediante Functions, conectado a Neon PostgreSQL 18.6. Vercel Blob privado sigue pendiente; se conservan los planes gratuitos y sus límites documentados.
+- **Infraestructura:** primer despliegue funcional en Vercel Services, con distribución estática y backend mediante Functions, conectado a Neon PostgreSQL 18.6. Las galerías y el GPX se comprobaron con Vercel Blob privado de Development. Su integración en Production sigue sin acreditar.
 
-Las decisiones se recogen en [Arquitectura técnica](./docs/06_arquitectura.md) y el alcance verificado en el [seguimiento de implementación](./docs/08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación). I01 incorpora listado y ficha públicos; I02, identidad, sesiones, perfil y administración de cuentas con IF-27 parcial. I04.1–I04.7 añaden consultas de créditos, solicitudes y confirmación de membresías, periodos, asignación inmediata, proceso diario, recuperación histórica, ajustes administrativos y transferencias promocionales con IF-25/IF-29 y servicios internos de consumo y devolución. I04.7 verifica conjuntamente su integridad y cierra el alcance local de I04, sin validar el protocolo global de bloqueos. I05.1 incorpora gestión y disponibilidad de aparcamiento e IF-18/IF-23 en su [alcance local cerrado](./docs/10_bitacora_de_desarrollo.md#i051--cierre-local-de-gestión-y-disponibilidad-de-aparcamiento), con 7 horas estimadas y sin dedicación real acreditada. I05.4 cierra localmente la confirmación y el consumo de aparcamiento desde IF-18, con consultas propias anticipadas de I05.5 y [evidencias por unidad](./docs/10_bitacora_de_desarrollo.md#i054--cierre-local-de-confirmación-de-reservas-de-aparcamiento). Se conservan sus 3 horas estimadas, sin atribuir dedicación real. Eventos/salidas, IF-17 completa, consultas administrativas/de participantes, cancelaciones/reintegros y verificación conjunta restante permanecen pendientes; no se declara completa API-B08 ni el sistema de reservas. Sus cierres locales no completan las funciones posteriores ni la revisión visual y accesibilidad globales. I04.5 anticipa únicamente el listado API-145 para IF-29, sin completar I03/API-B05/IF-26; su migración técnica sigue pendiente fuera de pruebas y no se acredita despliegue remoto de estas nuevas funcionalidades.
+El recorrido público de I01 y la identidad de I02 se amplían en I03.1–I03.8 con la consulta y gestión de contenidos. I04 incorpora membresías y créditos e I05 integra reservas, participantes, cancelaciones y reintegros. I06.1–I06.4 incorporan imágenes y GPX, auditoría, consultas y dashboards, y desactivación completa de cuentas. El alcance comprobado de cada incremento figura en el [seguimiento de implementación](./docs/08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación).
 
-El [primer despliegue funcional](./docs/10_bitacora_de_desarrollo.md#i065--primer-despliegue-funcional-en-vercel), correspondiente a `aa6184f`, está READY en [CafeRacer](https://caferacer-omega.vercel.app), con comprobaciones manuales confirmadas por el usuario el 10/11/2026. I06.5 continúa en curso: cron en producción, aislamiento efectivo de Preview, CI y verificaciones globales siguen pendientes, al igual que la gestión posterior de la cuenta de prueba productiva. La portada se ha mostrado posteriormente publicada según captura comunicada por el autor en [I03.1](./docs/10_bitacora_de_desarrollo.md#i031--cierre-local-de-portada-pública-y-búsqueda-por-proximidad); no acredita validación remota de proximidad ni del despliegue completo. El detalle operativo permanece en la [guía del entorno](./docs/11_entorno_local.md#12-preparación-del-backend-en-vercel-services).
+El [primer despliegue funcional de CafeRacer](https://caferacer-omega.vercel.app) correspondiente a `aa6184f` permitió comprobar un recorrido React–HTTP–Neon en Production. El cierre mínimo de I06.5 recoge además cuatro migraciones aplicadas en Neon, la CI ordinaria satisfactoria en GitHub Actions y comprobaciones puntuales de Preview y acceso administrativo. La primera invocación automática del cron de membresías devolvió HTTP 200 según la inspección manual del panel de Vercel. Se desconoce si había créditos pendientes o si se produjo algún abono. Véase el [estado técnico de I06.5](./docs/11_entorno_local.md#121-estado-técnico-mínimo-de-i065-y-anotación-de-cron).
 
 Las migraciones Dbmate son la fuente de verdad del esquema. [`backend/db/schema.sql`](./backend/db/schema.sql) se genera automáticamente y se versiona como representación del resultado; no debe editarse manualmente. Su regeneración desde pruebas se describe en el [procedimiento local](./docs/11_entorno_local.md#41-generación-y-versionado-de-schemasql); la política de permisos permanece separada.
 
@@ -94,7 +94,7 @@ Se utiliza Node.js 24.x y un único lockfile para los workspaces npm `frontend` 
 | [`frontend/`](./frontend/) | React/Vite; proveedores en `src/app/`, funcionalidades en `src/features/` y layout público en `src/app/App/PublicLayout/`. Estilos globales y tokens en `src/styles/`, CSS Modules junto a las vistas y recursos estáticos en `public/`. Pruebas de componentes junto al código, E2E en `tests/e2e/` y artefactos temporales en `test-results/` |
 | [`backend/`](./backend/) | Express y PostgreSQL; código en `src/`, con `app.js` separado del arranque en `server.js`; migraciones, esquema, permisos y semillas en `db/`; pruebas HTTP e integración en `tests/` |
 
-El frontend presenta en `/` la portada estática IF-01, con navegación operativa y secciones futuras diferenciadas; `/establecimientos` incorpora el listado y la proximidad opcional, con acción expresa, Haversine local y sin envío o almacenamiento de coordenadas personales. El [cierre local de I03.1](./docs/10_bitacora_de_desarrollo.md#i031--cierre-local-de-portada-pública-y-búsqueda-por-proximidad), publicado en `67fb446`, conserva sus 4 horas estimadas sin atribuir dedicación real. Las consultas públicas de rutas y las interfaces `/rutas` y `/rutas/:rutaId` se implementan y verifican localmente en I03.2, con [evidencias y límites](./docs/10_bitacora_de_desarrollo.md#i032--cierre-local-del-catálogo-y-fichas-públicas-de-rutas); gestión, imágenes y descarga GPX permanecen pendientes. La Agenda y las fichas públicas de eventos y salidas están implementadas localmente en I03.3, con [evidencias y límites](./docs/10_bitacora_de_desarrollo.md#i033--cierre-local-de-agenda-y-fichas-públicas-de-actividades); no se implementan reservas ni GPX en ese alcance. El catálogo y las fichas de merchandising están implementados localmente en I03.4, con [evidencias y límites](./docs/10_bitacora_de_desarrollo.md#i034--cierre-local-del-catálogo-y-fichas-públicas-de-merchandising); las fotografías reales dependen de API-B11. Se mantienen `/establecimientos/:establecimientoId` para la ficha y un estado para rutas desconocidas. React Router declarativo y TanStack Query coordinan navegación y consultas mediante `fetch` y su señal de cancelación. El tema oscuro, los tokens y CSS Modules se detallan en [arquitectura](./docs/06_arquitectura.md#310-base-visual-inicial-de-i003); Antonio y Manrope se sirven localmente, con [procedencia y licencias](./frontend/public/fonts/README.md).
+El frontend presenta la portada en `/` y la consulta de establecimientos en `/establecimientos`, con proximidad opcional calculada localmente mediante Haversine y sin envío ni almacenamiento de coordenadas personales. La ficha de establecimiento, las rutas, la Agenda y el merchandising disponen de consultas públicas. Los accesos privados incorporan las reservas y la descarga autorizada de GPX. React Router y TanStack Query coordinan la navegación y las consultas mediante `fetch` y su señal de cancelación. El tema oscuro, los tokens y CSS Modules se detallan en [arquitectura](./docs/06_arquitectura.md#310-base-visual-inicial-de-i003). Antonio y Manrope se sirven localmente con su [documentación de procedencia y licencias](./frontend/public/fonts/README.md).
 
 ### Arranque y comandos
 
@@ -143,18 +143,18 @@ Actualmente la documentación principal incluye:
 - [`03_requisitos_rftp.md`](./docs/03_requisitos_rftp.md) — requisitos, funciones, tareas y pruebas previstas
 - [`04_casos_de_uso.md`](./docs/04_casos_de_uso.md) — 29 casos de uso documentados y sus diagramas UML
 - [`05_modelo_de_datos.md`](./docs/05_modelo_de_datos.md) — diseño documental cerrado de los modelos conceptual, lógico-relacional y físico, revisión de normalización e integridad y diagramas
-- [`06_arquitectura.md`](./docs/06_arquitectura.md) — AT-01–AT-21 y concreciones locales de infraestructura, consulta pública e identidad propia; roles, administración y despliegue pendientes
+- [`06_arquitectura.md`](./docs/06_arquitectura.md) — AT-01–AT-21, infraestructura y alcance de las verificaciones locales y del despliegue
 - [`07_navegacion_e_interfaces.md`](./docs/07_navegacion_e_interfaces.md) — inventario de 34 interfaces, navegación y diseño representativo en Figma; 12 maquetas de escritorio, cuatro móviles y 41 componentes de diseño
-- [Planificación y evaluación del esfuerzo](./docs/08_planificacion_y_seguimiento.md) — fases, estimaciones, dependencias y seguimiento de I00, I01 e I02 parcial; dedicación real pendiente
-- [`09_contratos_api.md`](./docs/09_contratos_api.md) — API-B01–API-B12 definidos documentalmente y revisión transversal cerrada en API-B13; consulta pública e identidad propia implementadas parcialmente; resto funcional pendiente
-- [`10_bitacora_de_desarrollo.md`](./docs/10_bitacora_de_desarrollo.md) — ejecución, resultados y límites por incremento; registros de I00, I01 e infraestructura de I02, con dedicación real pendiente
+- [Planificación y evaluación del esfuerzo](./docs/08_planificacion_y_seguimiento.md) — fases, estimaciones, dependencias y seguimiento de I00–I06.5
+- [`09_contratos_api.md`](./docs/09_contratos_api.md) — API-B01–API-B12, cierre documental de API-B13 y alcance verificado de los contratos
+- [`10_bitacora_de_desarrollo.md`](./docs/10_bitacora_de_desarrollo.md) — ejecución, resultados y límites por incremento hasta el cierre técnico mínimo de I06.5
 - [Entorno PostgreSQL local](./docs/11_entorno_local.md) — aprovisionamiento, conexiones privadas, migraciones, permisos, datos ficticios e integración pública aislada
 
 Los diagramas y sus fuentes editables se almacenan en [`docs/diagrams/`](./docs/diagrams/). La arquitectura incluye el [diagrama UML de componentes](./docs/diagrams/architecture/components.svg) ([fuente editable](./docs/diagrams/architecture/components.drawio)) y el [diagrama UML de despliegue y comunicaciones](./docs/diagrams/architecture/deployment.svg) ([fuente editable](./docs/diagrams/architecture/deployment.drawio)), ambos elaborados y revisados documentalmente.
 
 La documentación constituye la referencia interna estable del desarrollo y evolucionará conforme se adopten decisiones técnicas y se implementen las funcionalidades.
 
-La memoria académica sigue la plantilla oficial del centro y está actualizada hasta la definición y el diseño previo a la implementación. Se revisará progresivamente para incorporar resultados reales, pruebas, evidencias y desviaciones, manteniendo la documentación estable como fuente principal de las decisiones funcionales y técnicas.
+La memoria académica sigue la plantilla oficial del centro y está preparada y cerrada para la segunda entrega parcial del 20/11/2026. La presentación de esa entrega está pendiente de confirmación.
 
 ## Desarrollo
 
@@ -191,15 +191,12 @@ Actualmente se han completado:
 
 La revisión integral cierra la fase de **diseño documental de arquitectura**. Los detalles pendientes se clasifican por fase en el apartado 12 de `docs/06_arquitectura.md`.
 
-Los alcances implementados de I03.1–I03.4, I04 e I05 y el primer despliegue funcional se distinguen de los alcances pendientes en el [seguimiento](./docs/08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación). La [bitácora](./docs/10_bitacora_de_desarrollo.md#3-registro-cronológico-de-sesiones) conserva sus evidencias, incidencias y límites; no se atribuyen dedicación real, implementación completa ni cierre de I06.5 sin acreditación.
+El [seguimiento por incremento](./docs/08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación) distingue la implementación local, las comprobaciones en Production y los límites del cierre de I06.5. La [bitácora](./docs/10_bitacora_de_desarrollo.md#3-registro-cronológico-de-sesiones) conserva las ejecuciones y sus incidencias.
 
-El **diseño previo de navegación e interfaces** está cerrado y aprobado por el autor el 01/11/2026 en [navegación e interfaces](./docs/07_navegacion_e_interfaces.md). Las 16 maquetas representan 12 interfaces distintas y las ocho familias funcionales; no sustituyen el inventario de 34 interfaces. Tipografías y tokens de Figma son referencias de diseño, sujetas a comprobación y ajustes al implementar. Ambos mapas están aprobados definitivamente en su composición y contenido actuales. Los recursos gráficos definitivos, las concreciones de implementación y las pruebas siguen pendientes. El trabajo continuará con:
+El **diseño previo de navegación e interfaces** está cerrado y aprobado por el autor el 01/11/2026 en [navegación e interfaces](./docs/07_navegacion_e_interfaces.md). Las 16 maquetas representan 12 interfaces distintas y las ocho familias funcionales; no sustituyen el inventario de 34 interfaces. Tipografías y tokens de Figma son referencias de diseño, sujetas a comprobación y ajustes al implementar. Ambos mapas están aprobados definitivamente en su composición y contenido actuales. Permanecen abiertos los siguientes trabajos.
 
-- concreción de la configuración y los detalles de implementación pendientes, conforme a la arquitectura y los [contratos de API](./docs/09_contratos_api.md)
-- seguimiento de la planificación y actualización progresiva de la memoria
-- implementación de las funcionalidades mediante incrementos acotados y comprobables
-- ejecución y documentación de las pruebas
-- ampliación y verificación del despliegue, con los pendientes de I06.5
-- elaboración y cierre progresivo de la memoria académica
+- Revisión visual detallada de las interfaces, recursos gráficos definitivos y comprobación de responsive y accesibilidad.
+- Verificación transversal de seguridad y del protocolo global de concurrencia de AT-21.
+- Integración productiva de archivos y comprobación de los recorridos que solo disponen de evidencia local.
 
 Las funciones, tareas y pruebas del RFTP representan trabajo planificado. No deben interpretarse como funcionalidades ya implementadas ni como pruebas ejecutadas.

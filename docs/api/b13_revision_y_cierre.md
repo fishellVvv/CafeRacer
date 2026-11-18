@@ -2,7 +2,7 @@
 
 [Documento principal](../09_contratos_api.md) · [Índice de documentación](../00_indice.md)
 
-**Estado:** REVISADO Y CERRADO DOCUMENTALMENTE — API-01–API-290 CONFIRMADAS — IMPLEMENTACIÓN, INFRAESTRUCTURA EFECTIVA, DESPLIEGUE Y PRUEBAS DE APLICACIÓN PENDIENTES.
+**Estado:** REVISADO Y CERRADO DOCUMENTALMENTE — API-01–API-290 CONFIRMADAS — PENDIENTES REFERIDOS AL MOMENTO DEL CIERRE DEL DISEÑO.
 
 **Fecha de revisión:** 03/11/2026.
 
@@ -10,7 +10,7 @@
 
 Este informe cierra la revisión transversal del diseño de contratos, sin constituir otro bloque funcional ni añadir decisiones numeradas. Parte de la auditoría previa de solo lectura de API-B01–API-B12 y de las correcciones expresamente aprobadas por el autor. Se contrastan `AGENTS.md`, el índice, el documento principal y los bloques con [contexto](../01_contexto_y_alcance.md), [permisos](../02_actores_y_permisos.md), [RFTP](../03_requisitos_rftp.md), [casos de uso](../04_casos_de_uso.md), [modelo](../05_modelo_de_datos.md), [arquitectura](../06_arquitectura.md) e [interfaces](../07_navegacion_e_interfaces.md).
 
-La revisión combina lectura semántica de contratos y recorridos entre módulos con comprobaciones de decisiones, rutas, representaciones, ejemplos, enlaces, referencias y Markdownlint. Distingue ampliaciones posteriores confirmadas, contexto histórico de cierres anteriores y pendientes de implementación. Las comprobaciones documentales no acreditan endpoints ejecutados, migraciones, infraestructura configurada ni garantías transaccionales probadas.
+La revisión combina lectura semántica de contratos y recorridos entre módulos con comprobaciones de decisiones, rutas, representaciones, ejemplos, enlaces, referencias y Markdownlint. Distingue ampliaciones posteriores confirmadas, contexto histórico de cierres anteriores y pendientes de implementación. Las comprobaciones documentales no acreditan endpoints ejecutados, migraciones, infraestructura configurada ni garantías transaccionales probadas. El [seguimiento de implementación](../08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación) recoge la ejecución posterior.
 
 ## 2. Resultados y hallazgos
 

@@ -762,7 +762,7 @@ La administración de cuentas conservará siempre al menos un administrador gene
 
 El backend aplicará esta protección de forma transaccional. Un rechazo no producirá cambios parciales, invalidaciones indebidas de sesión ni registros funcionales de operación completada. Los procedimientos personales autorizados de perfil y contraseña siguen disponibles; no se eliminan cuentas ni históricos. El contrato de rechazo `409 Conflict` se concreta en [API-87](api/b02_usuarios_autenticacion_y_seguridad.md#api-87--protección-de-administradores-generales).
 
-La preparación del primer administrador general queda pendiente de un procedimiento inicial seguro. El registro público no permitirá asignar roles administrativos.
+El registro público no asigna roles administrativos. La asignación inicial se comunicó como actuación manual en Development, donde se documenta el [procedimiento local](11_entorno_local.md#104-preparación-manual-excepcional-del-primer-administrador-de-desarrollo). La [intervención excepcional en Production](10_bitacora_de_desarrollo.md#i065--preparación-excepcional-del-primer-administrador-de-production-comunicada) consta por separado en la bitácora.
 
 ### 6.3 Membresías
 

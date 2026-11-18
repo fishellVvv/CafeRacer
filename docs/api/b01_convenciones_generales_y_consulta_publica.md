@@ -14,7 +14,7 @@
 
 **Estado documental:** DEFINIDO DOCUMENTALMENTE.
 
-API-01–API-48 permanecen CONFIRMADAS. El bloque reúne sus desarrollos principales, el alcance del primer incremento y los pendientes externos o de implementación expresamente delimitados; su definición contractual no acredita ejecución. El seguimiento de [I01.1](../10_bitacora_de_desarrollo.md#i011--api-de-listado-público-de-establecimientos) e [I01.2](../10_bitacora_de_desarrollo.md#i012--api-de-ficha-individual-con-servicios-validación-y-errores) registra la implementación parcial del listado y la ficha en backend, diferenciando lecturas de PostgreSQL vacío de dobles controlados. El recorrido React y la integración aislada completa permanecen pendientes.
+API-01–API-48 permanecen CONFIRMADAS. El bloque reúne sus desarrollos principales, el alcance del primer incremento y los pendientes externos o de implementación expresamente delimitados; su definición contractual no acredita ejecución. El seguimiento de [I01.1](../10_bitacora_de_desarrollo.md#i011--api-de-listado-público-de-establecimientos) e [I01.2](../10_bitacora_de_desarrollo.md#i012--api-de-ficha-individual-con-servicios-validación-y-errores) registra la implementación parcial del listado y la ficha en backend, diferenciando lecturas de PostgreSQL vacío de dobles controlados. I01.3 e I01.4 incorporaron las vistas React. [I01.5](../10_bitacora_de_desarrollo.md#i015--integración-y-pruebas-del-recorrido-público) verificó el recorrido público con PostgreSQL aislado y Chrome.
 
 ## API-B01.1 · Identidad y nomenclatura
 

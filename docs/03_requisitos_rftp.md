@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** DEFINICIÓN FUNCIONAL COMPLETADA — R01–R12 Y F/T/P DEFINIDOS; IMPLEMENTACIÓN PARCIAL CON SEGUIMIENTO EN EL APARTADO 5
+**Estado:** DEFINICIÓN FUNCIONAL COMPLETADA — R01–R12 Y F/T/P DEFINIDOS — IMPLEMENTACIÓN Y PRUEBAS ACREDITADAS POR INCREMENTO EN EL APARTADO 5
 
 Este documento recoge la definición funcional consolidada del RFTP de CafeRacer y sus tareas y pruebas previstas.
 
@@ -310,7 +310,7 @@ El sistema debe permitir que un usuario registrado inicie sesión utilizando su 
 
 La autenticación únicamente deberá completarse cuando las credenciales sean válidas y la cuenta se encuentre activa.
 
-El mecanismo técnico para mantener la autenticación entre peticiones queda definido mediante sesiones de servidor persistidas en PostgreSQL en [AT-09 de arquitectura](06_arquitectura.md#61-at-09--autenticación-y-sesiones-gestionadas-por-el-servidor). Su configuración, implementación y pruebas permanecen pendientes.
+El mecanismo técnico para mantener la autenticación entre peticiones queda definido mediante sesiones de servidor persistidas en PostgreSQL en [AT-09 de arquitectura](06_arquitectura.md#61-at-09--autenticación-y-sesiones-gestionadas-por-el-servidor). I02.6 acredita su implementación y verificación local.
 
 ##### R02F01T01 · Implementar la autenticación de credenciales
 
@@ -410,7 +410,7 @@ Implementar la persistencia necesaria para conocer:
 - qué rol tienen asignado
 - qué establecimiento corresponde a un gestor cuando proceda, sin superar una asignación por gestor y admitiendo varios gestores por establecimiento
 
-La representación relacional está definida en el apartado 4 del [modelo de datos](05_modelo_de_datos.md), conforme a D04, y concretada físicamente en el apartado 5; su implementación permanece pendiente.
+La representación relacional está definida en el apartado 4 del [modelo de datos](05_modelo_de_datos.md), conforme a D04. El apartado 5 describe el esquema materializado en PostgreSQL.
 
 - **R02F04T01P01:** comprobar que puede identificarse correctamente a un usuario con rol de gestor y a otro sin rol administrativo
 - **R02F04T01P02:** comprobar que puede identificarse correctamente a un usuario con rol de administrador general
@@ -1494,7 +1494,7 @@ La consulta administrativa deberá incluir tanto establecimientos activos como i
 
 #### R05F04 · Gestión operativa del establecimiento
 
-**Estado:** PARCIALMENTE IMPLEMENTADA Y VERIFICADA LOCALMENTE EN I03.5; la gestión de imágenes permanece pendiente de API-B11. Véase [seguimiento](#5-seguimiento-de-implementación).
+**Estado:** PARCIALMENTE IMPLEMENTADA Y VERIFICADA LOCALMENTE EN I03.5; la gestión de imágenes se incorporó en I06.1. Véase [seguimiento](#5-seguimiento-de-implementación).
 
 El sistema debe permitir que un gestor modifique únicamente la información operativa del establecimiento que tenga asignado.
 
@@ -1753,7 +1753,7 @@ Las comprobaciones deberán realizarse en el backend utilizando las relaciones c
 
 Quedan fuera del alcance inicial la navegación GPS, las indicaciones giro a giro, el cálculo automático de recorridos, la generación automática de GPX, el seguimiento en tiempo real, la integración con tráfico o meteorología y la creación de rutas por parte de usuarios registrados.
 
-**Implementación parcial:** el [cierre local de I03.2](10_bitacora_de_desarrollo.md#i032--cierre-local-del-catálogo-y-fichas-públicas-de-rutas) acredita las consultas públicas de R06F01/R06F02 e IF-04/IF-05 en `cc728c1` y `0888677`; la gestión se implementó posteriormente en I03.6; imágenes y GPX permanecen pendientes.
+**Implementación parcial:** el [cierre local de I03.2](10_bitacora_de_desarrollo.md#i032--cierre-local-del-catálogo-y-fichas-públicas-de-rutas) acredita las consultas públicas de R06F01/R06F02 e IF-04/IF-05 en `cc728c1` y `0888677`; la gestión se implementó posteriormente en I03.6; I06.1 incorpora imágenes y GPX.
 
 #### R06F01 · Información y estructura de las rutas
 
@@ -1798,7 +1798,7 @@ El modelo deberá permitir conocer también:
 
 El estado de publicación deberá distinguirse de la responsabilidad sobre la gestión de la ruta.
 
-La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); su implementación permanece pendiente.
+La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional) y está materializada en PostgreSQL.
 
 - **R06F01T01P01:** registrar una ruta y comprobar que se conservan sus datos principales
 - **R06F01T01P02:** comprobar que pueden almacenarse rutas con dificultades diferentes
@@ -2253,7 +2253,7 @@ La información contemplada incluirá:
 - estado de publicación
 - estado de cancelación
 
-La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); su implementación permanece pendiente.
+La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional) y está materializada en PostgreSQL.
 
 - **R07F01T01P01:** registrar un evento y comprobar que se conservan sus datos principales
 - **R07F01T01P02:** comprobar que el evento queda asociado al establecimiento correspondiente
@@ -2653,7 +2653,7 @@ El modelo deberá conservar las relaciones de cada salida con su establecimiento
 
 También deberá permitir distinguir su estado de publicación y cancelación.
 
-La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); su implementación permanece pendiente.
+La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional) y está materializada en PostgreSQL.
 
 - **R08F01T01P01:** registrar una salida y comprobar que se conservan sus datos principales
 - **R08F01T01P02:** comprobar que la salida queda asociada al establecimiento correspondiente
@@ -3493,7 +3493,7 @@ La información deberá permitir identificar:
 - fecha y origen de la cancelación, cuando corresponda
 - movimiento de devolución asociado, cuando exista
 
-La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); su implementación permanece pendiente.
+La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional) y está materializada en PostgreSQL.
 
 - **R10F01T01P01:** registrar una reserva de evento y comprobar que queda vinculada al usuario y al evento
 - **R10F01T01P02:** registrar una reserva de salida y comprobar que se conserva su relación con la actividad
@@ -3972,7 +3972,7 @@ Las categorías utilizarán los valores predefinidos, sin requerir una entidad a
 
 Las características descriptivas no representarán variantes con precios, identificadores o existencias independientes.
 
-La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional); su implementación permanece pendiente.
+La representación lógica se recoge en el apartado 4 de [modelo de datos](05_modelo_de_datos.md#4-modelo-lógico-y-relacional) y está materializada en PostgreSQL.
 
 - **R11F01T01P01:** registrar un producto y comprobar que se conservan sus datos principales
 - **R11F01T01P02:** comprobar que cada producto dispone de un identificador que permite distinguirlo de los demás
@@ -4145,7 +4145,7 @@ Las operaciones relevantes de gestión deberán respetar las reglas de trazabili
 - **R11F03T03P04:** comprobar que la retirada y recuperación de un producto conservan su continuidad como registro
 - **R11F03T03P05:** comprobar que no existe una operación administrativa que permita eliminar físicamente un producto mediante una petición directa al backend
 
-**Implementación parcial:** el [cierre local de I03.4](10_bitacora_de_desarrollo.md#i034--cierre-local-del-catálogo-y-fichas-públicas-de-merchandising) acredita catálogo y ficha públicos en `1486cd8`; la entrega de imágenes de API-B11 y la experiencia visual completa permanecen pendientes.
+**Implementación parcial:** el [cierre local de I03.4](10_bitacora_de_desarrollo.md#i034--cierre-local-del-catálogo-y-fichas-públicas-de-merchandising) acredita catálogo y ficha públicos en `1486cd8`; I06.1 incorpora la entrega de imágenes y queda pendiente la revisión visual global.
 
 #### R11F04 · Consulta pública del catálogo
 
@@ -4580,15 +4580,15 @@ No reabren la definición de requisitos, funciones, tareas y pruebas previstas. 
 ### 4.1 Cuenta y autenticación
 
 - decisión sobre la incorporación y funcionamiento de la recuperación de contraseña
-- desactivación completa incorporada posteriormente en I06.4 y ejecución manual pendiente de la asignación inicial del primer administrador; las sesiones, roles/asignaciones y reactivación implementados están verificados en I02.6, sin acreditar permisos de módulos futuros
+- Sesiones y roles verificados localmente en I02.6, con desactivación completa en I06.4. La asignación excepcional del primer administrador consta como actuación manual comunicada en Development y Production.
 
 ### 4.2 Membresía
 
-- I04.4 cierra localmente la asignación mensual, el proceso diario y la recuperación histórica; el primer despliegue funcional Vite/Express está acreditado en [I06.5](10_bitacora_de_desarrollo.md#i065--primer-despliegue-funcional-en-vercel), sin verificar cron en producción; permanecen pendientes el secreto remoto, la programación y la comprobación del proceso, además de las autorizaciones de módulos posteriores
+- I04.4 verifica localmente la asignación mensual y la recuperación histórica. En Production, la [primera invocación automática](10_bitacora_de_desarrollo.md#primera-ejecución-automática-del-cron--anotación-final) del proceso diario devolvió HTTP 200. El resultado económico de esa invocación no está acreditado.
 
 ### 4.3 Créditos
 
-Los ajustes con motivos `correction`, `promotion` y `other` y las transferencias promocionales están implementados y verificados localmente en [I04.5](10_bitacora_de_desarrollo.md#i045--cierre-local-de-ajustes-y-transferencias-promocionales). Su despliegue y la migración técnica `20261110133000` fuera de `caferacer_test` permanecen pendientes.
+Los ajustes con motivos `correction`, `promotion` y `other` y las transferencias promocionales están implementados y verificados localmente en [I04.5](10_bitacora_de_desarrollo.md#i045--cierre-local-de-ajustes-y-transferencias-promocionales). La migración técnica `20261110133000` se aplicó también en Development y Neon Production. La verificación productiva de ajustes y transferencias sigue pendiente. Véase el [seguimiento de implementación](08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación).
 
 - cantidades utilizadas en los datos de demostración
 
@@ -4602,17 +4602,19 @@ Los ajustes con motivos `correction`, `promotion` y `other` y las transferencias
 Los datos de Sevilla, Málaga y Granada y el [catálogo común de nueve tipos y dieciocho servicios](01_contexto_y_alcance.md#584-catálogo-común-de-los-tres-establecimientos) están confirmados y cargados en desarrollo, con comprobaciones SQL/API/React puntuales. No se reabren requisitos, funciones ni pruebas RFTP; esta carga no declara completa la integración de I01.5. Permanecen pendientes:
 
 - imágenes y recursos adicionales de demostración todavía no aprobados
-- revisión visual global y cobertura funcional restante de establecimientos y sus dependencias de imágenes y reservas
+- revisión visual global y comprobación conjunta de la coordinación entre establecimientos y confirmaciones de actividades
 
-I03.5 implementa y verifica localmente las operaciones administrativas y operativas de establecimientos; permanecen las imágenes, las integraciones de reservas no implementadas y la revisión global indicadas en el [cierre](10_bitacora_de_desarrollo.md#i035--cierre-local-de-gestión-de-establecimientos-y-servicios).
+I03.5 acredita la gestión de establecimientos y servicios. El [cierre local de I06.1](10_bitacora_de_desarrollo.md#i061--cierre-local-de-archivos-y-gpx) incorpora las galerías y distingue las comprobaciones de Development de la integración productiva pendiente.
 
 ### 4.6 Trazabilidad
 
-- ampliación del mecanismo común de auditoría a las operaciones restantes conforme a 5.3.16 y 5.4.13 del [modelo de datos](05_modelo_de_datos.md): I02 verifica roles/asignaciones y activaciones; I04.3 añade `confirm_membership` en la misma transacción de confirmación, I04.5 incorpora auditoría única de ajustes y transferencias e I05.1 añade altas/ediciones de bloques; las operaciones restantes se consolidan en I06.2 y las consultas de API-B12 en I06.3, con evidencia y límites en el [seguimiento](#5-seguimiento-de-implementación)
+- I06.2 consolida el mecanismo común de auditoría e I06.3 incorpora las consultas de API-B12. Queda pendiente su verificación íntegra en Production. La [trazabilidad por tarea](#5-seguimiento-de-implementación) delimita la cobertura local.
 
 ---
 
 ## 5. Seguimiento de implementación
+
+Las entradas de este apartado conservan el alcance y los pendientes de cada cierre local. El [seguimiento de implementación](08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación) reúne el estado vigente hasta I06.4 y las comprobaciones de infraestructura del cierre técnico mínimo de I06.5.
 
 El [cierre local de I06.3](10_bitacora_de_desarrollo.md#i063--cierre-local-de-consultas-y-dashboards) añade al final de la tabla R12F03T01/R12F03T02, CU-29, IF-32 y los resúmenes IF-33/IF-34 derivados de funciones y tareas existentes, conforme a API-277–API-286/API-289 y P-03. Se distinguen pruebas RFTP previstas, selección ejecutada ahora, evidencias anteriores reutilizadas y comprobaciones manuales comunicadas; no se afirma ejecución íntegra de cada identificador. Permanecen pendientes las verificaciones visuales y transversales indicadas en la bitácora, sin declarar completos R12, API-B12 ni I06.
 

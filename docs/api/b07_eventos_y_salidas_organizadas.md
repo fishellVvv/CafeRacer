@@ -2,7 +2,7 @@
 
 [Documento principal](../09_contratos_api.md) · [Mapa de bloques](../09_contratos_api.md#42-mapa-general-de-bloques) · [Seguimiento de API-B07](../09_contratos_api.md#49-seguimiento-interno-de-api-b07) · [Registro de decisiones](../09_contratos_api.md#6-registro-general-de-decisiones-y-aspectos-pendientes)
 
-**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-187–API-204 están CONFIRMADAS. El [cierre local de I03.3](#estado-de-implementación-al-cierre-de-i033) acredita API-187–API-189; el resto de operaciones y el despliegue de Agenda permanecen pendientes.
+**Estado documental del bloque:** DEFINIDO DOCUMENTALMENTE. API-187–API-204 están CONFIRMADAS. El [cierre local de I03.3](#estado-de-implementación-al-cierre-de-i033) acredita API-187–API-189. La [gestión de I03.7](#estado-de-implementación-al-cierre-local-de-i037) incorpora publicación, retirada y cancelación completa. I05 integra reservas y cancelaciones individuales e I06.1 incorpora imágenes y GPX en los contextos autorizados. La verificación productiva del bloque permanece pendiente.
 
 ## Índice del bloque
 
