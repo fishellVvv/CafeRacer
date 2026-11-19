@@ -4,7 +4,7 @@ import styles from "./HomePage.module.css";
 export default function HomePage() {
   return (
     <div className={styles.home}>
-      <title>CafeRacer · Café y cultura motera</title>
+      <title>Inicio · CafeRacer</title>
       <section className={styles.hero} aria-labelledby="home-title">
         <div className={styles.container}>
           <p className={styles.eyebrow}>CafeRacer · Café y cultura motera</p>

@@ -27,6 +27,17 @@ afterEach(() => {
 });
 
 describe("public routes with the application providers", () => {
+  it("updates the title when navigating from the home page to registration", async () => {
+    render(<Providers><BrowserRouter><App /></BrowserRouter></Providers>);
+    expect(document.title).toBe("Inicio · CafeRacer");
+    await screen.findByRole("link", { name: "Iniciar sesión", exact: true });
+    await userEvent.setup().click(screen.getByRole("link", { name: "Iniciar sesión", exact: true }));
+    await screen.findByRole("form", { name: "Inicio de sesión" });
+    expect(document.title).toBe("Iniciar sesión · CafeRacer");
+    await userEvent.setup().click(screen.getByRole("link", { name: "Crear una cuenta" }));
+    await screen.findByRole("heading", { name: "Crear una cuenta" });
+    expect(document.title).toBe("Crear cuenta · CafeRacer");
+  });
   it("renders the public home in the shared layout without requesting health", async () => {
     render(<Providers><BrowserRouter><App /></BrowserRouter></Providers>);
 

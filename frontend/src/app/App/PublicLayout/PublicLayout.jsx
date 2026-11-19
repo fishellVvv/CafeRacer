@@ -4,8 +4,37 @@ import styles from "./PublicLayout.module.css";
 import LazyRouteBoundary from "./LazyRouteBoundary.jsx";
 import SessionControls from "./SessionControls/SessionControls.jsx";
 
+const privateTitles = [
+  [/^\/registro\/?$/i, "Crear cuenta"],
+  [/^\/iniciar-sesion\/?$/i, "Iniciar sesión"],
+  [/^\/aparcamiento\/?$/i, "Aparcamiento"],
+  [/^\/cuenta\/?$/i, "Mi cuenta"],
+  [/^\/cuenta\/perfil\/?$/i, "Perfil"],
+  [/^\/cuenta\/creditos\/?$/i, "Créditos"],
+  [/^\/cuenta\/reservas\/?$/i, "Mis reservas"],
+  [/^\/cuenta\/membresia\/?$/i, "Membresía"],
+  [/^\/admin\/?$/i, "Administración general"],
+  [/^\/admin\/trazabilidad\/?$/i, "Trazabilidad"],
+  [/^\/admin\/usuarios\/?$/i, "Administración de usuarios"],
+  [/^\/admin\/merchandising\/?$/i, "Administración de merchandising"],
+  [/^\/admin\/rutas\/?$/i, "Administración de rutas"],
+  [/^\/admin\/establecimientos\/?$/i, "Administración de establecimientos"],
+  [/^\/admin\/membresias\/?$/i, "Solicitudes de membresía"],
+  [/^\/admin\/creditos\/?$/i, "Ajustes de créditos"],
+  [/^\/gestion\/?$/i, "Gestión de establecimientos"],
+  [/^\/gestion\/establecimientos\/[^/]+\/?$/i, "Resumen del establecimiento"],
+  [/^\/gestion\/establecimientos\/[^/]+\/creditos\/?$/i, "Créditos promocionales"],
+  [/^\/gestion\/establecimientos\/[^/]+\/salidas\/?$/i, "Gestión de salidas"],
+  [/^\/gestion\/establecimientos\/[^/]+\/reservas\/?$/i, "Reservas y participantes"],
+  [/^\/gestion\/establecimientos\/[^/]+\/eventos\/?$/i, "Gestión de eventos"],
+  [/^\/gestion\/establecimientos\/[^/]+\/rutas\/?$/i, "Gestión de rutas"],
+  [/^\/gestion\/establecimientos\/[^/]+\/informacion\/?$/i, "Información operativa"],
+  [/^\/gestion\/establecimientos\/[^/]+\/aparcamiento\/?$/i, "Gestión de aparcamiento"],
+];
+
 export default function PublicLayout() {
   const location = useLocation();
+  const pageTitle = privateTitles.find(([pattern]) => pattern.test(location.pathname))?.[1];
   const header = useRef(null);
   const content = useRef(null);
   const [routeKey, setRouteKey] = useState(location.key);
@@ -54,6 +83,7 @@ export default function PublicLayout() {
 
   return (
     <div className={styles.layout}>
+      {pageTitle && <title>{`${pageTitle} · CafeRacer`}</title>}
       <a className={styles.skipLink} href="#contenido">Saltar al contenido</a>
       <header ref={header} className={styles.header} onKeyDown={closeOnEscape} onBlur={closeOnFocusLeave}>
         <div className={styles.headerBar}>
