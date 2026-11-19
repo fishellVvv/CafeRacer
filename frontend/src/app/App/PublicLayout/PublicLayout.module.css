@@ -10,8 +10,7 @@
   z-index: 1;
 }
 
-.header,
-.footer {
+.header {
   background-color: var(--color-header);
 }
 
@@ -177,18 +176,10 @@
 
 .bar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-16) var(--space-24);
-  min-block-size: var(--space-80);
-  padding-block: var(--space-16);
-}
-
-.brand {
-  color: var(--color-brand-mark);
-  font-weight: var(--font-weight-bold);
-  text-decoration: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-16);
+  padding-block: var(--space-32);
 }
 
 .navLink {
@@ -219,12 +210,95 @@
 
 .footerNav {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-24);
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.footerBrand {
+  align-self: flex-start;
+  max-inline-size: max(0px, min(100%, calc(100vw - 2 * var(--page-gutter) - 2 * var(--size-control-48) - var(--space-8))));
+  border-radius: var(--radius-4);
+}
+
+.footerNav .navLink {
+  text-decoration: none;
+}
+
+.footerNav .navLink:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--space-4);
+}
+
+.separator {
+  flex: none;
+  block-size: var(--stroke-default);
+  background-color: var(--color-divider);
+}
+
+.social,
+.information {
+  display: flex;
+  align-items: center;
+}
+
+.information {
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.socialLink {
+  display: grid;
+  place-items: center;
+  inline-size: var(--size-control-48);
+  block-size: var(--size-control-48);
+  color: var(--color-icon-muted);
+}
+
+.socialLink:hover {
+  color: var(--color-text-primary);
+}
+
+.socialIcon {
+  inline-size: var(--size-icon-action);
+  block-size: var(--size-icon-action);
+  background-color: currentColor;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+
+.instagram { mask-image: url('/images/social/instagram.svg'); }
+.youtube { mask-image: url('/images/social/youtube.svg'); }
+.facebook { mask-image: url('/images/social/facebook.svg'); }
+
+@media (min-width: 80rem) {
+  .bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-24);
+    min-block-size: 7.5rem;
+    padding-block: var(--space-24);
+  }
+
+  .footerBrand { flex: none; max-inline-size: 100%; }
+
+  .separator {
+    inline-size: var(--stroke-default);
+    block-size: var(--space-40);
+  }
+
+  .mobileSeparator { display: none; }
+
+  .footerNav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 var(--space-24);
+  }
 }
 
 .footer {
-  padding-block: var(--space-24);
+  background-color: var(--palette-steel-900);
 }
 
 .skipLink {

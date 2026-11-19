@@ -141,7 +141,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I03.1 / R05
       // Refresh naturally via a public-route return after the existing 60-second
       // cache lifetime, without exposing or changing the application's QueryClient.
       await page.clock.install();
-      await page.getByRole("link", { name: "CafeRacer · Inicio", exact: true }).click();
+      await page.getByRole("banner").getByRole("link", { name: "CafeRacer · Inicio", exact: true }).click();
       await db.owner.query("UPDATE public.establishments SET est_active=false WHERE est_id=$1", [fixtures.venues.tieA.est_id]);
       await page.clock.fastForward(61000);
       await page.getByRole("link", { name: "Descubrir establecimientos", exact: true }).click();
@@ -150,7 +150,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I03.1 / R05
       expect(await nativeCalls()).toBe(3);
       await search.click(); await result.waitFor();
       expect(await result.getAttribute("href")).toBe(`/establecimientos/${fixtures.venues.full.est_id}`);
-      await page.getByRole("link", { name: "CafeRacer · Inicio", exact: true }).click();
+      await page.getByRole("banner").getByRole("link", { name: "CafeRacer · Inicio", exact: true }).click();
       await db.setActive(false); await page.clock.fastForward(61000);
       await page.getByRole("link", { name: "Descubrir establecimientos", exact: true }).click();
       await page.getByRole("heading", { name: "Todavía no hay establecimientos disponibles", exact: true }).waitFor();

@@ -31,8 +31,17 @@ test("centra la navegación pública en escritorio y mantiene el registro accesi
   const navBox = await navigation.boundingBox();
   expect(navBox.x + navBox.width / 2).toBeCloseTo(1448 / 2, 0);
   await expect(page.getByRole("navigation", { name: "Navegación del pie" }).getByRole("link")).toHaveText([
-    "Inicio", "Establecimientos", "Rutas", "Agenda", "Merchandising",
+    "Establecimientos", "Rutas", "Agenda", "Merchandising", "Aparcamiento",
   ]);
+  const footer = page.getByRole("contentinfo");
+  for (const [name, href] of [["Instagram", "https://www.instagram.com/"], ["YouTube", "https://www.youtube.com/"], ["Facebook", "https://www.facebook.com/"]]) {
+    const link = footer.getByRole("link", { name: new RegExp(name, "u") });
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+  await expect(footer.getByText("Contacto")).toBeVisible();
+  await expect(footer.getByText("Privacidad")).toBeVisible();
   await login.click();
   await expect(page.getByRole("main").getByRole("link", { name: "Crear una cuenta" })).toHaveAttribute("href", "/registro");
 

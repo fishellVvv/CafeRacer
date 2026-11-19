@@ -35,7 +35,7 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
     expect(within(main).getAllByRole("heading", { level: 1 })).toHaveLength(1);
     for (const region of within(main).getAllByRole("region")) expect(region).toHaveAccessibleName();
     expect(screen.getByRole("navigation", { name: "Navegación principal" })).toBeVisible();
-    const implemented = new Set(["/", "#contenido", "/establecimientos", "/rutas", "/agenda", "/merchandising", "/aparcamiento", "/registro", "/iniciar-sesion"]);
+    const implemented = new Set(["/", "#contenido", "/establecimientos", "/rutas", "/agenda", "/merchandising", "/aparcamiento", "/registro", "/iniciar-sesion", "https://www.instagram.com/", "https://www.youtube.com/", "https://www.facebook.com/"]);
     for (const link of screen.getAllByRole("link")) expect(implemented.has(link.getAttribute("href"))).toBe(true);
     expect(within(main).getByRole("link", { name: "Ver rutas" })).toHaveAttribute("href", "/rutas");
     expect(within(main).getByRole("link", { name: "Ver agenda" })).toHaveAttribute("href", "/agenda");

@@ -32,6 +32,13 @@ const privateTitles = [
   [/^\/gestion\/establecimientos\/[^/]+\/aparcamiento\/?$/i, "Gestión de aparcamiento"],
 ];
 
+function BrandLogo() {
+  return <img className={styles.logo} src="/images/brand/caferacer-logo-hz.png"
+    srcSet="/images/brand/caferacer-logo-hz.png 271w, /images/brand/caferacer-logo-hz-2x.png 543w, /images/brand/caferacer-logo-hz-3x.png 814w"
+    sizes="(min-width: 68rem) 271px, (min-width: 23rem) 227px, calc(100vw - 136px)"
+    width={271} height={64} alt="" />;
+}
+
 export default function PublicLayout() {
   const location = useLocation();
   const pageTitle = privateTitles.find(([pattern]) => pattern.test(location.pathname))?.[1];
@@ -88,15 +95,7 @@ export default function PublicLayout() {
       <header ref={header} className={styles.header} onKeyDown={closeOnEscape} onBlur={closeOnFocusLeave}>
         <div className={styles.headerBar}>
           <Link className={styles.homeLink} to="/" aria-label="CafeRacer · Inicio">
-            <img
-              className={styles.logo}
-              src="/images/brand/caferacer-logo-hz.png"
-              srcSet="/images/brand/caferacer-logo-hz.png 271w, /images/brand/caferacer-logo-hz-2x.png 543w, /images/brand/caferacer-logo-hz-3x.png 814w"
-              sizes="(min-width: 68rem) 271px, (min-width: 23rem) 227px, calc(100vw - 136px)"
-              width={271}
-              height={64}
-              alt=""
-            />
+            <BrandLogo />
           </Link>
           <button className={styles.menuToggle} type="button" aria-label="Menú principal"
             aria-expanded={navigationOpen} aria-controls="menu-principal"
@@ -128,14 +127,26 @@ export default function PublicLayout() {
       </main>
       <footer className={styles.footer}>
         <div className={styles.bar}>
-          <span className={styles.brand}>CafeRacer</span>
+          <Link className={styles.footerBrand} to="/" aria-label="CafeRacer · Inicio"><BrandLogo /></Link>
+          <span className={styles.separator} aria-hidden="true" />
           <nav className={styles.footerNav} aria-label="Navegación del pie">
-            <Link className={styles.navLink} to="/">Inicio</Link>
             <Link className={styles.navLink} to="/establecimientos">Establecimientos</Link>
             <Link className={styles.navLink} to="/rutas">Rutas</Link>
             <Link className={styles.navLink} to="/agenda">Agenda</Link>
             <Link className={styles.navLink} to="/merchandising">Merchandising</Link>
+            <Link className={styles.navLink} to="/aparcamiento">Aparcamiento</Link>
           </nav>
+          <span className={`${styles.separator} ${styles.mobileSeparator}`} aria-hidden="true" />
+          <div className={styles.social} aria-label="Redes sociales">
+            <a className={styles.socialLink} href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (se abre en una pestaña nueva)"><span className={`${styles.socialIcon} ${styles.instagram}`} aria-hidden="true" /></a>
+            <a className={styles.socialLink} href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube (se abre en una pestaña nueva)"><span className={`${styles.socialIcon} ${styles.youtube}`} aria-hidden="true" /></a>
+            <a className={styles.socialLink} href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook (se abre en una pestaña nueva)"><span className={`${styles.socialIcon} ${styles.facebook}`} aria-hidden="true" /></a>
+          </div>
+          <span className={styles.separator} aria-hidden="true" />
+          <div className={styles.information}>
+            <span className={styles.navLink}>Contacto</span>
+            <span className={styles.navLink}>Privacidad</span>
+          </div>
         </div>
       </footer>
     </div>
