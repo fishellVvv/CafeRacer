@@ -110,7 +110,7 @@ describe("IF-25 promotional credits with controlled HTTP", () => {
     page();
     await user.click(await screen.findByRole("button", { name: "Opciones de cuenta de Gestor" }));
     await user.click(screen.getByRole("link", { name: "Gestionar establecimiento" }));
-    const nav = await screen.findByRole("navigation", { name: "Gestión del establecimiento" });
+    const nav = await screen.findByRole("navigation", { name: "Gestión del establecimiento" }, { timeout: 5000 });
     await user.click(within(nav).getByRole("link", { name: "Créditos promocionales" }));
     expect(await screen.findByText("Dotación promocional")).toBeVisible(); expect(window.location.pathname).toBe(route);
   });

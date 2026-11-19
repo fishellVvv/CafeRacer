@@ -41,7 +41,9 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     expect(screen.getByLabelText("Contraseña")).toHaveAttribute("type", "password");
     expect(screen.getByLabelText("Contraseña")).toHaveAttribute("autocomplete", "new-password");
     expect(screen.getByLabelText("Teléfono")).toHaveAttribute("type", "tel");
-    for (const link of screen.getAllByRole("link")) expect(["/", "/registro", "/iniciar-sesion", "/establecimientos", "/rutas", "/agenda", "/merchandising", "/aparcamiento", "#contenido"]).toContain(link.getAttribute("href"));
+    const destinations = ["/", "/registro", "/iniciar-sesion", "/establecimientos", "/rutas", "/agenda", "/merchandising", "/aparcamiento", "#contenido",
+      "https://www.instagram.com/", "https://www.youtube.com/", "https://www.facebook.com/"];
+    for (const link of screen.getAllByRole("link")) expect(destinations).toContain(link.getAttribute("href"));
     expect(fetch).not.toHaveBeenCalled();
   });
 

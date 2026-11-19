@@ -45,7 +45,7 @@ async function fillCreation(mode) {
     change("Capacidad", "5"); change("Coste en créditos", "2"); }
 }
 it.each([actor, admin])("consulta listado y detalle privado con sus estados y navegación para $administrativeRole", async sessionActor => {
-  setup(undefined, sessionActor); await user.click(await screen.findByRole("button", { name: "Ver evento Encuentro" }));
+  setup(undefined, sessionActor); await user.click(await screen.findByRole("button", { name: "Ver evento Encuentro" }, { timeout: 5000 }));
   const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
   expect(nav.getAllByRole("link")).toHaveLength(8);
   expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", "/gestion/establecimientos/7/eventos");

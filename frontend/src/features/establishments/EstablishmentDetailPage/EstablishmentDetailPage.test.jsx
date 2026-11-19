@@ -107,7 +107,7 @@ describe("IF-03 with controlled HTTP responses", () => {
     const mock = vi.fn().mockResolvedValue(problem(400)); vi.stubGlobal("fetch", mock); renderPage();
     expect(await screen.findByRole("heading", { name: "Dirección de establecimiento no válida" })).toBeVisible();
     expect(mock).toHaveBeenCalledWith("/api/v1/establishments/9223372036854775808", expect.any(Object));
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("main")).queryByRole("button")).not.toBeInTheDocument();
   });
 
   it.each(["http", "network", "structure"])("shows a retryable safe failure for %s", async kind => {

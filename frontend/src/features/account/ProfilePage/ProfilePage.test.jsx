@@ -143,7 +143,7 @@ describe("IF-14 private profile with controlled HTTP", () => {
     expect(screen.queryByRole("button", { name: "Guardar cambios" })).not.toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar datos" }));
     expect(await screen.findByText("Datos comprobados con el servidor.")).toBeVisible();
-    expect(screen.getByText("Ángela 李")).toBeVisible(); expect(client.getQueryData(sessionKey).user.name).toBe("Ángela 李");
+    expect(within(screen.getByRole("main")).getByText("Ángela 李")).toBeVisible(); expect(client.getQueryData(sessionKey).user.name).toBe("Ángela 李");
     expect(fetch.mock.calls.filter(([, options]) => options.method === "PATCH")).toHaveLength(1);
   });
 
