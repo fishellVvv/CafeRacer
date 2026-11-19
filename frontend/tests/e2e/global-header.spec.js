@@ -21,7 +21,7 @@ test("centra la navegación pública en escritorio y mantiene el registro accesi
   await expect(header.getByRole("button", { name: "Menú principal" })).toBeHidden();
   await expect(header.getByRole("link", { name: "Crear cuenta" })).toBeHidden();
   await page.evaluate(() => document.fonts.ready);
-  const logo = home.locator("img");
+  const logo = home.locator('img[src*="logo-hz"]');
   await expect.poll(() => logo.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
   expect(await logo.evaluate(img => img.currentSrc)).toMatch(/caferacer-logo-hz-2x\.png$/u);
   expect((await header.boundingBox()).height).toBe(80);
@@ -72,6 +72,12 @@ test("superpone la navegación móvil bajo la cabecera persistente y conserva el
   const navigation = header.getByRole("navigation", { name: "Navegación principal" });
   await expect(account).toBeVisible();
   await expect(navigation).toBeHidden();
+  const headerBrand = header.getByRole("link", { name: "CafeRacer · Inicio" });
+  const footerBrand = page.getByRole("contentinfo").getByRole("link", { name: "CafeRacer · Inicio" });
+  await expect(headerBrand.locator('img[src*="helmet"]')).toBeVisible();
+  await expect(footerBrand.locator('img[src*="logo-hz"]')).toBeVisible();
+  await expect(headerBrand).toHaveAccessibleName("CafeRacer · Inicio");
+  await expect(footerBrand).toHaveAccessibleName("CafeRacer · Inicio");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await expect(header.getByText("Víctor", { exact: true })).toBeHidden();
   await page.evaluate(() => document.fonts.ready);

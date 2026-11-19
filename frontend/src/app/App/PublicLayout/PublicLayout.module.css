@@ -35,8 +35,26 @@
   border-radius: var(--radius-4);
 }
 
-.logo {
+.homeLink,
+.footerBrand {
+  container: brand / inline-size;
   inline-size: 14.1875rem;
+  max-inline-size: 100%;
+}
+
+.logo {
+  inline-size: 100%;
+  aspect-ratio: 271 / 64;
+}
+
+.helmet {
+  display: none;
+  inline-size: min(var(--space-64), 100%);
+}
+
+@container brand (max-width: 12rem) {
+  .logo { display: none; }
+  .helmet { display: block; }
 }
 
 .menuToggle {
@@ -138,9 +156,9 @@
     column-gap: var(--space-16);
   }
 
-  .logo {
-    inline-size: auto;
-    block-size: var(--space-64);
+  .homeLink,
+  .footerBrand {
+    inline-size: 16.9375rem;
   }
 
   .menuToggle,
@@ -216,7 +234,6 @@
 
 .footerBrand {
   align-self: flex-start;
-  max-inline-size: max(0px, min(100%, calc(100vw - 2 * var(--page-gutter) - 2 * var(--size-control-48) - var(--space-8))));
   border-radius: var(--radius-4);
 }
 

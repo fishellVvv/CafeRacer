@@ -33,10 +33,14 @@ const privateTitles = [
 ];
 
 function BrandLogo() {
-  return <img className={styles.logo} src="/images/brand/caferacer-logo-hz.png"
-    srcSet="/images/brand/caferacer-logo-hz.png 271w, /images/brand/caferacer-logo-hz-2x.png 543w, /images/brand/caferacer-logo-hz-3x.png 814w"
-    sizes="(min-width: 68rem) 271px, (min-width: 23rem) 227px, calc(100vw - 136px)"
-    width={271} height={64} alt="" />;
+  return <>
+    <img className={styles.logo} src="/images/brand/caferacer-logo-hz.png"
+      srcSet="/images/brand/caferacer-logo-hz.png 271w, /images/brand/caferacer-logo-hz-2x.png 543w, /images/brand/caferacer-logo-hz-3x.png 814w"
+      sizes="(min-width: 68rem) 271px, 227px" width={271} height={64} alt="" />
+    <img className={styles.helmet} src="/images/brand/caferacer-helmet-64.png"
+      srcSet="/images/brand/caferacer-helmet-64.png 64w, /images/brand/caferacer-helmet-128.png 128w, /images/brand/caferacer-helmet-192.png 192w, /images/brand/caferacer-helmet-512.png 512w"
+      sizes="64px" width={64} height={64} alt="" />
+  </>;
 }
 
 export default function PublicLayout() {
