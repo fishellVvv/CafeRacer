@@ -18,21 +18,42 @@ beforeEach(() => {
 });
 afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); });
 const page = () => render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
-const nav = () => within(screen.getByRole("navigation", { name: "Navegación principal" }));
-const logout = () => userEvent.setup().click(nav().getByRole("button", { name: "Cerrar sesión" }));
+const header = () => within(screen.getByRole("navigation", { name: "Navegación principal" }).closest("header"));
+const account = () => header().getByRole("button", { name: "Opciones de cuenta de Eva" });
+const openAccount = () => userEvent.setup().click(account());
+async function logout() {
+  if (account().getAttribute("aria-expanded") === "false") await openAccount();
+  await userEvent.setup().click(header().getByRole("button", { name: "Cerrar sesión" }));
+}
 
 describe("L-01 shared session and visual logout", () => {
+  it.each([
+    [null, null, ["/cuenta"]],
+    ["establishment_manager", "7", ["/cuenta", "/gestion"]],
+    ["establishment_manager", null, ["/cuenta", "/gestion"]],
+    ["general_administrator", null, ["/cuenta", "/gestion", "/admin"]],
+  ])("groups only the entry points allowed for %s with assignment %s", async (administrativeRole, managedEstablishmentId, paths) => {
+    client.setQueryData(sessionKey, { authenticated: true, user: { ...user, administrativeRole, managedEstablishmentId } });
+    page();
+    expect(header().queryByRole("link", { name: "Mi cuenta" })).not.toBeInTheDocument();
+    expect(within(header().getByRole("navigation", { name: "Navegación principal" })).getAllByRole("link")).toHaveLength(5);
+    await openAccount();
+    const menu = document.getElementById(account().getAttribute("aria-controls"));
+    expect(within(menu).getAllByRole("link").map(link => link.getAttribute("href"))).toEqual(paths);
+    expect(within(menu).getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
+  });
+
   it("shows logout to authenticated users, then confirms 204, purges private state and updates both login and navigation", async () => {
     const persist = vi.spyOn(Storage.prototype, "setItem");
     const fetch = vi.fn().mockResolvedValueOnce(token()).mockResolvedValueOnce(new Response(null, { status: 204 }));
     vi.stubGlobal("fetch", fetch);
     client.setQueryData(["private", "profile"], "private-marker");
     client.setQueryData(["establishments", "list"], { items: [] });
-    page(); expect(nav().queryByRole("link", { name: "Iniciar sesión" })).not.toBeInTheDocument();
-    expect(nav().getByRole("link", { name: "Mi cuenta" })).toBeVisible();
+    page(); expect(header().queryByRole("link", { name: "Iniciar sesión" })).not.toBeInTheDocument();
+    await openAccount(); expect(header().getByRole("link", { name: "Mi cuenta" })).toBeVisible();
     await logout(); expect(await screen.findByText("Sesión cerrada.")).toHaveFocus();
-    expect(nav().getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/iniciar-sesion");
-    expect(nav().getByRole("link", { name: "Crear cuenta" })).toBeVisible();
+    expect(header().getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/iniciar-sesion");
+    expect(header().getByRole("link", { name: "Crear cuenta" })).toBeVisible();
     expect(await screen.findByRole("form", { name: "Registro de usuario" })).toBeVisible();
     expect(screen.queryByText("Hola, Eva.")).not.toBeInTheDocument();
     expect(client.getQueryData(sessionKey)).toEqual(anonymous);
@@ -47,7 +68,7 @@ describe("L-01 shared session and visual logout", () => {
     let resolveToken, resolveLogout;
     const fetch = vi.fn().mockImplementationOnce(() => new Promise(resolve => { resolveToken = resolve; }))
       .mockImplementationOnce(() => new Promise(resolve => { resolveLogout = resolve; }));
-    vi.stubGlobal("fetch", fetch); page(); const button = nav().getByRole("button", { name: "Cerrar sesión" });
+    vi.stubGlobal("fetch", fetch); page(); await openAccount(); const button = header().getByRole("button", { name: "Cerrar sesión" });
     fireEvent.click(button); fireEvent.click(button); expect(fetch).toHaveBeenCalledOnce(); expect(button).toBeDisabled();
     await act(async () => { resolveToken(token()); }); fireEvent.click(button); expect(fetch).toHaveBeenCalledTimes(2);
     await act(async () => { resolveLogout(new Response(null, { status: 204 })); });
@@ -56,7 +77,7 @@ describe("L-01 shared session and visual logout", () => {
   it("a failed token request neither sends logout nor falsely removes authentication", async () => {
     const fetch = vi.fn().mockRejectedValueOnce(new TypeError("private-marker")); vi.stubGlobal("fetch", fetch); page(); await logout();
     expect(await screen.findByRole("alert")).toHaveTextContent("preparar el cierre");
-    expect(nav().getByRole("button", { name: "Cerrar sesión" })).toBeEnabled();
+    expect(header().getByRole("button", { name: "Cerrar sesión" })).toBeEnabled();
     expect(client.getQueryData(sessionKey)).toEqual(authenticated); expect(fetch).toHaveBeenCalledOnce();
     expect(document.body).not.toHaveTextContent("private-marker");
   });
@@ -75,18 +96,18 @@ describe("L-01 shared session and visual logout", () => {
     vi.stubGlobal("fetch", fetch); client.setQueryData(["private", "profile"], "expired"); page(); await logout();
     expect(await screen.findByText("La sesión ya no está activa.")).toBeVisible();
     expect(screen.queryByText("Sesión cerrada.")).not.toBeInTheDocument();
-    expect(nav().getByRole("link", { name: "Iniciar sesión" })).toBeVisible();
+    expect(header().getByRole("link", { name: "Iniciar sesión" })).toBeVisible();
     expect(client.getQueryData(["private", "profile"])).toBeUndefined();
   });
   it.each([true, false])("uncertain logout hides private state; GET-only recovery establishes authenticated=%s without another POST", async active => {
     const fetch = vi.fn().mockResolvedValueOnce(token()).mockRejectedValueOnce(new TypeError("private-marker"))
       .mockResolvedValueOnce(Response.json(active ? authenticated : anonymous));
     vi.stubGlobal("fetch", fetch); client.setQueryData(["private", "profile"], "previous"); page(); await logout();
-    await waitFor(() => expect(nav().getByRole("button", { name: "Comprobar acceso" })).toBeEnabled());
+    await waitFor(() => expect(header().getByRole("button", { name: "Comprobar acceso" })).toBeEnabled());
     expect(screen.queryByText("Hola, Eva.")).not.toBeInTheDocument();
     expect(screen.queryByText("Sesión cerrada.")).not.toBeInTheDocument();
     expect(client.getQueryData(sessionKey)).toBeNull(); expect(client.getQueryData(["private", "profile"])).toBeUndefined();
-    await userEvent.setup().click(nav().getByRole("button", { name: "Comprobar acceso" }));
+    await userEvent.setup().click(header().getByRole("button", { name: "Comprobar acceso" }));
     await waitFor(() => expect(client.getQueryData(sessionKey)?.authenticated).toBe(active));
     expect(fetch.mock.calls.filter(([path]) => path === "/api/v1/auth/logout")).toHaveLength(1);
   });

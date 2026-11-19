@@ -80,8 +80,7 @@ describe("IF-25 promotional credits with controlled HTTP", () => {
     page(); expect(await screen.findByRole("alert")).toHaveTextContent("Acceso denegado");
     expect(screen.queryByRole("navigation", { name: "Gestión del establecimiento" })).not.toBeInTheDocument();
     expect(fetch).toHaveBeenCalledOnce(); expect(screen.queryByLabelText("Cantidad de créditos")).not.toBeInTheDocument();
-    if (change.managedEstablishmentId === "2") expect(screen.getByRole("link", { name: "Créditos promocionales" })).toHaveAttribute("href", "/gestion/establecimientos/2/creditos");
-    else expect(screen.queryByRole("link", { name: "Créditos promocionales" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Créditos promocionales" })).not.toBeInTheDocument();
   });
 
   it("permits the general administrator's documented read access without recipient lookup or transfer controls", async () => {
@@ -103,9 +102,16 @@ describe("IF-25 promotional credits with controlled HTTP", () => {
     expect(fetch.mock.calls.every(([path]) => !path.startsWith(api))).toBe(true);
   });
 
-  it("enters from the manager's contextual navigation without implementing a dashboard", async () => {
-    window.history.replaceState(null, "", "/establecimientos"); http(); page();
-    await user.click(await screen.findByRole("link", { name: "Créditos promocionales" }));
+  it("enters from the manager's account menu and establishment navigation", async () => {
+    window.history.replaceState(null, "", "/establecimientos");
+    http(path => path === "/api/v1/establishments/7/dashboard" ? Response.json({ establishmentId: "7",
+      indicators: { upcomingEvents: 0, upcomingRides: 0, futureConfirmedReservations: 0, upcomingParkingBlocks: 0, promotionalBalance: 1000 },
+      upcomingActivities: [], upcomingParkingBlocks: [] }) : undefined);
+    page();
+    await user.click(await screen.findByRole("button", { name: "Opciones de cuenta de Gestor" }));
+    await user.click(screen.getByRole("link", { name: "Gestionar establecimiento" }));
+    const nav = await screen.findByRole("navigation", { name: "Gestión del establecimiento" });
+    await user.click(within(nav).getByRole("link", { name: "Créditos promocionales" }));
     expect(await screen.findByText("Dotación promocional")).toBeVisible(); expect(window.location.pathname).toBe(route);
   });
 
@@ -218,9 +224,10 @@ describe("IF-25 promotional credits with controlled HTTP", () => {
     expect(screen.queryByText("Transferencia confirmada")).not.toBeInTheDocument(); expect(screen.queryByLabelText("Cantidad de créditos")).not.toBeInTheDocument();
     expect(posts(fetch)).toHaveLength(1); expect(fetch.mock.calls.filter(([path]) => path === api)).toHaveLength(1);
     if (failure === "network") {
+      await user.click(screen.getByRole("button", { name: /Opciones de cuenta/u }));
       await user.click(screen.getByRole("link", { name: "Mi cuenta" }));
       await screen.findByRole("heading", { name: "Mi cuenta" });
-      await user.click(screen.getByRole("link", { name: "Créditos promocionales" }));
+      await act(async () => { window.history.back(); });
       await screen.findByRole("button", { name: "Recuperar esta transferencia" });
       expect(screen.queryByLabelText("Cantidad de créditos")).not.toBeInTheDocument();
     }

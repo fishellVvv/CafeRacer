@@ -90,9 +90,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
       }
       try {
         await page.goto(frontend.origin);
-        await page.getByRole("link", { name: "Iniciar sesión", exact: true }).waitFor();
+        await page.getByRole("link", { name: "Iniciar sesión", exact: true, includeHidden: true }).waitFor({ state: "attached" });
         expect(await page.getByRole("link", { name: "Ver rutas", exact: true }).getAttribute("href")).toBe("/rutas");
-        expect(await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Rutas" }).getAttribute("href")).toBe("/rutas");
+        const navigation = page.getByRole("navigation", { name: "Navegación principal", includeHidden: true });
+        expect(await navigation.getByRole("link", { name: "Rutas", includeHidden: true }).getAttribute("href")).toBe("/rutas");
         expect(await page.getByText(/^Próximamente/u).count()).toBe(0);
         await page.keyboard.press("Tab");
         expect(await page.getByRole("link", { name: "Saltar al contenido" }).evaluate(link => link === document.activeElement)).toBe(true);
@@ -130,7 +131,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
         await page.goto(`${frontend.origin}/rutas/${ids[2]}`);
         await page.getByRole("heading", { name: "ALFA", level: 1 }).waitFor();
         await page.getByRole("link", { name: "← Volver a rutas" }).click(); await list.waitFor();
-        await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Rutas" }).click();
+        if (width === 390) await page.getByRole("button", { name: "Menú principal" }).click();
+        await navigation.getByRole("link", { name: "Rutas" }).click();
         await list.waitFor();
         await page.goto(`${frontend.origin}/rutas/${ids[0]}`);
         await page.getByRole("heading", { name: "Alfa", level: 1 }).waitFor();

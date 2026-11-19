@@ -119,6 +119,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I03.5 / IF-
       await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_id=$1", [users.get("manager")]);
       expect((await context.request.get(origin + `/api/v1/establishments/${venues[0]}/operational-info`)).status()).toBe(401);
       await db.owner.query("UPDATE public.users SET usr_active=true WHERE usr_id=$1", [users.get("manager")]);
+      await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
       await page.getByRole("button", { name: "Cerrar sesión" }).click();
       await enter(page, "ordinary", "/cuenta");
       await page.goto(origin + `/gestion/establecimientos/${venues[0]}/informacion`);

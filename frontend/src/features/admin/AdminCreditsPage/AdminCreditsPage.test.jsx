@@ -63,7 +63,6 @@ describe("IF-29 administrative adjustments with controlled HTTP", () => {
     expect(await screen.findByRole("button", { name: "Seleccionar Eva García" })).toBeVisible();
     expect(screen.getByText("Inactivo · ID 25")).toBeVisible();
     expect(within(screen.getByRole("navigation", { name: "Navegación de administración general" })).getByRole("link", { name: "Créditos" })).toHaveAttribute("href", "/admin/creditos");
-    expect(screen.getByRole("link", { name: "Ajustes de créditos" })).toHaveAttribute("href", "/admin/creditos");
   });
 
   it.each([null, "establishment_manager"])("denies non-administrative role %s before private queries", async administrativeRole => {

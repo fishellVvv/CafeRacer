@@ -74,10 +74,11 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
       }
       try {
         await page.goto(frontend.origin);
-        await page.getByRole("link", { name: "Iniciar sesión", exact: true }).waitFor();
+        await page.getByRole("link", { name: "Iniciar sesión", exact: true, includeHidden: true }).waitFor({ state: "attached" });
         const homeLink = page.getByRole("link", { name: "Ver merchandising", exact: true });
         expect(await homeLink.getAttribute("href")).toBe("/merchandising");
-        expect(await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Merchandising" }).getAttribute("href")).toBe("/merchandising");
+        const navigation = page.getByRole("navigation", { name: "Navegación principal", includeHidden: true });
+        expect(await navigation.getByRole("link", { name: "Merchandising", includeHidden: true }).getAttribute("href")).toBe("/merchandising");
         await page.keyboard.press("Tab");
         expect(await page.getByRole("link", { name: "Saltar al contenido" }).evaluate(link => link === document.activeElement)).toBe(true);
         await page.keyboard.press("Enter"); expect(await page.evaluate(() => document.activeElement.id)).toBe("contenido");
@@ -143,14 +144,17 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
           return url.pathname === "/api/v1/merchandise" && url.searchParams.get("search") === "mIsEt" &&
             url.searchParams.get("category") === "clothing";
         })).toBe(true);
-        expect(requests.filter(request => request.resourceType() === "image")).toHaveLength(0);
+        expect(requests.filter(request => request.resourceType() === "image" && !new URL(request.url()).pathname.startsWith("/images/brand/"))).toHaveLength(0);
         expect(requests.every(request => !new URL(request.url()).pathname.startsWith("/api/v1/files"))).toBe(true);
         expect(await context.cookies()).toEqual([]);
-        await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Establecimientos" }).click();
+        if (width === 390) await page.getByRole("button", { name: "Menú principal" }).click();
+        await navigation.getByRole("link", { name: "Establecimientos" }).click();
         await page.getByRole("list", { name: "Establecimientos" }).waitFor();
-        await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Rutas" }).click();
+        if (width === 390) await page.getByRole("button", { name: "Menú principal" }).click();
+        await navigation.getByRole("link", { name: "Rutas" }).click();
         await page.getByText("Todavía no hay rutas publicadas.").waitFor();
-        await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Agenda" }).click();
+        if (width === 390) await page.getByRole("button", { name: "Menú principal" }).click();
+        await navigation.getByRole("link", { name: "Agenda" }).click();
         await page.getByText("No hay actividades disponibles para este filtro.").waitFor();
         expect(errors.filter(error => !/Failed to load resource: the server responded with a status of 404/u.test(error))).toEqual([]);
       } finally { await context.close(); }

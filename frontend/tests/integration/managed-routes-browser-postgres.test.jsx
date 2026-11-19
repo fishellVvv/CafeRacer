@@ -162,9 +162,11 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-22 / Pre
       await page.getByText("Responsabilidad: administración central").waitFor();
       expect(await page.getByRole("button", { name: "Editar recorrido" }).count()).toBe(0);
       await page.goto(origin + `/gestion/establecimientos/${venues[1]}/rutas`); await page.getByText(/Acceso denegado/u).waitFor();
+      await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
       await page.getByRole("button", { name: "Cerrar sesión" }).click(); await page.getByText("Sesión cerrada.").waitFor();
       await enter(page, "unassigned", `/gestion/establecimientos/${venues[1]}/rutas`);
       expect(await page.getByRole("button", { name: `Ver ruta ${name}` }).count()).toBe(0);
+      await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
       await page.getByRole("button", { name: "Cerrar sesión" }).click(); await page.getByText("Sesión cerrada.").waitFor();
       await enter(page, "admin", path); await page.getByRole("button", { name: `Ver ruta ${name}` }).click();
       expect(await page.getByRole("button", { name: "Editar recorrido" }).count()).toBe(0);

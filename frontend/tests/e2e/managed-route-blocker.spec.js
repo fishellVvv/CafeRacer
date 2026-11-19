@@ -11,7 +11,9 @@ test("protege navegación e historial y advierte al recargar", async ({ page }) 
     return route.fulfill({ json });
   });
   await page.goto("http://127.0.0.1:4178/");
-  await page.getByRole("link", { name: "Gestionar rutas" }).click();
+  await page.getByRole("button", { name: "Opciones de cuenta de Gestor" }).click();
+  await page.getByRole("link", { name: "Gestionar establecimiento" }).click();
+  await page.getByRole("navigation", { name: "Gestión del establecimiento" }).getByRole("link", { name: "Rutas" }).click();
   await page.getByRole("button", { name: "Ver ruta Ruta de prueba" }).click();
   await page.getByRole("button", { name: "Editar datos generales" }).click();
   await page.locator("#edit-route-name").fill("Ruta modificada");

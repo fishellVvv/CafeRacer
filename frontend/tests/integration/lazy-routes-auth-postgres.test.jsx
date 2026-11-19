@@ -89,12 +89,15 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("Carga difer
       await enter(page, "manager", "/cuenta");
       await page.getByRole("heading", { name: "Hola, manager." }).waitFor();
       await page.reload(); await page.getByRole("heading", { name: "Hola, manager." }).waitFor();
-      await page.getByRole("link", { name: "Información operativa" }).click();
+      await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
+      await page.getByRole("link", { name: "Gestionar establecimiento" }).click();
+      await page.getByRole("navigation", { name: "Gestión del establecimiento" }).getByRole("link", { name: "Información" }).click();
       await page.getByLabel("Horarios").waitFor();
       await page.goto(origin + `/gestion/establecimientos/${venues[1]}/informacion`);
       await page.getByText(/Acceso denegado/u).waitFor();
       expect(await page.getByText(/No se ha podido cargar esta página/u).count()).toBe(0);
       await page.goto(origin + "/admin/establecimientos"); await page.getByText(/Acceso denegado/u).waitFor();
+      await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
       await page.getByRole("button", { name: "Cerrar sesión" }).click();
       await enter(page, "admin", "/admin/establecimientos");
       await page.getByRole("button", { name: `Ver establecimiento ${marker} ${names[0]}` }).click();
@@ -102,6 +105,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("Carga difer
       await page.getByLabel("Horarios").waitFor();
       await page.goto(origin + "/admin/establecimientos"); await page.reload();
       await page.getByRole("button", { name: `Ver establecimiento ${marker} ${names[0]}` }).waitFor();
+      await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
       await page.getByRole("button", { name: "Cerrar sesión" }).click();
       await page.goto(origin + "/cuenta"); await page.getByRole("heading", { name: "Iniciar sesión", exact: true }).waitFor();
       await page.getByLabel("Correo electrónico", { exact: true }).fill(email("ordinary"));

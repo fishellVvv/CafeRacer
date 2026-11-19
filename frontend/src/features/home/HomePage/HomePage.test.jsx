@@ -57,7 +57,8 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
   it("adapts the existing header to an authenticated user without hiding public information", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ authenticated: true,
       user: { id: "5", name: "Eva", administrativeRole: null, managedEstablishmentId: null } })));
-    page(); expect(await screen.findByRole("link", { name: "Mi cuenta", exact: true })).toHaveAttribute("href", "/cuenta");
+    page(); await userEvent.setup().click(await screen.findByRole("button", { name: "Opciones de cuenta de Eva" }));
+    expect(screen.getByRole("link", { name: "Mi cuenta", exact: true })).toHaveAttribute("href", "/cuenta");
     expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
     expect(screen.queryByRole("link", { name: "Crear cuenta" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Ride. Coffee. Repeat." })).toBeVisible();

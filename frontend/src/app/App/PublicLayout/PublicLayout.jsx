@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import styles from "./PublicLayout.module.css";
 import LazyRouteBoundary from "./LazyRouteBoundary.jsx";
@@ -6,27 +6,94 @@ import SessionControls from "./SessionControls/SessionControls.jsx";
 
 export default function PublicLayout() {
   const location = useLocation();
+  const header = useRef(null);
+  const content = useRef(null);
+  const [routeKey, setRouteKey] = useState(location.key);
+  const [disclosure, setDisclosure] = useState(null);
+  const openPanel = disclosure?.panel;
+  const navigationOpen = openPanel === "navigation";
+
+  if (location.key !== routeKey) {
+    setRouteKey(location.key);
+    setDisclosure(null);
+  }
+
+  useLayoutEffect(() => {
+    const focused = document.activeElement;
+    if (header.current?.contains(focused) && focused.closest("a") && !focused.getClientRects().length) {
+      content.current?.focus();
+    }
+  }, [location.key]);
+
+  useEffect(() => {
+    if (!openPanel) return;
+    function closeOutside(event) {
+      if (!header.current?.contains(event.target)) setDisclosure(null);
+    }
+    document.addEventListener("click", closeOutside);
+    return () => document.removeEventListener("click", closeOutside);
+  }, [openPanel]);
+
+  function togglePanel(panel, event) {
+    const trigger = event.currentTarget;
+    setDisclosure(current => current?.panel === panel ? null : { panel, trigger });
+  }
+
+  function closeOnEscape(event) {
+    if (event.key !== "Escape" || !disclosure) return;
+    event.preventDefault();
+    setDisclosure(null);
+    disclosure.trigger.focus();
+  }
+
+  function closeOnFocusLeave(event) {
+    if (openPanel && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+      setDisclosure(null);
+    }
+  }
+
   return (
     <div className={styles.layout}>
       <a className={styles.skipLink} href="#contenido">Saltar al contenido</a>
-      <header className={styles.header}>
-        <div className={styles.bar}>
-          <Link className={styles.brand} to="/" aria-label="CafeRacer · Inicio">CafeRacer</Link>
-          <nav className={styles.navigation} aria-label="Navegación principal">
-            <NavLink className={styles.navLink} to="/establecimientos">Establecimientos</NavLink>
-            <NavLink className={styles.navLink} to="/rutas">Rutas</NavLink>
-            <NavLink className={styles.navLink} to="/agenda">Agenda</NavLink>
-            <NavLink className={styles.navLink} to="/merchandising">Merchandising</NavLink>
-            <NavLink className={styles.navLink} to="/aparcamiento">Aparcamiento</NavLink>
-            <SessionControls />
-          </nav>
+      <header ref={header} className={styles.header} onKeyDown={closeOnEscape} onBlur={closeOnFocusLeave}>
+        <div className={styles.headerBar}>
+          <Link className={styles.homeLink} to="/" aria-label="CafeRacer · Inicio">
+            <img
+              className={styles.logo}
+              src="/images/brand/caferacer-logo-hz.png"
+              srcSet="/images/brand/caferacer-logo-hz.png 271w, /images/brand/caferacer-logo-hz-2x.png 543w, /images/brand/caferacer-logo-hz-3x.png 814w"
+              sizes="(min-width: 68rem) 271px, (min-width: 23rem) 227px, calc(100vw - 136px)"
+              width={271}
+              height={64}
+              alt=""
+            />
+          </Link>
+          <button className={styles.menuToggle} type="button" aria-label="Menú principal"
+            aria-expanded={navigationOpen} aria-controls="menu-principal"
+            onClick={event => togglePanel("navigation", event)}>
+            <svg className={styles.menuIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d={navigationOpen ? "M4 4l16 16M20 4L4 20" : "M1 3h22M1 12h22M1 21h22"} />
+            </svg>
+          </button>
+          <SessionControls navigationOpen={navigationOpen} accountOpen={openPanel === "account"}
+            onToggleAccount={event => togglePanel("account", event)}
+            onCloseAccount={() => setDisclosure(current => current?.panel === "account" ? null : current)}>
+            <nav className={styles.navigation} aria-label="Navegación principal">
+              <NavLink className={styles.navLink} to="/establecimientos">Establecimientos</NavLink>
+              <NavLink className={styles.navLink} to="/rutas">Rutas</NavLink>
+              <NavLink className={styles.navLink} to="/agenda">Agenda</NavLink>
+              <NavLink className={styles.navLink} to="/merchandising">Merchandising</NavLink>
+              <NavLink className={styles.navLink} to="/aparcamiento">Aparcamiento</NavLink>
+            </nav>
+          </SessionControls>
         </div>
       </header>
-      <main id="contenido" tabIndex={-1} className={styles.content}>
+      <main ref={content} id="contenido" tabIndex={-1} className={styles.content}>
         <LazyRouteBoundary key={location.pathname}>
-        <Suspense fallback={<p role="status">Cargando página…</p>}>
-          <Outlet />
-        </Suspense>
+          <Suspense fallback={<p role="status">Cargando página…</p>}>
+            <Outlet />
+          </Suspense>
         </LazyRouteBoundary>
       </main>
       <footer className={styles.footer}>

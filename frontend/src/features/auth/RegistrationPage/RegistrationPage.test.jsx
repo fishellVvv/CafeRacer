@@ -159,11 +159,15 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     expect(fetch.mock.calls[1][0]).toBe("/api/v1/auth/csrf");
   });
 
-  it("reaches registration through client navigation in the public header", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ items: [] })));
+  it("reaches registration through client navigation in the mobile menu", async () => {
+    vi.stubGlobal("fetch", vi.fn(async path => Response.json(path === "/api/v1/auth/session"
+      ? { authenticated: false, user: null } : { items: [] })));
     window.history.replaceState(null, "", "/establecimientos"); page();
     const documentBefore = window.document;
-    await userEvent.setup().click(within(screen.getByRole("navigation", { name: "Navegación principal" })).getByRole("link", { name: "Crear cuenta" }));
+    const browser = userEvent.setup();
+    const menu = screen.getByRole("button", { name: "Menú principal" });
+    await browser.click(menu);
+    await browser.click(await within(menu.closest("header")).findByRole("link", { name: "Crear cuenta" }));
     expect(window.location.pathname).toBe("/registro"); expect(window.document).toBe(documentBefore);
     expect(await screen.findByRole("heading", { name: "Crear una cuenta" })).toBeVisible();
   });

@@ -45,7 +45,8 @@ for (const [name, viewport] of [["desktop", { width: 1440, height: 900 }], ["mob
     const services = page.getByRole("list", { name: "Servicios del establecimiento" });
     await expect(services.getByRole("heading")).toHaveText(["Barra", "Barra", "Terraza", fixtures.types.coffee.stp_name, "Lecturas"]);
     await expect(services.getByText("No disponible", { exact: true })).toHaveCount(2);
-    await expect(page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Establecimientos" })).toHaveAttribute("aria-current", "page");
+    const navigation = page.getByRole("navigation", { name: "Navegación principal", includeHidden: true });
+    await expect(navigation.getByRole("link", { name: "Establecimientos", includeHidden: true })).toHaveAttribute("aria-current", "page");
     await page.evaluate(() => document.fonts.ready);
     const fonts = await page.evaluate(() => {
       const loaded = [...document.fonts].filter(face => face.status === "loaded")

@@ -66,7 +66,8 @@ describe("IF-27 / CU-24 user administration with controlled HTTP", () => {
     await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
     await act(async () => resolve(Response.json(authenticated)));
     expect(await screen.findByText(target.email)).toBeVisible();
-    expect(screen.getByRole("link", { name: "Administración de usuarios" })).toHaveAttribute("href", "/admin/usuarios");
+    const navigation = within(screen.getByRole("navigation", { name: "Navegación de administración general" }));
+    expect(navigation.getByRole("link", { name: "Usuarios" })).toHaveAttribute("href", "/admin/usuarios");
     expect(screen.getByRole("heading", { name: "Administración de usuarios", level: 1 })).toHaveFocus();
     expect(fetch.mock.calls.filter(([url]) => url === "/api/v1/auth/session")).toHaveLength(1);
     expect(client.getQueryCache().find({ queryKey: listKey(actor.id, 1), exact: true }).meta.private).toBe(true);

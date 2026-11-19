@@ -107,7 +107,9 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
       .mockResolvedValueOnce(Response.json(emptyMembership))
       .mockResolvedValueOnce(Response.json({ csrfToken: "x".repeat(43) })).mockResolvedValueOnce(new Response(null, { status: 204 }));
     vi.stubGlobal("fetch", fetch); page(); await screen.findByRole("heading", { name: "Hola, Eva 李." });
-    await userEvent.setup().click(screen.getByRole("button", { name: "Cerrar sesión", exact: true }));
+    const browser = userEvent.setup();
+    await browser.click(screen.getByRole("button", { name: /Opciones de cuenta/u }));
+    await browser.click(screen.getByRole("button", { name: "Cerrar sesión", exact: true }));
     expect(await screen.findByRole("form", { name: "Inicio de sesión" })).toBeVisible();
     expect(window.location.pathname).toBe("/iniciar-sesion"); expect(screen.queryByText(/Eva 李/u)).not.toBeInTheDocument();
     expect(await screen.findByText("Sesión cerrada.")).toBeVisible();
@@ -137,7 +139,9 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
       .mockResolvedValueOnce(Response.json(emptyMembership))
       .mockImplementationOnce(() => new Promise(resolve => { resolveAgain = resolve; })); vi.stubGlobal("fetch", fetch);
     page(); await screen.findByRole("heading", { name: "Hola, Eva 李." });
-    await userEvent.setup().click(within(screen.getByRole("navigation", { name: "Navegación principal" })).getByRole("link", { name: "Mi cuenta" }));
+    const browser = userEvent.setup();
+    await browser.click(screen.getByRole("button", { name: /Opciones de cuenta/u }));
+    await browser.click(within(screen.getByRole("banner")).getByRole("link", { name: "Mi cuenta" }));
     expect(screen.queryByText(/Eva 李/u)).not.toBeInTheDocument();
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(4));
     await act(async () => { resolveAgain(Response.json(anonymousSession)); });
@@ -151,7 +155,9 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
       .mockResolvedValueOnce(Response.json({ csrfToken: "x".repeat(43) })).mockRejectedValueOnce(new TypeError("offline"))
       .mockResolvedValueOnce(Response.json(anonymousSession)); vi.stubGlobal("fetch", fetch);
     page(); await screen.findByRole("heading", { name: "Hola, Eva 李." });
-    await userEvent.setup().click(screen.getByRole("button", { name: "Cerrar sesión", exact: true }));
+    const browser = userEvent.setup();
+    await browser.click(screen.getByRole("button", { name: /Opciones de cuenta/u }));
+    await browser.click(screen.getByRole("button", { name: "Cerrar sesión", exact: true }));
     await waitFor(() => expect(screen.queryByText(/Eva 李/u)).not.toBeInTheDocument());
     expect(screen.queryByText("Sesión cerrada.")).not.toBeInTheDocument(); expect(window.location.pathname).toBe("/cuenta");
     await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar acceso" }));

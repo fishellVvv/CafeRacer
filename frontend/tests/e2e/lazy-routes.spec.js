@@ -15,8 +15,10 @@ for (const width of [1440, 390]) {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/");
-    await expect(page.getByRole("navigation", { name: "Navegación principal" })).toBeVisible();
-    await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Rutas" }).click();
+    const navigation = page.getByRole("navigation", { name: "Navegación principal" });
+    if (width === 390) await page.getByRole("button", { name: "Menú principal" }).click();
+    await expect(navigation).toBeVisible();
+    await navigation.getByRole("link", { name: "Rutas" }).click();
     await expect(page).toHaveURL(/\/rutas$/);
     await expect(page.getByRole("heading", { name: "Nuestras rutas" })).toBeVisible();
     await page.reload();

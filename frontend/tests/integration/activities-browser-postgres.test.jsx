@@ -131,7 +131,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
       try {
         await page.goto(frontend.origin);
         expect(await page.getByRole("link", { name: "Ver agenda", exact: true }).getAttribute("href")).toBe("/agenda");
-        expect(await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Agenda" }).getAttribute("href")).toBe("/agenda");
+        const navigation = page.getByRole("navigation", { name: "Navegación principal", includeHidden: true });
+        expect(await navigation.getByRole("link", { name: "Agenda", includeHidden: true }).getAttribute("href")).toBe("/agenda");
         await page.keyboard.press("Tab");
         expect(await page.getByRole("link", { name: "Saltar al contenido" }).evaluate(link => link === document.activeElement)).toBe(true);
         await page.keyboard.press("Enter"); expect(await page.evaluate(() => document.activeElement.id)).toBe("contenido");
@@ -140,7 +141,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
         await page.keyboard.press("Enter");
         const list = page.getByRole("list", { name: "Actividades" }); await list.waitFor();
         const beforeSession = requests.filter(request => new URL(request.url()).pathname === "/api/v1/activities").length;
-        releaseSession(); await page.getByRole("link", { name: "Iniciar sesión", exact: true }).waitFor();
+        releaseSession();
+        if (width === 390) await page.getByRole("button", { name: "Menú principal" }).click();
+        await page.getByRole("link", { name: "Iniciar sesión", exact: true }).waitFor();
         expect(requests.filter(request => new URL(request.url()).pathname === "/api/v1/activities").length).toBe(beforeSession);
         expect(await list.locator("h3").allTextContents()).toEqual(["Evento en curso", "Evento informativo", "Evento reservable",
           "Evento cancelado", "Salida organizada", "Salida cancelada"]);
@@ -192,9 +195,11 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
         }));
         expect(JSON.stringify(apiBodies)).not.toMatch(new RegExp(`${marker}|private-i033\\.gpx|private-hash|@example\\.test|publication_status|rsv_usr`));
         expect((await context.request.get(`${frontend.origin}/api/v1/routes/${routeIds[0]}`)).status()).toBe(404);
-        await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Establecimientos" }).click();
+        if (width === 390) await page.getByRole("button", { name: "Menú principal" }).click();
+        await navigation.getByRole("link", { name: "Establecimientos" }).click();
         await page.getByRole("list", { name: "Establecimientos" }).waitFor();
-        await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Rutas" }).click();
+        if (width === 390) await page.getByRole("button", { name: "Menú principal" }).click();
+        await navigation.getByRole("link", { name: "Rutas" }).click();
         await page.getByRole("link", { name: "Ver ruta: Ruta pública" }).waitFor();
         expect(requests.filter(request => new URL(request.url()).pathname === "/api/v1/activities")
           .map(request => new URL(request.url()).search)).toEqual(expect.arrayContaining(["?type=all", "?type=events", "?type=rides"]));

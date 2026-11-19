@@ -137,7 +137,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
     }
     try {
       await login(administrator, creditsAdminEmail);
-      await administrator.getByRole("link", { name: "Ajustes de créditos", exact: true }).click();
+      await administrator.getByRole("button", { name: /Opciones de cuenta/u }).click();
+      await administrator.getByRole("link", { name: "Administración general", exact: true }).click();
+      await administrator.getByRole("navigation", { name: "Navegación de administración general" }).getByRole("link", { name: "Créditos" }).click();
       await administrator.getByRole("button", { name: "Establecimientos", exact: true }).click();
       await administrator.getByRole("button", { name: `Seleccionar ${names[0]}`, exact: true }).click();
       await administrator.getByRole("region", { name: names[0], exact: true }).getByText("0 créditos", { exact: true }).waitFor();
@@ -152,7 +154,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       expect(adjustments[0].headers()["x-csrf-token"]).toMatch(/^[A-Za-z0-9_-]{43}$/u);
 
       await login(manager, creditsManagerEmail);
-      await manager.getByRole("link", { name: "Créditos promocionales", exact: true }).click();
+      await manager.getByRole("button", { name: /Opciones de cuenta/u }).click();
+      await manager.getByRole("link", { name: "Gestionar establecimiento" }).click();
+      await manager.getByRole("navigation", { name: "Gestión del establecimiento" }).getByRole("link", { name: "Créditos promocionales" }).click();
       await manager.getByRole("region", { name: "Saldo promocional disponible", exact: true }).getByText("1000 créditos", { exact: true }).waitFor();
       await manager.getByLabel("Correo electrónico exacto del beneficiario").fill(creditsRecipientEmail);
       const identified = manager.waitForResponse(response => new URL(response.url()).pathname.endsWith("/credits/recipients"));
@@ -297,7 +301,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       }
     }
     {
-      await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Crear cuenta" }).click();
+      await page.getByRole("main").getByRole("link", { name: "Crear una cuenta" }).click();
       for (const [label, value] of [["Nombre", "Eva ficticia"], ["Apellidos", "Prueba"], ["Teléfono", "+34 (000) 123-456"],
         ["Correo electrónico", email], ["Contraseña", password]]) await page.getByLabel(label, { exact: true }).fill(value);
       await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
@@ -343,6 +347,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
     }
     {
       const nav = page.getByRole("navigation", { name: "Navegación principal" });
+      await page.getByRole("button", { name: "Menú principal" }).click();
       await nav.getByRole("link", { name: "Establecimientos", exact: true }).click();
       await page.getByRole("heading", { name: "Nuestros establecimientos" }).waitFor();
       const id = cookieId(afterCookie.value);
@@ -352,7 +357,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       data.lastActivityAt = now - idle - 1000;
       await db.owner.query("UPDATE public.http_sessions SET sess=$1::json WHERE sid=$2", [JSON.stringify(data), id]);
       // The client still has authenticated cached data; entry must consult the server again.
-      await nav.getByRole("link", { name: "Mi cuenta", exact: true }).click();
+      await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
+      await page.getByRole("link", { name: "Mi cuenta", exact: true }).click();
       await page.getByRole("form", { name: "Inicio de sesión" }).waitFor();
       expect(new URL(page.url()).pathname).toBe("/iniciar-sesion");
       expect(await page.getByText("Hola, Eva ficticia.").count()).toBe(0);
@@ -405,7 +411,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       expect((await db.owner.query("SELECT usr_name,usr_last_name,usr_phone,usr_email FROM public.users WHERE usr_email=$1", [email])).rows)
         .toEqual([{ usr_name: "Eva perfil 李", usr_last_name: "Prueba Muñoz", usr_phone: "+34 (000) ext. 9", usr_email: email }]);
       await page.reload(); await page.getByRole("button", { name: "Editar perfil" }).waitFor();
-      expect(await page.getByText("Eva perfil 李", { exact: true }).isVisible()).toBe(true);
+      expect(await page.getByRole("main").getByText("Eva perfil 李", { exact: true }).isVisible()).toBe(true);
       expect(await snapshot()).toEqual(after);
       await page.getByRole("link", { name: "Resumen", exact: true }).click();
       await page.getByRole("heading", { name: "Hola, Eva perfil 李." }).waitFor();
@@ -418,11 +424,12 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
     }
     {
 
+      await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
       for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 900 });
         await page.evaluate(() => document.fonts.ready);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-        const button = page.getByRole("navigation", { name: "Navegación principal" }).getByRole("button", { name: "Cerrar sesión" });
+        const button = page.getByRole("banner").getByRole("button", { name: "Cerrar sesión" });
         expect(await button.isVisible()).toBe(true);
         expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(48);
 
@@ -430,8 +437,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
       await page.getByText("Sesión cerrada.", { exact: true }).waitFor();
       await page.getByRole("form", { name: "Inicio de sesión" }).waitFor();
-      const nav = page.getByRole("navigation", { name: "Navegación principal" });
-      expect(await nav.getByRole("link", { name: "Iniciar sesión" }).isVisible()).toBe(true);
+      await page.getByRole("button", { name: "Menú principal" }).click();
+      expect(await page.getByRole("banner").getByRole("link", { name: "Iniciar sesión" }).isVisible()).toBe(true);
       expect(await page.getByText("Hola, Eva ficticia.").count()).toBe(0);
       expect(await page.getByText(email, { exact: true }).count()).toBe(0);
       expect(await page.getByRole("button", { name: "Editar perfil" }).count()).toBe(0);
@@ -529,6 +536,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
         await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
         await page.getByRole("heading", { name: "Hola, Eva perfil 李." }).waitFor();
         expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 });
+        await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
         await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
         await page.getByText("Sesión cerrada.", { exact: true }).waitFor();
 
@@ -630,6 +638,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
         await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
         await page.getByRole("heading", { name: "Hola, Eva perfil 李." }).waitFor();
         expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 });
+        await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
         await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click(); await page.getByText("Sesión cerrada.", { exact: true }).waitFor();
 
       }

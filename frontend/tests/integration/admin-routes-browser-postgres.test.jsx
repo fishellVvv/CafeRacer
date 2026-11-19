@@ -145,11 +145,13 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-30 / Pre
       await page.getByRole("button", { name: "Publicar ruta" }).click(); await page.getByRole("button", { name: "Confirmar publicación" }).click();
       await expect.poll(async () => (await db.owner.query("SELECT rte_publication_status FROM public.routes WHERE rte_id=$1", [localId])).rows[0].rte_publication_status).toBe("published");
       expect((await db.owner.query("SELECT rte_est_responsible_id FROM public.routes WHERE rte_id=$1", [localId])).rows[0].rte_est_responsible_id).toBeNull();
+      await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
       await page.getByRole("button", { name: "Cerrar sesión" }).click(); await page.getByText("Sesión cerrada.").waitFor();
       await enter(page, "manager", `/gestion/establecimientos/${venues[0]}/rutas`); await page.getByRole("button", { name: `Ver ruta ${localName}` }).click();
       await page.getByText("Responsabilidad: administración central").waitFor(); expect(await page.getByRole("button", { name: "Editar recorrido" }).count()).toBe(0);
       await page.goto(origin + "/admin/rutas"); await page.getByText(/Acceso denegado/u).waitFor();
       expect((await context.request.get(origin + "/api/v1/admin/routes")).status()).toBe(403);
+      await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
       await page.getByRole("button", { name: "Cerrar sesión" }).click(); await page.getByText("Sesión cerrada.").waitFor();
       await enter(page, "ordinary", "/cuenta"); await page.goto(origin + "/admin/rutas"); await page.getByText(/Acceso denegado/u).waitFor();
       expect((await context.request.get(origin + "/api/v1/admin/routes")).status()).toBe(403);

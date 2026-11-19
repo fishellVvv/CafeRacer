@@ -1,23 +1,106 @@
-.controls {
-  min-inline-size: 0;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-24);
-}
-
-.button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-family: inherit;
-  text-decoration: underline;
+.accessButton,
+.accountButton,
+.accountOption {
   cursor: pointer;
 }
 
-.button:disabled {
+.accessButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--size-control-40);
+  padding-inline: var(--space-16);
+  border: var(--stroke-default) solid var(--color-border-control);
+  border-radius: var(--radius-8);
+  color: var(--color-text-primary);
+  background-color: var(--color-button-secondary);
+  font-size: var(--font-size-action);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.accessButton:hover,
+.accountButton:hover,
+.accountButton[aria-expanded="true"],
+.accountOption:hover {
+  background-color: var(--color-surface);
+}
+
+.account {
+  position: relative;
+}
+
+.accountButton,
+.accountOption {
+  border: 0;
+  border-radius: var(--radius-8);
+  color: var(--color-text-primary);
+  background: transparent;
+}
+
+.accountButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-inline-size: var(--size-control-48);
+  max-inline-size: 100%;
+  min-block-size: var(--size-control-48);
+  padding-inline: var(--space-8);
+  font-weight: var(--font-weight-medium);
+}
+
+.accountName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--space-32);
+  block-size: var(--space-32);
+  border-radius: 50%;
+  color: var(--palette-rust-700);
+  background-color: var(--color-brand-mark);
+  font-size: 1.125rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.userIcon {
+  inline-size: var(--size-icon-action);
+}
+
+.accountMenu {
+  inset-block-start: calc(100% + var(--space-16));
+  max-inline-size: calc(100vw - 2 * var(--page-gutter));
+  max-block-size: calc(100svh - var(--space-80));
+}
+
+.accountOption {
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: var(--size-control-48);
+  padding-inline: var(--space-12);
+  text-align: start;
+  text-decoration: none;
+}
+
+.accountOption[aria-current="page"],
+.accountOption:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--space-4);
+}
+
+.accountOption:focus-visible {
+  outline-offset: calc(-1 * var(--space-4));
+}
+
+.accountOption:disabled,
+.accessButton:disabled {
   cursor: wait;
   opacity: 0.7;
 }
@@ -25,9 +108,9 @@
 .waiting {
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--size-control-48);
+  min-block-size: var(--size-control-40);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-navigation);
+  font-size: var(--font-size-body);
 }
 
 .feedback {

@@ -132,7 +132,7 @@ describe("IF-12 with controlled HTTP", () => {
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/csrf", "/api/v1/auth/login", "/api/v1/auth/session", "/api/v1/auth/session", "/api/v1/credits/me", "/api/v1/memberships/me"]);
     expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll().map(query => query.queryKey)).toEqual([["auth", "session"], balanceKey(user.id), membershipKey(user.id)]);
     expect(setItem).not.toHaveBeenCalled(); expect(document.body).not.toHaveTextContent(csrf);
-    expect(screen.getByRole("link", { name: "Mi cuenta", exact: true })).toHaveAttribute("href", "/cuenta");
+    expect(screen.getByRole("button", { name: "Opciones de cuenta de Eva 李" })).toHaveAttribute("aria-expanded", "false");
   });
   it("a private destination rechecks its session on each entry without another login", async () => {
     const fetch = vi.fn().mockImplementation(async path => path === "/api/v1/credits/me" ? Response.json({ balance: 0 }) : path === "/api/v1/memberships/me" ? Response.json(emptyMembership) : authenticated()); vi.stubGlobal("fetch", fetch);
