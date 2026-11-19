@@ -271,33 +271,80 @@
 .youtube { mask-image: url('/images/social/youtube.svg'); }
 .facebook { mask-image: url('/images/social/facebook.svg'); }
 
-@media (min-width: 80rem) {
+/* The thresholds leave room for the intrinsic widths of the footer groups and their gaps. */
+@container (min-width: 48rem) {
   .bar {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: auto var(--stroke-default) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand brand-divider navigation navigation"
+      "row-divider row-divider row-divider row-divider"
+      "social social social information";
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-24);
-    min-block-size: 7.5rem;
+    gap: var(--space-16) var(--space-24);
     padding-block: var(--space-24);
   }
 
-  .footerBrand { flex: none; max-inline-size: 100%; }
+  .footerBrand { grid-area: brand; max-inline-size: 100%; }
 
   .separator {
+    display: none;
+  }
+
+  .footerBrand + .separator {
+    display: block;
+    grid-area: brand-divider;
+    inline-size: var(--stroke-default);
+    block-size: var(--space-40);
+  }
+
+  .mobileSeparator {
+    display: block;
+    grid-area: row-divider;
+  }
+
+  .footerNav {
+    grid-area: navigation;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0 var(--space-24);
+  }
+
+  .footerNav .navLink { white-space: nowrap; }
+
+  .social { grid-area: social; }
+  .information { grid-area: information; }
+}
+
+@container (min-width: 60rem) {
+  .bar {
+    grid-template-areas:
+      "brand brand-divider navigation social"
+      "row-divider row-divider row-divider row-divider"
+      "information information information information";
+  }
+}
+
+@container (min-width: 72rem) {
+  .bar {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: var(--space-24);
+    min-block-size: 7.5rem;
+  }
+
+  .separator {
+    display: block;
     inline-size: var(--stroke-default);
     block-size: var(--space-40);
   }
 
   .mobileSeparator { display: none; }
-
-  .footerNav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0 var(--space-24);
-  }
 }
 
 .footer {
+  container-type: inline-size;
   background-color: var(--palette-steel-900);
 }
 
