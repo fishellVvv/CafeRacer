@@ -182,8 +182,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I03.1 / R05
       expect(persistent.probe).toEqual({ locations: 4, watches: 0, storageWrites: 0 });
       expect(persistent.history).not.toContain(String(position.longitude)); expect(await context.cookies()).toEqual([]);
       const requestData = await Promise.all(requests.map(async request => ({ method: request.method(), url: request.url(), body: request.postData(), headers: await request.allHeaders() })));
-      expect(requestData.every(request => request.method === "GET" && request.body === null && new URL(request.url).search === "")).toBe(true);
-      expect(traffic.filter(request => request.method !== "GET" || !/^\/api\/v1\/(?:auth\/session|establishments(?:\/[1-9]\d*(?:\/images)?)?)$/u.test(request.url))
+      expect(requestData.every(request => request.method === "GET" && request.body === null &&
+        (new URL(request.url).search === "" || new URL(request.url).pathname === "/api/v1/activities" && new URL(request.url).search === "?type=all"))).toBe(true);
+      expect(traffic.filter(request => request.method !== "GET" || !/^\/api\/v1\/(?:auth\/session|establishments(?:\/[1-9]\d*(?:\/images)?)?|activities\?type=all|(?:events|organized-rides)\/[1-9]\d*)$/u.test(request.url))
         .map(request => ({ method: request.method, path: new URL(request.url, origin).pathname }))).toEqual([]);
       expect(JSON.stringify([requestData, traffic])).not.toMatch(/0\.123456789|0\.123457|latitude|longitude/iu);
       expect(errors).toEqual([]);

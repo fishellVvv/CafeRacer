@@ -12,6 +12,8 @@
   --size-card-feature-height: 12.5rem;
   --size-card-activity-height: 7.5rem;
   --size-card-parking-step-height: 8rem;
+  --size-card-activity-min-width: 24rem;
+  --size-card-activity-max-width: 32rem;
 
   --size-icon-auxiliary: 0.75rem;
   --size-icon-action: 1.25rem;

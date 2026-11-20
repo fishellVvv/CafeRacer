@@ -169,7 +169,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
         expect(await page.getByRole("link", { name: /Ruta privada/u }).count()).toBe(0);
         expect(await page.locator("dt").filter({ hasText: "Plazas disponibles" }).locator("..").locator("dd").textContent()).toBe("1");
         expect(await page.getByText(/no garantizan una reserva/u).count()).toBe(1);
-        expect(await page.getByRole("button", { name: /reservar|descargar/i }).count()).toBe(0);
+        expect(await page.getByRole("button", { name: /reservar/i }).count()).toBe(0);
+        expect(await page.getByRole("button", { name: "Descargar GPX" }).isEnabled()).toBe(true);
         expect(await page.getByRole("link", { name: /descargar/i }).count()).toBe(0);
         await inspectLayout();
         await page.getByRole("link", { name: "← Volver a agenda" }).click(); await list.waitFor();

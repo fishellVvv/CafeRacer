@@ -10,7 +10,7 @@
   /* Approved mobile/desktop endpoints, interpolated across 400–1200 CSS px. */
   --font-size-hero: clamp(3rem, 2rem + 4vw, 5rem);
   --font-size-page: clamp(2.5rem, 1.75rem + 3vw, 4rem);
-  --font-size-section: clamp(1.25rem, 1.125rem + 0.5vw, 1.5rem);
+  --font-size-section: clamp(1.5rem, 1.375rem + 0.5vw, 1.75rem);
   --font-size-card-title: clamp(1.5rem, 1.375rem + 0.5vw, 1.65rem);
 
   --font-size-navigation: 0.625rem;
@@ -28,6 +28,7 @@
   --font-size-status-description: 0.75rem;
   --font-size-badge: 0.625rem;
   --font-size-tabs: 0.75rem;
+  --font-size-eyebrow: 0.625rem;
 
   --line-height-heading: 1.15;
   --line-height-body: 1.5;

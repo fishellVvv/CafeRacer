@@ -13,20 +13,10 @@ function page() {
 const anonymous = { authenticated: false, user: null };
 
 describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
-  it("shows the activity preview and links to the agenda", () => {
-    render(<MemoryRouter><HomePage /></MemoryRouter>);
-    const activities = screen.getByRole("region", { name: "Nos vemos en la carretera" });
-    expect(within(activities).getAllByRole("article")).toHaveLength(3);
-    for (const name of ["Ruta Sierra de Guadarrama", "Costa Brava Classics", "The Distinguished Ride"]) {
-      expect(within(activities).getByRole("heading", { name })).toBeVisible();
-    }
-    expect(within(activities).getByRole("link", { name: "Ver toda la agenda" })).toHaveAttribute("href", "/agenda");
-    expect(within(activities).queryByRole("img")).not.toBeInTheDocument();
-  });
-
-  it("presents the franchise and its proposal without fetching content or requiring an account", () => {
-    const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
-    render(<MemoryRouter><HomePage /></MemoryRouter>);
+  it("presents the franchise and its proposal without requiring an account", async () => {
+    const fetch = vi.fn(async () => Response.json({ items: [] })); vi.stubGlobal("fetch", fetch);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><MemoryRouter><HomePage /></MemoryRouter></QueryClientProvider>);
     expect(screen.getByRole("heading", { level: 1, name: "Ride. Coffee. Repeat." })).toBeVisible();
     expect(screen.getByRole("heading", { level: 1 })).toHaveAttribute("lang", "en");
     expect(screen.getByText(/Descubre establecimientos, rutas y actividades/u)).toBeVisible();
@@ -39,7 +29,8 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
     expect(explore.querySelectorAll('[class*="exploreIcon"][aria-hidden="true"]')).toHaveLength(3);
     expect(within(screen.getByRole("list", { name: "Cómo reservar aparcamiento" })).getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByText(/No necesitas membresía/u)).toBeVisible();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(await screen.findByText("No hay próximas actividades disponibles.")).toBeVisible();
+    expect(fetch).toHaveBeenCalledWith("/api/v1/activities?type=all", expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 
   it("shares accessible public landmarks and links only to implemented routes", async () => {
@@ -69,7 +60,7 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
     page(); await screen.findByRole("button", { name: "Comprobar acceso" });
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Ride. Coffee. Repeat.");
     expect(within(screen.getByRole("region", { name: "Ride. Coffee. Repeat." })).getByRole("link", { name: "Explorar rutas" })).toBeVisible();
-    expect(fetch.mock.calls.every(([path]) => path === "/api/v1/auth/session")).toBe(true);
+    expect(fetch.mock.calls.every(([path]) => ["/api/v1/auth/session", "/api/v1/activities?type=all"].includes(path))).toBe(true);
     expect(screen.queryByText(/Estado de la API/u)).not.toBeInTheDocument();
   });
 

@@ -49,6 +49,29 @@ for (const [width, scale, image] of [[390, 2, null], [767, 1, null], [768, 1, "h
 }
 
 test("carga fotografías y máscaras decorativas de las tarjetas", async ({ page }) => {
+  const summaries = ["event", "ride", "event"].map((type, index) => ({ type, id: String(index + 1), title: `Actividad ${index + 1}`,
+    establishmentId: "7", establishmentName: "Local", startsAt: `2099-06-0${index + 1}T10:00:00.000Z`, expectedEndAt: "2099-06-04T12:00:00.000Z", cancelled: false }));
+  const route = { id: "8", name: "Ruta", shortDescription: null, fullDescription: null, geographicArea: null,
+    approximateDistanceKm: null, estimatedDurationMinutes: null, difficulty: "easy", routeType: "linear", offroadPercentage: null,
+    hasGpx: false, points: [{ id: "21", sortOrder: 1, role: "departure", name: null, latitude: 40, longitude: -3, establishmentId: null },
+      { id: "22", sortOrder: 2, role: "arrival", name: null, latitude: 41, longitude: -4, establishmentId: null }] };
+  await page.route("**/api/v1/activities?type=all", request => request.fulfill({ json: { items: summaries } }));
+  await page.route("**/api/v1/events/*", request => {
+    const item = summaries.find(value => value.id === request.request().url().split("/").pop());
+    return request.fulfill({ json: { ...item, description: "Descripción", accessMode: "informational", capacity: null,
+      creditCost: null, registrationStartsAt: null, registrationEndsAt: null, availablePlaces: null } });
+  });
+  await page.route("**/api/v1/organized-rides/2", request => request.fulfill({ json: { ...summaries[1], description: null,
+    meetingPoint: "Puerta", participationConditions: null, capacity: 4, creditCost: 0, availablePlaces: 4,
+    registrationStartsAt: "2099-01-01T00:00:00.000Z", registrationEndsAt: "2099-05-31T00:00:00.000Z", route } }));
+  await page.route(/\/api\/v1\/(?:events|organized-rides)\/[123]\/images$/u, request => {
+    const id = request.request().url().split("/").at(-2);
+    const items = id === "1" ? [{ fileId: "51", isPrimary: false, sortOrder: 1 }, { fileId: "52", isPrimary: true, sortOrder: 2 }]
+      : id === "2" ? [] : [{ fileId: "53", isPrimary: true, sortOrder: 1 }];
+    return request.fulfill({ json: { items } });
+  });
+  await page.route("**/api/v1/images/52/content?*", request => request.fulfill({ path: "public/images/home/explore-establishments.webp", contentType: "image/webp" }));
+  await page.route("**/api/v1/images/53/content?*", request => request.abort());
   const assets = new Map();
   page.on("response", response => {
     const path = new URL(response.url()).pathname;
@@ -70,6 +93,51 @@ test("carga fotografías y máscaras decorativas de las tarjetas", async ({ page
   for (const placeholder of await placeholders.all()) {
     await expect(placeholder).toHaveCSS("background-color", "rgb(23, 29, 35)");
     await expect(placeholder).toHaveCSS("background-image", "none");
+  }
+  const photo = activities.getByRole("img", { name: "Imagen principal de Actividad 1" });
+  await expect.poll(() => photo.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true);
+  await expect(photo).toHaveAttribute("src", /\/images\/52\/content\?resourceType=event&resourceId=1$/u);
+  await expect(photo).toHaveCSS("object-fit", "cover");
+  await expect(activities.getByText("Sin imagen")).toHaveCount(2);
+  const imageBox = await photo.boundingBox(), thumbnailBox = await placeholders.first().boundingBox();
+  expect(imageBox).toMatchObject(thumbnailBox);
+  const first = activities.getByRole("link", { name: /Actividad 1/u });
+  await first.focus();
+  await expect(first).toHaveCSS("outline-style", "solid");
+  await expect(first).toHaveAttribute("href", "/agenda/eventos/1");
+  await first.press("Enter");
+  await expect(page).toHaveURL(/\/agenda\/eventos\/1$/u);
+});
+
+test("adapta las tarjetas de actividades al espacio disponible", async ({ browser }) => {
+  for (const width of [390, 768, 1024, 1440]) {
+    for (const count of [1, 2, 3]) {
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      const page = await context.newPage();
+      const items = Array.from({ length: count }, (_, i) => ({ type: "event", id: String(i + 1), title: `Evento ${i + 1}`,
+        establishmentId: "7", establishmentName: "Local", startsAt: `2099-06-0${i + 1}T10:00:00.000Z`, expectedEndAt: "2099-06-04T12:00:00.000Z", cancelled: false }));
+      await page.route("**/api/v1/auth/session", request => request.fulfill({ json: { authenticated: false, user: null } }));
+      await page.route("**/api/v1/activities?type=all", request => request.fulfill({ json: { items } }));
+      await page.route(/\/api\/v1\/events\/\d+$/u, request => {
+        const item = items.find(value => value.id === request.request().url().split("/").pop());
+        return request.fulfill({ json: { ...item, description: "Descripción", accessMode: "informational", capacity: null,
+          creditCost: null, registrationStartsAt: null, registrationEndsAt: null, availablePlaces: null } });
+      });
+      await page.route(/\/api\/v1\/events\/\d+\/images$/u, request => request.fulfill({ json: { items: [] } }));
+      await page.goto("/");
+      const area = page.getByRole("region", { name: "Nos vemos en la carretera" });
+      const cards = area.getByRole("article");
+      await expect(cards).toHaveCount(count);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      for (const card of await cards.all()) {
+        const box = await card.boundingBox();
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        expect(box.width).toBeLessThanOrEqual(512);
+        expect(box.width).toBeGreaterThanOrEqual(Math.min(384, width - 2 * 16));
+      }
+      await context.close();
+    }
   }
 });
 

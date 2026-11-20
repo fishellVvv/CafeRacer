@@ -4,7 +4,10 @@ import styles from "./ExploreSection.module.css";
 
 export default function ExploreSection() {
   return (
-    <section className={shared.section} aria-label="Explora CafeRacer">
+    <section
+      className={`${shared.section} ${styles.exploreSection}`}
+      aria-label="Explora CafeRacer"
+    >
       <div className={shared.container}>
         <div className={styles.exploreGrid}>
           <article
@@ -48,8 +51,8 @@ export default function ExploreSection() {
               Rutas
             </h2>
             <p>
-              Explora rutas publicadas y descubre paisajes para disfrutar
-              sobre dos ruedas.
+              Explora rutas publicadas y descubre paisajes para disfrutar sobre
+              dos ruedas.
             </p>
             <Link className={styles.exploreLink} to="/rutas">
               Explorar rutas
