@@ -11,11 +11,22 @@
   background-color: var(--color-image-placeholder);
 }
 
-.eyebrow {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-semibold);
+.linedEyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
   margin-block-end: var(--space-16);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-eyebrow);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.linedEyebrow::before {
+  content: "";
+  inline-size: var(--space-32);
+  block-size: var(--stroke-accent);
+  background-color: var(--color-accent);
 }
 
 .title,
@@ -53,6 +64,46 @@
   composes: secondary from "../../../styles/actionStates.module.css";
 }
 
+.actionWithIcons {
+  gap: var(--space-8);
+}
+
+.actionWithIcons::before,
+.actionWithIcons::after {
+  content: "";
+  flex: none;
+  inline-size: var(--size-icon-action);
+  block-size: var(--size-icon-action);
+  background-color: currentColor;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+
+.actionWithIcons::before {
+  mask-image: var(--action-leading-icon);
+}
+
+.actionWithIcons::after {
+  mask-image: url("/images/icons/arrow-right.svg");
+}
+
+.actionMap {
+  --action-leading-icon: url("/images/icons/map.svg");
+}
+
+.actionTag {
+  --action-leading-icon: url("/images/icons/tag.svg");
+}
+
+.actionMoto {
+  --action-leading-icon: url("/images/icons/moto-front.svg");
+}
+
+.actionMoto::before {
+  transform: scale(1.5);
+}
+
 .section {
   padding-block: var(--space-32) var(--space-32);
   background-color: var(--color-body);
@@ -73,34 +124,13 @@
   font-size: var(--font-size-card-title);
 }
 
-.card > p,
-.copy > p {
+.card > p {
   color: var(--color-text-secondary);
 }
 
-.textLink {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--size-control-48);
-  margin-block-start: auto;
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-bold);
-  text-underline-offset: var(--space-4);
-}
-
-.card .coming,
-.copy .coming {
-  margin-block-start: auto;
-  color: var(--color-accent-text);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-semibold);
-}
-
-
 @media (min-width: 64rem) {
   .primary,
-  .secondary,
-  .textLink {
+  .secondary {
     min-block-size: var(--size-control-40);
   }
 }

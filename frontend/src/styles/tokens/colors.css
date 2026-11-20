@@ -4,11 +4,13 @@
   --color-surface-alt: var(--palette-slate-700);
   --color-body: var(--palette-steel-850);
   --color-surface-card: var(--palette-steel-850);
+  --color-surface-card-hover: var(--palette-steel-825);
   --color-header: var(--palette-steel-875);
   --color-image-placeholder: var(--palette-slate-900);
 
   --color-text-primary: var(--palette-coffee-100);
   --color-text-secondary: var(--palette-steel-300);
+  --color-text-secondary-hover: var(--palette-steel-100);
   --color-text-tertiary: var(--palette-steel-400);
   --color-text-display: var(--palette-coffee-200);
   --color-text-on-image: var(--palette-steel-100);

@@ -4,7 +4,10 @@ import styles from "./HomeHero.module.css";
 
 export default function HomeHero() {
   return (
-    <section className={`${styles.hero} ${shared.imageSurface}`} aria-labelledby="home-title">
+    <section
+      className={`${styles.hero} ${shared.imageSurface}`}
+      aria-labelledby="home-title"
+    >
       <picture className={styles.heroPicture}>
         <source
           media="(min-width: 48rem)"
@@ -15,6 +18,7 @@ export default function HomeHero() {
         <img
           className={styles.heroImage}
           alt=""
+          src="/images/home/hero-1600.webp"
           fetchPriority="high"
           onError={(event) => {
             event.currentTarget.hidden = true;
@@ -25,7 +29,11 @@ export default function HomeHero() {
         />
       </picture>
       <div className={`${styles.container} ${shared.container}`}>
-        <h1 id="home-title" className={`${styles.title} ${shared.title}`} lang="en">
+        <h1
+          id="home-title"
+          className={`${styles.title} ${shared.title}`}
+          lang="en"
+        >
           Ride. Coffee. Repeat.
         </h1>
 
@@ -35,7 +43,10 @@ export default function HomeHero() {
         </p>
 
         <div className={styles.actions}>
-          <Link className={shared.primary} to="/rutas">
+          <Link
+            className={`${shared.primary} ${shared.actionWithIcons} ${shared.actionMap}`}
+            to="/rutas"
+          >
             Explorar rutas
           </Link>
           <Link className={shared.secondary} to="/agenda">

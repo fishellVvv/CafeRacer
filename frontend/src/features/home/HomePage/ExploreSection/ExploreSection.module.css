@@ -97,6 +97,17 @@ section.exploreSection {
   text-transform: uppercase;
   text-decoration: none;
   gap: var(--space-8);
+  transition: color 200ms ease;
+}
+
+.exploreLink:hover {
+  color: var(--color-accent-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exploreLink {
+    transition: none;
+  }
 }
 
 .exploreLink::after {

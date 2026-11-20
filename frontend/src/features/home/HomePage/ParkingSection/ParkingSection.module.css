@@ -10,7 +10,7 @@
   align-items: start;
   gap: var(--space-16);
   min-inline-size: 0;
-  padding: var(--space-24);
+  padding: var(--space-16) var(--space-24);
   border: var(--stroke-default) solid var(--color-border);
   border-radius: var(--radius-8);
   background-color: var(--color-surface-card);
@@ -19,19 +19,26 @@
 .steps {
   list-style: none;
   padding: 0;
-  margin: 0 0 var(--space-32);
+  margin-block: var(--space-16) var(--space-32);
 }
 
-.note {
-  max-inline-size: 70ch;
-  margin-block-start: var(--space-16);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-hint);
+.cardHeading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-32);
+  min-inline-size: 0;
+}
+
+.cardHeading > span {
+  flex: none;
+}
+
+.parkingHeading {
+  margin-block-end: 0;
 }
 
 @media (min-width: 48rem) {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-
 }

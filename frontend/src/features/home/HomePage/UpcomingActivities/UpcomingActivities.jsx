@@ -82,7 +82,7 @@ export default function UpcomingActivities() {
       aria-labelledby="home-activities"
     >
       <div className={shared.container}>
-        <p className={styles.activityEyebrow}>Próximas actividades</p>
+        <p className={shared.linedEyebrow}>Próximas actividades</p>
         <div className={styles.activityHeading}>
           <h2
             id="home-activities"

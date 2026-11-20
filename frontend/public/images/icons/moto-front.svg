@@ -1,0 +1,27 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="10 10 185 276"
+     fill="none"
+     stroke="black"
+     stroke-width="10"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+
+  <!-- Manillar, faro y parte superior -->
+  <g transform="translate(-17 -9)">
+    <path d="M39.374 30H84L102.672 45.115"/>
+    <path d="M201.728 30H156L137.328 45.115"/>
+    <path d="M94 55C80 62 74 74 74 91C74 110 85 123 103 123H137C155 123 166 110 166 91C166 74 160 62 146 55"/>
+    <circle cx="120" cy="66" r="26"/>
+  </g>
+
+  <!-- Carenado, horquilla y rueda delantera -->
+  <g transform="translate(-17 -44)">
+    <path d="M87 155L65 183C61.667 187 60 192 60 198V220C60 230 63 236.333 69 239"/>
+    <path d="M153 155L175 183C178.333 187 180 192 180 198V220C180 230 177 236.333 171 239"/>
+    <path d="M87 190V270"/>
+    <path d="M153 190V270"/>
+    <path d="M106 305V211C106 192 134 192 134 211V305C134 313 129.333 317 120 317C110.667 317 106 313 106 305"/>
+  </g>
+
+</svg>

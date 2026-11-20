@@ -5,7 +5,16 @@
 }
 
 .heroPicture {
-  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.heroImage {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 70% center;
 }
 
 .heroImage[hidden] {
@@ -28,11 +37,6 @@
   max-inline-size: 38ch;
   font-size: var(--font-size-introduction);
   color: var(--color-text-secondary);
-}
-
-.description {
-  max-inline-size: 62ch;
-  margin-block-start: var(--space-16);
 }
 
 .actions {
@@ -60,51 +64,66 @@
   background-color: var(--color-accent);
 }
 
+.hero {
+  --hero-overlay-progress: 0;
+}
+
+/* Progresión del tratamiento fotográfico entre 600 y 768 px */
+@supports (opacity: progress(100vw, 37.5rem, 48rem)) {
+  .hero {
+    --hero-overlay-progress: progress(100vw, 37.5rem, 48rem);
+  }
+}
+
+/* Oscurecimiento uniforme de móvil */
+.heroPicture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--color-body);
+  opacity: calc(0.75 * (1 - var(--hero-overlay-progress)));
+}
+
+/* Propiedades comunes de los degradados */
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--hero-overlay-progress);
+}
+
+/* Capa 1: multiplicación */
+.hero::before {
+  z-index: 1;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--color-body) 80%, transparent) 10%,
+    transparent 50%
+  );
+  mix-blend-mode: multiply;
+}
+
+/* Capa 2: refuerzo del tono azul */
+.hero::after {
+  z-index: 2;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--color-body) 50%, transparent) 10%,
+    transparent 50%
+  );
+}
+
 @media (min-width: 48rem) {
-  .heroPicture {
-    display: block;
-    position: absolute;
-    inset: 0;
-    z-index: -1;
+  .heroPicture::after {
+    opacity: 0;
   }
 
-  .heroImage {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    object-position: 50% center;
-  }
-
-  /* Capa 1: oscurecimiento mediante multiplicación */
-  .hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-
-    background: linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-body) 80%, transparent) 10%,
-      transparent 50%
-    );
-
-    mix-blend-mode: multiply;
-  }
-
-  /* Capa 2: refuerzo del tono azul */
+  .hero::before,
   .hero::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-
-    background: linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-body) 50%, transparent) 10%,
-      transparent 50%
-    );
+    opacity: 1;
   }
 
   .title,

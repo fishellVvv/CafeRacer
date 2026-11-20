@@ -27,8 +27,12 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
       expect(within(explore).getByRole("link", { name })).toHaveAttribute("href", href);
     }
     expect(explore.querySelectorAll('[class*="exploreIcon"][aria-hidden="true"]')).toHaveLength(3);
-    expect(within(screen.getByRole("list", { name: "Cómo reservar aparcamiento" })).getAllByRole("listitem")).toHaveLength(3);
-    expect(screen.getByText(/No necesitas membresía/u)).toBeVisible();
+    const parking = screen.getByRole("region", { name: "Tu moto también tiene su sitio" });
+    expect(within(within(parking).getByRole("list", { name: "Cómo reservar aparcamiento" })).getAllByRole("listitem")).toHaveLength(3);
+    for (const title of ["Elige tu local", "Consulta plazas", "Reserva tu sitio"]) {
+      expect(within(parking).getByRole("heading", { name: title })).toBeVisible();
+    }
+    expect(within(parking).getByRole("link", { name: "Consultar aparcamiento" })).toHaveAttribute("href", "/aparcamiento");
     expect(await screen.findByText("No hay próximas actividades disponibles.")).toBeVisible();
     expect(fetch).toHaveBeenCalledWith("/api/v1/activities?type=all", expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
@@ -39,7 +43,7 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
     expect(screen.getByRole("banner")).toBeVisible(); expect(screen.getByRole("contentinfo")).toBeVisible();
     const main = screen.getByRole("main");
     expect(within(main).getAllByRole("region").map(region => region.getAttribute("aria-label") || region.querySelector("h1, h2")?.textContent.trim()))
-      .toEqual(["Ride. Coffee. Repeat.", "Explora CafeRacer", "Nos vemos en la carretera", "La cultura motera también se lleva", "Tu moto también tiene su sitio"]);
+      .toEqual(["Ride. Coffee. Repeat.", "Explora CafeRacer", "Nos vemos en la carretera", "La ruta en la cabeza", "Tu moto también tiene su sitio"]);
     expect(screen.getByRole("link", { name: "Saltar al contenido" })).toHaveAttribute("href", `#${main.id}`);
     expect(main).toHaveAttribute("tabindex", "-1");
     expect(within(main).getAllByRole("heading", { level: 1 })).toHaveLength(1);
@@ -49,7 +53,7 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
     for (const link of screen.getAllByRole("link")) expect(implemented.has(link.getAttribute("href"))).toBe(true);
     expect(within(within(main).getByRole("region", { name: "Explora CafeRacer" })).getByRole("link", { name: "Explorar rutas" })).toHaveAttribute("href", "/rutas");
     expect(within(main).getByRole("link", { name: "Ver agenda" })).toHaveAttribute("href", "/agenda");
-    expect(within(main).getByRole("heading", { name: "Merchandising", exact: true })).toBeVisible();
+    expect(within(main).getByRole("heading", { name: "La ruta en la cabeza", exact: true })).toBeVisible();
     expect(within(main).getByRole("link", { name: "Ver merchandising" })).toHaveAttribute("href", "/merchandising");
     expect(screen.queryByText(/^Próximamente/u)).not.toBeInTheDocument();
     expect(screen.queryByRole("form")).not.toBeInTheDocument();

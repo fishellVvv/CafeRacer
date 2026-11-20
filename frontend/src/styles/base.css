@@ -13,6 +13,7 @@ body {
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   overflow-wrap: anywhere;
+  cursor: default;
 }
 
 #root {
@@ -22,4 +23,10 @@ body {
 :focus-visible {
   outline: var(--stroke-accent) solid var(--color-focus);
   outline-offset: var(--space-4);
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  cursor: text;
 }

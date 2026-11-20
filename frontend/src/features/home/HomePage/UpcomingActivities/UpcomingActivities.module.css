@@ -3,24 +3,6 @@
   background-color: var(--color-body);
 }
 
-.activityEyebrow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  margin-block-end: var(--space-16);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-eyebrow);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.activityEyebrow::before {
-  content: "";
-  inline-size: var(--space-32);
-  block-size: var(--stroke-accent);
-  background-color: var(--color-accent);
-}
-
 .activityHeading {
   display: flex;
   flex-wrap: wrap;
@@ -41,6 +23,11 @@
   gap: var(--space-8);
   color: var(--color-text-secondary);
   text-decoration: none;
+  transition: color 200ms ease;
+}
+
+.activityAgendaLink:hover {
+  color: var(--color-text-secondary-hover);
 }
 
 .activityAgendaLink::after {
@@ -71,6 +58,14 @@
   border-radius: var(--radius-8);
   color: inherit;
   text-decoration: none;
+
+  background-color: var(--color-body);
+  transition: background-color 200ms ease;
+}
+
+.activityCard:hover,
+.activityCard:focus-visible {
+  background-color: var(--color-surface-card-hover);
 }
 
 .activityThumbnail {
@@ -187,4 +182,11 @@
 .activityDescription {
   color: var(--color-text-secondary);
   font-size: var(--font-size-activity-description);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activityCard,
+  .activityAgendaLink {
+    transition: none;
+  }
 }

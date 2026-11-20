@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test.use({ baseURL: "http://127.0.0.1:4178" });
 
-for (const [width, scale, image] of [[390, 2, null], [767, 1, null], [768, 1, "hero-1600.webp"], [1024, 1, "hero-1600.webp"],
+for (const [width, scale, image] of [[390, 2, "hero-1600.webp"], [767, 1, "hero-1600.webp"], [768, 1, "hero-1600.webp"], [1024, 1, "hero-1600.webp"],
   [1440, 2, "hero-3840.webp"], [1800, 1, "hero-2560.webp"]]) {
   test(`hero a ${width}px con densidad ${scale}`, async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: scale });
@@ -18,15 +18,13 @@ for (const [width, scale, image] of [[390, 2, null], [767, 1, null], [768, 1, "h
     await expect(hero.getByRole("link", { name: "Explorar rutas" })).toHaveAttribute("href", "/rutas");
     await expect(hero.getByRole("link", { name: "Nuestros eventos" })).toHaveAttribute("href", "/agenda");
     const photo = hero.locator("picture img");
-    if (image) {
-      await expect.poll(() => photo.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true);
-      expect(new URL(await photo.evaluate(element => element.currentSrc)).pathname).toBe(`/images/home/${image}`);
-      await expect(photo).toHaveCSS("object-fit", "cover");
-      expect(requests).toEqual([`/images/home/${image}`]);
+    await expect.poll(() => photo.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true);
+    expect(new URL(await photo.evaluate(element => element.currentSrc)).pathname).toBe(`/images/home/${image}`);
+    await expect(photo).toHaveCSS("object-fit", "cover");
+    expect(requests).toEqual([`/images/home/${image}`]);
+    if (width >= 768) {
       await expect(hero.getByText("Buenas motos · Mejores historias")).toBeVisible();
     } else {
-      await expect(photo).toBeHidden();
-      expect(requests).toEqual([]);
       await expect(hero.getByText("Buenas motos · Mejores historias")).toBeHidden();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -84,8 +82,9 @@ test("carga fotografías y máscaras decorativas de las tarjetas", async ({ page
     await expect(cards.nth(index)).toHaveCSS("background-image", new RegExp(`explore-${image}\\.webp`));
     await expect(cards.nth(index).locator('[aria-hidden="true"]').first()).toHaveCSS("mask-image", new RegExp(`${icon}\\.svg`));
   }
-  await expect.poll(() => assets.size).toBe(8);
-  expect(assets.get("/images/icons/map-pin.svg")).toBe(200);
+  for (const name of ["map-pin", "map", "tag", "moto-front"]) {
+    await expect.poll(() => assets.get(`/images/icons/${name}.svg`)).toBe(200);
+  }
   expect([...assets.values()].every(status => status === 200)).toBe(true);
   const activities = page.getByRole("region", { name: "Nos vemos en la carretera" });
   const placeholders = activities.locator('[class*="activityThumbnail"]');
@@ -152,6 +151,62 @@ test("el fondo sólido se mantiene si falla la fotografía", async ({ page }) =>
   await expect(hero.getByRole("link", { name: "Explorar rutas" })).toBeVisible();
 });
 
+test("mantiene el tratamiento progresivo y los iconos de Home", async ({ page }) => {
+  await page.route("**/api/v1/auth/session", route => route.fulfill({ json: { authenticated: false, user: null } }));
+  await page.goto("/");
+  test.skip(!(await page.evaluate(() => CSS.supports("opacity", "progress(100vw, 37.5rem, 48rem)"))), "El navegador no admite progress()");
+  for (const [width, heroDark, merchDark, gradient] of [[600, 0.75, 0.65, 0], [684, 0.375, 0.325, 0.5], [768, 0, 0, 1]]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [name, dark] of [["Ride. Coffee. Repeat.", heroDark], ["La ruta en la cabeza", merchDark]]) {
+      const section = page.getByRole("region", { name });
+      await section.scrollIntoViewIfNeeded();
+      const img = section.locator("picture img");
+      await expect.poll(() => img.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
+      await expect(img).toHaveAttribute("alt", "");
+      await expect(img).toHaveCSS("object-fit", "cover");
+      expect(Number(await section.locator("picture").evaluate(el => getComputedStyle(el, "::after").opacity))).toBeCloseTo(dark, 3);
+      expect(Number(await section.evaluate(el => getComputedStyle(el, "::before").opacity))).toBeCloseTo(gradient, 3);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  const parking = page.getByRole("region", { name: "Tu moto también tiene su sitio" });
+  const action = parking.getByRole("link", { name: "Consultar aparcamiento" });
+  await action.focus();
+  await expect(action).toHaveCSS("outline-style", "solid");
+  expect(await action.evaluate(el => getComputedStyle(el, "::before").maskImage)).toContain("moto-front.svg");
+  expect(await action.evaluate(el => getComputedStyle(el, "::before").transform)).toBe("matrix(1.5, 0, 0, 1.5, 0, 0)");
+  expect(await action.evaluate(el => getComputedStyle(el, "::after").maskImage)).toContain("arrow-right.svg");
+});
+
+test("mantiene el respaldo fotográfico sin progress", async ({ page }) => {
+  await page.route("**/api/v1/auth/session", route => route.fulfill({ json: { authenticated: false, user: null } }));
+  await page.goto("/");
+  const removed = await page.evaluate(() => {
+    let count = 0;
+    for (const sheet of document.styleSheets) {
+      for (let i = sheet.cssRules.length - 1; i >= 0; i--) {
+        const rule = sheet.cssRules[i];
+        if (rule instanceof CSSSupportsRule && rule.conditionText.includes("progress(")) {
+          sheet.deleteRule(i);
+          count++;
+        }
+      }
+    }
+    return count;
+  });
+  expect(removed).toBe(2);
+  for (const [width, heroDark, merchDark, gradient] of [[390, 0.75, 0.65, 0], [600, 0.75, 0.65, 0], [684, 0.75, 0.65, 0], [767, 0.75, 0.65, 0], [768, 0, 0, 1], [1024, 0, 0, 1]]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [name, dark] of [["Ride. Coffee. Repeat.", heroDark], ["La ruta en la cabeza", merchDark]]) {
+      const section = page.getByRole("region", { name });
+      expect(Number(await section.locator("picture").evaluate(el => getComputedStyle(el, "::after").opacity))).toBeCloseTo(dark, 3);
+      for (const pseudo of ["::before", "::after"]) {
+        expect(Number(await section.evaluate((el, value) => getComputedStyle(el, value).opacity, pseudo))).toBeCloseTo(gradient, 3);
+      }
+    }
+  }
+});
+
 test("comparte estados de acción y respeta movimiento reducido", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1024, height: 900 });
@@ -161,6 +216,7 @@ test("comparte estados de acción y respeta movimiento reducido", async ({ page 
   const hero = page.getByRole("region", { name: "Ride. Coffee. Repeat." });
   const primary = hero.getByRole("link", { name: "Explorar rutas" });
   const secondary = hero.getByRole("link", { name: "Nuestros eventos" });
+  await expect(page.getByRole("link", { name: "Explorar establecimientos" })).toHaveCSS("transition-duration", "0s");
   await primary.hover();
   await expect(primary).toHaveCSS("color", "rgb(243, 232, 213)");
   await expect(primary).toHaveCSS("background-color", "rgb(138, 70, 55)");
