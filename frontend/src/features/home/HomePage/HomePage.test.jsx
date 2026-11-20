@@ -13,6 +13,17 @@ function page() {
 const anonymous = { authenticated: false, user: null };
 
 describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
+  it("shows the activity preview and links to the agenda", () => {
+    render(<MemoryRouter><HomePage /></MemoryRouter>);
+    const activities = screen.getByRole("region", { name: "Nos vemos en la carretera" });
+    expect(within(activities).getAllByRole("article")).toHaveLength(3);
+    for (const name of ["Ruta Sierra de Guadarrama", "Costa Brava Classics", "The Distinguished Ride"]) {
+      expect(within(activities).getByRole("heading", { name })).toBeVisible();
+    }
+    expect(within(activities).getByRole("link", { name: "Ver toda la agenda" })).toHaveAttribute("href", "/agenda");
+    expect(within(activities).queryByRole("img")).not.toBeInTheDocument();
+  });
+
   it("presents the franchise and its proposal without fetching content or requiring an account", () => {
     const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
     render(<MemoryRouter><HomePage /></MemoryRouter>);
@@ -36,6 +47,8 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
     page(); await screen.findByRole("link", { name: "Iniciar sesión", exact: true });
     expect(screen.getByRole("banner")).toBeVisible(); expect(screen.getByRole("contentinfo")).toBeVisible();
     const main = screen.getByRole("main");
+    expect(within(main).getAllByRole("region").map(region => region.getAttribute("aria-label") || region.querySelector("h1, h2")?.textContent.trim()))
+      .toEqual(["Ride. Coffee. Repeat.", "Explora CafeRacer", "Nos vemos en la carretera", "La cultura motera también se lleva", "Tu moto también tiene su sitio"]);
     expect(screen.getByRole("link", { name: "Saltar al contenido" })).toHaveAttribute("href", `#${main.id}`);
     expect(main).toHaveAttribute("tabindex", "-1");
     expect(within(main).getAllByRole("heading", { level: 1 })).toHaveLength(1);

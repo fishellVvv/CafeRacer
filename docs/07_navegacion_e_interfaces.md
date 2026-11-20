@@ -961,6 +961,8 @@ El hero actual ofrece accesos a Rutas y Agenda y utiliza una fotografía decorat
 
 Los accesos a Establecimientos, Rutas y Agenda se presentan en tres tarjetas que se reorganizan según el espacio disponible. Cada una incorpora una fotografía decorativa WebP que cubre el fondo con un degradado azul superpuesto, icono SVG externo mediante máscara, numeración, descripción y enlace propio con flecha SVG externa. Los textos utilizan sombras y la descripción emplea `--color-text-on-image`, asociado a `--palette-steel-100`; la numeración utiliza Antonio y `--font-size-number: 1rem`. El autor aprueba la presentación y la legibilidad observadas a 1024 px. Los efectos de los estilos compartidos en otras secciones se aceptan provisionalmente y se revisarán al abordar cada una.
 
+La portada compone cinco secciones con JSX y CSS Modules próximos a cada componente, conservando en su módulo común los estilos compartidos. La sección de próximas actividades presenta actualmente tres registros estáticos y miniaturas con color de reserva; la consulta de actividades reales y la incorporación de imágenes a esa sección no forman parte de esta refactorización.
+
 **Objetivo y ámbito:** presentar la franquicia, su propuesta de valor y las secciones principales. **Interfaz y acceso:** IF-01, pública, con la cabecera adaptada al estado de sesión.
 
 **Estructura de información:** presentación estática de CafeRacer con una jerarquía editorial clara y accesos destacados a Establecimientos, Rutas, Agenda y Merchandising. Puede utilizar fotografía de alto impacto con texto legible y la identidad de V-01–V-04. El contenido corporativo no requiere un gestor de contenidos nuevo.

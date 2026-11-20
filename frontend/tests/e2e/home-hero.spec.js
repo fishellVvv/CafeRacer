@@ -61,8 +61,16 @@ test("carga fotografías y máscaras decorativas de las tarjetas", async ({ page
     await expect(cards.nth(index)).toHaveCSS("background-image", new RegExp(`explore-${image}\\.webp`));
     await expect(cards.nth(index).locator('[aria-hidden="true"]').first()).toHaveCSS("mask-image", new RegExp(`${icon}\\.svg`));
   }
-  await expect.poll(() => assets.size).toBe(7);
+  await expect.poll(() => assets.size).toBe(8);
+  expect(assets.get("/images/icons/map-pin.svg")).toBe(200);
   expect([...assets.values()].every(status => status === 200)).toBe(true);
+  const activities = page.getByRole("region", { name: "Nos vemos en la carretera" });
+  const placeholders = activities.locator('[class*="activityThumbnail"]');
+  await expect(placeholders).toHaveCount(3);
+  for (const placeholder of await placeholders.all()) {
+    await expect(placeholder).toHaveCSS("background-color", "rgb(23, 29, 35)");
+    await expect(placeholder).toHaveCSS("background-image", "none");
+  }
 });
 
 test("el fondo sólido se mantiene si falla la fotografía", async ({ page }) => {

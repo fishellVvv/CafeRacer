@@ -1,0 +1,151 @@
+.activitySection {
+  padding-block: var(--space-32) var(--space-64);
+  background-color: var(--color-body);
+}
+
+.activityEyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-block-end: var(--space-16);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.activityEyebrow::before {
+  content: "";
+  inline-size: var(--space-32);
+  block-size: var(--stroke-accent);
+  background-color: var(--color-accent);
+}
+
+.activityHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-24);
+  row-gap: var(--space-8);
+  margin-block-end: var(--space-16);
+}
+
+.activityHeading .heading {
+  margin-block-end: 0;
+}
+
+.activityAgendaLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-block-size: var(--size-control-40);
+  color: var(--color-text-secondary);
+  text-underline-offset: var(--space-4);
+}
+
+.activityAgendaLink::after {
+  content: "";
+  inline-size: var(--size-icon-action);
+  block-size: var(--size-icon-action);
+  background-color: currentColor;
+  mask: url("/images/icons/arrow-right.svg") center / contain no-repeat;
+}
+
+.activityGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-24);
+}
+
+.activityCard {
+  display: flex;
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border: var(--stroke-default) solid var(--color-border);
+  border-radius: var(--radius-8);
+}
+
+.activityThumbnail {
+  flex: 0 0 40%;
+  min-block-size: var(--size-card-activity-height);
+  padding: var(--space-8);
+  background-color: var(--color-image-placeholder);
+  border-radius: var(--radius-4);
+}
+
+.activityDate {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-8);
+  background-color: var(--color-surface-card);
+  color: var(--color-text-display);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-number);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+}
+
+.activityDate span:first-child {
+  color: var(--color-accent-text);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-label);
+}
+
+.activityContent {
+  display: grid;
+  align-content: start;
+  gap: var(--space-12);
+  min-inline-size: 0;
+  padding: var(--space-8) var(--space-12);
+}
+
+.activityContent h3 {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-activity-title);
+  font-weight: var(--font-weight-bold);
+}
+
+.activityMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-activity-meta);
+}
+
+.activityMeta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.activityLocationIcon,
+.activityTypeIcon {
+  flex: none;
+  inline-size: var(--size-icon-auxiliary);
+  block-size: var(--size-icon-auxiliary);
+  background-color: currentColor;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+
+.activityLocationIcon {
+  mask-image: url("/images/icons/map-pin.svg");
+}
+
+.activityTypeIcon {
+  mask-image: url("/images/icons/route.svg");
+}
+
+.activityEventIcon {
+  mask-image: url("/images/icons/calendar.svg");
+}
+
+.activityDescription {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-activity-description);
+}
+

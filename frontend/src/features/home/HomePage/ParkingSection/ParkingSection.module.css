@@ -1,0 +1,37 @@
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-24);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--space-16);
+  min-inline-size: 0;
+  padding: var(--space-24);
+  border: var(--stroke-default) solid var(--color-border);
+  border-radius: var(--radius-8);
+  background-color: var(--color-surface-card);
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-32);
+}
+
+.note {
+  max-inline-size: 70ch;
+  margin-block-start: var(--space-16);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-hint);
+}
+
+@media (min-width: 48rem) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+}
