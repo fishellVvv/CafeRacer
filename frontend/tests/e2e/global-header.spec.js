@@ -82,7 +82,7 @@ test("superpone la navegación móvil bajo la cabecera persistente y conserva el
   await expect(header.getByText("Víctor", { exact: true })).toBeHidden();
   await page.evaluate(() => document.fonts.ready);
   const main = page.getByRole("main");
-  const firstAction = main.getByRole("link", { name: "Descubrir establecimientos" });
+  const firstAction = main.getByRole("link", { name: "Explorar rutas" });
   await firstAction.evaluate(link => window.scrollBy(0, link.getBoundingClientRect().top - 20));
   await account.focus();
   await page.keyboard.press("Tab");

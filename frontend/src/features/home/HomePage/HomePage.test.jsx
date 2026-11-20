@@ -18,7 +18,7 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
     render(<MemoryRouter><HomePage /></MemoryRouter>);
     expect(screen.getByRole("heading", { level: 1, name: "Ride. Coffee. Repeat." })).toBeVisible();
     expect(screen.getByRole("heading", { level: 1 })).toHaveAttribute("lang", "en");
-    expect(screen.getByText(/franquicia de cafeterías de temática motera/u)).toBeVisible();
+    expect(screen.getByText(/Descubre establecimientos, rutas y actividades/u)).toBeVisible();
     expect(screen.getByRole("heading", { name: "Tu próxima parada empieza aquí" })).toBeVisible();
     expect(within(screen.getByRole("list", { name: "Cómo reservar aparcamiento" })).getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByText(/No necesitas membresía/u)).toBeVisible();
@@ -49,7 +49,7 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
     const fetch = vi.fn(async () => { throw new TypeError("Offline"); }); vi.stubGlobal("fetch", fetch);
     page(); await screen.findByRole("button", { name: "Comprobar acceso" });
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Ride. Coffee. Repeat.");
-    expect(screen.getByRole("link", { name: "Descubrir establecimientos" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Explorar rutas" })).toBeVisible();
     expect(fetch.mock.calls.every(([path]) => path === "/api/v1/auth/session")).toBe(true);
     expect(screen.queryByText(/Estado de la API/u)).not.toBeInTheDocument();
   });
@@ -64,14 +64,14 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
     expect(screen.getByRole("heading", { name: "Ride. Coffee. Repeat." })).toBeVisible();
   });
 
-  it("opens the existing establishment list from the hero without a full-page navigation", async () => {
+  it("opens the existing routes list from the hero without a full-page navigation", async () => {
     const fetch = vi.fn(async path => Response.json(path === "/api/v1/auth/session" ? anonymous : { items: [] }));
     vi.stubGlobal("fetch", fetch); page();
     const originalDocument = document;
-    await userEvent.setup().click(screen.getByRole("link", { name: "Descubrir establecimientos" }));
-    expect(await screen.findByRole("heading", { name: "Nuestros establecimientos" })).toBeVisible();
+    await userEvent.setup().click(screen.getByRole("link", { name: "Explorar rutas" }));
+    expect(await screen.findByRole("heading", { name: "Nuestras rutas" })).toBeVisible();
     expect(document).toBe(originalDocument);
-    expect(await screen.findByRole("heading", { name: "Todavía no hay establecimientos disponibles" })).toBeVisible();
-    expect(fetch.mock.calls.some(([path]) => path === "/api/v1/establishments")).toBe(true);
+    expect(await screen.findByText("Todavía no hay rutas publicadas.")).toBeVisible();
+    expect(fetch.mock.calls.some(([path]) => path === "/api/v1/routes")).toBe(true);
   });
 });

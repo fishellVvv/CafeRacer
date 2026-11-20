@@ -35,7 +35,7 @@
 }
 
 .link:hover {
-  color: var(--color-action-primary-hover);
+  color: var(--color-text-primary);
 }
 
 .linkContext {

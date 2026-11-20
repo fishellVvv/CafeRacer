@@ -10,10 +10,8 @@
 .form input, .form textarea { inline-size: 100%; min-inline-size: 0; min-block-size: var(--size-control-48); padding: var(--space-12); border: var(--stroke-default) solid var(--color-border); border-radius: var(--radius-8); color: var(--color-text-primary); background: var(--color-surface); font: inherit; }
 .form textarea { min-block-size: 6rem; resize: vertical; }
 .button, .secondary { min-block-size: var(--size-control-48); padding: var(--space-8) var(--space-16); border: var(--stroke-default) solid var(--color-action-primary); border-radius: var(--radius-8); font: inherit; font-weight: var(--font-weight-bold); cursor: pointer; }
-.button { color: var(--color-on-action-primary); background: var(--color-action-primary); }
-.secondary { color: var(--color-text-primary); background: transparent; }
-.button:hover:not(:disabled) { background: var(--color-action-primary-hover); }
-.secondary:hover:not(:disabled) { color: var(--color-accent-text); }
+.button { composes: primary from '../../../styles/actionStates.module.css'; }
+.secondary { composes: secondary from '../../../styles/actionStates.module.css'; }
 .button:disabled, .secondary:disabled { opacity: 0.6; cursor: not-allowed; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: center; margin-block-start: var(--space-24); }
 .error { padding: var(--space-16); margin-block-end: var(--space-16); border: var(--stroke-default) solid var(--color-error-border); border-radius: var(--radius-8); color: var(--color-error-text); background: var(--color-error-background); }

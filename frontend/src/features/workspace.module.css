@@ -29,9 +29,10 @@
 .field .fieldError { color: var(--color-error-text); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: center; }
 .button, .secondary { min-block-size: var(--size-control-48); padding: var(--space-8) var(--space-16); border: var(--stroke-default) solid var(--color-action-primary); border-radius: var(--radius-8); cursor: pointer; font-weight: var(--font-weight-bold); }
-.button { color: var(--color-on-action-primary); background: var(--color-action-primary); }
-.button:hover:not(:disabled) { background: var(--color-action-primary-hover); }
+.button { composes: primary from '../styles/actionStates.module.css'; }
 .secondary { color: var(--color-text-primary); background: var(--color-background); }
+.secondary { composes: secondary from '../styles/actionStates.module.css'; }
+.secondary:not([aria-pressed]) { background: var(--color-button-secondary); }
 .secondary[aria-pressed="true"] { border-color: var(--color-accent-text); color: var(--color-accent-text); }
 .button:disabled, .secondary:disabled, .field input:disabled, .field select:disabled { opacity: 0.6; cursor: not-allowed; }
 .error, .success, .confirmation { padding: var(--space-16); border: var(--stroke-default) solid; border-radius: var(--radius-8); margin-block-end: var(--space-24); }

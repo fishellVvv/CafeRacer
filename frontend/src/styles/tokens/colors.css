@@ -15,9 +15,11 @@
   --color-brand-mark: var(--palette-coffee-200);
 
   --color-action-primary: var(--palette-coffee-200);
-  --color-action-primary-hover: var(--palette-coffee-100);
+  --color-action-primary-hover: var(--palette-rust-700);
   --color-on-action-primary: var(--palette-slate-900);
+  --color-on-action-primary-hover: var(--color-text-primary);
   --color-button-secondary: var(--palette-steel-850);
+  --color-button-secondary-hover: var(--palette-steel-700);
   --color-border: var(--palette-steel-700);
   --color-border-control: var(--palette-steel-500);
   --color-border-emphasis: var(--palette-coffee-200);

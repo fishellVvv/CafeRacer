@@ -630,6 +630,8 @@ La cabecera global reúne la identidad de CafeRacer con enlace a Inicio y los ac
 
 Las opciones reflejan el estado autenticado y los permisos vigentes, sin sustituir la comprobación del backend. El cierre de sesión aplica REC-02 y AT-09; no añade una pantalla. Los criterios cromáticos se concretan en V-02 y la composición representativa en 11.2; la adaptación y las dimensiones de los controles reales se comprobarán al implementar.
 
+El control autenticado presenta nombre y avatar en escritorio y conserva el avatar en móvil. En hover y mientras el menú está abierto, el nombre utiliza Rust 300 y el avatar Rust 700 con inicial crema, sin fondo rectangular. La transición dura 200 ms y se desactiva con movimiento reducido; el contorno de foco permanece visible.
+
 ### 6.2. L-02 · Layout público
 
 Inicio, establecimientos, rutas, Agenda y merchandising comparten cabecera, navegación principal, contenedor de contenido adaptable y pie público. No tendrán menú lateral permanente. El contenido conserva la relación entre cada listado y sus fichas y utiliza las mismas fichas para visitantes y usuarios autenticados, adaptando las acciones disponibles a sus permisos.
@@ -736,7 +738,7 @@ Los 39 valores y su numeración se conservan íntegros en [`palette.css`](../fro
 
 La tabla resume responsabilidades y alias comprobados; el catálogo completo permanece en la fuente Figma. La traducción a CSS verificará su uso real, legibilidad y contraste. Si una combinación presenta problemas, se registrará la necesidad de revisarla durante la implementación, sin cambiar unilateralmente la paleta aprobada.
 
-La interfaz utilizará colores sólidos, sin degradados CSS, en fondos, tarjetas, superficies, botones y superposiciones de color. Las fotografías y los recursos gráficos propios conservarán su tratamiento correspondiente. Esta decisión no modifica los valores de la paleta.
+La interfaz utilizará colores sólidos en fondos, tarjetas, superficies y botones. El hero de la portada incorpora dos capas degradadas sobre su fotografía, como excepción al criterio general para favorecer la lectura. Las fotografías y los recursos gráficos propios conservarán su tratamiento correspondiente. Esta decisión no modifica los valores de la paleta.
 
 Los fondos generales serán marino y grafito azulado; paneles y tarjetas se diferenciarán tonalmente, reforzando sus límites cuando sea necesario. Titulares y textos principales utilizarán crema o blanco cálido; la información secundaria deberá seguir siendo legible.
 
@@ -783,7 +785,7 @@ Se aprueban Antonio para titulares y Manrope para textos e interfaz. El logotipo
 | Antonio | Título de sección | 24 px | 20 px | 700 |
 | Antonio | Título de tarjeta | 20 px | 18 px | 700 |
 | Manrope | Navegación | 10 px | 10 px | 500 |
-| Manrope | Introducción hero | 16 px | 16 px | 400 |
+| Manrope | Introducción hero | 20 px | 20 px | 400 |
 | Manrope | Texto general | 14 px | 14 px | 400 |
 | Manrope | Descripción de tarjetas | 12 px | 12 px | 400 |
 | Manrope | Título de actividades | 14 px | 14 px | 600 |
@@ -871,7 +873,7 @@ Estos componentes base se reutilizarán y especializarán por funcionalidad medi
 
 #### 7.8.1. Botones y enlaces de acción
 
-Se distinguen `Button`, para acciones, y `ActionLink`, para navegación, con semántica separada y presentación visual compartida. Sus variantes iniciales serán `primary` y `secondary`: la principal utilizará crema con texto oscuro y la secundaria azul oscuro, texto claro y borde acero, conservando los colores aprobados de V-02.
+Se distinguen `Button`, para acciones, y `ActionLink`, para navegación, con semántica separada y presentación visual compartida. La variante principal utiliza crema con texto oscuro y, al pasar el puntero o activar, Rust 700 con texto crema. La secundaria utiliza azul oscuro, texto y borde crema y, en esos estados, fondo Steel 700. Las transiciones de color duran 200 ms y se desactivan si se solicita movimiento reducido. Los estados compartidos se aplican mediante [CSS Modules](../frontend/src/styles/actionStates.module.css) a las acciones que corresponden a estos patrones; los controles de navegación y selección conservan su tratamiento propio.
 
 La referencia habitual de escritorio es altura de 40 px, radio de 8 px y Manrope de 14 px con peso 700. Se contemplan estados `hover`, `active`, `focus` y `disabled`, con contorno de foco visible en teja. Las acciones táctiles conservarán objetivos accesibles y podrán requerir dimensiones distintas en móvil, pendientes de comprobación según AC-01.
 
@@ -954,6 +956,8 @@ Los campos y relaciones proceden del [modelo lógico-relacional](05_modelo_de_da
 ### 8.1. Familia 1 · Portada pública
 
 **Implementación local de I03.1:** [IF-01](../frontend/src/features/home/HomePage/HomePage.jsx) sustituye la vista técnica de `/` por presentación estática de la franquicia, con Antonio/Manrope, tokens y layout público compartidos. En I03.1 los accesos operativos conducían a Establecimientos y Aparcamiento; posteriormente I03.2 incorporó el enlace a Rutas. I03.3 incorporó después el enlace a Agenda e I03.4 el de Merchandising, sin contenido dinámico ficticio. La cabecera conserva los controles de sesión existentes sin condicionar la lectura pública. El [cierre de I03.1](10_bitacora_de_desarrollo.md#i031--cierre-local-de-portada-pública-y-búsqueda-por-proximidad) distingue pruebas locales y observación de publicación; recursos gráficos definitivos y revisión global siguen pendientes.
+
+El hero actual ofrece accesos a Rutas y Agenda y utiliza una fotografía decorativa desde `48rem`, con tres resoluciones WebP seleccionadas por el navegador, encuadre centrado y dos capas de tratamiento azul y oscurecimiento. En móvil conserva el fondo sólido y no solicita la fotografía. La legibilidad del titular y la introducción sobre las zonas luminosas de la fotografía sigue pendiente de una decisión visual, según la [bitácora](10_bitacora_de_desarrollo.md#revisión-de-home-y-control-de-sesión).
 
 **Objetivo y ámbito:** presentar la franquicia, su propuesta de valor y las secciones principales. **Interfaz y acceso:** IF-01, pública, con la cabecera adaptada al estado de sesión.
 

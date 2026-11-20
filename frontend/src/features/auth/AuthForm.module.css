@@ -147,18 +147,14 @@
   padding: var(--space-8) var(--space-24);
   border: var(--stroke-default) solid var(--color-action-primary);
   border-radius: var(--radius-8);
-  color: var(--color-on-action-primary);
-  background-color: var(--color-action-primary);
   font-size: var(--font-size-action);
   font-weight: var(--font-weight-bold);
   text-decoration: none;
   cursor: pointer;
 }
 
-.submit:hover:not(:disabled),
-.actionLink:hover {
-  background-color: var(--color-action-primary-hover);
-}
+.submit { composes: primary from '../../styles/actionStates.module.css'; }
+.actionLink { composes: primary from '../../styles/actionStates.module.css'; }
 
 .submit:active:not(:disabled) {
   border-color: var(--color-accent);

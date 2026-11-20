@@ -25,6 +25,7 @@
 }
 
 .actionLink {
+  composes: primary from '../../styles/actionStates.module.css';
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -34,17 +35,10 @@
   padding: var(--space-8) var(--space-24);
   border: var(--stroke-default) solid var(--color-action-primary);
   border-radius: var(--radius-8);
-  color: var(--color-on-action-primary);
-  background-color: var(--color-action-primary);
   font-size: var(--font-size-action);
   font-weight: var(--font-weight-bold);
   text-align: center;
   text-decoration: none;
-}
-
-.actionLink:hover {
-  color: var(--color-on-action-primary);
-  background-color: var(--color-action-primary-hover);
 }
 
 .actionLink:active {

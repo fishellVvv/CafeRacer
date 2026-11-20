@@ -20,8 +20,6 @@
 }
 
 .accessButton:hover,
-.accountButton:hover,
-.accountButton[aria-expanded="true"],
 .accountOption:hover {
   background-color: var(--color-surface);
 }
@@ -47,7 +45,8 @@
   max-inline-size: 100%;
   min-block-size: var(--size-control-48);
   padding-inline: var(--space-8);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-bold);
+  transition: color 200ms ease;
 }
 
 .accountName {
@@ -67,6 +66,27 @@
   background-color: var(--color-brand-mark);
   font-size: 1.125rem;
   font-weight: var(--font-weight-semibold);
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+.accountButton:hover,
+.accountButton[aria-expanded="true"] {
+  color: var(--palette-rust-300);
+}
+
+.accountButton:hover .avatar,
+.accountButton[aria-expanded="true"] .avatar {
+  color: var(--color-text-primary);
+  background-color: var(--palette-rust-700);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accountButton,
+  .avatar {
+    transition: none;
+  }
 }
 
 .userIcon {

@@ -12,8 +12,8 @@
 .details dt { color: var(--color-text-secondary); }
 .details dd { margin: var(--space-4) 0 0; }
 .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16); margin-block-start: var(--space-24); }
-.button { min-block-size: var(--size-control-48); padding: var(--space-8) var(--space-16); border: var(--stroke-default) solid var(--color-action-primary); border-radius: var(--radius-8); color: var(--color-on-action-primary); background: var(--color-action-primary); font-weight: var(--font-weight-bold); cursor: pointer; }
-.button:hover:not(:disabled) { background: var(--color-action-primary-hover); }
+.button { min-block-size: var(--size-control-48); padding: var(--space-8) var(--space-16); border: var(--stroke-default) solid var(--color-action-primary); border-radius: var(--radius-8); font-weight: var(--font-weight-bold); cursor: pointer; }
+.button { composes: primary from '../../../styles/actionStates.module.css'; }
 .button:disabled { opacity: 0.6; cursor: not-allowed; }
 .error { margin-block-end: var(--space-16); padding: var(--space-16); border: var(--stroke-default) solid var(--color-error-border); border-radius: var(--radius-8); color: var(--color-error-text); background: var(--color-error-background); }
 @media (min-width: 48rem) {

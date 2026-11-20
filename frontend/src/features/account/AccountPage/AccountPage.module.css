@@ -63,13 +63,11 @@
   padding: var(--space-8) var(--space-24);
   border: var(--stroke-default) solid var(--color-action-primary);
   border-radius: var(--radius-8);
-  color: var(--color-on-action-primary);
-  background-color: var(--color-action-primary);
   font-weight: var(--font-weight-bold);
   cursor: pointer;
 }
 
-.retry:hover { background-color: var(--color-action-primary-hover); }
+.retry { composes: primary from '../../../styles/actionStates.module.css'; }
 
 @media (min-width: 48rem) {
   .page { padding-block-start: var(--space-64); }

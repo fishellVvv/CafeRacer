@@ -24,13 +24,11 @@
   padding: var(--space-12) var(--space-16);
   border: var(--stroke-default) solid var(--color-border-emphasis);
   border-radius: var(--radius-8);
-  color: var(--color-on-action-primary);
-  background-color: var(--color-action-primary);
   font-size: var(--font-size-action);
   font-weight: var(--font-weight-bold);
   cursor: pointer;
 }
-.button:hover:not(:disabled) { background-color: var(--color-action-primary-hover); }
+.button { composes: primary from '../../../../styles/actionStates.module.css'; }
 .button:disabled { opacity: 0.6; cursor: not-allowed; }
 .note:not(:empty), .error { margin-block-start: var(--space-16); }
 .panel .error { color: var(--color-error-text); }
