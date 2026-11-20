@@ -51,7 +51,7 @@ test("centra la navegación pública en escritorio y mantiene el registro accesi
   await expect(login).toBeHidden();
   await menu.click();
   await expect(login).toBeVisible();
-  const establishments = page.getByRole("link", { name: "Ver establecimientos", exact: true });
+  const establishments = page.getByRole("link", { name: "Explorar establecimientos", exact: true });
   await establishments.evaluate(link => link.scrollIntoView({ block: "end" }));
   await establishments.click();
   await expect(page).toHaveURL(/\/establecimientos$/u);
@@ -82,7 +82,7 @@ test("superpone la navegación móvil bajo la cabecera persistente y conserva el
   await expect(header.getByText("Víctor", { exact: true })).toBeHidden();
   await page.evaluate(() => document.fonts.ready);
   const main = page.getByRole("main");
-  const firstAction = main.getByRole("link", { name: "Explorar rutas" });
+  const firstAction = main.getByRole("region", { name: "Ride. Coffee. Repeat." }).getByRole("link", { name: "Explorar rutas" });
   await firstAction.evaluate(link => window.scrollBy(0, link.getBoundingClientRect().top - 20));
   await account.focus();
   await page.keyboard.press("Tab");

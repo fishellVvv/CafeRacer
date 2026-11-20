@@ -9,7 +9,7 @@ for (const [width, scale, image] of [[390, 2, null], [767, 1, null], [768, 1, "h
     const page = await context.newPage();
     const requests = [];
     page.on("request", request => {
-      if (new URL(request.url()).pathname.startsWith("/images/home/")) requests.push(new URL(request.url()).pathname);
+      if (new URL(request.url()).pathname.startsWith("/images/home/hero-")) requests.push(new URL(request.url()).pathname);
     });
     await page.route("**/api/v1/auth/session", route => route.fulfill({ json: { authenticated: false, user: null } }));
     await page.goto("/");
@@ -30,9 +30,40 @@ for (const [width, scale, image] of [[390, 2, null], [767, 1, null], [768, 1, "h
       await expect(hero.getByText("Buenas motos · Mejores historias")).toBeHidden();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const explore = page.getByRole("region", { name: "Explora CafeRacer" });
+    const cards = explore.getByRole("article");
+    await expect(cards).toHaveCount(3);
+    for (const [index, name, href] of [[0, "Explorar establecimientos", "/establecimientos"], [1, "Explorar rutas", "/rutas"], [2, "Ver agenda", "/agenda"]]) {
+      const link = cards.nth(index).getByRole("link", { name });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", href);
+      const box = await cards.nth(index).boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
+    const cardLink = cards.first().getByRole("link");
+    await cardLink.focus();
+    await expect(cardLink).toHaveCSS("outline-style", "solid");
     await context.close();
   });
 }
+
+test("carga fotografías y máscaras decorativas de las tarjetas", async ({ page }) => {
+  const assets = new Map();
+  page.on("response", response => {
+    const path = new URL(response.url()).pathname;
+    if (path.startsWith("/images/home/explore-") || path.startsWith("/images/icons/")) assets.set(path, response.status());
+  });
+  await page.route("**/api/v1/auth/session", route => route.fulfill({ json: { authenticated: false, user: null } }));
+  await page.goto("/");
+  const cards = page.getByRole("region", { name: "Explora CafeRacer" }).getByRole("article");
+  for (const [index, image, icon] of [[0, "establishments", "coffee"], [1, "routes", "route"], [2, "agenda", "calendar"]]) {
+    await expect(cards.nth(index)).toHaveCSS("background-image", new RegExp(`explore-${image}\\.webp`));
+    await expect(cards.nth(index).locator('[aria-hidden="true"]').first()).toHaveCSS("mask-image", new RegExp(`${icon}\\.svg`));
+  }
+  await expect.poll(() => assets.size).toBe(7);
+  expect([...assets.values()].every(status => status === 200)).toBe(true);
+});
 
 test("el fondo sólido se mantiene si falla la fotografía", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -100,7 +131,7 @@ test("aplica la transición y conserva el estado abierto al retirar el puntero",
   await page.route("**/api/v1/auth/session", route => route.fulfill({ json: { authenticated: true,
     user: { id: "25", name: "Eva", administrativeRole: null, managedEstablishmentId: null } } }));
   await page.goto("/");
-  const primary = page.getByRole("link", { name: "Explorar rutas" });
+  const primary = page.getByRole("region", { name: "Ride. Coffee. Repeat." }).getByRole("link", { name: "Explorar rutas" });
   const account = page.getByRole("button", { name: "Opciones de cuenta de Eva" });
   await expect(primary).toHaveCSS("transition-duration", "0.2s, 0.2s, 0.2s");
   await account.hover();

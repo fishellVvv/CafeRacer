@@ -75,9 +75,15 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I03.1 / R05
       Storage.prototype.setItem = function (...args) { window.__i031Probe.storageWrites++; return store.apply(this, args); };
     });
     const page = await context.newPage(), cdp = await context.newCDPSession(page), errors = [], requests = [];
+    const unavailableGalleries = new Set();
     const { targetInfo: { browserContextId } } = await cdp.send("Target.getTargetInfo");
     page.on("pageerror", error => errors.push(error.message));
-    page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+    page.on("console", message => {
+      if (message.type() !== "error") return;
+      const path = new URL(message.location().url || origin, origin).pathname;
+      if (/^Failed to load resource: the server responded with a status of 404\b/u.test(message.text()) && unavailableGalleries.has(path)) return;
+      errors.push(`${message.text()} ${path}`);
+    });
     page.on("request", request => { if (new URL(request.url()).pathname.startsWith("/api/")) requests.push(request); });
     const list = page.getByRole("list", { name: "Establecimientos", exact: true });
     const result = page.getByRole("link", { name: "Ver ficha del establecimiento más cercano", exact: true });
@@ -95,11 +101,13 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I03.1 / R05
     const nativeCalls = () => page.evaluate(() => window.__i031Probe.locations);
     try {
       await page.goto(origin);
-      await page.getByRole("link", { name: "Iniciar sesión", exact: true }).waitFor();
+      const login = page.getByRole("link", { name: "Iniciar sesión", exact: true, includeHidden: true });
+      await login.waitFor({ state: "attached" });
+      if (width !== 390) expect(await login.isVisible()).toBe(true);
       expect(await page.getByRole("heading", { name: "Ride. Coffee. Repeat.", level: 1 }).count()).toBe(1);
       expect(await page.getByText(/Descubre establecimientos, rutas y actividades/u).count()).toBe(1);
       expect(await page.getByText(/^Próximamente/u).count()).toBe(0);
-      expect(await page.getByRole("link", { name: "Ver rutas", exact: true }).getAttribute("href")).toBe("/rutas");
+      expect(await page.getByRole("region", { name: "Explora CafeRacer" }).getByRole("link", { name: "Explorar rutas", exact: true }).getAttribute("href")).toBe("/rutas");
       expect(await page.getByRole("link", { name: "Ver agenda", exact: true }).getAttribute("href")).toBe("/agenda");
       expect(await page.getByRole("link", { name: "Ver merchandising", exact: true }).getAttribute("href")).toBe("/merchandising");
       expect(await page.getByRole("link", { name: "Nuestros eventos", exact: true }).getAttribute("href")).toBe("/agenda");
@@ -108,9 +116,15 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I03.1 / R05
       expect(await page.getByRole("link", { name: "Saltar al contenido" }).evaluate(link => link === document.activeElement)).toBe(true);
       await page.keyboard.press("Enter"); expect(await page.evaluate(() => document.activeElement.id)).toBe("contenido");
       await page.keyboard.press("Tab");
-      expect(await page.getByRole("link", { name: "Explorar rutas" }).evaluate(link => link === document.activeElement)).toBe(true);
+      expect(await page.getByRole("region", { name: "Ride. Coffee. Repeat." }).getByRole("link", { name: "Explorar rutas" }).evaluate(link => link === document.activeElement)).toBe(true);
       expect(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle)).not.toBe("none");
-      await page.getByRole("link", { name: "Ver establecimientos", exact: true }).focus();
+      if (width === 390) {
+        const menu = page.getByRole("button", { name: "Menú principal" });
+        await menu.click();
+        expect(await login.isVisible()).toBe(true);
+        await menu.click();
+      }
+      await page.getByRole("link", { name: "Explorar establecimientos", exact: true }).focus();
       const loaded = page.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/establishments" && response.status() === 200);
       await page.keyboard.press("Enter"); const catalogue = await (await loaded).json(); await list.waitFor();
       expect(catalogue.items).toHaveLength(5);
@@ -144,16 +158,19 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I03.1 / R05
       await page.clock.install();
       await page.getByRole("banner").getByRole("link", { name: "CafeRacer · Inicio", exact: true }).click();
       await db.owner.query("UPDATE public.establishments SET est_active=false WHERE est_id=$1", [fixtures.venues.tieA.est_id]);
+      unavailableGalleries.add(`/api/v1/establishments/${fixtures.venues.tieA.est_id}/images`);
       await page.clock.fastForward(61000);
-      await page.getByRole("link", { name: "Ver establecimientos", exact: true }).click();
+      await page.getByRole("link", { name: "Explorar establecimientos", exact: true }).click();
       await page.getByText("4 establecimientos", { exact: true }).waitFor();
       expect(await result.count()).toBe(0); expect(await list.locator(`a[href="/establecimientos/${fixtures.venues.tieA.est_id}"]`).count()).toBe(0);
       expect(await nativeCalls()).toBe(3);
       await search.click(); await result.waitFor();
       expect(await result.getAttribute("href")).toBe(`/establecimientos/${fixtures.venues.full.est_id}`);
       await page.getByRole("banner").getByRole("link", { name: "CafeRacer · Inicio", exact: true }).click();
-      await db.setActive(false); await page.clock.fastForward(61000);
-      await page.getByRole("link", { name: "Ver establecimientos", exact: true }).click();
+      await db.setActive(false);
+      for (const id of db.activeIds()) unavailableGalleries.add(`/api/v1/establishments/${id}/images`);
+      await page.clock.fastForward(61000);
+      await page.getByRole("link", { name: "Explorar establecimientos", exact: true }).click();
       await page.getByRole("heading", { name: "Todavía no hay establecimientos disponibles", exact: true }).waitFor();
       expect(await result.count()).toBe(0); await search.click();
       await page.getByText("No hay establecimientos activos disponibles para buscar por proximidad.", { exact: true }).waitFor();
@@ -166,7 +183,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I03.1 / R05
       expect(persistent.history).not.toContain(String(position.longitude)); expect(await context.cookies()).toEqual([]);
       const requestData = await Promise.all(requests.map(async request => ({ method: request.method(), url: request.url(), body: request.postData(), headers: await request.allHeaders() })));
       expect(requestData.every(request => request.method === "GET" && request.body === null && new URL(request.url).search === "")).toBe(true);
-      expect(traffic.every(request => request.method === "GET" && /^\/api\/v1\/(?:auth\/session|establishments(?:\/[1-9]\d*)?)$/u.test(request.url))).toBe(true);
+      expect(traffic.filter(request => request.method !== "GET" || !/^\/api\/v1\/(?:auth\/session|establishments(?:\/[1-9]\d*(?:\/images)?)?)$/u.test(request.url))
+        .map(request => ({ method: request.method, path: new URL(request.url, origin).pathname }))).toEqual([]);
       expect(JSON.stringify([requestData, traffic])).not.toMatch(/0\.123456789|0\.123457|latitude|longitude/iu);
       expect(errors).toEqual([]);
       await db.setActive(true); expect(await db.snapshot(["establishments"])).toEqual(before);

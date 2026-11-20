@@ -11,7 +11,7 @@
   --font-size-hero: clamp(3rem, 2rem + 4vw, 5rem);
   --font-size-page: clamp(2.5rem, 1.75rem + 3vw, 4rem);
   --font-size-section: clamp(1.25rem, 1.125rem + 0.5vw, 1.5rem);
-  --font-size-card-title: clamp(1.125rem, 1.0625rem + 0.25vw, 1.25rem);
+  --font-size-card-title: clamp(1.5rem, 1.375rem + 0.5vw, 1.65rem);
 
   --font-size-navigation: 0.625rem;
   --font-size-introduction: 1.25rem;
@@ -22,6 +22,7 @@
   --font-size-activity-description: 0.625rem;
   --font-size-action: 0.875rem;
   --font-size-label: 0.75rem;
+  --font-size-number: 1rem;
   --font-size-hint: 0.6875rem;
   --font-size-status-title: 0.875rem;
   --font-size-status-description: 0.75rem;

@@ -13,9 +13,17 @@ export default function HomePage() {
             srcSet="/images/home/hero-1600.webp 1600w, /images/home/hero-2560.webp 2560w, /images/home/hero-3840.webp 3840w"
             sizes="100vw"
           />
-          <img className={styles.heroImage} alt="" fetchPriority="high"
-            onError={event => { event.currentTarget.hidden = true; }}
-            onLoad={event => { event.currentTarget.hidden = false; }} />
+          <img
+            className={styles.heroImage}
+            alt=""
+            fetchPriority="high"
+            onError={(event) => {
+              event.currentTarget.hidden = true;
+            }}
+            onLoad={(event) => {
+              event.currentTarget.hidden = false;
+            }}
+          />
         </picture>
         <div className={styles.container}>
           <h1 id="home-title" className={styles.title} lang="en">
@@ -40,58 +48,78 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="home-explore">
+      <section className={styles.section} aria-label="Explora CafeRacer">
         <div className={styles.container}>
-          <p className={styles.eyebrow}>El punto de partida</p>
-          <h2 id="home-explore" className={styles.heading}>
-            Tu próxima parada empieza aquí
-          </h2>
-          <div className={styles.grid}>
+          <div className={styles.exploreGrid}>
             <article
-              className={styles.card}
+              className={`${styles.exploreCard} ${styles.exploreEstablishments}`}
               aria-labelledby="home-establishments"
             >
-              <span className={styles.number} aria-hidden="true">
-                01
-              </span>
-              <h3 id="home-establishments" className={styles.cardTitle}>
+              <div className={styles.exploreCardTop}>
+                <span
+                  className={`${styles.exploreIcon} ${styles.iconCoffee}`}
+                  aria-hidden="true"
+                />
+                <span className={styles.number} aria-hidden="true">
+                  01
+                </span>
+              </div>
+              <h2 id="home-establishments" className={styles.cardTitle}>
                 Establecimientos
-              </h3>
+              </h2>
               <p>
                 Conoce nuestros locales y consulta su ubicación, horarios y
-                servicios antes de acercarte.
+                servicios.
               </p>
-              <Link className={styles.textLink} to="/establecimientos">
-                Ver establecimientos
+              <Link className={styles.exploreLink} to="/establecimientos">
+                Explorar establecimientos
               </Link>
             </article>
-            <article className={styles.card} aria-labelledby="home-routes">
-              <span className={styles.number} aria-hidden="true">
-                02
-              </span>
-              <h3 id="home-routes" className={styles.cardTitle}>
+            <article
+              className={`${styles.exploreCard} ${styles.exploreRoutes}`}
+              aria-labelledby="home-routes"
+            >
+              <div className={styles.exploreCardTop}>
+                <span
+                  className={`${styles.exploreIcon} ${styles.iconRoute}`}
+                  aria-hidden="true"
+                />
+                <span className={styles.number} aria-hidden="true">
+                  02
+                </span>
+              </div>
+              <h2 id="home-routes" className={styles.cardTitle}>
                 Rutas
-              </h3>
+              </h2>
               <p>
-                El camino también forma parte de la experiencia. Un espacio para
-                descubrir recorridos sobre dos ruedas.
+                Explora rutas publicadas y descubre paisajes para disfrutar
+                sobre dos ruedas.
               </p>
-              <Link className={styles.textLink} to="/rutas">
-                Ver rutas
+              <Link className={styles.exploreLink} to="/rutas">
+                Explorar rutas
               </Link>
             </article>
-            <article className={styles.card} aria-labelledby="home-agenda">
-              <span className={styles.number} aria-hidden="true">
-                03
-              </span>
-              <h3 id="home-agenda" className={styles.cardTitle}>
+            <article
+              className={`${styles.exploreCard} ${styles.exploreAgenda}`}
+              aria-labelledby="home-agenda"
+            >
+              <div className={styles.exploreCardTop}>
+                <span
+                  className={`${styles.exploreIcon} ${styles.iconCalendar}`}
+                  aria-hidden="true"
+                />
+                <span className={styles.number} aria-hidden="true">
+                  03
+                </span>
+              </div>
+              <h2 id="home-agenda" className={styles.cardTitle}>
                 Agenda
-              </h3>
+              </h2>
               <p>
-                Eventos y salidas organizadas desde nuestros establecimientos
-                para compartir la afición por las motos.
+                Eventos, conciertos y salidas organizadas en nuestros
+                establecimientos.
               </p>
-              <Link className={styles.textLink} to="/agenda">
+              <Link className={styles.exploreLink} to="/agenda">
                 Ver agenda
               </Link>
             </article>

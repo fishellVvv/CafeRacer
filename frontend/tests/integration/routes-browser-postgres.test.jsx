@@ -91,7 +91,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
       try {
         await page.goto(frontend.origin);
         await page.getByRole("link", { name: "Iniciar sesión", exact: true, includeHidden: true }).waitFor({ state: "attached" });
-        expect(await page.getByRole("link", { name: "Ver rutas", exact: true }).getAttribute("href")).toBe("/rutas");
+        expect(await page.getByRole("region", { name: "Explora CafeRacer" }).getByRole("link", { name: "Explorar rutas", exact: true }).getAttribute("href")).toBe("/rutas");
         const navigation = page.getByRole("navigation", { name: "Navegación principal", includeHidden: true });
         expect(await navigation.getByRole("link", { name: "Rutas", includeHidden: true }).getAttribute("href")).toBe("/rutas");
         expect(await page.getByText(/^Próximamente/u).count()).toBe(0);
@@ -99,7 +99,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
         expect(await page.getByRole("link", { name: "Saltar al contenido" }).evaluate(link => link === document.activeElement)).toBe(true);
         await page.keyboard.press("Enter");
         expect(await page.evaluate(() => document.activeElement.id)).toBe("contenido");
-        const homeLink = page.getByRole("link", { name: "Ver rutas", exact: true });
+        const homeLink = page.getByRole("region", { name: "Explora CafeRacer" }).getByRole("link", { name: "Explorar rutas", exact: true });
         await homeLink.focus();
         expect(await homeLink.evaluate(link => getComputedStyle(link).outlineStyle)).not.toBe("none");
         await page.keyboard.press("Enter");
@@ -124,7 +124,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
         expect(await page.getByRole("link", { name: "Ver establecimiento" }).getAttribute("href")).toBe(`/establecimientos/${fixtures.venues.full.est_id}`);
         expect(await page.getByText("Disponible", { exact: true }).count()).toBe(1);
         expect(await page.getByRole("link", { name: /descargar/i }).count()).toBe(0);
-        expect(await page.getByRole("button", { name: /descargar/i }).count()).toBe(0);
+        expect(await page.getByRole("button", { name: "Descargar GPX" }).isEnabled()).toBe(true);
         await checkLayout();
         await page.getByRole("link", { name: "Ver establecimiento" }).click();
         await page.getByRole("heading", { name: fixtures.venues.full.est_trade_name, level: 1 }).waitFor();
@@ -139,6 +139,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
         expect(await page.getByText("No hay puntos disponibles.").count()).toBe(1);
         expect(await page.getByRole("heading", { name: "Sobre la ruta" }).count()).toBe(0);
         expect(await page.getByText("No disponible", { exact: true }).count()).toBe(1);
+        expect(await page.getByRole("button", { name: "Descargar GPX" }).count()).toBe(0);
         const hidden = [];
         for (const id of [ids[3], ids[4], "9223372036854775807"]) {
           const response = await context.request.get(`${frontend.origin}/api/v1/routes/${id}`);

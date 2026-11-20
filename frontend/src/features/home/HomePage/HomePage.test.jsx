@@ -19,7 +19,13 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Ride. Coffee. Repeat." })).toBeVisible();
     expect(screen.getByRole("heading", { level: 1 })).toHaveAttribute("lang", "en");
     expect(screen.getByText(/Descubre establecimientos, rutas y actividades/u)).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Tu próxima parada empieza aquí" })).toBeVisible();
+    const explore = screen.getByRole("region", { name: "Explora CafeRacer" });
+    const cards = within(explore).getAllByRole("article");
+    expect(cards.map(card => card.getAttribute("aria-labelledby"))).toEqual(["home-establishments", "home-routes", "home-agenda"]);
+    for (const [name, href] of [["Explorar establecimientos", "/establecimientos"], ["Explorar rutas", "/rutas"], ["Ver agenda", "/agenda"]]) {
+      expect(within(explore).getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+    expect(explore.querySelectorAll('[class*="exploreIcon"][aria-hidden="true"]')).toHaveLength(3);
     expect(within(screen.getByRole("list", { name: "Cómo reservar aparcamiento" })).getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByText(/No necesitas membresía/u)).toBeVisible();
     expect(fetch).not.toHaveBeenCalled();
@@ -37,7 +43,7 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
     expect(screen.getByRole("navigation", { name: "Navegación principal" })).toBeVisible();
     const implemented = new Set(["/", "#contenido", "/establecimientos", "/rutas", "/agenda", "/merchandising", "/aparcamiento", "/registro", "/iniciar-sesion", "https://www.instagram.com/", "https://www.youtube.com/", "https://www.facebook.com/"]);
     for (const link of screen.getAllByRole("link")) expect(implemented.has(link.getAttribute("href"))).toBe(true);
-    expect(within(main).getByRole("link", { name: "Ver rutas" })).toHaveAttribute("href", "/rutas");
+    expect(within(within(main).getByRole("region", { name: "Explora CafeRacer" })).getByRole("link", { name: "Explorar rutas" })).toHaveAttribute("href", "/rutas");
     expect(within(main).getByRole("link", { name: "Ver agenda" })).toHaveAttribute("href", "/agenda");
     expect(within(main).getByRole("heading", { name: "Merchandising", exact: true })).toBeVisible();
     expect(within(main).getByRole("link", { name: "Ver merchandising" })).toHaveAttribute("href", "/merchandising");
@@ -49,7 +55,7 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
     const fetch = vi.fn(async () => { throw new TypeError("Offline"); }); vi.stubGlobal("fetch", fetch);
     page(); await screen.findByRole("button", { name: "Comprobar acceso" });
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Ride. Coffee. Repeat.");
-    expect(screen.getByRole("link", { name: "Explorar rutas" })).toBeVisible();
+    expect(within(screen.getByRole("region", { name: "Ride. Coffee. Repeat." })).getByRole("link", { name: "Explorar rutas" })).toBeVisible();
     expect(fetch.mock.calls.every(([path]) => path === "/api/v1/auth/session")).toBe(true);
     expect(screen.queryByText(/Estado de la API/u)).not.toBeInTheDocument();
   });
@@ -68,7 +74,7 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
     const fetch = vi.fn(async path => Response.json(path === "/api/v1/auth/session" ? anonymous : { items: [] }));
     vi.stubGlobal("fetch", fetch); page();
     const originalDocument = document;
-    await userEvent.setup().click(screen.getByRole("link", { name: "Explorar rutas" }));
+    await userEvent.setup().click(within(screen.getByRole("region", { name: "Ride. Coffee. Repeat." })).getByRole("link", { name: "Explorar rutas" }));
     expect(await screen.findByRole("heading", { name: "Nuestras rutas" })).toBeVisible();
     expect(document).toBe(originalDocument);
     expect(await screen.findByText("Todavía no hay rutas publicadas.")).toBeVisible();

@@ -91,11 +91,11 @@
 }
 
 .primary {
-  composes: primary from '../../../styles/actionStates.module.css';
+  composes: primary from "../../../styles/actionStates.module.css";
 }
 
 .secondary {
-  composes: secondary from '../../../styles/actionStates.module.css';
+  composes: secondary from "../../../styles/actionStates.module.css";
 }
 
 .signature {
@@ -117,7 +117,7 @@
 }
 
 .section {
-  padding-block: var(--space-48) var(--space-64);
+  padding-block: var(--space-32) var(--space-32);
   background-color: var(--color-body);
 }
 
@@ -130,6 +130,116 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-24);
+}
+
+.exploreGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-24);
+}
+
+.exploreCard {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--space-16);
+  min-inline-size: 0;
+  padding: var(--space-16) var(--space-24);
+  border: var(--stroke-default) solid var(--color-border);
+  border-radius: var(--radius-8);
+
+  background-color: var(--color-surface-card);
+  background-image:
+    linear-gradient(
+      to right,
+      var(--color-surface-card) 25%,
+      color-mix(in srgb, var(--color-surface-card) 50%, transparent) 50%,
+      transparent 60%
+    ),
+    var(--explore-card-image);
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  text-shadow: 0 1px 4px rgb(0 0 0 / 80%);
+}
+
+.exploreEstablishments {
+  --explore-card-image: url("/images/home/explore-establishments.webp");
+}
+
+.exploreRoutes {
+  --explore-card-image: url("/images/home/explore-routes.webp");
+}
+
+.exploreAgenda {
+  --explore-card-image: url("/images/home/explore-agenda.webp");
+}
+
+.exploreCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 45%;
+}
+
+.exploreIcon {
+  display: block;
+  flex: none;
+  inline-size: var(--size-icon-explore-card);
+  block-size: var(--size-icon-explore-card);
+  background-color: var(--color-accent);
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
+
+.iconCoffee {
+  mask-image: url("/images/icons/coffee.svg");
+}
+
+.iconRoute {
+  mask-image: url("/images/icons/route.svg");
+}
+
+.iconCalendar {
+  mask-image: url("/images/icons/calendar.svg");
+}
+
+.exploreCard > p {
+  max-inline-size: 32ch;
+  color: var(--color-text-on-image);
+  text-shadow:
+    0 1px 4px var(--color-surface-card),
+    0 0 8px var(--color-surface-card),
+    0 0 16px color-mix(in srgb, var(--color-surface-card) 100%, transparent);
+}
+
+.exploreLink {
+  display: inline-flex;
+  align-items: center;
+  margin-block-start: auto;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-action);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  text-decoration: none;
+  gap: var(--space-8);
+}
+
+.exploreLink::after {
+  content: "";
+  display: block;
+  flex: none;
+  inline-size: var(--size-icon-action);
+  block-size: var(--size-icon-action);
+  background-color: currentColor;
+  mask-image: url("/images/icons/arrow-right.svg");
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
 }
 
 .card {
@@ -146,7 +256,8 @@
 
 .number {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-label);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-number);
 }
 
 .cardTitle {
