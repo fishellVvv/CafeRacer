@@ -4,11 +4,14 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../../app/App/App.jsx";
+import { getActivities } from "./activities.js";
 
 const event = { type: "event", id: "9007199254740993", title: "Encuentro", establishmentId: "7",
-  establishmentName: "Local", startsAt: "2035-06-01T10:00:00.000Z", expectedEndAt: "2035-06-01T12:00:00.000Z", cancelled: false };
-const ride = { ...event, type: "ride", id: "2", title: "Salida", cancelled: true };
-const eventDetail = { ...event, description: "Descripción evento", accessMode: "registered_users", capacity: 4,
+  establishmentName: "Local", startsAt: "2035-06-01T10:00:00.000Z", expectedEndAt: "2035-06-01T12:00:00.000Z", cancelled: false,
+  description: "Descripción evento" };
+const eventSummary = { ...event, meetingPoint: null };
+const ride = { ...event, type: "ride", id: "2", title: "Salida", cancelled: true, description: null, meetingPoint: "Puerta" };
+const eventDetail = { ...event, accessMode: "registered_users", capacity: 4,
   creditCost: 0, registrationStartsAt: "2035-05-01T10:00:00.000Z", registrationEndsAt: "2035-05-31T10:00:00.000Z", availablePlaces: 3 };
 const route = { id: "9007199254740994", name: "Ruta privada", shortDescription: null, geographicArea: null,
   approximateDistanceKm: 25.5, estimatedDurationMinutes: null, difficulty: "easy", routeType: "linear",
@@ -16,7 +19,7 @@ const route = { id: "9007199254740994", name: "Ruta privada", shortDescription: 
     { id: "31", sortOrder: 1, role: "departure", name: "Inicio", latitude: 40, longitude: -3, establishmentId: null },
     { id: "32", sortOrder: 3, role: "arrival", name: null, latitude: 41, longitude: -4, establishmentId: null },
   ] };
-const rideDetail = { ...ride, description: null, participationConditions: "Llevar casco", meetingPoint: "Puerta",
+const rideDetail = { ...ride, participationConditions: "Llevar casco",
   capacity: 2, creditCost: 4, registrationStartsAt: eventDetail.registrationStartsAt,
   registrationEndsAt: eventDetail.registrationEndsAt, availablePlaces: 1, route };
 let client;
@@ -29,8 +32,8 @@ afterEach(() => { client?.clear(); vi.unstubAllGlobals(); });
 
 describe("IF-06/IF-07/IF-08 public activity views", () => {
   it("loads the agenda, keeps API order and filters using only confirmed values", async () => {
-    const fetch = vi.fn(async url => Response.json({ items: url.endsWith("events") ? [event]
-      : url.endsWith("rides") ? [ride] : [ride, event] }));
+    const fetch = vi.fn(async url => Response.json({ items: url.endsWith("events") ? [eventSummary]
+      : url.endsWith("rides") ? [ride] : [ride, eventSummary] }));
     vi.stubGlobal("fetch", fetch); page();
     const list = await screen.findByRole("list", { name: "Actividades" });
     expect(within(list).getAllByRole("heading").map(h => h.textContent)).toEqual(["Salida", "Encuentro"]);
@@ -48,8 +51,19 @@ describe("IF-06/IF-07/IF-08 public activity views", () => {
     expect(screen.getAllByText(/2035/u).length).toBeGreaterThan(0);
   });
 
+  it.each([
+    ["event without description", { ...eventSummary, description: null }],
+    ["event with a meeting point", { ...eventSummary, meetingPoint: "Puerta" }],
+    ["event without the meeting point field", event],
+    ["ride with a blank description", { ...ride, description: " " }],
+    ["ride without a valid meeting point", { ...ride, meetingPoint: " " }],
+  ])("rejects a summary with invalid fields: %s", async (_label, item) => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [item] })));
+    await expect(getActivities("all", { signal: new AbortController().signal })).rejects.toThrow("Respuesta de la API no válida.");
+  });
+
   it("navigates from the catalogue to an event and back, showing reservation data without a reservation button", async () => {
-    vi.stubGlobal("fetch", vi.fn(async url => Response.json(url.startsWith("/api/v1/activities") ? { items: [event] } : eventDetail)));
+    vi.stubGlobal("fetch", vi.fn(async url => Response.json(url.startsWith("/api/v1/activities") ? { items: [eventSummary] } : eventDetail)));
     page();
     await userEvent.setup().click(await screen.findByRole("link", { name: "Ver evento: Encuentro" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Encuentro" })).toBeVisible();
@@ -134,7 +148,7 @@ describe("IF-06/IF-07/IF-08 public activity views", () => {
   it("remains public when the independent session check fails", async () => {
     vi.stubGlobal("fetch", vi.fn(async url => {
       if (url === "/api/v1/auth/session") throw new TypeError("offline");
-      return Response.json({ items: [event] });
+      return Response.json({ items: [eventSummary] });
     }));
     page("/agenda", false);
     expect(await screen.findByRole("link", { name: "Ver evento: Encuentro" })).toBeVisible();

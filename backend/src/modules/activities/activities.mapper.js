@@ -1,6 +1,6 @@
 import { toRouteDetail } from "../routes/routes.mapper.js";
 
-export function toActivitySummary(row) {
+function toCommonActivityFields(row) {
   return {
     type: row.type,
     id: String(row.id),
@@ -13,9 +13,17 @@ export function toActivitySummary(row) {
   };
 }
 
+export function toActivitySummary(row) {
+  return {
+    ...toCommonActivityFields(row),
+    description: row.description,
+    meetingPoint: row.meeting_point,
+  };
+}
+
 export function toEventDetail(row) {
   return {
-    ...toActivitySummary(row),
+    ...toCommonActivityFields(row),
     description: row.description,
     accessMode: row.access_mode,
     capacity: row.capacity,
@@ -28,7 +36,7 @@ export function toEventDetail(row) {
 
 export function toRideDetail(row, points) {
   return {
-    ...toActivitySummary(row),
+    ...toCommonActivityFields(row),
     description: row.description,
     participationConditions: row.participation_conditions,
     meetingPoint: row.meeting_point,
@@ -42,7 +50,7 @@ export function toRideDetail(row, points) {
 }
 
 export function toManagedActivitySummary(row) {
-  return { ...toActivitySummary(row), publicationStatus: row.publication_status };
+  return { ...toCommonActivityFields(row), publicationStatus: row.publication_status };
 }
 export function toManagedEventDetail(row) {
   return { ...toEventDetail(row), publicationStatus: row.publication_status };

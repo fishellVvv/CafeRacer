@@ -48,20 +48,9 @@ for (const [width, scale, image] of [[390, 2, "hero-1600.webp"], [767, 1, "hero-
 
 test("carga fotografías y máscaras decorativas de las tarjetas", async ({ page }) => {
   const summaries = ["event", "ride", "event"].map((type, index) => ({ type, id: String(index + 1), title: `Actividad ${index + 1}`,
-    establishmentId: "7", establishmentName: "Local", startsAt: `2099-06-0${index + 1}T10:00:00.000Z`, expectedEndAt: "2099-06-04T12:00:00.000Z", cancelled: false }));
-  const route = { id: "8", name: "Ruta", shortDescription: null, fullDescription: null, geographicArea: null,
-    approximateDistanceKm: null, estimatedDurationMinutes: null, difficulty: "easy", routeType: "linear", offroadPercentage: null,
-    hasGpx: false, points: [{ id: "21", sortOrder: 1, role: "departure", name: null, latitude: 40, longitude: -3, establishmentId: null },
-      { id: "22", sortOrder: 2, role: "arrival", name: null, latitude: 41, longitude: -4, establishmentId: null }] };
+    establishmentId: "7", establishmentName: "Local", startsAt: `2099-06-0${index + 1}T10:00:00.000Z`, expectedEndAt: "2099-06-04T12:00:00.000Z",
+    cancelled: false, description: type === "event" ? "Descripción" : null, meetingPoint: type === "ride" ? "Puerta" : null }));
   await page.route("**/api/v1/activities?type=all", request => request.fulfill({ json: { items: summaries } }));
-  await page.route("**/api/v1/events/*", request => {
-    const item = summaries.find(value => value.id === request.request().url().split("/").pop());
-    return request.fulfill({ json: { ...item, description: "Descripción", accessMode: "informational", capacity: null,
-      creditCost: null, registrationStartsAt: null, registrationEndsAt: null, availablePlaces: null } });
-  });
-  await page.route("**/api/v1/organized-rides/2", request => request.fulfill({ json: { ...summaries[1], description: null,
-    meetingPoint: "Puerta", participationConditions: null, capacity: 4, creditCost: 0, availablePlaces: 4,
-    registrationStartsAt: "2099-01-01T00:00:00.000Z", registrationEndsAt: "2099-05-31T00:00:00.000Z", route } }));
   await page.route(/\/api\/v1\/(?:events|organized-rides)\/[123]\/images$/u, request => {
     const id = request.request().url().split("/").at(-2);
     const items = id === "1" ? [{ fileId: "51", isPrimary: false, sortOrder: 1 }, { fileId: "52", isPrimary: true, sortOrder: 2 }]
@@ -104,8 +93,13 @@ test("carga fotografías y máscaras decorativas de las tarjetas", async ({ page
   await first.focus();
   await expect(first).toHaveCSS("outline-style", "solid");
   await expect(first).toHaveAttribute("href", "/agenda/eventos/1");
+  const event = { ...summaries[0], accessMode: "informational", capacity: null, creditCost: null,
+    registrationStartsAt: null, registrationEndsAt: null, availablePlaces: null };
+  delete event.meetingPoint;
+  await page.route("**/api/v1/events/1", request => request.fulfill({ json: event }));
   await first.press("Enter");
   await expect(page).toHaveURL(/\/agenda\/eventos\/1$/u);
+  await expect(page.getByRole("heading", { level: 1, name: "Actividad 1" })).toBeVisible();
 });
 
 test("adapta las tarjetas de actividades al espacio disponible", async ({ browser }) => {
@@ -114,14 +108,10 @@ test("adapta las tarjetas de actividades al espacio disponible", async ({ browse
       const context = await browser.newContext({ viewport: { width, height: 900 } });
       const page = await context.newPage();
       const items = Array.from({ length: count }, (_, i) => ({ type: "event", id: String(i + 1), title: `Evento ${i + 1}`,
-        establishmentId: "7", establishmentName: "Local", startsAt: `2099-06-0${i + 1}T10:00:00.000Z`, expectedEndAt: "2099-06-04T12:00:00.000Z", cancelled: false }));
+        establishmentId: "7", establishmentName: "Local", startsAt: `2099-06-0${i + 1}T10:00:00.000Z`, expectedEndAt: "2099-06-04T12:00:00.000Z",
+        cancelled: false, description: "Descripción", meetingPoint: null }));
       await page.route("**/api/v1/auth/session", request => request.fulfill({ json: { authenticated: false, user: null } }));
       await page.route("**/api/v1/activities?type=all", request => request.fulfill({ json: { items } }));
-      await page.route(/\/api\/v1\/events\/\d+$/u, request => {
-        const item = items.find(value => value.id === request.request().url().split("/").pop());
-        return request.fulfill({ json: { ...item, description: "Descripción", accessMode: "informational", capacity: null,
-          creditCost: null, registrationStartsAt: null, registrationEndsAt: null, availablePlaces: null } });
-      });
       await page.route(/\/api\/v1\/events\/\d+\/images$/u, request => request.fulfill({ json: { items: [] } }));
       await page.goto("/");
       const area = page.getByRole("region", { name: "Nos vemos en la carretera" });

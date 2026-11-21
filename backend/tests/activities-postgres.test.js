@@ -35,7 +35,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-187–1
         (evt_id,evt_est_id,evt_title,evt_description,evt_starts_at,evt_expected_end_at,
          evt_access_mode,evt_publication_status,evt_cancelled) OVERRIDING SYSTEM VALUE
         VALUES ($1,$2,$3,$4,$5,$6,'informational',$7,$8)`,
-      [id, venueId, "Evento " + id, "private-event-" + marker, start, end, status, cancelled]);
+      [id, venueId, "Evento " + id, "Descripción del evento " + id, start, end, status, cancelled]);
     }
     for (const [id, status, cancelled] of [
       ["2", "published", false], ["10", "published", true], ["9007199254740993", "published", false],
@@ -49,7 +49,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-187–1
          ord_publication_status,ord_cancelled,ord_description)
         OVERRIDING SYSTEM VALUE VALUES ($1,$2,$3,$4,$5,$6,$7,4,8,
           $6::timestamptz - interval '2 days',$6::timestamptz - interval '1 day',$8,$9,$10)`,
-      [id, venueId, routeId, "Salida " + id, "private-meeting-" + marker, start, end, status, cancelled, "private-ride-" + marker]);
+      [id, venueId, routeId, "Salida " + id, "Punto de encuentro " + id, start, end, status, cancelled,
+        id === "2" ? null : "Descripción de la salida " + id]);
     }
     api = await startPublicApi(db.config.app);
   }, 20000);
@@ -86,9 +87,11 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-187–1
         startsAt: (item.id === "1" ? times.ongoing_start : times.future_start).toISOString(),
         expectedEndAt: (item.id === "1" ? times.ongoing_end : times.future_end).toISOString(),
         cancelled: item.id === "10",
+        description: item.type === "event" ? "Descripción del evento " + item.id
+          : item.id === "2" ? null : "Descripción de la salida " + item.id,
+        meetingPoint: item.type === "event" ? null : "Punto de encuentro " + item.id,
       });
     }
-    expect(JSON.stringify(items)).not.toMatch(/private-event|private-ride|private-meeting|publication_status|registration|credit|capacity|rte_id/u);
   });
 
   it("filters events or rides and treats omitted type as all", async () => {

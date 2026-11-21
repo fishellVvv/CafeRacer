@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
-import { getActivities, getActivity } from "../../../activities/activities.js";
+import { getActivities } from "../../../activities/activities.js";
 import QueryFailure from "../../../establishments/QueryFailure/QueryFailure.jsx";
 import shared from "../HomePage.module.css";
 import styles from "./UpcomingActivities.module.css";
@@ -51,31 +51,10 @@ export default function UpcomingActivities() {
     );
     return () => clearTimeout(timer);
   }, [list.data, now]);
-  const selected = (list.data?.items ?? [])
+  const activities = (list.data?.items ?? [])
     .filter((item) => !item.cancelled && Date.parse(item.expectedEndAt) > now)
     .slice(0, 3);
-  const details = useQueries({
-    queries: selected.map((item) => ({
-      queryKey: ["activities", item.type, item.id],
-      queryFn: ({ signal }) => getActivity(item.type, item.id, { signal }),
-      staleTime: 60_000,
-      retry: false,
-      refetchOnWindowFocus: false,
-    })),
-  });
-  const loading = list.isPending || details.some((detail) => detail.isPending);
-  const failed = list.isError || details.some((detail) => detail.isError);
-  const fetching =
-    list.isFetching || details.some((detail) => detail.isFetching);
-  const activities = details
-    .map((detail) => detail.data)
-    .filter(
-      (item) => item && !item.cancelled && Date.parse(item.expectedEndAt) > now,
-    );
-  function retry() {
-    if (list.isError) list.refetch();
-    for (const detail of details) if (detail.isError) detail.refetch();
-  }
+  const { isPending: loading, isError: failed, isFetching: fetching, refetch } = list;
   return (
     <section
       className={styles.activitySection}
@@ -94,13 +73,15 @@ export default function UpcomingActivities() {
             Ver toda la agenda
           </Link>
         </div>
-        <p role="status">{loading ? "Cargando próximas actividades…" : ""}</p>
-        <div aria-busy={fetching}>
+        <p className={styles.activityStatus} role="status">
+          {loading ? "Cargando próximas actividades…" : ""}
+        </p>
+        <div className={styles.activityResults} aria-busy={fetching}>
           {failed && (
             <QueryFailure
               heading="h3"
               title="No se han podido cargar las próximas actividades"
-              onRetry={retry}
+              onRetry={refetch}
               retrying={fetching}
             >
               Inténtalo de nuevo para consultar las actividades.

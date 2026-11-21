@@ -7,7 +7,7 @@
 .header {
   position: sticky;
   inset-block-start: 0;
-  z-index: 1;
+  z-index: 2;
 }
 
 .header {
@@ -53,8 +53,12 @@
 }
 
 @container brand (max-width: 12rem) {
-  .logo { display: none; }
-  .helmet { display: block; }
+  .logo {
+    display: none;
+  }
+  .helmet {
+    display: block;
+  }
 }
 
 .menuToggle {
@@ -284,9 +288,15 @@
   mask-repeat: no-repeat;
 }
 
-.instagram { mask-image: url('/images/social/instagram.svg'); }
-.youtube { mask-image: url('/images/social/youtube.svg'); }
-.facebook { mask-image: url('/images/social/facebook.svg'); }
+.instagram {
+  mask-image: url("/images/social/instagram.svg");
+}
+.youtube {
+  mask-image: url("/images/social/youtube.svg");
+}
+.facebook {
+  mask-image: url("/images/social/facebook.svg");
+}
 
 /* The thresholds leave room for the intrinsic widths of the footer groups and their gaps. */
 @container (min-width: 48rem) {
@@ -302,7 +312,10 @@
     padding-block: var(--space-24);
   }
 
-  .footerBrand { grid-area: brand; max-inline-size: 100%; }
+  .footerBrand {
+    grid-area: brand;
+    max-inline-size: 100%;
+  }
 
   .separator {
     display: none;
@@ -327,10 +340,16 @@
     gap: 0 var(--space-24);
   }
 
-  .footerNav .navLink { white-space: nowrap; }
+  .footerNav .navLink {
+    white-space: nowrap;
+  }
 
-  .social { grid-area: social; }
-  .information { grid-area: information; }
+  .social {
+    grid-area: social;
+  }
+  .information {
+    grid-area: information;
+  }
 }
 
 @container (min-width: 60rem) {
@@ -357,7 +376,9 @@
     block-size: var(--space-40);
   }
 
-  .mobileSeparator { display: none; }
+  .mobileSeparator {
+    display: none;
+  }
 }
 
 .footer {
@@ -369,7 +390,7 @@
   position: fixed;
   inset-block-start: var(--space-8);
   inset-inline-start: var(--page-gutter);
-  z-index: 2;
+  z-index: 3;
   padding: var(--space-12) var(--space-24);
   color: var(--color-on-action-primary);
   background-color: var(--color-action-primary);

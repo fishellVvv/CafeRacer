@@ -36,7 +36,7 @@ No incorpora búsqueda, calendario avanzado, filtros adicionales, ordenación co
 
 ### API-188 · Representación común
 
-`ActivitySummary` contiene exactamente ocho propiedades:
+`ActivitySummary`, utilizado en el listado público de Agenda (IF-06) y en las tarjetas de Inicio (IF-01), contiene exactamente diez propiedades. Los ocho campos comprendidos entre `type` y `cancelled` también se utilizan en las fichas y los resúmenes privados.
 
 | Propiedad | Tipo y significado |
 | --- | --- |
@@ -47,8 +47,10 @@ No incorpora búsqueda, calendario avanzado, filtros adicionales, ordenación co
 | `establishmentName` | string con su nombre comercial |
 | `startsAt`, `expectedEndAt` | strings RFC 3339 UTC; fin posterior al inicio |
 | `cancelled` | boolean, independiente de la publicación |
+| `description` | string no blanco en eventos; string no blanco o `null` en salidas |
+| `meetingPoint` | `null` en eventos; string no blanco en salidas |
 
-No incluye reservas individuales ni estados administrativos adicionales. Las fichas y los resúmenes privados reutilizan estos datos sin añadir información personal.
+No incluye reservas individuales ni estados administrativos adicionales.
 
 ### API-189 · Fichas y disponibilidad públicas
 
@@ -59,7 +61,7 @@ No incluye reservas individuales ni estados administrativos adicionales. Las fic
 
 Ambas son accesibles sin autenticación ni CSRF solo si el recurso está `published`, incluso después de finalizar. Un inexistente, no publicado o retirado devuelve `404`, sin revelar diferencias administrativas. La cancelación no retira por sí misma una ficha publicada.
 
-| Representación | Ampliación exacta de `ActivitySummary` |
+| Representación | Campos adicionales a los ocho campos comunes de API-188 |
 | --- | --- |
 | `EventDetail` (15 propiedades) | `description`: string no blanco; `accessMode`: `informational`, `registered_users` o `active_members`; `capacity`, `creditCost`: integer o `null`; `registrationStartsAt`, `registrationEndsAt`: string RFC 3339 UTC o `null`; `availablePlaces`: integer o `null` |
 | `OrganizedRideDetail` (17 propiedades) | `description`, `participationConditions`: string o `null`; `meetingPoint`: string no blanco; `capacity`: integer positivo; `creditCost`: integer no negativo; `registrationStartsAt`, `registrationEndsAt`: string RFC 3339 UTC; `availablePlaces`: integer; `route`: objeto `RouteDetail` de API-164, con los puntos de API-165 |
@@ -120,7 +122,7 @@ Tras un PATCH se valida el recurso completo, combinando la propuesta con los val
 
 Acceden el gestor asignado y el administrador general, autenticados y activos. Incluyen todos los estados, también no publicados, retirados, cancelados y finalizados. El listado se ordena por `startsAt` descendente y `id` ascendente como desempate; no admite filtros, búsqueda, ordenación configurable ni paginación inicial. Los parámetros no admitidos generan `400`; el vacío conserva `items: []`.
 
-`ManagedActivitySummary` añade únicamente `publicationStatus` a las ocho propiedades de `ActivitySummary`: nueve en total. `ManagedEventDetail` añade únicamente esa propiedad a `EventDetail`: dieciséis. Su dominio es `unpublished`, `published` o `withdrawn`; `cancelled` sigue siendo independiente. No se incluyen participantes ni reservas individuales.
+`ManagedActivitySummary` contiene los ocho campos comunes de API-188 y `publicationStatus`, nueve propiedades en total. `ManagedEventDetail` añade únicamente esa propiedad a `EventDetail`, con dieciséis en total. Su dominio es `unpublished`, `published` o `withdrawn`; `cancelled` sigue siendo independiente. No se incluyen participantes ni reservas individuales.
 
 ### API-194 · Creación y edición
 
@@ -541,7 +543,7 @@ Las referencias son tareas y pruebas existentes del [RFTP](../03_requisitos_rftp
 
 | Contratos | Requisitos y pruebas existentes representativas | CU / interfaces | Cobertura prevista |
 | --- | --- | --- | --- |
-| API-187/API-188 | R07F02T01P01–P04; R08F02T01P01–P03 | CU-04; IF-06, P-04 | Agenda pública, tipos, publicación, orden determinista y criterio temporal |
+| API-187/API-188 | R07F02T01P01–P04; R08F02T01P01–P03 | CU-04; IF-01/IF-06, P-04 | Agenda pública, datos para las tarjetas de Inicio, tipos, publicación, orden determinista y criterio temporal |
 | API-189 | R07F02T02P02–P06; R08F02T02P02–P06; R06F06T02P01–P04 | CU-04/CU-15; IF-07/IF-08 | Fichas, disponibilidad, ruta privada contextual y separación de GPX |
 | API-190–API-192 | R07F01T02P01–P09; R08F01T02P01–P09 | CU-17/CU-18; IF-20/IF-21 | Tres modalidades, campos, calendario y coste cero |
 | API-193/API-194 | R07F03T01P01–P04; R07F03T03P01–P05 | CU-17; IF-20 | Creación, consulta y edición por ámbito |

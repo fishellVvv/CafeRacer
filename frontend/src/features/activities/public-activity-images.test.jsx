@@ -22,7 +22,10 @@ function setup({ path = "/agenda", items = images, handler, prepare } = {}) {
     const result = await handler?.(url, options); if (result) return result;
     if (url.startsWith("/api/v1/activities?")) {
       const type = new URL(url, "http://localhost").searchParams.get("type");
-      return Response.json({ items: (type === "events" ? [event] : type === "rides" ? [ride] : [event, ride]).map(activitySummary) });
+      const activities = type === "events" ? [event] : type === "rides" ? [ride] : [event, ride];
+      return Response.json({ items: activities.map(activity => ({
+        ...activitySummary(activity), description: activity.description, meetingPoint: activity.meetingPoint ?? null,
+      })) });
     }
     if (url === "/api/v1/events/21") return Response.json(event);
     if (url === "/api/v1/organized-rides/21") return Response.json(ride);

@@ -8,14 +8,15 @@ const instant = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:
   !value.startsWith("0000-") && Number.isFinite(Date.parse(value)) &&
   new Date(value).toISOString().slice(0, 19) === value.slice(0, 19);
 
-function summary(value) {
+function hasPublicActivityFields(value) {
   return isObject(value) && ["event", "ride"].includes(value.type) && isIdentifier(value.id) &&
     text(value.title) && isIdentifier(value.establishmentId) && text(value.establishmentName) &&
     instant(value.startsAt) && instant(value.expectedEndAt) &&
-    Date.parse(value.startsAt) < Date.parse(value.expectedEndAt) && typeof value.cancelled === "boolean";
+    Date.parse(value.startsAt) < Date.parse(value.expectedEndAt) && typeof value.cancelled === "boolean" &&
+    (value.type === "event" ? text(value.description) : nullableText(value.description) && text(value.meetingPoint));
 }
-function cleanSummary({ type, id, title, establishmentId, establishmentName, startsAt, expectedEndAt, cancelled }) {
-  return { type, id, title, establishmentId, establishmentName, startsAt, expectedEndAt, cancelled };
+function cleanPublicActivityFields({ type, id, title, establishmentId, establishmentName, startsAt, expectedEndAt, cancelled, description }) {
+  return { type, id, title, establishmentId, establishmentName, startsAt, expectedEndAt, cancelled, description };
 }
 async function readJson(url, signal) {
   const response = await fetch(url, { headers: { Accept: "application/json" }, signal });
@@ -35,23 +36,23 @@ export async function getActivities(type, { signal }) {
   if (!["all", "events", "rides"].includes(type)) invalid();
   const data = await readJson(`/api/v1/activities?type=${type}`, signal), seen = new Set();
   if (!isObject(data) || !Array.isArray(data.items) || !data.items.every(item => {
-    if (!summary(item) || (type !== "all" && item.type !== (type === "events" ? "event" : "ride"))) return false;
+    if (!hasPublicActivityFields(item) || (item.type === "event" && item.meetingPoint !== null) ||
+      (type !== "all" && item.type !== (type === "events" ? "event" : "ride"))) return false;
     const key = `${item.type}:${item.id}`;
     if (seen.has(key)) return false;
     seen.add(key); return true;
   })) invalid();
-  return { items: data.items.map(cleanSummary) };
+  return { items: data.items.map(item => ({ ...cleanPublicActivityFields(item), meetingPoint: item.meetingPoint })) };
 }
 
 export async function getActivity(type, id, { signal }) {
   if (!["event", "ride"].includes(type) || typeof id !== "string") invalid();
   const path = type === "event" ? "events" : "organized-rides";
   const data = await readJson(`/api/v1/${path}/${encodeURIComponent(id)}`, signal);
-  if (!summary(data) || data.type !== type || data.id !== id) invalid();
+  if (!hasPublicActivityFields(data) || data.type !== type || data.id !== id) invalid();
   const reservable = type === "ride" || data.accessMode !== "informational";
-  if (type === "event" && (!text(data.description) ||
-    !["informational", "registered_users", "active_members"].includes(data.accessMode))) invalid();
-  if (type === "ride" && (!nullableText(data.description) || !nullableText(data.participationConditions) || !text(data.meetingPoint))) invalid();
+  if (type === "event" && !["informational", "registered_users", "active_members"].includes(data.accessMode)) invalid();
+  if (type === "ride" && !nullableText(data.participationConditions)) invalid();
   if (reservable) {
     if (!integer(data.capacity, 1) || !integer(data.creditCost) ||
       !integer(data.availablePlaces, -2147483648) || !instant(data.registrationStartsAt) || !instant(data.registrationEndsAt) ||
@@ -59,7 +60,7 @@ export async function getActivity(type, id, { signal }) {
       Date.parse(data.registrationEndsAt) > Date.parse(data.startsAt)) invalid();
   } else if ([data.capacity, data.creditCost, data.availablePlaces, data.registrationStartsAt, data.registrationEndsAt]
     .some(value => value !== null)) invalid();
-  const result = { ...cleanSummary(data), description: data.description, capacity: data.capacity, creditCost: data.creditCost,
+  const result = { ...cleanPublicActivityFields(data), capacity: data.capacity, creditCost: data.creditCost,
     registrationStartsAt: data.registrationStartsAt, registrationEndsAt: data.registrationEndsAt, availablePlaces: data.availablePlaces };
   return type === "event" ? { ...result, accessMode: data.accessMode }
     : { ...result, participationConditions: data.participationConditions, meetingPoint: data.meetingPoint,

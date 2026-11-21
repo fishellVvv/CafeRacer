@@ -6,7 +6,8 @@ export async function listUpcomingActivities(type) {
     SELECT * FROM (
       SELECT 'event'::text AS type, e.evt_id AS id, e.evt_title AS title,
         e.evt_est_id AS establishment_id, s.est_trade_name AS establishment_name,
-        e.evt_starts_at AS starts_at, e.evt_expected_end_at AS expected_end_at, e.evt_cancelled AS cancelled
+        e.evt_starts_at AS starts_at, e.evt_expected_end_at AS expected_end_at, e.evt_cancelled AS cancelled,
+        e.evt_description AS description, NULL::text AS meeting_point
       FROM public.events AS e
       JOIN public.establishments AS s ON s.est_id = e.evt_est_id
       WHERE e.evt_publication_status = 'published' AND e.evt_expected_end_at > statement_timestamp()
@@ -14,7 +15,8 @@ export async function listUpcomingActivities(type) {
       UNION ALL
       SELECT 'ride'::text AS type, r.ord_id AS id, r.ord_title AS title,
         r.ord_est_id AS establishment_id, s.est_trade_name AS establishment_name,
-        r.ord_starts_at AS starts_at, r.ord_expected_end_at AS expected_end_at, r.ord_cancelled AS cancelled
+        r.ord_starts_at AS starts_at, r.ord_expected_end_at AS expected_end_at, r.ord_cancelled AS cancelled,
+        r.ord_description AS description, r.ord_meeting_point AS meeting_point
       FROM public.organized_rides AS r
       JOIN public.establishments AS s ON s.est_id = r.ord_est_id
       WHERE r.ord_publication_status = 'published' AND r.ord_expected_end_at > statement_timestamp()
