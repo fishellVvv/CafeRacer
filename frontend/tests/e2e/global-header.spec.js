@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, chromium } from "@playwright/test";
 
 test.use({ baseURL: "http://127.0.0.1:4178", deviceScaleFactor: 2 });
 
@@ -29,7 +29,8 @@ test("centra la navegación pública en escritorio y mantiene el registro accesi
   expect(logoBox.height).toBe(64);
   expect(logoBox.width / logoBox.height).toBeCloseTo(271 / 64, 1);
   const navBox = await navigation.boundingBox();
-  expect(navBox.x + navBox.width / 2).toBeCloseTo(1448 / 2, 0);
+  const headerBox = await header.boundingBox();
+  expect(navBox.x + navBox.width / 2).toBeCloseTo(headerBox.x + headerBox.width / 2, 0);
   await expect(page.getByRole("navigation", { name: "Navegación del pie" }).getByRole("link")).toHaveText([
     "Establecimientos", "Rutas", "Agenda", "Merchandising", "Aparcamiento",
   ]);
@@ -40,8 +41,8 @@ test("centra la navegación pública en escritorio y mantiene el registro accesi
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   }
-  await expect(footer.getByText("Contacto")).toBeVisible();
-  await expect(footer.getByText("Privacidad")).toBeVisible();
+  await expect(footer.getByRole("button", { name: "Contacto" })).toBeVisible();
+  await expect(footer.getByRole("button", { name: "Privacidad" })).toBeVisible();
   await login.click();
   await expect(page.getByRole("main").getByRole("link", { name: "Crear una cuenta" })).toHaveAttribute("href", "/registro");
 
@@ -78,7 +79,10 @@ test("superpone la navegación móvil bajo la cabecera persistente y conserva el
   await expect(footerBrand.locator('img[src*="logo-hz"]')).toBeVisible();
   await expect(headerBrand).toHaveAccessibleName("CafeRacer · Inicio");
   await expect(footerBrand).toHaveAccessibleName("CafeRacer · Inicio");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect(await page.evaluate(() => {
+    const root = document.documentElement;
+    return root.scrollWidth === root.getBoundingClientRect().width;
+  })).toBe(true);
   await expect(header.getByText("Víctor", { exact: true })).toBeHidden();
   await page.evaluate(() => document.fonts.ready);
   const main = page.getByRole("main");
@@ -150,7 +154,10 @@ test("superpone la navegación móvil bajo la cabecera persistente y conserva el
   const parking = navigation.getByRole("link", { name: "Aparcamiento" });
   await parking.focus();
   await expect(parking).toBeInViewport({ ratio: 1 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect(await page.evaluate(() => {
+    const root = document.documentElement;
+    return root.scrollWidth === root.getBoundingClientRect().width;
+  })).toBe(true);
 });
 
 test("mantiene el desplegable de cuenta y el salto al contenido al desplazarse en escritorio", async ({ page }) => {
@@ -177,4 +184,184 @@ test("mantiene el desplegable de cuenta y el salto al contenido al desplazarse e
   await expect(skip).toBeInViewport();
   await skip.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
+});
+
+test("abre el aviso de privacidad como diálogo y conserva la navegación del pie", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1448, height: 900 });
+  await page.route("**/api/v1/auth/session", route => route.fulfill({ json: anonymous }));
+  await page.route("**/api/v1/routes", route => route.fulfill({ json: { items: [] } }));
+  await page.goto("/");
+
+  const initialUrl = page.url();
+  const footer = page.getByRole("contentinfo");
+  const trigger = footer.getByRole("button", { name: "Privacidad" });
+  const dialog = page.getByRole("dialog", { name: "Privacidad" });
+  const close = dialog.getByRole("button", { name: "Cerrar" });
+  await expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
+  await expect(dialog).toBeHidden();
+
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeVisible();
+  await expect(close).toBeFocused();
+  expect(await dialog.evaluate(element => element.matches(":modal"))).toBe(true);
+  await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Privacidad");
+  await expect(dialog.getByRole("heading", { level: 3 })).toHaveText([
+    "Datos y finalidad", "Sesión y protección", "Derechos y contacto",
+  ]);
+  await expect(dialog.getByText(/Trabajo Fin de Grado/u)).toBeVisible();
+  await expect(dialog.getByText(/canal del proyecto/u)).toBeVisible();
+
+  await page.locator("#contenido").evaluate(main => main.focus());
+  await expect(close).toBeFocused();
+  expect(await dialog.evaluate(element => document.elementFromPoint(8, 8) === element)).toBe(true);
+  await page.mouse.click(8, 8);
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(initialUrl);
+  expect(context.pages()).toHaveLength(1);
+
+  await close.click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(page).toHaveURL(initialUrl);
+  await footer.getByRole("link", { name: "Rutas" }).click();
+  await expect(page).toHaveURL(/\/rutas$/u);
+  await expect(trigger).toBeVisible();
+});
+
+test("permite desplazar el aviso en móvil y devuelve el foco al cerrar con Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 380 });
+  await page.route("**/api/v1/auth/session", route => route.fulfill({ json: anonymous }));
+  await page.goto("/");
+
+  const trigger = page.getByRole("button", { name: "Privacidad" });
+  const dialog = page.getByRole("dialog", { name: "Privacidad" });
+  const close = dialog.getByRole("button", { name: "Cerrar" });
+  const content = dialog.getByRole("region", { name: "Contenido de Privacidad" });
+  const lastHeading = content.getByRole("heading", { name: "Derechos y contacto" });
+
+  await trigger.click();
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  const bounds = await dialog.boundingBox();
+  const main = await page.getByRole("main", { includeHidden: true }).boundingBox();
+  expect(bounds.x + bounds.width / 2).toBeCloseTo(main.x + main.width / 2, 0);
+  await expect(close).toBeFocused();
+  expect(await content.evaluate(element => element.scrollHeight)).toBeGreaterThan(await content.evaluate(element => element.clientHeight));
+  await page.keyboard.press("Tab");
+  await expect(content).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(lastHeading).toBeInViewport();
+  await expect(close).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  expect(await content.evaluate(element => element.scrollTop)).toBe(0);
+  await page.keyboard.press("Escape");
+});
+
+test("abre y cierra Contacto y Privacidad de forma independiente", async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 380 });
+  await page.route("**/api/v1/auth/session", route => route.fulfill({ json: anonymous }));
+  await context.route("https://github.com/fishellVvv", route => route.fulfill({ body: "Perfil de GitHub" }));
+  await page.goto("/");
+
+  const initialUrl = page.url();
+  const footer = page.getByRole("contentinfo");
+  const contactButton = footer.getByRole("button", { name: "Contacto" });
+  const privacyButton = footer.getByRole("button", { name: "Privacidad" });
+  const contact = page.getByRole("dialog", { name: "Contacto" });
+  const privacy = page.getByRole("dialog", { name: "Privacidad" });
+  const closeContact = contact.getByRole("button", { name: "Cerrar" });
+  const contactContent = contact.getByRole("region", { name: "Contenido de Contacto" });
+
+  await expect(contactButton).toHaveAttribute("aria-haspopup", "dialog");
+  await contactButton.press("Enter");
+  await expect(contact).toBeInViewport({ ratio: 1 });
+  await expect(privacy).toBeHidden();
+  await expect(closeContact).toBeFocused();
+  await expect(contactContent.getByRole("heading", { level: 3 })).toHaveText([
+    "Sobre CafeRacer", "Contacto del desarrollador",
+  ]);
+  await expect(contactContent.getByText(/demostración académica/u)).toBeVisible();
+  await expect(contactContent.getByText(/Víctor García Vigil/u)).toBeVisible();
+  await expect(contactContent.getByText(/destinados a consultas sobre el proyecto/u)).toBeVisible();
+  const email = contactContent.getByRole("link", { name: "victorvigilvela@gmail.com" });
+  const github = contactContent.getByRole("link", { name: /github\.com\/fishellVvv/u });
+  await expect(email).toHaveAttribute("href", "mailto:victorvigilvela@gmail.com");
+  await expect(github).toHaveAttribute("href", "https://github.com/fishellVvv");
+  await expect(github).toHaveAttribute("target", "_blank");
+  await expect(github).toHaveAttribute("rel", "noopener noreferrer");
+  await page.keyboard.press("Tab");
+  await expect(contactContent).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(email).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(github).toBeFocused();
+  const [githubTab] = await Promise.all([page.waitForEvent("popup"), page.keyboard.press("Enter")]);
+  await expect(githubTab).toHaveURL("https://github.com/fishellVvv");
+  expect(await githubTab.evaluate(() => window.opener === null)).toBe(true);
+  await githubTab.close();
+  await expect(page).toHaveURL(initialUrl);
+  await page.keyboard.press("Escape");
+  await expect(contact).toBeHidden();
+  await expect(contactButton).toBeFocused();
+
+  await privacyButton.click();
+  await expect(privacy).toBeVisible();
+  await expect(contact).toBeHidden();
+  const closePrivacy = privacy.getByRole("button", { name: "Cerrar" });
+  await expect(closePrivacy).toBeFocused();
+  await closePrivacy.click();
+  await expect(privacy).toBeHidden();
+  await expect(privacyButton).toBeFocused();
+
+  await contactButton.click();
+  await expect(closeContact).toBeFocused();
+  await closeContact.click();
+  await expect(contact).toBeHidden();
+  await expect(contactButton).toBeFocused();
+  await expect(page).toHaveURL(initialUrl);
+});
+
+test("mantiene la anchura y el desplazamiento del fondo al abrir ambos diálogos", async () => {
+  const browser = await chromium.launch({ channel: "chrome", ignoreDefaultArgs: ["--hide-scrollbars"] });
+  try {
+    const page = await browser.newPage({ baseURL: "http://127.0.0.1:4178", viewport: { width: 1448, height: 900 } });
+    await page.route("**/api/v1/auth/session", route => route.fulfill({ json: anonymous }));
+    await page.goto("/");
+    await page.addStyleTag({ content: "html::-webkit-scrollbar { width: 16px; }" });
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth)).toBeGreaterThan(0);
+
+    const measure = () => page.evaluate(() => {
+      const main = document.querySelector("main").getBoundingClientRect();
+      const nav = document.querySelector("footer nav").getBoundingClientRect();
+      return { mainWidth: main.width, footerNavX: nav.x, footerNavWidth: nav.width, scrollY: window.scrollY };
+    });
+
+    for (const name of ["Privacidad", "Contacto"]) {
+      const trigger = page.getByRole("button", { name, exact: true });
+      const dialog = page.getByRole("dialog", { name, exact: true });
+      await trigger.scrollIntoViewIfNeeded();
+      const before = await measure();
+      expect(before.scrollY).toBeGreaterThan(0);
+      await trigger.click();
+      await expect(dialog.getByRole("button", { name: "Cerrar" })).toBeFocused();
+      expect(await measure()).toEqual(before);
+
+      await page.mouse.move(4, 4);
+      await page.mouse.wheel(0, -500);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      expect(await measure()).toEqual(before);
+
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(trigger).toBeFocused();
+      expect(await measure()).toEqual(before);
+    }
+  } finally {
+    await browser.close();
+  }
 });

@@ -1,0 +1,78 @@
+:global(html):has(.dialog) {
+  scrollbar-gutter: stable;
+}
+
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  inline-size: min(var(--container-narrow), calc(100% - 2 * var(--space-16)));
+  max-block-size: calc(100dvh - 2 * var(--space-16));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: var(--stroke-default) solid var(--color-border);
+  border-radius: var(--radius-8);
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog::backdrop {
+  background-color: color-mix(in srgb, var(--color-background) 80%, transparent);
+}
+
+.header {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-24);
+  border-block-end: var(--stroke-default) solid var(--color-divider);
+}
+
+.title {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-section);
+  line-height: var(--line-height-heading);
+}
+
+.close {
+  min-block-size: var(--size-control-48);
+  padding-inline: var(--space-16);
+  border: var(--stroke-default) solid var(--color-border-control);
+  border-radius: var(--radius-8);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.content {
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-16) var(--space-24) var(--space-24);
+  color: var(--color-text-secondary);
+}
+
+.content:focus-visible {
+  outline-offset: calc(-1 * var(--space-4));
+}
+
+.content h3 {
+  margin-block: var(--space-16) var(--space-8);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-number);
+}
+
+.content p + p {
+  margin-block-start: var(--space-8);
+}

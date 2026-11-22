@@ -267,6 +267,13 @@
   gap: var(--space-16);
 }
 
+.informationButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
 .socialLink {
   display: grid;
   place-items: center;

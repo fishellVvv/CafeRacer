@@ -673,7 +673,7 @@ Las estructuras anteriores organizan áreas y navegación; los componentes funci
 | Cabecera global y navegación principal | Identidad, secciones públicas y accesos autenticados de L-01, con visibilidad según permisos. |
 | Navegación secundaria por área | Secciones personales, locales o centrales, manteniendo rutas y contexto propios. |
 | Contenedor de contenido | Área principal adaptable donde se presenta la interfaz elegida, con jerarquía respecto de la navegación. |
-| Pie de página | Compartido en el área pública; podrá adoptar una versión mínima en gestión y administración para priorizar el espacio de trabajo. Su presentación representativa figura en las maquetas; los destinos y recursos definitivos se concretarán al implementar. |
+| Pie de página | Compartido en el área pública. Podrá adoptar una versión mínima en gestión y administración para priorizar el espacio de trabajo. Los controles «Contacto» y «Privacidad» abren sus respectivos diálogos informativos en la página actual, con cierre mediante botón o Escape y retorno del foco al control que los abrió. Su presentación general figura en las maquetas. |
 | Contexto de usuario autenticado | Información necesaria para presentar opciones y estado de sesión; no es autoridad de permisos ni almacena credenciales. |
 | Contexto del establecimiento gestionado | Identificación y navegación del establecimiento autorizado, con selección para el administrador y tratamiento informativo del gestor sin asignación. |
 | Indicaciones de ubicación o jerarquía | Orientación dentro del área cuando aporte claridad, sin fijar todavía un patrón visual o control concreto. |
