@@ -43,10 +43,17 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("orphan obse
     await expect(verifyLocalInspectionTarget(pool)).rejects.toThrow("does not match");
   });
   it("preserves referenced registrations and observes unregistered objects without deleting bytes", async () => {
-    const registered = object(), orphan = object(), id = await insert(registered);
+    const pair = object();
+    const variant = name => ({ ...pair, pathname: `${pair.pathname}/${name}.webp`, url: `${pair.url}/${name}.webp` });
+    const large = variant("large"), thumbnail = variant("thumbnail"), orphan = object();
+    const { rows: [{ fil_id: id }] } = await db.owner.query(`INSERT INTO public.files
+      (fil_file_kind,fil_storage_locator,fil_original_name,fil_mime_type,fil_size_bytes,fil_width,fil_height,
+       fil_thumbnail_storage_locator,fil_thumbnail_size_bytes,fil_thumbnail_width,fil_thumbnail_height)
+      VALUES ('image',$1,'test','image/webp',1,2,2,$2,1,2,2) RETURNING fil_id`, [large.pathname, thumbnail.pathname]);
+    ids.push(id);
     await db.owner.query("INSERT INTO public.route_images(rti_rte_id,rti_fil_id,rti_is_primary,rti_sort_order) VALUES ($1,$2,false,0)", [route, id]);
-    const { run, storage } = setup([registered, orphan]);
-    expect(await run()).toMatchObject({ registered: 1, unregisteredObserved: 1, blockedByUnknownOperations: 1, blobDeleted: 0 });
+    const { run, storage } = setup([large, thumbnail, orphan]);
+    expect(await run()).toMatchObject({ registered: 2, unregisteredObserved: 1, blockedByUnknownOperations: 1, blobDeleted: 0 });
     expect(storage.remove).not.toHaveBeenCalled(); expect(storage.metadata).toHaveBeenCalledTimes(1);
     expect((await db.owner.query("SELECT 1 FROM public.route_images WHERE rti_fil_id=$1", [id])).rowCount).toBe(1);
   });

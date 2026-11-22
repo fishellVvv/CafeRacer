@@ -59,7 +59,7 @@ it.each([false, true])("consulta y sube imágenes con el ámbito de IF-30=%s", a
   await open();
   const gallery = within(await screen.findByRole("list", { name: "Imágenes de la ruta" }));
   expect(gallery.getAllByRole("img").map(image => image.getAttribute("src"))).toEqual(initial.map(image =>
-    `/api/v1/images/${image.fileId}/content?resourceType=route&resourceId=${local.id}`));
+    `/api/v1/images/${image.fileId}/content?resourceType=route&resourceId=${local.id}&variant=thumbnail`));
   fireEvent.submit(await selectFile()); await updated();
   const start = fetch.mock.calls.findIndex(([path]) => path === uploads), upload = fetch.mock.calls[start][1];
   expect(upload.body).toBeInstanceOf(FormData); expect(upload.headers).not.toHaveProperty("Content-Type");

@@ -44,8 +44,11 @@ BEGIN
         OR (SELECT count(*) FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
             JOIN pg_namespace n ON n.oid = c.relnamespace
             WHERE n.nspname = 'public' AND c.relname = ANY(functional_tables)
-            AND a.attnum > 0 AND NOT a.attisdropped) <> 206 THEN
-        RAISE EXCEPTION 'Expected initial functional schema is missing or has changed';
+            AND a.attnum > 0 AND NOT a.attisdropped) <> (CASE
+                WHEN EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '20261122000000') THEN 210
+                ELSE 206
+            END) THEN
+        RAISE EXCEPTION 'Expected functional schema is missing or has changed';
     END IF;
     IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '20261105195930') THEN
         RAISE EXCEPTION 'Initial migration is not registered';

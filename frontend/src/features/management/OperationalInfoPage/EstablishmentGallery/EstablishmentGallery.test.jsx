@@ -13,7 +13,7 @@ const base = "/api/v1/establishments/7/images", uploads = "/api/v1/files/uploads
 const initial = [{ fileId: "9007199254740993", isPrimary: false, sortOrder: 2 }, { fileId: "9", isPrimary: true, sortOrder: 8 },
   { fileId: "10", isPrimary: false, sortOrder: 21 }];
 const info = { openingHours: "Lunes", contactPhone: null, contactEmail: null, operationalNotices: null, services: [] };
-const uploaded = { fileId: "9007199254740995", kind: "image", originalName: "prueba.png", mimeType: "image/png", sizeBytes: "3",
+const uploaded = { fileId: "9007199254740995", kind: "image", originalName: "prueba.png", mimeType: "image/webp", sizeBytes: "3",
   width: 640, height: 480, associationProof: "opaque-association-proof" };
 const problem = status => Response.json({ status, detail: "private-marker" }, { status, headers: { "Content-Type": "application/problem+json" } });
 let client, router;
@@ -60,7 +60,7 @@ it("muestra carga y galería vacía sin exigir principal", async () => {
 it("visualiza asociaciones ordenadas con URL contextual, principal y alternativa ante fallo", async () => {
   setup(); const list = within(await screen.findByRole("list", { name: "Imágenes del establecimiento" }));
   expect(list.getAllByRole("img").map(image => image.getAttribute("src"))).toEqual(initial.map(image =>
-    `/api/v1/images/${image.fileId}/content?resourceType=establishment&resourceId=7`));
+    `/api/v1/images/${image.fileId}/content?resourceType=establishment&resourceId=7&variant=thumbnail`));
   expect(list.getByRole("img", { name: "Imagen principal del establecimiento 7" })).toBeVisible();
   expect(list.getByRole("button", { name: "Mover antes: imagen 1" })).toBeDisabled();
   expect(list.getByRole("button", { name: "Mover después: imagen 3" })).toBeDisabled();

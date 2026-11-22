@@ -8,12 +8,14 @@ import { sendPrivateStream } from "./private-stream.js";
 
 function contextQuery(req) {
   const params = new URLSearchParams(req.originalUrl.split("?").slice(1).join("?"));
-  if ([...params.keys()].some(key => !["resourceType", "resourceId"].includes(key)) ||
+  const variant = params.get("variant") ?? "large";
+  if ([...params.keys()].some(key => !["resourceType", "resourceId", "variant"].includes(key)) ||
       params.getAll("resourceType").length !== 1 || params.getAll("resourceId").length !== 1 ||
+      params.getAll("variant").length > 1 || !["large", "thumbnail"].includes(variant) ||
       !["establishment", "route", "event", "ride", "merchandise"].includes(params.get("resourceType")) ||
       !idSchema.safeParse(params.get("resourceId")).success)
     throw new HttpError(400, "El contexto de la imagen no es válido.");
-  return { type: params.get("resourceType"), id: params.get("resourceId") };
+  return { type: params.get("resourceType"), id: params.get("resourceId"), variant };
 }
 
 export function imageContentRouter({ storage = privateBlobStorage() } = {}) {
@@ -24,7 +26,9 @@ export function imageContentRouter({ storage = privateBlobStorage() } = {}) {
     const actor = req.session?.user ? await currentSessionUser(req.session.user) : null;
     const file = await findAccessibleImage(context.type, context.id, fileId, actor);
     if (!file) throw new HttpError(404, "No se ha encontrado la imagen solicitada.");
-    await sendPrivateStream(res, storage, file.fil_storage_locator, { mimeType: file.fil_mime_type, disposition: "inline",
+    const thumbnail = context.variant === "thumbnail" ? file.fil_thumbnail_storage_locator : null;
+    await sendPrivateStream(res, storage, thumbnail ?? file.fil_storage_locator, {
+      mimeType: thumbnail ? "image/webp" : file.fil_mime_type, disposition: "inline",
       missingDetail: "No se ha encontrado la imagen solicitada.", unavailableDetail: "La imagen no está disponible temporalmente." });
   });
   router.use((error, req, _res, next) => {

@@ -48,7 +48,7 @@ it("mantiene los marcadores con una galería vacía y comparte la consulta entre
 
 it.each([true, false])("prioriza la principal si existe (%s) y conserva orden, textos alternativos y recorrido", async primary => {
   const items = images.map(image => ({ ...image, isPrimary: primary && image.isPrimary })), fetch = setup({ items });
-  expect(await screen.findByRole("img")).toHaveAttribute("src", src(primary ? "8" : images[0].fileId));
+  expect(await screen.findByRole("img")).toHaveAttribute("src", src(primary ? "8" : images[0].fileId) + "&variant=thumbnail");
   expect(screen.getByRole("img")).toHaveAttribute("alt", `${primary ? "Imagen principal" : "Imagen"} de Sierra`);
   const user = userEvent.setup(); await user.click(screen.getByRole("link", { name: "Ver ruta: Sierra" }));
   const gallery = within(await screen.findByRole("list", { name: "Imágenes de Sierra" }));

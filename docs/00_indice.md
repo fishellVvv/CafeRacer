@@ -111,7 +111,7 @@ Cuando proceda, también se mantendrán las relaciones entre:
 
 La definición funcional de CafeRacer se encuentra actualmente consolidada mediante los documentos de contexto, actores, RFTP y casos de uso.
 
-La fase de diseño documental del modelo de datos está cerrada. Se conservan las 23 tablas, 206 columnas, 51 relaciones confirmadas y decisiones D01–D08.
+La fase de diseño documental del modelo de datos está cerrada. El esquema inicial tenía 23 tablas, 206 columnas y 51 claves foráneas. La ampliación de `files` eleva el inventario vigente a 210 columnas y conserva las tablas, las claves foráneas y D01–D08. El [modelo y el diagrama lógico-relacional](05_modelo_de_datos.md#46-diagrama-de-la-base-de-datos) recogen la ampliación.
 
 | Ámbito                                                                                      | Estado                                                                                                                                                          |
 | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -120,12 +120,14 @@ La fase de diseño documental del modelo de datos está cerrada. Se conservan la
 | Diseño físico                                                                               | Especificación documental de las 23 tablas completada y revisada                                                                                                |
 | Normalización y dependencias funcionales                                                    | Revisión formal documentada en 4.5, con excepción controlada a 3FN en `membership_requests`; no se declara 3FN estricta para todas las tablas                   |
 | Integridad                                                                                  | Mecanismos previstos revisados documentalmente en 6; F01, F02 y R01 incorporados                                                                                |
-| Implementación PostgreSQL, DDL y migraciones                                                | Esquema y permisos aplicados y comprobados localmente y en la materialización de Neon                                                                           |
+| Implementación PostgreSQL, DDL y migraciones | Esquema ampliado y permisos verificados en `caferacer_test` y `caferacer_dev`. En Neon Production consta la materialización anterior y queda pendiente la quinta migración. |
 | Pruebas ejecutables de restricciones, integridad, transacciones, concurrencia y rendimiento | Restricciones y coordinación de los servicios implementados verificadas localmente; comportamiento exhaustivo remoto, protocolo global y rendimiento pendientes |
 
 Las elecciones generales de backend, acceso a PostgreSQL, seguridad, almacenamiento y despliegue quedan concretadas en arquitectura. Las configuraciones, materialización y verificaciones pendientes se asignan por fase en 5.6 del modelo de datos y en el apartado 12 de arquitectura. El cierre documental por sí solo no acredita ejecución: la materialización y las validaciones locales posteriores de I00.2 se registran en la [bitácora](10_bitacora_de_desarrollo.md#i002--materialización-y-validación-local), con sus límites de procedencia y alcance.
 
 El [diseño documental de arquitectura](06_arquitectura.md) está cerrado y revisado: conserva AT-01–AT-21 confirmadas y los diagramas de componentes y despliegue elaborados y revisados documentalmente. El apartado 12 delimita las verificaciones de arquitectura aún abiertas.
+
+La [segunda entrega parcial](08_planificacion_y_seguimiento.md#11-referencias-académicas-oficiales) se realizó el 20/11/2026. La [revisión posterior](10_bitacora_de_desarrollo.md#revisión-posterior-a-la-segunda-entrega-parcial) recoge la optimización de Próximas actividades y las variantes WebP, con evidencias locales y de Development. La verificación de estos cambios en Production queda pendiente.
 
 La fase de [navegación e interfaces](07_navegacion_e_interfaces.md) conserva CU-01–CU-29 y amplía el inventario a IF-01–IF-34 con dos vistas de resumen de información existente. N-01–N-05 mantienen el diseño funcional y técnico de navegación, con identificadores numéricos basados en PK `BIGINT`. P-03 revisa expresamente N-03, N-04, L-04 y L-05: `/gestion` lleva al gestor asignado a `/gestion/establecimientos/:establecimientoId` (IF-33), el administrador selecciona establecimiento para ese mismo dashboard local y `/admin` muestra IF-34. `informacion` conserva la edición operativa y `/admin/establecimientos`, la administración estructural. Se mantienen los permisos, las interfaces locales compartidas, la consulta común de reservas y participantes y la autorización efectiva del backend.
 

@@ -4,6 +4,7 @@ import { HttpError } from "../../http/http-error.js";
 import { MAX_FILE_BYTES } from "./upload-multipart.js";
 
 const imageTypes = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
+const MAX_IMAGE_OUTPUT_BYTES = 4 * 1024 * 1024;
 const invalid = () => new HttpError(422, "El contenido del archivo no es válido.");
 const unsupported = () => new HttpError(415, "El formato del archivo no está admitido.");
 
@@ -25,7 +26,17 @@ function imageSignature(bytes) {
   return null;
 }
 
-async function validateImage(bytes, declaredMimeType) {
+async function encodeWebp(pixels, dimensions, maxSide, quality) {
+  const { data, info } = await sharp(pixels, { raw: dimensions })
+    .resize(maxSide, maxSide, { fit: "inside", withoutEnlargement: true })
+    .webp({ quality })
+    .toBuffer({ resolveWithObject: true });
+  if (data.length > MAX_IMAGE_OUTPUT_BYTES)
+    throw new HttpError(422, "La imagen procesada supera el tamaño admitido.");
+  return { bytes: data, mimeType: imageTypes.webp, width: info.width, height: info.height, sizeBytes: data.length };
+}
+
+async function processImage(bytes, declaredMimeType) {
   const format = imageSignature(bytes);
   if (!format || !Object.values(imageTypes).includes(declaredMimeType)) throw unsupported();
   if (imageTypes[format] !== declaredMimeType) throw unsupported();
@@ -34,8 +45,12 @@ async function validateImage(bytes, declaredMimeType) {
     const metadata = await image.metadata();
     if (metadata.format !== format || !metadata.width || !metadata.height || (metadata.pages ?? 1) !== 1) throw invalid();
     // Decoding the entire image catches corruption that metadata inspection alone misses.
-    await image.raw().toBuffer();
-    return { mimeType: imageTypes[format], width: metadata.width, height: metadata.height };
+    const { data, info: { width, height, channels } } = await image.autoOrient().toColourspace("srgb")
+      .raw().toBuffer({ resolveWithObject: true });
+    const dimensions = { width, height, channels };
+    const large = await encodeWebp(data, dimensions, 1920, 80);
+    const thumbnail = await encodeWebp(data, dimensions, 640, 75);
+    return { ...large, thumbnail };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw invalid();
@@ -71,8 +86,9 @@ export async function validateUploadedFile(upload) {
   if (!Buffer.isBuffer(upload.bytes)) throw invalid();
   if (upload.bytes.length > MAX_FILE_BYTES) throw new HttpError(413, "El archivo supera el tamaño admitido.");
   const originalName = safeName(upload.originalName);
-  const metadata = upload.kind === "image" ? await validateImage(upload.bytes, upload.declaredMimeType)
-    : upload.kind === "gpx" ? validateGpx(upload.bytes, upload.declaredMimeType) : (() => { throw invalid(); })();
-  return { bytes: upload.bytes, kind: upload.kind, originalName, ...metadata, sizeBytes: upload.bytes.length,
+  const content = upload.kind === "image" ? await processImage(upload.bytes, upload.declaredMimeType)
+    : upload.kind === "gpx" ? { ...validateGpx(upload.bytes, upload.declaredMimeType),
+      bytes: upload.bytes, sizeBytes: upload.bytes.length } : (() => { throw invalid(); })();
+  return { kind: upload.kind, originalName, ...content,
     targetType: upload.targetType, targetId: upload.targetId };
 }

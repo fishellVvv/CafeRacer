@@ -42,7 +42,7 @@ it("mantiene marcadores en tarjetas y ficha para una galería vacía y comparte 
 
 it.each([true, false])("elige la principal cuando existe (%s) y conserva el orden en la ficha", async principal => {
   const items = images.map(image => ({ ...image, isPrimary: principal && image.isPrimary })), fetch = setup({ items });
-  expect(await screen.findByRole("img")).toHaveAttribute("src", src(principal ? "8" : images[0].fileId));
+  expect(await screen.findByRole("img")).toHaveAttribute("src", src(principal ? "8" : images[0].fileId) + "&variant=thumbnail");
   expect(screen.getByRole("img")).toHaveAttribute("alt", `${principal ? "Imagen principal" : "Imagen"} de ${first.tradeName}`);
   const user = userEvent.setup(); await user.click(screen.getByRole("link", { name: `Ver establecimiento: ${first.tradeName}` }));
   const gallery = within(await screen.findByRole("list", { name: `Imágenes de ${first.tradeName}` }));

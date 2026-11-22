@@ -46,7 +46,7 @@ async function main() {
     const catalog = await readCatalog(owner, tables); verifyCatalog(catalog);
     const actualTables = await q("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname");
     assert.deepEqual(actualTables.map(t => t.relname), [...tables, 'schema_migrations', ...(catalog.sessions ? ['http_sessions'] : []), ...(catalog.requestLimits ? ['request_rate_limits'] : [])].sort());
-    verifyPrivileges(await readPrivileges(owner, tables));
+    verifyPrivileges(await readPrivileges(owner, tables), { allowPendingThumbnailGrants: stage === 'migrate' || stage === 'permissions' });
     record.before = await functionalData();
     if (stage === 'migrate' || stage === 'dump') {
       const childEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(PG|DBMATE|DATABASE_URL)/i.test(k)));
@@ -73,6 +73,10 @@ async function main() {
       await owner.query('BEGIN');
       await owner.query(`SELECT set_config('caferacer.expected_database',$1,true),
         set_config('caferacer.migrator_role','caferacer_migrator',true),set_config('caferacer.app_role','caferacer_app',true)`, [database]);
+      if (afterCatalog.columns.some(column => column.column_name === 'fil_thumbnail_storage_locator')) {
+        await owner.query(readFileSync(new URL('./app-privileges.sql', import.meta.url), 'utf8'));
+        verifyPrivileges(await readPrivileges(owner, tables));
+      }
       await owner.query(policy);
       if (afterCatalog.requestLimits) {
         const limitPolicy = readFileSync(new URL('./request-limit-privileges.sql', import.meta.url), 'utf8');
@@ -86,7 +90,7 @@ async function main() {
       record.privileges = await verifySessionPrivileges(owner);
       if (afterCatalog.requestLimits) record.requestLimitPrivileges = await verifyRequestLimitPrivileges(owner);
     }
-    verifyPrivileges(await readPrivileges(owner, tables));
+    verifyPrivileges(await readPrivileges(owner, tables), { allowPendingThumbnailGrants: stage === 'migrate' });
     record.after = await functionalData(); assert.deepEqual(record.after, record.before);
     record.functionalDataUnchanged = true; record.migrations = afterCatalog.migrations;
     record.passed = true;

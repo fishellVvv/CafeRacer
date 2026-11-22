@@ -15,6 +15,15 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("registered 
       VALUES ($1,$2,'test',$3,1) RETURNING fil_id`, [kind, path, kind === "image" ? "image/png" : "application/gpx+xml"]);
     files.push(row.fil_id); return { id: row.fil_id, path };
   }
+  async function optimizedFile() {
+    const prefix = `uploads/${randomUUID()}`;
+    const path = `${prefix}/large.webp`, thumbnail = `${prefix}/thumbnail.webp`;
+    const { rows: [row] } = await db.owner.query(`INSERT INTO public.files
+      (fil_file_kind,fil_storage_locator,fil_original_name,fil_mime_type,fil_size_bytes,fil_width,fil_height,
+       fil_thumbnail_storage_locator,fil_thumbnail_size_bytes,fil_thumbnail_width,fil_thumbnail_height)
+      VALUES ('image',$1,'test','image/webp',1,2,2,$2,1,2,2) RETURNING fil_id`, [path, thumbnail]);
+    files.push(row.fil_id); return { id: row.fil_id, path, thumbnail };
+  }
   const run = (storage, options = {}) => cleanupRegisteredFiles({ pool, storage, now: () => now, log, ...options });
   async function clearFiles() {
     await db.owner.query("DELETE FROM public.files WHERE fil_id=ANY($1::bigint[])", [files]);
@@ -73,7 +82,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("registered 
   });
 
   it("preserves every reference and only considers a file after its last unlink", async () => {
-    const entries = []; for (let i = 0; i < 6; i++) entries.push(await file(i === 5 ? "gpx" : "image"));
+    const entries = [await optimizedFile()]; for (let i = 1; i < 6; i++) entries.push(await file(i === 5 ? "gpx" : "image"));
     const associations = [["establishment_images", "esi", "est_id", est], ["route_images", "rti", "rte_id", route],
       ["event_images", "evi", "evt_id", event], ["organized_ride_images", "ori", "ord_id", ride],
       ["merchandise_product_images", "mpi", "mpr_id", product]];
@@ -86,7 +95,15 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("registered 
     await db.owner.query("DELETE FROM public.establishment_images WHERE esi_est_id=$1", [est]);
     expect((await run(storage)).examined).toBe(0);
     await db.owner.query("DELETE FROM public.event_images WHERE evi_fil_id=$1", [entries[0].id]);
-    expect((await run(storage)).eligible).toBe(1);
+    const [optimized] = entries;
+    storage.metadata.mockImplementation(pathname => pathname === optimized.thumbnail
+      ? { ...good(pathname), uploadedAt: new Date(now - 86399999) } : good(pathname));
+    expect(await run(storage, { execute: true })).toMatchObject({ skipped: 1, metadataDeleted: 0, blobDeleted: 0 });
+    expect(storage.remove).not.toHaveBeenCalled();
+    storage.metadata.mockImplementation(good);
+    storage.remove.mockRejectedValueOnce(new Error("large WebP deletion failed"));
+    expect(await run(storage, { execute: true })).toMatchObject({ metadataDeleted: 1, blobDeleted: 1, failed: 1 });
+    expect(storage.remove.mock.calls).toEqual([[optimized.path, '"safe"'], [optimized.thumbnail, '"safe"']]);
     for (const [table, prefix, key, id] of associations) await db.owner.query(`DELETE FROM public.${table} WHERE ${prefix}_${key}=$1`, [id]);
     await db.owner.query("UPDATE public.routes SET rte_fil_gpx_id=NULL WHERE rte_id=$1", [route]);
     await clearFiles();

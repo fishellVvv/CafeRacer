@@ -32,7 +32,7 @@ export const readRouteGallery = (id, actor) => readGallery("route", id, actor);
 export async function findAccessibleImage(type, resourceId, fileId, actor) {
   const r = resources[type];
   const managerCondition = r.establishment ? `OR ($3::text='establishment_manager' AND resource.${r.establishment}=$4::bigint)` : "";
-  const { rows } = await pool.query(`SELECT f.fil_storage_locator,f.fil_mime_type FROM public.${r.table} resource
+  const { rows } = await pool.query(`SELECT f.fil_storage_locator,f.fil_mime_type,f.fil_thumbnail_storage_locator FROM public.${r.table} resource
     JOIN public.${r.images} image ON image.${r.parent}=resource.${r.id}
     JOIN public.files f ON f.fil_id=image.${r.prefix}_fil_id
     WHERE resource.${r.id}=$1 AND f.fil_id=$2 AND f.fil_file_kind='image'

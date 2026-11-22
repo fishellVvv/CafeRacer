@@ -21,15 +21,18 @@ export async function cleanupRegisteredFiles({ pool, storage, execute = false, l
   if (typeof execute !== "boolean" || !Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error("Invalid cleanup options");
   if (typeof afterId !== "string" || !/^(0|[1-9]\d{0,18})$/u.test(afterId) || BigInt(afterId) > 9223372036854775807n) throw new Error("Invalid cleanup cursor");
   const counts = { examined: 0, eligible: 0, skipped: 0, metadataDeleted: 0, blobDeleted: 0, failed: 0, lastExaminedId: null };
-  const { rows } = await pool.query(`SELECT f.fil_id, f.fil_storage_locator FROM public.files f
+  const { rows } = await pool.query(`SELECT f.fil_id, f.fil_storage_locator, f.fil_thumbnail_storage_locator FROM public.files f
     WHERE f.fil_id > $2 AND ${unreferenced} ORDER BY f.fil_id LIMIT $1`, [limit, afterId]);
   for (const file of rows) {
     counts.examined++;
     counts.lastExaminedId = file.fil_id;
-    let metadata;
-    try { metadata = await storage.metadata(file.fil_storage_locator); }
+    const locators = [file.fil_storage_locator];
+    if (file.fil_thumbnail_storage_locator) locators.push(file.fil_thumbnail_storage_locator);
+    let objects;
+    try { objects = await Promise.all(locators.map(locator => storage.metadata(locator))); }
     catch { counts.failed++; log.warn({ event: "files.cleanup.metadata_failed" }); continue; }
-    if (!eligible(metadata, file.fil_storage_locator, now())) {
+    const instant = now();
+    if (!objects.every((metadata, index) => eligible(metadata, locators[index], instant))) {
       counts.skipped++; log.warn({ event: "files.cleanup.ineligible_metadata" }); continue;
     }
     counts.eligible++;
@@ -39,7 +42,8 @@ export async function cleanupRegisteredFiles({ pool, storage, execute = false, l
     try {
       await client.query("BEGIN");
       const result = await client.query(`DELETE FROM public.files f WHERE f.fil_id=$1
-        AND f.fil_storage_locator=$2 AND ${unreferenced} RETURNING f.fil_id`, [file.fil_id, file.fil_storage_locator]);
+        AND f.fil_storage_locator=$2 AND f.fil_thumbnail_storage_locator IS NOT DISTINCT FROM $3
+        AND ${unreferenced} RETURNING f.fil_id`, [file.fil_id, file.fil_storage_locator, file.fil_thumbnail_storage_locator]);
       if (result.rowCount) { await client.query("COMMIT"); deleted = true; counts.metadataDeleted++; }
       else { await client.query("ROLLBACK"); counts.skipped++; }
     } catch (error) {
@@ -48,8 +52,10 @@ export async function cleanupRegisteredFiles({ pool, storage, execute = false, l
       else { counts.failed++; log.warn({ event: "files.cleanup.database_failed" }); }
     } finally { client.release(); }
     if (!deleted) continue;
-    try { await storage.remove(metadata.pathname, metadata.etag); counts.blobDeleted++; }
-    catch { counts.failed++; log.warn({ event: "files.cleanup.possible_orphan" }); }
+    for (const metadata of objects) {
+      try { await storage.remove(metadata.pathname, metadata.etag); counts.blobDeleted++; }
+      catch { counts.failed++; log.warn({ event: "files.cleanup.possible_orphan" }); }
+    }
   }
   return counts;
 }

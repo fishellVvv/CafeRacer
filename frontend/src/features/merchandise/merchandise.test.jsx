@@ -30,9 +30,9 @@ describe("IF-09/IF-10 public merchandising", () => {
     expect(within(list).getByText("29,90 €")).toBeVisible();
     expect(within(list).getByText("9999999999,99 €")).toBeVisible();
     expect(within(list).getByRole("img", { name: "Imagen principal de Camiseta" })).toHaveAttribute("src",
-      `/api/v1/images/${first.primaryImageFileId}/content?resourceType=merchandise&resourceId=${first.id}`);
+      `/api/v1/images/${first.primaryImageFileId}/content?resourceType=merchandise&resourceId=${first.id}&variant=thumbnail`);
     expect(within(list).getByRole("img", { name: "Imagen principal de Taza" })).toHaveAttribute("src",
-      "/api/v1/images/7/content?resourceType=merchandise&resourceId=2");
+      "/api/v1/images/7/content?resourceType=merchandise&resourceId=2&variant=thumbnail");
     expect(within(list).getByRole("link", { name: "Ver producto: Camiseta" })).toHaveAttribute("href", `/merchandising/${first.id}`);
     expect(within(list).queryByText("Fotografía no disponible")).not.toBeInTheDocument();
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/merchandise"]);
@@ -122,7 +122,7 @@ describe("IF-09/IF-10 public merchandising", () => {
     await user.selectOptions(screen.getByLabelText("Categoría"), "clothing");
     await user.click(screen.getByRole("button", { name: "Buscar", exact: true }));
     expect(await screen.findByAltText("Imagen principal de Camiseta")).toHaveAttribute("src",
-      `/api/v1/images/9/content?resourceType=merchandise&resourceId=${first.id}`);
+      `/api/v1/images/9/content?resourceType=merchandise&resourceId=${first.id}&variant=thumbnail`);
     expect(screen.queryByText("Fotografía no disponible")).not.toBeInTheDocument();
   });
 

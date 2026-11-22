@@ -1,7 +1,7 @@
 import { logger } from "../../logging/logger.js";
 
 const minimumAge = 24 * 60 * 60 * 1000;
-const managedPath = /^uploads\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\s\S])/u;
+const managedPath = /^uploads\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?:\/(?:large|thumbnail)\.webp)?(?![\s\S])/u;
 export function normalizeStoreId(value) {
   if (typeof value !== "string") return null;
   const id = value.startsWith("store_") ? value.slice("store_".length) : value;
@@ -33,7 +33,8 @@ export async function inspectOrphanFiles({ pool, storage, storeId, limit = 25, n
   } catch { counts.failed++; log.warn({ event: "files.orphans.list_failed" }); return counts; }
   counts.hasMore = page.hasMore;
   const registered = async pathname => {
-    const { rows } = await pool.query("SELECT EXISTS (SELECT 1 FROM public.files WHERE fil_storage_locator=$1) AS registered", [pathname]);
+    const { rows } = await pool.query(`SELECT EXISTS (SELECT 1 FROM public.files
+      WHERE fil_storage_locator=$1 OR fil_thumbnail_storage_locator=$1) AS registered`, [pathname]);
     if (rows.length !== 1 || typeof rows[0].registered !== "boolean") throw new Error("Invalid registry response");
     // Any matching row is protected, including inconsistent metadata. References
     // use its file ID through foreign keys; the orphan inspector never removes it.

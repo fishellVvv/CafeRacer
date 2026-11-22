@@ -83,7 +83,7 @@ it("evita envíos simultáneos y recupera una creación incierta sin limitar el 
 });
 
 const uploads = "/api/v1/files/uploads", images = `${base}/${draft.id}/images`;
-const uploadResult = { fileId: "9007199254740995", kind: "image", originalName: "producto.png", mimeType: "image/png", sizeBytes: "3",
+const uploadResult = { fileId: "9007199254740995", kind: "image", originalName: "producto.png", mimeType: "image/webp", sizeBytes: "3",
   width: 640, height: 480, associationProof: "opaque-upload-proof" };
 const association = { fileId: uploadResult.fileId, isPrimary: true, sortOrder: 0 };
 const imageFile = (type = "image/png", size = 3) => new File([new Uint8Array(size)], "producto.png", { type });
@@ -122,7 +122,7 @@ it("carga FormData, reconsulta, asocia con comprobante y permite publicar tras c
   expect(put).toMatchObject({ method: "PUT", credentials: "same-origin", headers: { "X-CSRF-Token": token, "Content-Type": "application/json" } });
   expect(JSON.parse(put.body)).toEqual({ images: [{ ...association, associationProof: uploadResult.associationProof }] });
   expect(screen.getByRole("img", { name: "Imagen principal del producto 9007199254740993" })).toHaveAttribute("src",
-    `/api/v1/images/${association.fileId}/content?resourceType=merchandise&resourceId=${draft.id}`);
+    `/api/v1/images/${association.fileId}/content?resourceType=merchandise&resourceId=${draft.id}&variant=thumbnail`);
   expect(screen.getByLabelText("Nueva imagen")).toBeEnabled();
   expect(document.body).not.toHaveTextContent(uploadResult.associationProof);
   expect(invalidations).toHaveBeenCalledWith({ queryKey: ["merchandise"] });

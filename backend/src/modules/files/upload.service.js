@@ -72,8 +72,12 @@ export async function uploadFile(context, sid, file, { storage, proofSecret, ses
     throw new HttpError(503, "La carga no está disponible temporalmente.");
   await inTransaction(context, sid, file);
   const pathname = `uploads/${randomUUID()}`;
-  let locator;
-  try { locator = await storage.upload(pathname, file.bytes, file.mimeType); }
+  let locator, thumbnailLocator = null;
+  try {
+    locator = await storage.upload(file.thumbnail ? `${pathname}/large.webp` : pathname, file.bytes, file.mimeType);
+    if (file.thumbnail)
+      thumbnailLocator = await storage.upload(`${pathname}/thumbnail.webp`, file.thumbnail.bytes, file.thumbnail.mimeType);
+  }
   catch {
     // A failed provider response can still leave an object; never log provider details.
     logger.warn({ event: "files.upload.storage_unconfirmed" });
@@ -81,7 +85,7 @@ export async function uploadFile(context, sid, file, { storage, proofSecret, ses
   }
   try {
     return await inTransaction(context, sid, file, async (client, validSession) => {
-      const fileId = await insertFile(client, file, locator);
+      const fileId = await insertFile(client, file, locator, thumbnailLocator);
       const associationProof = createAssociationProof({ userId: context.id, fileId, kind: file.kind,
         targetType: file.targetType, targetId: file.targetId }, proofSecret);
       if (!validSession()) throw new HttpError(401, "Se requiere una sesión autenticada válida.");

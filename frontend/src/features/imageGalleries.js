@@ -12,3 +12,9 @@ export function parseImageGallery(data) {
   if (primary > 1) throw new AuthRequestError();
   return data.items;
 }
+
+export function imageContentUrl(fileId, resourceType, resourceId, variant = "large") {
+  const query = new URLSearchParams({ resourceType, resourceId });
+  if (variant !== "large") query.set("variant", variant);
+  return `/api/v1/images/${fileId}/content?${query}`;
+}

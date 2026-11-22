@@ -154,7 +154,7 @@ Los diagramas y sus fuentes editables se almacenan en [`docs/diagrams/`](./docs/
 
 La documentación constituye la referencia interna estable del desarrollo y evolucionará conforme se adopten decisiones técnicas y se implementen las funcionalidades.
 
-La memoria académica sigue la plantilla oficial del centro y está preparada y cerrada para la segunda entrega parcial del 20/11/2026. La presentación de esa entrega está pendiente de confirmación.
+La [segunda entrega parcial](./docs/08_planificacion_y_seguimiento.md#11-referencias-académicas-oficiales) se realizó el 20/11/2026 e incluyó la memoria en PDF, el código fuente en ZIP y la dirección de la aplicación desplegada.
 
 ## Desarrollo
 
@@ -181,7 +181,7 @@ Actualmente se han completado:
 - RFTP con los doce requisitos principales, sus funciones, tareas y pruebas previstas
 - inventario y especificación de 29 casos de uso
 - diagramas UML de casos de uso, con fuente editable Draw.io y exportaciones SVG
-- diseño documental del modelo de datos cerrado y revisado, con 23 tablas, 206 columnas y 51 relaciones confirmadas
+- diseño documental del modelo de datos cerrado y revisado, con 23 tablas, 210 columnas y 51 claves foráneas tras la ampliación de `files`
 - diagramas conceptual E/R y lógico-relacional, con fuentes Draw.io y exportaciones SVG
 - diseño documental de arquitectura cerrado y revisado, con 21 decisiones técnicas confirmadas
 - diagramas UML de componentes y despliegue, con fuentes Draw.io y exportaciones SVG

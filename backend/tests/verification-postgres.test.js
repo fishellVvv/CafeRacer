@@ -17,7 +17,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== '1')('PostgreSQL 
   });
   it('recognizes functional and technical migrations and required structures', async () => {
     const catalog = await readCatalog(db.owner, Object.keys(db.before.data));
-    expect(verifyCatalog(catalog)).toMatchObject({ tables: 23, columns: 206, foreignKeys: 51, exclusions: 2 });
+    expect(verifyCatalog(catalog)).toMatchObject({ tables: 23, columns: 210, foreignKeys: 51, exclusions: 2 });
   });
   it('checks protected identities, ownership, histories and infrastructure access', async () => {
     verifyPrivileges(await readPrivileges(db.owner));
@@ -46,6 +46,19 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== '1')('PostgreSQL 
       await rejected('INSERT INTO public.credit_accounts DEFAULT VALUES', [], '23514');
       await rejected('INSERT INTO public.credit_accounts (cac_usr_id,cac_est_id) VALUES ($1,$2)', [user.usr_id, est.est_id], '23514');
       await rejected('UPDATE public.credit_accounts SET cac_balance=-1 WHERE cac_id=$1', [account.cac_id], '23514');
+      const imagePath = `uploads/${randomUUID()}`;
+      const variantInsert = `INSERT INTO public.files
+        (fil_file_kind,fil_mime_type,fil_original_name,fil_storage_locator,fil_size_bytes,fil_width,fil_height,
+         fil_thumbnail_storage_locator,fil_thumbnail_size_bytes,fil_thumbnail_width,fil_thumbnail_height)
+        VALUES ($1,$2,'test',$3,100,$4,100,$5,$6,$7,100)`;
+      const validImage = ['image', 'image/webp', `${imagePath}/large.webp`, 500, `${imagePath}/thumbnail.webp`, 100, 500];
+      for (const [index, invalid] of [[0, 'gpx'], [1, 'image/png'], [3, null], [3, 1921], [4, null],
+        [4, `uploads/${randomUUID()}/thumbnail.webp`], [5, 4194305], [6, 641]]) {
+        const values = [...validImage];
+        values[index] = invalid;
+        await rejected(variantInsert, values, '23514');
+      }
+      await owner.query(variantInsert, validImage);
       const { rows: [membership] } = await owner.query('INSERT INTO public.memberships (mbr_usr_id) VALUES ($1) RETURNING mbr_id', [user.usr_id]);
       const { rows: requests } = await owner.query(`INSERT INTO public.membership_requests
         (mrq_usr_id,mrq_plan,mrq_status,mrq_requested_at,mrq_confirmed_at,mrq_usr_confirmed_by_id,

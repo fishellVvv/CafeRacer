@@ -32,7 +32,7 @@ El [README](../README.md) resume el stack confirmado y el estado actual del proy
 
 La arquitectura deberá permitir completar el alcance de DAW con una separación clara de responsabilidades entre frontend, backend, API y persistencia. Se priorizarán simplicidad, mantenibilidad, seguridad y trazabilidad, sin ampliar funcionalidades ni introducir complejidad sin justificación.
 
-**CONFIRMADO — condicionantes heredados:** se conservan las 23 tablas, 206 columnas, 51 relaciones y [D01–D08 del modelo de datos](05_modelo_de_datos.md#8-registro-de-decisiones-de-modelado). Estas decisiones sobre reservas, créditos, membresías, roles, archivos, servicios, gestión de rutas y auditoría mantienen sus identificadores y su documento de origen; no son nuevas decisiones arquitectónicas.
+**CONFIRMADO — condicionantes heredados:** se mantienen las 23 tablas, 51 relaciones y [D01–D08 del modelo de datos](05_modelo_de_datos.md#8-registro-de-decisiones-de-modelado). Las decisiones sobre reservas, créditos, membresías, roles, archivos, servicios, rutas y auditoría conservan sus identificadores y su documento de origen.
 
 Cada decisión futura deberá indicar sus requisitos o casos de uso afectados y respetar la cadena `Requisito → Función → Tarea → Prueba → Código → Commit`.
 
@@ -633,7 +633,7 @@ Se utilizará `pg` (node-postgres) para acceder a PostgreSQL desde la aplicació
 
 Estas reglas se apoyan en la documentación oficial de node-postgres sobre [consultas parametrizadas](https://node-postgres.com/features/queries), [pool de conexiones](https://node-postgres.com/features/pooling) y [transacciones](https://node-postgres.com/features/transactions).
 
-**Justificación:** se prioriza la simplicidad del stack y se evitan dependencias y abstracciones que no estén suficientemente justificadas para el proyecto. El acceso directo permite aprovechar el modelo PostgreSQL de 23 tablas, 206 columnas y 51 relaciones y conservar el control explícito de consultas, restricciones y operaciones transaccionales. Facilita analizar y preparar las pruebas de las operaciones sensibles a concurrencia de membresías, créditos, reservas y auditoría, relacionadas con R03, R04, R10 y R12, y demostrar conocimientos de SQL, bases de datos relacionales y desarrollo backend propios del TFG.
+**Justificación:** se prioriza la simplicidad del stack y se evitan dependencias y abstracciones que no estén suficientemente justificadas para el proyecto. El acceso directo a PostgreSQL conserva el control explícito de consultas, restricciones y operaciones transaccionales. Facilita analizar y preparar las pruebas de las operaciones sensibles a concurrencia de membresías, créditos, reservas y auditoría, relacionadas con R03, R04, R10 y R12, y demostrar conocimientos de SQL, bases de datos relacionales y desarrollo backend propios del TFG.
 
 Se valoraron Kysely y Prisma, pero no se consideran necesarios para los requisitos y criterios actuales. La principal contrapartida de la elección es tener que escribir y mantener las consultas SQL y organizar correctamente el código de persistencia; se asume esa responsabilidad para el alcance de CafeRacer.
 
@@ -665,13 +665,13 @@ El funcionamiento de las versiones, la tabla técnica y las transacciones se apo
 
 Se valoraron la ejecución manual mediante `psql` y `node-pg-migrate`. Se elige Dbmate por su equilibrio entre simplicidad y gestión automática de versiones, sin exigir definir las migraciones mediante JavaScript.
 
-**Consecuencias arquitectónicas:** Dbmate gestionará la estructura de PostgreSQL; el backend Express continuará utilizando `pg` y consultas parametrizadas para sus operaciones habituales, conforme a AT-04. La tabla `schema_migrations` es infraestructura técnica de Dbmate, ajena al inventario de 23 tablas funcionales de CafeRacer; no se incorpora al modelo conceptual ni al lógico-relacional. Se conservan las 206 columnas, 51 relaciones y D01–D08 del modelo funcional.
+**Consecuencias arquitectónicas:** Dbmate gestiona la estructura de PostgreSQL y el backend Express utiliza `pg` y consultas parametrizadas según AT-04. La tabla técnica `schema_migrations` se contabiliza por separado de las 23 tablas funcionales. El inventario de columnas y relaciones se mantiene en el [modelo de datos](05_modelo_de_datos.md).
 
 Las migraciones materializarán las restricciones documentadas en 5.3 del modelo de datos. Sus transacciones de ejecución no sustituyen las transacciones funcionales de créditos, reservas, membresías y auditoría de 5.4, ni resuelven el aislamiento, los bloqueos o los reintentos del backend. Elegir la herramienta no acredita que el esquema esté implementado ni que sus garantías estén probadas.
 
 #### Concreciones aprobadas para I00.2
 
-Se ha materializado el esquema funcional completo de 23 tablas, 206 columnas y 51 FK mediante la única [migración inicial](../backend/db/migrations/20261105195930_initial_schema.sql). Está aplicada en `caferacer_test` y `caferacer_dev`, con transacciones de Dbmate y tablas explícitas en `public`. El catálogo de desarrollo coincide con el validado en pruebas; su representación generada se conserva en [`schema.sql`](../backend/db/schema.sql), obtenida desde pruebas. La separación de privilegios se concreta en AT-18.
+La [migración inicial](../backend/db/migrations/20261105195930_initial_schema.sql) materializó 23 tablas, 206 columnas y 51 FK. La [migración aditiva de imágenes](../backend/db/migrations/20261122000000_image_variants.sql) eleva el total a 210 columnas. La migración y los permisos están verificados en `caferacer_test` y `caferacer_dev`. [`schema.sql`](../backend/db/schema.sql) se genera desde pruebas. La aplicación en Production sigue pendiente y debe preceder al despliegue del código que usa las columnas.
 
 Se confirma el siguiente orden de creación, respetando las dependencias del modelo:
 
@@ -715,7 +715,7 @@ La autorreferencia de `credit_movements` se conserva; las reservas preceden a su
 
 Neon será el proveedor de PostgreSQL gestionado en producción, utilizando **Neon Free** mientras satisfaga las condiciones del despliegue académico gratuito. Se confirma **PostgreSQL 18** como versión principal, con actualizaciones menores de mantenimiento compatibles, conforme al [soporte de versiones de Neon](https://neon.com/docs/postgresql/postgres-version-support). El backend Express de producción desplegado en Vercel se conectará a esta instancia mediante `pg` de AT-04; se mantienen Dbmate para migraciones (AT-05) y la persistencia de sesiones en PostgreSQL (AT-09).
 
-**Justificación:** Neon permite utilizar PostgreSQL gestionado sin administrar un servidor propio, con clientes PostgreSQL estándar e integración disponible con Vercel. Mantiene la coherencia con Node.js, Express y `pg`, SQL estándar, restricciones, transacciones y migraciones versionadas, sin incorporar un ORM, un SDK específico de Neon ni servicios adicionales de autenticación. Neon Free responde al [condicionante económico del apartado 2](#2-objetivos-y-criterios-de-arquitectura), sujeto a cuotas cuya suficiencia debe verificarse. La elección conserva las 23 tablas funcionales, 206 columnas, 51 relaciones y D01–D08.
+**Justificación:** Neon permite utilizar PostgreSQL gestionado sin administrar un servidor propio, con clientes PostgreSQL estándar e integración disponible con Vercel. Mantiene la coherencia con Node.js, Express y `pg`, SQL estándar, restricciones, transacciones y migraciones versionadas, sin incorporar un ORM, un SDK específico de Neon ni servicios adicionales de autenticación. Neon Free responde al [condicionante económico del apartado 2](#2-objetivos-y-criterios-de-arquitectura), sujeto a cuotas cuya suficiencia debe verificarse. La elección conserva las 23 tablas funcionales, las 51 relaciones y D01–D08.
 
 **Estrategia de conexiones confirmada:**
 
@@ -919,17 +919,17 @@ Vercel Blob será el proveedor de almacenamiento persistente para los archivos g
 
 **Responsabilidades y consecuencias arquitectónicas:**
 
-- Los bytes permanecerán fuera de PostgreSQL. `files` conservará los metadatos y `fil_storage_locator`, un identificador interno, opaco y único, no una URL pública ni un medio de acceso directo al archivo.
+- Los bytes permanecen fuera de PostgreSQL. `files` conserva los metadatos y los localizadores internos según el [modelo físico](05_modelo_de_datos.md#5117-files).
 - Las operaciones con el proveedor se encapsularán en funciones de infraestructura sencillas. Los servicios de negocio no dependerán directamente de su SDK. La encapsulación será mínima y permitirá sustituir el almacenamiento ante una necesidad justificada, sin construir un sistema genérico para varios proveedores.
-- La reutilización se mantendrá mediante referencias al mismo registro de archivo, sin duplicar los bytes.
+- Las imágenes nuevas se procesan con Sharp y conservan dos WebP privados bajo un único `fil_id`, conforme a [API-B11](api/b11_archivos_e_imagenes.md#api-261--validación-efectiva). Reutilizar el archivo desde otro recurso añade una referencia al mismo registro.
 - Las imágenes asociadas a contenido público se entregarán mediante mecanismos controlados por el backend. La entrega de GPX comprobará previamente identidad, cuenta activa y autorización conforme al modelo funcional: membresía en acceso ordinario y desde salidas, con la única excepción de revisión directa por administrador general de [API-183](api/b06_rutas_y_archivos_gpx.md#api-183--descarga-desde-ruta-publicada), integrada en API-270.
 - Las sustituciones, eliminaciones y limpieza respetarán las referencias, los históricos y el procedimiento de 5.4.14 del modelo de datos. Los fallos parciales entre PostgreSQL y Blob requerirán coordinación y recuperación, sin asumir transacciones distribuidas automáticas.
 
-La elección conserva las 23 tablas funcionales, 206 columnas, 51 relaciones y D01–D08. La separación entre contenido binario y metadatos relacionales se mantiene sin modificar los modelos conceptual y lógico-relacional.
+La migración amplía `files` con cuatro columnas de miniatura. Se conservan las 23 tablas, las 51 relaciones y la separación entre objetos binarios y metadatos relacionales.
 
 **Justificación:** Vercel Blob ofrece almacenamiento persistente, acceso privado e integración directa con Vercel, con administración mediante su SDK oficial. Encaja con la separación ya confirmada entre metadatos y archivos. Se toman como referencia la [documentación de Vercel Blob](https://vercel.com/docs/vercel-blob) y su [almacenamiento privado](https://vercel.com/docs/vercel-blob/private-storage), sin considerar la elección una implementación o prueba del mecanismo.
 
-**Materialización y pendientes:** el [cierre local de I06.1](10_bitacora_de_desarrollo.md#i061--cierre-local-de-archivos-y-gpx) registra la implementación de carga, validación, galerías, entrega, GPX y mantenimiento, y distingue pruebas automatizadas de comprobaciones manuales comunicadas de Development. Se conserva API-262, sin subida directa navegador–Blob. Quedan sin acreditar el borrado físico real y el funcionamiento completo de Production; la eliminación de huérfanos sigue bloqueada por no poder excluir cargas pendientes. Los límites efectivos de Vercel Functions, cuotas y costes de AT-11, el aislamiento remoto de AT-18 y las verificaciones transversales mantienen sus pendientes; el alcance y la evidencia concretos se conservan en la bitácora.
+El [cierre local de I06.1](10_bitacora_de_desarrollo.md#i061--cierre-local-de-archivos-y-gpx) recoge la implementación inicial de carga, galerías, entrega, GPX y mantenimiento. La [revisión posterior](10_bitacora_de_desarrollo.md#revisión-posterior-a-la-segunda-entrega-parcial) distingue las pruebas de Sharp y PostgreSQL con Blob simulado de la entrega de las variantes comprobada en Development. El backend entrega los archivos según API-262 y API-268. Quedan pendientes la verificación productiva de las variantes, el borrado físico real, los límites efectivos de Vercel Functions, las cuotas de AT-11 y el aislamiento remoto de AT-18. El inspector de huérfanos sigue en modo de solo lectura porque no se pueden excluir cargas pendientes.
 
 ---
 

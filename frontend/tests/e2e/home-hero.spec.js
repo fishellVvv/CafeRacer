@@ -84,7 +84,7 @@ test("carga fotografías y máscaras decorativas de las tarjetas", async ({ page
   }
   const photo = activities.getByRole("img", { name: "Imagen principal de Actividad 1" });
   await expect.poll(() => photo.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true);
-  await expect(photo).toHaveAttribute("src", /\/images\/52\/content\?resourceType=event&resourceId=1$/u);
+  await expect(photo).toHaveAttribute("src", /\/images\/52\/content\?resourceType=event&resourceId=1&variant=thumbnail$/u);
   await expect(photo).toHaveCSS("object-fit", "cover");
   await expect(activities.getByText("Sin imagen")).toHaveCount(2);
   const imageBox = await photo.boundingBox(), thumbnailBox = await placeholders.first().boundingBox();

@@ -4,7 +4,7 @@
 
 **Estado:** DISEÑO DOCUMENTAL CERRADO Y REVISADO — ESQUEMA Y PERMISOS MATERIALIZADOS LOCALMENTE Y EN NEON; VALIDACIÓN LOCAL Y SERVICIOS IMPLEMENTADOS SEGÚN SEGUIMIENTO; VERIFICACIÓN REMOTA EXHAUSTIVA DE RESTRICCIONES PENDIENTE
 
-Los modelos conceptual y lógico-relacional están documentados y revisados. La especificación documental del diseño físico de las 23 tablas, 206 columnas y 51 relaciones confirmadas está completada y revisada. La revisión formal de normalización y dependencias funcionales se recoge en 4.5, incluida la excepción controlada a 3FN de `membership_requests`; el dictamen documental de integridad se recoge en 6.
+Los modelos conceptual y lógico-relacional están documentados y revisados. La especificación física vigente comprende 23 tablas, 210 columnas y 51 relaciones. La revisión formal de normalización y dependencias funcionales se recoge en 4.5, incluida la excepción controlada a 3FN de `membership_requests`. El dictamen documental de integridad se recoge en 6.
 
 El diseño documental está cerrado. La migración inicial y la política SQL separada se han aplicado en `caferacer_test` y `caferacer_dev`, con comprobación del catálogo y de los permisos efectivos. En pruebas se han ejecutado restricciones, reversión y reconstrucción y una validación focalizada de coordinación concurrente. La [bitácora de I00.2](10_bitacora_de_desarrollo.md#i002--materialización-y-validación-local) recoge esos resultados; los servicios implementados posteriormente se delimitan en el [seguimiento](08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación). La [materialización de Neon](10_bitacora_de_desarrollo.md#i065--materialización-de-postgresql-en-neon) acredita la instalación de `btree_gist` 1.8 y la verificación del catálogo remoto, sin pruebas exhaustivas de comportamiento de todas las restricciones. En el [cierre técnico de I06.5](10_bitacora_de_desarrollo.md#i065--preparación-del-cierre-técnico) se verificaron cuatro migraciones aplicadas y ninguna pendiente en Neon Production. El protocolo global de concurrencia y el rendimiento conservan los límites de 5.6.
 
@@ -12,7 +12,7 @@ El modelo deberá representar los requisitos funcionales y las reglas de negocio
 
 La documentación distingue entre decisiones confirmadas, propuestas técnicas y aspectos pendientes de definición.
 
-El inventario de 23 tablas, 206 columnas y 51 FK corresponde al modelo funcional. Las migraciones técnicas posteriores de sesiones y limitación de solicitudes se contabilizan por separado.
+Las 210 columnas del modelo funcional incluyen las cuatro columnas de miniatura añadidas a `files` sobre el esquema inicial de 206. Las migraciones técnicas de sesiones y limitación de solicitudes se contabilizan por separado.
 
 ---
 
@@ -1389,7 +1389,7 @@ Se identifica una entidad conceptual común:
 
 Esta entidad permitirá gestionar de forma coherente los metadatos de imágenes y archivos GPX, sin duplicar innecesariamente su representación.
 
-Los ocho atributos existentes se recogen en 4.1.17 y se concretan documentalmente en 5.1.17 y 5.3.15. Los siete metadatos y el almacenamiento privado fuera de PostgreSQL están confirmados; AT-10 selecciona Vercel Blob privado. Los formatos admitidos están definidos en API-B11 del documento 09; configuración, implementación y pruebas mantienen sus dependencias explícitas.
+Los atributos del archivo y de sus variantes se recogen en 4.1.17, 5.1.17 y 5.3.15. AT-10 selecciona Vercel Blob privado para conservar los bytes fuera de PostgreSQL. API-B11 define los formatos y el contrato de entrega.
 
 #### 3.11.2. Relaciones de imágenes con contenidos
 
@@ -1460,7 +1460,7 @@ Se confirma que los archivos físicos se conservarán fuera de PostgreSQL median
 I06.1 acredita galerías y GPX en Development. Quedan abiertos la integración productiva y el borrado físico real. La lista conserva las dependencias identificadas al diseñar el modelo.
 
 - Configuración y materialización del almacenamiento privado Vercel Blob, confirmado en AT-10, conforme al despliegue de AT-11 y la separación de entornos de AT-18.
-- Integración con almacenamiento real de los siete metadatos y localizador único de 5.3.15; sus ocho columnas y restricciones SQL están materializadas.
+- Verificación de la entrega de los objetos optimizados en Vercel Blob según 5.3.15 y API-B11.
 - Integración de las cinco asociaciones específicas del apartado 4, ya materializadas en SQL.
 - Integración de las unicidades de principal, archivo y posición ya materializadas, con las reglas entre filas del servicio.
 - Validación de formatos y tamaños de archivo.
@@ -1969,8 +1969,11 @@ Conserva los metadatos comunes de imágenes y GPX, conforme a D05.
 | `fil_original_name`, `fil_mime_type`   | TEXT                                | O        | Metadatos de identificación y validación                         |
 | `fil_size_bytes`                       | BIGINT                              | O        | Metadatos de identificación y validación                         |
 | `fil_width`, `fil_height`              | INTEGER                             | Opcional | Dimensiones de imágenes cuando sean necesarias                   |
+| `fil_thumbnail_storage_locator` | TEXT | Opcional | Localizador privado de la miniatura WebP |
+| `fil_thumbnail_size_bytes` | BIGINT | Opcional | Tamaño de la miniatura |
+| `fil_thumbnail_width`, `fil_thumbnail_height` | INTEGER | Opcional | Dimensiones de la miniatura |
 
-Los siete metadatos, sus tipos y validaciones quedan confirmados en 5.1.17 y 5.3.15: almacenamiento privado fuera de PostgreSQL y localizador interno, opaco y único. Vercel Blob privado queda confirmado en [AT-10](06_arquitectura.md#71-at-10--almacenamiento-privado-mediante-vercel-blob); los formatos admitidos están definidos en API-B11; el almacenamiento se ha comprobado en Development. La integración productiva sigue pendiente. El localizador no se interpreta como dirección pública de descarga GPX. No se duplica el archivo en sus asociaciones ni se presupone exclusividad para un contenido.
+Los tipos y validaciones se detallan en 5.1.17 y 5.3.15. Para imágenes nuevas, los campos principales describen la variante grande. Las dos variantes comparten `fil_id` y las mismas asociaciones. API-B11 define los formatos de entrada y salida y [AT-10](06_arquitectura.md#71-at-10--almacenamiento-privado-mediante-vercel-blob) establece la entrega desde el almacén privado.
 
 #### 4.1.18. `operation_records`
 
@@ -2362,7 +2365,7 @@ No se detectan otras anomalías estructurales de inserción, modificación o eli
 
 **Estado:** DIAGRAMA LÓGICO ELABORADO Y REVISADO — ESPECIFICACIÓN FÍSICA DOCUMENTAL COMPLETADA Y REVISADA; MATERIALIZACIÓN LOCAL Y EN NEON
 
-El siguiente diagrama representa el modelo lógico-relacional actual de CafeRacer: 23 tablas, 206 atributos y 51 referencias mediante claves foráneas, todas correspondientes a relaciones confirmadas.
+El siguiente diagrama representa el modelo lógico-relacional ampliado de CafeRacer, con 23 tablas, 210 atributos y 51 claves foráneas. Los cuatro atributos de miniatura de `files` se representan sin indicadores PK ni FK. Su nulabilidad y restricciones se concretan en 5.1.17.
 
 ![Diagrama lógico-relacional de la base de datos de CafeRacer](diagrams/data-model/database-schema.svg)
 
@@ -2380,7 +2383,7 @@ Se ha revisado la correspondencia documental y gráfica del diagrama, sus cardin
 
 **Estado:** ESPECIFICACIÓN FÍSICA MATERIALIZADA — CATÁLOGO Y PERMISOS VERIFICADOS EN DESARROLLO Y PRUEBAS LOCALES
 
-El primer bloque concreta `users`, `memberships`, `membership_requests` y `membership_periods` (35 columnas). El segundo añade `establishments`, `service_types`, `establishment_services`, `credit_accounts` y `credit_movements` (40 columnas). El tercero desarrolla `routes`, `route_points`, `events`, `organized_rides`, `parking_blocks` y `reservations` (70 columnas). El cuarto desarrolla `merchandise_products`, `files`, `operation_records` y las cinco asociaciones de imágenes (61 columnas). La cobertura documental abarca las 23 tablas, 206 columnas y 51 relaciones, ahora confirmadas. Las concreciones aprobadas de tipos de rutas, su nombre opcional de punto y la FK histórica de reservas se incorporan sin cambiar ese inventario. La especificación y los dictámenes de 4.5 y 6 se conservan; la materialización y las verificaciones ejecutadas se registran separadamente en I00.2.
+El primer bloque concreta `users`, `memberships`, `membership_requests` y `membership_periods` (35 columnas). El segundo añade `establishments`, `service_types`, `establishment_services`, `credit_accounts` y `credit_movements` (40 columnas). El tercero desarrolla `routes`, `route_points`, `events`, `organized_rides`, `parking_blocks` y `reservations` (70 columnas). El cuarto desarrolla `merchandise_products`, `files`, `operation_records` y las cinco asociaciones de imágenes (65 columnas tras la ampliación de `files`). La materialización inicial y sus verificaciones se registran en I00.2.
 
 Las concreciones siguientes constituyen la especificación física revisada. Su DDL se conserva en la [migración inicial](../backend/db/migrations/20261105195930_initial_schema.sql), aplicada en los dos entornos locales mediante Dbmate. La [política de permisos](../backend/db/security/app-privileges.sql) permanece separada. Los servicios y las propuestas expresamente pendientes se trasladan a sus fases de implementación y verificación según 5.6 y arquitectura.
 
@@ -2574,8 +2577,11 @@ Todos los textos informados deberán contener caracteres no blancos. La omisión
 | `fil_original_name`, `fil_mime_type` | `TEXT NOT NULL`, no blancos; metadatos registrados por el backend                                     |
 | `fil_size_bytes`                     | `BIGINT NOT NULL`, mayor o igual a cero                                                               |
 | `fil_width`, `fil_height`            | `INTEGER` anulable, cada dimensión informada mayor que cero                                           |
+| `fil_thumbnail_storage_locator` | `TEXT` anulable y único cuando se informa |
+| `fil_thumbnail_size_bytes` | `BIGINT` anulable, de 1 a 4 194 304 bytes cuando se informa |
+| `fil_thumbnail_width`, `fil_thumbnail_height` | `INTEGER` anulables, de 1 a 640 px cuando se informan |
 
-No se fijan valores por defecto, salvo la identidad. Se confirman los siete metadatos existentes, además de la PK, y se retiran sus marcas de propuesta. No se añaden atributos. AT-10 confirma Vercel Blob privado; los formatos y límites de carga están definidos en [API-B11](api/b11_archivos_e_imagenes.md); la configuración de almacenamiento y la comprobación de límites efectivos siguen pendientes. PostgreSQL valida presencia, tipos y rangos; no deduce del MIME declarado que los bytes sean una imagen o un GPX válido. Las dimensiones opcionales no se inventan para un GPX.
+Los cuatro campos de miniatura son todos nulos para imágenes anteriores y GPX, o todos informados para imágenes optimizadas. En las filas optimizadas, `fil_mime_type` es `image/webp`, el tamaño principal está entre 1 y 4 194 304 bytes y sus dos dimensiones están entre 1 y 1920 px. Los localizadores de la pareja comparten un prefijo generado por el backend y usan sufijos distintos para cada variante. PostgreSQL comprueba consistencia de la fila y el backend valida los bytes. Los formatos y los límites de carga están definidos en [API-B11](api/b11_archivos_e_imagenes.md).
 
 #### 5.1.18. `operation_records`
 
@@ -2663,7 +2669,7 @@ La selección de las tarifas aprobadas, la referencia de calendario correcta, la
 
 Se documentan las dos FK obligatorias, la unicidad de `mpe_mrq_id`, el dominio de `mpe_plan` y las restricciones de fechas de 5.1.4. Las fechas serán finitas; no se admitirán intervalos vacíos o con extremos invertidos.
 
-Para impedir el solapamiento se adopta una restricción de exclusión mediante GiST que combine la igualdad de `mpe_mbr_id` con el operador de solapamiento `&&` sobre la expresión `daterange(mpe_start_date, mpe_end_date, '[)')`. No se añade una columna de intervalo ni se modifica el catálogo de 206 columnas. Dos periodos de la misma membresía no podrán solaparse; el fin de uno puede coincidir con el inicio del siguiente porque el extremo superior es exclusivo. Periodos de membresías diferentes no se excluyen entre sí.
+Para impedir el solapamiento se adopta una restricción de exclusión mediante GiST que combine la igualdad de `mpe_mbr_id` con el operador de solapamiento `&&` sobre la expresión `daterange(mpe_start_date, mpe_end_date, '[)')`. La expresión se calcula a partir de las columnas existentes. Dos periodos de la misma membresía no podrán solaparse. El fin de uno puede coincidir con el inicio del siguiente porque el extremo superior es exclusivo. Periodos de membresías diferentes no se excluyen entre sí.
 
 El mecanismo adoptado utiliza `btree_gist` para la comparación GiST de la clave `BIGINT`; no basta con que exista el tipo `daterange`. Antes de aplicar el DDL deberán comprobarse su disponibilidad efectiva y los privilegios necesarios en cada entorno nuevo. La extensión y la exclusión están materializadas localmente y en Neon, con catálogo remoto verificado según el registro de I06.5; las pruebas de comportamiento acreditan únicamente los casos ejecutados en `caferacer_test`, sin una verificación remota exhaustiva. Véanse [restricciones sobre rangos](https://www.postgresql.org/docs/current/rangetypes.html#RANGETYPES-CONSTRAINT) y [`btree_gist`](https://www.postgresql.org/docs/current/btree-gist.html).
 
@@ -2822,7 +2828,7 @@ PostgreSQL exigirá dominio `image`/`gpx`, presencia de los textos obligatorios,
 
 **DECISIÓN CONFIRMADA:** los archivos físicos se conservan fuera de PostgreSQL mediante almacenamiento privado. `fil_storage_locator` guarda un identificador interno, opaco y único, generado por el backend e independiente del nombre original; no es una URL pública de acceso directo. Se adopta `UNIQUE` junto a `NOT NULL` y la presencia de texto no blanco. La reutilización enlaza el mismo `fil_id`, sin duplicar el objeto ni sus metadatos. Opacidad, generación segura y acceso privado requieren el mecanismo de almacenamiento y backend; la unicidad no prueba por sí sola que los bytes existan o estén protegidos.
 
-El proveedor queda confirmado como Vercel Blob privado en [AT-10](06_arquitectura.md#71-at-10--almacenamiento-privado-mediante-vercel-blob), conforme al despliegue de AT-11 y la separación de entornos de AT-18. I06.1 incorpora el localizador opaco y verifica carga, asociación y entrega en su alcance local. La integración en Production permanece pendiente. No se añade columna de proveedor, URL pública ni tabla multimedia. La elección de almacenamiento privado y los siete metadatos ya no son propuestas pendientes de aprobación.
+El proveedor es Vercel Blob privado según [AT-10](06_arquitectura.md#71-at-10--almacenamiento-privado-mediante-vercel-blob), con separación de entornos conforme a AT-18. En las imágenes optimizadas, el mismo `fil_id` registra la pareja definida en 5.1.17. Los metadatos se obtienen de las salidas procesadas y la fila se confirma tras almacenar los dos objetos. La entrega conserva la asociación contextual de API-B11.
 
 El backend registrará metadatos tras verificar los bytes: formato real mediante parser/decodificador, MIME coherente, tamaño y dimensiones cuando proceda. El nombre original será información de presentación, nunca una ruta ejecutable; se tratarán de forma segura nombres, rutas y salida HTML. API-260/API-261 definen formatos, límites y validación; las bibliotecas y la comprobación de límites efectivos dependen del entorno. Para GPX se validará el documento con un parser configurado de forma segura, sin resolución de entidades externas. Referencia: [validación y almacenamiento de cargas de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
 
@@ -3020,7 +3026,7 @@ La estrategia de implementación prevista trata el contenido almacenado y sus me
 
 Retirar una asociación elimina únicamente esa relación, previa autorización y validaciones del contenido. El archivo sigue existiendo si lo utiliza cualquier otra asociación o `routes.rte_fil_gpx_id`. Una retirada de producto, evento o ruta no implica retirar automáticamente sus imágenes ni su GPX. Se comprobarán las cinco asociaciones y la FK GPX al valorar archivos sin uso; las FK `NO ACTION` son la defensa referencial frente a borrados concurrentes que dejarían referencias inválidas.
 
-La estrategia prevista para limpiar archivos sin uso coordina la fila de `files`, comprueba ausencia de referencias, elimina la fila de metadatos y confirma antes de intentar eliminar los bytes externos. Si apareció una referencia válida, se rechaza el borrado; no se elimina el archivo para forzar la operación. Tras confirmar, una nueva asociación ya no puede referenciar el `fil_id` eliminado. Los localizadores no se reutilizarán. Si falla la eliminación física, quedará un objeto sin uso que podrá limpiarse mediante una tarea técnica controlada y reintentable; no se rompe una referencia funcional. No se eliminan primero los bytes de un archivo aún registrado y referenciado.
+La limpieza de archivos sin uso coordina la fila de `files`, comprueba la ausencia de referencias y confirma el borrado de la fila antes de intentar borrar los bytes externos. Si aparece una referencia válida, se conserva el archivo completo. Tras confirmar, una nueva asociación ya no puede referenciar el `fil_id` eliminado. API-273 define la antigüedad y el ETag exigidos para cada objeto y el alcance del inspector de huérfanos.
 
 Al cargar o sustituir, la validación de un objeto temporal privado precedería a la confirmación de metadatos y asociaciones. Un fallo de base de datos puede dejar bytes temporales o sin referencia, cuya limpieza es responsabilidad técnica. PostgreSQL y un almacenamiento externo no forman por sí solos una transacción atómica. Con Vercel Blob confirmado en AT-10 y Pino en AT-20, la gestión de temporales, el registro técnico de fallos, la recuperación y las pruebas de estos escenarios deben concretarse durante implementación y despliegue; no se añade una tabla de tareas, un estado persistente ni un gestor multimedia avanzado.
 
@@ -3056,11 +3062,11 @@ I02 implementa las sesiones de servidor, el contexto autenticado y la protecció
 
 ### 5.6. Decisiones consolidadas y dependencias reales
 
-La especificación de las **23 tablas y 206 columnas**, con **51 FK**, se conserva y está materializada en PostgreSQL 18.6 local y en Neon. La migración y la política separada están aplicadas en desarrollo y pruebas; el catálogo de desarrollo coincide con el validado en pruebas. F01, F02 y R01 siguen resueltos documentalmente sin alterar D01–D08 ni AT-01–AT-21. La [bitácora](10_bitacora_de_desarrollo.md#i002--materialización-y-validación-local) centraliza comandos, resultados y evidencias; las dependencias restantes se delimitan a continuación.
+El esquema inicial de **23 tablas, 206 columnas y 51 FK** se materializó en PostgreSQL local y Neon según las evidencias históricas. La ampliación de `files` eleva el total a 210 columnas. La migración y los permisos están verificados en `caferacer_test` y `caferacer_dev`. La aplicación en Production sigue pendiente. La [bitácora](10_bitacora_de_desarrollo.md#revisión-posterior-a-la-segunda-entrega-parcial) distingue los resultados por entorno.
 
 | Decisión confirmada                          | Concreción                                                                                                                                                      |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Archivos y metadatos                         | Bytes fuera de PostgreSQL en Vercel Blob privado según AT-10 y siete metadatos existentes confirmados                                                           |
+| Archivos y metadatos | Bytes en Vercel Blob privado según AT-10 y metadatos de las variantes en `files` según 5.1.17 |
 | Localizador                                  | Identificador interno, opaco, único y no público; `TEXT NOT NULL UNIQUE`                                                                                        |
 | Operaciones de auditoría                     | Exactamente los 15 códigos y su correspondencia con principal de 5.3.16, sin códigos nuevos                                                                     |
 | Resumen y cambios                            | `orc_change_summary` sigue `TEXT`; `orc_previous_values` y `orc_new_values` son objetos `JSONB`, opcionales cuando no hacen falta                               |
@@ -3098,7 +3104,7 @@ Las pruebas funcionales completas permanecen **PENDIENTES**. La preparación SQL
 
 **Estado:** INTEGRIDAD DOCUMENTAL REVISADA — RESTRICCIONES Y PERMISOS SQL VERIFICADOS LOCALMENTE; SERVICIOS VERIFICADOS POR INCREMENTO Y CONCURRENCIA GLOBAL PENDIENTE
 
-La revisión ha contrastado las 51 relaciones confirmadas, sus extremos, PK de destino, tipos compatibles, nulabilidad y cardinalidades con 4.1–4.4, 5.3–5.5 y los diagramas consolidados. No se detectan referencias inexistentes ni incompatibilidades estructurales que exijan cambiar las 23 tablas, 206 columnas o 51 relaciones. La conversión de eventos aclara el significado temporal de una relación existente; no la elimina ni añade otra.
+La revisión del esquema inicial contrastó las 51 relaciones confirmadas, sus extremos, PK de destino, tipos compatibles, nulabilidad y cardinalidades con 4.1–4.4, 5.3–5.5 y los diagramas de ese alcance. El dictamen corresponde al inventario inicial de 23 tablas, 206 columnas y 51 relaciones. La conversión de eventos aclara el significado temporal de una relación existente. La ampliación posterior de `files` conserva las 51 relaciones.
 
 | Ámbito revisado                    | Resultado documental y límite de la garantía                                                                                                                                                                                                                                                    |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -3155,7 +3161,7 @@ D01–D08 se mantienen. Su transformación lógica y las concreciones confirmada
 
 **Estado:** DISEÑO DOCUMENTAL CERRADO — DEPENDENCIAS ABIERTAS PARA LAS FASES SIGUIENTES
 
-Los modelos conceptual y lógico-relacional y la especificación documental del diseño físico están completados y revisados. La revisión formal de normalización está documentada con la excepción controlada de `membership_requests` y los mecanismos previstos de integridad están revisados documentalmente. F01, F02 y R01 están incorporados; se mantienen D01–D08 y el inventario de 23 tablas, 206 columnas y 51 relaciones.
+Los modelos conceptual y lógico-relacional y la especificación física están documentados. La revisión formal de normalización recoge la excepción controlada de `membership_requests`. F01, F02 y R01 están incorporados. El inventario vigente comprende 23 tablas, 210 columnas y 51 relaciones, conforme a D01–D08.
 
 Las decisiones generales de arquitectura están confirmadas en el documento 06. El esquema y los permisos están materializados localmente y en Neon. Las pruebas de servicios, reservas, créditos, auditoría y archivos tienen el alcance indicado en 5.6. Permanecen abiertas la validación global de concurrencia, las comprobaciones productivas restantes, el rendimiento y los datos de demostración aún sin definir.
 

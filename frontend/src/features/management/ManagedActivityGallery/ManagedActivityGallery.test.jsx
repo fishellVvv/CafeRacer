@@ -10,7 +10,7 @@ const manager = { id: "8", name: "Gestor", administrativeRole: "establishment_ma
 const admin = { ...manager, id: "9", administrativeRole: "general_administrator", managedEstablishmentId: null };
 const token = "a".repeat(43), uploads = "/api/v1/files/uploads";
 const initial = [{ fileId: "51", isPrimary: false, sortOrder: 2 }, { fileId: "52", isPrimary: true, sortOrder: 9 }];
-const uploaded = { fileId: "53", kind: "image", originalName: "test.png", mimeType: "image/png", sizeBytes: "3", width: 2, height: 2, associationProof: "private-proof" };
+const uploaded = { fileId: "53", kind: "image", originalName: "test.png", mimeType: "image/webp", sizeBytes: "3", width: 2, height: 2, associationProof: "private-proof" };
 const problem = status => Response.json({ status, detail: "private-marker" }, { status, headers: { "Content-Type": "application/problem+json" } });
 let client, router;
 afterEach(() => { router?.dispose(); client?.clear(); vi.unstubAllGlobals(); });
@@ -57,7 +57,7 @@ it.each([["event", manager], ["ride", manager], ["event", admin], ["ride", admin
   expect(JSON.parse(put.body).images).toEqual([...initial, { fileId: uploaded.fileId, isPrimary: false, sortOrder: 10, associationProof: uploaded.associationProof }]);
   expect(put.headers["X-CSRF-Token"]).toBe(token); expect(stored()).toHaveLength(3);
   expect(screen.getByRole("img", { name: `Imagen principal ${type === "event" ? "del evento" : "de la salida"} 21` }))
-    .toHaveAttribute("src", `/api/v1/images/52/content?resourceType=${type}&resourceId=21`);
+    .toHaveAttribute("src", `/api/v1/images/52/content?resourceType=${type}&resourceId=21&variant=thumbnail`);
   expect(invalidations).toHaveBeenCalledWith({ queryKey: ["activities"] });
   expect(fetch.mock.calls.some(([, options]) => options.method === "PATCH")).toBe(false);
   expect(document.body).not.toHaveTextContent(uploaded.associationProof);

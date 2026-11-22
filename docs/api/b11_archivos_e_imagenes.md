@@ -27,9 +27,9 @@ Se relacionan R05–R08/R11/R12, CU-15/CU-16/CU-17/CU-18/CU-19/CU-23/CU-27/CU-28
 
 ### API-259 · Representación y persistencia de archivos
 
-Se reutiliza exclusivamente `files`, con tipos `image` y `gpx` y los metadatos existentes. `fileId` corresponde a `fil_id`, según API-05/API-19. Los bytes se almacenan fuera de PostgreSQL, en Vercel Blob privado.
+Se reutiliza exclusivamente `files`, con tipos `image` y `gpx`. `fileId` corresponde a `fil_id`, según API-05/API-19. Las cargas nuevas de imagen almacenan dos objetos privados bajo el mismo identificador lógico. Las columnas existentes describen el WebP grande y las cuatro columnas de miniatura se ajustan al [modelo físico](../05_modelo_de_datos.md#5117-files). Las imágenes anteriores y los GPX conservan su único objeto y dejan nulos los campos de miniatura.
 
-`fil_storage_locator` es interno, opaco, único, generado por el backend e independiente del nombre original. No se devuelve como URL o medio de acceso directo. No hay repositorio multimedia alternativo, nuevas columnas, tablas o titularidad persistida de archivos.
+Los localizadores son internos, opacos, únicos, generados por el backend e independientes del nombre original. Las asociaciones de galería siguen utilizando únicamente `fileId`.
 
 ### API-260 · Formatos y límites
 
@@ -38,7 +38,7 @@ Se reutiliza exclusivamente `files`, con tipos `image` y `gpx` y los metadatos e
 | `image` | JPEG, PNG y WebP | 4 MiB = 4 194 304 bytes |
 | `gpx` | GPX 1.0 y 1.1 | 4 MiB = 4 194 304 bytes |
 
-No se admiten inicialmente SVG, GIF animado, HEIC ni otros formatos. El límite admite exactamente 4 MiB; un archivo superior produce `413`. Son elecciones operativas del proyecto, no estándares universales.
+No se admiten SVG, GIF animado, HEIC ni otros formatos ajenos a la tabla. El límite de entrada admite exactamente 4 MiB. Un archivo entrante superior produce `413`. Cada versión WebP generada admite también hasta 4 MiB. Si una salida supera ese máximo se devuelve `422` antes de almacenar bytes, manteniendo la calidad establecida.
 
 El tamaño del archivo no equivale al tamaño total de multipart: la implementación debe considerar cabeceras, campos y límites efectivos de Vercel Functions según AT-11. No se garantiza que toda carga dentro del máximo de archivo sea admitida por la plataforma en cualquier configuración; su configuración y comprobación permanecen pendientes.
 
@@ -46,7 +46,7 @@ El tamaño del archivo no equivale al tamaño total de multipart: la implementac
 
 Extensión, MIME declarado y nombre no acreditan contenido válido. En imágenes se comprueba el formato real mediante decodificación, MIME coherente y dimensiones. En GPX se utiliza parser XML seguro, sin resolución de entidades externas, verificando documento válido y versión 1.0 o 1.1.
 
-El contenido inválido se rechaza antes de confirmar metadatos utilizables. Formato no admitido produce `415`; contenido inválido de un formato admitido, `422`. Se conservan [5.3.15 del modelo](../05_modelo_de_datos.md#5315-metadatos-localización-y-validación-de-archivos) y AT-10. Bibliotecas y versiones concretas se justificarán y probarán al implementar, sin fijarlas aquí.
+Un formato no admitido produce `415` y el contenido inválido de un formato admitido produce `422`. Sharp decodifica una sola imagen de hasta 16 millones de píxeles y aplica su orientación EXIF antes de generar la versión grande (lado mayor de hasta 1920 px y calidad 80) y la miniatura (hasta 640 px y calidad 75). Conserva proporción y transparencia, sin ampliar ni recortar, y elimina metadatos como EXIF de localización. Los metadatos registrados describen los bytes realmente generados. Solo se suben las dos salidas. Se conservan [5.3.15 del modelo](../05_modelo_de_datos.md#5315-metadatos-localización-y-validación-de-archivos) y AT-10.
 
 ## API-B11.2 · Carga privada y legitimidad
 
@@ -82,12 +82,12 @@ Una carga válida devuelve `201 Created` con `FileUploadResult` directo y exacta
 | `fileId` | string decimal BIGINT |
 | `kind` | `image` o `gpx` |
 | `originalName` | string con el nombre de presentación, nunca una ruta de almacenamiento |
-| `mimeType` | string con el MIME validado |
-| `sizeBytes` | string decimal por corresponder a BIGINT, aunque el máximo de carga sea 4 MiB |
-| `width`, `height` | integers positivos para la imagen validada; `null` para GPX |
+| `mimeType` | `image/webp` para la imagen grande o `application/gpx+xml` para GPX |
+| `sizeBytes` | string decimal BIGINT con el tamaño de la imagen grande o del GPX almacenado |
+| `width`, `height` | integers positivos para la imagen grande, ambos de hasta 1920 px. Para GPX, `null` |
 | `associationProof` | string con el comprobante temporal opaco |
 
-No se devuelven localizadores de Blob, credenciales ni un endpoint de metadatos nuevo. Si Blob acepta bytes y PostgreSQL falla puede quedar residuo técnico; no se afirma atomicidad entre ambos sistemas. Los ejemplos de imagen y GPX aparecen en la revisión final.
+Se comprueba la autorización del destino antes de escribir en Blob y se revalida en la transacción posterior. La fila se confirma después de almacenar todas las variantes requeridas. Un fallo parcial en Blob o un fallo posterior en PostgreSQL puede dejar residuos técnicos, sin entregar un identificador ni un comprobante utilizables. La respuesta excluye localizadores y credenciales.
 
 ## API-B11.3 · Asociaciones y galerías de imágenes
 
@@ -141,7 +141,7 @@ Reutilizar conserva `fileId` y bytes; no cambia las asociaciones de origen ni ha
 
 ### API-268 · Entrega de imágenes
 
-`GET /api/v1/images/{fileId}/content` exige ambos parámetros `resourceType` y `resourceId`. El primero admite `establishment`, `route`, `event`, `ride` o `merchandise`; el segundo es string decimal BIGINT. Faltas, valores inválidos, parámetros ajenos o repeticiones indebidas producen `400` según B01.
+`GET /api/v1/images/{fileId}/content` exige `resourceType` (`establishment`, `route`, `event`, `ride` o `merchandise`) y `resourceId` (string decimal BIGINT). `variant` es opcional y admite `large` o `thumbnail`. La omisión equivale a `large`. Faltas de parámetros obligatorios, valores inválidos, parámetros ajenos o repeticiones producen `400` según B01.
 
 El backend comprueba asociación real del archivo al recurso indicado y accesibilidad de ese recurso en cada solicitud. Un archivo asociado solo a otro recurso no acredita este contexto; si no existe archivo, asociación o contexto accesible se devuelve `404`.
 
@@ -150,13 +150,13 @@ El backend comprueba asociación real del archivo al recurso indicado y accesibi
 | Establecimiento activo, ruta publicada, evento/salida publicados o producto publicado | Sin autenticación, con las condiciones de visibilidad de B01/B05/B06/B07/B10 |
 | Contenido no público | Solo mediante un contexto administrativo autorizado conforme al recurso |
 
-La cancelación o finalización de una actividad no elimina por sí sola su publicación, según B07. Este endpoint no convierte en pública la ficha independiente de una ruta privada por aparecer en una salida. Se devuelve `200 OK` con bytes, MIME validado (`image/jpeg`, `image/png` o `image/webp`) y `Content-Disposition: inline`, sin URL permanente de Blob ni localizador.
+La cancelación o finalización de una actividad no elimina por sí sola su publicación, según B07. Una salida publicada tampoco vuelve pública la ficha independiente de su ruta privada. La respuesta `200 OK` transmite el objeto elegido con su MIME real, `Content-Disposition: inline` y `X-Content-Type-Options: nosniff`. Si el registro es de una imagen anterior sin miniatura, ambas solicitudes sirven su único objeto con el MIME registrado. Si falta físicamente un objeto registrado se devuelve `404`. Un fallo temporal del proveedor antes de iniciar la respuesta devuelve `503`.
 
 ### API-269 · Privacidad y caché
 
 Todas las respuestas de contenido de imágenes utilizan inicialmente `Cache-Control: no-store` y comprueban autorización en cada solicitud. Una imagen antes pública deja de ser accesible por ese contexto cuando el recurso pierde visibilidad; conservar otra asociación pública o un contexto administrativo válido solo autoriza la lectura por ese contexto real.
 
-No se incorporan optimización de tamaños, variantes generadas o caché compleja. La configuración y el funcionamiento real de estas cabeceras y comprobaciones requieren implementación y pruebas.
+La decisión aprobada de optimización sustituye la exclusión inicial de variantes. Se sirven las dos versiones descritas en API-261 y seleccionadas según API-268. Las tarjetas, listados y previsualizaciones solicitan la miniatura y las fichas y galerías de detalle usan la versión grande. Se conserva la entrega privada mediante el backend y la prohibición de caché pública.
 
 ### API-270 · Entrega GPX
 
@@ -173,7 +173,7 @@ Ambos exigen sesión válida, cuenta activa y autorización sobre su contexto, s
 
 ### API-271 · Inmutabilidad y sustitución
 
-Los bytes y metadatos verificables se consideran inmutables mientras existan referencias. Cada sustitución utiliza un archivo nuevo con `fileId` y localizador propios; cambiar una asociación no modifica bytes de otros usos ni transforma una imagen en GPX bajo un identificador existente.
+Los bytes y metadatos verificables se consideran inmutables mientras existan referencias. Cada sustitución utiliza un archivo nuevo con `fileId` y localizadores propios. Cambiar una asociación conserva los bytes de las demás referencias al archivo anterior y el tipo del identificador existente.
 
 Se conservan archivos compartidos y protección de todas las rutas afectadas al incorporar o sustituir GPX según B06 y [5.4.14 del modelo](../05_modelo_de_datos.md#5414-sustituciones-archivos-compartidos-y-borrado-físico). Un cambio directo del archivo no puede eludir esa protección.
 
@@ -187,9 +187,9 @@ Retirar un producto conserva sus imágenes. Un PUT posterior expresamente autori
 
 No se crean endpoints públicos ni administrativos de eliminación física. Un archivo sin uso solo puede ser candidato técnico con **24 horas de antigüedad mínima**, verificadas con información fiable. Es un margen operativo para mantenimiento y recuperación, no un estándar de seguridad o conservación indefinida.
 
-Para un archivo registrado se verifica antigüedad, se coordina su fila `files`, se revalida ausencia de referencias en las cinco asociaciones de imágenes y en `routes.rte_fil_gpx_id`, se eliminan metadatos y se confirma PostgreSQL; solo después se intenta borrar los bytes privados. Si aparece una referencia válida no se elimina. Las FK y la coordinación impiden dejar una referencia a una fila borrada; los localizadores no se reutilizan.
+Para un archivo registrado se verifica la antigüedad y el ETag de cada objeto que conste en su fila. Se coordina la fila `files`, se revalida la ausencia de referencias en las cinco asociaciones de imágenes y en `routes.rte_fil_gpx_id`, y se confirma el borrado de los metadatos en PostgreSQL. Solo entonces se intenta borrar cada objeto con su ETag. Si aparece una referencia válida se conserva la fila con todos sus objetos. Las FK y la coordinación impiden dejar una referencia a una fila borrada. Los localizadores se generan para un único uso.
 
-Para un objeto de Blob sin registro válido se comprueba pertenencia al almacenamiento gestionado, antigüedad y ausencia de operaciones vigentes. `files` no tiene fecha de creación: no se añade una columna. Obtener y verificar antigüedad mediante metadatos del proveedor u otro procedimiento compatible queda pendiente de implementación y pruebas. Si no se puede verificar con seguridad antigüedad o ausencia de uso, no se borra.
+Para un objeto de Blob sin registro se comprueban pertenencia al almacenamiento gestionado y antigüedad mediante metadatos del proveedor. El inspector reconoce los localizadores de ambos tamaños y los anteriores, consulta ambos campos de `files` y opera en solo lectura. La ausencia de registro no acredita que haya terminado una carga. La eliminación de esos objetos exige poder excluir operaciones vigentes.
 
 Un fallo de eliminación física después del commit puede dejar bytes huérfanos para limpieza técnica reintentable. No se añaden tablas de tareas, estados persistentes, periodicidad o tareas programadas dentro de este contrato.
 
@@ -206,9 +206,10 @@ Un fallo de eliminación física después del commit puede dejar bytes huérfano
 | `403` | Cuenta inactiva, permisos, membresía o CSRF insuficientes |
 | `404` | Archivo o recurso inexistente o inaccesible, o asociación ausente en el contexto de lectura |
 | `409` | Asociación duplicada, recurso protegido o conflicto de estado |
-| `413` | Archivo superior a 4 MiB |
+| `413` | Archivo entrante superior a 4 MiB |
 | `415` | Formato no admitido |
-| `422` | Contenido, comprobante o datos del cuerpo inválidos o incompatibles |
+| `422` | Contenido, comprobante o datos inválidos o incompatibles, o versión generada superior a 4 MiB |
+| `503` | Almacenamiento temporalmente no disponible durante la carga o antes de iniciar la entrega de contenido |
 
 Carga y mutaciones mantienen sesión, cuenta activa, permisos y CSRF. La entrega de imagen depende de visibilidad; la de GPX aplica los dos supuestos de API-270 y conserva sin excepción la membresía en el contexto de salida. Una lectura genérica de imágenes no revela la existencia de contenido privado inaccesible.
 
@@ -256,7 +257,7 @@ Cache-Control: no-store
   "fileId": "800",
   "kind": "image",
   "originalName": "encuentro.jpg",
-  "mimeType": "image/jpeg",
+  "mimeType": "image/webp",
   "sizeBytes": "2048",
   "width": 1280,
   "height": 720,
@@ -375,18 +376,19 @@ Content-Type: application/json
 Devuelve `200` con `items` de la asociación, sin copiar bytes ni alterar la galería de 45. Si 45 está publicado y conserva esa imagen, un visitante puede solicitar:
 
 ```http
-GET /api/v1/images/800/content?resourceType=event&resourceId=45 HTTP/1.1
+GET /api/v1/images/800/content?resourceType=event&resourceId=45&variant=thumbnail HTTP/1.1
 Host: example.com
-Accept: image/jpeg
+Accept: image/webp
 ```
 
-Cabeceras de la respuesta ilustrativa; se omiten los bytes JPEG:
+Cabeceras de la respuesta ilustrativa con los bytes WebP omitidos:
 
 ```http
 HTTP/1.1 200 OK
-Content-Type: image/jpeg
+Content-Type: image/webp
 Content-Disposition: inline
 Cache-Control: no-store
+X-Content-Type-Options: nosniff
 ```
 
 | Contexto posterior | Lectura prevista |
@@ -460,6 +462,7 @@ Cache-Control: no-store
 | --- | --- |
 | Archivo de exactamente 4 194 304 bytes y válido | Dentro del máximo de archivo; la aceptación también depende de multipart y plataforma |
 | Archivo de 4 194 305 bytes cuando lo gestiona el backend | `413` |
+| Cualquier WebP generado de más de 4 MiB | `422` antes de almacenar |
 | SVG, GIF animado, HEIC u otro formato no admitido | `415` |
 | JPEG/PNG/WebP corrupto o GPX inválido, sin versión admitida o con procesamiento inseguro requerido | `422` |
 | Metadatos multipart incompatibles, por ejemplo GPX para `event` | `422` |
@@ -470,7 +473,7 @@ Cache-Control: no-store
 | Archivo sin uso con 24 horas o más, sin operaciones vigentes | Candidato, sujeto a revalidar todas las referencias antes de borrar metadatos |
 | Archivo antiguo referenciado por una asociación o GPX | Se conserva |
 | Antigüedad o ausencia de uso no verificable | No se borra |
-| Blob acepta bytes y falla PostgreSQL | Posible residuo técnico, sin metadatos utilizables confirmados |
+| Falla la segunda escritura en Blob o falla PostgreSQL tras el almacenamiento | Posibles residuos técnicos, sin identificador ni comprobante de carga utilizables |
 | Metadatos eliminados y commit correcto, pero falla borrar bytes | Posible objeto huérfano para limpieza técnica reintentable, sin romper referencias funcionales |
 
 La limpieza no es una petición HTTP de usuario ni fija una periodicidad. Un comprobante caducado no se renueva automáticamente; si no hay otra vía autorizada para legitimar el archivo recién cargado se necesita nueva carga. No se deduce del margen de 24 horas una conservación indefinida.
@@ -547,3 +550,7 @@ La concreción confirmada de transporte en API-275 resuelve la compatibilidad de
 ## Estado de implementación al cierre local de I06.1
 
 El [cierre local de I06.1](../10_bitacora_de_desarrollo.md#i061--cierre-local-de-archivos-y-gpx) incorpora carga, galerías y entrega de imágenes de los cinco recursos, GPX y mantenimiento técnico, sin modificar los contratos anteriores. Se separan las pruebas React con HTTP simulado, HTTP con PostgreSQL aislado y Blob simulado, y las comprobaciones manuales comunicadas de Development. La limpieza de registrados no acredita borrado físico real y la eliminación de huérfanos continúa bloqueada por no poder excluir cargas pendientes; no se declara API-B11 íntegramente verificada ni se amplía la evidencia a Production.
+
+## Estado de las variantes WebP
+
+La [revisión posterior a la segunda entrega parcial](../10_bitacora_de_desarrollo.md#revisión-posterior-a-la-segunda-entrega-parcial) confirma la implementación de API-259–API-264, API-268–API-269 y la adaptación de API-273. Las pruebas locales utilizan Sharp y PostgreSQL real aislado con Blob simulado. En Development se ha comprobado la entrega de una imagen anterior y el autor ha confirmado por separado la entrega de las dos variantes de una imagen nueva. Quedan pendientes la migración y la verificación de las variantes en Production y la comprobación del borrado físico real.

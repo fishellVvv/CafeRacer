@@ -49,7 +49,7 @@ describe("Próximas actividades", () => {
       { fileId: "51", isPrimary: false, sortOrder: 1 }, { fileId: "52", isPrimary: true, sortOrder: 2 },
     ] }));
     const image = await within(cards[0]).findByRole("img", { name: "Imagen principal de Actividad 4" });
-    expect(image).toHaveAttribute("src", "/api/v1/images/52/content?resourceType=event&resourceId=4");
+    expect(image).toHaveAttribute("src", "/api/v1/images/52/content?resourceType=event&resourceId=4&variant=thumbnail");
     expect(await within(cards[1]).findByText("Sin imagen")).toBeVisible();
     expect(await within(cards[2]).findByText("Sin imagen")).toBeVisible();
     fireEvent.error(image);

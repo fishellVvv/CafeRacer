@@ -39,7 +39,7 @@ function setup({ path = "/agenda", items = images, handler, prepare } = {}) {
 it("muestra principal en Agenda y conserva filtros, navegación y consultas compartidas por tipo", async () => {
   const fetch = setup(), user = userEvent.setup();
   await screen.findByRole("img", { name: "Imagen principal de Encuentro" });
-  expect(screen.getByRole("img", { name: "Imagen principal de Salida" })).toHaveAttribute("src", src("ride", "52"));
+  expect(screen.getByRole("img", { name: "Imagen principal de Salida" })).toHaveAttribute("src", src("ride", "52") + "&variant=thumbnail");
   await user.selectOptions(screen.getByLabelText("Tipo de actividad"), "events");
   await waitFor(() => expect(screen.queryByRole("link", { name: "Ver salida: Salida" })).not.toBeInTheDocument());
   await user.selectOptions(screen.getByLabelText("Tipo de actividad"), "rides");

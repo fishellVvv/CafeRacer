@@ -9,7 +9,7 @@ export default function PublicImageGallery({ resourceType, resourceId, name, pre
   if (preview) {
     const image = images.find(image => image.isPrimary) ?? images[0];
     return <PublicImage key={`${resourceType}:${resourceId}:${image?.fileId ?? "empty"}`} resourceType={resourceType} resourceId={resourceId} image={image} className={className}
-      alt={`${image?.isPrimary ? "Imagen principal" : "Imagen"} de ${name}`} />;
+      alt={`${image?.isPrimary ? "Imagen principal" : "Imagen"} de ${name}`} variant="thumbnail" />;
   }
   if (!images.length) return <PublicImage resourceType={resourceType} resourceId={resourceId} fallback="Imágenes no disponibles" />;
   return <ul className={styles.gallery} aria-label={`Imágenes de ${name}`}>

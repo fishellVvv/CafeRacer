@@ -80,15 +80,31 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("private fil
 
   it("stores validated images and GPX, returns a bound proof and never associates files", async () => {
     for (const [kind, bytes, mime] of [["image", image, "image/png"], ["gpx", gpx, "application/gpx+xml"]]) {
+      const previousCount = objects.size;
       const response = await upload(manager, "route", ids.route, { kind, bytes, mime });
       expect(response.status).toBe(201); expect(response.headers["cache-control"]).toBe("no-store");
       expect(Object.keys(response.body).sort()).toEqual(["associationProof", "fileId", "height", "kind", "mimeType", "originalName", "sizeBytes", "width"].sort());
       const { fileId, associationProof } = response.body; files.push(fileId);
       expect(verifyAssociationProof(associationProof, { userId: ids.manager, fileId, kind, targetType: "route", targetId: ids.route }, proofSecret)).toBe(true);
       const row = (await db.owner.query("SELECT * FROM public.files WHERE fil_id=$1", [fileId])).rows[0];
-      expect(row.fil_size_bytes).toBe(String(bytes.length)); expect(objects.get(row.fil_storage_locator)).toEqual(bytes);
       expect(JSON.stringify(response.body)).not.toContain(row.fil_storage_locator);
-      expect(response.body).toMatchObject({ width: kind === "gpx" ? null : 2, height: kind === "gpx" ? null : 3, sizeBytes: String(bytes.length) });
+      const stored = objects.get(row.fil_storage_locator);
+      expect(row.fil_size_bytes).toBe(String(stored.length));
+      if (kind === "image") {
+        const thumbnail = objects.get(row.fil_thumbnail_storage_locator);
+        expect(objects.size).toBe(previousCount + 2);
+        expect(stored).not.toEqual(bytes);
+        expect(response.body).toMatchObject({ mimeType: "image/webp", width: 2, height: 3, sizeBytes: String(stored.length) });
+        expect(await sharp(stored).metadata()).toMatchObject({ format: "webp", width: row.fil_width, height: row.fil_height });
+        expect(await sharp(thumbnail).metadata()).toMatchObject({ format: "webp", width: row.fil_thumbnail_width, height: row.fil_thumbnail_height });
+        expect(row.fil_thumbnail_size_bytes).toBe(String(thumbnail.length));
+        expect(JSON.stringify(response.body)).not.toContain(row.fil_thumbnail_storage_locator);
+      } else {
+        expect(objects.size).toBe(previousCount + 1);
+        expect(stored).toEqual(bytes);
+        expect(response.body).toMatchObject({ mimeType: mime, width: null, height: null, sizeBytes: String(bytes.length) });
+        expect(row.fil_thumbnail_storage_locator).toBeNull();
+      }
     }
     expect((await db.owner.query("SELECT rte_fil_gpx_id FROM public.routes WHERE rte_id=$1", [ids.route])).rows[0].rte_fil_gpx_id).toBeNull();
     expect((await db.owner.query("SELECT count(*)::int AS n FROM public.route_images")).rows[0].n).toBe(0);
@@ -131,11 +147,19 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("private fil
     const before = (await db.owner.query("SELECT count(*)::int AS n FROM public.files")).rows[0].n;
     storage.upload.mockRejectedValueOnce(new Error("private provider details"));
     const failed = await upload(admin, "route", ids.route); expect(failed.status).toBe(503); expect(JSON.stringify(failed.body)).not.toContain("private provider details");
+    const beforePartial = objects.size;
+    storage.upload.mockImplementationOnce(async (path, bytes) => { objects.set(path, bytes); return path; })
+      .mockRejectedValueOnce(new Error("thumbnail provider failure"));
+    const partial = await upload(admin, "route", ids.route);
+    expect(partial.status).toBe(503);
+    expect(partial.body).not.toHaveProperty("fileId");
+    expect(objects.size).toBe(beforePartial + 1);
+    expect((await db.owner.query("SELECT count(*)::int AS n FROM public.files")).rows[0].n).toBe(before);
     const spy = vi.spyOn(filesRepository, "insertFile").mockRejectedValueOnce(new Error("database failure"));
     const log = vi.spyOn(logger, "warn"), previousObjects = objects.size;
     try {
       expect((await upload(admin, "route", ids.route)).status).toBe(500);
-      expect(objects.size).toBe(previousObjects + 1);
+      expect(objects.size).toBe(previousObjects + 2);
       expect(log).toHaveBeenCalledWith({ event: "files.upload.possible_orphan" });
     } finally { spy.mockRestore(); log.mockRestore(); }
     expect((await db.owner.query("SELECT count(*)::int AS n FROM public.files")).rows[0].n).toBe(before);

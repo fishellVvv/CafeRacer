@@ -2,12 +2,16 @@ import assert from 'node:assert/strict';
 import { migrationVersions, verifySessionCatalog } from './session-verification.js';
 import { requestLimitVersion, recipientLookupVersion, verifyRequestLimitCatalog } from './request-limit-verification.js';
 
+const imageVariantsVersion = '20261122000000';
+const thumbnailColumns = ['fil_thumbnail_storage_locator', 'fil_thumbnail_size_bytes', 'fil_thumbnail_width', 'fil_thumbnail_height'];
+
 // Structural smoke checks complement the migrations and behavioural SQL tests.
 export function verifyCatalog(actual) {
   const { columns, constraints, indexes } = actual;
+  const hasImageVariants = actual.migrations.some(migration => migration.version === imageVariantsVersion);
   const tables = new Set(columns.map(column => column.table_name));
   assert.equal(tables.size, 23, 'Expected the 23 functional tables');
-  assert.equal(columns.length, 206, 'Unexpected functional column count');
+  assert.equal(columns.length, hasImageVariants ? 210 : 206, 'Unexpected functional column count');
   assert.equal(constraints.filter(c => c.kind === 'f').length, 51, 'Unexpected foreign key count');
   assert.equal(constraints.filter(c => c.kind === 'p').length, 23, 'Expected one functional primary key per table');
   for (const name of ['cac_owner_xor', 'cac_balance_range', 'mpe_no_overlap', 'pbl_no_active_overlap']) {
@@ -16,9 +20,14 @@ export function verifyCatalog(actual) {
   for (const name of ['usr_email_normalized_uq', 'stp_name_normalized_uq']) {
     assert(indexes.some(index => index.name === name && index.unique && index.valid), `Missing unique index: ${name}`);
   }
+  if (hasImageVariants) {
+    for (const name of ['fil_image_variants_ck', 'fil_thumbnail_storage_locator_uq'])
+      assert(constraints.some(c => c.name === name && c.validated && c.enforced), `Missing active constraint: ${name}`);
+  }
   assert(actual.extensions.some(extension => extension.name === 'btree_gist'), 'btree_gist is required');
   assert.deepEqual(actual.migrations, actual.requestLimits ? [...migrationVersions, { version: requestLimitVersion },
-    ...(actual.migrations.some(migration => migration.version === recipientLookupVersion) ? [{ version: recipientLookupVersion }] : [])]
+    ...(hasImageVariants || actual.migrations.some(migration => migration.version === recipientLookupVersion) ? [{ version: recipientLookupVersion }] : []),
+    ...(hasImageVariants ? [{ version: imageVariantsVersion }] : [])]
     : actual.sessions ? migrationVersions : migrationVersions.slice(0, 1));
   if (actual.sessions) verifySessionCatalog(actual.sessions);
   if (actual.requestLimits) { assert(actual.sessions); verifyRequestLimitCatalog(actual.requestLimits); }
@@ -30,7 +39,7 @@ export function verifyCatalog(actual) {
     defaults: columns.filter(c => c.default_value !== null).length };
 }
 
-export function verifyPrivileges(actual) {
+export function verifyPrivileges(actual, { allowPendingThumbnailGrants = false } = {}) {
   assert.deepEqual(actual.scope, { connect: true, schema_usage: true, schema_create: false,
     database_create: false, unsafe_role: false, migrator_access: false, migration_access: false, sequence_access: false });
   for (const table of actual.tables) {
@@ -42,11 +51,18 @@ export function verifyPrivileges(actual) {
     assert.equal(table.forbidden, false, table.table_name);
   }
   assert.equal(actual.tables.length, 7);
-  for (const column of actual.columns) {
+  const thumbnails = actual.columns.filter(column => column.table_name === 'files');
+  assert.deepEqual(thumbnails.map(column => column.column_name).sort(), thumbnails.length ? [...thumbnailColumns].sort() : []);
+  for (const column of thumbnails) {
+    if (!allowPendingThumbnailGrants) assert.equal(column.insert, true, column.column_name);
+    assert.equal(column.update, false, column.column_name);
+  }
+  const baseColumns = actual.columns.filter(column => column.table_name !== 'files');
+  for (const column of baseColumns) {
     assert.equal(column.update, column.column_name === 'usr_phone', column.column_name);
     if (column.column_name === 'usr_id') assert.equal(column.insert, false);
   }
-  assert.equal(actual.columns.length, 6);
+  assert.equal(baseColumns.length, 6);
 }
 
 export async function readCatalog(client, tables, includeSessions = true) {
@@ -113,7 +129,7 @@ export async function readPrivileges(client) {
     FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace JOIN pg_attribute a ON a.attrelid=c.oid
     WHERE n.nspname='public' AND c.relkind IN ('r','p') AND a.attnum>0 AND NOT a.attisdropped
       AND a.attname=ANY($1) ORDER BY c.relname,a.attnum`,
-  [['usr_id', 'usr_phone', 'mbr_usr_id', 'cac_usr_id', 'cac_est_id', 'esv_est_id']]);
+  [['usr_id', 'usr_phone', 'mbr_usr_id', 'cac_usr_id', 'cac_est_id', 'esv_est_id', ...thumbnailColumns]]);
   return { scope, tables, columns };
 }
 

@@ -68,10 +68,51 @@ describe("multipart uploads", () => {
 });
 
 describe("file content validation", () => {
-  it.each([["jpeg", "image/jpeg"], ["png", "image/png"], ["webp", "image/webp"]])("decodes %s", async (format, mime) => {
+  it.each([["jpeg", "image/jpeg"], ["png", "image/png"], ["webp", "image/webp"]])("encodes both WebPs from %s without enlarging it", async (format, mime) => {
     const bytes = await sharp({ create: { width: 3, height: 2, channels: 3, background: "red" } }).toFormat(format).toBuffer();
     const result = await validateUploadedFile({ ...base, originalName: "wrong.extension", declaredMimeType: mime, bytes });
-    expect(result).toMatchObject({ bytes, originalName: "wrong.extension", mimeType: mime, width: 3, height: 2, sizeBytes: bytes.length });
+    expect(result.originalName).toBe("wrong.extension");
+    for (const output of [result, result.thumbnail]) {
+      expect(output).toMatchObject({ mimeType: "image/webp", width: 3, height: 2, sizeBytes: output.bytes.length });
+      expect(await sharp(output.bytes).metadata()).toMatchObject({ format: "webp", width: 3, height: 2 });
+    }
+  });
+  it("applies EXIF orientation, then resizes proportionally and strips metadata", async () => {
+    const bytes = await sharp({ create: { width: 3000, height: 1500, channels: 3, background: "red" } })
+      .jpeg().withMetadata({ orientation: 6 }).toBuffer();
+    expect((await sharp(bytes).metadata()).orientation).toBe(6);
+    const output = await validateUploadedFile({ ...base, declaredMimeType: "image/jpeg", bytes });
+    for (const [variant, width, height] of [[output, 960, 1920], [output.thumbnail, 320, 640]]) {
+      const metadata = await sharp(variant.bytes).metadata();
+      expect(metadata).toMatchObject({ format: "webp", width, height });
+      expect(metadata.exif).toBeUndefined();
+      expect(metadata.icc).toBeUndefined();
+    }
+  });
+  it("preserves alpha when encoding both WebPs", async () => {
+    const bytes = await sharp({ create: { width: 1000, height: 500, channels: 4, background: "#ff000080" } }).png().toBuffer();
+    const output = await validateUploadedFile({ ...base, bytes });
+    for (const variant of [output, output.thumbnail]) {
+      const image = sharp(variant.bytes);
+      expect((await image.metadata()).hasAlpha).toBe(true);
+      expect((await image.stats()).channels[3]).toMatchObject({ min: 128, max: 128 });
+    }
+  });
+  it("rejects an allowed input when recoding it at the required quality exceeds the output limit", async () => {
+    const side = 1800;
+    const pixels = Buffer.alloc(side * side * 4);
+    // Deterministic noise makes a low-quality input that exceeds 4 MiB when re-encoded.
+    let state = 42;
+    for (let index = 0; index < pixels.length; index++) {
+      state ^= state << 13;
+      state ^= state >>> 17;
+      state ^= state << 5;
+      pixels[index] = state & 255;
+    }
+    const bytes = await sharp(pixels, { raw: { width: side, height: side, channels: 4 } }).webp({ quality: 3 }).toBuffer();
+    expect(bytes.length).toBeLessThanOrEqual(MAX_FILE_BYTES);
+    await expect(validateUploadedFile({ ...base, declaredMimeType: "image/webp", bytes }))
+      .rejects.toMatchObject({ status: 422, message: "La imagen procesada supera el tamaño admitido." });
   });
   it("rejects corruption, unsupported data and misleading MIME", async () => {
     const bytes = await sharp({ create: { width: 2, height: 2, channels: 3, background: "red" } }).png().toBuffer();

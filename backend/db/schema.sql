@@ -305,8 +305,13 @@ CREATE TABLE public.files (
     fil_size_bytes bigint NOT NULL,
     fil_width integer,
     fil_height integer,
+    fil_thumbnail_storage_locator text,
+    fil_thumbnail_size_bytes bigint,
+    fil_thumbnail_width integer,
+    fil_thumbnail_height integer,
     CONSTRAINT fil_file_kind_domain CHECK ((fil_file_kind = ANY (ARRAY['image'::text, 'gpx'::text]))),
     CONSTRAINT fil_height_range CHECK (((fil_height IS NULL) OR (fil_height > 0))),
+    CONSTRAINT fil_image_variants_ck CHECK (((fil_storage_locator !~~ 'uploads/%/thumbnail.webp'::text) AND (((num_nonnulls(fil_thumbnail_storage_locator, fil_thumbnail_size_bytes, fil_thumbnail_width, fil_thumbnail_height) = 0) AND (fil_storage_locator !~~ 'uploads/%/large.webp'::text)) OR ((num_nonnulls(fil_thumbnail_storage_locator, fil_thumbnail_size_bytes, fil_thumbnail_width, fil_thumbnail_height) = 4) AND (fil_file_kind = 'image'::text) AND (fil_mime_type = 'image/webp'::text) AND (fil_storage_locator ~ '^uploads/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/large[.]webp$'::text) AND (fil_thumbnail_storage_locator = regexp_replace(fil_storage_locator, '/large[.]webp$'::text, '/thumbnail.webp'::text)) AND ((fil_size_bytes >= 1) AND (fil_size_bytes <= 4194304)) AND (fil_width IS NOT NULL) AND ((fil_width >= 1) AND (fil_width <= 1920)) AND (fil_height IS NOT NULL) AND ((fil_height >= 1) AND (fil_height <= 1920)) AND ((fil_thumbnail_size_bytes >= 1) AND (fil_thumbnail_size_bytes <= 4194304)) AND ((fil_thumbnail_width >= 1) AND (fil_thumbnail_width <= 640)) AND ((fil_thumbnail_height >= 1) AND (fil_thumbnail_height <= 640)))))),
     CONSTRAINT fil_mime_type_nonblank CHECK ((fil_mime_type ~ '[^[:space:]]'::text)),
     CONSTRAINT fil_original_name_nonblank CHECK ((fil_original_name ~ '[^[:space:]]'::text)),
     CONSTRAINT fil_size_bytes_range CHECK ((fil_size_bytes >= 0)),
@@ -1048,6 +1053,14 @@ ALTER TABLE ONLY public.event_images
 
 ALTER TABLE ONLY public.files
     ADD CONSTRAINT fil_storage_locator_uq UNIQUE (fil_storage_locator);
+
+
+--
+-- Name: files fil_thumbnail_storage_locator_uq; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.files
+    ADD CONSTRAINT fil_thumbnail_storage_locator_uq UNIQUE (fil_thumbnail_storage_locator);
 
 
 --
@@ -1986,4 +1999,5 @@ INSERT INTO public.schema_migrations (version) VALUES
     ('20261105195930'),
     ('20261108101921'),
     ('20261108185602'),
-    ('20261110133000');
+    ('20261110133000'),
+    ('20261122000000');

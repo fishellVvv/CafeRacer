@@ -19,11 +19,11 @@ El [RFTP](03_requisitos_rftp.md), los [casos de uso](04_casos_de_uso.md) y la [a
 | Hito | Fecha | Referencia |
 | --- | --- | --- |
 | Primera entrega parcial | 09/10/2026 | Realizada |
-| Segunda entrega parcial | 20/11/2026 | Referencia orientativa del 85 % |
+| Segunda entrega parcial | 20/11/2026 | Realizada. Referencia académica orientativa del 85 % |
 | Depósito final | 07/12/2026 | Entrega definitiva de proyecto y memoria |
 | Defensa | 14–18/12/2026 | Día concreto pendiente de confirmación |
 
-La aspiración interna de disponer del TFG completo para revisión en la segunda entrega es un objetivo orientativo distinto de la referencia académica del 85 %. No constituye una garantía de finalización ni una medida del avance real. Estas fechas se recogen como hitos académicos separados, sin distribuir los incrementos por jornadas o semanas.
+La segunda entrega parcial incluyó la memoria académica en PDF, el código fuente en ZIP y la dirección de la aplicación desplegada. El 85 % es una referencia orientativa del centro. El objetivo interno de disponer del TFG completo para revisión corresponde a la planificación. El avance real se evalúa mediante los resultados de 7.2.1.
 
 ## 2. Alcance y fases del proyecto
 
@@ -33,7 +33,7 @@ Los entregables de diseño están documentados y revisados:
 
 - Contexto, alcance, actores y permisos en [01](01_contexto_y_alcance.md) y [02](02_actores_y_permisos.md).
 - Doce requisitos principales y 29 casos de uso, con cuatro diagramas UML, en el [RFTP](03_requisitos_rftp.md) y los [casos de uso](04_casos_de_uso.md).
-- Modelo conceptual, lógico-relacional y físico: 23 tablas, 206 columnas y 51 relaciones; [modelo de datos](05_modelo_de_datos.md) y `73668c4`.
+- Modelo conceptual, lógico-relacional y físico inicial de 23 tablas, 206 columnas y 51 relaciones. Véanse el [modelo de datos](05_modelo_de_datos.md) y `73668c4`.
 - Arquitectura AT-01–AT-21 y diagramas de componentes y despliegue: [arquitectura](06_arquitectura.md) y `d9c8719`.
 - Inventario IF-01–IF-34 y mapas de navegación; diseño visual aprobado con 12 maquetas de escritorio, cuatro móviles y biblioteca Figma de 41 componentes. Las maquetas representan 12 interfaces y ocho familias: [navegación e interfaces](07_navegacion_e_interfaces.md), `506d757` y `f1726cc`.
 - API-B01–API-B12 definidos y API-01–API-290 confirmadas, con revisión transversal cerrada en [API-B13](api/b13_revision_y_cierre.md): [contratos API](09_contratos_api.md) y `76817fe`.
@@ -46,7 +46,7 @@ I00–I06 organizan la preparación técnica, las funcionalidades y los servicio
 
 La implementación comprende las bases locales de I00, el recorrido público parcial de establecimientos de I01, identidad, sesiones, perfil y administración de I02 y los alcances de I04.1–I04.7: consultas de créditos, solicitudes y confirmación de membresías, periodos, asignación inmediata, mensual y recuperación histórica, ajustes administrativos, transferencias promocionales y servicios internos de consumo/devolución, con consumo integrado en aparcamiento de I05.4, eventos de I05.2 y salidas de I05.3 e integración restante de I05 cerrada localmente, con sus resultados y límites en [7.2.1](#721-seguimiento-de-implementación). I02.6 e I04.1–I04.7 disponen de cierre local; la desactivación completa de cuentas queda cerrada localmente en I06.4. El [cierre local de I06.1](10_bitacora_de_desarrollo.md#i061--cierre-local-de-archivos-y-gpx) incorpora imágenes de los cinco recursos, GPX y mantenimiento, con sus límites explícitos. I06.5 queda cerrado en su alcance técnico mínimo acordado: Neon está materializado y el primer despliegue funcional en Vercel Production dispone de comprobaciones manuales confirmadas por el usuario. El [cierre local de I06.2](10_bitacora_de_desarrollo.md#i062--cierre-local-del-mecanismo-común-de-auditoría) consolida la escritura y protección de registros de las operaciones implementadas; las consultas e interfaces tienen [cierre local en I06.3](10_bitacora_de_desarrollo.md#i063--cierre-local-de-consultas-y-dashboards). La asignación manual del primer administrador y el recorrido de merchandising con Blob privado se han comunicado en desarrollo, según la [integración manual posterior](10_bitacora_de_desarrollo.md#i061-e-i065--integración-manual-de-merchandising-con-blob-de-development). La [preparación posterior del cierre técnico de I06.5](10_bitacora_de_desarrollo.md#i065--preparación-del-cierre-técnico) acredita CI, actualización de Neon, configuración de cron y comprobaciones mínimas de Preview y autenticación; la primera ejecución automática se comprobó manualmente el 14/11/2026 con HTTP 200, sin evidencia de asignaciones efectivas ni validación global. Estos avances no completan la revisión visual de I00.3, R05F02 ni la accesibilidad global.
 
-La memoria académica está preparada y cerrada para la segunda entrega parcial del 20/11/2026, cuya presentación queda pendiente de confirmación. El esfuerzo de la memoria, el Gantt y la defensa se evalúa por separado de las estimaciones de diseño e implementación.
+El esfuerzo de la memoria, el Gantt y la defensa se evalúa por separado de las estimaciones de diseño e implementación. La segunda entrega parcial se registra en 1.1.
 
 ## 3. Estimación del esfuerzo de diseño previo
 
@@ -331,6 +331,8 @@ El resultado de I00.1 cubre React/Vite–Express y comunicación técnica local.
 Las 5 horas de I00.1 y las 6 de I00.2 expresan esfuerzo estimado por bloque, no dedicación real, plazo de ejecución ni capacidad temporal disponible. Sin dedicación acreditada no se calcula desviación de esfuerzo ni coste real, y no se reconstruyen fechas de sesiones individuales.
 
 La preparación posterior de [Sevilla](10_bitacora_de_desarrollo.md#datos-de-demostración--caferacer-sevilla) confirma y carga el primer local aprobado, con su cuenta y seis servicios. Se verifican reversión de la validación, persistencia, segunda ejecución sin duplicados y lectura SQL/HTTP/React con datos reales. La [ampliación de Málaga y Granada](10_bitacora_de_desarrollo.md#datos-de-demostración--catálogo-completo-de-establecimientos) completa el catálogo aprobado sin alterar Sevilla y añade verificaciones del conjunto, publicado en `0e5ef3f`. La integración aislada se verifica posteriormente en I01.5; permanece la revisión estética definitiva. No se crea un incremento nuevo ni se altera el desglose o se atribuye dedicación real a estas tareas.
+
+Después de la segunda entrega parcial se integra la optimización de Próximas actividades en `b16253e` y se incorpora el procesamiento WebP de I06.1. La [revisión posterior](10_bitacora_de_desarrollo.md#revisión-posterior-a-la-segunda-entrega-parcial) recoge la regresión local y la verificación de la migración en pruebas y Development. La actualización productiva permanece pendiente. Se conservan las estimaciones y la planificación inicial.
 
 ### 7.3. Riesgos y tratamiento de desviaciones
 

@@ -13,6 +13,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("contextual 
   let db, restore, pool, store, app, admin, manager, other;
   const ids = {}, users = [], files = [], sessions = new Set(), objects = new Map();
   const marker = `image-content-${randomUUID()}`, origin = "http://localhost:5173", password = "contraseña ficticia";
+  const optimized = `uploads/${randomUUID()}`;
   const storage = { read: vi.fn(async locator => {
     const bytes = objects.get(locator);
     return bytes ? new ReadableStream({ start(controller) { controller.enqueue(bytes); controller.close(); } }) : null;
@@ -57,10 +58,20 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("contextual 
       files.push(ids[format]);
     }
     ids.gpx = (await db.owner.query("INSERT INTO public.files(fil_file_kind,fil_storage_locator,fil_original_name,fil_mime_type,fil_size_bytes) VALUES ('gpx',$1,'test','application/gpx+xml',1) RETURNING fil_id", [marker + "gpx"])).rows[0].fil_id; files.push(ids.gpx);
+    const large = await sharp({ create: { width: 800, height: 400, channels: 3, background: "red" } }).webp().toBuffer();
+    const thumbnail = await sharp(large).resize(640).webp({ quality: 75 }).toBuffer();
+    const largePath = `${optimized}/large.webp`, thumbnailPath = `${optimized}/thumbnail.webp`;
+    objects.set(largePath, large); objects.set(thumbnailPath, thumbnail);
+    ids.optimized = (await db.owner.query(`INSERT INTO public.files
+      (fil_file_kind,fil_storage_locator,fil_original_name,fil_mime_type,fil_size_bytes,fil_width,fil_height,
+       fil_thumbnail_storage_locator,fil_thumbnail_size_bytes,fil_thumbnail_width,fil_thumbnail_height)
+      VALUES ('image',$1,'test','image/webp',$2,800,400,$3,$4,640,320) RETURNING fil_id`,
+    [largePath, large.length, thumbnailPath, thumbnail.length])).rows[0].fil_id;
+    files.push(ids.optimized);
     for (const est of [ids.one, ids.two]) await db.owner.query("INSERT INTO public.establishment_images(esi_est_id,esi_fil_id,esi_is_primary,esi_sort_order) VALUES ($1,$2,false,0)", [est, ids.png]);
     for (const route of [ids.routePublic, ids.routePrivate, ids.routeRetired]) await db.owner.query("INSERT INTO public.route_images(rti_rte_id,rti_fil_id,rti_is_primary,rti_sort_order) VALUES ($1,$2,false,0)", [route, ids.png]);
     for (const event of [ids.eventPublic, ids.eventPrivate]) {
-      for (const [file, order] of [[ids.png, 0], [ids.jpeg, 1], [ids.webp, 2], [ids.gpx, 3]])
+      for (const [file, order] of [[ids.png, 0], [ids.jpeg, 1], [ids.webp, 2], [ids.gpx, 3], [ids.optimized, 4]])
         await db.owner.query("INSERT INTO public.event_images(evi_evt_id,evi_fil_id,evi_is_primary,evi_sort_order) VALUES ($1,$2,false,$3)", [event, file, order]);
     }
     for (const ride of [ids.ridePublic, ids.ridePrivate]) await db.owner.query("INSERT INTO public.organized_ride_images(ori_ord_id,ori_fil_id,ori_is_primary,ori_sort_order) VALUES ($1,$2,false,0)", [ride, ids.png]);
@@ -89,13 +100,33 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("contextual 
       }
     } finally { restore?.(); await db?.close(); }
   }, 30000);
-  it("returns original bytes and headers for each supported image", async () => {
+  it("keeps the original MIME and bytes for legacy images when either variant is requested", async () => {
     for (const [format, mime] of [["jpeg", "image/jpeg"], ["png", "image/png"], ["webp", "image/webp"]]) {
       const response = await request(app).get(path(ids[format], "event", ids.eventPublic)).expect(200);
       expect(response.headers).toMatchObject({ "content-type": mime, "content-disposition": "inline", "cache-control": "no-store", "x-content-type-options": "nosniff" });
       expect(response.body).toEqual(objects.get(marker + format));
       expect(JSON.stringify(response.headers)).not.toContain(marker);
+      const thumbnail = await request(app).get(path(ids[format], "event", ids.eventPublic) + "&variant=thumbnail").expect(200);
+      expect(thumbnail.headers["content-type"]).toBe(mime);
+      expect(thumbnail.body).toEqual(response.body);
     }
+  });
+  it("streams the requested optimized WebP and never falls back when its object is missing", async () => {
+    const url = path(ids.optimized, "event", ids.eventPublic);
+    for (const variant of ["", "&variant=large", "&variant=thumbnail"]) {
+      const response = await request(app).get(url + variant).expect(200);
+      expect(response.headers).toMatchObject({ "content-type": "image/webp", "content-disposition": "inline",
+        "cache-control": "no-store", "x-content-type-options": "nosniff" });
+      expect(response.body).toEqual(objects.get(`${optimized}/${variant.endsWith("thumbnail") ? "thumbnail" : "large"}.webp`));
+    }
+    const reads = storage.read.mock.calls.length;
+    await request(app).get(path(ids.optimized, "event", ids.eventPrivate) + "&variant=thumbnail").expect(404);
+    await request(app).get(path(ids.optimized, "establishment", ids.one) + "&variant=thumbnail").expect(404);
+    expect(storage.read.mock.calls).toHaveLength(reads);
+    storage.read.mockResolvedValueOnce(null);
+    await request(app).get(url + "&variant=thumbnail").expect(404);
+    expect(storage.read.mock.calls).toHaveLength(reads + 1);
+    expect(storage.read.mock.lastCall[0]).toBe(`${optimized}/thumbnail.webp`);
   });
   it("serves each public context without session lookup, including cancelled or finished activities", async () => {
     const get = vi.spyOn(store, "get");
@@ -122,7 +153,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("contextual 
   });
   it("rechecks changed visibility and effective permissions on every request", async () => {
     await db.owner.query("UPDATE public.events SET evt_publication_status='withdrawn' WHERE evt_id=$1", [ids.eventPublic]);
-    try { await request(app).get(path(ids.png, "event", ids.eventPublic)).expect(404); await manager.get(path(ids.png, "event", ids.eventPublic)).expect(200); }
+    try {
+      const url = path(ids.optimized, "event", ids.eventPublic) + "&variant=thumbnail";
+      await request(app).get(url).expect(404); await manager.get(url).expect(200);
+    }
     finally { await db.owner.query("UPDATE public.events SET evt_publication_status='published' WHERE evt_id=$1", [ids.eventPublic]); }
     await db.owner.query("UPDATE public.routes SET rte_est_responsible_id=NULL WHERE rte_id=$1", [ids.routePrivate]);
     try { await manager.get(path(ids.png, "route", ids.routePrivate)).expect(404); } finally { await db.owner.query("UPDATE public.routes SET rte_est_responsible_id=$2 WHERE rte_id=$1", [ids.routePrivate, ids.one]); }
@@ -146,6 +180,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("contextual 
     for (const query of ["", "?resourceType=event", `?resourceType=event&resourceId=${ids.eventPublic}&resourceType=event`, "?resourceType=other&resourceId=1", "?resourceType=event&resourceId=01", "?resourceType=event&resourceId=1&extra=1"])
       await request(app).get(`/api/v1/images/${ids.png}/content${query}`).expect(400);
     await request(app).get(path("01", "event", ids.eventPublic)).expect(400);
+    for (const query of ["&variant=", "&variant=original", "&variant=large&variant=thumbnail"])
+      await request(app).get(path(ids.optimized, "event", ids.eventPublic) + query).expect(400);
     await request(app).get(`/api/v1/images/%ZZ/content?resourceType=event&resourceId=${ids.eventPublic}`).expect(400);
     expect(storage.read.mock.calls.length).toBe(before);
   });

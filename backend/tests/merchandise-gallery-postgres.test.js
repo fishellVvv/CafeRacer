@@ -86,6 +86,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("merchandise
   it("supports draft, publication, replacement and withdrawal while preserving file data", async () => {
     expect((await put(admin, [])).body).toEqual({ items: [] });
     const a = await upload(), b = await upload();
+    const storedBefore = new Map(objects);
     const entries = [{ fileId: a.fileId, associationProof: a.associationProof, isPrimary: false, sortOrder: 8 },
       { fileId: b.fileId, associationProof: b.associationProof, isPrimary: false, sortOrder: 2 }];
     expect((await put(admin, entries)).status).toBe(200);
@@ -102,15 +103,24 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("merchandise
     expect(managed.primaryImageFileId).toBe(b.fileId); expect(managed.images).toEqual(expected);
     expect((await put(admin, [])).status).toBe(422);
     expect((await put(admin, expected.map(image => ({ ...image, isPrimary: true })))).status).toBe(422);
-    await db.owner.query("UPDATE public.files SET fil_mime_type='application/pdf' WHERE fil_id=$1", [a.fileId]);
-    try { expect((await put(admin, expected)).status).toBe(422); }
-    finally { await db.owner.query("UPDATE public.files SET fil_mime_type='image/png' WHERE fil_id=$1", [a.fileId]); }
+    const { rows: [{ fil_id: legacyId }] } = await db.owner.query(`INSERT INTO public.files
+      (fil_file_kind,fil_storage_locator,fil_original_name,fil_mime_type,fil_size_bytes)
+      VALUES ('image',$1,'test','application/pdf',1) RETURNING fil_id`, [`${marker}-legacy`]);
+    files.push(legacyId);
+    const associationProof = createAssociationProof({ userId: ids.admin, fileId: legacyId, kind: "image",
+      targetType: "merchandise", targetId: ids.product }, secret);
+    expect((await put(admin, [expected[0], { ...expected[1], fileId: legacyId, associationProof }])).status).toBe(422);
     expect((await admin.get(path())).body).toEqual(managed);
     expect((await transition("withdraw")).status).toBe(200);
     expect((await admin.get(path())).body.images).toEqual(expected);
     expect((await put(admin, [])).body).toEqual({ items: [] });
-    const rows = (await db.owner.query("SELECT fil_storage_locator FROM public.files WHERE fil_id=ANY($1::bigint[])", [[a.fileId, b.fileId]])).rows;
-    expect(rows).toHaveLength(2); for (const row of rows) expect(objects.get(row.fil_storage_locator)).toEqual(png);
+    const rows = (await db.owner.query(`SELECT fil_storage_locator,fil_thumbnail_storage_locator
+      FROM public.files WHERE fil_id=ANY($1::bigint[])`, [[a.fileId, b.fileId]])).rows;
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(objects.get(row.fil_storage_locator)).toEqual(storedBefore.get(row.fil_storage_locator));
+      expect(objects.get(row.fil_thumbnail_storage_locator)).toEqual(storedBefore.get(row.fil_thumbnail_storage_locator));
+    }
   });
   it("checks proofs, types, duplicates, authorization and CSRF", async () => {
     const a = await upload(), entry = { fileId: a.fileId, isPrimary: true, sortOrder: 0, associationProof: a.associationProof };

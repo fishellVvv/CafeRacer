@@ -1,13 +1,13 @@
 import { pathToFileURL } from 'node:url';
-import { requestLimitVersion, verifyRequestLimitPrivileges } from "../request-limit-verification.js";
+import { verifyRequestLimitPrivileges } from "../request-limit-verification.js";
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { resolve } from 'node:path';
 import pg from 'pg';
 import { validateApplicationOperations } from '../../tests/db/app-privileges-validation.js';
-import { readPrivileges as readEffectivePrivileges, verifyPrivileges } from '../verification.js';
-import { migrationVersions, verifySessionPrivileges } from '../session-verification.js';
+import { readCatalog, readPrivileges as readEffectivePrivileges, verifyCatalog, verifyPrivileges } from '../verification.js';
+import { verifySessionPrivileges } from '../session-verification.js';
 
 async function main() {
   // Only this local test target is authorized. Neither PGDATABASE from backend/.env
@@ -72,7 +72,7 @@ async function main() {
       counts[table] = Number((await q(`SELECT count(*) AS n FROM public.${table}`))[0].n);
       assert.equal(counts[table], 0, `Unexpected data in ${table}; refusing fixture tests`);
     }
-    assert.deepEqual(await q('SELECT version FROM public.schema_migrations ORDER BY version'), actual.some(t => t.relname === 'request_rate_limits') ? [...migrationVersions, {version: requestLimitVersion}] : actual.some(t => t.relname === 'http_sessions') ? migrationVersions : migrationVersions.slice(0, 1));
+    verifyCatalog(await readCatalog(owner, tables));
     return counts;
   }
   async function readPrivileges() {

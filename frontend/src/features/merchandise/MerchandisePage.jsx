@@ -44,7 +44,7 @@ export default function MerchandisePage() {
         {!isError && data?.items.length > 0 && <ul className={styles.list} aria-label="Productos">
           {data.items.map(product => <li key={product.id} className={styles.card}><article>
             <MerchandiseImage key={product.primaryImageFileId} productId={product.id} fileId={product.primaryImageFileId}
-              alt={`Imagen principal de ${product.name}`} />
+              alt={`Imagen principal de ${product.name}`} variant="thumbnail" />
             <h3>{product.name}</h3><p>{categories[product.category]}</p><p>{formatPrice(product.priceEur)}</p>
             <Link className={styles.link} to={`/merchandising/${product.id}`} aria-label={`Ver producto: ${product.name}`}>Ver producto →</Link>
           </article></li>)}
