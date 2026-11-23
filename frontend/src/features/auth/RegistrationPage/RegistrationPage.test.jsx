@@ -33,7 +33,8 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     vi.stubGlobal("fetch", vi.fn()); page();
     expect(await screen.findByRole("heading", { name: "Crear una cuenta", level: 1 })).toBeVisible();
     expect(screen.getByRole("main")).toContainElement(screen.getByRole("form", { name: "Registro de usuario" }));
-    expect(screen.getByRole("link", { name: "Crear cuenta" })).toHaveAttribute("aria-current", "page");
+    const header = screen.getByRole("navigation", { name: "Navegación principal" }).closest("header");
+    expect(within(header).queryByRole("link", { name: "Crear cuenta" })).not.toBeInTheDocument();
     for (const [name, label] of Object.entries(labels)) {
       expect(screen.getByLabelText(label)).toBeRequired();
       expect(screen.getByLabelText(label)).toHaveAttribute("name", name);
@@ -161,7 +162,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     expect(fetch.mock.calls[1][0]).toBe("/api/v1/auth/csrf");
   });
 
-  it("reaches registration through client navigation in the mobile menu", async () => {
+  it("reaches registration from the login page through client navigation", async () => {
     vi.stubGlobal("fetch", vi.fn(async path => Response.json(path === "/api/v1/auth/session"
       ? { authenticated: false, user: null } : { items: [] })));
     window.history.replaceState(null, "", "/establecimientos"); page();
@@ -169,7 +170,9 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     const browser = userEvent.setup();
     const menu = screen.getByRole("button", { name: "Menú principal" });
     await browser.click(menu);
-    await browser.click(await within(menu.closest("header")).findByRole("link", { name: "Crear cuenta" }));
+    await browser.click(await within(menu.closest("header")).findByRole("link", { name: "Iniciar sesión" }));
+    expect(window.location.pathname).toBe("/iniciar-sesion");
+    await browser.click(await within(screen.getByRole("main")).findByRole("link", { name: "Crear una cuenta" }));
     expect(window.location.pathname).toBe("/registro"); expect(window.document).toBe(documentBefore);
     expect(await screen.findByRole("heading", { name: "Crear una cuenta" })).toBeVisible();
   });

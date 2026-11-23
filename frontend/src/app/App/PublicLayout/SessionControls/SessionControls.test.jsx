@@ -51,9 +51,13 @@ describe("L-01 shared session and visual logout", () => {
     client.setQueryData(["establishments", "list"], { items: [] });
     page(); expect(header().queryByRole("link", { name: "Iniciar sesión" })).not.toBeInTheDocument();
     await openAccount(); expect(header().getByRole("link", { name: "Mi cuenta" })).toBeVisible();
-    await logout(); expect(await screen.findByText("Sesión cerrada.")).toHaveFocus();
+    await logout();
+    const notice = await screen.findByText("Sesión cerrada.");
+    expect(notice.closest('[role="status"]')).toBeVisible();
+    expect(notice).not.toHaveFocus();
+    expect(header().queryByText("Sesión cerrada.")).not.toBeInTheDocument();
     expect(header().getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/iniciar-sesion");
-    expect(header().getByRole("link", { name: "Crear cuenta" })).toBeVisible();
+    expect(header().queryByRole("link", { name: "Crear cuenta", hidden: true })).not.toBeInTheDocument();
     expect(await screen.findByRole("form", { name: "Registro de usuario" })).toBeVisible();
     expect(screen.queryByText("Hola, Eva.")).not.toBeInTheDocument();
     expect(client.getQueryData(sessionKey)).toEqual(anonymous);

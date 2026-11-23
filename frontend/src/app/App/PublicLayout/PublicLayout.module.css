@@ -110,31 +110,20 @@
   display: block;
 }
 
-.navigation,
-.access {
-  display: flex;
-}
-
 .navigation {
+  display: flex;
   flex-direction: column;
 }
 
-.navigation .navLink {
+.dropdown .navLink {
   padding-inline: var(--space-12);
   text-decoration: none;
 }
 
-.navigation .navLink[aria-current="page"],
-.navigation .navLink:hover {
+.dropdown .navLink[aria-current="page"],
+.dropdown .navLink:hover {
   text-decoration: underline;
   text-underline-offset: var(--space-4);
-}
-
-.access {
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-8) var(--space-16);
-  padding: var(--space-8) var(--space-12) 0;
 }
 
 .account {
@@ -142,10 +131,6 @@
   justify-self: end;
   min-inline-size: 0;
   max-inline-size: 100%;
-}
-
-.accountName {
-  display: none;
 }
 
 .feedback {
@@ -165,13 +150,8 @@
     inline-size: 16.9375rem;
   }
 
-  .menuToggle,
-  .access .registration {
+  .menuToggle {
     display: none;
-  }
-
-  .accountName {
-    display: block;
   }
 
   .navigationPanel,
@@ -186,12 +166,6 @@
   }
 
   .navigation .navLink {
-    padding: 0;
-  }
-
-  .access {
-    grid-area: 1 / 3;
-    justify-self: end;
     padding: 0;
   }
 }

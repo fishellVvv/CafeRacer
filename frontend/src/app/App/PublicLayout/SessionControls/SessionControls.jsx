@@ -1,14 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
+import { useNotification } from "../../../NotificationProvider/useNotification.js";
 import { getCsrf } from "../../../../features/auth/auth.js";
 import { useSession } from "../../../../features/auth/useSession.js";
 import { anonymousSession, logoutSession, refreshSession, replaceSession, sessionKey } from "../../../../features/auth/session.js";
 import layout from "../PublicLayout.module.css";
 import styles from "./SessionControls.module.css";
 
+function AccountMark({ initial, avatar = false }) {
+  return <span className={`${styles.accountMark} ${avatar ? styles.avatar : ""}`} aria-hidden="true">
+    {initial ?? <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <circle cx="14" cy="10" r="4" />
+      <path d="M6 23a8 8 0 0 1 16 0" />
+    </svg>}
+  </span>;
+}
+
 export default function SessionControls({ children, navigationOpen, accountOpen, onToggleAccount, onCloseAccount }) {
   const location = useLocation();
+  const notify = useNotification();
   const privateEntry = /^\/(?:cuenta|admin|gestion|aparcamiento)(?:\/|$)/i.test(location.pathname);
   // Private page boundaries own their mandatory entry checks; the header only observes them.
   const session = useSession({ enabled: !privateEntry });
@@ -26,7 +37,7 @@ export default function SessionControls({ children, navigationOpen, accountOpen,
     if (lock.current) return;
     lock.current = true; setPending(true);
     try { await refreshSession(client); onCloseAccount(); setFeedback(null); }
-    catch { setFeedback({ error: true, text: "No se ha podido comprobar la sesión. Revisa la conexión." }); }
+    catch { setFeedback("No se ha podido comprobar la sesión. Revisa la conexión."); }
     finally { lock.current = false; setPending(false); }
   }
 
@@ -44,7 +55,7 @@ export default function SessionControls({ children, navigationOpen, accountOpen,
       }
       await replaceSession(client, anonymousSession);
       onCloseAccount();
-      if (!controller.signal.aborted) setFeedback({ error: false, text: "Sesión cerrada." });
+      if (!controller.signal.aborted) notify({ type: "success", message: "Sesión cerrada." });
     } catch (error) {
       if (controller.signal.aborted) {
         if (submitted) await replaceSession(client);
@@ -53,21 +64,21 @@ export default function SessionControls({ children, navigationOpen, accountOpen,
       if (error.uncertain) {
         await replaceSession(client);
         onCloseAccount();
-        setFeedback({ error: true, text: "No se ha podido confirmar el cierre. Comprueba el estado de la sesión antes de continuar." });
+        setFeedback("No se ha podido confirmar el cierre. Comprueba el estado de la sesión antes de continuar.");
       } else if (error.status === 403 || error.status === 401) {
         try {
           const current = await refreshSession(client);
           if (!current.authenticated) onCloseAccount();
-          setFeedback({ error: true, text: current.authenticated
+          setFeedback(current.authenticated
             ? "No se ha confirmado el cierre. Puedes solicitarlo de nuevo para comprobar la seguridad del envío."
-            : "La sesión ya no está activa." });
+            : "La sesión ya no está activa.");
         } catch {
           await replaceSession(client);
           onCloseAccount();
-          setFeedback({ error: true, text: "No se ha confirmado el cierre ni se ha podido comprobar la sesión." });
+          setFeedback("No se ha confirmado el cierre ni se ha podido comprobar la sesión.");
         }
       } else {
-        setFeedback({ error: true, text: "No se ha podido preparar el cierre de sesión. Revisa la conexión y vuelve a solicitarlo." });
+        setFeedback("No se ha podido preparar el cierre de sesión. Revisa la conexión y vuelve a solicitarlo.");
       }
     } finally {
       lock.current = false;
@@ -83,36 +94,40 @@ export default function SessionControls({ children, navigationOpen, accountOpen,
   return <>
     <div id="menu-principal" className={`${layout.dropdown} ${layout.navigationPanel} ${navigationOpen ? layout.menuOpen : ""}`}>
       {children}
-      {!user && <div className={layout.access}>
-        {session.known ? <>
-          <NavLink className={styles.accessButton} to="/iniciar-sesion">Iniciar sesión</NavLink>
-          <NavLink className={`${layout.navLink} ${layout.registration}`} to="/registro">Crear cuenta</NavLink>
-        </> : session.isPending || session.isFetching ? <span className={styles.waiting}>Comprobando acceso…</span>
-          : <button className={styles.accessButton} type="button" onClick={check} disabled={pending}>Comprobar acceso</button>}
-      </div>}
     </div>
-    {user && <div className={`${layout.account} ${styles.account}`}>
-      <button className={styles.accountButton} type="button" aria-label={name ? `Opciones de cuenta de ${name}` : "Opciones de cuenta"}
-        aria-expanded={accountOpen} aria-controls="opciones-cuenta" onClick={onToggleAccount}>
-        {name && <span className={`${layout.accountName} ${styles.accountName}`}>{name}</span>}
-        <span className={styles.avatar} aria-hidden="true">{name ? [...name][0].toLocaleUpperCase("es") :
-          <svg className={styles.userIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21a8 8 0 0 1 16 0" />
-          </svg>}
-        </span>
-      </button>
-      <div id="opciones-cuenta" className={`${layout.dropdown} ${styles.accountMenu}`} hidden={!accountOpen}>
-        <NavLink className={styles.accountOption} to="/cuenta" end>Mi cuenta</NavLink>
-        {canManage && <NavLink className={styles.accountOption} to="/gestion" end>Gestionar establecimiento</NavLink>}
-        {user.administrativeRole === "general_administrator" &&
-          <NavLink className={styles.accountOption} to="/admin" end>Administración general</NavLink>}
-        <button className={styles.accountOption} type="button" onClick={logout} disabled={pending || session.isFetching}>
-          {pending ? "Cerrando sesión…" : "Cerrar sesión"}
+    <div className={`${layout.account} ${styles.account}`}>
+      {user ? <>
+        <button className={styles.accessButton} type="button" aria-label={name ? `Opciones de cuenta de ${name}` : "Opciones de cuenta"}
+          aria-expanded={accountOpen} aria-controls="opciones-cuenta" onClick={onToggleAccount}>
+          <AccountMark initial={name ? [...name][0].toLocaleUpperCase("es") : undefined} avatar />
+          {name && <span className={styles.accessLabel}>{name}</span>}
         </button>
-      </div>
-    </div>}
-    {feedback && <p ref={message} tabIndex={-1} role={feedback.error ? "alert" : "status"}
-      className={`${layout.feedback} ${styles.feedback} ${feedback.error ? styles.error : styles.success}`}>{feedback.text}</p>}
+        <div id="opciones-cuenta" className={`${layout.dropdown} ${styles.accountMenu}`} hidden={!accountOpen}>
+          <NavLink className={layout.navLink} to="/cuenta" end>Mi cuenta</NavLink>
+          {canManage && <NavLink className={layout.navLink} to="/gestion" end>Gestionar establecimiento</NavLink>}
+          {user.administrativeRole === "general_administrator" &&
+            <NavLink className={layout.navLink} to="/admin" end>Administración general</NavLink>}
+          <button className={`${layout.navLink} ${styles.logoutOption}`} type="button" onClick={logout} disabled={pending || session.isFetching}>
+            {pending ? "Cerrando sesión…" : "Cerrar sesión"}
+          </button>
+        </div>
+      </> : session.known ? (
+        <NavLink className={styles.accessButton} to="/iniciar-sesion" aria-label="Iniciar sesión">
+          <AccountMark />
+          <span className={styles.accessLabel}>Iniciar sesión</span>
+        </NavLink>
+      ) : session.isPending || session.isFetching ? (
+        <span className={`${styles.accessButton} ${styles.waiting}`} role="status">
+          <AccountMark />
+          <span className={styles.waitingLabel}>Comprobando acceso…</span>
+        </span>
+      ) : (
+        <button className={`${styles.accessButton} ${styles.retry}`} type="button" onClick={check} disabled={pending} aria-label="Comprobar acceso">
+          <AccountMark />
+          <span className={styles.accessLabel}>Comprobar acceso</span>
+        </button>
+      )}
+    </div>
+    {feedback && <p ref={message} tabIndex={-1} role="alert" className={`${layout.feedback} ${styles.feedback}`}>{feedback}</p>}
   </>;
 }

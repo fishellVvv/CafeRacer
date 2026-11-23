@@ -1,0 +1,103 @@
+.viewport {
+  position: fixed;
+  z-index: 4;
+  inset-inline-end: max(var(--space-16), env(safe-area-inset-right));
+  inset-block-end: max(var(--space-16), env(safe-area-inset-bottom));
+  max-inline-size: min(26rem, calc(100% - 2 * var(--space-16)));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-24);
+  border: var(--stroke-default) solid var(--notice-border);
+  border-radius: var(--radius-8);
+  color: var(--notice-color);
+  background-color: var(--notice-background);
+  animation: enter var(--toast-transition) ease-out;
+}
+
+.toast[data-closing] {
+  animation: leave var(--toast-transition) ease-in forwards;
+}
+
+.toast[data-closing] .close {
+  pointer-events: none;
+}
+
+.success {
+  --notice-background: var(--color-success-background);
+  --notice-border: var(--color-success-border);
+  --notice-color: var(--color-success-text);
+}
+
+.info {
+  --notice-background: var(--color-info-background);
+  --notice-border: var(--color-info-border);
+  --notice-color: var(--color-info-text);
+}
+
+.error {
+  --notice-background: var(--color-error-background);
+  --notice-border: var(--color-error-border);
+  --notice-color: var(--color-error-text);
+}
+
+.icon,
+.close svg {
+  flex: none;
+  inline-size: var(--size-icon-status);
+  block-size: var(--size-icon-status);
+}
+
+.message {
+  min-inline-size: 0;
+  font-size: var(--font-size-status-title);
+  font-weight: var(--font-weight-semibold);
+}
+
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--size-control-40);
+  block-size: var(--size-control-40);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-4);
+  color: inherit;
+  background-color: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.close:hover {
+  background-color: var(--color-surface);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-12));
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateY(var(--space-12));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast[data-closing] {
+    animation: none;
+  }
+
+  .toast[data-closing] {
+    opacity: 0;
+  }
+}

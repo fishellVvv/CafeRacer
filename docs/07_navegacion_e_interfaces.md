@@ -626,11 +626,11 @@ Se define la estructura común de las áreas, coherente con las interfaces y rut
 
 ### 6.1. L-01 · Cabecera global compartida
 
-La cabecera global reúne la identidad de CafeRacer con enlace a Inicio y los accesos principales de 4.2: Establecimientos, Rutas, Agenda, Merchandising y Aparcamiento. Este último conduce a un servicio privado, sin hacer pública su disponibilidad. Ofrece registro e inicio de sesión cuando corresponda; para usuarios autenticados, «Mi cuenta» y la acción de cierre de sesión. Gestión se ofrece a gestores y administradores, y Administración general solo al administrador general. Un gestor sin asignación conserva el acceso informativo de `/gestion` definido en N-03, sin operaciones locales.
+La cabecera global reúne la identidad de CafeRacer con enlace a Inicio y los accesos principales de 4.2: Establecimientos, Rutas, Agenda, Merchandising y Aparcamiento. Este último conduce a un servicio privado, sin hacer pública su disponibilidad. Ofrece «Iniciar sesión» a visitantes y conserva el acceso al registro desde IF-12. Para usuarios autenticados, el menú de cuenta ofrece «Mi cuenta» y el cierre de sesión. Gestión se ofrece a gestores y administradores, y Administración general solo al administrador general. Un gestor sin asignación conserva el acceso informativo de `/gestion` definido en N-03, sin operaciones locales.
 
 Las opciones reflejan el estado autenticado y los permisos vigentes, sin sustituir la comprobación del backend. El cierre de sesión aplica REC-02 y AT-09; no añade una pantalla. Los criterios cromáticos se concretan en V-02 y la composición representativa en 11.2; la adaptación y las dimensiones de los controles reales se comprobarán al implementar.
 
-El control autenticado presenta nombre y avatar en escritorio y conserva el avatar en móvil. En hover y mientras el menú está abierto, el nombre utiliza Rust 300 y el avatar Rust 700 con inicial crema, sin fondo rectangular. La transición dura 200 ms y se desactiva con movimiento reducido; el contorno de foco permanece visible.
+El acceso a la cuenta comparte dimensiones y estilo en ambos estados. En escritorio mide 40 px de alto y muestra un icono de perfil con «Iniciar sesión» o un avatar cuadrado con el nombre. En móvil mide 48 × 48 px y muestra solo el icono o el avatar, en una caja de 28 × 28 px. Queda junto al botón del menú principal y fuera de su desplegable. El acceso conserva su nombre accesible y el indicador de foco.
 
 ### 6.2. L-02 · Layout público
 
@@ -902,7 +902,7 @@ Los mensajes incorporarán texto e icono: su significado nunca dependerá solame
 
 Los mensajes integrados permanecerán visibles mientras sean relevantes. Las notificaciones temporales o *toast* tendrán cierre manual y se situarán en la esquina inferior derecha en escritorio. Compartirán el lenguaje visual de los mensajes de estado de 7.8.3.
 
-Ubicación y comportamiento se adaptarán a pantallas pequeñas y requisitos de accesibilidad. La temporización concreta y los mecanismos de anuncio y foco quedan pendientes de concreción y verificación; no se adoptan ahora duraciones ni comportamientos adicionales.
+El cierre de sesión confirmado se comunica mediante una notificación flotante que no recibe el foco ni ocupa espacio en la cabecera. El patrón compartido presenta éxitos e información durante cuatro segundos y utiliza un anuncio no intrusivo. El cierre puede ser manual y la expiración se pausa mientras el control de cierre tiene el foco. Los errores que se presentan con este patrón no caducan automáticamente y tienen prioridad sobre las notificaciones temporales. Las validaciones, las advertencias que requieren intervención y los resultados inciertos permanecen en su contexto conforme a EI-01. La presentación se adapta al ancho disponible y a la preferencia de movimiento reducido.
 
 #### 7.8.5. Carga y ausencia de contenido
 
@@ -969,7 +969,7 @@ Aparcamiento presenta tres pasos en una lista ordenada y enlaza a `/aparcamiento
 
 **Estructura de información:** presentación estática de CafeRacer con una jerarquía editorial clara y accesos destacados a Establecimientos, Rutas, Agenda y Merchandising. Puede utilizar fotografía de alto impacto con texto legible y la identidad de V-01–V-04. El contenido corporativo no requiere un gestor de contenidos nuevo.
 
-**Controles y relaciones:** enlaces a los listados públicos y acceso a registro, autenticación y espacios autorizados mediante L-01. Los textos de los accesos deben corresponder a sus destinos reales; el alcance no incluye una sección social o de comunidad independiente.
+**Controles y relaciones:** enlaces a los listados públicos y acceso a la autenticación y a los espacios autorizados mediante L-01. El registro se alcanza desde IF-12. Los textos de los accesos deben corresponder a sus destinos reales; el alcance no incluye una sección social o de comunidad independiente.
 
 **Reutilización, estados y restricciones:** contenedores, encabezados, enlaces, botones de navegación y presentación de imágenes de 7.6. La composición admite recursos gráficos pendientes y diferencia el contenido editorial de cualquier dato dinámico autorizado. No introduce publicaciones de usuarios ni servicios adicionales. Referencias: CU-01 y R05F01.
 

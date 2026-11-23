@@ -1,5 +1,6 @@
 import { lazy } from "react";
 import { Route } from "react-router";
+import NotificationProvider from "../NotificationProvider/NotificationProvider.jsx";
 import NotFoundPage from "./NotFoundPage/NotFoundPage.jsx";
 import HomePage from "../../features/home/HomePage/HomePage.jsx";
 import PublicLayout from "./PublicLayout/PublicLayout.jsx";
@@ -44,7 +45,7 @@ const MerchandiseDetailPage = lazyRoute(() => import("../../features/merchandise
 export function routeElements() {
   return (
     <>
-      <Route element={<PublicLayout />}>
+      <Route element={<NotificationProvider><PublicLayout /></NotificationProvider>}>
         <Route index element={<HomePage />} />
         <Route path="/registro" element={<RegistrationPage />} />
         <Route path="/iniciar-sesion" element={<LoginPage />} />

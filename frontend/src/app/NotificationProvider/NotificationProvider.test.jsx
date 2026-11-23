@@ -1,0 +1,80 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import NotificationProvider from "./NotificationProvider.jsx";
+import { useNotification } from "./useNotification.js";
+
+function Actions() {
+  const notify = useNotification();
+  return <>
+    <button onClick={() => notify({ type: "success", message: "Éxito confirmado." })}>Éxito</button>
+    <button onClick={() => notify({ message: "Información temporal." })}>Información</button>
+    <button onClick={() => notify({ type: "error", message: "Ocurrió un error." })}>Error</button>
+  </>;
+}
+
+function mount() {
+  return render(<NotificationProvider><Actions /></NotificationProvider>);
+}
+
+const advance = ms => act(() => vi.advanceTimersByTime(ms));
+const send = name => fireEvent.click(screen.getByRole("button", { name }));
+const close = () => screen.getByRole("button", { name: "Cerrar notificación" });
+
+describe("transient and persistent notifications", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it.each([["Éxito", "Éxito confirmado."], ["Información", "Información temporal."]])("announces %s without taking focus and leaves after four seconds", (name, message) => {
+    mount();
+    const trigger = screen.getByRole("button", { name });
+    trigger.focus();
+    send(name);
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent(message);
+    expect(status).toHaveAttribute("aria-live", "polite");
+    expect(trigger).toHaveFocus();
+    advance(3999);
+    expect(status.closest("[data-closing]")).toBeNull();
+    advance(1);
+    expect(status.closest("[data-closing]")).not.toBeNull();
+    advance(200);
+    expect(screen.queryByText(message)).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("keeps errors until manual dismissal and announces them as alerts", () => {
+    mount();
+    send("Error");
+    const error = screen.getByRole("alert");
+    expect(error).toHaveTextContent("Ocurrió un error.");
+    send("Información");
+    advance(12000);
+    expect(error).toBeVisible();
+    fireEvent.click(close());
+    advance(200);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("pauses dismissal while the close button has focus and cleans a restarted timeout on unmount", () => {
+    const { unmount } = mount();
+    send("Éxito");
+    fireEvent.focusIn(close());
+    advance(8000);
+    expect(screen.getByRole("status")).toBeVisible();
+    fireEvent.focusOut(close());
+    expect(vi.getTimerCount()).toBe(1);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("clears the previous dismissal timer when replacing a notification during its exit", () => {
+    mount();
+    send("Éxito");
+    advance(4000);
+    send("Información");
+    advance(200);
+    expect(screen.getByRole("status")).toHaveTextContent("Información temporal.");
+    expect(vi.getTimerCount()).toBe(1);
+  });
+});
