@@ -41,10 +41,12 @@ for (const [name, viewport] of [["desktop", { width: 1440, height: 900 }], ["mob
     await list.locator(`a[href="/establecimientos/${full.est_id}"]`).click();
     await expect(page.getByRole("heading", { name: full.est_trade_name, level: 1 })).toBeVisible();
     await expect(page).toHaveURL(frontend.origin + `/establecimientos/${full.est_id}`);
-    for (const text of [full.est_description, full.est_opening_hours, full.est_contact_phone, full.est_contact_email, full.est_operational_notices]) await expect(page.getByText(text, { exact: true })).toBeVisible();
+    const hero = page.getByRole("region", { name: full.est_trade_name, exact: true });
+    await expect(hero.getByText(full.est_description, { exact: true })).toBeVisible();
+    for (const text of [full.est_opening_hours, full.est_contact_phone, full.est_contact_email, full.est_operational_notices]) await expect(page.getByText(text, { exact: true })).toBeVisible();
     const services = page.getByRole("list", { name: "Servicios del establecimiento" });
-    await expect(services.getByRole("heading")).toHaveText(["Barra", "Barra", "Terraza", fixtures.types.coffee.stp_name, "Lecturas"]);
-    await expect(services.getByText("No disponible", { exact: true })).toHaveCount(2);
+    await expect(services.getByRole("heading")).toHaveText(["Barra", "Terraza", "Lecturas"]);
+    await expect(services.getByText(/^(No )?disponible$/iu)).toHaveCount(0);
     const navigation = page.getByRole("navigation", { name: "Navegación principal", includeHidden: true });
     await expect(navigation.getByRole("link", { name: "Establecimientos", includeHidden: true })).toHaveAttribute("aria-current", "page");
     await page.evaluate(() => document.fonts.ready);
@@ -62,12 +64,12 @@ for (const [name, viewport] of [["desktop", { width: 1440, height: 900 }], ["mob
     expect(await page.evaluate(() => window.__i015Document)).toBe("same-document");
     await list.locator(`a[href="/establecimientos/${fixtures.venues.nulls.est_id}"]`).click();
     await expect(page.getByRole("heading", { name: fixtures.venues.nulls.est_trade_name, level: 1 })).toBeVisible();
-    for (const label of ["Horario", "Contacto", "Avisos del establecimiento"]) await expect(page.getByRole("heading", { name: label, exact: true })).toHaveCount(0);
+    for (const label of ["Horario", "Contacto", "Avisos del local"]) await expect(page.getByRole("heading", { name: label, exact: true })).toHaveCount(0);
     await expect(page.getByText(full.est_description, { exact: true })).toHaveCount(0);
-    await expect(page.getByText("No disponible", { exact: true })).toBeVisible();
+    await expect(page.getByText("No hay servicios disponibles para este establecimiento.")).toBeVisible();
     await page.getByRole("link", { name: /Volver a establecimientos/ }).click();
     await list.locator(`a[href="/establecimientos/${fixtures.venues.empty.est_id}"]`).click();
-    await expect(page.getByText("No hay servicios informados para este establecimiento.")).toBeVisible();
+    await expect(page.getByText("No hay servicios disponibles para este establecimiento.")).toBeVisible();
     for (const id of [fixtures.venues.inactive.est_id, "9223372036854775806"]) {
       await page.goto(frontend.origin + `/establecimientos/${id}`);
       await expect(page.getByRole("heading", { name: "Establecimiento no disponible" })).toBeVisible();

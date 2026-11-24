@@ -46,7 +46,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-02/03 th
   });
   describe("Committed test catalogue", () => {
     beforeAll(async () => { fixtures = await db.load(); });
-    it("Active list → matching BIGINT detail with unavailable services → cached list", async () => {
+    it("Active list → matching BIGINT detail with available services → cached list", async () => {
       const user = userEvent.setup(); renderPage();
       const list = await screen.findByRole("list", { name: "Establecimientos" });
       expect(within(list).getAllByRole("article")).toHaveLength(5);
@@ -57,11 +57,13 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-02/03 th
       await user.click(within(list).getAllByRole("link").find(a => a.getAttribute("href") === `/establecimientos/${full.est_id}`));
       expect(await screen.findByRole("heading", { name: full.est_trade_name, level: 1 })).toBeVisible();
       expect(window.location.pathname).toBe(`/establecimientos/${full.est_id}`);
-      for (const value of [full.est_description, full.est_opening_hours, full.est_contact_phone, full.est_contact_email, full.est_operational_notices]) expect(screen.getByText(value)).toBeVisible();
+      const hero = within(screen.getByRole("region", { name: full.est_trade_name }));
+      expect(hero.getByText(full.est_description)).toBeVisible();
+      for (const value of [full.est_opening_hours, full.est_contact_phone, full.est_contact_email, full.est_operational_notices]) expect(screen.getByText(value)).toBeVisible();
       const services = screen.getByRole("list", { name: "Servicios del establecimiento" });
-      expect(within(services).getAllByText("No disponible")).toHaveLength(2);
+      expect(within(services).queryByText(/^(No )?disponible$/iu)).not.toBeInTheDocument();
       expect(within(services).getAllByRole("heading").map(h => h.textContent))
-        .toEqual(["Barra", "Barra", "Terraza", fixtures.types.coffee.stp_name, "Lecturas"]);
+        .toEqual(["Barra", "Terraza", "Lecturas"]);
       await user.click(screen.getByRole("link", { name: /Volver a establecimientos/ }));
       expect(await screen.findByRole("list", { name: "Establecimientos" })).toBeVisible();
       expect(requests.filter(r => r.path === "/api/v1/establishments")).toHaveLength(2); // previous empty test + this mount
@@ -73,12 +75,12 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-02/03 th
       await screen.findByRole("heading", { name: fixtures.venues.full.est_trade_name, level: 1 });
       await navigate(`/establecimientos/${fixtures.venues.nulls.est_id}`);
       expect(await screen.findByRole("heading", { name: fixtures.venues.nulls.est_trade_name, level: 1 })).toBeVisible();
-      for (const name of ["Contacto", "Horario", "Avisos del establecimiento"]) expect(screen.queryByRole("heading", { name })).not.toBeInTheDocument();
+      for (const name of ["Contacto", "Horario", "Avisos del local"]) expect(screen.queryByRole("heading", { name })).not.toBeInTheDocument();
       expect(screen.queryByText(fixtures.venues.full.est_description)).not.toBeInTheDocument();
-      expect(screen.getByText("No disponible")).toBeVisible();
+      expect(screen.getByText("No hay servicios disponibles para este establecimiento.")).toBeVisible();
       expect(window.location.pathname).toBe("/establecimientos/9223372036854775807");
       await navigate(`/establecimientos/${fixtures.venues.empty.est_id}`);
-      expect(await screen.findByText("No hay servicios informados para este establecimiento.")).toBeVisible();
+      expect(await screen.findByText("No hay servicios disponibles para este establecimiento.")).toBeVisible();
       expect(screen.queryByRole("list", { name: "Servicios del establecimiento" })).not.toBeInTheDocument();
     });
     it("Persisted inactive and nonexistent routes have the same public unavailable state", async () => {

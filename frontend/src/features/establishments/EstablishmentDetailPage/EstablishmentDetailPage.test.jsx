@@ -8,6 +8,7 @@ import { makeEstablishmentDetail } from "../../../../tests/fixtures/establishmen
 
 const detail = makeEstablishmentDetail();
 const detailUrl = `/establecimientos/${detail.id}`;
+const parkingRoute = `/aparcamiento?establecimiento=${detail.id}`;
 let client;
 
 beforeEach(() => {
@@ -33,63 +34,132 @@ function problem(status) {
 
 describe("IF-03 with controlled HTTP responses", () => {
   it("shows a named loading state without invented information", async () => {
-    let resolve;
-    vi.stubGlobal("fetch", vi.fn().mockImplementation(() => new Promise(done => { resolve = done; })));
+    const pending = Promise.withResolvers();
+    vi.stubGlobal("fetch", vi.fn().mockReturnValueOnce(pending.promise).mockResolvedValue(Response.json({ items: [] })));
     renderPage();
     expect(await screen.findByText("Cargando establecimiento…")).toHaveAttribute("role", "status");
     expect(screen.getByRole("heading", { name: "Ficha del establecimiento" })).toBeVisible();
     expect(screen.queryByText("Disponible")).not.toBeInTheDocument();
-    resolve(Response.json(detail));
+    pending.resolve(Response.json(detail));
     expect(await screen.findByRole("heading", { level: 1, name: detail.tradeName })).toBeVisible();
   });
 
-  it("presents all public information and ordered services including unavailable and unnamed ones", async () => {
-    respond(); renderPage();
-    expect(await screen.findByRole("heading", { level: 1, name: detail.tradeName })).toBeVisible();
-    expect(screen.getByText(detail.description)).toBeVisible();
-    const visit = screen.getByRole("region", { name: "Planea tu visita" });
-    expect(within(visit).getByText(detail.address)).toBeVisible();
-    expect(within(visit).getByText(detail.openingHours)).toBeVisible();
-    expect(within(visit).getByText(detail.contactPhone)).toBeVisible();
-    expect(within(visit).getByText(detail.contactEmail)).toBeVisible();
-    expect(within(visit).getByText(detail.operationalNotices)).toBeVisible();
-    expect(within(visit).getByText(`Coordenadas: ${detail.latitude}, ${detail.longitude}`)).toBeVisible();
-    const services = screen.getByRole("list", { name: "Servicios del establecimiento" });
-    expect(within(services).getAllByRole("heading").map(h => h.textContent)).toEqual(["Barra de prueba", "Cafetería"]);
-    expect(within(services).getByText("Servicio de prueba")).toBeVisible();
-    expect(within(services).getByText("Disponible")).toBeVisible();
-    expect(within(services).getByText("No disponible")).toBeVisible();
-    expect(detail.services[1].name).toBeNull();
-    expect(screen.getByRole("link", { name: "Consultar aparcamiento" })).toHaveAttribute("href", `/aparcamiento?establecimiento=${detail.id}`);
-    expect(within(screen.getByRole("main")).queryByRole("link", { name: /mapa|agenda/i })).not.toBeInTheDocument();
+  it("presents public information and only available services in order, including unnamed ones", async () => {
+    const unavailable = { ...detail.services[1], name: "Servicio excluido" };
+    const unnamedAvailable = { ...detail.services[1], id: "3", available: true };
+    respond({ ...detail, services: [detail.services[0], unavailable, unnamedAvailable] }); renderPage();
+    const hero = within(await screen.findByRole("region", { name: detail.tradeName }));
+    expect(hero.getByRole("heading", { level: 1, name: detail.tradeName })).toBeVisible();
+    expect(hero.getByText(detail.description)).toBeVisible();
+    expect(hero.getByRole("link", { name: "Volver a establecimientos" })).toHaveAttribute("href", "/establecimientos");
+    expect(hero.getAllByRole("link")).toHaveLength(1);
+    expect(hero.queryByText(detail.address)).not.toBeInTheDocument();
+    const about = within(screen.getByRole("region", { name: "Más que un café" }));
+    expect(about.getByText(`En ${detail.tradeName} podrás disfrutar de la cultura de la moto en todas sus formas, con servicios como Cafetería.`)).toBeVisible();
+    expect(about.queryByText(detail.description)).not.toBeInTheDocument();
+    const visit = within(screen.getByRole("region", { name: "Planea tu visita" }));
+    expect(visit.getByText(detail.address, { selector: "address" })).toBeVisible();
+    expect(visit.getByText(detail.openingHours)).toBeVisible();
+    expect(visit.getByText("Teléfono:", { selector: "dt" })).toBeVisible();
+    expect(visit.getByText("Mail:", { selector: "dt" })).toBeVisible();
+    expect(visit.getByRole("link", { name: detail.contactPhone })).toHaveAttribute("href", `tel:${detail.contactPhone}`);
+    expect(visit.getByRole("link", { name: detail.contactEmail })).toHaveAttribute("href", `mailto:${detail.contactEmail}`);
+    expect(within(visit.getByRole("complementary", { name: "Avisos del local" })).getByText(detail.operationalNotices)).toBeVisible();
+    const map = visit.getByRole("link", { name: /^Ver en mapa/i });
+    const mapUrl = new URL(map.href);
+    expect(mapUrl.origin + mapUrl.pathname).toBe("https://www.google.com/maps/search/");
+    expect(mapUrl.searchParams.get("api")).toBe("1");
+    expect(mapUrl.searchParams.get("query")).toBe(`${detail.latitude},${detail.longitude}`);
+    expect(map).toHaveAttribute("target", "_blank");
+    expect(map).toHaveAttribute("rel", "noopener noreferrer");
+    const services = within(screen.getByRole("region", { name: "Qué encontrarás" }));
+    expect(services.getByText("Servicios del local")).toBeVisible();
+    const list = within(services.getByRole("list", { name: "Servicios del establecimiento" }));
+    const [named, unnamed] = list.getAllByRole("listitem");
+    expect([...named.children].map(element => element.textContent))
+      .toEqual(["Cafetería", "Barra de prueba", "Servicio de prueba"]);
+    expect([...unnamed.children].map(element => element.textContent)).toEqual(["Cafetería"]);
+    expect(services.queryByText(unavailable.name)).not.toBeInTheDocument();
+    expect(services.queryByText(/^(No )?disponible$/iu)).not.toBeInTheDocument();
+    expect(list.getAllByRole("heading").map(h => h.textContent)).toEqual(["Barra de prueba", "Cafetería"]);
+    expect(visit.queryByRole("link", { name: /aparcamiento/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
-  it("omits optional empty sections while keeping location and contextual empty services", async () => {
+  it.each([
+    { label: "Ver agenda", heading: "Próximas actividades", pathname: "/agenda", returnTo: null },
+    { label: "Consultar aparcamiento", heading: "Iniciar sesión", pathname: "/iniciar-sesion", returnTo: parkingRoute },
+  ])("opens the existing destination for $label from Sigue la ruta", async ({ label, heading, pathname, returnTo }) => {
+    vi.stubGlobal("fetch", vi.fn(async url => {
+      if (url === "/api/v1/auth/session") return Response.json({ authenticated: false, user: null });
+      return Response.json(url === `/api/v1/establishments/${detail.id}` ? detail : { items: [] });
+    }));
+    renderPage();
+    const section = await screen.findByRole("region", { name: "Sigue la ruta" });
+    expect(screen.getByRole("region", { name: "Planea tu visita" }).nextElementSibling).toBe(section);
+    expect(within(section).getByText("Descubre más")).toBeVisible();
+    const [agendaCard, parkingCard] = within(section).getAllByRole("article").map(card => within(card));
+    expect(agendaCard.getByRole("heading", { name: "La vida en CafeRacer" })).toBeVisible();
+    expect(agendaCard.getByText("Conoce los eventos y las salidas de la franquicia")).toBeVisible();
+    expect(agendaCard.getByRole("link", { name: "Ver agenda" })).toHaveAttribute("href", "/agenda");
+    expect(parkingCard.getByRole("heading", { name: "Aparcamiento para motos" })).toBeVisible();
+    expect(parkingCard.getByText("Consulta el servicio de aparcamiento desde tu cuenta")).toBeVisible();
+    expect(parkingCard.getByRole("link", { name: "Consultar aparcamiento" })).toHaveAttribute("href", parkingRoute);
+    await userEvent.setup().click(within(section).getByRole("link", { name: label }));
+    expect(await screen.findByRole("heading", { level: 1, name: heading })).toBeVisible();
+    expect(window.location.pathname).toBe(pathname);
+    expect(new URLSearchParams(window.location.search).get("returnTo")).toBe(returnTo);
+  });
+
+  it.each([
+    { state: "empty", services: [] },
+    { state: "unavailable", services: [detail.services[1]] },
+  ])("omits optional sections and shows the empty state when services are $state", async ({ services }) => {
     respond(makeEstablishmentDetail({ description: null, openingHours: null, contactPhone: null,
-      contactEmail: null, operationalNotices: null, services: [] })); renderPage();
+      contactEmail: null, operationalNotices: null, services })); renderPage();
     await screen.findByRole("heading", { level: 1, name: detail.tradeName });
-    expect(screen.queryByRole("heading", { name: "Sobre el establecimiento" })).not.toBeInTheDocument();
-    for (const name of ["Horario", "Contacto", "Avisos del establecimiento"]) {
+    expect(within(screen.getByRole("region", { name: detail.tradeName })).queryByRole("paragraph")).not.toBeInTheDocument();
+    const about = within(screen.getByRole("region", { name: "Más que un café" }));
+    expect(about.getByText(`En ${detail.tradeName} podrás disfrutar de la cultura de la moto en todas sus formas.`)).toBeVisible();
+    for (const name of ["Horario", "Contacto", "Avisos del local"]) {
       expect(screen.queryByRole("heading", { name })).not.toBeInTheDocument();
     }
-    expect(screen.getByText("No hay servicios informados para este establecimiento.")).toBeVisible();
+    const visit = within(screen.getByRole("region", { name: "Planea tu visita" }));
+    expect(visit.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(visit.queryByRole("separator")).not.toBeInTheDocument();
+    expect(screen.getByText("No hay servicios disponibles para este establecimiento.")).toBeVisible();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
     expect(screen.queryByText(/null|undefined/)).not.toBeInTheDocument();
   });
 
-  it("can show email alone without an empty phone label", async () => {
-    respond(makeEstablishmentDetail({ contactPhone: null })); renderPage();
-    await screen.findByRole("heading", { level: 1, name: detail.tradeName });
-    expect(screen.getByText(detail.contactEmail)).toBeVisible();
-    expect(screen.queryByText("Teléfono")).not.toBeInTheDocument();
+  it.each([
+    { field: "contactPhone", label: "Teléfono:", otherValue: detail.contactEmail, href: `mailto:${detail.contactEmail}` },
+    { field: "contactEmail", label: "Mail:", otherValue: "+34 (910) 000-000", href: "tel:+34910000000" },
+  ])("omits the empty $field field and links the available contact", async ({ field, label, otherValue, href }) => {
+    respond(makeEstablishmentDetail({ contactPhone: "+34 (910) 000-000", [field]: null })); renderPage();
+    const visit = within(await screen.findByRole("region", { name: "Planea tu visita" }));
+    expect(visit.queryByText(label)).not.toBeInTheDocument();
+    expect(visit.getByRole("link", { name: otherValue })).toHaveAttribute("href", href);
   });
 
-  it("renders public text safely instead of interpreting HTML", async () => {
-    const text = "<script>private-marker</script>";
+  it("preserves stored address lines, closed days and the full text of notices in order", async () => {
+    const address = "Dirección de prueba A\nMunicipio de prueba";
+    const openingHours = "Lunes a viernes: 10:00–18:00\nSábado y domingo: cerrado";
+    const operationalNotices = "Primer aviso.\n\nSegundo aviso, con más información.\nTercer aviso.";
+    respond(makeEstablishmentDetail({ address, openingHours, operationalNotices })); renderPage();
+    const visit = within(await screen.findByRole("region", { name: "Planea tu visita" }));
+    expect(visit.getByText("Dirección de prueba A Municipio de prueba").textContent).toBe(address);
+    expect(visit.getByText(/sábado y domingo: cerrado/i).textContent).toBe(openingHours);
+    const notices = within(visit.getByRole("complementary", { name: "Avisos del local" }));
+    expect(notices.getByRole("paragraph").textContent).toBe(operationalNotices);
+  });
+
+  it("renders the complete multiline public description safely as text", async () => {
+    const text = "<script>private-marker</script>\n\nSegunda línea completa.";
     respond(makeEstablishmentDetail({ description: text })); renderPage();
-    expect(await screen.findByText(text)).toBeVisible();
+    const hero = await screen.findByRole("region", { name: detail.tradeName });
+    expect(within(hero).getByRole("paragraph").textContent).toBe(text);
     expect(document.querySelector("script")).toBeNull();
   });
 

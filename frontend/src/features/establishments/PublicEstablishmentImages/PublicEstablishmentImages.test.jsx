@@ -30,13 +30,15 @@ function setup({ path = "/establecimientos", items = images, handler, prepare } 
 const detailPath = `/establecimientos/${first.id}`;
 const src = fileId => `/api/v1/images/${fileId}/content?resourceType=establishment&resourceId=${first.id}`;
 
-it("mantiene marcadores en tarjetas y ficha para una galería vacía y comparte la consulta", async () => {
+it("mantiene los marcadores del listado y la presentación de la ficha con una galería vacía", async () => {
   const fetch = setup({ items: [] });
   await screen.findByRole("list", { name: "Establecimientos" });
   await waitFor(() => expect(client.getQueryState(publicImagesKey("establishment", first.id)).status).toBe("success"));
   expect(screen.getAllByText("Sin imagen")).toHaveLength(2);
   await userEvent.setup().click(screen.getByRole("link", { name: `Ver establecimiento: ${first.tradeName}` }));
-  expect(await screen.findByText("Imágenes no disponibles")).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Más que un café" })).toBeVisible();
+  expect(screen.queryByRole("region", { name: `Imágenes de ${first.tradeName}` })).not.toBeInTheDocument();
+  expect(screen.getByRole("region", { name: first.tradeName }).querySelector("picture img")).toBeNull();
   expect(screen.queryByRole("img")).not.toBeInTheDocument(); expect(fetch.mock.calls.filter(([url]) => url === base)).toHaveLength(1);
 });
 
@@ -45,12 +47,19 @@ it.each([true, false])("elige la principal cuando existe (%s) y conserva el orde
   expect(await screen.findByRole("img")).toHaveAttribute("src", src(principal ? "8" : images[0].fileId) + "&variant=thumbnail");
   expect(screen.getByRole("img")).toHaveAttribute("alt", `${principal ? "Imagen principal" : "Imagen"} de ${first.tradeName}`);
   const user = userEvent.setup(); await user.click(screen.getByRole("link", { name: `Ver establecimiento: ${first.tradeName}` }));
-  const gallery = within(await screen.findByRole("list", { name: `Imágenes de ${first.tradeName}` }));
-  expect(gallery.getAllByRole("img").map(image => image.getAttribute("src"))).toEqual(items.map(image => src(image.fileId)));
-  expect(gallery.getAllByRole("img").map(image => image.getAttribute("alt"))).toEqual([
-    `Imagen 1 de ${first.tradeName}`, `${principal ? "Imagen principal" : "Imagen 2"} de ${first.tradeName}`,
+  const gallery = await screen.findByRole("list", { name: `Imágenes de ${first.tradeName}` });
+  const background = screen.getByRole("region", { name: first.tradeName }).querySelector("picture img");
+  if (principal) {
+    expect(background).toHaveAttribute("src", src("8"));
+    expect(background).toHaveAttribute("alt", "");
+  } else {
+    expect(background).toBeNull();
+  }
+  const photos = [...gallery.querySelectorAll("img")];
+  expect(photos.map(image => image.getAttribute("src"))).toEqual((principal ? [...items].reverse() : items).map(image => src(image.fileId)));
+  expect(photos.map(image => image.getAttribute("alt"))).toEqual([
+    `${principal ? "Imagen principal" : "Imagen 1"} de ${first.tradeName}`, `Imagen 2 de ${first.tradeName}`,
   ]);
-  expect(gallery.queryByText("Imagen principal")).toBe(principal ? gallery.getByText("Imagen principal") : null);
   expect(fetch.mock.calls.filter(([url]) => url === base)).toHaveLength(1);
   await user.click(screen.getByRole("link", { name: /Volver a establecimientos/u }));
   expect(await screen.findByRole("heading", { name: first.tradeName })).toBeVisible();
@@ -88,9 +97,12 @@ it("un fallo de fotografía mantiene enlaces y proximidad y permite recuperarla 
   expect(screen.getByRole("button", { name: "Buscar cerca de mí" })).toBeEnabled();
   await userEvent.setup().click(screen.getByRole("link", { name: `Ver establecimiento: ${first.tradeName}` }));
   expect(await screen.findByRole("img", { name: `Imagen principal de ${first.tradeName}` })).toHaveAttribute("src", src("8"));
-  const firstImage = screen.getByRole("img", { name: `Imagen 1 de ${first.tradeName}` }); fireEvent.error(firstImage);
-  expect(firstImage).not.toBeInTheDocument(); expect(screen.getByRole("img", { name: `Imagen principal de ${first.tradeName}` })).toBeVisible();
+  await userEvent.setup().click(screen.getByRole("button", { name: "Ver fotografía siguiente" }));
+  const firstImage = screen.getByRole("img", { name: `Imagen 2 de ${first.tradeName}` }); fireEvent.error(firstImage);
+  expect(firstImage).not.toBeInTheDocument();
   expect(screen.getByText("Sin imagen")).toBeVisible();
+  await userEvent.setup().click(screen.getByRole("button", { name: "Ver fotografía anterior" }));
+  expect(screen.getByRole("img", { name: `Imagen principal de ${first.tradeName}` })).toBeVisible();
 });
 
 it.each([404, 503])("recupera una consulta de imágenes fallida (%i) al cambiar de vista", async status => {
@@ -103,16 +115,26 @@ it.each([404, 503])("recupera una consulta de imágenes fallida (%i) al cambiar 
 });
 
 it("muestra imágenes aunque no exista descripción del establecimiento", async () => {
-  setup({ path: detailPath, handler: url => url === `/api/v1/establishments/${first.id}` ? Response.json({ ...first, description: null }) : null });
+  const fetch = setup({ path: detailPath, handler: url => url === `/api/v1/establishments/${first.id}` ? Response.json({ ...first, description: null }) : null });
   expect(await screen.findByRole("list", { name: `Imágenes de ${first.tradeName}` })).toBeVisible();
-  expect(screen.queryByRole("heading", { name: "Sobre el establecimiento" })).not.toBeInTheDocument();
+  const hero = screen.getByRole("region", { name: first.tradeName });
+  const background = hero.querySelector("picture img");
+  expect(background).toHaveAttribute("src", src("8"));
+  expect(fetch.mock.calls.filter(([url]) => url === base)).toHaveLength(1);
+  fireEvent.error(background);
+  expect(background).toHaveAttribute("hidden");
+  expect(within(hero).getByRole("heading", { name: first.tradeName })).toBeVisible();
+  expect(screen.getByRole("img", { name: `Imagen principal de ${first.tradeName}` })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Más que un café" })).toBeVisible();
 });
 
 it("retira imágenes cacheadas si una actualización de asociaciones confirma un 404", async () => {
   let inactive = false; setup({ path: detailPath, handler: url => url === base && inactive ? problem(404) : null });
   await screen.findByRole("img", { name: `Imagen principal de ${first.tradeName}` }); inactive = true;
   await act(async () => { await client.invalidateQueries({ queryKey: publicImagesKey("establishment", first.id) }); });
-  await waitFor(() => expect(screen.queryAllByRole("img")).toHaveLength(0)); expect(screen.getByText("Imágenes no disponibles")).toBeVisible();
+  await waitFor(() => expect(screen.queryAllByRole("img")).toHaveLength(0));
+  expect(screen.queryByRole("region", { name: `Imágenes de ${first.tradeName}` })).not.toBeInTheDocument();
+  expect(screen.getByRole("region", { name: first.tradeName }).querySelector("picture img")).toBeNull();
   expect(screen.getByRole("heading", { level: 1, name: first.tradeName })).toBeVisible();
 });
 

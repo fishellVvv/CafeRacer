@@ -1,20 +1,35 @@
 .navigation {
   padding-block: var(--space-24) var(--space-8);
   padding-inline: max(var(--page-gutter), calc((100% - var(--container-wide)) / 2));
-  background-color: var(--color-background);
 }
 
 .backLink {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-8);
   min-block-size: var(--size-control-48);
   color: var(--color-text-secondary);
   font-size: var(--font-size-action);
-  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  text-decoration: none;
   text-underline-offset: var(--space-4);
 }
 
-.backLink:hover { color: var(--color-text-primary); }
+.backLink::before {
+  content: "";
+  flex: none;
+  inline-size: var(--size-icon-auxiliary);
+  block-size: var(--size-icon-auxiliary);
+  background-color: currentColor;
+  mask: url("/images/icons/arrow-right.svg") center / contain no-repeat;
+  transform: rotate(180deg);
+}
+
+.backLink:hover {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+}
+
 .status { min-block-size: var(--space-24); color: var(--color-text-secondary); }
 
 .announcement {

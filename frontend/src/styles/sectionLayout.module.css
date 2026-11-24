@@ -1,4 +1,14 @@
+.section,
+.adjacentSection {
+  padding-block:
+    var(--section-padding-start, var(--section-padding))
+    var(--section-padding-end, var(--section-padding));
+}
+
 .section {
-  padding-block: var(--space-32);
-  background-color: var(--color-body);
+  --section-padding: var(--section-spacing, var(--space-32));
+}
+
+.adjacentSection {
+  --section-padding: calc(var(--section-spacing, var(--space-32)) / 2);
 }

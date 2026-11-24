@@ -20,15 +20,25 @@
   background-color: var(--color-accent);
 }
 
-.heading {
-  color: var(--color-text-display);
+.heading,
+.secondaryTitle {
   font-family: var(--font-family-heading);
-  font-weight: var(--font-weight-bold);
   line-height: var(--line-height-heading);
   text-transform: uppercase;
+}
+
+.heading {
+  color: var(--color-text-display);
+  font-weight: var(--font-weight-bold);
 }
 
 .sectionTitle {
   composes: heading;
   font-size: var(--font-size-section);
+}
+
+.secondaryTitle {
+  color: var(--color-accent-text);
+  font-size: var(--font-size-introduction);
+  font-weight: var(--font-weight-regular);
 }

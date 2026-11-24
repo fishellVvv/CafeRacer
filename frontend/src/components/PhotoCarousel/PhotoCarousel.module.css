@@ -1,0 +1,120 @@
+.available {
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+
+.carousel {
+  --control-inset: clamp(0px, (100% - 2 * var(--size-control-48)) / 2, var(--space-12));
+
+  position: relative;
+  inline-size: var(--window-width, 100%);
+  max-inline-size: 100%;
+  margin-inline: auto;
+}
+
+.carousel[data-paired] { margin-inline-end: 0; }
+
+.viewport {
+  block-size: var(--size-card-feature-height);
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+
+.track {
+  display: flex;
+  block-size: 100%;
+  gap: min(var(--space-24), 50cqi);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translate3d(calc(-1 * var(--track-offset, 0px)), 0, 0);
+}
+
+.slide {
+  flex: none;
+  inline-size: var(--slide-width, 0px);
+  min-inline-size: 0;
+}
+
+.track .slide > * {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.track .slide img {
+  min-block-size: 0;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .carousel[data-animate],
+  .carousel[data-animate] .track,
+  .carousel[data-animate] .slide {
+    transition-duration: 400ms;
+    transition-timing-function: ease-in-out;
+  }
+
+  .carousel[data-animate],
+  .carousel[data-animate] .slide { transition-property: inline-size; }
+  .carousel[data-animate] .track { transition-property: transform; }
+}
+
+.control {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  inline-size: var(--size-control-48);
+  block-size: var(--size-control-48);
+  padding: 0;
+  border: var(--stroke-default) solid transparent;
+  border-radius: var(--radius-24);
+  color: var(--color-text-primary);
+  background-color: transparent;
+  filter: drop-shadow(0 0 var(--space-4) #000) drop-shadow(0 var(--stroke-default) var(--stroke-default) #000);
+  transition: background-color 200ms ease, border-color 200ms ease;
+  cursor: pointer;
+}
+
+.control:focus-visible {
+  border-color: var(--color-border);
+  background-color: var(--color-button-secondary);
+  filter: none;
+}
+
+@media (hover: hover) {
+  .control:hover {
+    border-color: var(--color-border);
+    background-color: var(--color-button-secondary-hover);
+    filter: none;
+  }
+}
+
+.control::before {
+  content: "";
+  inline-size: var(--size-icon-action);
+  block-size: var(--size-icon-action);
+  background-color: currentColor;
+  mask: url("/images/icons/arrow-right.svg") center / contain no-repeat;
+}
+
+.previous { inset-inline-start: var(--control-inset); }
+.previous::before { transform: rotate(180deg); }
+.next { inset-inline-end: var(--control-inset); }
+
+.announcement {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control { transition: none; }
+}

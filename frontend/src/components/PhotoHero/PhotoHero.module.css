@@ -8,6 +8,10 @@
   margin-inline: auto;
 }
 
+.beforeTitle {
+  margin-block-end: var(--space-16);
+}
+
 .title {
   max-inline-size: 100%;
   margin-block-end: var(--space-24);
@@ -28,9 +32,11 @@
   max-inline-size: 38ch;
   font-size: var(--font-size-introduction);
   color: var(--color-text-secondary);
+  white-space: pre-wrap;
 }
 
 @media (min-width: 48rem) {
+  .beforeTitle,
   .title,
   .introduction {
     text-shadow: 0 0 8px rgb(0 0 0 / 50%);

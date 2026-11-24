@@ -5,7 +5,6 @@
 
 .proximity {
   padding-block: var(--space-24);
-  background-color: var(--color-body);
 }
 
 .results {

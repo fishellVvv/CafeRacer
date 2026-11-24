@@ -4599,6 +4599,8 @@ Los ajustes con motivos `correction`, `promotion` y `other` y las transferencias
 
 ### 4.5 Establecimientos y datos de demostración
 
+El rediseño posterior de IF-03 y sus verificaciones locales para R05F02T03P02–P03 se recogen en la [bitácora](10_bitacora_de_desarrollo.md#revisión-del-rediseño-de-if-03), sin ampliar la cobertura histórica de PostgreSQL.
+
 Los datos de Sevilla, Málaga y Granada y el [catálogo común de nueve tipos y dieciocho servicios](01_contexto_y_alcance.md#584-catálogo-común-de-los-tres-establecimientos) están confirmados y cargados en desarrollo, con comprobaciones SQL/API/React puntuales. No se reabren requisitos, funciones ni pruebas RFTP; esta carga no declara completa la integración de I01.5. Permanecen pendientes:
 
 - imágenes y recursos adicionales de demostración todavía no aprobados

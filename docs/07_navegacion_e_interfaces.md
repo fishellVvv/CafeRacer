@@ -185,7 +185,7 @@ CU-11, CU-12 y CU-15 reutilizan las fichas públicas según 3.4; no se crean ver
 | Funcionalidad o acción | Integración acordada | Casos de uso | Funciones RFTP principales |
 | --- | --- | --- | --- |
 | Localizar el establecimiento más cercano | En la consulta de establecimientos (IF-02), con resultado y acceso a IF-03; sin pantalla independiente. Solo se solicita autorización de geolocalización al activar la función y se conserva la consulta manual. | CU-01, CU-02 | R05F02, R05F06 |
-| Consultar servicios de un establecimiento | Tipo y disponibilidad en IF-02, con información completa integrada en la ficha general IF-03. | CU-01 | R05F02 |
+| Consultar servicios de un establecimiento | Tipo y disponibilidad en IF-02. IF-03 muestra el detalle de los servicios disponibles. | CU-01 | R05F02 |
 | Buscar y filtrar merchandising | En IF-09, mediante búsqueda por nombre y filtro por categoría. | CU-05 | R11F04 |
 | Presentar el resultado del registro | Asociado a IF-11, con confirmación o errores; no se ha acordado una pantalla independiente de confirmación. | CU-06 | R01F01 |
 | Cerrar sesión | Acción sobre la sesión autenticada, sin pantalla específica; integrada en la cabecera global según L-01, con presentación concreta pendiente. | CU-07 | R02F02 |
@@ -738,9 +738,9 @@ Los 39 valores y su numeración se conservan íntegros en [`palette.css`](../fro
 
 La tabla resume responsabilidades y alias comprobados; el catálogo completo permanece en la fuente Figma. La traducción a CSS verificará su uso real, legibilidad y contraste. Si una combinación presenta problemas, se registrará la necesidad de revisarla durante la implementación, sin cambiar unilateralmente la paleta aprobada.
 
-La interfaz utilizará colores sólidos en fondos, tarjetas, superficies y botones. Los héroes fotográficos de Inicio y Establecimientos y las tarjetas de exploración de Inicio incorporan capas degradadas sobre las fotografías para favorecer la lectura. Las fotografías y los recursos gráficos propios conservarán su tratamiento correspondiente. Esta decisión no modifica los valores de la paleta.
+La interfaz utiliza colores sólidos en fondos, tarjetas, superficies y botones. Los héroes fotográficos, la sección editorial de Merchandising y las tarjetas de exploración de Inicio conservan su tratamiento fotográfico para favorecer la lectura.
 
-Los fondos generales serán marino y grafito azulado; paneles y tarjetas se diferenciarán tonalmente, reforzando sus límites cuando sea necesario. Titulares y textos principales utilizarán crema o blanco cálido; la información secundaria deberá seguir siendo legible.
+Las secciones convencionales de las páginas públicas dejan visible el azul corporativo de los [estilos base](../frontend/src/styles/base.css), definido por el token `--color-body` (Acero 850). El espaciado y la jerarquía del contenido separan las secciones. Paneles, tarjetas y controles conservan sus propias superficies. Titulares y textos principales utilizan crema o blanco cálido y la información secundaria mantiene su tratamiento de contraste.
 
 Las acciones principales tendrán relleno crema y texto oscuro. Las secundarias usarán superficies oscuras, bordes y textos con contraste suficiente. El rojo teja se reservará para pequeños iconos, líneas, etiquetas o motivos puntuales: no será dominante ni el estilo habitual de los botones principales. El acero azulado servirá de apoyo, sin asumir que cualquier uso como borde o texto tiene contraste suficiente.
 
@@ -1008,11 +1008,23 @@ IF-02 abre con el [hero compartido con Inicio](../frontend/src/components/PhotoH
 
 | Interfaz | Grupos de información y acciones |
 | --- | --- |
-| IF-03 · Establecimiento | Descripción, dirección y ubicación, horarios, contacto, avisos y servicios con su disponibilidad informativa; acceso a IF-18 con establecimiento preseleccionado cuando corresponda. |
+| IF-03 · Establecimiento | Descripción, dirección y ubicación, horarios, contacto, avisos y servicios disponibles. |
 | IF-05 · Ruta | Descripciones y características disponibles, salida, intermedios y llegada en orden, imágenes y descarga GPX cuando exista y se autorice. |
 | IF-07 · Evento | Establecimiento, fechas, descripción y modalidad; capacidad, inscripción y coste solo cuando sea reservable. Acción de reserva y confirmación cuando procedan. |
 | IF-08 · Salida | Establecimiento, fechas, encuentro, condiciones, inscripción, capacidad y coste, junto al recorrido asociado; reserva sujeta a membresía y GPX independiente cuando esté disponible. |
 | IF-10 · Producto | Descripción, categoría, imágenes, precio en euros con IVA incluido y características opcionales; aviso de consulta presencial de disponibilidad. |
+
+IF-03 reutiliza el [hero fotográfico de Inicio e IF-02](../frontend/src/components/PhotoHero/PhotoHero.jsx) con el enlace de retorno, el nombre comercial y la descripción completa cuando está informada. Usa como fondo la imagen principal de la galería en [variante grande](api/b11_archivos_e_imagenes.md#api-268--entrega-de-imágenes) y aplica el fondo de reserva cuando no hay principal o falla su carga.
+
+«Más que un café» presenta el nombre comercial y enumera una vez cada tipo de servicio disponible. La galería comparte la consulta pública de imágenes con el hero y usa la variante grande. La principal se sitúa primero y las demás mantienen el orden de la galería. El [carrusel compartido](../frontend/src/components/PhotoCarousel/PhotoCarousel.jsx) desplaza la pista una foto por acción, muestra dos a partir de 64 rem y una en anchuras menores. Las flechas aparecen cuando se puede avanzar o retroceder. Se admite la navegación por teclado y mediante gestos horizontales y se respeta la preferencia de movimiento reducido.
+
+«Qué encontrarás» muestra únicamente los servicios con `available: true`, en el orden de la respuesta pública. Las tarjetas contienen el tipo, el nombre y la descripción cuando están informados. Si el servicio carece de nombre propio, su tipo ocupa el título. Si no hay servicios disponibles, se muestra un estado vacío.
+
+«Planea tu visita» presenta la ubicación, el horario descriptivo y el contacto en bloques de texto sobre el fondo común. El enlace externo «Ver en mapa» utiliza las coordenadas públicas del local. El horario y los avisos respetan el texto y los saltos de línea almacenados. El teléfono y el correo disponibles enlazan mediante `tel:` y `mailto:`. «Avisos del local» y su separador se muestran únicamente cuando hay contenido publicado.
+
+«Sigue la ruta» cierra IF-03 con dos tarjetas de acceso contextual sobre el fondo común. «Ver agenda» lleva a `/agenda` y «Consultar aparcamiento» abre `/aparcamiento` con el establecimiento de la ficha preseleccionado conforme a 4.6. La consulta de aparcamiento conserva su comprobación de sesión.
+
+Las secciones convencionales de IF-03 aportan la mitad del espaciado de sección en cada límite interior. La primera conserva el espacio completo junto al hero y la última lo conserva junto al pie de página. Esta distribución reutiliza el [estilo compartido de secciones](../frontend/src/styles/sectionLayout.module.css).
 
 **Controles, acceso y relaciones:** la ficha comunica las condiciones de sesión o membresía de cada operación y ofrece el acceso correspondiente a autenticación o al espacio de membresía cuando proceda. Tras autenticarse se vuelve solo a un destino interno autorizado, sin ejecutar la reserva. El evento informativo no ofrece reserva; la salida exige membresía incluso gratuita. El GPX exige autorización al descargar, también si se obtiene desde una salida con ruta no publicada. La disponibilidad de aparcamiento sigue siendo privada.
 
@@ -1062,7 +1074,7 @@ Los enlaces de IF-05 a Google Maps y aplicaciones GPS son salidas hacia servicio
 
 **Estructura de información:** establecimiento seleccionado, fecha y bloques con franja, plazas disponibles y coste en créditos. La selección del bloque conduce a un resumen de establecimiento, horario, coste y operación para su confirmación expresa. No se presenta un plano de huecos físicos individuales.
 
-**Controles y relaciones:** selección de establecimiento y fecha, consulta de bloques, selección de franja y confirmación de reserva. Se accede desde `/aparcamiento` o desde IF-03 con el contexto validado de 4.3 y 4.6. El resultado confirmado se consulta en IF-17 y el consumo, si existe, en IF-16. La preselección no acredita disponibilidad ni autorización.
+**Controles y relaciones:** selección de establecimiento y fecha, consulta de bloques, selección de franja y confirmación de reserva. La entrada general es `/aparcamiento` y admite la preselección de establecimiento conforme a 4.6. El estado del acceso contextual se recoge en [8.3](#83-familia-3--fichas-públicas). El resultado confirmado se consulta en IF-17 y el consumo, si existe, en IF-16. La preselección no acredita disponibilidad ni autorización.
 
 **Reutilización, estados y restricciones:** controles de selección, listado de franjas, resumen de operación, mensajes y confirmación. Se distinguen falta de sesión, ausencia de bloques, bloque completo, cancelado o iniciado, duplicidad y saldo insuficiente; la comprobación final corresponde al backend. Las plazas disponibles proceden de capacidad y reservas confirmadas, no de información declarativa de servicios. Las acciones en curso o rechazadas no se presentan como reservas confirmadas. Referencias: CU-13, REC-06; R09F01, R09F02, R10F01, R10F02 y R04F06.
 

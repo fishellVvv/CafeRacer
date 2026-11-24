@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getEstablishment } from "../../establishments.js";
 import EstablishmentDetail from "./EstablishmentDetail/EstablishmentDetail.jsx";
+import EstablishmentHero from "./EstablishmentHero.jsx";
 import DetailFailure from "./DetailFailure/DetailFailure.jsx";
 import DetailLoading from "./DetailLoading/DetailLoading.jsx";
 import styles from "./DetailQuery.module.css";
@@ -23,17 +24,17 @@ export default function DetailQuery({ id }) {
   }
   const failure = (isError || retrying) && <DetailFailure status={error?.status}
     hasPreviousData={Boolean(visibleData)} retrying={isFetching} onRetry={retry} />;
+  const backLink = <Link className={styles.backLink} to="/establecimientos">Volver a establecimientos</Link>;
 
   return <>
     <title>{visibleData ? `${visibleData.tradeName} · CafeRacer` : "Establecimiento · CafeRacer"}</title>
-    <div className={styles.navigation}>
-      <Link className={styles.backLink} to="/establecimientos">← Volver a establecimientos</Link>
+    {visibleData && <EstablishmentHero establishment={visibleData} backLink={backLink} />}
+    <div className={visibleData && !isFetching ? styles.announcement : styles.navigation}>
+      {!visibleData && backLink}
       <p role="status" className={styles.status}>
         {isPending && !retrying ? "Cargando establecimiento…"
           : isFetching ? (retrying ? "Reintentando…" : "Actualizando establecimiento…")
-            : visibleData && !isError ? <span className={styles.announcement}>
-              Ficha de {visibleData.tradeName}
-            </span> : ""}
+            : visibleData && !isError ? `Ficha de ${visibleData.tradeName}` : ""}
       </p>
     </div>
     <div aria-busy={isFetching}>

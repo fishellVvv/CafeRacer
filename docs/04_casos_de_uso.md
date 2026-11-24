@@ -367,7 +367,7 @@ Se identifican las siguientes interfaces a nivel funcional:
 - Listado público de establecimientos.
 - Ficha individual de establecimiento.
 
-**Diseño y componentes:** véase 2.5; IF-01, IF-02 e IF-03 implementadas en sus alcances locales, con recursos gráficos y accesibilidad completa pendientes.
+**Diseño y componentes:** véase 2.5; IF-01, IF-02 e IF-03 implementadas en sus alcances locales. El rediseño de IF-03 se describe en [8.3 de navegación e interfaces](07_navegacion_e_interfaces.md#83-familia-3--fichas-públicas); la accesibilidad completa permanece pendiente.
 
 #### CU-01 · Componentes y clases
 

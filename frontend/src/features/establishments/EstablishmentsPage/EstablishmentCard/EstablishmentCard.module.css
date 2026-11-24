@@ -19,10 +19,8 @@
 }
 
 .link {
+  composes: withArrow from "../../establishmentLinks.module.css";
   align-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
   min-block-size: var(--size-control-48);
   margin-block-start: auto;
   color: var(--color-action-primary);
@@ -31,15 +29,6 @@
   font-weight: var(--font-weight-bold);
   text-transform: uppercase;
   text-underline-offset: var(--space-4);
-}
-
-.link::after {
-  content: "";
-  flex: none;
-  inline-size: var(--size-icon-auxiliary);
-  block-size: var(--size-icon-auxiliary);
-  background-color: currentColor;
-  mask: url("/images/icons/arrow-right.svg") center / contain no-repeat;
 }
 
 .link:hover {

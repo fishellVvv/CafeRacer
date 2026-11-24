@@ -510,7 +510,7 @@ No se introducen restricciones de unicidad adicionales: el modelo no exige un ú
 
 El listado y la ficha incluyen todos los servicios asociados. `available: true` indica disponibilidad y `available: false` indica que el servicio no está disponible.
 
-Las interfaces IF-02 e IF-03 distinguen el estado de los servicios.
+IF-02 distingue el estado de los servicios. La presentación de IF-03 se define en [Fichas públicas](../07_navegacion_e_interfaces.md#83-familia-3--fichas-públicas).
 
 ### API-16 · Establecimientos inexistentes o inactivos
 
@@ -1081,7 +1081,7 @@ Los escenarios mínimos deberán poder prepararse y restablecerse de forma repro
 | Coordenadas válidas asociadas | Ambas coordenadas de los activos son números JSON válidos para los límites del modelo, sin geolocalizar al visitante |
 | Varios servicios y tipos diferentes | Un único array `services` con objetos de API-13 y tipos comunes coherentes |
 | Varios servicios del mismo tipo, con y sin nombre propio | No imponer unicidad adicional; situar los nombres `null` al final de su tipo |
-| Servicios disponibles y no disponibles | Incluir ambos y comunicar el estado; disponibilidad sin efecto sobre orden o inclusión |
+| Servicios disponibles y no disponibles | La respuesta incluye ambos estados y conserva el orden establecido |
 | Establecimientos con nombres que difieran por mayúsculas y empates | Comprobar orden por `tradeName` sin distinguir mayúsculas y desempate por `id`, según API-43 |
 | Tipos y servicios que permitan comprobar el orden y sus empates | Comprobar API-44, incluidos nombres repetidos y desempate por identificador; no inventar unicidades |
 | Identificadores válidos, inexistentes, mal formados y fuera de rango | Comprobar API-19 y API-45 sin conversiones inseguras a `Number` |

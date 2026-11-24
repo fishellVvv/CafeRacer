@@ -1,0 +1,20 @@
+.about {
+  composes: firstSection from "../EstablishmentDetail.module.css";
+  display: grid;
+  align-items: start;
+  gap: var(--space-32);
+  inline-size: min(calc(100% - 2 * var(--page-gutter)), var(--container-wide));
+  margin-inline: auto;
+}
+
+.presentation {
+  color: var(--color-text-secondary);
+}
+
+.image {
+  border-radius: var(--radius-8);
+}
+
+@media (min-width: 48rem) {
+  .about { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

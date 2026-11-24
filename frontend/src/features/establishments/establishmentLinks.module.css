@@ -1,0 +1,14 @@
+.withArrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.withArrow::after {
+  content: "";
+  flex: none;
+  inline-size: var(--size-icon-auxiliary);
+  block-size: var(--size-icon-auxiliary);
+  background-color: currentColor;
+  mask: url("/images/icons/arrow-right.svg") center / contain no-repeat;
+}
