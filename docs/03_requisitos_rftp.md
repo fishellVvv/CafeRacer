@@ -4632,6 +4632,8 @@ El [cierre local de I03.1](10_bitacora_de_desarrollo.md#i031--cierre-local-de-po
 
 El [cierre local de I03.2](10_bitacora_de_desarrollo.md#i032--cierre-local-del-catálogo-y-fichas-públicas-de-rutas) añade la trazabilidad de R06F01/R06F02 para lectura pública; las pruebas se distinguen por unidad y no acreditan operaciones de escritura ni despliegue productivo.
 
+La [revisión posterior de IF-04 e IF-05](10_bitacora_de_desarrollo.md#revisión-de-las-pantallas-públicas-de-rutas) conserva estas reglas y las condiciones de descarga R06F05, con presentación renovada y pruebas focalizadas.
+
 El [cierre local de I03.3](10_bitacora_de_desarrollo.md#i033--cierre-local-de-agenda-y-fichas-públicas-de-actividades) añade la trazabilidad de R07/R08 para Agenda y fichas; separa las ejecuciones y no acredita operaciones de escritura ni despliegue productivo.
 
 El [cierre local de I03.4](10_bitacora_de_desarrollo.md#i034--cierre-local-del-catálogo-y-fichas-públicas-de-merchandising) añade la trazabilidad de R11F04 para consulta pública; distingue referencias de imágenes y marcadores de la entrega real pendiente, sin acreditar operaciones administrativas o comerciales.

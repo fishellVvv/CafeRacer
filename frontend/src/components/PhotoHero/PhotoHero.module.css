@@ -9,12 +9,12 @@
 }
 
 .beforeTitle {
-  margin-block-end: var(--space-16);
+  margin-block-end: var(--hero-before-title-gap, var(--space-16));
 }
 
 .title {
   max-inline-size: 100%;
-  margin-block-end: var(--space-24);
+  margin-block-end: var(--hero-title-gap, var(--space-24));
   color: var(--color-text-display);
   font-family: var(--font-family-heading);
   font-size: var(--font-size-hero);
@@ -41,4 +41,10 @@
   .introduction {
     text-shadow: 0 0 8px rgb(0 0 0 / 50%);
   }
+}
+.signatureText {
+  color: var(--color-text-display);
+  font-size: var(--font-size-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }

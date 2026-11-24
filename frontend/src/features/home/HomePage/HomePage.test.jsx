@@ -83,7 +83,7 @@ describe("IF-01 / R05F01T01 / CU-01: static public home", () => {
     vi.stubGlobal("fetch", fetch); page();
     const originalDocument = document;
     await userEvent.setup().click(within(screen.getByRole("region", { name: "Ride. Coffee. Repeat." })).getByRole("link", { name: "Explorar rutas" }));
-    expect(await screen.findByRole("heading", { name: "Nuestras rutas" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Rutas para disfrutar" })).toBeVisible();
     expect(document).toBe(originalDocument);
     expect(await screen.findByText("Todavía no hay rutas publicadas.")).toBeVisible();
     expect(fetch.mock.calls.some(([path]) => path === "/api/v1/routes")).toBe(true);

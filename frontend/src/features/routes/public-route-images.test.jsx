@@ -41,7 +41,8 @@ it("mantiene los marcadores con una galería vacía y comparte la consulta entre
   await waitFor(() => expect(client.getQueryState(key).status).toBe("success"));
   expect(screen.getAllByText("Sin imagen")).toHaveLength(2);
   await userEvent.setup().click(screen.getByRole("link", { name: "Ver ruta: Sierra" }));
-  expect(await screen.findByText("Imágenes no disponibles")).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "El recorrido" })).toBeVisible();
+  expect(screen.queryByRole("list", { name: "Imágenes de Sierra" })).not.toBeInTheDocument();
   expect(screen.queryByRole("img")).not.toBeInTheDocument();
   expect(fetch.mock.calls.filter(([url]) => url === base)).toHaveLength(1);
 });
@@ -52,16 +53,16 @@ it.each([true, false])("prioriza la principal si existe (%s) y conserva orden, t
   expect(screen.getByRole("img")).toHaveAttribute("alt", `${primary ? "Imagen principal" : "Imagen"} de Sierra`);
   const user = userEvent.setup(); await user.click(screen.getByRole("link", { name: "Ver ruta: Sierra" }));
   const gallery = within(await screen.findByRole("list", { name: "Imágenes de Sierra" }));
-  expect(gallery.getAllByRole("img").map(image => image.getAttribute("src"))).toEqual(items.map(image => src(image.fileId)));
-  expect(gallery.getAllByRole("img").map(image => image.getAttribute("alt"))).toEqual([
-    "Imagen 1 de Sierra", `${primary ? "Imagen principal" : "Imagen 2"} de Sierra`,
-  ]);
-  expect(gallery.queryByText("Imagen principal")).toBe(primary ? gallery.getByText("Imagen principal") : null);
+  const ordered = primary ? [items[1], items[0]] : items;
+  const photos = gallery.getAllByRole("img", { hidden: true });
+  expect(photos.map(image => image.getAttribute("src"))).toEqual(ordered.map(image => src(image.fileId)));
+  expect(photos.map(image => image.getAttribute("alt"))).toEqual(primary
+    ? ["Imagen principal de Sierra", "Imagen 2 de Sierra"] : ["Imagen 1 de Sierra", "Imagen 2 de Sierra"]);
   expect(screen.getByText("Descripción del recorrido")).toBeVisible();
-  expect(screen.getByRole("heading", { name: "Salida · Inicio" })).toBeVisible();
-  expect(screen.getByRole("link", { name: "Ver establecimiento" })).toHaveAttribute("href", "/establecimientos/7");
-  await user.click(screen.getByRole("link", { name: "← Volver a rutas" }));
-  expect(await screen.findByRole("heading", { name: "Nuestras rutas" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Inicio" })).toBeVisible();
+  expect(screen.getByText("40.00000, -3.00000")).toBeVisible();
+  await user.click(screen.getByRole("link", { name: "Volver a rutas" }));
+  expect(await screen.findByRole("heading", { name: "Rutas para disfrutar" })).toBeVisible();
   expect(fetch.mock.calls.filter(([url]) => url === base)).toHaveLength(1);
 });
 
@@ -70,8 +71,8 @@ it("sustituye fotografías fallidas sin bloquear la navegación y las vuelve a i
   expect(image).not.toBeInTheDocument(); expect(screen.getAllByText("Sin imagen")).toHaveLength(2);
   await userEvent.setup().click(screen.getByRole("link", { name: "Ver ruta: Sierra" }));
   expect(await screen.findByRole("img", { name: "Imagen principal de Sierra" })).toHaveAttribute("src", src("8"));
-  const secondary = screen.getByRole("img", { name: "Imagen 1 de Sierra" }); fireEvent.error(secondary);
-  expect(secondary).not.toBeInTheDocument(); expect(screen.getByText("Sin imagen")).toBeVisible();
+  const secondary = screen.getByRole("img", { name: "Imagen 2 de Sierra", hidden: true }); fireEvent.error(secondary);
+  expect(secondary).not.toBeInTheDocument();
   expect(screen.getByRole("img", { name: "Imagen principal de Sierra" })).toBeVisible();
   expect(screen.getByRole("heading", { name: "Puntos del recorrido" })).toBeVisible();
 });
@@ -106,7 +107,7 @@ it.each([
   await waitFor(() => expect(client.getQueryState(key).status).toBe("error"));
   expect(screen.queryByRole("img")).not.toBeInTheDocument();
   expect(screen.getByRole("heading", { level: 1, name: "Sierra" })).toBeVisible();
-  expect(screen.getByText("Imágenes no disponibles")).toBeVisible(); expect(document.body).not.toHaveTextContent("private-marker");
+  expect(screen.queryByRole("list", { name: "Imágenes de Sierra" })).not.toBeInTheDocument(); expect(document.body).not.toHaveTextContent("private-marker");
 });
 
 it("actualiza el contenido y retira imágenes cacheadas cuando la galería pierde visibilidad pública", async () => {
@@ -118,7 +119,7 @@ it("actualiza el contenido y retira imágenes cacheadas cuando la galería pierd
   await waitFor(() => expect(screen.getAllByRole("img").map(image => image.getAttribute("src"))).toEqual([src("15")]));
   expect(screen.queryByRole("img", { name: "Imagen principal de Sierra" })).not.toBeInTheDocument();
   withdrawn = true; await act(async () => { await client.invalidateQueries({ queryKey: key }); });
-  await waitFor(() => expect(screen.queryAllByRole("img")).toHaveLength(0)); expect(screen.getByText("Imágenes no disponibles")).toBeVisible();
+  await waitFor(() => expect(screen.queryAllByRole("img")).toHaveLength(0)); expect(screen.queryByRole("list", { name: "Imágenes de Sierra" })).not.toBeInTheDocument();
 });
 
 it("descarta respuestas tardías al cambiar de ruta y no arrastra fotografías de la anterior", async () => {
@@ -133,7 +134,7 @@ it("descarta respuestas tardías al cambiar de ruta y no arrastra fotografías d
 
 it("reinicia el marcador fallido al cambiar de contexto aunque se reutilice el mismo archivo", async () => {
   setup({ path: detailPath, handler: url => url === "/api/v1/routes/2/images" ? Response.json({ items: [images[0]] }) : null });
-  const image = await screen.findByRole("img", { name: "Imagen 1 de Sierra" }); fireEvent.error(image);
+  const image = await screen.findByRole("img", { name: "Imagen principal de Sierra" }); fireEvent.error(image);
   await act(async () => { await router.navigate("/rutas/2"); });
   expect(await screen.findByRole("img", { name: "Imagen 1 de Costa" })).toHaveAttribute("src", src(images[0].fileId, "2"));
   expect(screen.queryByRole("img", { name: /Sierra/u })).not.toBeInTheDocument();

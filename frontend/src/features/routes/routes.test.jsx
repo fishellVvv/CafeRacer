@@ -33,7 +33,9 @@ describe("IF-04/IF-05 public routes", () => {
     const list = await screen.findByRole("list", { name: "Rutas publicadas" });
     expect(within(list).getAllByRole("heading").map(h => h.textContent)).toEqual(["Sierra", "Costa"]);
     expect(within(list).getByText("25,5 km")).toBeVisible();
-    expect(within(list).getByText("0 %")).toBeVisible();
+    expect(within(list).getByText("1 h 30 min")).toBeVisible();
+    expect(within(list).queryByText("0 %")).not.toBeInTheDocument();
+    expect(screen.queryByText("2 rutas")).not.toBeInTheDocument();
     expect(within(list).getByRole("link", { name: "Ver ruta: Sierra" })).toHaveAttribute("href", "/rutas/9007199254740993");
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
@@ -47,15 +49,20 @@ describe("IF-04/IF-05 public routes", () => {
     await userEvent.setup().click(await screen.findByRole("link", { name: "Ver ruta: Sierra" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Sierra" })).toBeVisible();
     expect(screen.getByText("Descripción del recorrido")).toBeVisible();
-    expect(screen.getByText("Disponible")).toBeVisible();
-    const points = screen.getByRole("list", { name: "" });
-    expect(within(points).getAllByRole("heading").map(h => h.textContent)).toEqual(["Salida · Inicio", "Llegada"]);
-    expect(screen.getByRole("link", { name: "Ver establecimiento" })).toHaveAttribute("href", "/establecimientos/12");
+    expect(screen.getByRole("heading", { name: "Datos de la ruta" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Sigue esta ruta" })).toBeVisible();
+    const mapUrl = new URL(screen.getByRole("link", { name: /Abrir en Google Maps/ }).href);
+    expect(mapUrl.searchParams.get("origin")).toBe("40.4,-3.7");
+    expect(mapUrl.searchParams.get("destination")).toBe("41,-4");
+    expect(document.querySelector("iframe")).toBeNull();
+    const points = within(screen.getByRole("region", { name: "Puntos del recorrido" })).getByRole("list");
+    expect(within(points).getAllByRole("listitem").map(item => item.textContent)).toEqual(["01SalidaInicio40.40000, -3.70000", "02Llegada41.00000, -4.00000"]);
+    expect(screen.queryByRole("link", { name: "Ver establecimiento" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /descargar/i })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Descargar GPX" })).toBeEnabled();
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/routes", "/api/v1/routes/9007199254740993/images", "/api/v1/routes/9007199254740993"]);
-    await userEvent.setup().click(screen.getByRole("link", { name: "← Volver a rutas" }));
-    expect(await screen.findByRole("heading", { name: "Nuestras rutas" })).toBeVisible();
+    await userEvent.setup().click(screen.getByRole("link", { name: "Volver a rutas" }));
+    expect(await screen.findByRole("heading", { name: "Rutas para disfrutar" })).toBeVisible();
   });
 
   it("shows a genuine empty catalogue and no invented content", async () => {
@@ -69,9 +76,9 @@ describe("IF-04/IF-05 public routes", () => {
     page("/rutas/2");
     expect(await screen.findByRole("heading", { name: "Costa" })).toBeVisible();
     expect(screen.getByText("No hay puntos disponibles.")).toBeVisible();
-    expect(screen.getByText("No disponible")).toBeVisible();
+    expect(screen.getByText("No hay archivo GPX asociado.")).toBeVisible();
     expect(screen.queryByText("Distancia aproximada")).not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Sobre la ruta" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "El recorrido" })).toBeVisible();
   });
 
   it("distinguishes unavailable routes and hides backend error details", async () => {

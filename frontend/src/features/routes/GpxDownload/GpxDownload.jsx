@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation } from "react-router";
 import { loginPath } from "../../auth/auth.js";
@@ -6,14 +6,20 @@ import { useSession } from "../../auth/useSession.js";
 import { anonymousSession, replaceSession, sessionKey } from "../../auth/session.js";
 import { readGpx, saveGpx } from "./downloadGpx.js";
 import shared from "../../workspace.module.css";
+import dialogStyles from "../../../app/App/PublicLayout/InformationDialog/InformationDialog.module.css";
+import actions from "../../../styles/actionButtons.module.css";
+import styles from "./GpxDownload.module.css";
 
 export default function GpxDownload({ resourceType = "route", resourceId, hasGpx, disabled = false, onAccessError }) {
   const client = useQueryClient(), session = useSession(), location = useLocation();
   const [pending, setPending] = useState(false), [denied, setDenied] = useState(false), [message, setMessage] = useState("");
-  const lock = useRef(false), request = useRef(null), button = useRef(null), close = useRef(null);
+  const titleId = useId();
+  const lock = useRef(false), request = useRef(null), button = useRef(null), dialog = useRef(null);
   useEffect(() => () => request.current?.abort(), []);
-  useEffect(() => { if (denied) close.current?.focus(); }, [denied]);
-  function dismiss() { setDenied(false); button.current?.focus(); }
+  useEffect(() => {
+    if (denied) dialog.current.showModal();
+  }, [denied]);
+  function dismiss() { dialog.current.close(); }
   async function download() {
     if (lock.current || disabled || !hasGpx) return;
     lock.current = true; setPending(true); setMessage(""); const controller = new AbortController(); request.current = controller;
@@ -35,18 +41,21 @@ export default function GpxDownload({ resourceType = "route", resourceId, hasGpx
     {!hasGpx ? <p>No hay archivo GPX asociado.</p> : <button ref={button} type="button" className={shared.button} disabled={disabled || pending || !session.known} onClick={download}>{pending ? "Descargando GPX…" : "Descargar GPX"}</button>}
     {hasGpx && !session.known && (session.isError ? <button type="button" className={shared.secondary} disabled={session.isFetching} onClick={() => session.refetch()}>Reintentar sesión</button> : <p role="status">Comprobando sesión…</p>)}
     {message && <p role={message === "Descarga iniciada." ? "status" : "alert"}>{message}</p>}
-    {denied && <section role="dialog" aria-modal="true" aria-label="Acceso al archivo GPX" className={shared.confirmation} onKeyDown={event => {
-      if (event.key === "Escape") { event.preventDefault(); dismiss(); }
-      if (event.key === "Tab") {
-        const controls = [...event.currentTarget.querySelectorAll("a[href], button")], index = controls.indexOf(document.activeElement);
-        event.preventDefault(); controls[(index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length].focus();
-      }
-    }}>
-      <h2>Acceso al archivo GPX</h2>
-      <p>{adminReview ? "No se puede acceder al archivo con esta sesión. Comprueba que tu cuenta siga activa." : "Para descargar el GPX necesitas una cuenta activa y una membresía vigente. El servidor comprueba el acceso en cada descarga."}</p>
-      {!session.authenticated ? <p><Link to="/registro">Registrarse</Link> · <Link to={loginPath(location.pathname)}>Iniciar sesión</Link></p>
-        : <p>{adminReview ? <Link to="/cuenta">Consultar mi cuenta</Link> : <Link to="/cuenta/membresia">Consultar mi membresía</Link>}</p>}
-      <button ref={close} type="button" className={shared.secondary} onClick={dismiss}>Cerrar explicación</button>
-    </section>}
+    {denied && <dialog ref={dialog} className={dialogStyles.dialog} aria-labelledby={titleId}
+      onClose={() => { setDenied(false); button.current?.focus(); }}>
+      <div className={dialogStyles.header}>
+        <h2 id={titleId} className={dialogStyles.title}>{!session.authenticated ? "Inicia sesión" : adminReview ? "Acceso al archivo GPX" : "Membresía activa"}</h2>
+      </div>
+      <div className={dialogStyles.content}>
+        <p>{!session.authenticated ? "Para descargar el archivo GPX necesitas iniciar sesión y disponer de una membresía activa."
+          : adminReview ? "No se puede acceder al archivo con esta sesión. Comprueba que tu cuenta siga activa."
+            : "Para descargar el archivo GPX necesitas disponer de una membresía activa."}</p>
+        <div className={styles.actions}>
+          {!session.authenticated ? <Link className={actions.primary} to={loginPath(location.pathname)}>Iniciar sesión</Link>
+            : <Link className={actions.primary} to={adminReview ? "/cuenta" : "/cuenta/membresia"}>{adminReview ? "Consultar mi cuenta" : "Consultar mi membresía"}</Link>}
+          <button type="button" className={actions.secondary} onClick={dismiss}>Cancelar</button>
+        </div>
+      </div>
+    </dialog>}
   </section>;
 }

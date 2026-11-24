@@ -1,0 +1,89 @@
+.hero {
+  --hero-before-title-gap: 0;
+  --hero-title-gap: var(--space-16);
+}
+.backLink { margin-block-end: var(--space-16); }
+.area {
+  composes: signatureText from "../../components/PhotoHero/PhotoHero.module.css";
+}
+.description {
+  color: var(--color-text-secondary);
+  white-space: pre-wrap;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-24);
+  margin: 0;
+}
+.fact {
+  composes: cardSurface from "../establishments/EstablishmentDetailPage/DetailQuery/EstablishmentDetail/EstablishmentDetail.module.css";
+  flex: 1 1 10rem;
+  padding: var(--space-16);
+}
+.fact dt {
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  font-size: var(--font-size-label);
+}
+.fact dd {
+  margin: var(--space-8) 0 0;
+  color: var(--color-text-display);
+  font-size: var(--font-size-introduction);
+}
+.points {
+  display: grid;
+  gap: var(--space-8);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.point {
+  composes: cardSurface from "../establishments/EstablishmentDetailPage/DetailQuery/EstablishmentDetail/EstablishmentDetail.module.css";
+  display: grid;
+  grid-template-columns: var(--space-32) minmax(0, 8rem) minmax(0, 1fr) auto;
+  gap: var(--space-24);
+  align-items: center;
+  padding: var(--space-16) var(--space-24);
+}
+.number {
+  color: var(--color-text-secondary);
+}
+.pointRole {
+  margin: 0;
+  letter-spacing: normal;
+}
+.coordinates {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-eyebrow);
+  text-align: end;
+  white-space: nowrap;
+}
+.pointRole::before {
+  flex: none;
+  inline-size: var(--space-24);
+}
+.pointContent {
+  min-inline-size: 0;
+}
+.pointName {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  text-transform: uppercase;
+}
+.routeActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-24); }
+.mapLink { composes: withArrow from "../establishments/establishmentLinks.module.css"; color: var(--color-text-secondary); text-decoration: none; }
+.mapLink:hover { color: var(--color-text-primary); }
+
+@media (max-width: 37.5rem) {
+  .point {
+    grid-template-columns: var(--space-24) minmax(0, 1fr);
+    gap: var(--space-8) var(--space-12);
+    padding: var(--space-12) var(--space-16);
+  }
+  .pointContent {
+    grid-column: 2;
+  }
+  .coordinates { grid-column: 2; }
+}

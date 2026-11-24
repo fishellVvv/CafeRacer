@@ -6,10 +6,7 @@
 }
 
 .signature {
-  color: var(--color-text-display);
-  font-size: var(--font-size-label);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  composes: signatureText from "../../../../components/PhotoHero/PhotoHero.module.css";
 
   display: none;
 }

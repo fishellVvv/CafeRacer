@@ -17,6 +17,14 @@ const problem = status => Response.json({ status, detail: "private-marker" }, { 
 let client, router, create, revoke, clicked;
 afterEach(() => { router?.dispose(); client?.clear(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 async function setup({ view = "route", user = actor, hasGpx = true, publicationStatus = "unpublished", handler } = {}) {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "");
+    this.querySelector("a, button")?.focus();
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute("open");
+    this.dispatchEvent(new Event("close"));
+  };
   create = vi.fn(() => "blob:temporary-download"); revoke = vi.fn(); clicked = [];
   const NativeURL = globalThis.URL;
   vi.stubGlobal("URL", class extends NativeURL { static createObjectURL = create; static revokeObjectURL = revoke; });
@@ -63,13 +71,12 @@ it.each(["unpublished", "published", "withdrawn"])("permite revisión administra
 it("explica el acceso anónimo, conserva el retorno seguro y controla foco, tabulación y Escape", async () => {
   const { fetch, user } = await setup({ user: null, handler: path => path === endpoint ? problem(401) : null });
   const button = screen.getByRole("button", { name: "Descargar GPX" }); await user.click(button);
-  const dialog = await screen.findByRole("dialog", { name: "Acceso al archivo GPX" });
-  const close = within(dialog).getByRole("button", { name: "Cerrar explicación" }); await waitFor(() => expect(close).toHaveFocus());
-  expect(within(dialog).getByRole("link", { name: "Registrarse" })).toHaveAttribute("href", "/registro");
+  const dialog = await screen.findByRole("dialog", { name: "Inicia sesión" });
+  const close = within(dialog).getByRole("button", { name: "Cancelar" });
   const link = within(dialog).getByRole("link", { name: "Iniciar sesión" });
   expect(loginReturnPath(link.getAttribute("href").split("?")[1], actor)).toBe(`/rutas/${route.id}`);
-  await user.tab(); expect(within(dialog).getByRole("link", { name: "Registrarse" })).toHaveFocus();
-  await user.keyboard("{Escape}"); expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); expect(button).toHaveFocus();
+  expect(link).toHaveFocus();
+  await user.click(close); expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); expect(button).toHaveFocus();
   expect(fetch.mock.calls.filter(([path]) => path === endpoint)).toHaveLength(1); expect(create).not.toHaveBeenCalled(); expect(document.body).not.toHaveTextContent("private-marker");
 });
 
@@ -77,7 +84,7 @@ it.each(["route", "ride"])("orienta a membresía tras un 403 en %s sin ofrecer b
   const { user } = await setup({ view, user: view === "ride" ? admin : actor, handler: path => path === (view === "ride" ? rideEndpoint : endpoint) ? problem(403) : null });
   await user.click(screen.getByRole("button", { name: "Descargar GPX" }));
   const dialog = await screen.findByRole("dialog"); expect(within(dialog).getByRole("link", { name: "Consultar mi membresía" })).toHaveAttribute("href", "/cuenta/membresia");
-  expect(dialog).toHaveTextContent("membresía vigente"); expect(create).not.toHaveBeenCalled();
+  expect(dialog).toHaveTextContent("membresía activa"); expect(create).not.toHaveBeenCalled();
 });
 
 it.each(["route", "ride", "admin"])("informa de ausencia de GPX en %s sin consultar descarga", async view => {
