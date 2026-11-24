@@ -1,0 +1,83 @@
+.surface {
+  --photo-overlay-progress: 0;
+
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-image-placeholder);
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 70% center;
+}
+
+.image[hidden] {
+  display: none;
+}
+
+.foreground {
+  position: relative;
+  z-index: 3;
+}
+
+@supports (opacity: progress(100vw, 37.5rem, 48rem)) {
+  .surface {
+    --photo-overlay-progress: progress(100vw, 37.5rem, 48rem);
+  }
+}
+
+.picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--color-body);
+  opacity: calc(var(--photo-mobile-shade, 0.75) * (1 - var(--photo-overlay-progress)));
+}
+
+.surface::before,
+.surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--photo-overlay-progress);
+}
+
+.surface::before {
+  z-index: 1;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--color-body) 80%, transparent) 10%,
+    transparent 50%
+  );
+  mix-blend-mode: multiply;
+}
+
+.surface::after {
+  z-index: 2;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--color-body) 50%, transparent) 10%,
+    transparent 50%
+  );
+}
+
+@media (min-width: 48rem) {
+  .picture::after {
+    opacity: 0;
+  }
+
+  .surface::before,
+  .surface::after {
+    opacity: 1;
+  }
+}

@@ -1,5 +1,7 @@
 import { pool } from "../../db/pool.js";
 
+const serviceOrder = "lower(stp.stp_name) ASC, esv.esv_name ASC NULLS LAST, esv.esv_id ASC";
+
 export async function listAdministrativeEstablishments() {
   const { rows } = await pool.query(`SELECT est_id AS id,est_trade_name AS "tradeName",est_address AS address,est_active AS active
     FROM public.establishments ORDER BY lower(est_trade_name) ASC,est_id ASC`);
@@ -8,10 +10,26 @@ export async function listAdministrativeEstablishments() {
 
 export async function listActiveEstablishments() {
   const { rows } = await pool.query(`
-    SELECT est_id, est_trade_name, est_address, est_latitude, est_longitude
-    FROM public.establishments
-    WHERE est_active = true
-    ORDER BY lower(est_trade_name) ASC, est_id ASC
+    WITH active_establishments AS (
+      SELECT est_id, est_trade_name, est_address, est_latitude, est_longitude, est_description
+      FROM public.establishments
+      WHERE est_active = true
+    ), services_by_establishment AS (
+      SELECT esv.esv_est_id, jsonb_agg(jsonb_build_object(
+        'esv_id', esv.esv_id::text,
+        'stp_id', stp.stp_id::text,
+        'stp_name', stp.stp_name,
+        'esv_available', esv.esv_available
+      ) ORDER BY ${serviceOrder}) AS services
+      FROM active_establishments AS est
+      JOIN public.establishment_services AS esv ON esv.esv_est_id = est.est_id
+      JOIN public.service_types AS stp ON stp.stp_id = esv.esv_stp_id
+      GROUP BY esv.esv_est_id
+    )
+    SELECT est.*, COALESCE(s.services, '[]'::jsonb) AS services
+    FROM active_establishments AS est
+    LEFT JOIN services_by_establishment AS s ON s.esv_est_id = est.est_id
+    ORDER BY lower(est.est_trade_name) ASC, est.est_id ASC
   `);
 
   return rows;
@@ -91,7 +109,7 @@ export async function listEstablishmentServices(id, client = pool) {
     FROM public.establishment_services AS esv
     JOIN public.service_types AS stp ON stp.stp_id = esv.esv_stp_id
     WHERE esv.esv_est_id = $1
-    ORDER BY lower(stp.stp_name) ASC, esv.esv_name ASC NULLS LAST, esv.esv_id ASC
+    ORDER BY ${serviceOrder}
   `, [id]);
 
   return rows;

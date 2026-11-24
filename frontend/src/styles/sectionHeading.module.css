@@ -1,0 +1,34 @@
+.sectionHeader {
+  margin-block-end: var(--space-16);
+}
+
+.linedEyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-block-end: var(--space-16);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-eyebrow);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.linedEyebrow::before {
+  content: "";
+  inline-size: var(--space-32);
+  block-size: var(--stroke-accent);
+  background-color: var(--color-accent);
+}
+
+.heading {
+  color: var(--color-text-display);
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  text-transform: uppercase;
+}
+
+.sectionTitle {
+  composes: heading;
+  font-size: var(--font-size-section);
+}

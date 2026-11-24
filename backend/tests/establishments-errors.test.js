@@ -17,6 +17,26 @@ describe("Supertest public queries and actual Pino serialization, controlled poo
   const row = { est_id: maximumId, est_trade_name: "Local ficticio", est_address: "Dirección ficticia",
     est_latitude: "40.416775", est_longitude: "-3.703790", private_field: "private-row-marker" };
 
+  it("returns descriptions and service summaries for the complete catalogue in one query", async () => {
+    const description = "Primera línea.\n\nSegunda línea.";
+    const query = vi.spyOn(pool, "query").mockResolvedValueOnce({ rows: [
+      { ...row, est_description: description, services: [{
+        esv_id: maximumId, stp_id: maximumId, stp_name: "Tipo ficticio", esv_available: false,
+        esv_name: "private-row-marker",
+      }] },
+      { ...row, est_id: "1", est_description: null, services: [] },
+    ] });
+    const response = await request(app).get("/api/v1/establishments").expect(200);
+    const fields = { tradeName: row.est_trade_name, address: row.est_address, latitude: 40.416775, longitude: -3.70379 };
+    expect(query).toHaveBeenCalledTimes(1);
+    expect(response.body).toEqual({ items: [
+      { ...fields, id: maximumId, description, services: [
+        { id: maximumId, type: { id: maximumId, name: "Tipo ficticio" }, available: false },
+      ] },
+      { ...fields, id: "1", description: null, services: [] },
+    ] });
+  });
+
   it("parameterizes both detail queries and preserves nested BIGINT strings without internal fields", async () => {
     const query = vi.spyOn(pool, "query").mockResolvedValueOnce({ rows: [row] }).mockResolvedValueOnce({ rows: [{
       esv_id: maximumId, stp_id: maximumId, stp_name: "Tipo ficticio", esv_available: false,

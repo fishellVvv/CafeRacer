@@ -4,8 +4,8 @@ test.use({ baseURL: "http://127.0.0.1:4178" });
 
 for (const [width, scale, image] of [[390, 2, "hero-1600.webp"], [767, 1, "hero-1600.webp"], [768, 1, "hero-1600.webp"], [1024, 1, "hero-1600.webp"],
   [1440, 2, "hero-3840.webp"], [1800, 1, "hero-2560.webp"]]) {
-  test(`hero a ${width}px con densidad ${scale}`, async ({ browser }) => {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: scale });
+  test(`hero a ${width}px con densidad ${scale}`, async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, viewport: { width, height: 900 }, deviceScaleFactor: scale });
     const page = await context.newPage();
     const requests = [];
     page.on("request", request => {
@@ -184,7 +184,7 @@ test("mantiene el respaldo fotográfico sin progress", async ({ page }) => {
     }
     return count;
   });
-  expect(removed).toBe(2);
+  expect(removed).toBe(1);
   for (const [width, heroDark, merchDark, gradient] of [[390, 0.75, 0.65, 0], [600, 0.75, 0.65, 0], [684, 0.75, 0.65, 0], [767, 0.75, 0.65, 0], [768, 0, 0, 1], [1024, 0, 0, 1]]) {
     await page.setViewportSize({ width, height: 900 });
     for (const [name, dark] of [["Ride. Coffee. Repeat.", heroDark], ["La ruta en la cabeza", merchDark]]) {

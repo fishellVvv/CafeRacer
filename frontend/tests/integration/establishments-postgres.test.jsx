@@ -49,7 +49,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-02/03 th
     it("Active list → matching BIGINT detail with unavailable services → cached list", async () => {
       const user = userEvent.setup(); renderPage();
       const list = await screen.findByRole("list", { name: "Establecimientos" });
-      expect(within(list).getAllByRole("listitem")).toHaveLength(5);
+      expect(within(list).getAllByRole("article")).toHaveLength(5);
       expect(within(list).getAllByRole("link").map(a => a.getAttribute("href")))
         .toEqual(db.activeIds().map(id => `/establecimientos/${id}`));
       expect(screen.queryByText(fixtures.venues.inactive.est_trade_name)).not.toBeInTheDocument();

@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import heading from "../../../../styles/sectionHeading.module.css";
 import shared from "../HomePage.module.css";
 import styles from "./ParkingSection.module.css";
 
@@ -6,13 +7,12 @@ export default function ParkingSection() {
   return (
     <section className={shared.section} aria-labelledby="home-parking">
       <div className={shared.container}>
-        <p className={shared.linedEyebrow}>Servicios CafeRacer</p>
-        <h2
-          id="home-parking"
-          className={`${shared.heading} ${styles.parkingHeading}`}
-        >
-          Tu moto también tiene su sitio
-        </h2>
+        <div className={heading.sectionHeader}>
+          <p className={heading.linedEyebrow}>Servicios CafeRacer</p>
+          <h2 id="home-parking" className={heading.sectionTitle}>
+            Tu moto también tiene su sitio
+          </h2>
+        </div>
         <ol
           className={`${styles.grid} ${styles.steps}`}
           role="list"

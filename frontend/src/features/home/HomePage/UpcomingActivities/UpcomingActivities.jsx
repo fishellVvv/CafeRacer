@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { getActivities } from "../../../activities/activities.js";
 import QueryFailure from "../../../establishments/QueryFailure/QueryFailure.jsx";
+import heading from "../../../../styles/sectionHeading.module.css";
 import shared from "../HomePage.module.css";
 import styles from "./UpcomingActivities.module.css";
 import PublicImageGallery from "../../../../components/PublicImageGallery/PublicImageGallery.jsx";
@@ -61,17 +62,16 @@ export default function UpcomingActivities() {
       aria-labelledby="home-activities"
     >
       <div className={shared.container}>
-        <p className={shared.linedEyebrow}>Próximas actividades</p>
-        <div className={styles.activityHeading}>
-          <h2
-            id="home-activities"
-            className={`${styles.heading} ${shared.heading}`}
-          >
-            Nos vemos en la carretera
-          </h2>
-          <Link className={styles.activityAgendaLink} to="/agenda">
-            Ver toda la agenda
-          </Link>
+        <div className={heading.sectionHeader}>
+          <p className={heading.linedEyebrow}>Próximas actividades</p>
+          <div className={styles.activityHeading}>
+            <h2 id="home-activities" className={heading.sectionTitle}>
+              Nos vemos en la carretera
+            </h2>
+            <Link className={styles.activityAgendaLink} to="/agenda">
+              Ver toda la agenda
+            </Link>
+          </div>
         </div>
         <p className={styles.activityStatus} role="status">
           {loading ? "Cargando próximas actividades…" : ""}

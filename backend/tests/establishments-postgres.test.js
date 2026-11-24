@@ -61,17 +61,25 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-48 with
       expect(venues.tieA.est_opening_hours).toBe("Domingos, 10:00–14:00");
       expect(venues.full.est_opening_hours).not.toBe(venues.tieA.est_opening_hours);
     });
-    it("API-43: active filter, case-insensitive ties, numeric id tie-break and exactly five typed public fields", async () => {
+    it("API-09/43/44: active filter, deterministic order, complete description and compact services", async () => {
       const body = await get("/establishments", 200);
       expect(Object.keys(body)).toEqual(["items"]);
       expect(body.items.map(v => v.id)).toEqual(db.activeIds());
       for (const row of body.items) {
-        expect(Object.keys(row).sort()).toEqual(["address", "id", "latitude", "longitude", "tradeName"]);
+        expect(Object.keys(row).sort()).toEqual(["address", "description", "id", "latitude", "longitude", "services", "tradeName"]);
         expect(typeof row.id).toBe("string"); expect(Number.isFinite(row.latitude)).toBe(true);
         expect(Number.isFinite(row.longitude)).toBe(true);
         expect(Math.abs(row.latitude)).toBeLessThanOrEqual(90); expect(Math.abs(row.longitude)).toBeLessThanOrEqual(180);
       }
-      expect(body.items.map(v => v.id)).toContain("9223372036854775807");
+      const { venues, services } = fixtures;
+      const full = body.items.find(v => v.id === venues.full.est_id);
+      const detail = await get(`/establishments/${venues.full.est_id}`, 200);
+      expect(full.description).toBe(venues.full.est_description);
+      expect(full.services).toEqual(detail.services.map(({ id, type, available }) => ({ id, type, available })));
+      expect(full.services.map(service => service.id))
+        .toEqual([services.barLow.esv_id, services.barHigh.esv_id, services.terrace.esv_id, services.unnamed.esv_id, services.books.esv_id]);
+      expect(body.items.find(v => v.id === "9223372036854775807")).toMatchObject({ description: null });
+      expect(body.items.find(v => v.id === venues.empty.est_id).services).toEqual([]);
     });
     it("API-10–13/44: exact complete detail, repeated names/types, null names last, all availabilities, nested BIGINT", async () => {
       const { venues: v, services: s, types } = fixtures;

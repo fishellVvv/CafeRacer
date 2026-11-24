@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { getEstablishments } from "./establishments.js";
 
 const item = { id: "9223372036854775807", tradeName: "Local ficticio", address: "Dirección ficticia",
-  latitude: 40.416775, longitude: -3.70379 };
+  latitude: 40.416775, longitude: -3.70379, description: null, services: [] };
+const service = { id: "9007199254740997", type: { id: "9007199254740995", name: "Cafetería" }, available: false };
 
 describe("public establishments HTTP access", () => {
   it("uses fetch, the relative URL, Accept and the exact cancellation signal", async () => {
@@ -16,9 +17,13 @@ describe("public establishments HTTP access", () => {
   });
 
   it("preserves backend order and string identifiers, without forwarding extra data", async () => {
-    const second = { ...item, id: "1", tradeName: "Alfa" };
+    const second = { ...item, id: "1", tradeName: "Alfa", description: "Párrafo uno.\n\nPárrafo dos.",
+      services: [service, { ...service, id: "2", available: true }] };
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ items: [
-      { ...item, privateField: "excluded" }, second,
+      { ...item, privateField: "excluded" },
+      { ...second, services: second.services.map(entry => ({
+        ...entry, privateField: "excluded", type: { ...entry.type, privateField: "excluded" },
+      })) },
     ] })));
     await expect(getEstablishments({})).resolves.toEqual({ items: [item, second] });
   });
@@ -32,7 +37,13 @@ describe("public establishments HTTP access", () => {
     { items: [item, item] }, { items: [{ ...item, tradeName: " " }] },
     { items: [{ ...item, address: null }] }, { items: [{ ...item, latitude: "40.416775" }] },
     { items: [{ ...item, latitude: 91 }] }, { items: [{ ...item, longitude: -181 }] },
-    { items: [{ ...item, longitude: null }] }])("rejects an invalid response: %j", async (data) => {
+    { items: [{ ...item, longitude: null }] },
+    { items: [{ ...item, description: undefined }] }, { items: [{ ...item, description: " " }] },
+    { items: [{ ...item, services: undefined }] }, { items: [{ ...item, services: null }] },
+    { items: [{ ...item, services: [service, service] }] },
+    { items: [{ ...item, services: [{ ...service, available: "false" }] }] },
+    { items: [{ ...item, services: [{ ...service, type: { ...service.type, id: 1 } }] }] },
+  ])("rejects an invalid response: %j", async (data) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(data)));
     await expect(getEstablishments({})).rejects.toThrow("Respuesta de la API no válida.");
   });

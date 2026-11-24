@@ -1,54 +1,59 @@
-.position {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-card-description);
-}
-
-.title,
-.address,
-.link {
-  grid-column: 1 / -1;
-}
-
 .title {
-  color: var(--color-text-display);
-  font-family: var(--font-family-heading);
+  composes: heading from "../../../../styles/sectionHeading.module.css";
   font-size: var(--font-size-card-title);
-  line-height: var(--line-height-heading);
-  text-transform: uppercase;
 }
 
-.address {
+.description {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-card-description);
+  white-space: pre-wrap;
+}
+
+.services {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .link {
-  justify-self: start;
+  align-self: start;
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
   min-block-size: var(--size-control-48);
+  margin-block-start: auto;
   color: var(--color-action-primary);
+  font-family: var(--font-family-heading);
   font-size: var(--font-size-action);
   font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
   text-underline-offset: var(--space-4);
 }
 
-.link:hover {
-  color: var(--color-text-primary);
+.link::after {
+  content: "";
+  flex: none;
+  inline-size: var(--size-icon-auxiliary);
+  block-size: var(--size-icon-auxiliary);
+  background-color: currentColor;
+  mask: url("/images/icons/arrow-right.svg") center / contain no-repeat;
 }
 
-.linkContext {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.link:hover {
+  color: var(--color-accent-text);
 }
 
 @media (min-width: 48rem) {
   .link {
-    justify-self: end;
+    align-self: end;
+  }
+}
+
+@media (min-width: 64rem) {
+  .link {
+    min-block-size: var(--size-control-40);
   }
 }

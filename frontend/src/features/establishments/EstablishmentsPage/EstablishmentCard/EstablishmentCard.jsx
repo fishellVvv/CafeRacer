@@ -1,19 +1,35 @@
 import { Link } from "react-router";
+import badge from "../../../../styles/statusBadge.module.css";
 import PublicEstablishmentImages from "../../PublicEstablishmentImages/PublicEstablishmentImages.jsx";
 import layout from "../EstablishmentCardLayout.module.css";
 import styles from "./EstablishmentCard.module.css";
 
-export default function EstablishmentCard({ establishment, position }) {
+const detailLabel = "Ver establecimiento";
+
+export default function EstablishmentCard({ establishment }) {
   return (
     <li className={layout.card}>
-      <PublicEstablishmentImages establishment={establishment} preview className={layout.imagePlaceholder} />
+      <PublicEstablishmentImages establishment={establishment} preview className={layout.media} />
       <article className={layout.information}>
-        <span className={styles.position} aria-hidden="true">{String(position).padStart(2, "0")}</span>
         <h3 className={styles.title}>{establishment.tradeName}</h3>
-        <p className={styles.address}>{establishment.address}</p>
-        <Link className={styles.link} to={`/establecimientos/${establishment.id}`}>
-          Ver establecimiento<span className={styles.linkContext}>: {establishment.tradeName}</span>
-          <span aria-hidden="true"> →</span>
+        {establishment.description !== null && (
+          <p className={styles.description}>{establishment.description}</p>
+        )}
+        {establishment.services.length > 0 && (
+          <ul className={styles.services} role="list" aria-label="Servicios del establecimiento">
+            {establishment.services.map(service => (
+              <li key={service.id} className={service.available ? badge.badge : badge.warning}>
+                {service.type.name}{!service.available && " · No disponible"}
+              </li>
+            ))}
+          </ul>
+        )}
+        <Link
+          className={styles.link}
+          to={`/establecimientos/${establishment.id}`}
+          aria-label={`${detailLabel}: ${establishment.tradeName}`}
+        >
+          {detailLabel}
         </Link>
       </article>
     </li>

@@ -1,0 +1,31 @@
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-inline-size: 100%;
+  min-block-size: var(--size-control-48);
+  padding: var(--space-12) var(--space-16);
+  border: var(--stroke-default) solid var(--color-border-emphasis);
+  border-radius: var(--radius-8);
+  font-size: var(--font-size-action);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.primary {
+  composes: primary from "./actionStates.module.css";
+}
+
+.secondary {
+  composes: secondary from "./actionStates.module.css";
+}
+
+@media (min-width: 64rem) {
+  .primary,
+  .secondary {
+    min-block-size: var(--size-control-40);
+  }
+}

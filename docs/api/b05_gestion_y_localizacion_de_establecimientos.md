@@ -1179,7 +1179,7 @@ Cache-Control: no-store
 
 #### Ejemplo B05-25 · Listado público ampliado para React
 
-Escenario alternativo con un único local activo. Sin sesión, parámetros personales o paginación; API-157 añade coordenadas del local. El permiso de geolocalización y Haversine ocurren en el navegador y no generan otra petición HTTP.
+Escenario alternativo con un único local activo, sin descripción ni servicios. Se muestra el [resumen público vigente de API-09](b01_convenciones_generales_y_consulta_publica.md#api-09--campos-de-establishmentsummary). El permiso de geolocalización y el cálculo de Haversine ocurren en el navegador.
 
 Solicitud ilustrativa:
 
@@ -1202,7 +1202,9 @@ Content-Type: application/json
       "tradeName": "Garaje del Este",
       "address": "Calle del Pistón, 10, Valencia",
       "latitude": 39.469907,
-      "longitude": -0.376288
+      "longitude": -0.376288,
+      "description": null,
+      "services": []
     }
   ]
 }
@@ -1364,7 +1366,7 @@ Todos están **PENDIENTES DE IMPLEMENTACIÓN Y EJECUCIÓN**. Los resultados sigu
 | Desactivar el más cercano excluye el inactivo y permite seleccionar el siguiente activo | R05F06T02P03/R05F06T02P04/R05F06T03P04; listado público actualizado antes de presentar disponibilidad |
 | Permiso denegado, error, navegador sin geolocalización o catálogo activo vacío mantienen consulta manual y estados comprensibles | R05F06T01P03/R05F06T01P04/R05F06T03P03; vacío según API-159, sin resultado inventado |
 | Consultas sucesivas no envían, persisten ni registran coordenadas personales o trayectorias | R05F06T04P01–R05F06T04P03 y API-159; revisar red, almacenamiento y registros reales al implementar |
-| Listado público con cinco propiedades y detalle con once conservan números de coordenadas y strings BIGINT | API-09/API-10/API-157; ejemplos de API-46 actualizados; comprobar esquema, privacidad y ausencia de cambios en el orden API-43 |
+| Listado público y detalle conservan números de coordenadas y strings BIGINT | API-09/API-10/API-157; comprobar esquema, privacidad y ausencia de cambios en el orden API-43 |
 
 Los ejemplos JSON y la revisión documental no acreditan estos escenarios. La integración de HTTP y PostgreSQL 18, los componentes React y el recorrido en navegador se verificarán conforme a AT-17, con Vitest, Supertest, React Testing Library y Playwright según corresponda. Quedan pendientes preparación de datos reproducibles, implementación, comandos de ejecución, resultados y trazabilidad a código y commits del autor.
 

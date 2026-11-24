@@ -27,7 +27,7 @@ for (const [name, viewport] of [["desktop", { width: 1440, height: 900 }], ["mob
     page.on("pageerror", error => exceptions.push(error.name));
     await page.goto(frontend.origin + "/establecimientos");
     const list = page.getByRole("list", { name: "Establecimientos", exact: true });
-    await expect(list.getByRole("listitem")).toHaveCount(5);
+    await expect(list.getByRole("article")).toHaveCount(5);
     await expect(list.getByText(fixtures.venues.inactive.est_trade_name)).toHaveCount(0);
     await expect(page.getByRole("main")).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

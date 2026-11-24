@@ -6,8 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../../app/App/App.jsx";
 import { makeEstablishmentDetail } from "../../../../../tests/fixtures/establishment.js";
 
-const far = { id: "1", tradeName: "Local lejano", address: "Dirección lejana", latitude: 0, longitude: 20 };
-const near = { id: "9223372036854775807", tradeName: "Local cercano", address: "Dirección cercana", latitude: 0, longitude: 1 };
+const far = { id: "1", tradeName: "Local lejano", address: "Dirección lejana", latitude: 0, longitude: 20,
+  description: null, services: [] };
+const near = { ...far, id: "9223372036854775807", tradeName: "Local cercano", address: "Dirección cercana", longitude: 1 };
 const originalGeolocation = Object.getOwnPropertyDescriptor(navigator, "geolocation");
 let client, user, locate, watch, geolocation;
 beforeEach(() => {
@@ -29,21 +30,35 @@ function http(items = [far, near]) {
   vi.stubGlobal("fetch", fetch); return fetch;
 }
 const search = () => screen.getByRole("button", { name: "Buscar cerca de mí" });
-const result = () => screen.queryByRole("link", { name: "Ver ficha del establecimiento más cercano" });
+const proximity = () => screen.queryByRole("region", { name: "Encuentra el más cercano" });
+const result = () => {
+  const panel = proximity();
+  return panel && within(panel).queryByRole("link", { name: /^Ver establecimiento: /u });
+};
 async function loaded() { await screen.findByRole("list", { name: "Establecimientos" }); }
 
 describe("IF-02 / CU-02 / R05F06 / optional proximity with controlled location and HTTP", () => {
   it("requests one position only after an explicit action and leaves manual order and HTTP contract unchanged", async () => {
     const fetch = http(); page(); await loaded();
     expect(locate).not.toHaveBeenCalled(); expect(watch).not.toHaveBeenCalled();
+    const announcement = within(proximity()).getByRole("status");
+    expect(announcement).toBeEmptyDOMElement();
     await user.dblClick(search());
     expect(locate).toHaveBeenCalledOnce();
     expect(screen.getByRole("button", { name: "Buscando tu ubicación…" })).toBeDisabled();
+    expect(announcement).toHaveTextContent("Buscando tu ubicación…");
+    expect(result()).not.toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: "Establecimientos" })).getAllByRole("link")).toHaveLength(2);
     expect(locate.mock.calls[0][2]).toEqual({ enableHighAccuracy: false, timeout: 10000, maximumAge: 0 });
     await act(async () => locate.mock.calls[0][0]({ coords: { latitude: 0, longitude: 0 } }));
+    expect(search()).toBeEnabled();
     expect(result()).toHaveAttribute("href", `/establecimientos/${near.id}`);
-    expect(screen.getByText(/Distancia geográfica aproximada: 111,2 km/u)).toBeVisible();
+    expect(result()).toHaveAccessibleName(`Ver establecimiento: ${near.tradeName}`);
+    expect(result()).toHaveTextContent(/^Ver establecimiento$/u);
+    expect(within(proximity()).getByText("Distancia aproximada: 111,2 km.")).toBeVisible();
+    expect(announcement).toHaveTextContent("Establecimiento más cercano: Local cercano. Distancia aproximada: 111,2 km.");
+    expect(within(proximity()).queryByText(near.address)).not.toBeInTheDocument();
+    expect(proximity()).not.toHaveTextContent("No es una distancia por carretera");
     expect(within(screen.getByRole("list", { name: "Establecimientos" })).getAllByRole("heading").map(el => el.textContent))
       .toEqual([far.tradeName, near.tradeName]);
     expect(fetch).toHaveBeenCalledTimes(3); expect(fetch.mock.calls[0][0]).toBe("/api/v1/establishments");
@@ -81,6 +96,9 @@ describe("IF-02 / CU-02 / R05F06 / optional proximity with controlled location a
       expect(result()).not.toBeInTheDocument(); expect(search()).toBeEnabled();
       expect(within(screen.getByRole("list", { name: "Establecimientos" })).getAllByRole("link")).toHaveLength(2);
       expect(fetch).toHaveBeenCalledTimes(3);
+      await user.click(search());
+      expect(locate).toHaveBeenCalledTimes(2);
+      expect(within(proximity()).queryByRole("alert")).not.toBeInTheDocument();
     });
 
   it("supports browsers without geolocation and handles a synchronous browser failure without blocking manual links", async () => {
@@ -94,7 +112,7 @@ describe("IF-02 / CU-02 / R05F06 / optional proximity with controlled location a
   it("rejects invalid position values and replaces an earlier result when the next request fails", async () => {
     http(); page(); await loaded(); await user.click(search());
     await act(async () => locate.mock.calls[0][0]({ coords: near })); expect(result()).toBeVisible();
-    expect(screen.getByText(/menos de 100 m/u)).toBeVisible();
+    expect(within(proximity()).getByText("Distancia aproximada: menos de 100 m.")).toBeVisible();
     await user.click(search()); expect(result()).not.toBeInTheDocument();
     await act(async () => locate.mock.calls[1][0]({ coords: { latitude: NaN, longitude: 0 } }));
     expect(screen.getByRole("alert")).toHaveTextContent("ubicación utilizable"); expect(result()).not.toBeInTheDocument();

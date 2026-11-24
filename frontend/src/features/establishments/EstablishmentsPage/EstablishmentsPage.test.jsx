@@ -7,8 +7,13 @@ import App from "../../../app/App/App.jsx";
 import { makeEstablishmentDetail } from "../../../../tests/fixtures/establishment.js";
 
 const first = { id: "9223372036854775807", tradeName: "Zeta ficticio", address: "Dirección de prueba Z",
-  latitude: 40.416775, longitude: -3.70379 };
-const second = { ...first, id: "1", tradeName: "Alfa ficticio", address: "Dirección de prueba A" };
+  latitude: 40.416775, longitude: -3.70379, description: "Primera línea.\n\nSegunda línea completa.",
+  services: ["Cafetería", "Taller", "Terraza", "Librería", "Aparcamiento", "Cafetería", "Encuentros"]
+    .map((name, index) => ({ id: String(index + 1), type: { id: name === "Cafetería" ? "1" : String(index + 1), name },
+      available: index !== 3 && index !== 5 })),
+};
+const second = { ...first, id: "1", tradeName: "Alfa ficticio", address: "Dirección de prueba A",
+  description: null, services: [] };
 let client;
 
 beforeEach(() => {
@@ -43,25 +48,45 @@ describe("IF-02 with controlled HTTP responses", () => {
     resolveRequest(Response.json({ items: [first] }));
     expect(await screen.findByRole("heading", { name: first.tradeName })).toBeVisible();
     expect(screen.queryByText("Cargando establecimientos…")).not.toBeInTheDocument();
+    expect(screen.queryByText("1 establecimiento")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Dónde nos encontramos" })).getByRole("status"))
+      .toHaveTextContent("1 establecimiento disponible");
   });
 
   it("renders backend order, original response fields and proximity with independent image queries", async () => {
     respond([first, second]); renderPage();
     const list = await screen.findByRole("list", { name: "Establecimientos" });
+    const cards = within(list).getAllByRole("article");
+    const [full, empty] = cards.map(card => within(card));
     expect(within(list).getAllByRole("heading").map((heading) => heading.textContent))
       .toEqual([first.tradeName, second.tradeName]);
-    expect(within(list).getByText(first.address)).toBeVisible();
-    expect(within(list).getAllByRole("link")[0]).toHaveAttribute("href", `/establecimientos/${first.id}`);
-    expect(screen.getByText("2 establecimientos")).toBeVisible();
+    expect(full.getByText((_, node) => node.textContent === first.description)).toBeVisible();
+    expect(full.queryByText(first.address)).not.toBeInTheDocument();
+    const services = full.getByRole("list", { name: "Servicios del establecimiento" });
+    expect(within(services).getAllByRole("listitem").map(tag => tag.textContent))
+      .toEqual(["Cafetería", "Taller", "Terraza", "Librería · No disponible", "Aparcamiento", "Cafetería · No disponible", "Encuentros"]);
+    expect(cards[1].querySelector("p")).not.toBeInTheDocument();
+    expect(empty.queryByRole("list")).not.toBeInTheDocument();
+    expect(within(list).getByRole("link", { name: `Ver establecimiento: ${first.tradeName}` }))
+      .toHaveAttribute("href", `/establecimientos/${first.id}`);
+    expect(within(list).getByRole("link", { name: `Ver establecimiento: ${second.tradeName}` }))
+      .toHaveAttribute("href", `/establecimientos/${second.id}`);
+    expect(screen.queryByText("2 establecimientos")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Dónde nos encontramos" })).getByRole("status"))
+      .toHaveTextContent("2 establecimientos disponibles");
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Buscar cerca de mí" })).toBeEnabled();
-    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      "/api/v1/establishments", `/api/v1/establishments/${first.id}/images`, `/api/v1/establishments/${second.id}/images`,
+    ]);
   });
 
   it("shows a contextual empty state only after a successful response", async () => {
     respond([]); renderPage();
     expect(await screen.findByRole("heading", { name: "Todavía no hay establecimientos disponibles" })).toBeVisible();
-    expect(screen.getByText("0 establecimientos")).toBeVisible();
+    expect(screen.queryByText("0 establecimientos")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Dónde nos encontramos" })).getByRole("status"))
+      .toHaveTextContent("0 establecimientos disponibles");
     expect(screen.getByRole("link", { name: "Volver al inicio" })).toHaveAttribute("href", "/");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
@@ -107,7 +132,7 @@ describe("IF-02 with controlled HTTP responses", () => {
 
   it("navigates to the exact BIGINT detail URL and back through cached history", async () => {
     const mock = vi.fn().mockImplementation(async url => Response.json(url.endsWith("/images") ? { items: [] } : url === "/api/v1/establishments"
-      ? { items: [first] } : makeEstablishmentDetail({ ...first })));
+      ? { items: [first] } : makeEstablishmentDetail({ ...first, services: [] })));
     vi.stubGlobal("fetch", mock); renderPage();
     const link = await screen.findByRole("link", { name: `Ver establecimiento: ${first.tradeName}` });
     let click;

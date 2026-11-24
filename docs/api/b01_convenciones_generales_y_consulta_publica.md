@@ -369,7 +369,7 @@ Esta decisión amplía la estructura base de API-07 para los contratos que utili
 
 No se admitirán inicialmente filtros, búsqueda, ordenación configurable ni paginación. Se conservará `{"items": [...]}`.
 
-La búsqueda por proximidad quedó fuera del primer incremento y se implementa posteriormente en I03.1 según el [estado de API-B05](b05_gestion_y_localizacion_de_establecimientos.md#estado-de-implementación-al-cierre-de-i031). Reutiliza este listado sin cambiar petición, representación ni orden; las distancias se calculan en el navegador y no se envían coordenadas personales. Se conserva la trazabilidad con R05F02, CU-01 e IF-02/IF-03 y el alcance parcial de [API-B01.6](#api-b016--contratos-de-establecimientos).
+La búsqueda por proximidad quedó fuera del primer incremento y se incorporó en I03.1 según el [estado de API-B05](b05_gestion_y_localizacion_de_establecimientos.md#estado-de-implementación-al-cierre-de-i031). Utiliza las coordenadas públicas de API-09 y conserva el orden del listado. El navegador calcula las distancias sin enviar las coordenadas personales. Se conserva la trazabilidad con R05F02, CU-01 e IF-02/IF-03 y el alcance parcial de [API-B01.6](#api-b016--contratos-de-establecimientos).
 
 ## API-B01.6 · Contratos de establecimientos
 
@@ -442,13 +442,13 @@ La notación `{id}` identifica el recurso seleccionado. Su formato y rango se va
 Se establecen dos representaciones públicas:
 
 - `EstablishmentSummary`: información común necesaria para tarjetas y listados.
-- `EstablishmentDetail`: reutiliza conceptualmente los campos de `EstablishmentSummary` y añade información pública para la ficha individual.
+- `EstablishmentDetail`: comparte los campos de establecimiento del resumen, conserva el detalle de los servicios y añade información pública para la ficha individual.
 
 La representación pública no equivale a exponer todas las columnas de PostgreSQL. La reutilización es conceptual: no es necesario introducir una infraestructura compleja de serialización ni se decide todavía la organización concreta de módulos o archivos de código, conforme a AT-06.
 
 ### API-09 · Campos de EstablishmentSummary
 
-Las cinco propiedades siguientes son obligatorias en el resumen público de establecimientos activos:
+Las propiedades siguientes están presentes en cada resumen público de un establecimiento activo:
 
 | Propiedad | Tipo JSON | Origen |
 | --- | --- | --- |
@@ -457,34 +457,35 @@ Las cinco propiedades siguientes son obligatorias en el resumen público de esta
 | `address` | string | `establishments.est_address` |
 | `latitude` | number, conforme a API-14 | `establishments.est_latitude` |
 | `longitude` | number, conforme a API-14 | `establishments.est_longitude` |
+| `description` | string o null | `establishments.est_description`, texto completo conforme a API-11 |
+| `services` | array de resúmenes de servicios | Servicios asociados según API-12, API-13, API-15 y API-44 |
 
-**Ampliación posterior del 03/11/2026, API-157:** se añaden `latitude` y `longitude` al resumen original de tres campos para el cálculo de proximidad en React. No se incorporarán otros campos sin una decisión posterior; esta ampliación no convierte la revisión original de B01 del 02/11/2026 en una revisión de proximidad.
+**Ampliaciones posteriores:** API-157 añadió `latitude` y `longitude` para el cálculo local de proximidad. La revisión de IF-02 incorpora `description` y `services` al listado para completar las tarjetas en la misma consulta pública.
 
 ### API-10 · Campos de EstablishmentDetail
 
-Además de los cinco campos de `EstablishmentSummary`, incluirá los siguientes datos de `establishments`:
+Además de `id`, `tradeName`, `address`, `latitude`, `longitude` y `description` definidos en API-09, incluye los siguientes datos de `establishments`:
 
 | Propiedad | Origen | Condición |
 | --- | --- | --- |
-| `description` | `est_description` | Opcional |
 | `openingHours` | `est_opening_hours` | Opcional |
 | `contactPhone` | `est_contact_phone` | Opcional |
 | `contactEmail` | `est_contact_email` | Opcional |
 | `operationalNotices` | `est_operational_notices` | Opcional |
 
-Las propiedades opcionales estarán presentes y utilizarán `null` cuando no exista un valor, conforme a API-11. Las coordenadas se heredan de API-09 tras la ampliación API-157; el detalle conserva sus once propiedades, sin duplicarlas. La obligación de ambas coordenadas en establecimientos activos conserva la regla de [5.3.5 del modelo de datos](../05_modelo_de_datos.md#535-establecimientos-y-servicios); su representación como números JSON se concreta en [API-14](#api-14--representación-de-coordenadas-geográficas).
+Las propiedades opcionales estarán presentes y utilizarán `null` cuando no exista un valor, conforme a API-11. La ampliación del resumen conserva las once propiedades de la ficha. La obligación de ambas coordenadas en establecimientos activos conserva la regla de [5.3.5 del modelo de datos](../05_modelo_de_datos.md#535-establecimientos-y-servicios); su representación como números JSON se concreta en [API-14](#api-14--representación-de-coordenadas-geográficas).
 
 La propiedad `services` se incorpora mediante API-12 y API-13. No se incluirán automáticamente `active` ni campos administrativos en este contrato público.
 
 ### API-12 · Servicios integrados en EstablishmentDetail
 
-`EstablishmentDetail` incluirá la propiedad `services`, cuyo valor será un array de servicios concretos asociados al establecimiento. Si no existen servicios, se devolverá `"services": []`.
+`EstablishmentSummary` y `EstablishmentDetail` incluyen la propiedad `services`, un array de los servicios concretos asociados al establecimiento con la representación correspondiente de API-13. Si no existen servicios, se devuelve `"services": []`.
 
-La ficha obtendrá los servicios en la misma respuesta, sin requerir una segunda petición. No se crearán endpoints independientes de servicios para este primer incremento.
+Las tarjetas reciben los servicios en la respuesta del listado. La ficha sigue obteniéndolos en su propia respuesta.
 
 ### API-13 · Representación de servicios y tipos
 
-Cada elemento de `services` tendrá las siguientes propiedades:
+Cada elemento de `EstablishmentDetail.services` tiene las siguientes propiedades. En `EstablishmentSummary.services` se incluyen únicamente `id`, `type` y `available`.
 
 | Propiedad | Tipo o estructura | Origen |
 | --- | --- | --- |
@@ -507,9 +508,9 @@ No se introducen restricciones de unicidad adicionales: el modelo no exige un ú
 
 ### API-15 · Inclusión de servicios según disponibilidad
 
-`EstablishmentDetail.services` incluirá todos los servicios asociados, disponibles o no. `available: true` significa disponible y `available: false`, no disponible.
+El listado y la ficha incluyen todos los servicios asociados. `available: true` indica disponibilidad y `available: false` indica que el servicio no está disponible.
 
-La interfaz mostrará su estado. No se filtrarán los servicios por disponibilidad en la consulta pública de la ficha.
+Las interfaces IF-02 e IF-03 distinguen el estado de los servicios.
 
 ### API-16 · Establecimientos inexistentes o inactivos
 
@@ -530,10 +531,10 @@ No se utilizará `204 No Content` para estas consultas.
 
 ### API-44 · Ordenación de servicios
 
-La propiedad `EstablishmentDetail.services` tendrá un orden determinista:
+La propiedad `services` sigue el mismo orden determinista en el listado y en la ficha:
 
 1. Nombre del tipo de servicio (`type.name`), alfabéticamente, sin distinguir mayúsculas y minúsculas.
-2. Nombre propio del servicio (`name`), dentro de cada tipo.
+2. Nombre propio del servicio (`name`), dentro de cada tipo. En el resumen solo se utiliza para ordenar.
 3. Los servicios cuyo `name` sea `null` aparecerán al final de su tipo.
 4. Identificador del servicio (`id`) como criterio final de desempate.
 
@@ -607,7 +608,7 @@ La ficha completa reúne también servicios disponibles y no disponibles, varios
 
 #### Ejemplo 1 · Listado con establecimientos activos
 
-Escenario base actualizado el 03/11/2026 por API-157: se representan los cinco campos de EstablishmentSummary, incluidas las coordenadas numéricas. El orden sigue API-43.
+El escenario base muestra el resumen vigente de API-09. Los establecimientos siguen el orden de API-43 y los servicios el de API-44.
 
 Solicitud ilustrativa:
 
@@ -630,21 +631,35 @@ Content-Type: application/json
       "tradeName": "Garaje Central",
       "address": "Calle del Motor, 12, Madrid",
       "latitude": 40.416775,
-      "longitude": -3.70379
+      "longitude": -3.70379,
+      "description": "Establecimiento ficticio de demostración.",
+      "services": [
+        { "id": "11", "type": { "id": "1", "name": "cafetería" }, "available": true },
+        { "id": "12", "type": { "id": "1", "name": "cafetería" }, "available": false },
+        { "id": "13", "type": { "id": "1", "name": "cafetería" }, "available": true },
+        { "id": "14", "type": { "id": "1", "name": "cafetería" }, "available": false },
+        { "id": "15", "type": { "id": "2", "name": "Librería" }, "available": true }
+      ]
     },
     {
       "id": "2",
       "tradeName": "Motor Sur",
       "address": "Avenida del Taller, 8, Sevilla",
       "latitude": 37.389092,
-      "longitude": -5.984459
+      "longitude": -5.984459,
+      "description": null,
+      "services": [
+        { "id": "21", "type": { "id": "1", "name": "cafetería" }, "available": false }
+      ]
     },
     {
       "id": "3",
       "tradeName": "Rueda Norte",
       "address": "Calle de la Ruta, 3, A Coruña",
       "latitude": 43.362344,
-      "longitude": -8.41154
+      "longitude": -8.41154,
+      "description": "Establecimiento ficticio sin servicios asociados.",
+      "services": []
     }
   ]
 }
@@ -1126,4 +1141,4 @@ CU-01 conserva menciones previas de diseño de interfaces pendiente. El diseño 
 
 ---
 
-**Actualización posterior de B01 — 03/11/2026:** API-157 amplía el resumen público y su ejemplo de listado con coordenadas para proximidad. API-09 pasa de tres a cinco propiedades; API-10 hereda esas coordenadas y conserva el detalle original. La revisión del 02/11/2026 y sus exclusiones describen el primer incremento; el flujo de proximidad y su cobertura prevista se documentan en B05.5. Esta actualización documental no acredita ejecución ni altera los demás acuerdos de B01.
+**Actualización posterior de B01 — 03/11/2026:** API-157 añadió las dos coordenadas para proximidad al resumen inicial de tres propiedades. API-10 incorporó esas coordenadas y conservó el detalle original. La revisión del 02/11/2026 y sus exclusiones describen el primer incremento. El flujo de proximidad y su cobertura prevista se documentan en B05.5.

@@ -37,26 +37,17 @@
   font-size: var(--font-size-card-description);
 }
 
+.available {
+  composes: success from "../../../../../../styles/statusBadge.module.css";
+}
+
+.unavailable {
+  composes: warning from "../../../../../../styles/statusBadge.module.css";
+}
+
 .available,
 .unavailable {
   margin-block-start: auto;
-  padding: var(--space-4) var(--space-8);
-  border: var(--stroke-default) solid;
-  border-radius: var(--radius-16);
-  font-size: var(--font-size-badge);
-  font-weight: var(--font-weight-semibold);
-}
-
-.available {
-  color: var(--color-success-text);
-  border-color: var(--color-success-border);
-  background-color: var(--color-success-background);
-}
-
-.unavailable {
-  color: var(--color-warning-text);
-  border-color: var(--color-warning-border);
-  background-color: var(--color-warning-background);
 }
 
 @media (min-width: 48rem) {

@@ -45,28 +45,40 @@ export default function ProximitySearch({ establishments, ready }) {
       }, error => fail(error?.code), { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 });
     } catch { fail(2); }
   }
+
+  const nearest = state.kind === "found" ? state.nearest : null;
+  const distance = nearest ? `Distancia aproximada: ${approximateDistance(nearest.distanceKm)}.` : "";
+  const empty = state.kind === "empty";
+
   return <section className={styles.panel} aria-labelledby="proximity-title">
     <div className={styles.prompt}>
       <div>
         <h2 id="proximity-title" className={styles.title}>Encuentra el más cercano</h2>
-        <p>Usa tu ubicación una vez para comparar distancias. No se envía al servidor ni se guarda.</p>
+        <p className={styles.description}>Usa tu ubicación una vez para comparar distancias. No se envía al servidor ni se guarda.</p>
       </div>
       <button className={styles.button} type="button" onClick={locate} disabled={!ready || state.kind === "pending"}>
         {state.kind === "pending" ? "Buscando tu ubicación…" : "Buscar cerca de mí"}
       </button>
     </div>
     {!ready && <p className={styles.note}>Para buscar por proximidad, carga o vuelve a consultar el listado.</p>}
-    <p role="status" className={styles.note}>
-      {state.kind === "pending" ? "Esperando la ubicación que autorices en el navegador. El listado manual sigue disponible."
-        : state.kind === "empty" ? "No hay establecimientos activos disponibles para buscar por proximidad."
-          : state.kind === "found" ? "Búsqueda completada. Se muestra el establecimiento activo más cercano." : ""}
+    <p role="status" className={empty ? styles.note : styles.announcement}>
+      {state.kind === "pending" ? "Buscando tu ubicación…"
+        : empty ? "No hay establecimientos activos disponibles para buscar por proximidad."
+          : nearest ? `Establecimiento más cercano: ${nearest.establishment.tradeName}. ${distance}` : ""}
     </p>
     {state.kind === "error" && <p role="alert" className={styles.error}>{state.message}</p>}
-    {state.kind === "found" && <div className={styles.result}>
-      <h3 className={styles.title}>{state.nearest.establishment.tradeName}</h3>
-      <p>{state.nearest.establishment.address}</p>
-      <p>Distancia geográfica aproximada: {approximateDistance(state.nearest.distanceKm)}. No es una distancia por carretera.</p>
-      <Link className={styles.link} to={`/establecimientos/${state.nearest.establishment.id}`}>Ver ficha del establecimiento más cercano</Link>
+    {nearest && <div className={styles.result}>
+      <div className={styles.resultDetails}>
+        <h3 className={styles.resultTitle}>{nearest.establishment.tradeName}</h3>
+        <p>{distance}</p>
+      </div>
+      <Link
+        className={styles.link}
+        to={`/establecimientos/${nearest.establishment.id}`}
+        aria-label={`Ver establecimiento: ${nearest.establishment.tradeName}`}
+      >
+        Ver establecimiento
+      </Link>
     </div>}
   </section>;
 }

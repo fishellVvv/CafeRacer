@@ -86,7 +86,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I03.1 / R05
     });
     page.on("request", request => { if (new URL(request.url()).pathname.startsWith("/api/")) requests.push(request); });
     const list = page.getByRole("list", { name: "Establecimientos", exact: true });
-    const result = page.getByRole("link", { name: "Ver ficha del establecimiento más cercano", exact: true });
+    const proximity = page.getByRole("region", { name: "Encuentra el más cercano" });
+    const result = proximity.getByRole("link", { name: /^Ver establecimiento: /u });
     const search = page.getByRole("button", { name: "Buscar cerca de mí", exact: true });
     async function inspect(stage) {
       await page.evaluate(() => document.fonts.ready);
@@ -136,7 +137,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I03.1 / R05
       expect(await nativeCalls()).toBe(1);
       expect(await result.getAttribute("href")).toBe(`/establecimientos/${fixtures.venues.tieA.est_id}`);
       // 0.876543211 degrees along the equator is approximately 97.5 km.
-      expect(await page.getByText(/Distancia geográfica aproximada: 97,5 km/u).count()).toBe(1);
+      expect(await proximity.getByText("Distancia aproximada: 97,5 km.", { exact: true }).count()).toBe(1);
       await inspect("nearest");
       await result.click(); await page.getByRole("heading", { name: fixtures.venues.tieA.est_trade_name, level: 1 }).waitFor();
       expect(new URL(page.url()).pathname).toBe(`/establecimientos/${fixtures.venues.tieA.est_id}`);
@@ -161,7 +162,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I03.1 / R05
       unavailableGalleries.add(`/api/v1/establishments/${fixtures.venues.tieA.est_id}/images`);
       await page.clock.fastForward(61000);
       await page.getByRole("link", { name: "Explorar establecimientos", exact: true }).click();
-      await page.getByText("4 establecimientos", { exact: true }).waitFor();
+      await page.getByRole("region", { name: "Dónde nos encontramos" }).getByRole("status")
+        .filter({ hasText: "4 establecimientos disponibles" }).waitFor({ state: "attached" });
       expect(await result.count()).toBe(0); expect(await list.locator(`a[href="/establecimientos/${fixtures.venues.tieA.est_id}"]`).count()).toBe(0);
       expect(await nativeCalls()).toBe(3);
       await search.click(); await result.waitFor();

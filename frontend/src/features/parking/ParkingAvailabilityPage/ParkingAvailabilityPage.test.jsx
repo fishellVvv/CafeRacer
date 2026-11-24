@@ -11,7 +11,8 @@ const actor = { id: "5", name: "Eva", administrativeRole: null, managedEstablish
 const session = { authenticated: true, user: actor }, token = "x".repeat(43);
 const block = { id: "11", establishmentId: "7", startsAt: "2030-06-01T08:00:00.000Z", endsAt: "2030-06-01T09:00:00.000Z",
   capacity: 4, availablePlaces: 4, creditCost: 0, cancelled: false, acceptingReservations: true };
-const venue = { id: "7", tradeName: "CafeRacer Centro", address: "Calle de prueba", latitude: 40, longitude: -3 };
+const venue = { id: "7", tradeName: "CafeRacer Centro", address: "Calle de prueba", latitude: 40, longitude: -3,
+  description: null, services: [] };
 const management = "/gestion/establecimientos/7/aparcamiento", api = "/api/v1/establishments/7/parking-blocks";
 const problem = status => Response.json({ status }, { status, headers: { "content-type": "application/problem+json" } });
 let client, user;

@@ -1,4 +1,4 @@
-export function toEstablishmentSummary(row, allowMissingCoordinates = false) {
+function toEstablishment(row, allowMissingCoordinates = false) {
   const latitude = row.est_latitude === null ? null : Number(row.est_latitude);
   const longitude = row.est_longitude === null ? null : Number(row.est_longitude);
 
@@ -15,16 +15,30 @@ export function toEstablishmentSummary(row, allowMissingCoordinates = false) {
     address: row.est_address,
     latitude,
     longitude,
+    description: row.est_description ?? null,
   };
 }
 
-export function toEstablishmentService(service) {
+function toServiceSummary(service) {
   return {
     id: String(service.esv_id),
     type: { id: String(service.stp_id), name: service.stp_name },
+    available: service.esv_available,
+  };
+}
+
+export function toEstablishmentSummary(row) {
+  return { ...toEstablishment(row), services: row.services.map(toServiceSummary) };
+}
+
+export function toEstablishmentService(service) {
+  const { id, type, available } = toServiceSummary(service);
+  return {
+    id,
+    type,
     name: service.esv_name ?? null,
     description: service.esv_description ?? null,
-    available: service.esv_available,
+    available,
   };
 }
 
@@ -36,8 +50,7 @@ export function toOperationalInfo(row, services) {
 
 export function toEstablishmentDetail(row, services, allowMissingCoordinates = false) {
   return {
-    ...toEstablishmentSummary(row, allowMissingCoordinates),
-    description: row.est_description ?? null,
+    ...toEstablishment(row, allowMissingCoordinates),
     openingHours: row.est_opening_hours ?? null,
     contactPhone: row.est_contact_phone ?? null,
     contactEmail: row.est_contact_email ?? null,
