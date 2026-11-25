@@ -70,3 +70,19 @@ export async function getActivity(type, id, { signal }) {
 const format = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric",
   month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "shortOffset" });
 export const formatActivityTime = value => format.format(new Date(value));
+
+const rideTime = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric",
+  month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+export function formatDetailActivityTime(value) {
+  const parts = Object.fromEntries(rideTime.formatToParts(new Date(value)).map(part => [part.type, part.value]));
+  return `${parts.day}/${parts.month}/${parts.year} a las ${parts.hour}:${parts.minute}`;
+}
+
+const shortDate = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "2-digit", month: "short" });
+export function activityDate(value) {
+  const parts = shortDate.formatToParts(new Date(value));
+  return {
+    day: parts.find(part => part.type === "day").value,
+    month: parts.find(part => part.type === "month").value.replace(/\.$/u, "").toLocaleUpperCase("es-ES"),
+  };
+}

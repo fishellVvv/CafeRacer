@@ -1,0 +1,4 @@
+.value { color: var(--color-text-display); }
+.insufficient { color: var(--color-error-text); }
+.confirmActions { margin-block-start: var(--space-24); }
+.rightAligned { display: flex; justify-content: flex-end; }

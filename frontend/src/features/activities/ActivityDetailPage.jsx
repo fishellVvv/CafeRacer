@@ -2,15 +2,52 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
 import QueryFailure from "../establishments/QueryFailure/QueryFailure.jsx";
-import PublicImageGallery from "../../components/PublicImageGallery/PublicImageGallery.jsx";
-import RouteFacts from "../routes/RouteFacts.jsx";
-import RoutePoints from "../routes/RoutePoints.jsx";
-import GpxDownload from "../routes/GpxDownload/GpxDownload.jsx";
+import { PhotoDetailIntro, RouteSections } from "../routes/RouteSections.jsx";
+import detail from "../establishments/EstablishmentDetailPage/DetailQuery/EstablishmentDetail/EstablishmentDetail.module.css";
+import heading from "../../styles/sectionHeading.module.css";
+import routeStyles from "../routes/RouteDetailPage.module.css";
 import EventReservation from "./EventReservation.jsx";
-import { formatActivityTime, getActivity } from "./activities.js";
+import { formatDetailActivityTime, getActivity } from "./activities.js";
 import styles from "./activities.module.css";
 
 const access = { informational: "Informativo", registered_users: "Usuarios registrados", active_members: "Socios con membresía activa" };
+
+function ActivityContent({ activity, type, now, ended }) {
+  const isRide = type === "ride";
+  const reservable = isRide || activity.accessMode !== "informational";
+  const facts = [
+    [isRide ? "Salida" : "Inicio", <time dateTime={activity.startsAt}>{formatDetailActivityTime(activity.startsAt)}</time>],
+    [isRide ? "Regreso previsto" : "Fin previsto", <time dateTime={activity.expectedEndAt}>{formatDetailActivityTime(activity.expectedEndAt)}</time>],
+    ["Establecimiento organizador", <Link className={styles.rideEstablishmentLink} to={`/establecimientos/${activity.establishmentId}`}>{activity.establishmentName}</Link>],
+    isRide ? ["Punto de encuentro", activity.meetingPoint] : ["Modalidad de acceso", access[activity.accessMode]],
+  ];
+  const registrationFacts = reservable ? [
+    ["Plazas disponibles", `${activity.availablePlaces}/${activity.capacity}`], ["Coste", `${activity.creditCost} créditos`],
+    ["Inscripción desde", <time dateTime={activity.registrationStartsAt}>{formatDetailActivityTime(activity.registrationStartsAt)}</time>],
+    ["Inscripción hasta", <time dateTime={activity.registrationEndsAt}>{formatDetailActivityTime(activity.registrationEndsAt)}</time>],
+  ] : [];
+  return <>
+    <PhotoDetailIntro resourceType={type} resourceId={activity.id} name={activity.title} introduction={activity.description}
+      description={activity.description} eyebrow={activity.establishmentName} backTo="/agenda" backLabel="Volver a agenda"
+      sectionEyebrow={isRide ? "Descubre la salida" : "Descubre el evento"} sectionTitle={isRide ? "La salida" : "El evento"} />
+    <section className={`${detail.container} ${detail.section}`} aria-labelledby="ride-information">
+      <div className={`${heading.sectionHeader} ${styles.rideSectionHeader}`}><p className={heading.linedEyebrow}>Participación y reserva</p>
+        <h2 className={heading.sectionTitle} id="ride-information">{isRide ? "Datos de la salida" : "Datos del evento"}</h2></div>
+      {activity.cancelled && <p className={styles.badge}>Actividad cancelada</p>}
+      {ended && <p className={styles.badge}>Actividad finalizada</p>}
+      <div className={styles.rideFacts}>
+        {[facts, ...(reservable ? [registrationFacts] : [])].map((column, index) => <dl className={styles.rideFactsColumn} key={index}>
+          {column.map(([label, value]) => <div className={`${routeStyles.fact} ${styles.rideFact}`} key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>)}
+      </div>
+      {reservable && <div className={styles.rideParticipation}>
+        <EventReservation key={`${type}:${activity.id}`} event={activity} now={now} type={type} />
+        {isRide && activity.participationConditions && <div className={styles.rideConditions}><h3>Condiciones de participación</h3><p className={routeStyles.description}>{activity.participationConditions}</p></div>}
+      </div>}
+    </section>
+    {isRide && <RouteSections route={activity.route} resourceType="ride" resourceId={activity.id} />}
+  </>;
+}
 
 export default function ActivityDetailPage({ type }) {
   const [now, setNow] = useState(Date.now);
@@ -34,11 +71,10 @@ export default function ActivityDetailPage({ type }) {
     return () => clearTimeout(timer);
   }, [endsAt, registrationStartsAt, registrationEndsAt]);
   const ended = visible && Date.parse(visible.expectedEndAt) <= now;
-  const reservable = visible && (type === "ride" || visible.accessMode !== "informational");
-  return <div className={styles.page}>
+  return <div>
     <title>{visible ? `${visible.title} · CafeRacer` : "Actividad · CafeRacer"}</title>
-    <Link className={styles.link} to="/agenda">← Volver a agenda</Link>
-    <p role="status">{isPending ? "Cargando actividad…" : isFetching ? "Actualizando actividad…" : ""}</p>
+    {!visible && <Link className={styles.link} to="/agenda">← Volver a agenda</Link>}
+    <p role="status" className={detail.container}>{isPending ? "Cargando actividad…" : isFetching ? "Actualizando actividad…" : ""}</p>
     <div aria-busy={isFetching}>
       {isError && <QueryFailure heading={visible ? "h2" : "h1"}
         title={error.status === 404 ? "Actividad no disponible" : error.status === 400 ? "Dirección de actividad no válida" : "No se ha podido cargar la actividad"}
@@ -46,45 +82,7 @@ export default function ActivityDetailPage({ type }) {
         {terminal ? "Comprueba el enlace o vuelve a la agenda." : visible
           ? "No se ha podido actualizar. La información anterior puede haber cambiado." : "Inténtalo de nuevo para consultar la actividad."}
       </QueryFailure>}
-      {visible && <article>
-        <header className={styles.introduction}>
-          <p className={styles.eyebrow}>{type === "event" ? "Evento" : "Salida organizada"}</p>
-          <h1>{visible.title}</h1>
-          {visible.cancelled && <p className={styles.badge}>Actividad cancelada</p>}
-          {ended && <p className={styles.badge}>Actividad finalizada</p>}
-        </header>
-        <PublicImageGallery resourceType={type} resourceId={visible.id} name={visible.title} />
-        <section aria-labelledby="activity-information"><h2 id="activity-information">Información</h2>
-          {visible.description && <p className={styles.description}>{visible.description}</p>}
-          <dl className={styles.facts}>
-            <div><dt>Establecimiento organizador</dt><dd><Link to={`/establecimientos/${visible.establishmentId}`}>{visible.establishmentName}</Link></dd></div>
-            <div><dt>Inicio</dt><dd><time dateTime={visible.startsAt}>{formatActivityTime(visible.startsAt)}</time></dd></div>
-            <div><dt>Fin previsto</dt><dd><time dateTime={visible.expectedEndAt}>{formatActivityTime(visible.expectedEndAt)}</time></dd></div>
-            {type === "event" && <div><dt>Modalidad de acceso</dt><dd>{access[visible.accessMode]}</dd></div>}
-            {type === "ride" && <div><dt>Punto de encuentro</dt><dd>{visible.meetingPoint}</dd></div>}
-          </dl>
-        </section>
-        {visible.participationConditions && <section aria-labelledby="conditions"><h2 id="conditions">Condiciones de participación</h2>
-          <p className={styles.description}>{visible.participationConditions}</p></section>}
-        {reservable && <section aria-labelledby="registration"><h2 id="registration">Condiciones de inscripción</h2>
-          {type === "ride" && <p>La participación requiere una cuenta y membresía activa, incluso si la salida es gratuita.</p>}
-          <dl className={styles.facts}>
-            <div><dt>Capacidad</dt><dd>{visible.capacity}</dd></div>
-            <div><dt>Coste</dt><dd>{visible.creditCost} créditos</dd></div>
-            <div><dt>Plazas disponibles</dt><dd>{visible.availablePlaces}</dd></div>
-            <div><dt>Inscripción desde</dt><dd><time dateTime={visible.registrationStartsAt}>{formatActivityTime(visible.registrationStartsAt)}</time></dd></div>
-            <div><dt>Inscripción hasta</dt><dd><time dateTime={visible.registrationEndsAt}>{formatActivityTime(visible.registrationEndsAt)}</time></dd></div>
-          </dl>
-          <EventReservation key={`${type}:${visible.id}`} event={visible} now={now} type={type} />
-        </section>}
-        {type === "ride" && <section aria-labelledby="ride-route"><h2 id="ride-route">Recorrido · {visible.route.name}</h2>
-          {visible.route.shortDescription && <p className={styles.description}>{visible.route.shortDescription}</p>}
-          {visible.route.fullDescription && <p className={styles.description}>{visible.route.fullDescription}</p>}
-          <RouteFacts route={visible.route} />
-          <h3>Puntos del recorrido</h3><RoutePoints points={visible.route.points} />
-          <GpxDownload key={`ride:${visible.id}`} resourceType="ride" resourceId={visible.id} hasGpx={visible.route.hasGpx} />
-        </section>}
-      </article>}
+      {visible && <ActivityContent key={`${type}:${visible.id}`} activity={visible} type={type} now={now} ended={ended} />}
     </div>
   </div>;
 }

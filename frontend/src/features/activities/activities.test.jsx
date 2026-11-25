@@ -31,24 +31,41 @@ function page(path = "/agenda", session = true) {
 afterEach(() => { client?.clear(); vi.unstubAllGlobals(); });
 
 describe("IF-06/IF-07/IF-08 public activity views", () => {
+  it("shows Madrid times and ride meeting point, including dates across local midnight", async () => {
+    const overnight = { ...ride, startsAt: "2035-06-01T21:30:00Z", expectedEndAt: "2035-06-02T00:15:00Z" };
+    const fetch = vi.fn(async url => Response.json(url.endsWith("/images") ? { items: [] } : { items: [eventSummary, overnight] }));
+    vi.stubGlobal("fetch", fetch); page();
+    const eventCard = await screen.findByRole("link", { name: "Ver evento: Encuentro" });
+    expect(within(eventCard).getByText("Inicio")).toBeVisible();
+    expect(within(eventCard).getByText("12:00")).toBeVisible();
+    expect(within(eventCard).getByText("14:00")).toBeVisible();
+    expect(within(eventCard).queryByText("Punto de encuentro")).not.toBeInTheDocument();
+    const rideCard = screen.getByRole("link", { name: "Ver salida: Salida" });
+    expect(within(rideCard).getByText("Salida", { selector: "dt" })).toBeVisible();
+    expect(within(rideCard).getByText("Regreso previsto")).toBeVisible();
+    expect(within(rideCard).getByText("01/06/2035 · 23:30")).toBeVisible();
+    expect(within(rideCard).getByText("02/06/2035 · 02:15")).toBeVisible();
+    expect(within(rideCard).getByText("Puerta")).toBeVisible();
+    expect(fetch.mock.calls.map(([url]) => url).filter(url => url.startsWith("/api/v1/activities"))).toEqual(["/api/v1/activities?type=all"]);
+  });
   it("loads the agenda, keeps API order and filters using only confirmed values", async () => {
     const fetch = vi.fn(async url => Response.json({ items: url.endsWith("events") ? [eventSummary]
       : url.endsWith("rides") ? [ride] : [ride, eventSummary] }));
     vi.stubGlobal("fetch", fetch); page();
     const list = await screen.findByRole("list", { name: "Actividades" });
     expect(within(list).getAllByRole("heading").map(h => h.textContent)).toEqual(["Salida", "Encuentro"]);
-    expect(within(list).getByText("Salida · Cancelada")).toBeVisible();
+    expect(within(list).getByText(/Salida organizada · Local · Cancelada/)).toBeVisible();
     expect(within(list).getByRole("link", { name: "Ver evento: Encuentro" })).toHaveAttribute("href", `/agenda/eventos/${event.id}`);
     expect(within(list).getByRole("link", { name: "Ver salida: Salida" })).toHaveAttribute("href", "/agenda/salidas/2");
-    await userEvent.setup().selectOptions(screen.getByLabelText("Tipo de actividad"), "events");
+    await userEvent.setup().click(screen.getByRole("button", { name: "Eventos" }));
     expect(await screen.findByRole("link", { name: "Ver evento: Encuentro" })).toBeVisible();
     expect(screen.queryByRole("link", { name: "Ver salida: Salida" })).not.toBeInTheDocument();
-    await userEvent.setup().selectOptions(screen.getByLabelText("Tipo de actividad"), "rides");
+    await userEvent.setup().click(screen.getByRole("button", { name: "Salidas" }));
     expect(await screen.findByRole("link", { name: "Ver salida: Salida" })).toBeVisible();
     expect(fetch.mock.calls.map(([url]) => url).filter(url => !url.endsWith("/images"))).toEqual([
       "/api/v1/activities?type=all", "/api/v1/activities?type=events", "/api/v1/activities?type=rides",
     ]);
-    expect(screen.getAllByText(/2035/u).length).toBeGreaterThan(0);
+    expect(within(await screen.findByRole("list", { name: "Actividades" })).getByLabelText(/2035/u)).toBeVisible();
   });
 
   it.each([
@@ -67,13 +84,12 @@ describe("IF-06/IF-07/IF-08 public activity views", () => {
     page();
     await userEvent.setup().click(await screen.findByRole("link", { name: "Ver evento: Encuentro" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Encuentro" })).toBeVisible();
-    expect(screen.getByText("Descripción evento")).toBeVisible();
+    expect(screen.getAllByText("Descripción evento")).toHaveLength(2);
     expect(screen.getByText("Usuarios registrados")).toBeVisible();
     expect(screen.getByText("0 créditos")).toBeVisible();
-    expect(screen.getByText(/no garantizan una reserva/u)).toBeVisible();
     expect(screen.queryByRole("button", { name: /reservar|inscribir/i })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Local" })).toHaveAttribute("href", "/establecimientos/7");
-    await userEvent.setup().click(screen.getByRole("link", { name: "← Volver a agenda" }));
+    await userEvent.setup().click(screen.getByRole("link", { name: "Volver a agenda" }));
     expect(await screen.findByRole("heading", { name: "Próximas actividades" })).toBeVisible();
   });
 
@@ -96,8 +112,9 @@ describe("IF-06/IF-07/IF-08 public activity views", () => {
     expect(screen.getByText("Actividad finalizada")).toBeVisible();
     expect(screen.getByText("Llevar casco")).toBeVisible();
     expect(screen.getByText("Puerta")).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Recorrido · Ruta privada" })).toBeVisible();
-    expect(screen.getByText("Salida · Inicio")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Datos de la ruta" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Inicio" })).toBeVisible();
+    expect(screen.getByText("40.00000, -3.00000")).toBeVisible();
     expect(screen.getByText("Llegada")).toBeVisible();
     expect(screen.queryByRole("link", { name: /ruta privada/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /descargar/i })).not.toBeInTheDocument();
@@ -113,7 +130,7 @@ describe("IF-06/IF-07/IF-08 public activity views", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Cargando agenda");
     resolve(Response.json({ items: [] }));
     expect(await screen.findByText("No hay actividades disponibles para este filtro.")).toBeVisible();
-    await userEvent.setup().selectOptions(screen.getByLabelText("Tipo de actividad"), "events");
+    await userEvent.setup().click(screen.getByRole("button", { name: "Eventos" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido cargar la agenda");
     expect(document.body).not.toHaveTextContent("private-marker");
     await userEvent.setup().click(screen.getByRole("button", { name: "Reintentar" }));

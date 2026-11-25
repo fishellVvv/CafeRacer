@@ -1,0 +1,93 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-block: var(--space-12);
+}
+.filter {
+  composes: action from "../../styles/textAction.module.css";
+  min-inline-size: var(--size-control-48);
+  min-block-size: var(--size-control-48);
+  padding-inline: var(--space-8);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.filter[aria-pressed="true"] {
+  color: var(--color-accent-text);
+}
+.card {
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+.card:hover,
+.card:focus-visible {
+  background-color: var(--color-surface-card-hover);
+}
+.card.card .media {
+  min-block-size: 0;
+  max-block-size: var(--space-128);
+  aspect-ratio: 16 / 9;
+}
+.media .image {
+  position: absolute;
+  inset: 0;
+  min-block-size: 0;
+}
+.image img {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  object-fit: cover;
+}
+.date {
+  composes: activityDate from "../home/HomePage/UpcomingActivities/UpcomingActivities.module.css";
+}
+.date span:first-child {
+  color: var(--color-accent-text);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-label);
+}
+.card.card .information {
+  gap: var(--space-8);
+  padding-block: var(--space-16);
+  justify-content: center;
+}
+.information::before {
+  content: none;
+}
+.meta {
+  margin: 0;
+}
+.title {
+  composes: heading from "../../styles/sectionHeading.module.css";
+  font-size: var(--font-size-card-title);
+}
+.description {
+  color: var(--color-text-secondary);
+  white-space: pre-wrap;
+}
+.facts {
+  composes: facts from "../routes/RoutesPage.module.css";
+}
+.card .facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: var(--space-8) var(--space-16);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 var(--space-16) var(--space-16);
+  overflow-wrap: anywhere;
+}
+.meetingPoint { grid-column: 1 / -1; }
+@media (min-width: 48rem) {
+  .card.card { grid-template-columns: minmax(0, 2fr) minmax(0, 5fr) minmax(0, 3fr); }
+  .card.card .media {
+    min-block-size: var(--size-card-activity-height);
+    max-block-size: none;
+    aspect-ratio: auto;
+    border: 0;
+  }
+  .card .facts { padding: var(--space-16); }
+}

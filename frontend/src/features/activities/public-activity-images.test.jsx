@@ -40,15 +40,15 @@ it("muestra principal en Agenda y conserva filtros, navegación y consultas comp
   const fetch = setup(), user = userEvent.setup();
   await screen.findByRole("img", { name: "Imagen principal de Encuentro" });
   expect(screen.getByRole("img", { name: "Imagen principal de Salida" })).toHaveAttribute("src", src("ride", "52") + "&variant=thumbnail");
-  await user.selectOptions(screen.getByLabelText("Tipo de actividad"), "events");
+  await user.click(screen.getByRole("button", { name: "Eventos" }));
   await waitFor(() => expect(screen.queryByRole("link", { name: "Ver salida: Salida" })).not.toBeInTheDocument());
-  await user.selectOptions(screen.getByLabelText("Tipo de actividad"), "rides");
+  await user.click(screen.getByRole("button", { name: "Salidas" }));
   await user.click(await screen.findByRole("link", { name: "Ver salida: Salida" }));
   expect(await screen.findByRole("list", { name: "Imágenes de Salida" })).toBeVisible();
-  expect(screen.getByRole("heading", { name: "Recorrido · Ruta privada" })).toBeVisible();
-  expect(screen.getByRole("heading", { name: "Condiciones de inscripción" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Datos de la ruta" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Datos de la salida" })).toBeVisible();
   expect(fetch.mock.calls.some(([url]) => url.startsWith("/api/v1/routes/"))).toBe(false);
-  await user.click(screen.getByRole("link", { name: "← Volver a agenda" }));
+  await user.click(screen.getByRole("link", { name: "Volver a agenda" }));
   await screen.findByRole("heading", { name: "Próximas actividades" });
   for (const type of ["event", "ride"]) expect(fetch.mock.calls.filter(([url]) => url === base(type))).toHaveLength(1);
 });
@@ -57,15 +57,17 @@ it.each([["event", true], ["event", false], ["ride", true], ["ride", false]])("m
   const title = type === "event" ? "Encuentro" : "Salida";
   setup({ path: detailPath(type), items: images.map(image => ({ ...image, isPrimary: primary && image.isPrimary })) });
   const gallery = within(await screen.findByRole("list", { name: `Imágenes de ${title}` }));
-  expect(gallery.getAllByRole("img").map(image => image.getAttribute("src"))).toEqual(images.map(image => src(type, image.fileId)));
-  expect(gallery.getAllByRole("img").map(image => image.getAttribute("alt"))).toEqual([`Imagen 1 de ${title}`, `${primary ? "Imagen principal" : "Imagen 2"} de ${title}`]);
-  expect(screen.getByText("Descripción")).toBeVisible();
+  const ordered = primary ? [images[1], images[0]] : images;
+  expect(gallery.getAllByRole("img", { hidden: true }).map(image => image.getAttribute("src"))).toEqual(ordered.map(image => src(type, image.fileId)));
+  expect(gallery.getAllByRole("img", { hidden: true }).map(image => image.getAttribute("alt"))).toEqual(primary
+    ? [`Imagen principal de ${title}`, `Imagen 2 de ${title}`] : [`Imagen 1 de ${title}`, `${primary ? "Imagen principal" : "Imagen 2"} de ${title}`]);
+  expect(screen.getAllByText("Descripción")[0]).toBeVisible();
 });
 
 it.each(["event", "ride"])("mantiene el marcador y la información de %s sin fotografías", async type => {
   setup({ path: detailPath(type), items: [] });
-  expect(await screen.findByText("Imágenes no disponibles")).toBeVisible(); expect(screen.queryByRole("img")).not.toBeInTheDocument();
-  expect(screen.getByRole("heading", { name: "Condiciones de inscripción" })).toBeVisible();
+  expect(await screen.findByRole("heading", { name: type === "ride" ? "La salida" : "El evento" })).toBeVisible();
+  expect(screen.queryByRole("img")).not.toBeInTheDocument();
 });
 
 it.each(["event", "ride"])("recupera consultas fallidas y sustituye imágenes rotas de %s sin bloquear navegación", async type => {
@@ -75,8 +77,8 @@ it.each(["event", "ride"])("recupera consultas fallidas y sustituye imágenes ro
   await user.click(screen.getByRole("link", { name: `Ver ${type === "event" ? "evento" : "salida"}: ${title}` }));
   const image = await screen.findByRole("img", { name: `Imagen principal de ${title}` }); fireEvent.error(image);
   expect(image).not.toBeInTheDocument(); expect(screen.getByText("Sin imagen")).toBeVisible();
-  expect(screen.getByRole("img", { name: `Imagen 1 de ${title}` })).toBeVisible();
-  expect(screen.getByRole("link", { name: "← Volver a agenda" })).toBeVisible(); expect(document.body).not.toHaveTextContent("private-marker");
+  expect(screen.getByRole("img", { name: `Imagen 2 de ${title}`, hidden: true })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Volver a agenda" })).toBeVisible(); expect(document.body).not.toHaveTextContent("private-marker");
 });
 
 it.each(["event", "ride"])("no utiliza la sesión ni la caché administrativa para consultar imágenes públicas de %s", async type => {
@@ -94,7 +96,7 @@ it.each(["event", "ride"])("retira fotografías cacheadas si %s pierde visibilid
   let withdrawn = false; setup({ path: detailPath(type), handler: url => url === base(type) && withdrawn ? problem(404) : null });
   await screen.findByRole("img", { name: /Imagen principal/u }); withdrawn = true;
   await act(async () => { await client.invalidateQueries({ queryKey: publicImagesKey(type, "21") }); });
-  await waitFor(() => expect(screen.queryAllByRole("img")).toHaveLength(0)); expect(screen.getByText("Imágenes no disponibles")).toBeVisible();
+  await waitFor(() => expect(screen.queryAllByRole("img")).toHaveLength(0));
 });
 
 it("descarta respuestas tardías y mantiene separados evento y salida con el mismo identificador", async () => {

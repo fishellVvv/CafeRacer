@@ -1,29 +1,12 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
-import { getActivities } from "../../../activities/activities.js";
+import { activityDate, getActivities } from "../../../activities/activities.js";
 import QueryFailure from "../../../establishments/QueryFailure/QueryFailure.jsx";
 import heading from "../../../../styles/sectionHeading.module.css";
 import shared from "../HomePage.module.css";
 import styles from "./UpcomingActivities.module.css";
 import PublicImageGallery from "../../../../components/PublicImageGallery/PublicImageGallery.jsx";
-
-const dateFormatter = new Intl.DateTimeFormat("es-ES", {
-  timeZone: "Europe/Madrid",
-  day: "2-digit",
-  month: "short",
-});
-
-function activityDate(value) {
-  const parts = dateFormatter.formatToParts(new Date(value));
-  return {
-    day: parts.find((part) => part.type === "day").value,
-    month: parts
-      .find((part) => part.type === "month")
-      .value.replace(/\.$/u, "")
-      .toLocaleUpperCase("es-ES"),
-  };
-}
 
 export default function UpcomingActivities() {
   const [now, setNow] = useState(Date.now);

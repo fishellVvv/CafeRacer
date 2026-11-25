@@ -18,3 +18,14 @@
 .facts dt { color: var(--color-text-secondary); }
 .facts dd { margin: 0; }
 .link { display: inline-block; margin-block: var(--space-16); color: var(--color-text-display); text-underline-offset: var(--space-4); }
+.rideSectionHeader.rideSectionHeader { margin-block-end: var(--space-32); }
+.rideFacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-24); }
+.rideFactsColumn { display: grid; align-content: start; gap: var(--space-24); min-inline-size: 0; margin: 0; }
+.rideFact.rideFact { padding: 0; border: 0; background: transparent; overflow-wrap: anywhere; }
+.rideEstablishmentLink { composes: withArrow from "../establishments/establishmentLinks.module.css"; color: var(--color-text-display); text-decoration: none; }
+.rideEstablishmentLink:visited { color: var(--color-text-display); }
+.rideEstablishmentLink:hover { color: var(--color-accent-text); }
+.rideParticipation { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-24); margin-block-start: var(--space-40); }
+.rideConditions { flex: 1 1 20rem; min-inline-size: 0; }
+.rideParticipation > section { min-inline-size: 0; }
+@media (max-width: 37.5rem) { .rideFacts { grid-template-columns: minmax(0, 1fr); } }

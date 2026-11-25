@@ -100,14 +100,14 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.2 / IF-
       await page.getByRole("button", { name: "Reservar una plaza" }).waitFor(); expect(posts).toHaveLength(0);
       await page.getByRole("button", { name: "Reservar una plaza" }).click();
       await page.getByText(/Coste consultado: 12 créditos/u).waitFor(); await page.getByRole("button", { name: "Confirmar una plaza" }).click();
-      await page.getByRole("heading", { name: /Reserva confirmada ·/u }).waitFor(); expect(posts).toHaveLength(1);
+      await page.getByRole("heading", { name: "Reserva confirmada", exact: true }).waitFor(); expect(posts).toHaveLength(1);
       const reservation = (await db.owner.query("SELECT rsv_id,rsv_usr_id,rsv_credits_spent FROM public.reservations WHERE rsv_evt_id=$1", [eventId])).rows[0];
       expect(reservation).toMatchObject({ rsv_usr_id: users.get("ordinary"), rsv_credits_spent: 12 });
       expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=$1", [users.get("ordinary")])).rows[0].cac_balance).toBe(88);
       const persisted = await page.evaluate(async id => (await fetch(`/api/v1/me/reservations/${id}`)).json(), reservation.rsv_id);
       expect(persisted).toMatchObject({ id: reservation.rsv_id, resourceType: "event", resourceId: eventId, creditsSpent: 12 });
       await expect.poll(async () => (await page.request.get(origin + `/api/v1/events/${eventId}`)).json().then(result => result.availablePlaces)).toBe(1);
-      await expect.poll(async () => page.locator("dt").filter({ hasText: "Plazas disponibles" }).locator("..").locator("dd").textContent()).toBe("1");
+      await expect.poll(async () => page.locator("dt").filter({ hasText: "Plazas disponibles" }).locator("..").locator("dd").textContent()).toBe("1/2");
       await page.getByText("Saldo personal actual: 88 créditos.").waitFor(); expect(errors).toEqual([]);
     } finally { await context.close(); }
   }, 60000);

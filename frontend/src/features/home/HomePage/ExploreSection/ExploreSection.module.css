@@ -87,27 +87,11 @@ section.exploreSection {
 }
 
 .exploreLink {
+  composes: action from "../../../../styles/textAction.module.css";
   display: inline-flex;
   align-items: center;
   margin-block-start: auto;
-  color: var(--color-text-primary);
-  font-family: var(--font-family-heading);
-  font-size: var(--font-size-action);
-  font-weight: var(--font-weight-bold);
-  text-transform: uppercase;
-  text-decoration: none;
   gap: var(--space-8);
-  transition: color 200ms ease;
-}
-
-.exploreLink:hover {
-  color: var(--color-accent-text);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .exploreLink {
-    transition: none;
-  }
 }
 
 .exploreLink::after {

@@ -1,0 +1,15 @@
+.action {
+  color: var(--color-text-primary);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-action);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+
+.action:hover { color: var(--color-accent-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .action { transition: none; }
+}
