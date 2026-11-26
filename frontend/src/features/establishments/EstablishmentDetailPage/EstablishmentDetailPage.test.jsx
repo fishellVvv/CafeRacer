@@ -88,9 +88,9 @@ describe("IF-03 with controlled HTTP responses", () => {
   });
 
   it.each([
-    { label: "Ver agenda", heading: "Próximas actividades", pathname: "/agenda", returnTo: null },
-    { label: "Consultar aparcamiento", heading: "Iniciar sesión", pathname: "/iniciar-sesion", returnTo: parkingRoute },
-  ])("opens the existing destination for $label from Sigue la ruta", async ({ label, heading, pathname, returnTo }) => {
+    { label: "Ver agenda", heading: "Próximas actividades", level: 2, pathname: "/agenda", returnTo: null },
+    { label: "Consultar aparcamiento", heading: "Iniciar sesión", level: 1, pathname: "/iniciar-sesion", returnTo: parkingRoute },
+  ])("opens the existing destination for $label from Sigue la ruta", async ({ label, heading, level, pathname, returnTo }) => {
     vi.stubGlobal("fetch", vi.fn(async url => {
       if (url === "/api/v1/auth/session") return Response.json({ authenticated: false, user: null });
       return Response.json(url === `/api/v1/establishments/${detail.id}` ? detail : { items: [] });
@@ -107,7 +107,7 @@ describe("IF-03 with controlled HTTP responses", () => {
     expect(parkingCard.getByText("Consulta el servicio de aparcamiento desde tu cuenta")).toBeVisible();
     expect(parkingCard.getByRole("link", { name: "Consultar aparcamiento" })).toHaveAttribute("href", parkingRoute);
     await userEvent.setup().click(within(section).getByRole("link", { name: label }));
-    expect(await screen.findByRole("heading", { level: 1, name: heading })).toBeVisible();
+    expect(await screen.findByRole("heading", { level, name: heading })).toBeVisible();
     expect(window.location.pathname).toBe(pathname);
     expect(new URLSearchParams(window.location.search).get("returnTo")).toBe(returnTo);
   });
