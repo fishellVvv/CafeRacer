@@ -927,3 +927,11 @@ Pasan 168 pruebas focalizadas de frontend con respuestas controladas, incluidas 
 El autor comunica comprobaciones manuales en Development: confirmación de una reserva de salida organizada, actualización de plazas disponibles y consumo de créditos, y confirmación de una reserva de evento gratuito. El rechazo observado inicialmente se debió a que la cuenta no tenía membresía activa; tras activarla, la reserva se confirmó correctamente. Estas observaciones se distinguen de las pruebas automatizadas y no acreditan una verificación integral.
 
 Se adaptan los selectores y expectativas de las integraciones de Agenda y reservas con PostgreSQL al nuevo diseño; su ejecución permanece pendiente. También quedan pendientes la revisión visual detallada de datos reales, la accesibilidad global y el despliegue. Los resultados simulados no acreditan por sí solos cambios efectivos de plazas o saldo en el servidor ni validación productiva.
+
+### Revisión de merchandising IF-09 e IF-10
+
+Se revisan las interfaces de CU-05 y R11F04: hero adaptable, búsqueda y categorías combinables, selector y campo de búsqueda compartidos, tarjetas y ficha modal con URL individual, galería y contenido informativo. La [descripción de interfaces](07_navegacion_e_interfaces.md#82-familia-2--catálogos-y-listados-públicos) recoge la composición y navegación. No se modifican las reglas comerciales ni API-B10.
+
+Se retiran estilos de ficha sin uso y se corrigen el fondo de la imagen principal y el espacio que añadía el anuncio de actualización durante el filtrado. Se adaptan los selectores de la prueba de integración al control responsive. Pasan 127 pruebas focalizadas de frontend con respuestas controladas y, tras el último ajuste, otras 24 pruebas focalizadas solapadas. En Chromium pasan 10 comprobaciones del carrusel compartido, la galería y navegación de merchandising y, tras corregir un selector ambiguo de prueba, dos comprobaciones de navegación y estabilidad del filtrado. Las respuestas e imágenes de estas pruebas son simuladas. ESLint y build finalizan correctamente; el build conserva el aviso de PostCSS sobre `from`.
+
+La integración con PostgreSQL no se ha ejecutado en esta revisión. Permanecen pendientes la revisión visual integral con datos reales, la accesibilidad global y el despliegue; las pruebas simuladas no los acreditan.

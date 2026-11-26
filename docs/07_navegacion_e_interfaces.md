@@ -987,7 +987,9 @@ IF-02 abre con el [hero compartido con Inicio](../frontend/src/components/PhotoH
 
 Respecto de IF-06 en Figma, se sustituye el fondo provisional por fotografías, los filtros se presentan sin cajas y las tarjetas completas son enlaces con horarios y encuentro, sin enlaces de texto separados. IF-07 e IF-08 adoptan la composición compartida y el diálogo de reserva; las referencias gráficas no acreditan por sí solas accesibilidad global ni despliegue.
 
-**Implementación local de I03.4:** [IF-09](../frontend/src/features/merchandise/MerchandisePage.jsx) ofrece catálogo con búsqueda y categoría; [IF-10](../frontend/src/features/merchandise/MerchandiseDetailPage.jsx) muestra precio con IVA, descripción, características disponibles y enlace a establecimientos. I03.4 validó referencias con marcadores provisionales. I06.1 incorpora las imágenes del catálogo y la ficha. Las [evidencias locales](10_bitacora_de_desarrollo.md#i034--cierre-local-del-catálogo-y-fichas-públicas-de-merchandising) no acreditan experiencia visual completa ni despliegue productivo.
+**Implementación local de I03.4 y revisión posterior:** [IF-09](../frontend/src/features/merchandise/MerchandisePage.jsx) presenta hero fotográfico adaptable, tarjetas verticales con imagen, categoría, nombre y precio, búsqueda parcial en tiempo real y categorías combinables. Los filtros se muestran horizontalmente o mediante un selector compartido según el espacio; durante la actualización se conservan los resultados anteriores y el anuncio accesible. Las imágenes del catálogo utilizan miniaturas y el listado ajusta su altura a los resultados.
+
+[IF-10](../frontend/src/features/merchandise/MerchandiseDetailPage.jsx) conserva su identidad y URL `/merchandising/:productoId`, pero se presenta como diálogo modal sobre IF-09 tanto al acceder desde una tarjeta como directamente o al recargar. El cierre contextual conserva filtros y posición; el acceso directo retorna al catálogo. La ficha muestra imagen completa y selector de miniaturas cuando procede, descripción, características disponibles, precio con IVA y aviso de consulta presencial. Comparte recursos de diálogo y carrusel y no incorpora operaciones comerciales. Las [comprobaciones del bloque](10_bitacora_de_desarrollo.md#revisión-de-merchandising-if-09-e-if-10) distinguen las respuestas simuladas de la integración pendiente.
 
 **Objetivo y ámbito:** explorar recursos y acceder a sus fichas. **Interfaces y acceso:** IF-02, IF-04, IF-06 e IF-09, públicas, bajo L-02.
 
@@ -1016,7 +1018,7 @@ Respecto de IF-06 en Figma, se sustituye el fondo provisional por fotografías, 
 | IF-05 · Ruta | Descripciones y características disponibles, salida, intermedios y llegada en orden, imágenes y descarga GPX cuando exista y se autorice. |
 | IF-07 · Evento | Establecimiento, fechas, descripción y modalidad; capacidad, inscripción y coste solo cuando sea reservable. Acción de reserva y confirmación cuando procedan. |
 | IF-08 · Salida | Establecimiento, fechas, encuentro, condiciones, inscripción, capacidad y coste, junto al recorrido asociado; reserva sujeta a membresía y GPX independiente cuando esté disponible. |
-| IF-10 · Producto | Descripción, categoría, imágenes, precio en euros con IVA incluido y características opcionales; aviso de consulta presencial de disponibilidad. |
+| IF-10 · Producto | Descripción, imágenes, precio en euros con IVA incluido y características opcionales; aviso de consulta presencial de disponibilidad. |
 
 IF-03 reutiliza el [hero fotográfico de Inicio e IF-02](../frontend/src/components/PhotoHero/PhotoHero.jsx) con el enlace de retorno, el nombre comercial y la descripción completa cuando está informada. Usa como fondo la imagen principal de la galería en [variante grande](api/b11_archivos_e_imagenes.md#api-268--entrega-de-imágenes) y aplica el fondo de reserva cuando no hay principal o falla su carga.
 

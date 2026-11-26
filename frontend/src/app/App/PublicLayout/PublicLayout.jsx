@@ -216,7 +216,7 @@ export default function PublicLayout() {
         tabIndex={-1}
         className={styles.content}
       >
-        <LazyRouteBoundary key={location.pathname}>
+        <LazyRouteBoundary key={/^\/merchandising(?:\/[^/]+)?\/?$/u.test(location.pathname) ? "/merchandising" : location.pathname}>
           <Suspense fallback={<p role="status">Cargando página…</p>}>
             <Outlet />
           </Suspense>

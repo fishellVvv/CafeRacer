@@ -1,8 +1,8 @@
 import { Children, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import styles from "./PhotoCarousel.module.css";
+import useHorizontalSwipe from "./useHorizontalSwipe.js";
 
 const desktop = "(min-width: 64rem)";
-const swipeThreshold = 40;
 const placeholderRatio = 4 / 3;
 const getVisibleCount = () => window.matchMedia?.(desktop).matches ? 2 : 1;
 const getServerVisibleCount = () => 1;
@@ -50,7 +50,6 @@ export default function PhotoCarousel({ label, children }) {
   const region = useRef(null);
   const previous = useRef(null);
   const next = useRef(null);
-  const touch = useRef(null);
   const last = Math.max(0, slides.length - visible);
   const index = Math.min(start, last);
   const count = Math.min(slides.length, visible);
@@ -100,20 +99,7 @@ export default function PhotoCarousel({ label, children }) {
     move(event.key === "ArrowLeft" ? -1 : 1);
   }
 
-  function onPointerDown(event) {
-    if (event.pointerType === "touch" && event.isPrimary) {
-      touch.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    }
-  }
-
-  function onPointerUp(event) {
-    const origin = touch.current;
-    if (origin?.id !== event.pointerId) return;
-    touch.current = null;
-    const dx = event.clientX - origin.x;
-    const dy = event.clientY - origin.y;
-    if (Math.abs(dx) >= swipeThreshold && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
-  }
+  const swipe = useHorizontalSwipe(move);
 
   if (!hasSlides) return null;
 
@@ -126,8 +112,7 @@ export default function PhotoCarousel({ label, children }) {
         data-animate={animate || undefined} data-paired={count === 2 || undefined} onLoadCapture={onImageLoad}
         style={layout ? { "--window-width": `${layout.viewport}px`, "--track-offset": `${layout.offset}px` } : undefined}
         tabIndex={last > 0 ? 0 : undefined} onKeyDown={last > 0 ? onKeyDown : undefined}>
-        <div className={styles.viewport} onPointerDown={onPointerDown} onPointerUp={onPointerUp}
-          onPointerCancel={() => { touch.current = null; }}>
+        <div className={styles.viewport} {...swipe}>
           <ul className={styles.track} ref={track} role="list" aria-label={label}>
             {slides.map((slide, position) => {
               const outside = position < index || position >= index + visible;

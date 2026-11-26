@@ -94,40 +94,41 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
         expect(await list.getByText("Fotografía no disponible").count()).toBe(3);
         expect(await page.getByText("Camiseta borrador").count()).toBe(0);
         expect(await page.getByText("Camiseta retirada").count()).toBe(0);
-        expect(await page.locator("main img").count()).toBe(0);
+        expect(await list.locator("img").count()).toBe(0);
         await inspectLayout();
         const large = list.getByRole("link", { name: "Ver producto: Taza" });
         await large.focus(); await page.keyboard.press("Enter");
         await page.getByRole("heading", { name: "Taza", level: 1 }).waitFor();
         expect(new URL(page.url()).pathname).toBe(`/merchandising/${ids[2]}`);
-        expect(await page.getByText("9999999999,99 € · IVA incluido").count()).toBe(1);
+        expect(await page.getByText("IVA incluido").locator("..").textContent()).toContain("9999999999,99 € IVA incluido");
         expect(await page.getByText("Descripción de prueba").count()).toBe(1);
         expect(await page.getByText("S y M").count()).toBe(1);
         expect(await page.getByText("Algodón").count()).toBe(1);
-        expect(await page.getByText("Fotografías no disponibles").count()).toBe(1);
+        expect(await page.getByRole("dialog", { name: "Taza" }).getByText("Fotografía no disponible").count()).toBeGreaterThan(0);
         expect(await page.getByText("Consulta disponibilidad en tu establecimiento CafeRacer").count()).toBe(1);
-        expect(await page.getByRole("link", { name: "Ver establecimientos" }).getAttribute("href")).toBe("/establecimientos");
+        expect(await page.getByRole("dialog", { name: "Taza" }).getByRole("link", { name: "Ver establecimientos" }).count()).toBe(0);
         expect(await page.getByRole("button", { name: /comprar|reservar|pagar/i }).count()).toBe(0);
-        expect(await page.locator("main img").count()).toBe(0);
         await inspectLayout();
-        await page.getByRole("link", { name: "Ver establecimientos" }).click();
-        await page.getByRole("list", { name: "Establecimientos" }).waitFor();
-        await page.goBack(); await page.getByRole("heading", { name: "Taza", level: 1 }).waitFor();
-        await page.getByRole("link", { name: "← Volver a merchandising" }).click(); await list.waitFor();
-        const search = page.getByLabel("Buscar por nombre"), category = page.getByLabel("Categoría");
-        await category.selectOption("accessories"); await page.getByRole("button", { name: "Buscar", exact: true }).click();
+        await page.getByRole("dialog", { name: "Taza" }).getByRole("button", { name: "Cerrar" }).click(); await list.waitFor();
+        const search = page.getByLabel("Buscar por nombre");
+        async function chooseCategory(name) {
+          const selector = page.getByRole("combobox", { name: "Categoría" });
+          if (await selector.count()) { await selector.click(); await page.getByRole("option", { name, exact: true }).click(); }
+          else await page.getByRole("button", { name, exact: true }).click();
+        }
+        await chooseCategory("Accesorios");
         await page.waitForFunction(() => [...document.querySelectorAll('ul[aria-label="Productos"] h3')].map(h => h.textContent).join("|") === "CAMISETA Moto");
         expect(await list.locator("h3").allTextContents()).toEqual(["CAMISETA Moto"]);
-        await page.getByRole("button", { name: "Limpiar filtros" }).click(); await list.waitFor();
-        await search.fill("  mIsEt  "); await page.getByRole("button", { name: "Buscar", exact: true }).click();
+        await chooseCategory("Todos"); await list.waitFor();
+        await search.fill("  mIsEt  ");
         await page.waitForFunction(() => [...document.querySelectorAll('ul[aria-label="Productos"] h3')].map(h => h.textContent).join("|") === "Camiseta Café|CAMISETA Moto");
         expect(await list.locator("h3").allTextContents()).toEqual(["Camiseta Café", "CAMISETA Moto"]);
-        await category.selectOption("clothing"); await page.getByRole("button", { name: "Buscar", exact: true }).click();
+        await chooseCategory("Ropa");
         await page.waitForFunction(() => [...document.querySelectorAll('ul[aria-label="Productos"] h3')].map(h => h.textContent).join("|") === "Camiseta Café");
         expect(await list.locator("h3").allTextContents()).toEqual(["Camiseta Café"]);
-        await search.fill("sin-coincidencias"); await page.getByRole("button", { name: "Buscar", exact: true }).click();
+        await search.fill("sin-coincidencias");
         await page.getByText("No hay productos que coincidan con los filtros.").waitFor();
-        await page.getByRole("button", { name: "Limpiar filtros" }).click(); await list.waitFor();
+        await search.clear(); await chooseCategory("Todos"); await list.waitFor();
         const hidden = [];
         for (const id of ["30", "31", "9223372036854775807"]) {
           const response = await context.request.get(`${frontend.origin}/api/v1/merchandise/${id}`);

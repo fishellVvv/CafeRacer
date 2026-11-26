@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -15,6 +15,8 @@ const detail = { ...first, description: "Algodón", sizesDescription: "S y M", c
   ] };
 let client;
 function page(path = "/merchandising", session = true) {
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); this.querySelector("button")?.focus(); };
+  HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   if (session) client.setQueryData(["auth", "session"], { authenticated: false, user: null });
   return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></QueryClientProvider>);
@@ -44,21 +46,35 @@ describe("IF-09/IF-10 public merchandising", () => {
     await screen.findByRole("link", { name: "Ver producto: Camiseta" });
     const user = userEvent.setup();
     await user.type(screen.getByLabelText("Buscar por nombre"), "  camiseta  ");
-    await user.selectOptions(screen.getByLabelText("Categoría"), "clothing");
-    await user.click(screen.getByRole("button", { name: "Buscar", exact: true }));
+    await user.click(screen.getByRole("button", { name: "Ropa", exact: true }));
     expect(await screen.findByRole("link", { name: "Ver producto: Taza" })).toBeVisible();
     expect(within(screen.getByRole("list", { name: "Productos" })).getAllByRole("heading").map(h => h.textContent)).toEqual(["Taza", "Camiseta"]);
-    expect(fetch.mock.calls.at(-1)[0]).toBe("/api/v1/merchandise?search=camiseta&category=clothing");
-    await user.click(screen.getByRole("button", { name: "Limpiar filtros" }));
+    await waitFor(() => expect(fetch.mock.calls.at(-1)[0]).toBe("/api/v1/merchandise?search=camiseta&category=clothing"));
+    await user.clear(screen.getByLabelText("Buscar por nombre"));
+    await waitFor(() => expect(screen.getByRole("status")).toBeEmptyDOMElement());
+    expect(fetch.mock.calls.some(([url]) => url === "/api/v1/merchandise?category=clothing")).toBe(true);
     expect(screen.getByLabelText("Buscar por nombre")).toHaveValue("");
-    expect(screen.getByLabelText("Categoría")).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Ropa", exact: true })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("button", { name: "Buscar", exact: true })).not.toBeInTheDocument();
+  });
+
+  it("keeps previous products visible while the first category request is pending", async () => {
+    let resolve;
+    vi.stubGlobal("fetch", vi.fn(url => url.includes("category=") ? new Promise(done => { resolve = done; }) : Promise.resolve(Response.json({ items: [first] }))));
+    page(); const user = userEvent.setup();
+    await screen.findByRole("link", { name: "Ver producto: Camiseta" });
+    await user.click(screen.getByRole("button", { name: "Otros", exact: true }));
+    expect(screen.getByRole("link", { name: "Ver producto: Camiseta" })).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("Actualizando productos");
+    resolve(Response.json({ items: [] }));
+    expect(await screen.findByText("No hay productos que coincidan con los filtros.")).toBeVisible();
   });
 
   it("offers all four category values", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [] }))); page();
     await screen.findByText("Todavía no hay productos publicados.");
-    expect(within(screen.getByLabelText("Categoría")).getAllByRole("option").map(option => [option.value, option.textContent]))
-      .toEqual([["", "Todas"], ["clothing", "Ropa"], ["accessories", "Accesorios"], ["complements", "Complementos"], ["other", "Otros"]]);
+    expect(within(screen.getByRole("group", { name: "Categoría" })).getAllByRole("button").map(button => button.textContent))
+      .toEqual(["Todos", "Ropa", "Accesorios", "Complementos", "Otros"]);
   });
 
   it("navigates to a detail with descriptive options and returns to the list", async () => {
@@ -66,23 +82,22 @@ describe("IF-09/IF-10 public merchandising", () => {
     vi.stubGlobal("fetch", fetch); page();
     await userEvent.setup().click(await screen.findByRole("link", { name: "Ver producto: Camiseta" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Camiseta" })).toBeVisible();
-    expect(screen.getByText("29,90 € · IVA incluido")).toBeVisible();
+    expect(screen.getByText("IVA incluido").parentElement).toHaveTextContent("29,90 € IVA incluido");
     expect(screen.getByText("Algodón")).toBeVisible(); expect(screen.getByText("S y M")).toBeVisible();
     expect(screen.getByText("Diseño motero")).toBeVisible();
     expect(screen.queryByText("Colores")).not.toBeInTheDocument();
+    const modal = screen.getByRole("dialog", { name: "Camiseta" });
     const gallery = within(screen.getByRole("list", { name: "Imágenes del producto" }));
-    expect(gallery.getAllByRole("img").map(image => [image.getAttribute("src"), image.getAttribute("alt")])).toEqual([
-      [`/api/v1/images/8/content?resourceType=merchandise&resourceId=${first.id}`, "Imagen 1 de Camiseta"],
-      [`/api/v1/images/${first.primaryImageFileId}/content?resourceType=merchandise&resourceId=${first.id}`, "Imagen principal de Camiseta"],
-    ]);
-    const figures = gallery.getAllByRole("figure");
-    expect(within(figures[1]).getByText("Imagen principal")).toBeVisible();
+    expect(within(modal).getByRole("img", { name: "Fotografía de Camiseta" })).toHaveAttribute("src", `/api/v1/images/${first.primaryImageFileId}/content?resourceType=merchandise&resourceId=${first.id}`);
+    expect(gallery.getByRole("button", { name: "Imagen principal de Camiseta" })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.setup().click(gallery.getByRole("button", { name: "Imagen 2 de Camiseta" }));
+    expect(within(modal).getByRole("img", { name: "Fotografía de Camiseta" })).toHaveAttribute("src", `/api/v1/images/8/content?resourceType=merchandise&resourceId=${first.id}`);
     expect(screen.getByText("Consulta disponibilidad en tu establecimiento CafeRacer")).toBeVisible();
-    expect(screen.getByRole("link", { name: "Ver establecimientos" })).toHaveAttribute("href", "/establecimientos");
+    expect(within(modal).queryByRole("link", { name: "Ver establecimientos" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /comprar|reservar/i })).not.toBeInTheDocument();
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/merchandise", `/api/v1/merchandise/${first.id}`]);
-    await userEvent.setup().click(screen.getByRole("link", { name: "← Volver a merchandising" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Merchandising" })).toBeVisible();
+    await userEvent.setup().click(within(modal).getByRole("button", { name: "Cerrar" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Merchandising CafeRacer" })).toBeVisible();
   });
 
   it("replaces only a failed catalogue image while preserving the product link and other images", async () => {
@@ -97,21 +112,31 @@ describe("IF-09/IF-10 public merchandising", () => {
     expect(fetch).toHaveBeenCalledOnce();
   });
 
-  it("replaces a failed gallery image without changing the order or losing the primary label", async () => {
+  it("replaces a failed main image and allows selecting another photograph", async () => {
     const fetch = vi.fn(async () => Response.json(detail));
     vi.stubGlobal("fetch", fetch); page(`/merchandising/${first.id}`);
     const gallery = within(await screen.findByRole("list", { name: "Imágenes del producto" }));
-    const primary = gallery.getByRole("img", { name: "Imagen principal de Camiseta" });
+    const modal = screen.getByRole("dialog", { name: "Camiseta" });
+    const primary = within(modal).getByRole("img", { name: "Fotografía de Camiseta" });
     fireEvent.error(primary);
     expect(primary).not.toBeInTheDocument();
-    expect(gallery.getAllByRole("img").map(image => image.getAttribute("alt") || image.getAttribute("aria-label"))).toEqual([
-      "Imagen 1 de Camiseta", "Imagen principal de Camiseta. Fotografía no disponible",
-    ]);
-    expect(gallery.getByText("Imagen principal")).toBeVisible();
-    fireEvent.error(gallery.getByRole("img", { name: "Imagen 1 de Camiseta" }));
-    expect(gallery.getAllByText("Fotografía no disponible")).toHaveLength(2);
-    expect(screen.getByRole("link", { name: "← Volver a merchandising" })).toHaveAttribute("href", "/merchandising");
-    expect(fetch).toHaveBeenCalledOnce();
+    expect(within(modal).getByRole("img", { name: "Fotografía de Camiseta. Fotografía no disponible" })).toBeVisible();
+    await userEvent.setup().click(gallery.getByRole("button", { name: "Imagen 2 de Camiseta" }));
+    expect(within(modal).getByRole("img", { name: "Fotografía de Camiseta" })).toBeVisible();
+    expect(within(modal).getByRole("button", { name: "Cerrar" })).toBeVisible();
+    expect(fetch.mock.calls.some(([url]) => url === `/api/v1/merchandise/${first.id}`)).toBe(true);
+  });
+
+  it("opens a direct product with one image and closes safely to the catalogue", async () => {
+    const product = { ...detail, images: [detail.images[1]] };
+    vi.stubGlobal("fetch", vi.fn(async url => Response.json(url === "/api/v1/merchandise" ? { items: [first] } : product)));
+    page(`/merchandising/${first.id}`);
+    const modal = await screen.findByRole("dialog", { name: "Camiseta" });
+    expect(await within(modal).findByRole("heading", { name: "Camiseta" })).toBeVisible();
+    expect(within(modal).queryByRole("list", { name: "Imágenes del producto" })).not.toBeInTheDocument();
+    await userEvent.setup().click(within(modal).getByRole("button", { name: "Cerrar" }));
+    expect(screen.queryByRole("dialog", { name: "Camiseta" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Merchandising CafeRacer" })).toBeVisible();
   });
 
   it("loads a changed primary image after a previous failure when applying filters", async () => {
@@ -119,8 +144,7 @@ describe("IF-09/IF-10 public merchandising", () => {
     vi.stubGlobal("fetch", fetch); page();
     fireEvent.error(await screen.findByRole("img", { name: "Imagen principal de Camiseta" }));
     const user = userEvent.setup();
-    await user.selectOptions(screen.getByLabelText("Categoría"), "clothing");
-    await user.click(screen.getByRole("button", { name: "Buscar", exact: true }));
+    await user.click(screen.getByRole("button", { name: "Ropa", exact: true }));
     expect(await screen.findByAltText("Imagen principal de Camiseta")).toHaveAttribute("src",
       `/api/v1/images/9/content?resourceType=merchandise&resourceId=${first.id}&variant=thumbnail`);
     expect(screen.queryByText("Fotografía no disponible")).not.toBeInTheDocument();
@@ -143,8 +167,7 @@ describe("IF-09/IF-10 public merchandising", () => {
     expect(screen.getByRole("main").querySelector('[aria-busy="true"]')).toBeInTheDocument();
     resolve(Response.json({ items: [] }));
     expect(await screen.findByText("Todavía no hay productos publicados.")).toBeVisible();
-    await userEvent.setup().selectOptions(screen.getByLabelText("Categoría"), "other");
-    await userEvent.setup().click(screen.getByRole("button", { name: "Buscar", exact: true }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Otros", exact: true }));
     expect(await screen.findByText("No hay productos que coincidan con los filtros.")).toBeVisible();
   });
 
@@ -160,7 +183,7 @@ describe("IF-09/IF-10 public merchandising", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ detail: "private-marker" }, { status: 404 })));
     page("/merchandising/9");
     expect(await screen.findByRole("heading", { name: "Producto no disponible" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
+    expect(within(screen.getByRole("dialog", { name: "Producto" })).queryByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
     expect(document.body).not.toHaveTextContent("private-marker");
   });
 

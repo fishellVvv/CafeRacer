@@ -1,0 +1,6 @@
+.field { position: relative; display: block; }
+.field input { inline-size: 100%; min-inline-size: 0; min-block-size: var(--size-control-40); padding: var(--space-8); padding-inline-end: var(--space-40); color: var(--color-text-primary); background: var(--color-surface); border: var(--stroke-default) solid var(--color-border-control); border-radius: var(--radius-8); }
+.field input:focus-visible { outline: none; background-color: var(--color-button-secondary-hover); }
+.field input::-webkit-search-cancel-button { appearance: none; }
+.field svg { position: absolute; inset-inline-end: var(--space-12); inset-block-start: 50%; transform: translateY(-50%); inline-size: var(--size-icon-auxiliary); block-size: var(--size-icon-auxiliary); color: var(--color-text-secondary); pointer-events: none; }
+@media (forced-colors: active) { .field input:focus-visible { outline: var(--stroke-accent) solid Highlight; } }

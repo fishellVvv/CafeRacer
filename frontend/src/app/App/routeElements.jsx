@@ -81,8 +81,9 @@ export function routeElements() {
         <Route path="/agenda" element={<AgendaPage />} />
         <Route path="/agenda/eventos/:eventoId" element={<ActivityDetailPage type="event" />} />
         <Route path="/agenda/salidas/:salidaId" element={<ActivityDetailPage type="ride" />} />
-        <Route path="/merchandising" element={<MerchandisePage />} />
-        <Route path="/merchandising/:productoId" element={<MerchandiseDetailPage />} />
+        <Route path="/merchandising" element={<MerchandisePage />}>
+          <Route path=":productoId" element={<MerchandiseDetailPage />} />
+        </Route>
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </>
