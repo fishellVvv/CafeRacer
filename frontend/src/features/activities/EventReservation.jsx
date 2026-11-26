@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { AuthRequestError, getCsrf, loginPath } from "../auth/auth.js";
 import { anonymousSession, refreshSession, replaceSession, sessionKey } from "../auth/session.js";
 import { useSession } from "../auth/useSession.js";
@@ -14,7 +14,7 @@ import actionStyles from "../../styles/actionStates.module.css";
 import styles from "./EventReservation.module.css";
 import establishmentCard from "../establishments/EstablishmentsPage/EstablishmentCard/EstablishmentCard.module.css";
 
-function ReservationDialog({ children, onDismiss, dismissible, trigger }) {
+function ReservationDialog({ children, onDismiss, dismissible, trigger, title = "Revisión de la reserva" }) {
   const dialog = useRef(null);
   const titleId = useId();
   useEffect(() => {
@@ -25,7 +25,7 @@ function ReservationDialog({ children, onDismiss, dismissible, trigger }) {
   }, [trigger]);
   return <dialog ref={dialog} className={dialogStyles.dialog} aria-labelledby={titleId}
     onCancel={event => { event.preventDefault(); if (dismissible) onDismiss(); }}>
-    <div className={dialogStyles.header}><h2 id={titleId} className={dialogStyles.title}>Revisión de la reserva</h2>
+    <div className={dialogStyles.header}><h2 id={titleId} className={dialogStyles.title}>{title}</h2>
       {dismissible && <button type="button" className={`${dialogStyles.close} ${actionStyles.secondary}`} onClick={onDismiss}>Cerrar</button>}
     </div>
     <div className={dialogStyles.content}>{children}</div>
@@ -39,9 +39,21 @@ export default function EventReservation({ event, now, type = "event" }) {
   return <section aria-label={ride ? "Reserva de la salida" : "Reserva del evento"}>
     {!available && <p>La inscripción no está disponible en este momento.</p>}
     {available && !session.known && <p role="status">Comprobando sesión…</p>}
-    {available && session.known && !session.authenticated && <p><Link to={loginPath(`/agenda/${ride ? "salidas" : "eventos"}/${event.id}`)}>Iniciar sesión para reservar</Link></p>}
+    {available && session.known && !session.authenticated && <AnonymousReservation event={event} ride={ride} />}
     {session.authenticated && <Reservation key={`${session.data.user.id}:${event.id}`} event={event} actor={session.data.user} available={available} type={type} />}
   </section>;
+}
+
+function AnonymousReservation({ event, ride }) {
+  const [open, setOpen] = useState(false), trigger = useRef(null), navigate = useNavigate();
+  return <div>
+    <button ref={trigger} type="button" className={shared.button} aria-haspopup="dialog" onClick={() => setOpen(true)}>Reservar una plaza</button>
+    {open && <ReservationDialog title="Iniciar sesión para reservar" trigger={trigger} dismissible onDismiss={() => setOpen(false)}>
+      <p>Necesitas iniciar sesión para reservar una plaza en esta actividad</p>
+      <div className={`${shared.actions} ${styles.confirmActions}`}><button type="button" className={shared.button}
+        onClick={() => navigate(loginPath(`/agenda/${ride ? "salidas" : "eventos"}/${event.id}`))}>Iniciar sesión</button></div>
+    </ReservationDialog>}
+  </div>;
 }
 
 function Reservation({ event, actor, available, type }) {

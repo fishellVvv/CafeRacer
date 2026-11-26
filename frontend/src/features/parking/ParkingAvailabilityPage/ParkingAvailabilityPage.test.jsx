@@ -53,8 +53,8 @@ describe("IF-18 / R09F02 consultation and private navigation with controlled HTT
     expect(screen.queryByText("4 plazas")).not.toBeInTheDocument();
     await act(async () => resolve(Response.json(session)));
     await screen.findByRole("list", { name: "Bloques de aparcamiento disponibles" });
-    expect(screen.getByLabelText("Establecimiento")).toHaveValue("7");
-    expect(screen.getByText("0 créditos")).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "Establecimiento" })).toHaveTextContent("CafeRacer Centro");
+    expect(screen.getByText("Coste: 0 créditos")).toBeVisible();
     expect(screen.queryByRole("button", { name: /reservar|cancelar/u })).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Fecha"), { target: { value: "2030-06-01" } });
     await waitFor(() => expect(fetch.mock.calls.some(([path]) => path.endsWith("parking-availability?date=2030-06-01"))).toBe(true));
@@ -66,7 +66,8 @@ describe("IF-18 / R09F02 consultation and private navigation with controlled HTT
     page("/aparcamiento?establecimiento=01"); await screen.findByLabelText("Establecimiento");
     expect(fetch.mock.calls.some(([path]) => path.includes("parking-availability"))).toBe(false);
     expect(screen.getByRole("alert")).toHaveTextContent("no es válido");
-    await user.selectOptions(screen.getByLabelText("Establecimiento"), "7");
+    await user.click(screen.getByRole("combobox", { name: "Establecimiento" }));
+    await user.click(screen.getByRole("option", { name: "CafeRacer Centro" }));
     expect(await screen.findByText("Completo")).toBeVisible(); expect(screen.getByText("Finalizado")).toBeVisible();
     fireEvent.change(screen.getByLabelText("Fecha"), { target: { value: "2030-06-02" } });
     expect(await screen.findByText("No hay bloques de aparcamiento para esta fecha.")).toBeVisible();

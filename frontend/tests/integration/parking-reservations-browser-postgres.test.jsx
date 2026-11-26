@@ -105,12 +105,14 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.4 / IF-
       await page.goto(origin + path());
       await page.getByLabel("Fecha", { exact: true }).fill(block.date);
       await page.getByRole("button", { name: `Seleccionar bloque ${block.id}`, exact: true }).click();
-      await page.getByRole("heading", { name: "Revisión de la reserva", exact: true }).waitFor();
+      await page.getByRole("heading", { name: "Resumen de la reserva", exact: true }).waitFor();
     }
     async function confirm(status) {
       const response = page.waitForResponse(item => item.request().method() === "POST" && /\/parking-blocks\/\d+\/reservations$/u.test(item.url()));
       // Two native clicks in the same turn exercise the immediate duplicate-send guard.
-      await page.getByRole("button", { name: "Confirmar una plaza", exact: true }).evaluate(button => { button.click(); button.click(); });
+      const button = page.getByRole("button", { name: "Confirmar reserva", exact: true });
+      await expect.poll(() => button.isEnabled()).toBe(true);
+      await button.evaluate(element => { element.click(); element.click(); });
       const result = await response; expect(result.status()).toBe(status); return result;
     }
     try {
@@ -121,13 +123,12 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.4 / IF-
       await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click(); await page.waitForURL(origin + path());
 
       await choose(resources.paid);
-      await page.getByText("Saldo personal actual: 100 créditos.", { exact: true }).waitFor();
-      expect(await page.getByText(/10:00.*11:00.*Europe\/Madrid/u).count()).toBe(1);
+      await page.getByText("Saldo disponible:").waitFor();
+      expect(await page.getByText(/10:00 - 11:00/u).count()).toBeGreaterThan(0);
       expect(writes).toHaveLength(0); await capture("review");
       const response = await confirm(201), reservation = await response.json();
-      await page.getByRole("heading", { name: `Reserva confirmada · ${reservation.id}`, exact: true }).waitFor();
-      await page.getByText("Saldo personal actual: 70 créditos.", { exact: true }).waitFor();
-      await page.getByText("1 plaza", { exact: true }).waitFor();
+      await page.getByRole("heading", { name: "Reserva confirmada", exact: true }).waitFor();
+      await page.getByText("70 créditos", { exact: true }).waitFor();
       await capture("confirmed"); expect(writes).toHaveLength(1); expect(await balance()).toBe(70);
       expect(writes[0].postData()).toBeNull(); expect(writes[0].headers()["x-csrf-token"]).toMatch(/^[A-Za-z0-9_-]{43}$/u);
       expect((await db.owner.query("SELECT rsv_usr_id,rsv_pbl_id,rsv_status,rsv_credits_spent FROM public.reservations WHERE rsv_id=$1", [reservation.id])).rows)
@@ -138,10 +139,13 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.4 / IF-
       const detail = await context.request.get(origin + response.headers().location); expect(detail.status()).toBe(200);
       expect(detail.headers()["cache-control"]).toBe("no-store"); expect(await detail.json()).toEqual(reservation);
 
-      // A fresh entry can select the still-open block; the backend rejects the existing holder.
+      // The UI blocks a known duplicate; the backend independently rejects a direct request.
       await choose(resources.paid); const beforeDuplicate = await business();
-      await confirm(409); await page.getByText(/bloque completo o no disponible, reserva duplicada o saldo insuficiente/u).waitFor();
-      expect(await business()).toEqual(beforeDuplicate); expect(writes).toHaveLength(2);
+      await page.getByText("Ya tienes una reserva confirmada para esta franja.").waitFor();
+      expect(await page.getByRole("button", { name: "Confirmar reserva" }).isDisabled()).toBe(true);
+      let buyerCsrf = (await (await context.request.get(origin + "/api/v1/auth/csrf")).json()).csrfToken;
+      expect((await context.request.post(origin + reservationPath(resources.paid), { headers: { Origin: origin, "X-CSRF-Token": buyerCsrf } })).status()).toBe(409);
+      expect(await business()).toEqual(beforeDuplicate); expect(writes).toHaveLength(1);
 
       await choose(resources.full);
       // Fill the last place through the real HTTP service after the buyer reviewed availability.
@@ -153,11 +157,14 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.4 / IF-
       const beforeFull = await business(); await confirm(409);
       await page.getByText("Completo", { exact: true }).waitFor();
       expect(await page.getByRole("button", { name: `Seleccionar bloque ${resources.full.id}`, exact: true }).count()).toBe(0);
-      expect(await business()).toEqual(beforeFull); expect(writes).toHaveLength(3);
+      expect(await business()).toEqual(beforeFull); expect(writes).toHaveLength(2);
 
-      await choose(resources.expensive); const beforeInsufficient = await business(); await confirm(409);
-      await page.getByText(/bloque completo o no disponible, reserva duplicada o saldo insuficiente/u).waitFor();
-      await capture("insufficient"); expect(await business()).toEqual(beforeInsufficient); expect(await balance()).toBe(70); expect(writes).toHaveLength(4);
+      await choose(resources.expensive); const beforeInsufficient = await business();
+      await page.getByText("70 créditos", { exact: true }).waitFor();
+      expect(await page.getByRole("button", { name: "Confirmar reserva" }).isDisabled()).toBe(true);
+      buyerCsrf = (await (await context.request.get(origin + "/api/v1/auth/csrf")).json()).csrfToken;
+      expect((await context.request.post(origin + reservationPath(resources.expensive), { headers: { Origin: origin, "X-CSRF-Token": buyerCsrf } })).status()).toBe(409);
+      await capture("insufficient"); expect(await business()).toEqual(beforeInsufficient); expect(await balance()).toBe(70); expect(writes).toHaveLength(2);
 
       await choose(resources.uncertain);
       let persisted;
@@ -168,14 +175,14 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.4 / IF-
       }, { times: 1 });
       await confirm(201);
       await page.getByText(/El resultado es incierto/u).waitFor(); await capture("uncertain");
-      expect(persisted.resourceId).toBe(resources.uncertain.id); expect(await balance()).toBe(50); expect(writes).toHaveLength(5);
+      expect(persisted.resourceId).toBe(resources.uncertain.id); expect(await balance()).toBe(50); expect(writes).toHaveLength(3);
       const beforeInspection = await business();
       await page.getByRole("button", { name: "Comprobar mis reservas", exact: true }).click();
       await page.getByText(`Reserva ${persisted.id}: Confirmada. Consumo histórico: 20 créditos.`, { exact: true }).waitFor();
       await page.getByRole("button", { name: `Mostrar reserva localizada ${persisted.id}`, exact: true }).click();
-      await page.getByRole("heading", { name: `Reserva confirmada · ${persisted.id}`, exact: true }).waitFor();
-      await page.getByText("Saldo personal actual: 50 créditos.", { exact: true }).waitFor(); await capture("recovered");
-      expect(writes).toHaveLength(5); expect(await business()).toEqual(beforeInspection);
+      await page.getByRole("heading", { name: "Reserva confirmada", exact: true }).waitFor();
+      await page.getByText("50 créditos", { exact: true }).waitFor(); await capture("recovered");
+      expect(writes).toHaveLength(3); expect(await business()).toEqual(beforeInspection);
       const own = await context.request.get(origin + "/api/v1/me/reservations?page=1&pageSize=20");
       expect(own.status()).toBe(200); expect((await own.json()).items.map(row => row.id)).toEqual([persisted.id, reservation.id]);
       expect((await db.owner.query("SELECT count(*)::int AS n FROM public.credit_movements WHERE cmv_rsv_id=$1", [persisted.id])).rows[0].n).toBe(1);

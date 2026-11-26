@@ -26,17 +26,17 @@ export async function confirmParkingReservation(blockId, { csrfToken, signal }) 
 }
 
 // The paginated personal history is shared by the account and confirmation flows.
-export const ownParkingReservationsOptions = (actorId, page) => ({
-  queryKey: [...parkingKey(actorId), "own-reservations", page], meta: { private: true },
+export const ownParkingReservationsOptions = (actorId, page, pageSize = 20) => ({
+  queryKey: [...parkingKey(actorId), "own-reservations", page, ...(pageSize === 20 ? [] : [pageSize])], meta: { private: true },
   staleTime: 0, gcTime: 0, retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false,
   queryFn: async ({ signal }) => {
-    const { status, data } = await authJson(`/api/v1/me/reservations?` + new URLSearchParams({ page, pageSize: 20 }),
+    const { status, data } = await authJson(`/api/v1/me/reservations?` + new URLSearchParams({ page, pageSize }),
       { signal, headers: { Accept: "application/json" } });
     signal.throwIfAborted();
     if (status !== 200 || !isObject(data) || Object.keys(data).sort().join(",") !== "items,pagination" ||
-        !Array.isArray(data.items) || data.items.length > 20 || !data.items.every(isOwnReservation) ||
+        !Array.isArray(data.items) || data.items.length > pageSize || !data.items.every(isOwnReservation) ||
         !isObject(data.pagination) || Object.keys(data.pagination).sort().join(",") !== "hasNextPage,page,pageSize" ||
-        data.pagination.page !== page || data.pagination.pageSize !== 20 || typeof data.pagination.hasNextPage !== "boolean") throw new AuthRequestError();
+        data.pagination.page !== page || data.pagination.pageSize !== pageSize || typeof data.pagination.hasNextPage !== "boolean") throw new AuthRequestError();
     return data;
   },
 });

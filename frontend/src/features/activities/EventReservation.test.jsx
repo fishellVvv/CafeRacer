@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, useNavigate } from "react-router";
+import { MemoryRouter, useLocation, useNavigate } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import App from "../../app/App/App.jsx";
 import { loginReturnPath } from "../auth/auth.js";
@@ -13,6 +13,7 @@ const problem = status => Response.json({ status, detail: "privado" }, { status,
 const postUrl = "/api/v1/events/11/reservations"; let client;
 afterEach(() => { client?.clear(); vi.unstubAllGlobals(); });
 function ReturnToEvent() { const navigate = useNavigate(); return <button onClick={() => navigate("/agenda/eventos/11")}>Volver al evento de prueba</button>; }
+function Location() { const location = useLocation(); return <output data-testid="location">{location.pathname + location.search}</output>; }
 function setup({ authenticated = true, activity = event, handler, returnControl = false } = {}) {
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); this.querySelector("button")?.focus(); };
   HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
@@ -21,7 +22,7 @@ function setup({ authenticated = true, activity = event, handler, returnControl 
   const fetch = vi.fn(async (path, options = {}) => { const result = await handler?.(path, options); if (result) return result;
     if (path === "/api/v1/auth/session") return Response.json(current); if (path === "/api/v1/auth/csrf") return Response.json({ csrfToken: token });
     if (path === "/api/v1/events/11") return Response.json(activity); if (path === "/api/v1/credits/me") return Response.json({ balance: 100 }); return problem(404); });
-  vi.stubGlobal("fetch", fetch); render(<QueryClientProvider client={client}><MemoryRouter initialEntries={["/agenda/eventos/11"]}><App />{returnControl && <ReturnToEvent />}</MemoryRouter></QueryClientProvider>); return fetch;
+  vi.stubGlobal("fetch", fetch); render(<QueryClientProvider client={client}><MemoryRouter initialEntries={["/agenda/eventos/11"]}><App /><Location />{returnControl && <ReturnToEvent />}</MemoryRouter></QueryClientProvider>); return fetch;
 }
 it("no ofrece reserva para eventos informativos", async () => {
   setup({ activity: { ...event, accessMode: "informational", capacity: null, creditCost: null, registrationStartsAt: null, registrationEndsAt: null, availablePlaces: null } });
@@ -37,8 +38,14 @@ it("deshabilita la confirmación del evento con saldo insuficiente", async () =>
   expect(fetch.mock.calls.some(([path]) => path === postUrl)).toBe(false);
 });
 it("ofrece inicio de sesión con retorno seguro y no confirma automáticamente", async () => {
-  const fetch = setup({ authenticated: false }); const link = await screen.findByRole("link", { name: "Iniciar sesión para reservar" });
-  expect(link).toHaveAttribute("href", "/iniciar-sesion?returnTo=%2Fagenda%2Feventos%2F11");
+  const user = userEvent.setup(), fetch = setup({ authenticated: false }); const trigger = await screen.findByRole("button", { name: "Reservar una plaza" });
+  await user.click(trigger); let dialog = screen.getByRole("dialog", { name: "Iniciar sesión para reservar" });
+  expect(dialog).toHaveTextContent("Necesitas iniciar sesión para reservar una plaza en esta actividad");
+  await user.click(within(dialog).getByRole("button", { name: "Cerrar" })); expect(trigger).toHaveFocus();
+  await user.click(trigger); dialog = screen.getByRole("dialog", { name: "Iniciar sesión para reservar" });
+  fireEvent(dialog, new Event("cancel", { bubbles: false, cancelable: true })); expect(trigger).toHaveFocus();
+  await user.click(trigger); await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Iniciar sesión" }));
+  expect(screen.getByTestId("location")).toHaveTextContent("/iniciar-sesion?returnTo=%2Fagenda%2Feventos%2F11");
   expect(loginReturnPath("?returnTo=%2Fagenda%2Feventos%2F11", actor)).toBe("/agenda/eventos/11");
   expect(loginReturnPath("?returnTo=%2Fagenda%2Feventos%2F01", actor)).toBe("/cuenta");
   expect(fetch.mock.calls.some(([path]) => path === postUrl)).toBe(false);

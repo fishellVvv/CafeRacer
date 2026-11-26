@@ -117,8 +117,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.1 / IF-
       await enter(ordinary, "ordinary", `/aparcamiento?establecimiento=${venues[0]}`);
       await ordinary.getByLabel("Fecha", { exact: true }).fill("2030-06-01");
       const slots = ordinary.getByRole("list", { name: "Bloques de aparcamiento disponibles" }); await slots.waitFor();
-      expect(await slots.getByText("2 créditos", { exact: true }).count()).toBe(1);
-      expect(await slots.getByText("6 plazas", { exact: true }).count()).toBe(2);
+      expect(await slots.getByText("Coste: 2 créditos", { exact: true }).count()).toBe(1);
+      expect(await slots.getByText("6/6 plazas disponibles", { exact: true }).count()).toBe(1);
       expect(await ordinary.getByRole("button", { name: /reservar|cancelar/iu }).count()).toBe(0);
       await capture(ordinary, "availability");
 

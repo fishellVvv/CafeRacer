@@ -5,9 +5,10 @@ import { useSession } from "../../auth/useSession.js";
 import { loginPath, isIdentifier } from "../../auth/auth.js";
 import { anonymousSession, refreshSession, replaceSession, sessionKey } from "../../auth/session.js";
 import { preselectedEstablishment } from "../parking.js";
+import PhotoHero from "../../../components/PhotoHero/PhotoHero.jsx";
 import styles from "../../workspace.module.css";
 
-export default function ParkingPage({ title, establishmentId, children, accessLabel = "al aparcamiento", showParkingLink = true }) {
+export default function ParkingPage({ title, establishmentId, children, accessLabel = "al aparcamiento", showParkingLink = true, publicHero = false }) {
   const location = useLocation(), client = useQueryClient(), session = useSession({ enabled: false });
   const [verification, setVerification] = useState({ state: "pending" });
   const request = useRef(null), busy = useRef(false), heading = useRef(null);
@@ -24,7 +25,7 @@ export default function ParkingPage({ title, establishmentId, children, accessLa
     request.current?.abort(); const controller = new AbortController(); request.current = controller; busy.current = true;
     setVerification({ state: "pending", entry: location.key }); void verify(controller);
   }
-  useEffect(() => { if (verification.state !== "pending") heading.current?.focus(); }, [verification]);
+  useEffect(() => { if (verification.state !== "pending") (publicHero ? heading.current?.querySelector("h1") : heading.current)?.focus(); }, [verification, publicHero]);
   const accessError = useCallback(async (status, source) => {
     if (client.getQueryData(sessionKey) !== source) return;
     if (status === 401) await replaceSession(client, anonymousSession, { expected: source });
@@ -42,9 +43,11 @@ export default function ParkingPage({ title, establishmentId, children, accessLa
   const allowed = verified && (establishmentId === undefined || (isIdentifier(establishmentId) &&
     (session.data.user.administrativeRole === "general_administrator" ||
       (session.data.user.administrativeRole === "establishment_manager" && session.data.user.managedEstablishmentId === establishmentId))));
-  return <section className={styles.page} aria-labelledby="parking-title">
-    <p className={styles.eyebrow}>{establishmentId ? "Gestión de establecimiento" : "Servicio CafeRacer"}</p>
-    <h1 className={styles.title} id="parking-title" tabIndex={-1} ref={heading}>{title}</h1>
+  return <>
+    {publicHero && <div ref={heading}><PhotoHero image={{ small: "/images/parking/hero-1600.webp", medium: "/images/parking/hero-2560.webp", large: "/images/parking/hero-3840.webp", position: "center" }} titleId="parking-title" title={title} introduction="Tu moto a buen recaudo. Tú, a disfrutar de CafeRacer." titleTabIndex={-1} /></div>}
+    <section className={styles.page} aria-labelledby="parking-title">
+    {!publicHero && <><p className={styles.eyebrow}>{establishmentId ? "Gestión de establecimiento" : "Servicio CafeRacer"}</p>
+    <h1 className={styles.title} id="parking-title" tabIndex={-1} ref={heading}>{title}</h1></>}
     {pending ? <p role="status">Comprobando el acceso {accessLabel}…</p>
       : allowed ? children(session.data.user, accessError)
         : <><p role="alert" className={styles.error}>{verified || verification.state === "denied"
@@ -52,5 +55,5 @@ export default function ParkingPage({ title, establishmentId, children, accessLa
           : "No se ha podido confirmar el acceso. Comprueba la sesión antes de continuar."}</p>
         <button className={styles.secondary} type="button" onClick={() => { if (!busy.current) void check(); }}>Comprobar sesión</button></>}
     {establishmentId && showParkingLink && <p><Link to="/aparcamiento">Consultar disponibilidad de aparcamiento</Link></p>}
-  </section>;
+  </section></>;
 }

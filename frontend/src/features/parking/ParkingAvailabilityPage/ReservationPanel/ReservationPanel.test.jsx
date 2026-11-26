@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Link, MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,15 +33,72 @@ function http({ handle, items = [block] } = {}) {
     if (path === "/api/v1/establishments") return Response.json({ items: [venue] });
     if (path.startsWith("/api/v1/establishments/7/parking-availability?")) return Response.json({ items });
     if (path === "/api/v1/credits/me") return Response.json({ balance: 100 });
+    if (path.startsWith(ownUrl) && path.endsWith("pageSize=100")) return Response.json({ items: [], pagination: { page: Number(new URLSearchParams(path.split("?")[1]).get("page")), pageSize: 100, hasNextPage: false } });
     return problem(404);
   });
   vi.stubGlobal("fetch", fetch); return fetch;
 }
 const posts = fetch => fetch.mock.calls.filter(([path, options]) => path === postUrl && options?.method === "POST");
-async function review() { await user.click(await screen.findByRole("button", { name: "Seleccionar bloque 11" })); }
+async function review() { await user.click(await screen.findByRole("button", { name: "Seleccionar bloque 11" })); await waitFor(() => expect(screen.getByRole("button", { name: "Confirmar reserva" })).toBeEnabled()); }
 beforeEach(() => { client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } }); user = userEvent.setup(); });
 
 describe("IF-18 / R10F01–F02 / explicit parking confirmation with controlled HTTP", () => {
+  it.each([{ cost: 30, balance: 5, disabled: true }, { cost: 0, balance: 0, disabled: false }])("applies the preventive balance check for cost $cost", async ({ cost, balance, disabled }) => {
+    const fetch = http({ items: [{ ...block, creditCost: cost }], handle: path => path === "/api/v1/credits/me" ? Response.json({ balance }) : path === postUrl ? Response.json({ ...reservation, creditsSpent: 0 }, { status: 201 }) : undefined });
+    page(); await user.click(await screen.findByRole("button", { name: "Seleccionar bloque 11" }));
+    await screen.findByText(/Saldo disponible:/u);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Confirmar reserva" }).disabled).toBe(disabled));
+    if (disabled) { expect(screen.queryByRole("button", { name: "Comprobar mis reservas" })).not.toBeInTheDocument(); expect(posts(fetch)).toHaveLength(0); }
+    else { await user.click(screen.getByRole("button", { name: "Confirmar reserva" })); expect(await screen.findByRole("heading", { name: "Reserva confirmada" })).toBeVisible(); expect(posts(fetch)).toHaveLength(1); }
+  });
+  it("prevents confirmation when the selected slot becomes full", async () => {
+    const fetch = http(); page(); await review();
+    act(() => client.setQueriesData({ queryKey: [...parkingKey(actor.id), "availability"] }, { items: [{ ...block, availablePlaces: 0, acceptingReservations: false }] }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Confirmar reserva" })).toBeDisabled());
+    expect(screen.queryByRole("button", { name: "Comprobar mis reservas" })).not.toBeInTheDocument();
+    expect(posts(fetch)).toHaveLength(0);
+  });
+  it("prevents a duplicate found on a later page without presenting recovery controls", async () => {
+    const fetch = http({ handle: path => {
+      if (path === ownUrl + "1&pageSize=100") return Response.json({ items: [], pagination: { page: 1, pageSize: 100, hasNextPage: true } });
+      if (path === ownUrl + "2&pageSize=100") return Response.json({ items: [reservation], pagination: { page: 2, pageSize: 100, hasNextPage: false } });
+    } });
+    page(); await user.click(await screen.findByRole("button", { name: "Seleccionar bloque 11" }));
+    expect(await screen.findByText("Ya tienes una reserva confirmada para esta franja.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Confirmar reserva" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Comprobar mis reservas" })).not.toBeInTheDocument();
+    expect(posts(fetch)).toHaveLength(0);
+  });
+  it("does not treat cancelled parking reservations or other activity types as duplicates", async () => {
+    http({ handle: path => path === ownUrl + "1&pageSize=100" ? Response.json({ items: [
+      { ...reservation, status: "cancelled", cancelledAt: "2026-11-11T12:00:00Z", cancellationOrigin: "user", canCancel: false },
+      { ...reservation, id: "501", resourceType: "event", resourceTitle: "Evento" },
+    ], pagination: { page: 1, pageSize: 100, hasNextPage: false } }) : undefined });
+    page(); await review();
+    expect(screen.queryByText("Ya tienes una reserva confirmada para esta franja.")).not.toBeInTheDocument();
+  });
+  it("selects an available slot with the keyboard and identifies its details", async () => {
+    http(); page();
+    const slot = await screen.findByRole("button", { name: "Seleccionar bloque 11" });
+    expect(slot).toHaveAccessibleDescription(/01\/06\/2030.*10:00.*11:00.*4\/4 plazas disponibles.*Coste: 30 créditos/u);
+    slot.focus(); await user.keyboard("{Enter}");
+    expect(await screen.findByRole("heading", { name: "Resumen de la reserva" })).toBeVisible();
+    expect(slot).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("changes the reviewed slot and clears the review when date or availability changes", async () => {
+    const fetch = http({ items: [block, { ...block, id: "12", startsAt: "2030-06-01T10:00:00.000Z", endsAt: "2030-06-01T11:00:00.000Z" }] });
+    page(); await review();
+    await user.click(screen.getByRole("button", { name: "Seleccionar bloque 12" }));
+    expect(screen.getByRole("button", { name: "Seleccionar bloque 12" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(/01\/06\/2030.*12:00 - 13:00/u, { selector: "span" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Actualizar disponibilidad" }));
+    expect(screen.queryByRole("heading", { name: "Resumen de la reserva" })).not.toBeInTheDocument();
+    await review();
+    await user.clear(screen.getByLabelText("Fecha"));
+    expect(screen.queryByRole("heading", { name: "Resumen de la reserva" })).not.toBeInTheDocument();
+    expect(posts(fetch)).toHaveLength(0);
+  });
   it.each([30, 0])("reviews and confirms one %i-credit place once, then refreshes availability and personal credits", async cost => {
     const pending = Promise.withResolvers(); let confirmed = false;
     const fetch = http({ items: [{ ...block, creditCost: cost }], handle: (path, options) => {
@@ -51,15 +108,15 @@ describe("IF-18 / R10F01–F02 / explicit parking confirmation with controlled H
     } });
     client.setQueryData(movementsKey(actor.id, 1), { items: [] });
     page(); await review();
-    expect(screen.getByRole("heading", { name: "Revisión de la reserva" })).toBeVisible();
-    expect(screen.getByText("CafeRacer Centro · Bloque 11")).toBeVisible();
-    expect(screen.getByText(`Una plaza para Eva. Coste consultado: ${cost} créditos.`)).toBeVisible();
-    expect(screen.getByText(/10:00.*11:00.*Europe\/Madrid/u)).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Resumen de la reserva" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Seleccionar bloque 11" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(/01\/06\/2030.*10:00 - 11:00/u, { selector: "span" })).toBeVisible();
+    expect(screen.getByText(`${cost} créditos`, { selector: "span" })).toBeVisible();
     expect(posts(fetch)).toHaveLength(0);
-    await user.click(screen.getByRole("button", { name: "Cancelar revisión" })); expect(posts(fetch)).toHaveLength(0);
-    expect(screen.getByRole("button", { name: "Seleccionar bloque 11" })).toHaveFocus();
-    await review(); await screen.findByText("Saldo personal actual: 100 créditos.");
-    await user.dblClick(screen.getByRole("button", { name: "Confirmar una plaza" }));
+    expect(screen.queryByRole("button", { name: "Cancelar revisión" })).not.toBeInTheDocument();
+    await screen.findByText("100 créditos");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Confirmar reserva" })).toBeEnabled());
+    await user.dblClick(screen.getByRole("button", { name: "Confirmar reserva" }));
     await waitFor(() => expect(posts(fetch)).toHaveLength(1));
     expect(screen.getByText("Confirmando una plaza…")).toBeVisible();
     expect(screen.queryByText(/Reserva confirmada ·/u)).not.toBeInTheDocument();
@@ -67,10 +124,10 @@ describe("IF-18 / R10F01–F02 / explicit parking confirmation with controlled H
     expect(posts(fetch)[0][1].body).toBeUndefined();
     confirmed = true;
     await act(async () => pending.resolve(Response.json({ ...reservation, creditsSpent: cost }, { status: 201, headers: { Location: "/api/v1/me/reservations/500" } })));
-    expect(await screen.findByRole("heading", { name: "Reserva confirmada · 500" })).toBeVisible();
-    await screen.findByText(`Saldo personal actual: ${100 - cost} créditos.`);
-    expect(await screen.findByText("3 plazas")).toBeVisible();
-    expect(screen.getByText(cost ? "Créditos consumidos: 30." : "Sin consumo de créditos.")).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Reserva confirmada" })).toBeVisible();
+    await screen.findByText(`${100 - cost} créditos`);
+    expect(await screen.findByText("3/4 plazas disponibles")).toBeVisible();
+    expect(screen.getByText("Nº: 500")).toBeVisible();
     expect(client.getQueryState(movementsKey(actor.id, 1)).isInvalidated).toBe(true);
     expect(screen.queryByRole("button", { name: /cancelar reserva/iu })).not.toBeInTheDocument();
   });
@@ -87,7 +144,7 @@ describe("IF-18 / R10F01–F02 / explicit parking confirmation with controlled H
 
   it("shows a safe conflict without claiming success or retrying and allows a fresh explicit selection", async () => {
     const fetch = http({ handle: path => path === postUrl ? problem(409) : undefined });
-    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar una plaza" }));
+    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar reserva" }));
     expect(await screen.findByText(/bloque completo o no disponible, reserva duplicada o saldo insuficiente/u)).toBeVisible();
     expect(screen.queryByText("private database trace")).not.toBeInTheDocument();
     expect(screen.queryByText(/Reserva confirmada ·/u)).not.toBeInTheDocument();
@@ -97,7 +154,7 @@ describe("IF-18 / R10F01–F02 / explicit parking confirmation with controlled H
 
   it.each([401, 403])("handles confirmation %i through the existing session boundary and clears private state", async status => {
     const fetch = http({ handle: path => path === postUrl ? problem(status) : undefined });
-    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar una plaza" }));
+    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar reserva" }));
     if (status === 401) await screen.findByRole("heading", { name: "Iniciar sesión", exact: true });
     else expect(await screen.findByRole("alert")).toHaveTextContent("Acceso denegado");
     await waitFor(() => expect(client.getQueryCache().findAll({ queryKey: parkingKey(actor.id) })).toHaveLength(0));
@@ -114,28 +171,30 @@ describe("IF-18 / R10F01–F02 / explicit parking confirmation with controlled H
       if (path === ownUrl + "1&pageSize=20") return Response.json({ items: [{ ...reservation, resourceId: "12" }], pagination: { page: 1, pageSize: 20, hasNextPage: true } });
       if (path === ownUrl + "2&pageSize=20") return Response.json({ items: [reservation], pagination: { page: 2, pageSize: 20, hasNextPage: false } });
     } });
-    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar una plaza" }));
+    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar reserva" }));
     expect(await screen.findByText(/El resultado es incierto/u)).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Confirmar una plaza" })).not.toBeInTheDocument();
-    expect(fetch.mock.calls.some(([path]) => path.startsWith(ownUrl))).toBe(false);
+    fireEvent.change(screen.getByLabelText("Fecha"), { target: { value: "2030-06-02" } });
+    expect(screen.getByText(/El resultado es incierto/u)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Confirmar reserva" })).not.toBeInTheDocument();
+    expect(fetch.mock.calls.some(([path]) => path.startsWith(ownUrl) && path.endsWith("pageSize=20"))).toBe(false);
     await user.click(screen.getByRole("button", { name: "Comprobar mis reservas" }));
     expect(await screen.findByText(/La ausencia de coincidencias/u)).toBeVisible();
     expect(screen.queryByText(/Reserva 500:/u)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Página siguiente" }));
     expect(await screen.findByText("Reserva 500: Confirmada. Consumo histórico: 30 créditos.")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Mostrar reserva localizada 500" }));
-    expect(await screen.findByRole("heading", { name: "Reserva confirmada · 500" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Reserva confirmada" })).toBeVisible();
     expect(posts(fetch)).toHaveLength(1);
-    expect(fetch.mock.calls.filter(([path]) => path.startsWith(ownUrl)).map(([path]) => path)).toEqual([ownUrl + "1&pageSize=20", ownUrl + "2&pageSize=20"]);
+    expect(fetch.mock.calls.filter(([path]) => path.startsWith(ownUrl) && path.endsWith("pageSize=20")).map(([path]) => path)).toEqual([ownUrl + "1&pageSize=20", ownUrl + "2&pageSize=20"]);
   });
 
   it("ignores events and rides with the same resource identifier in mixed own reservations", async () => {
     const fetch = http({ handle: path => {
       if (path === postUrl) return problem(500);
-      if (path.startsWith(ownUrl)) return Response.json({ items: [{ ...reservation, id: "501", resourceType: "event", resourceTitle: "Evento" }, { ...reservation, id: "502", resourceType: "ride", resourceTitle: "Salida" }, reservation],
+      if (path.startsWith(ownUrl) && path.endsWith("pageSize=20")) return Response.json({ items: [{ ...reservation, id: "501", resourceType: "event", resourceTitle: "Evento" }, { ...reservation, id: "502", resourceType: "ride", resourceTitle: "Salida" }, reservation],
         pagination: { page: 1, pageSize: 20, hasNextPage: false } });
     } });
-    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar una plaza" }));
+    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar reserva" }));
     await user.click(await screen.findByRole("button", { name: "Comprobar mis reservas" }));
     expect(await screen.findByText("Reserva 500: Confirmada. Consumo histórico: 30 créditos.")).toBeVisible();
     expect(screen.queryByText(/Reserva 501:/u)).not.toBeInTheDocument(); expect(screen.queryByText(/Reserva 502:/u)).not.toBeInTheDocument(); expect(posts(fetch)).toHaveLength(1);
@@ -145,30 +204,30 @@ describe("IF-18 / R10F01–F02 / explicit parking confirmation with controlled H
     let reads = 0;
     const fetch = http({ handle: path => {
       if (path === postUrl) return problem(500);
-      if (path.startsWith(ownUrl)) return ++reads === 1 ? problem(500) : Response.json({ items: [{ ...reservation, status: "cancelled",
+      if (path.startsWith(ownUrl) && path.endsWith("pageSize=20")) return ++reads === 1 ? problem(500) : Response.json({ items: [{ ...reservation, status: "cancelled",
         cancelledAt: "2026-11-11T12:00:00Z", cancellationOrigin: "resource_cancellation", canCancel: false }],
       pagination: { page: 1, pageSize: 20, hasNextPage: false } });
     } });
-    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar una plaza" }));
+    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar reserva" }));
     await user.click(await screen.findByRole("button", { name: "Comprobar mis reservas" }));
     expect(await screen.findByText("No se ha podido comprobar el estado persistido.")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Reintentar consulta" }));
     expect(await screen.findByText("Reserva 500: Cancelada. Consumo histórico: 30 créditos.")).toBeVisible();
     expect(screen.queryByRole("button", { name: /Mostrar reserva localizada/u })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Confirmar una plaza" })).not.toBeInTheDocument(); expect(posts(fetch)).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Confirmar reserva" })).not.toBeInTheDocument(); expect(posts(fetch)).toHaveLength(1);
   });
 
   it("retains an interrupted submitted intention across SPA navigation and clears it on session replacement", async () => {
     const fetch = http({ handle: (path, options) => path === postUrl ? new Promise((_resolve, reject) => {
       options.signal.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
     }) : undefined });
-    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar una plaza" }));
+    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar reserva" }));
     await waitFor(() => expect(posts(fetch)).toHaveLength(1));
     await user.click(screen.getByRole("link", { name: "Salir de prueba" }));
     await user.click(screen.getByRole("link", { name: "Volver de prueba" }));
     expect(await screen.findByRole("button", { name: "Comprobar mis reservas" })).toBeVisible();
     expect(screen.getByRole("alert")).toHaveTextContent("resultado sigue siendo incierto");
-    expect(screen.queryByRole("button", { name: "Confirmar una plaza" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Confirmar reserva" })).not.toBeInTheDocument();
     await act(async () => { await replaceSession(client, anonymousSession, { expected: client.getQueryData(sessionKey) }); });
     await screen.findByRole("heading", { name: "Iniciar sesión", exact: true });
     expect(client.getMutationCache().getAll()).toHaveLength(0);

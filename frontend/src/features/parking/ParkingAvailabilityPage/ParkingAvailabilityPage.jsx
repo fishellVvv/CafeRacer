@@ -4,7 +4,7 @@ import AvailabilityPanel from "./AvailabilityPanel/AvailabilityPanel.jsx";
 
 export default function ParkingAvailabilityPage() {
   const location = useLocation();
-  return <ParkingPage title="Disponibilidad de aparcamiento">{(actor, onAccessError) =>
+  return <ParkingPage title="Reserva de aparcamiento" publicHero>{(actor, onAccessError) =>
     <AvailabilityPanel key={`${actor.id}:${location.search}`} actor={actor} onAccessError={onAccessError} search={location.search} />}
   </ParkingPage>;
 }

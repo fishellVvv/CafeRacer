@@ -1,0 +1,38 @@
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-24); align-items: end; }
+.filters > button { min-block-size: var(--size-control-48); cursor: pointer; }
+.filters > button:disabled { opacity: 0.6; cursor: not-allowed; }
+.field { display: grid; gap: var(--space-8); min-inline-size: 0; max-inline-size: 100%; color: var(--color-text-secondary); }
+.field > div > button, .field input { inline-size: 100%; min-block-size: var(--size-control-48); }
+.field > div > button { border-color: var(--color-border-control); }
+.field > div > button:focus-visible { outline: var(--stroke-accent) solid var(--color-focus); outline-offset: var(--space-4); box-shadow: none; }
+.field input { min-inline-size: 0; padding: var(--space-8) var(--space-12); border: var(--stroke-default) solid var(--color-border-control); border-radius: var(--radius-8); color: var(--color-text-primary); background: var(--color-button-secondary); font: inherit; color-scheme: dark; }
+.slot { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); align-items: center; padding: var(--space-12) var(--space-24); border: var(--stroke-default) solid var(--color-border-control); border-radius: var(--radius-8); background: var(--color-button-secondary); }
+.selected { border-color: var(--color-text-display); }
+.interval { font-family: var(--font-family-heading); font-size: var(--font-size-introduction); color: var(--color-text-display); white-space: pre-wrap; }
+.slotState { color: var(--color-text-secondary); }
+.selectSlot { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
+.selectSlot:disabled { cursor: default; }
+.slot:has(.selectSlot:not(:disabled)):hover { background: var(--color-button-secondary-hover); }
+.unavailable { color: var(--color-text-tertiary); border-color: var(--color-divider); }
+.unavailable .interval, .unavailable .slotState { color: var(--color-text-tertiary); }
+.summary { composes: slot; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
+.summaryTitle { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-eyebrow); font-weight: var(--font-weight-regular); text-transform: uppercase; }
+.summaryActions { margin-block-start: var(--space-8); }
+.summaryFacts { display: grid; gap: var(--space-12); color: var(--color-text-secondary); }
+.result { display: grid; gap: var(--space-12); color: var(--color-text-secondary); }
+.result h3 { color: var(--color-text-display); }
+.reservationNumber { color: var(--color-text-secondary); }
+@media (min-width: 48rem) {
+  .slot { grid-template-columns: 2fr 2fr 1fr; }
+  .summary { grid-template-columns: minmax(0, 1fr) auto; }
+  .summary > :not(.summaryActions) { grid-column: 1; }
+  .summaryTitle { grid-column: 1 / -1; }
+  .summaryFacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .result { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .result h3 { grid-column: 1 / -1; }
+  .summaryActions { grid-column: 2; grid-row: 2 / span 3; align-self: end; justify-content: flex-end; }
+}
+@media (max-width: 47.999rem) {
+  .field { inline-size: 100%; }
+  .summaryActions > button { inline-size: 100%; }
+}
