@@ -301,7 +301,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       }
     }
     {
-      await page.getByRole("main").getByRole("link", { name: "Crear una cuenta" }).click();
+      await page.getByRole("main").getByRole("link", { name: "Regístrate" }).click();
       for (const [label, value] of [["Nombre", "Eva ficticia"], ["Apellidos", "Prueba"], ["Teléfono", "+34 (000) 123-456"],
         ["Correo electrónico", email], ["Contraseña", password]]) await page.getByLabel(label, { exact: true }).fill(value);
       await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();

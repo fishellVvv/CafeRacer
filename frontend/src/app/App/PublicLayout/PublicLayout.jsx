@@ -1,9 +1,10 @@
-import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import styles from "./PublicLayout.module.css";
 import InformationDialog from "./InformationDialog/InformationDialog.jsx";
 import LazyRouteBoundary from "./LazyRouteBoundary.jsx";
 import SessionControls from "./SessionControls/SessionControls.jsx";
+const LoginPage = lazy(() => import("../../../features/auth/LoginPage/LoginPage.jsx"));
 
 const privateTitles = [
   [/^\/registro\/?$/i, "Crear cuenta"],
@@ -79,12 +80,14 @@ export default function PublicLayout() {
   const content = useRef(null);
   const [routeKey, setRouteKey] = useState(location.key);
   const [disclosure, setDisclosure] = useState(null);
+  const [login, setLogin] = useState(null);
   const openPanel = disclosure?.panel;
   const navigationOpen = openPanel === "navigation";
 
   if (location.key !== routeKey) {
     setRouteKey(location.key);
     setDisclosure(null);
+    setLogin(null);
   }
 
   useLayoutEffect(() => {
@@ -178,6 +181,12 @@ export default function PublicLayout() {
             </svg>
           </button>
           <SessionControls
+            onOpenLogin={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || location.pathname === "/iniciar-sesion") return;
+              event.preventDefault();
+              event.currentTarget.focus({ preventScroll: true });
+              setLogin({ opener: event.currentTarget });
+            }}
             navigationOpen={navigationOpen}
             accountOpen={openPanel === "account"}
             onToggleAccount={(event) => togglePanel("account", event)}
@@ -222,6 +231,7 @@ export default function PublicLayout() {
           </Suspense>
         </LazyRouteBoundary>
       </main>
+      {login && <Suspense fallback={null}><LoginPage modal opener={login.opener} onClose={() => setLogin(null)} /></Suspense>}
       <footer className={styles.footer}>
         <div className={styles.bar}>
           <Link

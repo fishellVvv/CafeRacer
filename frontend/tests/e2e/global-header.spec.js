@@ -84,7 +84,7 @@ test("centra la navegación pública en escritorio y mantiene el registro accesi
   await expect(footer.getByRole("button", { name: "Contacto" })).toBeVisible();
   await expect(footer.getByRole("button", { name: "Privacidad" })).toBeVisible();
   await login.click();
-  await expect(page.getByRole("main").getByRole("link", { name: "Crear una cuenta" })).toHaveAttribute("href", "/registro");
+  await expect(page.getByRole("main").getByRole("link", { name: "Regístrate" })).toHaveAttribute("href", "/registro");
 
   await page.setViewportSize({ width: 390, height: 740 });
   await page.goto("/");
@@ -103,7 +103,7 @@ test("centra la navegación pública en escritorio y mantiene el registro accesi
   await menu.click();
   await login.click();
   await expect(page).toHaveURL(/\/iniciar-sesion$/u);
-  await page.getByRole("main").getByRole("link", { name: "Crear una cuenta" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Regístrate" }).click();
   await expect(page).toHaveURL(/\/registro$/u);
 });
 

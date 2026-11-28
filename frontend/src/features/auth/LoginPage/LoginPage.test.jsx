@@ -35,6 +35,31 @@ function setup() {
   }).mockResolvedValueOnce(anonymous()); vi.stubGlobal("fetch", fetch); page(); return fetch;
 }
 
+describe("IF-12 contextual dialog", () => {
+  it("opens over the current page and restores focus after close and Escape", async () => {
+    HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); this.querySelector("button")?.focus(); };
+    HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
+    client.setQueryData(["auth", "session"], { authenticated: false, user: null });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(anonymous()));
+    window.history.replaceState(null, "", "/registro"); page();
+    const opener = within(document.querySelector("header")).getByRole("link", { name: "Iniciar sesión" });
+    const interaction = userEvent.setup();
+    await interaction.click(opener);
+    let dialog = await screen.findByRole("dialog", { name: "Iniciar sesión" });
+    expect(window.location.pathname).toBe("/registro");
+    expect(within(dialog).getByRole("button", { name: "Cerrar inicio de sesión" })).toHaveFocus();
+    await interaction.click(within(dialog).getByRole("button", { name: "Cerrar inicio de sesión" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+    await interaction.click(opener);
+    dialog = await screen.findByRole("dialog", { name: "Iniciar sesión" });
+    fireEvent(dialog, new Event("cancel", { bubbles: false, cancelable: true }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+    expect(window.location.pathname).toBe("/registro");
+  });
+});
+
 describe("IF-12 with controlled HTTP", () => {
   it.each([
     ["/cuenta", null, "/cuenta"], ["/cuenta/perfil", null, "/cuenta/perfil"],
@@ -106,7 +131,7 @@ describe("IF-12 with controlled HTTP", () => {
     expect(screen.getByRole("heading", { name: "Iniciar sesión", level: 1 })).toBeVisible();
     expect(screen.getByLabelText("Contraseña")).toHaveAttribute("autocomplete", "current-password");
     expect(screen.getByLabelText("Correo electrónico")).toHaveAttribute("autocomplete", "username");
-    expect(within(screen.getByRole("main")).getByRole("link", { name: "Crear una cuenta" })).toHaveAttribute("href", "/registro");
+    expect(within(screen.getByRole("main")).getByRole("link", { name: "Regístrate" })).toHaveAttribute("href", "/registro");
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session"]);
   });
   it("validates locally with associated errors and first-error focus", async () => {

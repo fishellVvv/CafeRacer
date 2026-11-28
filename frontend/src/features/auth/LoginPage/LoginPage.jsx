@@ -6,10 +6,13 @@ import { useSession } from "../useSession.js";
 import { refreshSession, replaceSession } from "../session.js";
 import { loginUser } from "./login.js";
 import styles from "../AuthForm.module.css";
+import heading from "../../../styles/sectionHeading.module.css";
+import dialogStyles from "../../../app/App/PublicLayout/InformationDialog/InformationDialog.module.css";
+import loginStyles from "./LoginPage.module.css";
 
 const fields = [
-  { name: "email", label: "Correo electrónico", type: "email", autoComplete: "username" },
-  { name: "password", label: "Contraseña", type: "password", autoComplete: "current-password" },
+  { name: "email", label: "Correo electrónico", type: "email", autoComplete: "username", placeholder: "nombre@ejemplo.com" },
+  { name: "password", label: "Contraseña", type: "password", autoComplete: "current-password", placeholder: "Introduce tu contraseña" },
 ];
 const notices = {
   "email-updated": "El correo electrónico se ha actualizado. Vuelve a iniciar sesión con el nuevo correo.",
@@ -20,12 +23,20 @@ const notices = {
   "password-change-auth-required": "La sesión ya no está activa. Vuelve a iniciar sesión para consultar tu perfil.",
 };
 
-export default function LoginPage() {
+export default function LoginPage({ modal = false, opener, onClose }) {
   const client = useQueryClient(), session = useSession();
   const location = useLocation(), notice = Object.hasOwn(notices, location.state?.notice) ? location.state.notice : null;
   const uncertain = ["email-change-uncertain", "password-change-uncertain"].includes(notice);
   const successNotice = ["email-updated", "password-updated"].includes(notice);
   const [loggedIn, setLoggedIn] = useState(false);
+  const dialog = useRef(null);
+  useEffect(() => {
+    if (!modal) return;
+    const element = dialog.current;
+    if (!element) return;
+    element.showModal();
+    return () => { if (element.open) element.close(); if (opener?.isConnected) opener.focus({ preventScroll: true }); };
+  }, [modal, opener]);
   const noticeMessage = useRef(null);
   const form = useRef(null), message = useRef(null), request = useRef(null), busy = useRef(false);
   const [mode, setMode] = useState("idle");
@@ -107,15 +118,13 @@ export default function LoginPage() {
   const phase = submitting ? "submitting"
     : mode === "checking" || (session.isFetching && !session.known) ? "checking" : session.known ? "form" : "unknown";
   const visibleFeedback = feedback ?? (session.isError ? { kind: "error", text: "No se ha podido comprobar la sesión. Revisa la conexión y comprueba su estado antes de continuar." } : null);
-  if (authenticated && (!uncertain || loggedIn)) return <Navigate to={loginReturnPath(location.search, session.data.user)} replace />;
-  return (
-    <section className={styles.page} aria-labelledby="login-title">
+  if (authenticated && (!uncertain || loggedIn)) return <Navigate to={loginReturnPath(modal ? "" : location.search, session.data.user)} replace />;
+  const content = <>
       <header className={styles.heading}>
-        <p className={styles.eyebrow}>CafeRacer</p>
+        <p className={heading.linedEyebrow}>Acceso personal</p>
         <h1 id="login-title" className={styles.title}>Iniciar sesión</h1>
-        <p className={styles.introduction}>Accede con tu correo electrónico y contraseña.</p>
       </header>
-      <div className={styles.panel}>
+      <div>
         {notice && <p ref={noticeMessage} tabIndex={-1} role={successNotice ? "status" : "alert"}
           className={`${styles.message} ${successNotice ? styles.success : styles.error}`}>{notices[notice]}</p>}
         {authenticated && uncertain && <p className={styles.alternative}>La sesión sigue activa. {notice === "password-change-uncertain" && "Esta consulta no confirma si la contraseña cambió. "}
@@ -128,21 +137,28 @@ export default function LoginPage() {
         {phase === "checking" && <p role="status">Comprobando sesión…</p>}
         {phase === "unknown" && <button type="button" className={styles.submit} onClick={checkSession}>Comprobar sesión</button>}
         {!authenticated && (phase === "form" || submitting) && <form ref={form} onSubmit={submit} noValidate aria-label="Inicio de sesión" aria-busy={submitting}>
-          <p className={styles.required}>Todos los campos son obligatorios.</p>
           <fieldset disabled={submitting} className={styles.fields}>
             <legend className={styles.legend}>Datos de acceso</legend>
-            {fields.map(field => <div key={field.name} className={styles.field}>
+            {fields.map(field => <div key={field.name} className={loginStyles.field}>
               <label htmlFor={`login-${field.name}`}>{field.label}</label>
-              <input id={`login-${field.name}`} name={field.name} type={field.type} autoComplete={field.autoComplete} required
+              <input id={`login-${field.name}`} name={field.name} type={field.type} autoComplete={field.autoComplete} placeholder={field.placeholder} required
                 aria-invalid={Boolean(errors[field.name])} aria-describedby={errors[field.name] ? `login-${field.name}-error` : undefined} />
               {errors[field.name] && <p id={`login-${field.name}-error`} className={styles.fieldError}>{errors[field.name]}</p>}
             </div>)}
           </fieldset>
           <p className={styles.progress} role="status">{submitting ? "Iniciando sesión…" : ""}</p>
-          <button className={styles.submit} type="submit" disabled={submitting}>{submitting ? "Enviando…" : "Iniciar sesión"}</button>
+          <button className={loginStyles.submit} type="submit" disabled={submitting}>{submitting ? "Enviando…" : "Iniciar sesión"}</button>
         </form>}
-        <p className={styles.alternative}>¿No tienes cuenta? <Link to="/registro">Crear una cuenta</Link></p>
+        <p className={loginStyles.alternative}>¿No tienes una cuenta? <Link className={loginStyles.registration} to="/registro">Regístrate</Link></p>
       </div>
-    </section>
-  );
+    </>;
+  const close = modal ? <button type="button" className={loginStyles.close} aria-label="Cerrar inicio de sesión" disabled={submitting} onClick={onClose}>×</button>
+    : <Link className={loginStyles.close} aria-label="Cerrar inicio de sesión" to="/">×</Link>;
+  if (modal) return <dialog ref={dialog} className={`${dialogStyles.dialog} ${loginStyles.dialog}`} aria-labelledby="login-title"
+    onCancel={event => { event.preventDefault(); if (!submitting) onClose(); }}>
+    {close}<div className={loginStyles.content}>{content}</div>
+  </dialog>;
+  return <section className={loginStyles.page} aria-labelledby="login-title">
+    <div className={loginStyles.surface}>{close}{content}</div>
+  </section>;
 }

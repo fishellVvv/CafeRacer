@@ -19,30 +19,12 @@
 }
 
 .link {
+  composes: link from "../../../../styles/textLinks.module.css";
   composes: withArrow from "../../establishmentLinks.module.css";
   align-self: start;
-  min-block-size: var(--size-control-48);
   margin-block-start: auto;
-  color: var(--color-action-primary);
-  font-family: var(--font-family-heading);
-  font-size: var(--font-size-action);
-  font-weight: var(--font-weight-bold);
-  text-transform: uppercase;
-  text-underline-offset: var(--space-4);
-}
-
-.link:hover {
-  color: var(--color-accent-text);
 }
 
 @media (min-width: 48rem) {
-  .link {
-    align-self: end;
-  }
-}
-
-@media (min-width: 64rem) {
-  .link {
-    min-block-size: var(--size-control-40);
-  }
+  .link { align-self: end; }
 }

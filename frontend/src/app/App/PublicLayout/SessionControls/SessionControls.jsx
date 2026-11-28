@@ -17,7 +17,7 @@ function AccountMark({ initial, avatar = false }) {
   </span>;
 }
 
-export default function SessionControls({ children, navigationOpen, accountOpen, onToggleAccount, onCloseAccount }) {
+export default function SessionControls({ children, navigationOpen, accountOpen, onToggleAccount, onCloseAccount, onOpenLogin }) {
   const location = useLocation();
   const notify = useNotification();
   const privateEntry = /^\/(?:cuenta|admin|gestion|aparcamiento)(?:\/|$)/i.test(location.pathname);
@@ -112,7 +112,7 @@ export default function SessionControls({ children, navigationOpen, accountOpen,
           </button>
         </div>
       </> : session.known ? (
-        <NavLink className={styles.accessButton} to="/iniciar-sesion" aria-label="Iniciar sesión">
+        <NavLink className={styles.accessButton} to="/iniciar-sesion" aria-label="Iniciar sesión" aria-haspopup="dialog" onClick={onOpenLogin}>
           <AccountMark />
           <span className={styles.accessLabel}>Iniciar sesión</span>
         </NavLink>

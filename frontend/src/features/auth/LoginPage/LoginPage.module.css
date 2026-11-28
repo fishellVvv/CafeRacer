@@ -1,0 +1,22 @@
+.page { inline-size: min(37.5rem, calc(100% - 2 * var(--space-16))); margin-inline: auto; padding-block: var(--space-48) var(--space-64); }
+.surface { position: relative; padding: var(--space-32) var(--space-24); border: var(--stroke-default) solid var(--color-border); border-radius: var(--radius-8); background: var(--color-body); }
+.dialog { position: fixed; inline-size: min(37.5rem, calc(100% - 2 * var(--space-16))); background: var(--color-body); }
+.content { min-block-size: 0; overflow: auto; overscroll-behavior: contain; padding: var(--space-32) var(--space-24); }
+.close { position: absolute; inset-block-start: var(--space-8); inset-inline-end: var(--space-8); display: grid; place-items: center; inline-size: var(--size-control-48); block-size: var(--size-control-48); border: 0; border-radius: var(--radius-8); color: var(--color-text-primary); background: var(--color-body); font-size: 1.75rem; line-height: 1; text-decoration: none; cursor: pointer; z-index: 1; }
+.close:hover { background: var(--color-button-secondary-hover); }
+.close:disabled { opacity: 0.6; cursor: not-allowed; }
+.content header, .surface header { padding-inline-end: var(--size-control-48); }
+
+.field { composes: field from "../../../styles/formFields.module.css"; }
+.field input[aria-invalid="true"] { border-color: var(--color-error-text); }
+.field input:disabled { opacity: 0.7; }
+.submit { composes: primary from "../../../styles/actionButtons.module.css"; cursor: pointer; }
+.submit:disabled { opacity: 0.6; cursor: not-allowed; }
+.registration { composes: link from "../../../styles/textLinks.module.css"; margin-inline-start: var(--space-12); font-family: var(--font-family-body); text-decoration: none; }
+
+.field label::after { content: " *"; }
+.alternative { margin-block-start: var(--space-24); color: var(--color-text-secondary); }
+
+@media (min-width: 48rem) {
+  .content, .surface { padding-inline: var(--space-48); }
+}

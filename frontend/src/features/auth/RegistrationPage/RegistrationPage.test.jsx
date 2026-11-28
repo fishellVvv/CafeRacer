@@ -165,14 +165,16 @@ describe("IF-11 registration with controlled HTTP responses", () => {
   it("reaches registration from the login page through client navigation", async () => {
     vi.stubGlobal("fetch", vi.fn(async path => Response.json(path === "/api/v1/auth/session"
       ? { authenticated: false, user: null } : { items: [] })));
+    HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+    HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
     window.history.replaceState(null, "", "/establecimientos"); page();
     const documentBefore = window.document;
     const browser = userEvent.setup();
     const menu = screen.getByRole("button", { name: "Menú principal" });
     await browser.click(menu);
     await browser.click(await within(menu.closest("header")).findByRole("link", { name: "Iniciar sesión" }));
-    expect(window.location.pathname).toBe("/iniciar-sesion");
-    await browser.click(await within(screen.getByRole("main")).findByRole("link", { name: "Crear una cuenta" }));
+    expect(window.location.pathname).toBe("/establecimientos");
+    await browser.click(await within(await screen.findByRole("dialog", { name: "Iniciar sesión" })).findByRole("link", { name: "Regístrate" }));
     expect(window.location.pathname).toBe("/registro"); expect(window.document).toBe(documentBefore);
     expect(await screen.findByRole("heading", { name: "Crear una cuenta" })).toBeVisible();
   });
