@@ -43,7 +43,7 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
     page(); expect(screen.queryByText(/Eva 李/u)).not.toBeInTheDocument();
     expect(await screen.findByRole("form", { name: "Inicio de sesión" })).toBeVisible();
     expect(window.location.pathname).toBe("/iniciar-sesion");
-    expect(client.getQueryData(["private", "profile"])).toBeUndefined(); expect(fetch).toHaveBeenCalledOnce();
+    expect(client.getQueryData(["private", "profile"])).toBeUndefined(); expect(fetch.mock.calls.filter(([path]) => path === "/api/v1/auth/session")).toHaveLength(1);
   });
 
   it.each(["cached-authenticated", "cached-anonymous"])("shows error without disclosure or redirect when entry check fails with %s", async cached => {
@@ -113,7 +113,7 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
     expect(await screen.findByRole("form", { name: "Inicio de sesión" })).toBeVisible();
     expect(window.location.pathname).toBe("/iniciar-sesion"); expect(screen.queryByText(/Eva 李/u)).not.toBeInTheDocument();
     expect(await screen.findByText("Sesión cerrada.")).toBeVisible();
-    expect(fetch.mock.calls.map(([path]) => path)).toEqual(["/api/v1/auth/session", "/api/v1/credits/me", "/api/v1/memberships/me", "/api/v1/auth/csrf", "/api/v1/auth/logout"]);
+    expect(fetch.mock.calls.map(([path]) => path).filter(path => path !== "/api/v1/activities?type=all")).toEqual(["/api/v1/auth/session", "/api/v1/credits/me", "/api/v1/memberships/me", "/api/v1/auth/csrf", "/api/v1/auth/logout"]);
   });
 
   it("never displays a late entry response after leaving the private route", async () => {

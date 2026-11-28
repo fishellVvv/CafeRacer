@@ -6,12 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../app/App/App.jsx";
 
 const csrf = "x".repeat(43), freshCsrf = "y".repeat(43);
-const values = { name: "Ángela 李", lastName: "Muñoz", phone: "+34 (000) 123-456", email: "person@example.test", password: "  contraseña ficticia 🔑  " };
+const values = { name: "Ángela 李", lastName: "Muñoz", phone: "+34 000 123 456", email: "person@example.test", password: "  contraseña ficticia 🔑  " };
 const labels = { name: "Nombre", lastName: "Apellidos", phone: "Teléfono", email: "Correo electrónico", password: "Contraseña" };
 let client;
 beforeEach(() => {
   window.history.replaceState(null, "", "/registro");
-  client = new QueryClient();
+  client = new QueryClient(); client.setQueryData(["activities", "list", "all"], { items: [] });
   // This feature suite uses a known anonymous header; shared-session HTTP is tested separately.
   client.setQueryData(["auth", "session"], { authenticated: false, user: null });
 });
@@ -32,9 +32,9 @@ describe("IF-11 registration with controlled HTTP responses", () => {
   it("renders in the public layout, labels required fields and links only to existing routes", async () => {
     vi.stubGlobal("fetch", vi.fn()); page();
     expect(await screen.findByRole("heading", { name: "Crear una cuenta", level: 1 })).toBeVisible();
-    expect(screen.getByRole("main")).toContainElement(screen.getByRole("form", { name: "Registro de usuario" }));
-    const header = screen.getByRole("navigation", { name: "Navegación principal" }).closest("header");
-    expect(within(header).queryByRole("link", { name: "Crear cuenta" })).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Crear una cuenta" })).toContainElement(screen.getByRole("form", { name: "Registro de usuario" }));
+    const header = document.querySelector("header");
+    expect(within(header).queryByRole("link", { name: "Crear cuenta", hidden: true })).not.toBeInTheDocument();
     for (const [name, label] of Object.entries(labels)) {
       expect(screen.getByLabelText(label)).toBeRequired();
       expect(screen.getByLabelText(label)).toHaveAttribute("name", name);
@@ -72,7 +72,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     expect(window.location.pathname).toBe("/registro");
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/csrf", "/api/v1/users"]);
     expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual(values);
-    expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll().map(query => query.queryKey)).toEqual([["auth", "session"]]);
+    expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll().map(query => query.queryKey)).toEqual([["activities", "list", "all"], ["auth", "session"]]);
     expect(setItem).not.toHaveBeenCalled();
   });
 
@@ -112,7 +112,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("ese correo electrónico");
     expect(screen.getByLabelText("Correo electrónico")).toHaveFocus();
     expect(screen.getByLabelText("Correo electrónico")).toHaveAccessibleDescription("Ya existe una cuenta con este correo electrónico.");
-    expect(within(screen.getByRole("main")).getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/iniciar-sesion");
+    expect(within(screen.getByRole("dialog", { name: "Crear una cuenta" })).getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/iniciar-sesion");
   });
 
   it("recovers CSRF only on the next explicit submission and never replays the rejected mutation", async () => {
@@ -175,7 +175,17 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     await browser.click(await within(menu.closest("header")).findByRole("link", { name: "Iniciar sesión" }));
     expect(window.location.pathname).toBe("/establecimientos");
     await browser.click(await within(await screen.findByRole("dialog", { name: "Iniciar sesión" })).findByRole("link", { name: "Regístrate" }));
-    expect(window.location.pathname).toBe("/registro"); expect(window.document).toBe(documentBefore);
-    expect(await screen.findByRole("heading", { name: "Crear una cuenta" })).toBeVisible();
+    const registration = await screen.findByRole("dialog", { name: "Crear una cuenta" });
+    expect(window.location.pathname).toBe("/establecimientos"); expect(window.document).toBe(documentBefore);
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    await browser.click(within(registration).getByRole("link", { name: "Iniciar sesión" }));
+    const login = await screen.findByRole("dialog", { name: "Iniciar sesión" });
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    await browser.click(within(login).getByRole("link", { name: "Regístrate" }));
+    const reopened = await screen.findByRole("dialog", { name: "Crear una cuenta" });
+    fireEvent(reopened, new Event("cancel", { cancelable: true }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(window.location.pathname).toBe("/establecimientos");
+    expect(within(menu.closest("header")).getByRole("link", { name: "Iniciar sesión" })).toHaveFocus();
   });
 });

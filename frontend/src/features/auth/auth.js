@@ -1,7 +1,7 @@
 export const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
 export const credentialMessages = { email: "Introduce un correo electrónico válido.",
   password: "Utiliza entre 15 y 128 caracteres, sin recortar la contraseña." };
-export const contactMessages = { name: "Introduce tu nombre.", lastName: "Introduce tus apellidos.", phone: "Introduce tu teléfono." };
+export const contactMessages = { name: "Introduce tu nombre.", lastName: "Introduce tus apellidos.", phone: "Introduce tu teléfono con entre 7 y 15 dígitos, espacios y un + inicial opcional." };
 
 const privateReturnPaths = ["/cuenta", "/cuenta/perfil", "/cuenta/creditos", "/cuenta/reservas", "/cuenta/membresia", "/admin/rutas", "/admin/merchandising", "/admin/usuarios", "/admin/establecimientos", "/admin/membresias", "/admin/creditos"];
 function promotionalEstablishment(pathname) {
@@ -49,6 +49,11 @@ export function validateContact(values) {
     if (typeof values[field] !== "string" || !values[field].trim() || values[field].includes("\0")) errors[field] = contactMessages[field];
   }
   return errors;
+}
+
+export function validatePhone(value) {
+  return typeof value === "string" && /^\+?[0-9](?:[0-9 ]*[0-9])?$/u.test(value) &&
+    value.replace(/[^0-9]/gu, "").length >= 7 && value.replace(/[^0-9]/gu, "").length <= 15;
 }
 
 export function validateCredentials(values) {

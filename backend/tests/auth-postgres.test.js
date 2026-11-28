@@ -61,7 +61,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
       const context = await anonymous();
       const response = await context.agent.post("/api/v1/users").set("Origin", origin)
         .set("X-CSRF-Token", context.token).send({ name: "Eva 李", lastName: "Prueba ficticia",
-          phone: "+34 (000) 123-456", email: address(label), password }).expect(201);
+          phone: "+34 000 123 456", email: address(label), password }).expect(201);
       users.add(response.body.id);
     }
     await db.owner.query("UPDATE public.users SET usr_active=false WHERE usr_email=$1", [address("inactive")]);
@@ -350,7 +350,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
   it("API-62 returns only the real owner's five profile fields, without credentials or activity renewal", async () => {
     const context = await profileContext(), before = await sessionRow(context.authenticatedCookie);
     const response = await context.agent.get("/api/v1/users/me").expect(200).expect("Cache-Control", "no-store");
-    expect(response.body).toEqual({ id: context.userId, name: "Eva 李", lastName: "Prueba ficticia", phone: "+34 (000) 123-456", email: address("active") });
+    expect(response.body).toEqual({ id: context.userId, name: "Eva 李", lastName: "Prueba ficticia", phone: "+34 000 123 456", email: address("active") });
     expect(response.headers["set-cookie"]).toBeUndefined();
     expect(await sessionRow(context.authenticatedCookie)).toEqual(before);
     expect((await context.agent.get("/API/V1/USERS/ME/").expect(200)).body).toEqual(response.body);
@@ -365,7 +365,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     await db.owner.query("UPDATE public.http_sessions SET sess=$1::json,expire=to_timestamp($2) WHERE sid=$3",
       [JSON.stringify(data.sess), Math.ceil(new Date(data.sess.cookie.expires).getTime() / 1000), data.sid]);
     const response = await patchProfile(context, { name: "Nombre actualizado 李" }).expect(200).expect("Cache-Control", "no-store");
-    expect(response.body).toEqual({ id: context.userId, name: "Nombre actualizado 李", lastName: "Prueba ficticia", phone: "+34 (000) 123-456", email: address("active") });
+    expect(response.body).toEqual({ id: context.userId, name: "Nombre actualizado 李", lastName: "Prueba ficticia", phone: "+34 000 123 456", email: address("active") });
     expect(response.headers["set-cookie"][0]).toContain("HttpOnly");
     const renewed = await sessionRow(context.authenticatedCookie);
     expect(renewed.sess.user.name).toBe(response.body.name); expect(renewed.sess.csrfToken).toBe(context.token);
@@ -374,8 +374,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-56/57/5
     expect(renewed.expire.getTime()).toBeGreaterThan(new Date(data.sess.cookie.expires).getTime());
     expect((await context.agent.get("/api/v1/auth/session").expect(200)).body.user.name).toBe(response.body.name);
     await patchProfile(context, { lastName: "Apellidos nuevos" }).expect(200);
-    const phone = await patchProfile(context, { phone: "+34 (000) 999-001" }).expect(200);
-    expect(phone.body).toMatchObject({ name: response.body.name, lastName: "Apellidos nuevos", phone: "+34 (000) 999-001", email: address("active") });
+    const phone = await patchProfile(context, { phone: "+34 000 999 001" }).expect(200);
+    expect(phone.body).toMatchObject({ name: response.body.name, lastName: "Apellidos nuevos", phone: "+34 000 999 001", email: address("active") });
     const passive = await sessionRow(context.authenticatedCookie);
     await context.agent.get("/api/v1/users/me").expect(200);
     expect(await sessionRow(context.authenticatedCookie)).toEqual(passive);

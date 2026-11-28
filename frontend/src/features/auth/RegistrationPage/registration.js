@@ -1,10 +1,10 @@
-import { authJson, AuthRequestError, isIdentifier, isObject, validateCredentials, credentialMessages, validateContact, contactMessages } from "../auth.js";
+import { authJson, AuthRequestError, isIdentifier, isObject, validateCredentials, credentialMessages, validateContact, validatePhone, contactMessages } from "../auth.js";
 
 const fields = ["name", "lastName", "phone", "email", "password"];
 const messages = { ...contactMessages, ...credentialMessages };
 
 export function validateRegistration(values) {
-  return { ...validateContact(values), ...validateCredentials(values) };
+  return { ...validateContact(values), ...(!validatePhone(values.phone) ? { phone: contactMessages.phone } : {}), ...validateCredentials(values) };
 }
 
 export async function registerUser(values, { csrfToken, signal }) {

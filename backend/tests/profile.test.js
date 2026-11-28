@@ -55,7 +55,7 @@ describe("API-52/62–64,75 profile with controlled SQL and Store", () => {
   });
 
   it.each(["name", "lastName", "phone"])("PATCH accepts only %s, returns the full profile and commits metadata on the same connection", async field => {
-    const value = field === "phone" ? "+34 (000) 000-001" : "Nuevo 李";
+    const value = field === "phone" ? "+34 000 000 001" : "Nuevo 李";
     const response = await patch({ [field]: value }).expect(200).expect("Cache-Control", "no-store");
     expect(response.body).toEqual({ ...profile, [field]: value });
     expect(sql.mock.calls[0]).toEqual(["BEGIN"]);

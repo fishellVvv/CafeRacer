@@ -64,7 +64,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
           const { rows } = await db.owner.query("SELECT usr_id,usr_name,usr_phone FROM public.users WHERE usr_email=ANY($1::text[])", [fixtureEmails]);
           for (const row of rows) {
             expect(["Eva ficticia", "Eva perfil 李", "Socia REC-03", "Admin REC-03", "Gestor I04.5", "Beneficiaria I04.5", "Admin I04.5"]).toContain(row.usr_name);
-            expect(["+34 (000) 123-456", "+34 (000) ext. 9", "+34 000"]).toContain(row.usr_phone);
+            expect(["+34 000 123 456", "+34 (000) ext. 9", "+34 000", "+34 000 000 000", "+34 000 999 999"]).toContain(row.usr_phone);
           }
           ids = rows.map(row => row.usr_id);
           await db.owner.query(`DELETE FROM public.operation_records WHERE orc_cmv_id IN
@@ -224,7 +224,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
     administrator.on("request", request => { if (new URL(request.url()).pathname.endsWith("/confirm") && request.method() === "POST") confirmations.push(request); });
     try {
       await person.goto(origin + "/registro");
-      for (const [label, value] of [["Nombre", "Socia REC-03"], ["Apellidos", "Prueba"], ["Teléfono", "+34 000"],
+      for (const [label, value] of [["Nombre", "Socia REC-03"], ["Apellidos", "Prueba"], ["Teléfono", "+34 000 000 000"],
         ["Correo electrónico", membershipEmail], ["Contraseña", password]]) await person.getByLabel(label, { exact: true }).fill(value);
       await person.getByRole("button", { name: "Crear cuenta", exact: true }).click();
       await person.getByRole("heading", { name: "Cuenta creada", exact: true }).waitFor();
@@ -302,7 +302,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
     }
     {
       await page.getByRole("main").getByRole("link", { name: "Regístrate" }).click();
-      for (const [label, value] of [["Nombre", "Eva ficticia"], ["Apellidos", "Prueba"], ["Teléfono", "+34 (000) 123-456"],
+      for (const [label, value] of [["Nombre", "Eva ficticia"], ["Apellidos", "Prueba"], ["Teléfono", "+34 000 123 456"],
         ["Correo electrónico", email], ["Contraseña", password]]) await page.getByLabel(label, { exact: true }).fill(value);
       await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
       await page.getByRole("heading", { name: "Cuenta creada" }).waitFor();
@@ -387,7 +387,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       expect(await page.getByLabel("Nombre", { exact: true }).evaluate(el => el === document.activeElement)).toBe(true);
       await page.getByLabel("Nombre", { exact: true }).fill("Eva perfil 李");
       await page.getByLabel("Apellidos", { exact: true }).fill("Prueba Muñoz");
-      await page.getByLabel("Teléfono", { exact: true }).fill("+34 (000) ext. 9");
+      await page.getByLabel("Teléfono", { exact: true }).fill("+34 000 999 999");
 
       for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 900 });
@@ -409,7 +409,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       expect(after.sess.lastActivityAt).toBeGreaterThan(before.sess.lastActivityAt);
       expect(after.sess.authenticatedAt).toBe(before.sess.authenticatedAt);
       expect((await db.owner.query("SELECT usr_name,usr_last_name,usr_phone,usr_email FROM public.users WHERE usr_email=$1", [email])).rows)
-        .toEqual([{ usr_name: "Eva perfil 李", usr_last_name: "Prueba Muñoz", usr_phone: "+34 (000) ext. 9", usr_email: email }]);
+        .toEqual([{ usr_name: "Eva perfil 李", usr_last_name: "Prueba Muñoz", usr_phone: "+34 000 999 999", usr_email: email }]);
       await page.reload(); await page.getByRole("button", { name: "Editar perfil" }).waitFor();
       expect(await page.getByRole("main").getByText("Eva perfil 李", { exact: true }).isVisible()).toBe(true);
       expect(await snapshot()).toEqual(after);

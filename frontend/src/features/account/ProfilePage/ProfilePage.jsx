@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getCsrf, validateContact } from "../../auth/auth.js";
+import { contactMessages, getCsrf, validateContact, validatePhone } from "../../auth/auth.js";
 import { anonymousSession, replaceSession, sessionKey } from "../../auth/session.js";
 import { editableFields, profileKey, profileOptions, updateProfile } from "./profile.js";
 import styles from "./ProfilePage.module.css";
@@ -56,6 +56,7 @@ export default function ProfilePage() {
     event.preventDefault();
     if (busy.current || mode !== "editing" || !query.data) return;
     const values = Object.fromEntries(new FormData(form.current)), invalid = validateContact(values);
+    if (values.phone !== query.data.phone && !validatePhone(values.phone)) invalid.phone = contactMessages.phone;
     setErrors(invalid);
     if (Object.keys(invalid).length) {
       setFeedback({ kind: "error", text: "Revisa los campos indicados antes de guardar." }); return;

@@ -4,16 +4,19 @@ import { registerUser, validateRegistration } from "./registration.js";
 import { getCsrf } from "../auth.js";
 import styles from "../AuthForm.module.css";
 import pageStyles from "./RegistrationPage.module.css";
+import AuthDialog from "../AuthDialog/AuthDialog.jsx";
+import { switchAuth } from "../AuthDialog/switchAuth.js";
+import authStyles from "../AuthDialog/AuthDialog.module.css";
 
 const fields = [
-  { name: "name", label: "Nombre", type: "text", autoComplete: "given-name" },
-  { name: "lastName", label: "Apellidos", type: "text", autoComplete: "family-name" },
-  { name: "phone", label: "Teléfono", type: "tel", autoComplete: "tel" },
-  { name: "email", label: "Correo electrónico", type: "email", autoComplete: "email" },
-  { name: "password", label: "Contraseña", type: "password", autoComplete: "new-password" },
+  { name: "name", label: "Nombre", type: "text", autoComplete: "given-name", placeholder: "Introduce tu nombre" },
+  { name: "lastName", label: "Apellidos", type: "text", autoComplete: "family-name", placeholder: "Introduce tus apellidos" },
+  { name: "phone", label: "Teléfono", type: "tel", autoComplete: "tel", placeholder: "Ej.: 600 123 456" },
+  { name: "email", label: "Correo electrónico", type: "email", autoComplete: "email", placeholder: "nombre@ejemplo.com" },
+  { name: "password", label: "Contraseña", type: "password", autoComplete: "new-password", placeholder: "Crea una contraseña de al menos 15 caracteres" },
 ];
 
-export default function RegistrationPage() {
+export default function RegistrationPage({ modal = false, opener, onClose, onSwitch }) {
   const form = useRef(null), message = useRef(null), request = useRef(null), sending = useRef(false);
   const outcomeLocked = useRef(false);
   const [pending, setPending] = useState(false);
@@ -77,43 +80,36 @@ export default function RegistrationPage() {
   }
 
   const success = feedback?.kind === "success";
-  return (
-    <section className={styles.page} aria-labelledby="registration-title">
-      <header className={styles.heading}>
-        <p className={styles.eyebrow}>CafeRacer</p>
-        <h1 id="registration-title" className={styles.title}>Crear una cuenta</h1>
-        <p className={styles.introduction}>Regístrate con tus datos de contacto.</p>
-      </header>
-      <div className={styles.panel}>
+  return <AuthDialog modal={modal} opener={opener} onClose={onClose} pending={pending}
+    title="Crear una cuenta" titleId="registration-title" closeLabel="Cerrar registro">
+      <div>
         {feedback && <div ref={message} tabIndex={-1} role={success ? "status" : "alert"}
           className={`${styles.message} ${success ? styles.success : styles.error}`}>
           <h2 className={styles.messageTitle}>{success ? "Cuenta creada" : "Revisa el registro"}</h2>
           <p>{feedback.text}</p>
         </div>}
         {success ? <>
-          <Link className={styles.actionLink} to="/iniciar-sesion">Iniciar sesión</Link>
+          <Link className={authStyles.submit} to="/iniciar-sesion" onClick={event => switchAuth(event, onSwitch, "login")}>Iniciar sesión</Link>
           <p className={styles.alternative}><Link to="/establecimientos">Explorar establecimientos</Link></p>
         </>
           : <form ref={form} onSubmit={submit} noValidate aria-label="Registro de usuario" aria-busy={pending}>
-            <p className={styles.required}>Todos los campos son obligatorios.</p>
             <fieldset disabled={pending} className={`${styles.fields} ${pageStyles.fields}`}>
               <legend className={styles.legend}>Datos de registro</legend>
-              {fields.map(field => <div key={field.name} className={`${styles.field} ${pageStyles.field}`}>
+              {fields.map(field => <div key={field.name} className={`${authStyles.field} ${pageStyles.field}`}>
                 <label htmlFor={`registration-${field.name}`}>{field.label}</label>
-                <input name={field.name} type={field.type} autoComplete={field.autoComplete} id={`registration-${field.name}`} required
+                <input name={field.name} type={field.type} autoComplete={field.autoComplete} placeholder={field.placeholder} id={`registration-${field.name}`} required
                   aria-invalid={Boolean(errors[field.name])}
                   aria-describedby={[field.name === "password" && "password-help", errors[field.name] && `registration-${field.name}-error`].filter(Boolean).join(" ") || undefined} />
-                {field.name === "password" && <p id="password-help" className={styles.hint}>Entre 15 y 128 caracteres. No es necesario combinar mayúsculas, números o símbolos.</p>}
+                {field.name === "password" && <p id="password-help" className={styles.legend}>Entre 15 y 128 caracteres. No es necesario combinar mayúsculas, números o símbolos.</p>}
                 {errors[field.name] && <p id={`registration-${field.name}-error`} className={styles.fieldError}>{errors[field.name]}</p>}
               </div>)}
             </fieldset>
             <p className={styles.progress} role="status">{pending ? "Creando cuenta…" : ""}</p>
-            <button className={styles.submit} type="submit" disabled={pending || uncertain}>
+            <button className={authStyles.submit} type="submit" disabled={pending || uncertain}>
               {pending ? "Enviando…" : "Crear cuenta"}
             </button>
           </form>}
-        {!success && <p className={styles.alternative}>¿Ya tienes una cuenta? <Link to="/iniciar-sesion">Iniciar sesión</Link></p>}
+        {!success && <p className={authStyles.alternative}>¿Ya tienes una cuenta? <Link className={authStyles.registration} to="/iniciar-sesion" onClick={event => switchAuth(event, onSwitch, "login")}>Iniciar sesión</Link></p>}
       </div>
-    </section>
-  );
+  </AuthDialog>;
 }

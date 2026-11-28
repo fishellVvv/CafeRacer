@@ -32,7 +32,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-66/67/7
   async function fixture(label) {
     const context = await anonymous(), email = address(label);
     const response = await context.agent.post("/api/v1/users").set("Origin", origin).set("X-CSRF-Token", context.token)
-      .send({ name: "Eva ficticia 李", lastName: "Prueba", phone: "+34 (000) 123-456", email, password }).expect(201);
+      .send({ name: "Eva ficticia 李", lastName: "Prueba", phone: "+34 000 123 456", email, password }).expect(201);
     users.add(response.body.id); return { id: response.body.id, email };
   }
   const attemptLogin = (context, user, secret) => context.agent.post("/api/v1/auth/login").set("Origin", origin)

@@ -12,7 +12,7 @@ const user = { id: "25", name: "Eva 李", administrativeRole: null, managedEstab
 const credentials = { email: "person@example.test", password: "  contraseña ficticia 🔑  " };
 const emptyMembership = { membership: null, pendingRequest: null };
 let client;
-beforeEach(() => { window.history.replaceState(null, "", "/iniciar-sesion"); client = new QueryClient(); });
+beforeEach(() => { window.history.replaceState(null, "", "/iniciar-sesion"); client = new QueryClient(); client.setQueryData(["activities", "list", "all"], { items: [] }); });
 afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); });
 const anonymous = () => Response.json({ authenticated: false, user: null });
 const authenticated = () => Response.json({ authenticated: true, user });
@@ -41,12 +41,12 @@ describe("IF-12 contextual dialog", () => {
     HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
     client.setQueryData(["auth", "session"], { authenticated: false, user: null });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(anonymous()));
-    window.history.replaceState(null, "", "/registro"); page();
+    window.history.replaceState(null, "", "/"); page();
     const opener = within(document.querySelector("header")).getByRole("link", { name: "Iniciar sesión" });
     const interaction = userEvent.setup();
     await interaction.click(opener);
     let dialog = await screen.findByRole("dialog", { name: "Iniciar sesión" });
-    expect(window.location.pathname).toBe("/registro");
+    expect(window.location.pathname).toBe("/");
     expect(within(dialog).getByRole("button", { name: "Cerrar inicio de sesión" })).toHaveFocus();
     await interaction.click(within(dialog).getByRole("button", { name: "Cerrar inicio de sesión" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -56,7 +56,7 @@ describe("IF-12 contextual dialog", () => {
     fireEvent(dialog, new Event("cancel", { bubbles: false, cancelable: true }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(opener).toHaveFocus();
-    expect(window.location.pathname).toBe("/registro");
+    expect(window.location.pathname).toBe("/");
   });
 });
 
@@ -131,7 +131,7 @@ describe("IF-12 with controlled HTTP", () => {
     expect(screen.getByRole("heading", { name: "Iniciar sesión", level: 1 })).toBeVisible();
     expect(screen.getByLabelText("Contraseña")).toHaveAttribute("autocomplete", "current-password");
     expect(screen.getByLabelText("Correo electrónico")).toHaveAttribute("autocomplete", "username");
-    expect(within(screen.getByRole("main")).getByRole("link", { name: "Regístrate" })).toHaveAttribute("href", "/registro");
+    expect(within(screen.getByRole("dialog", { name: "Iniciar sesión" })).getByRole("link", { name: "Regístrate" })).toHaveAttribute("href", "/registro");
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session"]);
   });
   it("validates locally with associated errors and first-error focus", async () => {
@@ -155,7 +155,7 @@ describe("IF-12 with controlled HTTP", () => {
     expect(screen.getByRole("heading", { name: "Mi cuenta", level: 1 })).toHaveFocus();
     expect(window.location.pathname).toBe("/cuenta"); expect(screen.queryByRole("form")).not.toBeInTheDocument();
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/auth/csrf", "/api/v1/auth/login", "/api/v1/auth/session", "/api/v1/auth/session", "/api/v1/credits/me", "/api/v1/memberships/me"]);
-    expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll().map(query => query.queryKey)).toEqual([["auth", "session"], balanceKey(user.id), membershipKey(user.id)]);
+    expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll().map(query => query.queryKey)).toEqual([["activities", "list", "all"], ["auth", "session"], balanceKey(user.id), membershipKey(user.id)]);
     expect(setItem).not.toHaveBeenCalled(); expect(document.body).not.toHaveTextContent(csrf);
     expect(screen.getByRole("button", { name: "Opciones de cuenta de Eva 李" })).toHaveAttribute("aria-expanded", "false");
   });
@@ -244,13 +244,13 @@ describe("IF-12 with controlled HTTP", () => {
       .mockResolvedValueOnce(anonymous()); vi.stubGlobal("fetch", fetch);
     client.setQueryData(["auth", "session"], { authenticated: false, user: null });
     window.history.replaceState(null, "", "/registro"); page();
-    expect(await within(screen.getByRole("main")).findByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/iniciar-sesion");
-    for (const [label, value] of [["Nombre", "Eva"], ["Apellidos", "Ríos"], ["Teléfono", "+34000"],
+    expect(await within(await screen.findByRole("dialog", { name: "Crear una cuenta" })).findByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/iniciar-sesion");
+    for (const [label, value] of [["Nombre", "Eva"], ["Apellidos", "Ríos"], ["Teléfono", "+34000123456"],
       ["Correo electrónico", credentials.email], ["Contraseña", credentials.password]]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
     await userEvent.setup().click(screen.getByRole("button", { name: "Crear cuenta" }));
     await screen.findByRole("heading", { name: "Cuenta creada" });
     const documentBefore = document;
-    await userEvent.setup().click(within(screen.getByRole("main")).getByRole("link", { name: "Iniciar sesión" }));
+    await userEvent.setup().click(within(screen.getByRole("dialog", { name: "Crear una cuenta" })).getByRole("link", { name: "Iniciar sesión" }));
     await waitFor(() => expect(window.location.pathname).toBe("/iniciar-sesion"));
     expect(document).toBe(documentBefore); expect(await screen.findByRole("form")).toHaveAccessibleName("Inicio de sesión");
   });

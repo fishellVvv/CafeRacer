@@ -17,7 +17,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-80 isol
   const pools = [], stores = [], sessions = new Set(), emails = new Set(), marker = "limits-" + randomUUID();
   const counterIPs = new Set(["198.51.100.60"]);
   const address = label => { const value = `${marker}-${label}@example.test`; emails.add(value); return value; };
-  const body = email => ({ name: "API80 ficticia", lastName: "Prueba", phone: "000-API80", email, password });
+  const body = email => ({ name: "API80 ficticia", lastName: "Prueba", phone: "000 123 456", email, password });
 
   async function context(target = app) {
     const agent = request.agent(target), response = await agent.get("/api/v1/auth/csrf").expect(200);
@@ -60,7 +60,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-80 isol
         await db.owner.query("BEGIN");
         try {
           const { rows } = await db.owner.query("SELECT usr_id,usr_email,usr_name,usr_phone FROM public.users WHERE usr_email=ANY($1::text[])", [[...emails]]);
-          for (const row of rows) { expect(row.usr_email.startsWith(marker)).toBe(true); expect(row.usr_name).toBe("API80 ficticia"); expect(row.usr_phone).toBe("000-API80"); }
+          for (const row of rows) { expect(row.usr_email.startsWith(marker)).toBe(true); expect(row.usr_name).toBe("API80 ficticia"); expect(row.usr_phone).toBe("000 123 456"); }
           const ids = rows.map(row => row.usr_id);
           await db.owner.query("DELETE FROM public.http_sessions WHERE sid=ANY($1::varchar[]) OR sess->'user'->>'id'=ANY($2::text[])", [[...sessions], ids]);
           await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[])", [ids]);

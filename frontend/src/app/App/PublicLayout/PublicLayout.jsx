@@ -1,10 +1,12 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import styles from "./PublicLayout.module.css";
 import InformationDialog from "./InformationDialog/InformationDialog.jsx";
 import LazyRouteBoundary from "./LazyRouteBoundary.jsx";
 import SessionControls from "./SessionControls/SessionControls.jsx";
+import { AuthBackground } from "../authBackground.js";
 const LoginPage = lazy(() => import("../../../features/auth/LoginPage/LoginPage.jsx"));
+const RegistrationPage = lazy(() => import("../../../features/auth/RegistrationPage/RegistrationPage.jsx"));
 
 const privateTitles = [
   [/^\/registro\/?$/i, "Crear cuenta"],
@@ -73,6 +75,7 @@ function BrandLogo() {
 
 export default function PublicLayout() {
   const location = useLocation();
+  const authBackground = useContext(AuthBackground);
   const pageTitle = privateTitles.find(([pattern]) =>
     pattern.test(location.pathname),
   )?.[1];
@@ -185,7 +188,7 @@ export default function PublicLayout() {
               if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || location.pathname === "/iniciar-sesion") return;
               event.preventDefault();
               event.currentTarget.focus({ preventScroll: true });
-              setLogin({ opener: event.currentTarget });
+              setLogin({ opener: event.currentTarget, type: "login" });
             }}
             navigationOpen={navigationOpen}
             accountOpen={openPanel === "account"}
@@ -225,13 +228,15 @@ export default function PublicLayout() {
         tabIndex={-1}
         className={styles.content}
       >
-        <LazyRouteBoundary key={/^\/merchandising(?:\/[^/]+)?\/?$/u.test(location.pathname) ? "/merchandising" : location.pathname}>
+        <LazyRouteBoundary key={`${authBackground ? "background:" : "page:"}${/^\/merchandising(?:\/[^/]+)?\/?$/u.test(location.pathname) ? "/merchandising" : location.pathname}`}>
           <Suspense fallback={<p role="status">Cargando página…</p>}>
             <Outlet />
           </Suspense>
         </LazyRouteBoundary>
       </main>
-      {login && <Suspense fallback={null}><LoginPage modal opener={login.opener} onClose={() => setLogin(null)} /></Suspense>}
+      {login && <Suspense fallback={null}>{login.type === "login"
+        ? <LoginPage modal opener={login.opener} onClose={() => setLogin(null)} onSwitch={type => setLogin(current => type === "registration" && /^\/registro\/?$/i.test(location.pathname) ? null : { ...current, type })} />
+        : <RegistrationPage modal opener={login.opener} onClose={() => setLogin(null)} onSwitch={type => setLogin(current => type === "registration" && /^\/registro\/?$/i.test(location.pathname) ? null : { ...current, type })} />}</Suspense>}
       <footer className={styles.footer}>
         <div className={styles.bar}>
           <Link

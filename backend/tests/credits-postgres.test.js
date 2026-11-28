@@ -49,7 +49,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R04F01 / AP
     for (const label of ["zero", "funded", "administrator"]) {
       const context = await anonymous(), email = `${marker}-${label}@example.test`;
       const response = await context.agent.post("/api/v1/users").set("Origin", origin).set("X-CSRF-Token", context.token)
-        .send({ name: "Prueba", lastName: "Saldo", phone: "+34 000", email, password }).expect(201);
+        .send({ name: "Prueba", lastName: "Saldo", phone: "+34 000 000 000", email, password }).expect(201);
       users.set(label, { id: response.body.id, email });
     }
     // Controlled fixtures only: a recorded, audited increase supplies the nonzero balance.

@@ -13,7 +13,7 @@ const profile = { id: user.id, name: user.name, lastName: "Muñoz", phone: "+34 
 const password = "  contraseña ficticia 🔑  ", newEmail = " New.Email+Tag@example.test ", token = "x".repeat(43);
 const changed = () => Response.json({ ...profile, email: newEmail.trim() });
 let client;
-beforeEach(() => { client = new QueryClient(); window.history.replaceState(null, "", "/cuenta/perfil"); });
+beforeEach(() => { client = new QueryClient(); client.setQueryData(["activities", "list", "all"], { items: [] }); window.history.replaceState(null, "", "/cuenta/perfil"); });
 afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); });
 function page() {
   const fetch = vi.fn().mockResolvedValueOnce(Response.json(authenticated)).mockResolvedValueOnce(Response.json(profile));

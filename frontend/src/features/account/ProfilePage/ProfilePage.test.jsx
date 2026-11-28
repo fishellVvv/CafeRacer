@@ -48,7 +48,7 @@ describe("IF-14 private profile with controlled HTTP", () => {
   it.each(["anonymous", "expired"])("does not fetch private data with a confirmed %s session", async mode => {
     if (mode === "expired") client.setQueryData(sessionKey, authenticated);
     const fetch = vi.fn().mockResolvedValueOnce(Response.json(anonymousSession)); vi.stubGlobal("fetch", fetch);
-    page(); await screen.findByRole("form", { name: "Inicio de sesión" }); expect(fetch).toHaveBeenCalledOnce();
+    page(); await screen.findByRole("form", { name: "Inicio de sesión" }); expect(fetch.mock.calls.map(([path]) => path)).not.toContain("/api/v1/users/me");
     expect(screen.queryByText(profile.email)).not.toBeInTheDocument();
   });
 
@@ -73,7 +73,7 @@ describe("IF-14 private profile with controlled HTTP", () => {
   });
 
   it("saves only the edited fields, preserves Unicode/phone formatting, updates the private cache and shared greeting", async () => {
-    const updated = { ...profile, name: "Ángela 李", phone: "  +34 (000) ext. 9  " };
+    const updated = { ...profile, name: "Ángela 李", phone: "+34 000 123 459" };
     const fetch = http().mockResolvedValueOnce(Response.json({ csrfToken: token })).mockResolvedValueOnce(Response.json(updated));
     page(); await edit(); fireEvent.change(screen.getByLabelText("Teléfono"), { target: { value: updated.phone } });
     expect(screen.queryByRole("textbox", { name: "Correo electrónico" })).not.toBeInTheDocument();
@@ -89,6 +89,16 @@ describe("IF-14 private profile with controlled HTTP", () => {
     fetch.mockResolvedValueOnce(Response.json({ authenticated: true, user: { ...user, name: updated.name } }));
     await userEvent.setup().click(screen.getByRole("link", { name: "Resumen" }));
     expect(await screen.findByRole("heading", { name: "Hola, Ángela 李." })).toBeVisible();
+  });
+
+  it("rejects a changed invalid phone before sending a request", async () => {
+    const fetch = vi.fn(async path => path === "/api/v1/users/me" ? Response.json(profile) : Response.json({ authenticated: true, user }));
+    vi.stubGlobal("fetch", fetch); page(); await edit();
+    fireEvent.change(screen.getByLabelText("Teléfono"), { target: { value: "123-4567" } });
+    await userEvent.setup().click(screen.getByRole("button", { name: "Guardar cambios" }));
+    expect(screen.getByLabelText("Teléfono")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("Teléfono")).toHaveAccessibleDescription(/7 y 15 dígitos/u);
+    expect(fetch.mock.calls.some(([, options]) => options?.method === "PATCH")).toBe(false);
   });
 
   it.each(["name", "lastName", "phone"])("validates blank %s accessibly without a request or arbitrary length limits", async field => {

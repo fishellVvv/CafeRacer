@@ -1,3 +1,4 @@
+import { validateRegistration, validateProfile } from "../src/modules/users/users.validation.js";
 import request from "supertest";
 import session from "express-session";
 import argon2 from "argon2";
@@ -10,7 +11,7 @@ import { sessionConfiguration } from "../src/security/session-config.js";
 
 const origin = "http://localhost:5173";
 const config = sessionConfiguration({ SESSION_SECRET: "fictitious-unit-secret-".repeat(3), APP_ORIGIN: origin });
-const valid = { name: "Ángela", lastName: "Muñoz 李", phone: "+34 (000) 123-456",
+const valid = { name: "Ángela", lastName: "Muñoz 李", phone: "+34 000 123 456",
   email: "  Person@example.test\t", password: "  contraseña ficticia  " };
 let store, agent, token, connect, query, release, logs;
 
@@ -33,6 +34,17 @@ const problem = response => {
   expect(response.body).toMatchObject({ type: "about:blank", status: response.status });
   expect(response.headers["cache-control"]).toBe("no-store");
 };
+
+describe("phone validation for registration and profile", () => {
+  it.each([["1234567", true], ["+34 600 123 456", true], ["123456789012345", true],
+    ["123456", false], ["1234567890123456", false], ["+ 1234567", false], [" 1234567", false],
+    ["1234567 ", false], ["12+34567", false], ["123-4567", false], ["(123)4567", false], ["123456a", false], ["123\t4567", false]])("validates %s (valid: %s)", (phone, validPhone) => {
+    for (const validate of [() => validateRegistration({ ...valid, phone }), () => validateProfile({ phone })]) {
+      if (validPhone) expect(validate().phone).toBe(phone);
+      else expect(validate).toThrow();
+    }
+  });
+});
 
 describe("R01F01 / API-49–51,58,61 registration with controlled SQL", () => {
   it("returns only a string id, commits user and zero credit account, without authenticating", async () => {

@@ -17,7 +17,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R01F01 regi
   const origin = "http://localhost:5173";
   const password = "  contraseña ficticia 🔑  ";
   const email = label => { const value = `${marker}-${label}@example.test`; emails.add(value); return value; };
-  const body = address => ({ name: "Ángela 李", lastName: "Prueba ficticia", phone: "+34 (000) 123-456", email: address, password });
+  const body = address => ({ name: "Ángela 李", lastName: "Prueba ficticia", phone: "+34 000 123 456", email: address, password });
   const post = (payload, client = agent, csrf = token) => client.post("/api/v1/users")
     .set("Origin", origin).set("X-CSRF-Token", csrf).send(payload);
 
@@ -50,7 +50,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R01F01 regi
         await db.owner.query("BEGIN");
         try {
           const { rows } = await db.owner.query("SELECT usr_id,usr_name,usr_phone FROM public.users WHERE lower(btrim(usr_email))=ANY($1::text[])", [[...emails]]);
-          for (const row of rows) expect(row).toMatchObject({ usr_name: "Ángela 李", usr_phone: "+34 (000) 123-456" });
+          for (const row of rows) expect(row).toMatchObject({ usr_name: "Ángela 李", usr_phone: "+34 000 123 456" });
           const ids = rows.map(row => row.usr_id);
           await db.owner.query("DELETE FROM public.credit_accounts WHERE cac_usr_id=ANY($1::bigint[])", [ids]);
           await db.owner.query("DELETE FROM public.users WHERE usr_id=ANY($1::bigint[])", [ids]);
@@ -74,7 +74,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("R01F01 regi
     expect(response.headers.location).toBeUndefined();
     expect(response.headers["set-cookie"]).toBeUndefined();
     const { rows: [user] } = await db.application.query("SELECT * FROM public.users WHERE usr_id=$1", [response.body.id]);
-    expect(user).toMatchObject({ usr_name: "Ángela 李", usr_last_name: "Prueba ficticia", usr_phone: "+34 (000) 123-456",
+    expect(user).toMatchObject({ usr_name: "Ángela 李", usr_last_name: "Prueba ficticia", usr_phone: "+34 000 123 456",
       usr_email: address, usr_active: true, usr_administrative_role: null, usr_est_managed_id: null });
     expect((await db.application.query("SELECT cac_balance,cac_est_id FROM public.credit_accounts WHERE cac_usr_id=$1", [user.usr_id])).rows)
       .toEqual([{ cac_balance: 0, cac_est_id: null }]);

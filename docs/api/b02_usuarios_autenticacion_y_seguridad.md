@@ -41,9 +41,9 @@ No aceptará como entrada pública roles, estado administrativo, establecimiento
 
 El correo se validará y almacenará sin espacios exteriores. Su comparación seguirá `lower(btrim(usr_email))`, conforme a [5.3.1 del modelo de datos](../05_modelo_de_datos.md#531-identidad-correo-y-asignación-administrativa), sin normalizaciones específicas de proveedores de correo.
 
-El teléfono se representará como cadena, conservando prefijos y caracteres significativos. Los nombres admitirán caracteres Unicode y no podrán quedar en blanco.
+El teléfono se representará como cadena. En el registro y en la modificación del teléfono propio se admitirán entre 7 y 15 dígitos ASCII, con espacios únicamente entre dígitos y un signo `+` opcional al principio; los espacios y el prefijo no cuentan como dígitos. Los valores válidos se conservan sin transformar. Esta validación se aplica a las entradas nuevas y no impide consultar teléfonos almacenados con formatos anteriores ni modificar otros datos del perfil sin cambiar el teléfono.
 
-Los detalles de longitud y formato no acordados quedan pendientes de concreción justificada; no se fijan límites arbitrarios.
+Los nombres admitirán caracteres Unicode y no podrán quedar en blanco. Los restantes detalles de longitud y formato no acordados siguen pendientes de concreción justificada.
 
 ### API-51 · Política de contraseñas
 

@@ -3,7 +3,7 @@ import { registerUser, validateRegistration } from "./registration.js";
 import { getCsrf } from "../auth.js";
 
 const token = "x".repeat(43);
-const values = { name: "Ángela 李", lastName: "Muñoz", phone: "+34 (000) 123-456",
+const values = { name: "Ángela 李", lastName: "Muñoz", phone: "+34 000 123 456",
   email: " Person@example.test ", password: "  contraseña ficticia 🔑  " };
 const signal = new AbortController().signal;
 
@@ -60,6 +60,12 @@ describe("API-B02 registration transport without mutation/query caching", () => 
     await expect(getCsrf({ signal })).rejects.toMatchObject({ uncertain: false });
     await expect(registerUser(values, { csrfToken: token, signal })).rejects.toMatchObject({ uncertain: true });
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([['1234567', true], ['+34 600 123 456', true], ['123456789012345', true],
+    ['123456', false], ['1234567890123456', false], ['+ 1234567', false], [' 1234567', false],
+    ['1234567 ', false], ['12+34567', false], ['123-4567', false], ['(123)4567', false], ['123456a', false], ['123\t4567', false]])("validates the phone %s (valid: %s)", (phone, valid) => {
+    expect(Boolean(validateRegistration({ ...values, phone }).phone)).toBe(!valid);
   });
 
   it("supports Unicode names, formatted phones and 15–128 exact password code points", () => {

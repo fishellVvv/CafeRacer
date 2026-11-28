@@ -7,14 +7,16 @@ import { emailSchema, passwordSchema } from "../../security/credentials.validati
 
 // PostgreSQL TEXT cannot represent NUL. Do not impose undocumented contact limits.
 const text = z.string().refine(value => /\S/u.test(value) && !value.includes("\0"));
+const phone = z.string().refine(value => /^\+?[0-9](?:[0-9 ]*[0-9])?$/u.test(value) &&
+  value.replace(/[^0-9]/gu, "").length >= 7 && value.replace(/[^0-9]/gu, "").length <= 15);
 const registrationSchema = z.strictObject({
   name: text,
   lastName: text,
-  phone: text,
+  phone,
   email: emailSchema,
   password: passwordSchema,
 });
-const profileSchema = z.strictObject({ name: text.optional(), lastName: text.optional(), phone: text.optional() })
+const profileSchema = z.strictObject({ name: text.optional(), lastName: text.optional(), phone: phone.optional() })
   .refine(value => Object.keys(value).length > 0);
 const emailChangeSchema = z.strictObject({ currentPassword: passwordSchema, newEmail: emailSchema });
 const passwordChangeSchema = z.strictObject({ currentPassword: passwordSchema, newPassword: passwordSchema });
