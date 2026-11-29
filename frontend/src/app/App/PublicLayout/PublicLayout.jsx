@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router";
 import styles from "./PublicLayout.module.css";
 import InformationDialog from "./InformationDialog/InformationDialog.jsx";
 import LazyRouteBoundary from "./LazyRouteBoundary.jsx";
+import PageLoading from "../PageLoading/PageLoading.jsx";
 import SessionControls from "./SessionControls/SessionControls.jsx";
 import { AuthBackground } from "../authBackground.js";
 const LoginPage = lazy(() => import("../../../features/auth/LoginPage/LoginPage.jsx"));
@@ -228,8 +229,8 @@ export default function PublicLayout() {
         tabIndex={-1}
         className={styles.content}
       >
-        <LazyRouteBoundary key={`${authBackground ? "background:" : "page:"}${/^\/merchandising(?:\/[^/]+)?\/?$/u.test(location.pathname) ? "/merchandising" : location.pathname}`}>
-          <Suspense fallback={<p role="status">Cargando página…</p>}>
+        <LazyRouteBoundary key={`${authBackground ? "background:" : "page:"}${/^\/cuenta(?:\/|$)/iu.test(location.pathname) ? "/cuenta" : /^\/merchandising(?:\/[^/]+)?\/?$/u.test(location.pathname) ? "/merchandising" : location.pathname}`}>
+          <Suspense fallback={<PageLoading />}>
             <Outlet />
           </Suspense>
         </LazyRouteBoundary>

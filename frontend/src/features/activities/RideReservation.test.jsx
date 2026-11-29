@@ -134,7 +134,7 @@ it("consulta las reservas en el perfil y conserva el resultado incierto al volve
   expect(await screen.findByRole("alert")).toHaveTextContent("resultado es incierto");
   const link = screen.getByRole("link", { name: "Comprobar mis reservas" }); expect(link).toHaveAttribute("href", "/cuenta/reservas");
   expect(screen.queryByRole("button", { name: "Cerrar revisión" })).not.toBeInTheDocument();
-  await user.click(link); expect(await screen.findByRole("heading", { name: "Mis reservas" })).toBeVisible();
+  await user.click(link); expect(await screen.findByRole("heading", { name: "Reservas", level: 1 })).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Volver a la salida de prueba" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("resultado de la reserva sigue siendo incierto");
   expect(screen.queryByRole("button", { name: "Confirmar una plaza" })).not.toBeInTheDocument();

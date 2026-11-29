@@ -7,6 +7,8 @@ import { editableFields, profileKey, profileOptions, updateProfile } from "./pro
 import styles from "./ProfilePage.module.css";
 import EmailChange from "./EmailChange/EmailChange.jsx";
 import PasswordChange from "./PasswordChange/PasswordChange.jsx";
+import AccountDialog from "../AccountDialog.jsx";
+import layout from "../actionLayout.module.css";
 
 const fields = [
   { name: "name", label: "Nombre", autoComplete: "given-name" },
@@ -97,21 +99,34 @@ export default function ProfilePage() {
   }
 
   const editing = mode === "editing" || mode === "saving";
-  return <section className={styles.panel} aria-labelledby="profile-title">
-    <h2 id="profile-title" className={styles.title}>Perfil</h2>
+  return <div className={styles.panel}>
     {query.isFetching || query.isPending ? <p role="status">Cargando tu perfil…</p>
       : query.isError ? <>
         <p role="alert" className={styles.error}>No se ha podido consultar tu perfil. Comprueba la conexión o el acceso a tu cuenta.</p>
         <button className={styles.button} type="button" onClick={check}>Comprobar datos</button>
       </> : <>
-        {feedback && <p role={feedback.kind === "error" ? "alert" : "status"} ref={message} tabIndex={-1}
+        <section className={styles.card} aria-labelledby="personal-data-title">
+        <div className={layout.row}><div className={`${layout.body} ${styles.personalBody}`}>
+        <h2 id="personal-data-title" className={styles.subtitle}>Datos personales</h2>
+        {!editing && feedback && <p role={feedback.kind === "error" ? "alert" : "status"} ref={message} tabIndex={-1}
           className={styles[feedback.kind]}>{feedback.text}</p>}
-        {editing ? <form ref={form} aria-label="Editar perfil" noValidate onSubmit={submit}>
-          <p className={styles.hint}>Todos los campos son obligatorios.</p>
+        <dl className={styles.details}>{fields.map(field => <div key={field.name}>
+          <dt>{field.label}</dt><dd>{query.data[field.name]}</dd>
+        </div>)}</dl>
+        </div>
+        {mode !== "uncertain" ? <button ref={editButton} className={`${styles.button} ${layout.action}`} type="button" disabled={!!activeCredential || editing}
+          onClick={() => { setMode("editing"); setFeedback(null); }}>Editar perfil</button>
+          : <button className={`${styles.button} ${layout.action}`} type="button" onClick={check}>Comprobar datos</button>}
+        </div>
+        {editing && <AccountDialog title="Editar perfil" titleId="edit-profile-title" opener={editButton} pending={mode === "saving"}
+          onClose={() => { setMode("reading"); setErrors({}); setFeedback(null); }}>
+        <form ref={form} aria-label="Editar perfil" noValidate onSubmit={submit}>
+          {feedback && <p role={feedback.kind === "error" ? "alert" : "status"} ref={message} tabIndex={-1}
+            className={styles[feedback.kind]}>{feedback.text}</p>}
           <fieldset disabled={mode === "saving"} className={styles.fields}>
             <legend className={styles.legend}>Datos personales</legend>
             {fields.map(field => <div key={field.name} className={styles.field}>
-              <label htmlFor={"profile-" + field.name}>{field.label}</label>
+              <label className={styles.requiredLabel} htmlFor={"profile-" + field.name}>{field.label}</label>
               <input id={"profile-" + field.name} name={field.name} type={field.type ?? "text"} autoComplete={field.autoComplete}
                 defaultValue={query.data[field.name]} required aria-invalid={!!errors[field.name]}
                 aria-describedby={errors[field.name] ? "profile-" + field.name + "-error" : undefined} />
@@ -119,24 +134,19 @@ export default function ProfilePage() {
             </div>)}
           </fieldset>
           <div className={styles.actions}>
-            <button className={styles.button} type="submit" disabled={mode === "saving"}>Guardar cambios</button>
-            <button className={styles.secondary} type="button" disabled={mode === "saving"}
-              onClick={() => { setMode("reading"); setErrors({}); setFeedback(null); }}>Cancelar</button>
+            <button className={styles.button} type="submit" disabled={mode === "saving"}>Guardar</button>
           </div>
           {mode === "saving" && <p role="status">Guardando los cambios…</p>}
-        </form> : mode !== "uncertain" ? <>
-          <dl className={styles.details}>{fields.map(field => <div key={field.name}>
-            <dt>{field.label}</dt><dd>{query.data[field.name]}</dd>
-          </div>)}</dl>
-          <button ref={editButton} className={styles.button} type="button" disabled={!!activeCredential}
-            onClick={() => { setMode("editing"); setFeedback(null); }}>Editar perfil</button>
-        </> : <button className={styles.button} type="button" onClick={check}>Comprobar datos</button>}
+        </form></AccountDialog>}
+        </section>
+        <div className={styles.credentials}>
         <EmailChange profile={query.data} disabled={mode !== "reading" || activeCredential === "password"}
           onActiveChange={active => setActiveCredential(active ? "email" : null)}
           beginSessionTransition={user.beginSessionTransition} cancelSessionTransition={user.cancelSessionTransition} />
         <PasswordChange userId={user.id} disabled={mode !== "reading" || activeCredential === "email"}
           onActiveChange={active => setActiveCredential(active ? "password" : null)}
           beginSessionTransition={user.beginSessionTransition} cancelSessionTransition={user.cancelSessionTransition} />
+        </div>
       </>}
-  </section>;
+  </div>;
 }

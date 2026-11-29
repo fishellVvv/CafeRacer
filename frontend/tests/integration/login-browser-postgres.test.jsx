@@ -120,7 +120,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       await page.goto(origin + "/iniciar-sesion");
       await page.getByLabel("Correo electrónico", { exact: true }).fill(address); await page.getByLabel("Contraseña", { exact: true }).fill(password);
       await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
-      await page.getByRole("heading", { name: "Mi cuenta", exact: true }).waitFor();
+      await page.getByRole("heading", { name: "Resumen", exact: true }).waitFor();
     }
     async function capture(page, state, width) {
       await page.setViewportSize({ width, height: 900 }); await page.evaluate(() => document.fonts.ready);
@@ -232,10 +232,11 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       await person.getByLabel("Correo electrónico", { exact: true }).fill(membershipEmail); await person.getByLabel("Contraseña", { exact: true }).fill(password);
       await person.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
       await person.getByRole("heading", { name: "Membresía", exact: true }).waitFor();
-      await person.getByLabel("Selecciona una modalidad").selectOption("semiannual");
+      await person.getByRole("button", { name: "Solicitar membresía", exact: true }).click();
+      await person.getByRole("radio", { name: /^6 meses/u }).check();
       await person.getByRole("checkbox", { name: "Acepto las condiciones económicas y temporales mostradas." }).check();
       const pendingResponse = person.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/membership-requests" && response.request().method() === "POST");
-      await person.getByRole("button", { name: "Solicitar membresía", exact: true }).click();
+      await person.getByRole("dialog").getByRole("button", { name: "Solicitar membresía", exact: true }).click();
       const pendingHttp = await pendingResponse; expect(pendingHttp.status()).toBe(201); const pending = await pendingHttp.json();
       await person.getByText("Solicitud registrada. Permanece pendiente de confirmación administrativa.", { exact: true }).waitFor();
       const userId = (await db.owner.query("SELECT usr_id FROM public.users WHERE usr_email=$1", [membershipEmail])).rows[0].usr_id;
@@ -264,7 +265,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       const membershipResponse = person.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/memberships/me");
       await person.reload(); const own = await (await membershipResponse).json();
       expect(own).toMatchObject({ membership: { id: confirmed.membershipId, active: true, currentPeriod: { id: confirmed.periodId, startDate: confirmed.startDate, endDate: confirmed.endDate } }, pendingRequest: null });
-      await person.getByText("Membresía activa", { exact: true }).waitFor(); await person.getByText("No tienes ninguna solicitud pendiente.", { exact: true }).waitFor();
+      await person.getByText("Activa", { exact: true }).waitFor();
       const movementsResponse = person.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/credits/me/movements");
       await person.getByRole("navigation", { name: "Navegación de Mi cuenta" }).getByRole("link", { name: "Créditos", exact: true }).click();
       const movements = await (await movementsResponse).json(); expect(movements.items).toHaveLength(1);
@@ -320,7 +321,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       expect(old.user).toBeUndefined();
       await page.getByLabel("Contraseña").fill(password);
       await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
-      await page.getByRole("heading", { name: "Hola, Eva ficticia." }).waitFor();
+      await page.getByRole("button", { name: "Opciones de cuenta de Eva ficticia" }).waitFor();
       expect(new URL(page.url()).pathname).toBe("/cuenta");
       afterCookie = (await context.cookies()).find(cookie => cookie.name === "caferacer.sid");
       expect(afterCookie.value).not.toBe(beforeCookie.value);
@@ -335,9 +336,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
     {
       const snapshot = async () => (await db.owner.query("SELECT sess,expire FROM public.http_sessions WHERE sid=$1", [cookieId(afterCookie.value)])).rows[0];
       const before = await snapshot(), postCount = requests.filter(item => item.method === "POST").length;
-      await page.reload(); await page.getByRole("heading", { name: "Hola, Eva ficticia." }).waitFor();
+      await page.reload(); await page.getByRole("button", { name: "Opciones de cuenta de Eva ficticia" }).waitFor();
       const second = await context.newPage(); await second.goto(origin + "/cuenta");
-      await second.getByRole("heading", { name: "Hola, Eva ficticia." }).waitFor();
+      await second.getByRole("button", { name: "Opciones de cuenta de Eva ficticia" }).waitFor();
       expect(await snapshot()).toEqual(before);
       expect(requests.filter(item => item.method === "POST")).toHaveLength(postCount);
       expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 });
@@ -361,12 +362,12 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       await page.getByRole("link", { name: "Mi cuenta", exact: true }).click();
       await page.getByRole("form", { name: "Inicio de sesión" }).waitFor();
       expect(new URL(page.url()).pathname).toBe("/iniciar-sesion");
-      expect(await page.getByText("Hola, Eva ficticia.").count()).toBe(0);
+      expect(await page.getByRole("button", { name: "Opciones de cuenta de Eva ficticia" }).count()).toBe(0);
       expect((await db.owner.query("SELECT sid FROM public.http_sessions WHERE sid=$1", [id])).rows).toHaveLength(0);
       await page.getByLabel("Correo electrónico").fill(email);
       await page.getByLabel("Contraseña").fill(password);
       await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
-      await page.getByRole("heading", { name: "Hola, Eva ficticia." }).waitFor();
+      await page.getByRole("button", { name: "Opciones de cuenta de Eva ficticia" }).waitFor();
       expect(new URL(page.url()).pathname).toBe("/cuenta");
       afterCookie = (await context.cookies()).find(cookie => cookie.name === "caferacer.sid");
 
@@ -378,12 +379,12 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       await page.getByRole("button", { name: "Editar perfil" }).waitFor();
       expect(new URL(page.url()).pathname).toBe("/cuenta/perfil");
       expect(await page.getByText(email, { exact: true }).isVisible()).toBe(true);
-      expect(requests.slice(start).filter(item => item.path === "/api/v1/auth/session")).toHaveLength(1);
+      expect(requests.slice(start).filter(item => item.path === "/api/v1/auth/session")).toHaveLength(0);
       expect(await snapshot()).toEqual(before);
 
       await page.getByRole("button", { name: "Editar perfil" }).click();
       await page.getByLabel("Nombre", { exact: true }).fill("  ");
-      await page.getByRole("button", { name: "Guardar cambios" }).click();
+      await page.getByRole("button", { name: "Guardar" }).click();
       expect(await page.getByLabel("Nombre", { exact: true }).evaluate(el => el === document.activeElement)).toBe(true);
       await page.getByLabel("Nombre", { exact: true }).fill("Eva perfil 李");
       await page.getByLabel("Apellidos", { exact: true }).fill("Prueba Muñoz");
@@ -400,7 +401,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
 
       }
       const patch = page.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/users/me" && response.request().method() === "PATCH");
-      await page.getByRole("button", { name: "Guardar cambios" }).click();
+      await page.getByRole("button", { name: "Guardar" }).click();
       expect((await patch).status()).toBe(200);
       expect((await patch).headers()["cache-control"]).toBe("no-store");
       await page.getByText("Perfil actualizado.", { exact: true }).waitFor();
@@ -414,7 +415,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       expect(await page.getByRole("main").getByText("Eva perfil 李", { exact: true }).isVisible()).toBe(true);
       expect(await snapshot()).toEqual(after);
       await page.getByRole("link", { name: "Resumen", exact: true }).click();
-      await page.getByRole("heading", { name: "Hola, Eva perfil 李." }).waitFor();
+      await page.getByRole("button", { name: "Opciones de cuenta de Eva perfil 李" }).waitFor();
       await page.getByRole("link", { name: "Perfil", exact: true }).click();
       await page.getByRole("button", { name: "Editar perfil" }).waitFor();
       expect(requests.slice(start).filter(item => item.method === "PATCH")).toHaveLength(1);
@@ -439,7 +440,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       await page.getByRole("form", { name: "Inicio de sesión" }).waitFor();
       await page.getByRole("button", { name: "Menú principal" }).click();
       expect(await page.getByRole("banner").getByRole("link", { name: "Iniciar sesión" }).isVisible()).toBe(true);
-      expect(await page.getByText("Hola, Eva ficticia.").count()).toBe(0);
+      expect(await page.getByRole("button", { name: "Opciones de cuenta de Eva ficticia" }).count()).toBe(0);
       expect(await page.getByText(email, { exact: true }).count()).toBe(0);
       expect(await page.getByRole("button", { name: "Editar perfil" }).count()).toBe(0);
       expect(new URL(page.url()).pathname).toBe("/iniciar-sesion");
@@ -466,7 +467,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       await target.getByLabel("Correo electrónico", { exact: true }).fill(address);
       await target.getByLabel("Contraseña", { exact: true }).fill(password);
       await target.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
-      await target.getByRole("heading", { name: "Hola, Eva perfil 李." }).waitFor();
+      await target.getByRole("button", { name: "Opciones de cuenta de Eva perfil 李" }).waitFor();
     };
     const openForm = async () => {
       await page.getByRole("link", { name: "Perfil", exact: true }).click();
@@ -475,12 +476,12 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
     try {
       {
         await signIn(page, email); await signIn(other, email); await openForm();
-        await page.getByRole("button", { name: "Confirmar cambio de correo" }).click();
+        await page.getByRole("button", { name: "Confirmar" }).click();
         expect(await page.getByLabel("Nuevo correo electrónico").evaluate(el => el === document.activeElement)).toBe(true);
         await page.getByLabel("Nuevo correo electrónico").fill(updatedEmail);
         await page.getByLabel("Contraseña actual").fill("contraseña equivocada");
         const failure = page.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/users/me/email-change");
-        await page.getByRole("button", { name: "Confirmar cambio de correo" }).click();
+        await page.getByRole("button", { name: "Confirmar" }).click();
         expect((await failure).status()).toBe(403);
         await page.getByRole("alert").filter({ hasText: "Comprueba la contraseña actual y la sesión" }).waitFor();
         expect(await page.getByLabel("Contraseña actual").inputValue()).toBe("");
@@ -497,7 +498,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
         const before = (await db.owner.query("SELECT usr_id,usr_password_hash FROM public.users WHERE usr_email=$1", [email])).rows[0];
         expect((await db.owner.query("SELECT sid FROM public.http_sessions WHERE sess->'user'->>'id'=$1", [before.usr_id])).rows).toHaveLength(2);
         await page.getByLabel("Contraseña actual").fill(password);
-        await page.getByRole("button", { name: "Confirmar cambio de correo" }).click();
+        await page.getByRole("button", { name: "Confirmar" }).click();
         await page.getByText("El correo electrónico se ha actualizado. Vuelve a iniciar sesión con el nuevo correo.", { exact: true }).waitFor();
         await page.getByRole("form", { name: "Inicio de sesión" }).waitFor();
         expect(new URL(page.url()).pathname).toBe("/iniciar-sesion");
@@ -518,7 +519,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
           const response = await route.fetch(); acknowledged = response.status() === 200;
           await route.abort("failed");
         });
-        await page.getByRole("button", { name: "Confirmar cambio de correo" }).click();
+        await page.getByRole("button", { name: "Confirmar" }).click();
         await page.getByText(/No se ha podido confirmar el cambio de correo/u).waitFor();
         expect(acknowledged).toBe(true); expect(posts).toBe(3);
         expect(await page.getByText(/El correo electrónico se ha actualizado/u).count()).toBe(0);
@@ -534,7 +535,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
         await page.getByLabel("Correo electrónico", { exact: true }).fill(recoveredEmail);
         await page.getByLabel("Contraseña", { exact: true }).fill(password);
         await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
-        await page.getByRole("heading", { name: "Hola, Eva perfil 李." }).waitFor();
+        await page.getByRole("button", { name: "Opciones de cuenta de Eva perfil 李" }).waitFor();
         expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 });
         await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
         await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
@@ -554,7 +555,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       await target.getByLabel("Correo electrónico", { exact: true }).fill(recoveredEmail);
       await target.getByLabel("Contraseña", { exact: true }).fill(password);
       await target.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
-      await target.getByRole("heading", { name: "Hola, Eva perfil 李." }).waitFor();
+      await target.getByRole("button", { name: "Opciones de cuenta de Eva perfil 李" }).waitFor();
     };
     const openForm = async () => {
       await page.getByRole("link", { name: "Perfil", exact: true }).click();
@@ -565,12 +566,12 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
         await signIn(page); await signIn(other); await openForm();
         expect(await page.getByRole("button", { name: "Editar perfil" }).isDisabled()).toBe(true);
         expect(await page.getByRole("button", { name: "Cambiar correo electrónico" }).isDisabled()).toBe(true);
-        await page.getByRole("button", { name: "Confirmar cambio de contraseña" }).click();
+        await page.getByRole("button", { name: "Confirmar" }).click();
         expect(await page.getByLabel("Contraseña actual").evaluate(el => el === document.activeElement)).toBe(true);
         await page.getByLabel("Contraseña actual").fill("contraseña equivocada");
         await page.getByLabel("Contraseña nueva").fill(replacement);
         const failure = page.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/users/me/password-change");
-        await page.getByRole("button", { name: "Confirmar cambio de contraseña" }).click();
+        await page.getByRole("button", { name: "Confirmar" }).click();
         expect((await failure).status()).toBe(403);
         await page.getByRole("alert").filter({ hasText: "Comprueba la contraseña actual y la sesión" }).waitFor();
         expect(await page.getByLabel("Contraseña actual").inputValue()).toBe(""); expect(await page.getByLabel("Contraseña nueva").inputValue()).toBe("");
@@ -596,7 +597,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
           await route.fulfill({ response });
         });
         const changed = page.waitForResponse(response => new URL(response.url()).pathname === "/api/v1/users/me/password-change");
-        await page.getByRole("button", { name: "Confirmar cambio de contraseña" }).click();
+        await page.getByRole("button", { name: "Confirmar" }).click();
         expect((await changed).status()).toBe(204); expect(upstream).toEqual({ status: 204, bodyLength: 0 });
         await page.unroute("**/api/v1/users/me/password-change");
         await page.getByText("La contraseña se ha actualizado. Vuelve a iniciar sesión con tu nueva contraseña.", { exact: true }).waitFor();
@@ -614,7 +615,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
         await page.getByRole("alert").filter({ hasText: "No se ha podido iniciar sesión con los datos facilitados." }).waitFor();
         await page.getByLabel("Contraseña", { exact: true }).fill(replacement);
         await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
-        await page.getByRole("heading", { name: "Hola, Eva perfil 李." }).waitFor(); expect(posts).toBe(2);
+        await page.getByRole("button", { name: "Opciones de cuenta de Eva perfil 李" }).waitFor(); expect(posts).toBe(2);
       }
       {
         await openForm(); await page.getByLabel("Contraseña actual").fill(replacement); await page.getByLabel("Contraseña nueva").fill(finalPassword);
@@ -622,7 +623,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
         await page.route("**/api/v1/users/me/password-change", async route => {
           const response = await route.fetch(); acknowledged = response.status() === 204; await route.abort("failed");
         });
-        await page.getByRole("button", { name: "Confirmar cambio de contraseña" }).click();
+        await page.getByRole("button", { name: "Confirmar" }).click();
         await page.getByText(/No se ha podido confirmar el cambio de contraseña/u).waitFor();
         expect(acknowledged).toBe(true); expect(posts).toBe(3);
         expect(await page.getByText(/La contraseña se ha actualizado/u).count()).toBe(0);
@@ -636,7 +637,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
         await page.getByLabel("Correo electrónico", { exact: true }).fill(recoveredEmail);
         await page.getByLabel("Contraseña", { exact: true }).fill(finalPassword);
         await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
-        await page.getByRole("heading", { name: "Hola, Eva perfil 李." }).waitFor();
+        await page.getByRole("button", { name: "Opciones de cuenta de Eva perfil 李" }).waitFor();
         expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 });
         await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
         await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click(); await page.getByText("Sesión cerrada.", { exact: true }).waitFor();

@@ -226,7 +226,7 @@ describe("IF-25 promotional credits with controlled HTTP", () => {
     if (failure === "network") {
       await user.click(screen.getByRole("button", { name: /Opciones de cuenta/u }));
       await user.click(screen.getByRole("link", { name: "Mi cuenta" }));
-      await screen.findByRole("heading", { name: "Mi cuenta" });
+      await screen.findByRole("heading", { name: "Resumen", level: 1 });
       await act(async () => { window.history.back(); });
       await screen.findByRole("button", { name: "Recuperar esta transferencia" });
       expect(screen.queryByLabelText("Cantidad de créditos")).not.toBeInTheDocument();

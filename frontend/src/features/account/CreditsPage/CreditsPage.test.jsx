@@ -15,6 +15,7 @@ const movement = { id: "9223372036854775807", occurredAt: "2030-03-02T08:00:00.4
     transferOperationId: "5ce908f3-2c51-4c33-806b-077521095a92", establishmentId: "1", recipientId: user.id } };
 const history = (items = [movement], page = 1, hasNextPage = false) => ({ items, pagination: { page, pageSize: 20, hasNextPage } });
 const problem = status => Response.json({ status, detail: "SELECT private-marker" }, { status, headers: { "Content-Type": "application/problem+json" } });
+const balanceText = value => (_, element) => element.tagName === "P" && element.textContent === `${value} créditos`;
 let client;
 beforeEach(() => { client = new QueryClient(); window.history.replaceState(null, "", "/cuenta/creditos"); });
 afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); });
@@ -33,14 +34,15 @@ describe("IF-16 personal credits with controlled HTTP", () => {
     const fetch = http().mockImplementationOnce(() => new Promise(resolve => { resolveSession = resolve; }));
     page(); await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
     expect(screen.queryByText("Old private marker")).not.toBeInTheDocument();
-    expect(screen.queryByText("999 créditos")).not.toBeInTheDocument();
+    expect(screen.queryByText(balanceText(999))).not.toBeInTheDocument();
     await act(async () => { resolveSession(Response.json(authenticated)); });
     expect(await screen.findByText(movement.concept)).toBeVisible();
-    expect(within(screen.getByRole("region", { name: "Saldo disponible" })).getByText("75 créditos")).toBeVisible();
+    expect(within(screen.getByRole("region", { name: "Saldo disponible" })).getByText(balanceText(75))).toBeVisible();
     const item = within(screen.getByRole("listitem"));
     expect(item.getByText("25 créditos")).toBeVisible(); expect(item.getByText("Abono")).toBeVisible();
     expect(item.getByText("75 créditos")).toBeVisible();
     expect(document.querySelector("time")).toHaveAttribute("datetime", movement.occurredAt);
+    expect(document.querySelector("time")).toHaveTextContent(/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/u);
     expect(screen.getByRole("link", { name: "Créditos", exact: true })).toHaveAttribute("aria-current", "page");
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/session", "/api/v1/credits/me", "/api/v1/credits/me/movements?page=1&pageSize=20"]);
     for (const [, options] of fetch.mock.calls) expect(options).toMatchObject({ credentials: "same-origin", cache: "no-store", signal: expect.any(AbortSignal) });
@@ -48,8 +50,19 @@ describe("IF-16 personal credits with controlled HTTP", () => {
 
   it("opens credits from the existing account navigation", async () => {
     http(); window.history.replaceState(null, "", "/cuenta"); page();
-    await userEvent.setup().click(await screen.findByRole("link", { name: "Créditos", exact: true }));
+    await userEvent.setup().click(within(await screen.findByRole("navigation", { name: "Navegación de Mi cuenta" })).getByRole("link", { name: "Créditos", exact: true }));
     expect(await screen.findByText(movement.concept)).toBeVisible(); expect(window.location.pathname).toBe("/cuenta/creditos");
+  });
+
+  it("retains distinct concepts and does not repeat a concept identical to the operation type", async () => {
+    http(async path => Response.json(path === "/api/v1/credits/me" ? { balance: 75 } : history([
+      movement, { ...movement, id: "24", concept: "Transferencia promocional" },
+    ])));
+    page();
+    expect(await screen.findByText(movement.concept)).toBeVisible();
+    const items = screen.getAllByRole("listitem");
+    expect(within(items[1]).queryByText("Transferencia promocional", { exact: true })).not.toBeInTheDocument();
+    expect(within(items[1]).getByText("Transferencia promocional · Manual")).toBeVisible();
   });
 
   it("uses API pagination to advance and return, displaying charges and disabling unavailable controls", async () => {
@@ -58,6 +71,8 @@ describe("IF-16 personal credits with controlled HTTP", () => {
       : path.includes("page=2&") ? history([debit], 2) : history([movement], 1, true)));
     page(); await screen.findByText(movement.concept);
     expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Anterior" })).toHaveTextContent("<");
+    expect(screen.getByRole("button", { name: "Siguiente" })).toHaveTextContent(">");
     await userEvent.setup().click(screen.getByRole("button", { name: "Siguiente" }));
     expect(await screen.findByText(debit.concept)).toBeVisible(); expect(screen.getByText("Cargo")).toBeVisible();
     expect(screen.queryByText(movement.concept)).not.toBeInTheDocument();
@@ -76,7 +91,7 @@ describe("IF-16 personal credits with controlled HTTP", () => {
     expect(fetch).toHaveBeenCalledTimes(3); expect(screen.queryByText(/private-marker/u)).not.toBeInTheDocument();
     retry = true;
     await userEvent.setup().click(screen.getByRole("button", { name: "Reintentar saldo" }));
-    expect(await screen.findByText("0 créditos")).toBeVisible();
+    expect(await screen.findByText(balanceText(0))).toBeVisible();
     await userEvent.setup().click(screen.getByRole("button", { name: "Reintentar historial" }));
     expect(await screen.findByText("Todavía no tienes movimientos de créditos.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled(); expect(fetch).toHaveBeenCalledTimes(5);
@@ -118,11 +133,11 @@ describe("IF-16 personal credits with controlled HTTP", () => {
     await waitFor(() => {
       expect(client.getQueryData(balanceKey(user.id))).toBeUndefined(); expect(client.getQueryData(movementsKey(user.id, 1))).toBeUndefined();
     });
-    expect(screen.queryByText(movement.concept)).not.toBeInTheDocument(); expect(screen.queryByText("999 créditos")).not.toBeInTheDocument();
+    expect(screen.queryByText(movement.concept)).not.toBeInTheDocument(); expect(screen.queryByText(balanceText(999))).not.toBeInTheDocument();
     if (transition === "logout") await screen.findByRole("form", { name: "Inicio de sesión" });
     else {
       await userEvent.setup().click(await screen.findByRole("button", { name: "Comprobar sesión", exact: true }));
-      expect(await screen.findByText("0 créditos")).toBeVisible();
+      expect(await screen.findByText(balanceText(0))).toBeVisible();
       expect(client.getQueryData(balanceKey(other.user.id))).toEqual({ balance: 0 });
     }
   });

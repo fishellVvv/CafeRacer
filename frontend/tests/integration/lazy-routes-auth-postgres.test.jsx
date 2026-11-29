@@ -87,8 +87,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("Carga difer
     page.on("response", response => { if (response.url().includes("/api/v1/auth/session")) requests.push(response.status()); if (/\/assets\/.*\.js$/u.test(response.url())) modules.push({ url: response.url(), status: response.status() }); });
     try {
       await enter(page, "manager", "/cuenta");
-      await page.getByRole("heading", { name: "Hola, manager." }).waitFor();
-      await page.reload(); await page.getByRole("heading", { name: "Hola, manager." }).waitFor();
+      await page.getByRole("button", { name: "Opciones de cuenta de manager" }).waitFor();
+      await page.reload(); await page.getByRole("button", { name: "Opciones de cuenta de manager" }).waitFor();
       await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
       await page.getByRole("link", { name: "Gestionar establecimiento" }).click();
       await page.getByRole("navigation", { name: "Gestión del establecimiento" }).getByRole("link", { name: "Información" }).click();
@@ -111,8 +111,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("Carga difer
       await page.getByLabel("Correo electrónico", { exact: true }).fill(email("ordinary"));
       await page.getByLabel("Contraseña", { exact: true }).fill(password);
       await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
-      await page.getByRole("heading", { name: "Hola, ordinary." }).waitFor();
-      expect(await page.getByText("Hola, manager.").count()).toBe(0);
+      await page.getByRole("button", { name: "Opciones de cuenta de ordinary" }).waitFor();
+      expect(await page.getByRole("button", { name: "Opciones de cuenta de manager" }).count()).toBe(0);
       await page.goto(origin + "/admin/establecimientos"); await page.getByText(/Acceso denegado/u).waitFor();
       expect(requests).toContain(200);
       for (const name of ["AccountPage-", "OperationalInfoPage-", "AdminEstablishmentsPage-"]) expect(modules.some(item => item.url.includes(name) && item.status === 200)).toBe(true);

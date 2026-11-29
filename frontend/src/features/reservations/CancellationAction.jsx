@@ -9,7 +9,7 @@ import { parseManagedReservation } from "../management/managedReservations.js";
 import { formatParkingTime } from "../parking/dates.js";
 import shared from "../workspace.module.css";
 
-export default function CancellationAction({ reservation, actor, establishment, onAccessError, onInspect, readError = false }) {
+export default function CancellationAction({ reservation, actor, establishment, onAccessError, onInspect, readError = false, buttonStyles = shared, inlineReview = false, onBlockingChange }) {
   const client = useQueryClient(), busy = useRef(false), controller = useRef(null), [mode, setMode] = useState("idle"),
     [reason, setReason] = useState(""), [message, setMessage] = useState(""), [invalid, setInvalid] = useState(false);
   const administrative = Boolean(establishment), key = ["private", "reservation-cancellation", actor.id, establishment ?? "own", reservation.id];
@@ -38,12 +38,13 @@ export default function CancellationAction({ reservation, actor, establishment, 
     ...(administrative ? [client.invalidateQueries({ queryKey: ["private", "managed-reservations", actor.id, establishment] })] : []),
   ]);
   useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => { onBlockingChange?.(["saving", "uncertain"].includes(effective)); }, [effective, onBlockingChange]);
   useEffect(() => { if (!["saving", "uncertain"].includes(effective)) return; const warn = event => { event.preventDefault(); event.returnValue = ""; };
     window.addEventListener("beforeunload", warn); return () => window.removeEventListener("beforeunload", warn); }, [effective]);
   async function submit() {
     if (busy.current || effective !== "reviewing") return;
     if (administrative && reason && (!reason.trim() || reason.includes("\0"))) { setInvalid(true); return; }
-    busy.current = true; setInvalid(false); setMode("saving"); setMessage("");
+    busy.current = true; onBlockingChange?.(true); setInvalid(false); setMode("saving"); setMessage("");
     const request = new AbortController(); controller.current = request; const source = client.getQueryData(sessionKey);
     const current = () => !request.signal.aborted && client.getQueryData(sessionKey) === source;
     try {
@@ -69,20 +70,20 @@ export default function CancellationAction({ reservation, actor, establishment, 
   }
   const allowed = !readError && reservation.status === "confirmed" && (administrative ? reservation.canCancelAdministratively : reservation.canCancel);
   return <section aria-label="Cancelación de reserva">
-    {effective === "idle" && allowed && <button type="button" className={shared.secondary} onClick={() => setMode("reviewing")}>Cancelar reserva</button>}
-    {effective === "reviewing" && <section role="dialog" aria-labelledby="cancel-review" className={shared.confirmation}>
+    {effective === "idle" && allowed && <button type="button" className={buttonStyles.secondary} onClick={() => setMode("reviewing")}>Cancelar reserva</button>}
+    {effective === "reviewing" && <section role={inlineReview ? "region" : "dialog"} aria-labelledby="cancel-review" className={shared.confirmation}>
       <h3 id="cancel-review">Confirmar cancelación</h3>
       <p>{reservation.resourceTitle ?? "Aparcamiento"} · {formatParkingTime(reservation.startsAt)} · Reserva {reservation.id}</p>
       {administrative && <p>Participante: {reservation.participant.name} {reservation.participant.lastName}. Plazo administrativo sujeto a comprobación del servidor.</p>}
       <p>{reservation.creditsSpent ? `Se reintegrarán ${reservation.creditsSpent} créditos del consumo histórico, si procede.` : "Reserva gratuita: no hay créditos que reintegrar."}</p>
       {administrative && <div className={shared.field}><label htmlFor="cancel-reason">Motivo opcional</label><input id="cancel-reason" value={reason} onChange={event => setReason(event.target.value)} aria-invalid={invalid} aria-describedby={invalid ? "cancel-reason-error" : undefined} />
         {invalid && <p id="cancel-reason-error" className={shared.fieldError}>Introduce un motivo no vacío o deja el campo vacío.</p>}</div>}
-      <div className={shared.actions}><button type="button" className={shared.button} onClick={submit}>Confirmar cancelación</button>
-        <button type="button" className={shared.secondary} onClick={() => { setMode("idle"); setReason(""); setInvalid(false); }}>Volver</button></div>
+      <div className={shared.actions}><button type="button" className={buttonStyles.button} onClick={submit}>Confirmar cancelación</button>
+        <button type="button" className={buttonStyles.secondary} onClick={() => { setMode("idle"); setReason(""); setInvalid(false); }}>Volver</button></div>
     </section>}
     {effective === "saving" && <p role="status">Cancelando la reserva…</p>}
     {message && <p role={effective === "done" || effective === "checked" ? "status" : "alert"}>{message}</p>}
-    {["uncertain", "rejected"].includes(effective) && <button type="button" className={shared.secondary} onClick={inspect}>Comprobar estado de la reserva</button>}
-    {effective === "checked" && allowed && <button type="button" className={shared.secondary} onClick={() => { setMessage(""); setMode("reviewing"); }}>Revisar otra vez</button>}
+    {["uncertain", "rejected"].includes(effective) && <button type="button" className={buttonStyles.secondary} onClick={inspect}>Comprobar estado de la reserva</button>}
+    {effective === "checked" && allowed && <button type="button" className={buttonStyles.secondary} onClick={() => { setMessage(""); setMode("reviewing"); }}>Revisar otra vez</button>}
   </section>;
 }

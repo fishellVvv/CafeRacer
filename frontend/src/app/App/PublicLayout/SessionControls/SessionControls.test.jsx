@@ -59,7 +59,7 @@ describe("L-01 shared session and visual logout", () => {
     expect(header().getByRole("link", { name: "Iniciar sesión" })).toHaveAttribute("href", "/iniciar-sesion");
     expect(header().queryByRole("link", { name: "Crear cuenta", hidden: true })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Ride. Coffee. Repeat." })).toBeVisible();
-    expect(screen.queryByText("Hola, Eva.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Opciones de cuenta de Eva" })).not.toBeInTheDocument();
     expect(client.getQueryData(sessionKey)).toEqual(anonymous);
     expect(client.getQueryData(["private", "profile"])).toBeUndefined();
     expect(client.getQueryData(["establishments", "list"])).toEqual({ items: [] });
@@ -108,7 +108,7 @@ describe("L-01 shared session and visual logout", () => {
       .mockResolvedValueOnce(Response.json(active ? authenticated : anonymous));
     vi.stubGlobal("fetch", fetch); client.setQueryData(["private", "profile"], "previous"); page(); await logout();
     await waitFor(() => expect(header().getByRole("button", { name: "Comprobar acceso" })).toBeEnabled());
-    expect(screen.queryByText("Hola, Eva.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Opciones de cuenta de Eva" })).not.toBeInTheDocument();
     expect(screen.queryByText("Sesión cerrada.")).not.toBeInTheDocument();
     expect(client.getQueryData(sessionKey)).toBeNull(); expect(client.getQueryData(["private", "profile"])).toBeUndefined();
     await userEvent.setup().click(header().getByRole("button", { name: "Comprobar acceso" }));

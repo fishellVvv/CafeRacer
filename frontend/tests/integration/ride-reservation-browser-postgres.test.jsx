@@ -122,9 +122,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.3 / IF-
       await expect.poll(async () => page.locator("dt").filter({ hasText: "Plazas disponibles" }).locator("..").locator("dd").textContent()).toBe("1/2");
       await page.getByText("Saldo personal actual: 88 créditos.").waitFor();
       await page.goto(origin + "/cuenta/reservas");
-      await page.getByRole("heading", { name: "Mis reservas" }).waitFor();
+      await page.getByRole("heading", { name: "Reservas", level: 1 }).waitFor();
       await page.getByRole("button", { name: `Ver detalle de la reserva ${reservation.rsv_id}` }).click();
-      await page.getByRole("heading", { name: `Detalle de la reserva ${reservation.rsv_id}` }).waitFor();
+      await page.getByRole("heading", { name: `Reserva Nº${String(reservation.rsv_id).padStart(3, "0")}` }).waitFor();
       await page.getByRole("button", { name: "Cancelar reserva" }).click();
       await page.getByRole("button", { name: "Confirmar cancelación" }).click();
       await page.getByText(/Reserva cancelada. El reintegro/u).waitFor();

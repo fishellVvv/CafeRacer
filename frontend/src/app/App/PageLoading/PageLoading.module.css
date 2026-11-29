@@ -1,0 +1,18 @@
+.message {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-block-size: var(--size-control-48);
+  padding: var(--space-24);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.announcement {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

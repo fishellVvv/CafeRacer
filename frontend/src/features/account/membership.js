@@ -2,6 +2,13 @@ import { authJson, AuthRequestError } from "../auth/auth.js";
 import { hasKeys, isPlan, isMoney, positiveInteger, planCodes, isConditions, isMembership, isPending } from "../membership.js";
 export { planLabels, membershipMoney, formatMembershipDate } from "../membership.js";
 
+const coverageDateFormat = new Intl.DateTimeFormat("es-ES", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
+export function formatCoverageEnd(exclusiveEnd) {
+  const date = new Date(exclusiveEnd + "T00:00:00Z");
+  date.setUTCDate(date.getUTCDate() - 1);
+  return { iso: date.toISOString().slice(0, 10), text: coverageDateFormat.format(date) };
+}
+
 export const membershipKey = userId => ["private", "membership", userId];
 export const quoteKey = (userId, plan) => [...membershipKey(userId), "quote", plan];
 const policy = { staleTime: Infinity, gcTime: 0, retry: false, refetchOnMount: "always",

@@ -198,6 +198,15 @@
   outline-offset: calc(-1 * var(--space-4));
 }
 
+.content:has(> [data-page-loading]) {
+  display: flex;
+  flex-direction: column;
+}
+
+.content:has(> [data-page-loading]) > :not([data-page-loading]) {
+  display: none;
+}
+
 .content,
 .content :focus,
 .footer :focus {

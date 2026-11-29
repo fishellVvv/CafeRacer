@@ -1,22 +1,29 @@
 .panel {
   min-inline-size: 0;
-  padding: var(--space-24);
-  border: var(--stroke-default) solid var(--color-border);
-  border-radius: var(--radius-8);
-  background-color: var(--color-surface);
   overflow-wrap: anywhere;
 }
 
-.title {
-  margin-block-end: var(--space-24);
-  color: var(--color-text-display);
-  font-family: var(--font-family-heading);
-  font-size: var(--font-size-section);
-  font-weight: var(--font-weight-bold);
+.card {
+  padding: var(--space-24);
+  border: var(--stroke-default) solid var(--color-border);
+  border-radius: var(--radius-8);
+  background: var(--color-body);
 }
+.subtitle {
+  composes: sectionTitle from '../../../styles/sectionHeading.module.css';
+  margin-block-end: var(--space-24);
+}
+.credentials { display: grid; gap: var(--space-16); margin-block-start: var(--space-16); }
+.credentialCard { display: flex; flex-direction: column; }
+.credentialText { color: var(--color-text-secondary); font-family: var(--font-family-body); font-size: var(--font-size-body); }
+.credentialRow { flex: 1; }
+.personalBody { flex-basis: 32rem; }
+.personalBody .details { margin-block-end: 0; }
+.requiredLabel::after { content: ' *'; }
+.notes { display: grid; gap: var(--space-8); margin-block-end: var(--space-24); color: var(--color-text-secondary); font-size: var(--font-size-hint); }
 
 .details, .fields { display: grid; gap: var(--space-24); margin-block-end: var(--space-24); }
-.details dt, .field label { font-weight: var(--font-weight-semibold); }
+.details dt, .field label { color: var(--color-text-secondary); font-weight: var(--font-weight-semibold); }
 .details dd { margin: var(--space-8) 0 0; }
 .fields { min-inline-size: 0; padding: 0; border: 0; }
 .field { display: grid; min-inline-size: 0; gap: var(--space-8); }
@@ -34,23 +41,17 @@
 .legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hint { margin-block: var(--space-8) var(--space-24); color: var(--color-text-secondary); font-size: var(--font-size-hint); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-16); margin-block-end: var(--space-16); }
-.button, .secondary {
-  min-block-size: var(--size-control-48);
-  padding: var(--space-8) var(--space-24);
-  border: var(--stroke-default) solid var(--color-action-primary);
-  border-radius: var(--radius-8);
-  font-weight: var(--font-weight-bold);
-  cursor: pointer;
-}
-.button { composes: primary from '../../../styles/actionStates.module.css'; }
-.secondary { composes: secondary from '../../../styles/actionStates.module.css'; }
-.button:disabled, .secondary:disabled { cursor: not-allowed; opacity: 0.6; }
+.button { composes: button from '../accountButtons.module.css'; }
+.secondary { composes: secondary from '../accountButtons.module.css'; }
 .error, .success { margin-block-end: var(--space-24); padding: var(--space-16); border: var(--stroke-default) solid; border-radius: var(--radius-8); }
 .error { color: var(--color-error-text); border-color: var(--color-error-border); background-color: var(--color-error-background); }
 .success { color: var(--color-success-text); border-color: var(--color-success-border); background-color: var(--color-success-background); }
 .fieldError { color: var(--color-error-text); font-size: var(--font-size-label); }
 
 @media (min-width: 48rem) {
-  .panel { padding: var(--space-32); }
-  .field input, .button, .secondary { min-block-size: var(--size-control-40); }
+  .details { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .credentials { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-24); margin-block-start: var(--space-24); }
+  .credentials .fields { grid-template-columns: minmax(0, 1fr); }
+  .field input { min-block-size: var(--size-control-40); }
 }

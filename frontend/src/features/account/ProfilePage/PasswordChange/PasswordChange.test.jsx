@@ -48,11 +48,11 @@ describe("IF-14 password change with controlled HTTP", () => {
     expect(screen.getByLabelText("Contraseña actual")).toHaveAttribute("autocomplete", "current-password");
     expect(screen.getByLabelText("Contraseña nueva")).toHaveAttribute("autocomplete", "new-password");
     expect(screen.getByText(/se cerrarán todas tus sesiones/u)).toBeVisible();
-    await userEvent.setup().click(screen.getByRole("button", { name: "Cancelar cambio de contraseña" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Cerrar ventana" }));
     expect(screen.getByRole("button", { name: "Cambiar contraseña" })).toHaveFocus();
     await userEvent.setup().click(screen.getByRole("button", { name: "Cambiar correo electrónico" }));
     expect(screen.getByRole("button", { name: "Cambiar contraseña" })).toBeDisabled();
-    await userEvent.setup().click(screen.getByRole("button", { name: "Cancelar cambio de correo" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Cerrar ventana" }));
     await userEvent.setup().click(screen.getByRole("button", { name: "Editar perfil" }));
     expect(screen.getByRole("button", { name: "Cambiar contraseña" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Cambiar correo electrónico" })).toBeDisabled();

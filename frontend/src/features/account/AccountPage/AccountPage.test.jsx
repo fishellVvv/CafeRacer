@@ -12,7 +12,12 @@ const emptyMembership = { membership: null, pendingRequest: null };
 let client;
 beforeEach(() => { client = new QueryClient(); window.history.replaceState(null, "", "/cuenta"); });
 afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); });
-const page = () => render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
+const page = () => {
+  const originalFetch = globalThis.fetch;
+  vi.stubGlobal("fetch", (path, options) => path === "/api/v1/me/reservations?page=1&pageSize=100"
+    ? Promise.resolve(Response.json({ items: [], pagination: { page: 1, pageSize: 100, hasNextPage: false } })) : originalFetch(path, options));
+  return render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
+};
 
 describe("IF-13 /cuenta entry with a fresh server decision", () => {
   it("validates cached identity before rendering private information and uses one shared-header request", async () => {
@@ -24,8 +29,8 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
     expect(screen.queryByRole("navigation", { name: "Navegación de Mi cuenta" })).not.toBeInTheDocument();
     await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
     await act(async () => { resolveSession(Response.json(authenticated)); });
-    expect(await screen.findByRole("heading", { name: "Hola, Eva 李." })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Mi cuenta", level: 1 })).toHaveFocus();
+    expect(await screen.findByRole("button", { name: "Opciones de cuenta de Eva 李" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Resumen", level: 1 })).toHaveFocus();
     const personal = within(screen.getByRole("navigation", { name: "Navegación de Mi cuenta" }));
     expect(personal.getAllByRole("link")).toHaveLength(5);
     expect(personal.getByRole("link", { name: "Resumen" })).toHaveAttribute("href", "/cuenta");
@@ -67,7 +72,7 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
     fireEvent.click(button); fireEvent.click(button); await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
     expect(screen.queryByText(/Eva 李|Otro titular/u)).not.toBeInTheDocument();
     await act(async () => { resolveRetry(Response.json(other)); });
-    expect(await screen.findByRole("heading", { name: "Hola, Otro titular." })).toBeVisible();
+    expect(await screen.findByRole("button", { name: "Opciones de cuenta de Otro titular" })).toBeVisible();
     expect(screen.queryByText(/Eva 李/u)).not.toBeInTheDocument();
   });
 
@@ -78,14 +83,14 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
     page(); expect(window.location.pathname).toBe("/cuenta"); expect(screen.queryByRole("form")).not.toBeInTheDocument();
     await waitFor(() => expect(resolveSession).toBeTypeOf("function"));
     await act(async () => { resolveSession(Response.json(authenticated)); });
-    expect(await screen.findByRole("heading", { name: "Hola, Eva 李." })).toBeVisible();
+    expect(await screen.findByRole("button", { name: "Opciones de cuenta de Eva 李" })).toBeVisible();
   });
 
   it("rechecks on every re-entry, including a cache still marked infinitely fresh", async () => {
     const fetch = vi.fn().mockImplementation(async path => Response.json(path === "/api/v1/credits/me" ? { balance: 0 } : path === "/api/v1/memberships/me" ? emptyMembership : authenticated)); vi.stubGlobal("fetch", fetch);
-    const first = page(); await screen.findByRole("heading", { name: "Hola, Eva 李." });
+    const first = page(); await screen.findByRole("button", { name: "Opciones de cuenta de Eva 李" });
     first.unmount(); page(); expect(screen.queryByText(/Eva 李/u)).not.toBeInTheDocument();
-    await screen.findByRole("heading", { name: "Hola, Eva 李." });
+    await screen.findByRole("button", { name: "Opciones de cuenta de Eva 李" });
     expect(fetch.mock.calls.filter(([path]) => path === "/api/v1/auth/session")).toHaveLength(2);
   });
 
@@ -93,12 +98,25 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
     const other = { authenticated: true, user: { ...user, id: "26", name: "Otro titular" } };
     let current = authenticated;
     const fetch = vi.fn(async path => Response.json(path === "/api/v1/credits/me" ? { balance: 0 } : path === "/api/v1/memberships/me" ? emptyMembership : current)); vi.stubGlobal("fetch", fetch);
-    page(); await screen.findByRole("heading", { name: "Hola, Eva 李." });
+    page(); await screen.findByRole("button", { name: "Opciones de cuenta de Eva 李" });
     current = other;
     await act(async () => { await replaceSession(client, other); });
-    await waitFor(() => expect(screen.queryByText(/Hola, Eva 李|Hola, Otro titular/u)).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Resumen de Mi cuenta" })).not.toBeInTheDocument());
     await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar sesión", exact: true }));
-    expect(await screen.findByRole("heading", { name: "Hola, Otro titular." })).toBeVisible();
+    expect(await screen.findByRole("button", { name: "Opciones de cuenta de Otro titular" })).toBeVisible();
+  });
+
+  it("hides personal data after a role or assignment changes until the session is checked", async () => {
+    const changed = { authenticated: true, user: { ...user, administrativeRole: "establishment_manager", managedEstablishmentId: "7" } };
+    let current = authenticated;
+    const fetch = vi.fn(async path => Response.json(path === "/api/v1/credits/me" ? { balance: 0 } : path === "/api/v1/memberships/me" ? emptyMembership : current));
+    vi.stubGlobal("fetch", fetch); page(); await screen.findByRole("button", { name: "Opciones de cuenta de Eva 李" });
+    current = changed;
+    await act(async () => { await replaceSession(client, changed); });
+    expect(screen.queryByRole("region", { name: "Resumen de Mi cuenta" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Navegación de Mi cuenta" })).not.toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar sesión", exact: true }));
+    expect(await screen.findByRole("button", { name: "Opciones de cuenta de Eva 李" })).toBeVisible();
   });
 
   it("logout inside the private area removes identity and redirects to the implemented login route", async () => {
@@ -106,7 +124,7 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
       .mockResolvedValueOnce(Response.json({ balance: 0 }))
       .mockResolvedValueOnce(Response.json(emptyMembership))
       .mockResolvedValueOnce(Response.json({ csrfToken: "x".repeat(43) })).mockResolvedValueOnce(new Response(null, { status: 204 }));
-    vi.stubGlobal("fetch", fetch); page(); await screen.findByRole("heading", { name: "Hola, Eva 李." });
+    vi.stubGlobal("fetch", fetch); page(); await screen.findByRole("button", { name: "Opciones de cuenta de Eva 李" });
     const browser = userEvent.setup();
     await browser.click(screen.getByRole("button", { name: /Opciones de cuenta/u }));
     await browser.click(screen.getByRole("button", { name: "Cerrar sesión", exact: true }));
@@ -132,20 +150,60 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
     expect(fetch).not.toHaveBeenCalled(); expect(screen.queryByText(/Eva 李/u)).not.toBeInTheDocument();
   });
 
-  it("a new navigation to the same private URL hides the previous view until another check completes", async () => {
-    let resolveAgain;
-    const fetch = vi.fn().mockResolvedValueOnce(Response.json(authenticated))
-      .mockResolvedValueOnce(Response.json({ balance: 0 }))
-      .mockResolvedValueOnce(Response.json(emptyMembership))
-      .mockImplementationOnce(() => new Promise(resolve => { resolveAgain = resolve; })); vi.stubGlobal("fetch", fetch);
-    page(); await screen.findByRole("heading", { name: "Hola, Eva 李." });
+  it("keeps shared elements mounted across repeated personal navigation without another session request", async () => {
+    const fetch = vi.fn(async path => path === "/api/v1/auth/session" ? Response.json(authenticated) :
+      Response.json({ status: 500 }, { status: 500 }));
+    vi.stubGlobal("fetch", fetch); page();
+    await screen.findByRole("button", { name: "Opciones de cuenta de Eva 李" });
+    const browser = userEvent.setup(), header = screen.getByRole("banner");
+    const nav = screen.getByRole("navigation", { name: "Navegación de Mi cuenta" });
+    const title = screen.getByRole("heading", { name: "Resumen", level: 1 });
+    const eyebrow = screen.getByText("Área personal"), originalDocument = document;
+    for (const name of ["Perfil", "Membresía", "Créditos", "Reservas", "Resumen", "Perfil", "Resumen"]) {
+      await browser.click(within(nav).getByRole("link", { name, exact: true }));
+      await waitFor(() => expect(within(nav).getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page"));
+      expect(screen.getByRole("banner")).toBe(header);
+      expect(screen.getByRole("navigation", { name: "Navegación de Mi cuenta" })).toBe(nav);
+      expect(screen.getByRole("heading", { name, level: 1 })).toBe(title);
+      expect(screen.getByText("Área personal")).toBe(eyebrow);
+      expect(screen.getByRole("button", { name: "Opciones de cuenta de Eva 李" })).toBeVisible();
+      expect(document).toBe(originalDocument);
+    }
+    expect(fetch.mock.calls.filter(([path]) => path === "/api/v1/auth/session")).toHaveLength(1);
+  });
+
+  it("closes the compact navigation on Escape, outside interaction and route selection", async () => {
+    const fetch = vi.fn(async path => path === "/api/v1/auth/session" ? Response.json(authenticated) :
+      Response.json({ status: 500 }, { status: 500 }));
+    vi.stubGlobal("fetch", fetch); page();
+    const nav = await screen.findByRole("navigation", { name: "Navegación de Mi cuenta" });
+    const toggle = within(nav).getByLabelText("Sección de Mi cuenta: Resumen");
+    fireEvent.click(toggle); expect(toggle).toHaveAttribute("aria-expanded", "true");
+    fireEvent.keyDown(document, { key: "Escape" }); expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle); fireEvent.pointerDown(document.body); expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle); fireEvent.click(within(nav).getByRole("link", { name: "Perfil", exact: true }));
+    expect(screen.getByRole("heading", { name: "Perfil", level: 1 })).toBeVisible();
+    expect(within(nav).getByLabelText("Sección de Mi cuenta: Perfil")).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("rechecks after leaving the personal area and returning from a public page", async () => {
+    let resolveAgain, sessionReads = 0;
+    const fetch = vi.fn(async path => {
+      if (path === "/api/v1/auth/session") return ++sessionReads === 1 ? Response.json(authenticated) : new Promise(resolve => { resolveAgain = resolve; });
+      if (path === "/api/v1/credits/me") return Response.json({ balance: 0 });
+      if (path === "/api/v1/memberships/me") return Response.json(emptyMembership);
+      return Response.json({ items: [] });
+    });
+    vi.stubGlobal("fetch", fetch); page(); await screen.findByRole("button", { name: "Opciones de cuenta de Eva 李" });
     const browser = userEvent.setup();
-    await browser.click(screen.getByRole("button", { name: /Opciones de cuenta/u }));
+    await browser.click(within(screen.getByRole("banner")).getByRole("link", { name: "CafeRacer · Inicio" }));
+    await browser.click(await screen.findByRole("button", { name: /Opciones de cuenta/u }));
     await browser.click(within(screen.getByRole("banner")).getByRole("link", { name: "Mi cuenta" }));
-    expect(screen.queryByText(/Eva 李/u)).not.toBeInTheDocument();
-    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(4));
+    expect(screen.queryByRole("region", { name: "Resumen de Mi cuenta" })).not.toBeInTheDocument();
+    await waitFor(() => expect(resolveAgain).toBeTypeOf("function"));
     await act(async () => { resolveAgain(Response.json(anonymousSession)); });
     expect(await screen.findByRole("form", { name: "Inicio de sesión" })).toBeVisible();
+    expect(sessionReads).toBe(2);
   });
 
   it("an uncertain logout hides account data without claiming success or redirecting until the session is checked", async () => {
@@ -154,7 +212,7 @@ describe("IF-13 /cuenta entry with a fresh server decision", () => {
       .mockResolvedValueOnce(Response.json(emptyMembership))
       .mockResolvedValueOnce(Response.json({ csrfToken: "x".repeat(43) })).mockRejectedValueOnce(new TypeError("offline"))
       .mockResolvedValueOnce(Response.json(anonymousSession)); vi.stubGlobal("fetch", fetch);
-    page(); await screen.findByRole("heading", { name: "Hola, Eva 李." });
+    page(); await screen.findByRole("button", { name: "Opciones de cuenta de Eva 李" });
     const browser = userEvent.setup();
     await browser.click(screen.getByRole("button", { name: /Opciones de cuenta/u }));
     await browser.click(screen.getByRole("button", { name: "Cerrar sesión", exact: true }));

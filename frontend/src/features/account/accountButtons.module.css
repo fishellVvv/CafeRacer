@@ -1,0 +1,3 @@
+.button { composes: primary from '../../styles/actionButtons.module.css'; cursor: pointer; }
+.secondary { composes: secondary from '../../styles/actionButtons.module.css'; cursor: pointer; }
+.button:disabled, .secondary:disabled { opacity: 0.6; cursor: not-allowed; }

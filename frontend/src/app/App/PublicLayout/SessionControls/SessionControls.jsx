@@ -26,8 +26,9 @@ export default function SessionControls({ children, navigationOpen, accountOpen,
   const client = useQueryClient();
   // Cached account options can stay available while entry verification confirms the displayed identity.
   const sessionVersion = client.getQueryState(sessionKey)?.dataUpdateCount ?? 0;
-  const [entry, setEntry] = useState({ key: location.key, sessionVersion });
-  if (entry.key !== location.key) setEntry({ key: location.key, sessionVersion });
+  const entryKey = /^\/cuenta(?:\/|$)/i.test(location.pathname) ? "/cuenta" : location.key;
+  const [entry, setEntry] = useState({ key: entryKey, sessionVersion });
+  if (entry.key !== entryKey) setEntry({ key: entryKey, sessionVersion });
   const lock = useRef(false), request = useRef(null), message = useRef(null);
   const [pending, setPending] = useState(false), [feedback, setFeedback] = useState(null);
   useEffect(() => () => request.current?.abort(), []);
@@ -87,7 +88,7 @@ export default function SessionControls({ children, navigationOpen, accountOpen,
   }
 
   const user = session.authenticated ? session.data.user : null;
-  const showIdentity = !privateEntry || (entry.key === location.key && sessionVersion > entry.sessionVersion && !session.isFetching);
+  const showIdentity = !privateEntry || (entry.key === entryKey && sessionVersion > entry.sessionVersion && !session.isFetching);
   const name = showIdentity ? user?.name.trim() : null;
   const canManage = ["establishment_manager", "general_administrator"].includes(user?.administrativeRole);
 

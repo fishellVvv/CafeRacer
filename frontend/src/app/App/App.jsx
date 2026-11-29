@@ -2,6 +2,7 @@ import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import { Routes, useLocation, useNavigate, useNavigationType } from "react-router";
 import { routeElements } from "./routeElements.jsx";
 import { AuthBackground } from "./authBackground.js";
+import PageLoading from "./PageLoading/PageLoading.jsx";
 
 const LoginPage = lazy(() => import("../../features/auth/LoginPage/LoginPage.jsx"));
 const RegistrationPage = lazy(() => import("../../features/auth/RegistrationPage/RegistrationPage.jsx"));
@@ -41,7 +42,7 @@ export default function App() {
       onClickCapture={event => { if (publicPath.test(location.pathname)) opener.current = event.target.closest("a, button"); }}>
       <AuthBackground.Provider value={auth}><Routes location={auth ? background : location}>{routeElements()}</Routes></AuthBackground.Provider>
     </div>
-    {auth && <Suspense fallback={<p role="status">Cargando página…</p>}>{isLogin
+    {auth && <Suspense fallback={<PageLoading overBackground />}>{isLogin
       ? <LoginPage modal onClose={close} onSwitch={switchPage} returnSearch={location.search} />
       : <RegistrationPage modal onClose={close} onSwitch={switchPage} />}</Suspense>}
   </>;

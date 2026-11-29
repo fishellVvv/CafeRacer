@@ -334,6 +334,8 @@ La preparación posterior de [Sevilla](10_bitacora_de_desarrollo.md#datos-de-dem
 
 Después de la segunda entrega parcial se integra la optimización de Próximas actividades en `b16253e` y se incorpora el procesamiento WebP de I06.1. La [revisión posterior](10_bitacora_de_desarrollo.md#revisión-posterior-a-la-segunda-entrega-parcial) recoge la regresión local y la verificación de la migración en pruebas y Development. La actualización productiva permanece pendiente. Se conservan las estimaciones y la planificación inicial.
 
+El [refinamiento de IF-13–IF-17](10_bitacora_de_desarrollo.md#revisión-del-área-personal-if-13if-17) actualiza la presentación y la navegación del área personal sobre los alcances de I02, I04 e I05 ya registrados. Se conservan las estimaciones iniciales y los límites de integración, accesibilidad y despliegue indicados en su evidencia; no se atribuye dedicación real adicional sin registro acreditado.
+
 ### 7.3. Riesgos y tratamiento de desviaciones
 
 La interdependencia de membresías, créditos y reservas, la concurrencia, la autorización y la infraestructura pueden alterar el esfuerzo previsto. La documentación y el cierre académico también requieren coordinación con la implementación.

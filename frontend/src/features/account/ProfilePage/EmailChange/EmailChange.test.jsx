@@ -43,7 +43,7 @@ describe("IF-14 email change with controlled HTTP", () => {
     expect(screen.queryByRole("form", { name: "Editar perfil" })).not.toBeInTheDocument();
     expect(screen.getByLabelText("Contraseña actual")).toHaveAttribute("type", "password");
     expect(screen.getByLabelText("Contraseña actual")).toHaveAttribute("autocomplete", "current-password");
-    await userEvent.setup().click(screen.getByRole("button", { name: "Cancelar cambio de correo" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Cerrar ventana" }));
     expect(screen.getByRole("button", { name: "Cambiar correo electrónico" })).toHaveFocus();
     expect(screen.getByRole("button", { name: "Editar perfil" })).toBeEnabled(); expect(fetch).toHaveBeenCalledTimes(2);
   });
@@ -180,6 +180,9 @@ describe("IF-14 email change with controlled HTTP", () => {
       .mockImplementationOnce(() => new Promise(resolve => { resolveLate = resolve; }));
     client.setQueryData(["private", "cached"], "old-private-marker");
     await fill(); submit(); await waitFor(() => expect(resolveLate).toBeTypeOf("function"));
+    expect(screen.getByRole("button", { name: "Cerrar ventana" })).toBeDisabled();
+    fireEvent(screen.getByRole("dialog", { name: "Cambiar correo electrónico" }), new Event("cancel", { cancelable: true }));
+    expect(screen.getByRole("dialog", { name: "Cambiar correo electrónico" })).toBeVisible();
     view.unmount(); await waitFor(() => expect(client.getQueryData(sessionKey) ?? null).toBeNull());
     await act(async () => { resolveLate(changed()); });
     expect(client.getQueryData(profileKey(user.id))).toBeUndefined(); expect(client.getQueryData(sessionKey) ?? null).toBeNull();

@@ -3,6 +3,8 @@ import { useCredentialChange } from "../useCredentialChange.js";
 import { changeEmail, validateEmailChange } from "./email-change.js";
 import formStyles from "../ProfilePage.module.css";
 import styles from "./EmailChange.module.css";
+import AccountDialog from "../../AccountDialog.jsx";
+import layout from "../../actionLayout.module.css";
 
 const fields = [
   { name: "newEmail", label: "Nuevo correo electrónico", type: "email", autoComplete: "email" },
@@ -14,6 +16,7 @@ export default function EmailChange({ profile, disabled, onActiveChange, beginSe
   const [open, setOpen] = useState(false), [feedback, setFeedback] = useState(null), [errors, setErrors] = useState({});
   const form = useRef(null), message = useRef(null), toggle = useRef(null);
   const opened = useRef(false);
+  const close = () => { setOpen(false); setErrors({}); setFeedback(null); onActiveChange(false); };
   useLayoutEffect(() => {
     const first = fields.find(field => errors[field.name]);
     if (first) form.current?.elements.namedItem(first.name)?.focus();
@@ -49,14 +52,15 @@ export default function EmailChange({ profile, disabled, onActiveChange, beginSe
     }
   }
 
-  return <section className={styles.section} aria-labelledby="email-change-title">
-    <h3 id="email-change-title" className={styles.title}>Correo electrónico</h3>
-    <p>{profile.email}</p>
-    <p className={formStyles.hint}>El correo electrónico no se modifica en el formulario de datos personales.</p>
-    {!open ? <button ref={toggle} className={formStyles.secondary} disabled={disabled} type="button"
-      onClick={() => { setOpen(true); onActiveChange(true); }}>Cambiar correo electrónico</button>
-      : <form ref={form} noValidate aria-label="Cambiar correo electrónico" aria-busy={pending} onSubmit={submit}>
-        <p className={formStyles.hint}>Después del cambio se cerrarán todas tus sesiones. Tendrás que acceder con el nuevo correo.</p>
+  return <section className={`${styles.section} ${formStyles.credentialCard}`} aria-labelledby="email-change-title">
+    <div className={`${layout.row} ${formStyles.credentialRow}`}><div className={layout.body}>
+    <h2 id="email-change-title" className={styles.title}>Correo electrónico</h2>
+    <p className={formStyles.credentialText}>{profile.email}</p>
+    </div><button ref={toggle} className={`${formStyles.secondary} ${layout.action}`} disabled={disabled || open} type="button" aria-label="Cambiar correo electrónico"
+      onClick={() => { setOpen(true); onActiveChange(true); }}>Cambiar</button>
+    </div>
+    {open && <AccountDialog title="Cambiar correo electrónico" titleId="email-dialog-title" opener={toggle} pending={pending} onClose={close}>
+      <form ref={form} noValidate aria-label="Cambiar correo electrónico" aria-busy={pending} onSubmit={submit}>
         {feedback && <p ref={message} role="alert" tabIndex={-1} className={formStyles.error}>{feedback}</p>}
         <fieldset className={formStyles.fields} disabled={pending}>
           <legend className={formStyles.legend}>Cambio de correo electrónico</legend>
@@ -67,12 +71,11 @@ export default function EmailChange({ profile, disabled, onActiveChange, beginSe
             {errors[field.name] && <p id={"email-change-" + field.name + "-error"} className={formStyles.fieldError}>{errors[field.name]}</p>}
           </div>)}
         </fieldset>
+        <div className={formStyles.notes}><p>Después del cambio se cerrarán todas tus sesiones. Tendrás que acceder con el nuevo correo.</p></div>
         <div className={formStyles.actions}>
-          <button className={formStyles.button} type="submit" disabled={pending}>Confirmar cambio de correo</button>
-          <button className={formStyles.secondary} type="button" disabled={pending}
-            onClick={() => { setOpen(false); setErrors({}); setFeedback(null); onActiveChange(false); }}>Cancelar cambio de correo</button>
+          <button className={formStyles.button} type="submit" disabled={pending}>Confirmar</button>
         </div>
         {pending && <p role="status">Cambiando el correo electrónico…</p>}
-      </form>}
+      </form></AccountDialog>}
   </section>;
 }

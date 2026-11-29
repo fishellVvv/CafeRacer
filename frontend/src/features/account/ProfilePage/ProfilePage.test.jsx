@@ -14,7 +14,12 @@ const token = "x".repeat(43);
 let client;
 beforeEach(() => { client = new QueryClient(); window.history.replaceState(null, "", "/cuenta/perfil"); });
 afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); });
-const page = () => render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
+const page = () => {
+  const originalFetch = globalThis.fetch;
+  vi.stubGlobal("fetch", (path, options) => path === "/api/v1/me/reservations?page=1&pageSize=100"
+    ? Promise.resolve(Response.json({ items: [], pagination: { page: 1, pageSize: 100, hasNextPage: false } })) : originalFetch(path, options));
+  return render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
+};
 const problem = (status, errors = []) => Response.json({ status, title: "private-marker", detail: "SELECT private-marker", errors },
   { status, headers: { "Content-Type": "application/problem+json" } });
 function http() {
@@ -28,6 +33,32 @@ async function edit(name = "Ángela 李") {
 const save = () => fireEvent.submit(screen.getByRole("form", { name: "Editar perfil" }));
 
 describe("IF-14 private profile with controlled HTTP", () => {
+  it("opens one profile dialog at a time and restores focus on close or Escape", async () => {
+    http(); page();
+    const browser = userEvent.setup();
+    const editButton = await screen.findByRole("button", { name: "Editar perfil" });
+    await browser.click(editButton);
+    expect(screen.getByRole("dialog", { name: "Editar perfil" })).toBeVisible();
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(screen.getByLabelText("Nombre")).toHaveFocus();
+    await browser.click(screen.getByRole("button", { name: "Cerrar ventana" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(editButton).toHaveFocus();
+    const emailButton = screen.getByRole("button", { name: "Cambiar correo electrónico" });
+    await browser.click(emailButton);
+    const emailDialog = screen.getByRole("dialog", { name: "Cambiar correo electrónico" });
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    fireEvent(emailDialog, new Event("cancel", { cancelable: true }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(emailButton).toHaveFocus();
+    const passwordButton = screen.getByRole("button", { name: "Cambiar contraseña" });
+    await browser.click(passwordButton);
+    expect(screen.getByRole("dialog", { name: "Cambiar contraseña" })).toBeVisible();
+    await browser.click(screen.getByRole("button", { name: "Cerrar ventana" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(passwordButton).toHaveFocus();
+  });
+
   it("shares the account boundary, makes just one session request, and waits before requesting or exposing the profile", async () => {
     let resolveSession;
     client.setQueryData(sessionKey, authenticated); client.setQueryData(profileKey(user.id), profile);
@@ -88,14 +119,14 @@ describe("IF-14 private profile with controlled HTTP", () => {
     expect(client.getMutationCache().getAll()).toHaveLength(0);
     fetch.mockResolvedValueOnce(Response.json({ authenticated: true, user: { ...user, name: updated.name } }));
     await userEvent.setup().click(screen.getByRole("link", { name: "Resumen" }));
-    expect(await screen.findByRole("heading", { name: "Hola, Ángela 李." })).toBeVisible();
+    expect(await screen.findByRole("button", { name: "Opciones de cuenta de Ángela 李" })).toBeVisible();
   });
 
   it("rejects a changed invalid phone before sending a request", async () => {
     const fetch = vi.fn(async path => path === "/api/v1/users/me" ? Response.json(profile) : Response.json({ authenticated: true, user }));
     vi.stubGlobal("fetch", fetch); page(); await edit();
     fireEvent.change(screen.getByLabelText("Teléfono"), { target: { value: "123-4567" } });
-    await userEvent.setup().click(screen.getByRole("button", { name: "Guardar cambios" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Guardar" }));
     expect(screen.getByLabelText("Teléfono")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByLabelText("Teléfono")).toHaveAccessibleDescription(/7 y 15 dígitos/u);
     expect(fetch.mock.calls.some(([, options]) => options?.method === "PATCH")).toBe(false);
@@ -114,7 +145,7 @@ describe("IF-14 private profile with controlled HTTP", () => {
   it("cancels editing and refuses an empty change without CSRF or PATCH", async () => {
     const fetch = http(); page(); await edit(profile.name); save();
     expect(await screen.findByRole("alert")).toHaveTextContent("Modifica al menos un campo");
-    await userEvent.setup().click(screen.getByRole("button", { name: "Cancelar" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Cerrar ventana" }));
     expect(await screen.findByRole("button", { name: "Editar perfil" })).toHaveFocus(); expect(fetch).toHaveBeenCalledTimes(2);
   });
 
@@ -122,7 +153,7 @@ describe("IF-14 private profile with controlled HTTP", () => {
     const fetch = http().mockResolvedValueOnce(Response.json({ csrfToken: token }))
       .mockResolvedValueOnce(problem(422, [{ source: "body", field: "/phone", code: "invalid_value" }]));
     page(); await edit(); save(); expect(await screen.findByRole("alert")).toHaveTextContent("servidor ha rechazado");
-    expect(screen.getByLabelText("Teléfono")).toHaveFocus(); expect(screen.getByLabelText("Nombre")).toHaveValue("Ángela 李");
+    await waitFor(() => expect(screen.getByLabelText("Teléfono")).toHaveFocus()); expect(screen.getByLabelText("Nombre")).toHaveValue("Ángela 李");
     expect(screen.queryByText(/private-marker/u)).not.toBeInTheDocument(); expect(fetch).toHaveBeenCalledTimes(4);
   });
 
@@ -150,7 +181,7 @@ describe("IF-14 private profile with controlled HTTP", () => {
     else fetch.mockResolvedValueOnce(fault === "500" ? problem(500) : Response.json({ secret: "private-marker" }));
     fetch.mockResolvedValueOnce(Response.json({ ...profile, name: "Ángela 李" }));
     page(); await edit(); save(); expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido confirmar el guardado");
-    expect(screen.queryByRole("button", { name: "Guardar cambios" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Guardar" })).not.toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar datos" }));
     expect(await screen.findByText("Datos comprobados con el servidor.")).toBeVisible();
     expect(within(screen.getByRole("main")).getByText("Ángela 李")).toBeVisible(); expect(client.getQueryData(sessionKey).user.name).toBe("Ángela 李");
@@ -173,7 +204,7 @@ describe("IF-14 private profile with controlled HTTP", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar datos" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido consultar tu perfil");
     expect(screen.queryByRole("button", { name: "Editar perfil" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Guardar cambios" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Guardar" })).not.toBeInTheDocument();
     expect(fetch.mock.calls.filter(([, options]) => options.method === "PATCH")).toHaveLength(1);
   });
 

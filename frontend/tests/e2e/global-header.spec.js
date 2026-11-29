@@ -84,7 +84,7 @@ test("centra la navegación pública en escritorio y mantiene el registro accesi
   await expect(footer.getByRole("button", { name: "Contacto" })).toBeVisible();
   await expect(footer.getByRole("button", { name: "Privacidad" })).toBeVisible();
   await login.click();
-  await expect(page.getByRole("main").getByRole("link", { name: "Regístrate" })).toHaveAttribute("href", "/registro");
+  await expect(page.getByRole("dialog", { name: "Iniciar sesión" }).getByRole("link", { name: "Regístrate" })).toHaveAttribute("href", "/registro");
 
   await page.setViewportSize({ width: 390, height: 740 });
   await page.goto("/");
@@ -102,9 +102,10 @@ test("centra la navegación pública en escritorio y mantiene el registro accesi
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await menu.click();
   await login.click();
-  await expect(page).toHaveURL(/\/iniciar-sesion$/u);
-  await page.getByRole("main").getByRole("link", { name: "Regístrate" }).click();
-  await expect(page).toHaveURL(/\/registro$/u);
+  await expect(page).toHaveURL(/\/establecimientos$/u);
+  await page.getByRole("dialog", { name: "Iniciar sesión" }).getByRole("link", { name: "Regístrate" }).click();
+  await expect(page.getByRole("dialog", { name: "Crear una cuenta" })).toBeVisible();
+  await expect(page).toHaveURL(/\/establecimientos$/u);
 });
 
 test("superpone la navegación móvil bajo la cabecera persistente y conserva el teclado", async ({ page }) => {
@@ -113,6 +114,7 @@ test("superpone la navegación móvil bajo la cabecera persistente y conserva el
   await page.route("**/api/v1/routes", route => route.fulfill({ json: { items: [] } }));
   await page.route("**/api/v1/credits/me", route => route.fulfill({ json: { balance: 0 } }));
   await page.route("**/api/v1/memberships/me", route => route.fulfill({ json: { membership: null, pendingRequest: null } }));
+  await page.route("**/api/v1/me/reservations?*", route => route.fulfill({ json: { items: [], pagination: { hasNextPage: false } } }));
   await page.goto("/");
   const header = page.getByRole("banner");
   const menu = header.getByRole("button", { name: "Menú principal" });

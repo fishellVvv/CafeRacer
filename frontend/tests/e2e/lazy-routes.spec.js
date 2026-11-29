@@ -20,7 +20,7 @@ for (const width of [1440, 390]) {
     await expect(navigation).toBeVisible();
     await navigation.getByRole("link", { name: "Rutas" }).click();
     await expect(page).toHaveURL(/\/rutas$/);
-    await expect(page.getByRole("heading", { name: "Nuestras rutas" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Rutas para disfrutar" })).toBeVisible();
     await page.reload();
     await expect(page.locator("main")).not.toBeEmpty();
     await page.goto("/admin/establecimientos");
@@ -41,7 +41,7 @@ test("recupera la carga de un módulo tras un fallo de red", async ({ page }) =>
   await page.unroute("**/assets/RoutesPage-*.js");
   await page.getByRole("button", { name: "Recargar página" }).click();
   await expect(page.getByRole("alert")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Nuestras rutas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Rutas para disfrutar" })).toBeVisible();
   await expect(page).toHaveURL(/\/rutas$/);
 });
 
@@ -53,5 +53,5 @@ test("muestra el estado de carga durante la descarga de una página", async ({ p
   await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Rutas" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Cargando página…" })).toBeVisible();
   release();
-  await expect(page.getByRole("heading", { name: "Nuestras rutas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Rutas para disfrutar" })).toBeVisible();
 });

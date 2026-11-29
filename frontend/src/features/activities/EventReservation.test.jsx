@@ -76,7 +76,7 @@ it("consulta el perfil y conserva el resultado incierto sin repetir POST", async
   } });
   await user.click(await screen.findByRole("button", { name: "Reservar una plaza" })); await user.click(screen.getByRole("button", { name: "Confirmar una plaza" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("resultado es incierto"); await user.click(screen.getByRole("link", { name: "Comprobar mis reservas" }));
-  expect(await screen.findByRole("heading", { name: "Mis reservas" })).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Reservas", level: 1 })).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Volver al evento de prueba" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("sigue siendo incierto");
   expect(screen.queryByRole("button", { name: "Confirmar una plaza" })).not.toBeInTheDocument();
