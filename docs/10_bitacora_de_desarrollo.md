@@ -985,3 +985,9 @@ La revisión final corrige las expectativas de las pruebas afectadas por el redi
 La ejecución completa del frontend con dos procesos finaliza con 1148 pruebas superadas y 39 omitidas. El backend registra 319 pruebas superadas y 611 omitidas. ESLint de ambos espacios y la compilación del frontend finalizan correctamente.
 
 Se mantienen los avisos de sincronización de React, navegación de React Router y PostCSS observados durante las comprobaciones. No se han ejecutado las integraciones con PostgreSQL. Queda pendiente confirmar el resultado de CI tras la publicación del commit.
+
+### Corrección de notificaciones al cerrar un modal
+
+Se corrige una condición de carrera del sistema compartido de notificaciones que podía intentar abrir un popover en un elemento desconectado al cerrar el modal de origen. El portal utiliza un diálogo conectado y abierto cuando está disponible, y la apertura del popover exige que su elemento siga conectado. Se añade una prueba de regresión para notificar y cerrar el diálogo en la misma actualización.
+
+El autor comunica una verificación manual satisfactoria mediante la edición del perfil y 98 pruebas automatizadas superadas en cinco suites, sin fallos. Estos resultados se registran como evidencia comunicada; no se han repetido pruebas en esta actualización documental.

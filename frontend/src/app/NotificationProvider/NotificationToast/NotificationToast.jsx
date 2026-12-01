@@ -20,9 +20,9 @@ export default function NotificationToast({ notification, onDismiss, container =
 
   useLayoutEffect(() => {
     const element = viewport.current;
-    if (!element?.showPopover || !visible) return;
+    if (!element?.isConnected || !element.showPopover || !visible) return;
     element.showPopover();
-    return () => { if (element.matches(":popover-open")) element.hidePopover(); };
+    return () => { if (element.isConnected && element.matches(":popover-open")) element.hidePopover(); };
   }, [visible, container]);
 
   useEffect(() => {
@@ -58,5 +58,5 @@ export default function NotificationToast({ notification, onDismiss, container =
       </svg>
     </button>}
   </div>;
-  return container ? createPortal(content, container) : content;
+  return container?.isConnected && container.open ? createPortal(content, container) : content;
 }

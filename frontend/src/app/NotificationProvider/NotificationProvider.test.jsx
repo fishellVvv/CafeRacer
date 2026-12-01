@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import NotificationProvider from "./NotificationProvider.jsx";
@@ -92,5 +93,33 @@ describe("transient and persistent notifications", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Éxito confirmado.");
     advance(2000);
     expect(screen.getByRole("status").closest("[data-closing]")).not.toBeNull();
+  });
+
+  it("keeps a notification connected when its dialog closes in the same update", async () => {
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "showPopover");
+    const show = vi.fn(function () {
+      if (!this.isConnected) throw new DOMException("Disconnected popover", "InvalidStateError");
+    });
+    Object.defineProperty(HTMLElement.prototype, "showPopover", { configurable: true, value: show });
+    function DialogAction() {
+      const [open, setOpen] = useState(true);
+      const notify = useNotification();
+      return open && <dialog open aria-label="Edición"><button onClick={() => {
+        notify({ type: "success", message: "Cambios guardados." }); setOpen(false);
+      }}>Guardar y cerrar</button></dialog>;
+    }
+    try {
+      render(<NotificationProvider><DialogAction /></NotificationProvider>);
+      fireEvent.click(screen.getByRole("button", { name: "Guardar y cerrar" }));
+      await act(async () => {});
+      expect(screen.queryByRole("dialog", { name: "Edición" })).not.toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent("Cambios guardados.");
+      expect(screen.getByRole("status").isConnected).toBe(true);
+      expect(screen.getAllByText("Cambios guardados.")).toHaveLength(1);
+      expect(show).toHaveBeenCalled();
+    } finally {
+      if (original) Object.defineProperty(HTMLElement.prototype, "showPopover", original);
+      else delete HTMLElement.prototype.showPopover;
+    }
   });
 });
