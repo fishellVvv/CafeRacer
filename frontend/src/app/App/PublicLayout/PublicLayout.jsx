@@ -8,6 +8,7 @@ import SessionControls from "./SessionControls/SessionControls.jsx";
 import { AuthBackground } from "../authBackground.js";
 const LoginPage = lazy(() => import("../../../features/auth/LoginPage/LoginPage.jsx"));
 const RegistrationPage = lazy(() => import("../../../features/auth/RegistrationPage/RegistrationPage.jsx"));
+const EstablishmentSelector = lazy(() => import("../../../features/management/EstablishmentDashboardPage/EstablishmentSelector.jsx"));
 
 const privateTitles = [
   [/^\/registro\/?$/i, "Crear cuenta"],
@@ -85,6 +86,7 @@ export default function PublicLayout() {
   const [routeKey, setRouteKey] = useState(location.key);
   const [disclosure, setDisclosure] = useState(null);
   const [login, setLogin] = useState(null);
+  const [management, setManagement] = useState(null);
   const openPanel = disclosure?.panel;
   const navigationOpen = openPanel === "navigation";
 
@@ -92,6 +94,7 @@ export default function PublicLayout() {
     setRouteKey(location.key);
     setDisclosure(null);
     setLogin(null);
+    setManagement(null);
   }
 
   useLayoutEffect(() => {
@@ -185,6 +188,10 @@ export default function PublicLayout() {
             </svg>
           </button>
           <SessionControls
+            onOpenManagement={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault(); setManagement(header.current?.querySelector('[aria-controls="opciones-cuenta"]') ?? event.currentTarget); setDisclosure(null);
+            }}
             onOpenLogin={(event) => {
               if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || location.pathname === "/iniciar-sesion") return;
               event.preventDefault();
@@ -229,7 +236,7 @@ export default function PublicLayout() {
         tabIndex={-1}
         className={styles.content}
       >
-        <LazyRouteBoundary key={`${authBackground ? "background:" : "page:"}${/^\/cuenta(?:\/|$)/iu.test(location.pathname) ? "/cuenta" : /^\/merchandising(?:\/[^/]+)?\/?$/u.test(location.pathname) ? "/merchandising" : location.pathname}`}>
+        <LazyRouteBoundary key={`${authBackground ? "background:" : "page:"}${/^\/(cuenta|admin)(?:\/|$)/iu.exec(location.pathname)?.[0].replace(/\/$/u, "") ?? (location.pathname.match(/^\/gestion\/establecimientos\/[^/]+/iu)?.[0] ?? (/^\/merchandising(?:\/[^/]+)?\/?$/u.test(location.pathname) ? "/merchandising" : location.pathname))}`}>
           <Suspense fallback={<PageLoading />}>
             <Outlet />
           </Suspense>
@@ -238,6 +245,7 @@ export default function PublicLayout() {
       {login && <Suspense fallback={null}>{login.type === "login"
         ? <LoginPage modal opener={login.opener} onClose={() => setLogin(null)} onSwitch={type => setLogin(current => type === "registration" && /^\/registro\/?$/i.test(location.pathname) ? null : { ...current, type })} />
         : <RegistrationPage modal opener={login.opener} onClose={() => setLogin(null)} onSwitch={type => setLogin(current => type === "registration" && /^\/registro\/?$/i.test(location.pathname) ? null : { ...current, type })} />}</Suspense>}
+      {management && <Suspense fallback={null}><EstablishmentSelector opener={management} onClose={() => setManagement(null)} /></Suspense>}
       <footer className={styles.footer}>
         <div className={styles.bar}>
           <Link

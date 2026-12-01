@@ -1,0 +1,7 @@
+.occupancy { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); min-inline-size: 0; }
+.rail { display: block; flex: 0 1 120px; inline-size: min(120px, 100%); max-inline-size: 100%; block-size: 12px; overflow: hidden; background: var(--palette-steel-800); }
+.segments { display: flex; gap: 2px; inline-size: 100%; block-size: 100%; background: var(--color-body); }
+.segments > span { flex: 1 1 0; min-inline-size: 5px; }
+.occupied, .progress { background: var(--color-accent); }
+.available { background: var(--palette-steel-800); }
+.progress { display: block; block-size: 100%; }

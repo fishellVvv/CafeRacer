@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { registerUser, validateRegistration } from "./registration.js";
 import { getCsrf } from "../auth.js";
 import styles from "../AuthForm.module.css";
@@ -7,6 +7,7 @@ import pageStyles from "./RegistrationPage.module.css";
 import AuthDialog from "../AuthDialog/AuthDialog.jsx";
 import { switchAuth } from "../AuthDialog/switchAuth.js";
 import authStyles from "../AuthDialog/AuthDialog.module.css";
+import { useNotification } from "../../../app/NotificationProvider/useNotification.js";
 
 const fields = [
   { name: "name", label: "Nombre", type: "text", autoComplete: "given-name", placeholder: "Introduce tu nombre" },
@@ -17,6 +18,8 @@ const fields = [
 ];
 
 export default function RegistrationPage({ modal = false, opener, onClose, onSwitch }) {
+  const navigate = useNavigate(), location = useLocation();
+  const notify = useNotification();
   const form = useRef(null), message = useRef(null), request = useRef(null), sending = useRef(false);
   const outcomeLocked = useRef(false);
   const [pending, setPending] = useState(false);
@@ -54,7 +57,9 @@ export default function RegistrationPage({ modal = false, opener, onClose, onSwi
       if (controller.signal.aborted) return;
       outcomeLocked.current = true;
       form.current.reset();
-      setFeedback({ kind: "success", text: "Tu cuenta se ha creado correctamente. Todavía no has iniciado sesión." });
+      notify?.({ type: "success", message: "Tu cuenta se ha creado correctamente. Todavía no has iniciado sesión." });
+      if (onSwitch) onSwitch("login");
+      else navigate({ pathname: "/iniciar-sesion", search: location.search }, { replace: true, state: location.state });
     } catch (error) {
       if (controller.signal.aborted) return;
       if (error.uncertain) {
@@ -79,20 +84,15 @@ export default function RegistrationPage({ modal = false, opener, onClose, onSwi
     }
   }
 
-  const success = feedback?.kind === "success";
   return <AuthDialog modal={modal} opener={opener} onClose={onClose} pending={pending}
     title="Crear una cuenta" titleId="registration-title" closeLabel="Cerrar registro">
       <div>
-        {feedback && <div ref={message} tabIndex={-1} role={success ? "status" : "alert"}
-          className={`${styles.message} ${success ? styles.success : styles.error}`}>
-          <h2 className={styles.messageTitle}>{success ? "Cuenta creada" : "Revisa el registro"}</h2>
+        {feedback && <div ref={message} tabIndex={-1} role="alert"
+          className={`${styles.message} ${styles.error}`}>
+          <h2 className={styles.messageTitle}>Revisa el registro</h2>
           <p>{feedback.text}</p>
         </div>}
-        {success ? <>
-          <Link className={authStyles.submit} to="/iniciar-sesion" onClick={event => switchAuth(event, onSwitch, "login")}>Iniciar sesión</Link>
-          <p className={styles.alternative}><Link to="/establecimientos">Explorar establecimientos</Link></p>
-        </>
-          : <form ref={form} onSubmit={submit} noValidate aria-label="Registro de usuario" aria-busy={pending}>
+        <form ref={form} onSubmit={submit} noValidate aria-label="Registro de usuario" aria-busy={pending}>
             <fieldset disabled={pending} className={`${styles.fields} ${pageStyles.fields}`}>
               <legend className={styles.legend}>Datos de registro</legend>
               {fields.map(field => <div key={field.name} className={`${authStyles.field} ${pageStyles.field}`}>
@@ -108,8 +108,8 @@ export default function RegistrationPage({ modal = false, opener, onClose, onSwi
             <button className={authStyles.submit} type="submit" disabled={pending || uncertain}>
               {pending ? "Enviando…" : "Crear cuenta"}
             </button>
-          </form>}
-        {!success && <p className={authStyles.alternative}>¿Ya tienes una cuenta? <Link className={authStyles.registration} to="/iniciar-sesion" onClick={event => switchAuth(event, onSwitch, "login")}>Iniciar sesión</Link></p>}
+          </form>
+        <p className={authStyles.alternative}>¿Ya tienes una cuenta? <Link className={authStyles.registration} to="/iniciar-sesion" onClick={event => switchAuth(event, onSwitch, "login")}>Iniciar sesión</Link></p>
       </div>
   </AuthDialog>;
 }

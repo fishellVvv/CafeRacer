@@ -4,9 +4,11 @@ import { getCsrf } from "../../../../auth/auth.js";
 import { sessionKey } from "../../../../auth/session.js";
 import { activateAccount, deactivateAccount, detailKey, detailOptions, roleLabels, updateAdministration, usersKey, validateAdministration } from "../../users.js";
 import styles from "../../../../workspace.module.css";
+import { useNotification } from "../../../../../app/NotificationProvider/useNotification.js";
 
 export default function UserAdministration({ actor, userId, onAccessError, onLockChange }) {
   const client = useQueryClient(), query = useQuery(detailOptions(actor.id, userId));
+  const notify = useNotification();
   const [draft, setDraft] = useState(null), [proposal, setProposal] = useState(null), [mode, setMode] = useState("editing");
   const [errors, setErrors] = useState({}), [feedback, setFeedback] = useState(null);
   const request = useRef(null), busy = useRef(false), form = useRef(null), message = useRef(null), heading = useRef(null), confirm = useRef(null);
@@ -63,7 +65,7 @@ export default function UserAdministration({ actor, userId, onAccessError, onLoc
       const updated = activating ? await activateAccount(userId, options) : deactivating ? await deactivateAccount(userId, options) : await updateAdministration(userId, proposal, options);
       if (!current()) return;
       updateCaches(updated); if (deactivating) invalidateRelated(); setDraft(null); setProposal(null); setMode("editing"); setErrors({});
-      setFeedback({ kind: "success", text: activating
+      notify?.({ type: "success", message: activating
         ? "Cuenta activada. La persona titular deberá iniciar sesión de nuevo; no se han restaurado reservas ni sesiones anteriores."
         : deactivating ? "Cuenta desactivada. Se han invalidado sus sesiones y cancelado las reservas futuras confirmadas con los reintegros correspondientes."
           : "Rol y asignación actualizados. Las sesiones anteriores de esta cuenta se han invalidado." });

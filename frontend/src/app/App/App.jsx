@@ -3,13 +3,16 @@ import { Routes, useLocation, useNavigate, useNavigationType } from "react-route
 import { routeElements } from "./routeElements.jsx";
 import { AuthBackground } from "./authBackground.js";
 import PageLoading from "./PageLoading/PageLoading.jsx";
+import NotificationProvider from "../NotificationProvider/NotificationProvider.jsx";
 
 const LoginPage = lazy(() => import("../../features/auth/LoginPage/LoginPage.jsx"));
 const RegistrationPage = lazy(() => import("../../features/auth/RegistrationPage/RegistrationPage.jsx"));
 const publicPath = /^(?:\/|\/establecimientos(?:\/[^/]+)?|\/rutas(?:\/[^/]+)?|\/agenda(?:\/(?:eventos|salidas)\/[^/]+)?|\/merchandising(?:\/[^/]+)?)\/?$/i;
 const home = { pathname: "/", search: "", hash: "", state: null, key: "default" };
 
-export default function App() {
+export default function App() { return <NotificationProvider><AppContent /></NotificationProvider>; }
+
+function AppContent() {
   const location = useLocation(), navigate = useNavigate();
   const [background, setBackground] = useState(home);
   const navigationType = useNavigationType(), previous = useRef(null), returnByBack = useRef(false), opener = useRef(null);
@@ -40,7 +43,7 @@ export default function App() {
   return <>
     <div inert={auth ? true : undefined} aria-hidden={auth ? "true" : undefined}
       onClickCapture={event => { if (publicPath.test(location.pathname)) opener.current = event.target.closest("a, button"); }}>
-      <AuthBackground.Provider value={auth}><Routes location={auth ? background : location}>{routeElements()}</Routes></AuthBackground.Provider>
+      <AuthBackground.Provider value={auth}><Routes location={auth ? background : location}>{routeElements({ notifications: false })}</Routes></AuthBackground.Provider>
     </div>
     {auth && <Suspense fallback={<PageLoading overBackground />}>{isLogin
       ? <LoginPage modal onClose={close} onSwitch={switchPage} returnSearch={location.search} />

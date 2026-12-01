@@ -98,9 +98,9 @@ Los cuerpos son estrictos, sin `id` o identificador de establecimiento impuestos
 
 ### API-151 · Consulta operativa
 
-`GET /api/v1/establishments/{id}/operational-info` exige gestor autenticado y activo con ese establecimiento asignado, o administrador general autenticado y activo en cualquier local. Devuelve `200 OK` con `OperationalInfo`, objeto de exactamente `openingHours`, `contactPhone`, `contactEmail`, `operationalNotices` y `services`.
+`GET /api/v1/establishments/{id}/operational-info` exige gestor autenticado y activo con ese establecimiento asignado, o administrador general autenticado y activo en cualquier local. Devuelve `200 OK` con `OperationalInfo`, objeto de exactamente `tradeName`, `openingHours`, `contactPhone`, `contactEmail`, `operationalNotices` y `services`.
 
-Los cuatro datos operativos son textos o `null`; `services` reutiliza el array de API-13/API-44, incluidos servicios disponibles y no disponibles. Sus nombres, descripciones y tipos se muestran para identificar los servicios existentes, sin conceder al gestor edición estructural. No se añaden columnas ni se expone el estado administrativo como campo editable de esta operación.
+`tradeName` es el nombre comercial no vacío, también para locales inactivos, y se proporciona solo como lectura. Los cuatro datos operativos son textos o `null`; `services` reutiliza el array de API-13/API-44, incluidos servicios disponibles y no disponibles. Sus nombres, descripciones y tipos se muestran para identificar los servicios existentes, sin conceder al gestor edición estructural. No se añaden columnas ni se expone el estado administrativo como campo editable de esta operación.
 
 ### API-152 · Edición operativa
 
@@ -575,6 +575,7 @@ Content-Type: application/json
 Cache-Control: no-store
 
 {
+  "tradeName": "Garaje del Este",
   "openingHours": "Lunes a viernes, de 10:00 a 20:00",
   "contactPhone": null,
   "contactEmail": "este@example.com",
@@ -634,6 +635,7 @@ Content-Type: application/json
 Cache-Control: no-store
 
 {
+  "tradeName": "Garaje del Este",
   "openingHours": "Lunes a sábado, de 10:00 a 20:00",
   "contactPhone": "+34 600 123 456",
   "contactEmail": "este@example.com",
@@ -1348,7 +1350,7 @@ Todos están **PENDIENTES DE IMPLEMENTACIÓN Y EJECUCIÓN**. Los resultados sigu
 | Catálogo común solo de lectura, vacío o con tipos ordenados, sin mantenimiento ni catálogo inicial aprobado | R05F03T02P03 como base; API-149; verificar la colección HTTP sin inferir pruebas específicas inexistentes |
 | Crear varios servicios del mismo tipo, con nombres repetidos o null, y mantener disponibles y no disponibles | R05F03T02P03/R05F04T01P04; API-13/API-44/API-150 y reglas del modelo |
 | Rechazar tipo inexistente, available ausente o no boolean, propiedades desconocidas y textos blancos | R05F03T01P03/R05F03T02P03 como base; API-147/API-150/API-160; 422 y errores con JSON Pointer |
-| Consulta y edición operativa del gestor asignado y del administrador general | R05F04T01P01/R05F04T01P02/R05F04T02P01/R05F04T03P01/R05F04T03P02; cinco propiedades de OperationalInfo |
+| Consulta y edición operativa del gestor asignado y del administrador general | R05F04T01P01/R05F04T01P02/R05F04T02P01/R05F04T03P01/R05F04T03P02; seis propiedades de OperationalInfo |
 | Gestor de otro local, identificador manipulado, usuario ordinario y gestor en administración rechazados | R05F03T01P04/R05F03T01P05/R05F03T02P05/R05F04T02P02–R05F04T02P04 y R05F05T03P04; 403 sin efectos |
 | Edición operativa rechaza estructura; disponibilidad solo cambia available y exige pertenencia | R05F04T01P04/R05F04T01P05/R05F04T02P03; servicio ajeno o inexistente produce 404 sin revelar el local real |
 | Falta de sesión o cuenta desactivada, permisos modificados durante la sesión y CSRF ausente o inválido | R02F06T02P01 y B02 como base; AT-17/AT-19 para 401/403 efectivos antes de mutaciones |

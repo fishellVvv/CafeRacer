@@ -77,6 +77,10 @@ Test important user flows, validation, role and ownership restrictions, business
 
 Choose a small, sufficient set of tests for each change. Reuse existing coverage instead of duplicating it. Run broader regression and E2E checks only when the change or a requested block closure warrants them. Do not routinely test remote infrastructure failures, uncertain commit acknowledgements or every hypothetical combination of faults.
 
+Group related tests where practical and run focused tests first when investigating a localized issue. Define browser and integration journeys beforehand; repeat them only when affected by subsequent changes. Store lengthy output in existing temporary results locations and inspect relevant failures and summaries instead of loading complete successful logs into context.
+
+When checks fail, group related failures, correct identified causes without changing tests merely to make them pass, and rerun affected checks. As a general limit, use two correction cycles per issue; if it persists, record its state and report it before further investigation. Clearly identify unresolved security, integrity or functional failures. Do not automatically start additional audits, browser checks or broad reviews after planned verification succeeds.
+
 Do not introduce custom verification frameworks, cryptographic snapshots of the entire schema, exhaustive permission matrices or tests of the test harness without a demonstrated need. A correct migration, focused structural/permission checks and relevant integration tests are normally sufficient. Existing helpers may be simplified or removed when their coverage is redundant, while preserving meaningful security and integrity checks.
 
 If an implementation requires disproportionate auxiliary code or significantly exceeds the requested scope, stop and explain the trade-off before proceeding.
@@ -92,6 +96,8 @@ Use `docs/03_requisitos_rftp.md` and `docs/04_casos_de_uso.md` as the main refer
 ## Working method
 
 Use bounded, verifiable changes within an iterative block: **definition → design → implementation → focused tests → review → block closure → user commit and publication**. Do not mix unrelated changes unless clearly necessary.
+
+Before a review, inspect pending Git changes, identify affected modules and behaviours, and select checks according to scope and risk. Reuse valid documentation, inspections and results. Extend the review only for a specific issue, affected dependency or explicit user request.
 
 ### DEVELOPMENT (default)
 
@@ -123,6 +129,7 @@ Use bounded, verifiable changes within an iterative block: **definition → desi
 - Preserve the checks necessary for security, authorization, relational integrity and migrations, proportionate to identifiable risks. Do not add exotic safeguards or exhaustive verification by default.
 - Reuse valid results for the same code state and relevant environment. Do not repeat costly checks unless changes, failures or unresolved risks invalidate their coverage; identify reused results accurately.
 - Keep test outputs disposable and distinguish real execution from mocks, historical results and unexecuted checks.
+- In the final review summary, briefly report changes, passed, failed and skipped checks, reused evidence, warnings, limitations, Git status and any remaining work.
 - The user controls staging, commits and publication under the Git policy below.
 
 ## Documentation rules
@@ -185,6 +192,8 @@ Use these conventions unless the current task explicitly requires otherwise:
 Keep the language clear, precise and concise.
 
 ## Technical expectations
+
+Reuse the existing frontend notification provider for transient operation results, including notifications shown while dialogs are open. Keep field validation, unresolved outcomes and messages needed to explain persistent restrictions in their original context; do not duplicate them as toasts.
 
 CafeRacer must demonstrate DAW-related competencies, so implementations should consider, when applicable:
 

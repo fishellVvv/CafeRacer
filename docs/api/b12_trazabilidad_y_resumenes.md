@@ -71,7 +71,7 @@ El objeto contiene exactamente `establishmentId`, `indicators`, `upcomingActivit
 
 Eventos, salidas y bloques cuentan cuando no están cancelados y su inicio es posterior al instante de referencia único de la respuesta, sin horizonte arbitrario. Las reservas cuentan cuando están confirmadas y la actividad o bloque correspondiente todavía no ha comenzado, en el ámbito del establecimiento responsable actual del recurso según API-234. No se excluyen actividades por no estar publicadas: es una vista de gestión.
 
-`upcomingActivities` contiene hasta cinco eventos y salidas futuros no cancelados, ordenados por `startsAt` ascendente, `type` ascendente y `id` numérico ascendente. Cada objeto tiene exactamente `type` (`event` o `ride`), `id`, `title`, `startsAt`, `publicationStatus` y `cancelled`. Se conservan los estados de publicación de API-B07 y `cancelled` es `false` para los elementos incluidos. `upcomingParkingBlocks` contiene hasta cinco bloques futuros no cancelados, ordenados por `startsAt` e `id` numérico ascendentes; cada objeto tiene exactamente `id`, `startsAt`, `endsAt` y `cancelled` (`false`). Son proyecciones mínimas para identificación y gestión, no afirmaciones adicionales sobre disponibilidad.
+`upcomingActivities` contiene hasta cinco eventos y salidas futuros no cancelados, ordenados por `startsAt` ascendente, `type` ascendente y `id` numérico ascendente. Cada objeto tiene exactamente `type` (`event` o `ride`), `id`, `title`, `startsAt`, `publicationStatus` y `cancelled`. Se conservan los estados de publicación de API-B07 y `cancelled` es `false` para los elementos incluidos. `upcomingParkingBlocks` contiene hasta cinco bloques futuros no cancelados, ordenados por `startsAt` e `id` numérico ascendentes; cada objeto tiene exactamente `id`, `startsAt`, `endsAt`, `cancelled` (`false`), `capacity`, `availablePlaces` y `creditCost`. La capacidad es un entero positivo, el coste un entero no negativo y las plazas disponibles se obtienen restando de la capacidad las reservas confirmadas del bloque, con el mismo criterio que Aparcamiento; están comprendidas entre cero y la capacidad. La disponibilidad se refiere al instante de la consulta y no garantiza una reserva posterior.
 
 ### API-285 · Dashboard de administración general
 
@@ -183,8 +183,8 @@ GET /api/v1/establishments/1/dashboard HTTP/1.1
     {"type": "ride", "id": "14", "title": "Salida", "startsAt": "2026-11-06T09:00:00Z", "publicationStatus": "withdrawn", "cancelled": false}
   ],
   "upcomingParkingBlocks": [
-    {"id": "20", "startsAt": "2026-11-04T12:00:00Z", "endsAt": "2026-11-04T14:00:00Z", "cancelled": false},
-    {"id": "21", "startsAt": "2026-11-06T10:00:00Z", "endsAt": "2026-11-06T12:00:00Z", "cancelled": false}
+    {"id": "20", "startsAt": "2026-11-04T12:00:00Z", "endsAt": "2026-11-04T14:00:00Z", "cancelled": false, "capacity": 10, "availablePlaces": 3, "creditCost": 0},
+    {"id": "21", "startsAt": "2026-11-06T10:00:00Z", "endsAt": "2026-11-06T12:00:00Z", "cancelled": false, "capacity": 8, "availablePlaces": 8, "creditCost": 2}
   ]
 }
 ```

@@ -6,7 +6,7 @@ import TransferForm from "./TransferForm/TransferForm.jsx";
 import styles from "../PromotionalCreditsPage.module.css";
 
 const numbers = new Intl.NumberFormat("es-ES");
-const dates = new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short" });
+const dates = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 export default function PromotionalCreditsPanel({ actor, establishmentId, onAccessError }) {
   const client = useQueryClient(), [page, setPage] = useState(1);
   const balance = useQuery(promotionalBalanceOptions(actor.id, establishmentId));
@@ -44,16 +44,16 @@ export default function PromotionalCreditsPanel({ actor, establishmentId, onAcce
             : <ul className={styles.movements} aria-label="Movimientos promocionales">
               {movements.data.items.map(item => <li key={item.id} className={styles.movement}>
                 <h3>{item.concept}</h3><p>{operationLabels[item.operationType]} · {item.direction === "credit" ? "Abono" : "Cargo"}</p>
-                <p><time dateTime={item.occurredAt}>{dates.format(new Date(item.occurredAt))}</time></p>
+                <p><time dateTime={item.occurredAt}>{dates.format(new Date(item.occurredAt)).replace(",", "")}</time></p>
                 <dl className={styles.details}><div><dt>Cantidad</dt><dd>{numbers.format(item.amount)} créditos</dd></div>
                   <div><dt>Saldo resultante</dt><dd>{numbers.format(item.balanceAfter)} créditos</dd></div></dl>
               </li>)}
             </ul>}
       <nav className={styles.actions} aria-label="Paginación del historial promocional">
-        <button type="button" className={styles.secondary} disabled={page === 1 || movements.isFetching} onClick={() => setPage(value => value - 1)}>Anterior</button>
+        <button type="button" className={styles.pageArrow} aria-label="Anterior" disabled={page === 1 || movements.isFetching} onClick={() => setPage(value => value - 1)}>&lt;</button>
         <span role="status">Página {page}</span>
-        <button type="button" className={styles.secondary} disabled={movements.isFetching || movements.isError || !movements.data?.pagination.hasNextPage}
-          onClick={() => setPage(value => value + 1)}>Siguiente</button>
+        <button type="button" className={styles.pageArrow} aria-label="Siguiente" disabled={movements.isFetching || movements.isError || !movements.data?.pagination.hasNextPage}
+          onClick={() => setPage(value => value + 1)}>&gt;</button>
       </nav>
     </section>
   </div>;

@@ -60,20 +60,46 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("confirms registration without login, navigation, cached credentials or persistent application storage", async () => {
+  it("confirms registration and opens login without authentication or stored credentials", async () => {
     const setItem = vi.spyOn(Storage.prototype, "setItem");
     const fetch = vi.fn().mockResolvedValueOnce(mockCsrf()).mockResolvedValueOnce(Response.json({ id: "25" }, { status: 201 }));
     vi.stubGlobal("fetch", fetch); page(); await fill(); await submit();
-    expect(await screen.findByRole("heading", { name: "Cuenta creada" })).toBeVisible();
-    expect(screen.getByRole("status")).toHaveTextContent("Todavía no has iniciado sesión");
-    expect(screen.getByRole("status")).toHaveFocus();
-    expect(screen.queryByRole("form")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Explorar establecimientos" })).toHaveAttribute("href", "/establecimientos");
-    expect(window.location.pathname).toBe("/registro");
+    const login = await screen.findByRole("dialog", { name: "Iniciar sesión" });
+    expect(within(login).getByText(/Todavía no has iniciado sesión/u)).toBeVisible();
+    expect(screen.queryByRole("form", { name: "Registro de usuario" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Explorar establecimientos" })).not.toBeInTheDocument();
+    expect(window.location.pathname).toBe("/iniciar-sesion");
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/csrf", "/api/v1/users"]);
     expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual(values);
     expect(client.getMutationCache().getAll()).toHaveLength(0); expect(client.getQueryCache().getAll().map(query => query.queryKey)).toEqual([["activities", "list", "all"], ["auth", "session"]]);
     expect(setItem).not.toHaveBeenCalled();
+  });
+
+  it("preserves returnTo and the public background after direct registration", async () => {
+    window.history.replaceState(null, "", "/registro?returnTo=%2Faparcamiento");
+    const fetch = vi.fn().mockResolvedValueOnce(mockCsrf()).mockResolvedValueOnce(Response.json({ id: "25" }, { status: 201 }));
+    vi.stubGlobal("fetch", fetch); page(); await fill(); await submit();
+    const login = await screen.findByRole("dialog", { name: "Iniciar sesión" });
+    expect(within(login).getByText(/Tu cuenta se ha creado correctamente/u)).toBeVisible();
+    expect(new URLSearchParams(window.location.search).get("returnTo")).toBe("/aparcamiento");
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/csrf", "/api/v1/users"]);
+    await userEvent.setup().click(within(login).getByRole("button", { name: "Cerrar inicio de sesión" }));
+    expect(window.location.pathname).toBe("/");
+  });
+
+  it("returns to contextual login after registration from the header", async () => {
+    window.history.replaceState(null, "", "/establecimientos");
+    vi.stubGlobal("fetch", vi.fn(async path => path === "/api/v1/auth/csrf" ? mockCsrf()
+      : path === "/api/v1/users" ? Response.json({ id: "25" }, { status: 201 }) : Response.json({ items: [] })));
+    page(); const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Menú principal" }));
+    await user.click(await screen.findByRole("link", { name: "Iniciar sesión" }));
+    await user.click(within(await screen.findByRole("dialog", { name: "Iniciar sesión" })).getByRole("link", { name: "Regístrate" }));
+    await fill(); await submit();
+    const login = await screen.findByRole("dialog", { name: "Iniciar sesión" });
+    expect(within(login).getByText(/Todavía no has iniciado sesión/u)).toBeVisible();
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(window.location.pathname).toBe("/establecimientos");
   });
 
   it("prevents duplicate submit events during token acquisition and POST, with no automatic retry", async () => {
@@ -88,7 +114,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     await act(async () => { resolveCsrf(mockCsrf()); });
     fireEvent.submit(form); expect(fetch).toHaveBeenCalledTimes(2);
     await act(async () => { resolvePost(Response.json({ id: "1" }, { status: 201 })); });
-    expect(await screen.findByRole("heading", { name: "Cuenta creada" })).toBeVisible();
+    expect(await screen.findByRole("dialog", { name: "Iniciar sesión" })).toBeVisible();
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
@@ -122,7 +148,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("seguridad del envío");
     expect(fetch).toHaveBeenCalledTimes(2);
     fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: values.password } });
-    await submit(); expect(await screen.findByRole("heading", { name: "Cuenta creada" })).toBeVisible();
+    await submit(); expect(await screen.findByRole("dialog", { name: "Iniciar sesión" })).toBeVisible();
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(["/api/v1/auth/csrf", "/api/v1/users", "/api/v1/auth/csrf", "/api/v1/users"]);
     expect(fetch.mock.calls[3][1].headers["X-CSRF-Token"]).toBe(freshCsrf);
   });
@@ -134,7 +160,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Revisa la conexión");
     expect(fetch).toHaveBeenCalledOnce(); expect(document.body).not.toHaveTextContent("private-marker");
     fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: values.password } });
-    await submit(); expect(await screen.findByRole("heading", { name: "Cuenta creada" })).toBeVisible();
+    await submit(); expect(await screen.findByRole("dialog", { name: "Iniciar sesión" })).toBeVisible();
   });
 
   it.each(["network", "server", "malformed"])("does not retry or claim failure without effects for uncertain POST outcome: %s", async mode => {
@@ -158,7 +184,7 @@ describe("IF-11 registration with controlled HTTP responses", () => {
     view.unmount(); expect(signal.aborted).toBe(true);
     await act(async () => { resolveCsrf(mockCsrf()); });
     expect(fetch).toHaveBeenCalledOnce();
-    page(); await fill(); await submit(); expect(await screen.findByRole("heading", { name: "Cuenta creada" })).toBeVisible();
+    page(); await fill(); await submit(); expect(await screen.findByRole("dialog", { name: "Iniciar sesión" })).toBeVisible();
     expect(fetch.mock.calls[1][0]).toBe("/api/v1/auth/csrf");
   });
 

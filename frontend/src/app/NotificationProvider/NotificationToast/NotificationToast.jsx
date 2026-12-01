@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import styles from "./NotificationToast.module.css";
 
 const visibleMs = 4000;
 const transitionMs = 200;
 const icons = { success: "m3 8 3 3 7-7", info: "M8 7v5m0-9v1", error: "M8 3v6m0 3v1" };
+const supportsPopover = typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.showPopover === "function";
 
-export default function NotificationToast({ notification, onDismiss }) {
+export default function NotificationToast({ notification, onDismiss, container = null }) {
+  const viewport = useRef(null);
   const { id, message, type } = notification ?? {};
   const [closingId, setClosingId] = useState(null);
   const [focusedId, setFocusedId] = useState(null);
@@ -13,6 +16,14 @@ export default function NotificationToast({ notification, onDismiss }) {
   const closing = closingId === id;
   const paused = focusedId === id || hoveredId === id;
   const isError = type === "error";
+  const visible = Boolean(notification);
+
+  useLayoutEffect(() => {
+    const element = viewport.current;
+    if (!element?.showPopover || !visible) return;
+    element.showPopover();
+    return () => { if (element.matches(":popover-open")) element.hidePopover(); };
+  }, [visible, container]);
 
   useEffect(() => {
     if (!id) return;
@@ -25,7 +36,7 @@ export default function NotificationToast({ notification, onDismiss }) {
     return () => window.clearTimeout(timer);
   }, [closing, id, isError, onDismiss, paused]);
 
-  return <div className={notification ? `${styles.viewport} ${styles.toast} ${styles[type]}` : styles.viewport}
+  const content = <div ref={viewport} popover={supportsPopover ? "manual" : undefined} className={notification ? `${styles.viewport} ${styles.toast} ${styles[type]}` : styles.viewport}
     data-closing={closing || undefined}
     style={{ "--toast-transition": `${transitionMs}ms` }}>
     {notification && <svg className={styles.icon} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"
@@ -47,4 +58,5 @@ export default function NotificationToast({ notification, onDismiss }) {
       </svg>
     </button>}
   </div>;
+  return container ? createPortal(content, container) : content;
 }

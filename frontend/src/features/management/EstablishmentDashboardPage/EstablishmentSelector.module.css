@@ -1,0 +1,6 @@
+.list { composes: movements from '../../account/CreditsPage/CreditsPage.module.css'; }
+.row { composes: movement from '../../account/CreditsPage/CreditsPage.module.css'; display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-block-size: var(--size-control-48); color: var(--color-text-primary); text-decoration: none; }
+.row.row { padding-block: calc(var(--space-12) / 2); }
+.row:hover { border-color: var(--color-accent); color: var(--color-text-primary); }
+.row > span:first-child { min-inline-size: 0; overflow-wrap: anywhere; }
+.status { flex: none; color: var(--color-text-secondary); }

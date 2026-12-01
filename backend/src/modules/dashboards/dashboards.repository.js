@@ -1,5 +1,6 @@
 import { pool } from "../../db/pool.js";
 import { recordSummaryColumns, recordSource } from "../audit/audit.repository.js";
+import { confirmedParkingCount } from "../parking/parkingAvailability.js";
 
 export async function findEstablishmentDashboard(id) {
   return (await pool.query(`WITH reference AS MATERIALIZED (SELECT statement_timestamp() AS instant),
@@ -9,7 +10,7 @@ export async function findEstablishmentDashboard(id) {
       UNION ALL
       SELECT 'ride',ord_id,ord_title,ord_starts_at,ord_publication_status
       FROM public.organized_rides,reference WHERE ord_est_id=$1 AND NOT ord_cancelled AND ord_starts_at>instant),
-    blocks AS MATERIALIZED (SELECT pbl_id,pbl_starts_at,pbl_ends_at FROM public.parking_blocks,reference
+    blocks AS MATERIALIZED (SELECT pbl_id,pbl_starts_at,pbl_ends_at,pbl_capacity,pbl_credit_cost FROM public.parking_blocks,reference
       WHERE pbl_est_id=$1 AND NOT pbl_cancelled AND pbl_starts_at>instant)
     SELECT est_id AS establishment_id,
       (SELECT count(*) FROM activities WHERE type='event') AS events,
@@ -28,7 +29,8 @@ export async function findEstablishmentDashboard(id) {
         FROM (SELECT * FROM activities ORDER BY starts_at,type,id LIMIT 5) limited),'[]'::jsonb) AS activities,
       COALESCE((SELECT jsonb_agg(jsonb_build_object('id',pbl_id::text,
         'startsAt',to_char(pbl_starts_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
-        'endsAt',to_char(pbl_ends_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),'cancelled',false)
+        'endsAt',to_char(pbl_ends_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),'cancelled',false,
+        'capacity',pbl_capacity,'creditCost',pbl_credit_cost,'availablePlaces',pbl_capacity - ${confirmedParkingCount("limited")})
         ORDER BY pbl_starts_at,pbl_id) FROM (SELECT * FROM blocks ORDER BY pbl_starts_at,pbl_id LIMIT 5) limited),'[]'::jsonb) AS parking
     FROM public.establishments WHERE est_id=$1`, [id])).rows[0] ?? null;
 }

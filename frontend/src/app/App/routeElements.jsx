@@ -17,6 +17,7 @@ const ProfilePage = lazyRoute(() => import("../../features/account/ProfilePage/P
 const ReservationsPage = lazyRoute(() => import("../../features/account/ReservationsPage/ReservationsPage.jsx"));
 const CreditsPage = lazyRoute(() => import("../../features/account/CreditsPage/CreditsPage.jsx"));
 const MembershipPage = lazyRoute(() => import("../../features/account/MembershipPage/MembershipPage.jsx"));
+const AdminLayout = lazyRoute(() => import("../../features/admin/AdminPage/AdminLayout.jsx"));
 const AdminDashboardPage = lazyRoute(() => import("../../features/admin/AdminDashboardPage/AdminDashboardPage.jsx"));
 const AdminAuditPage = lazyRoute(() => import("../../features/admin/AdminAuditPage/AdminAuditPage.jsx"));
 const AdminUsersPage = lazyRoute(() => import("../../features/admin/AdminUsersPage/AdminUsersPage.jsx"));
@@ -30,6 +31,7 @@ const ManagedReservationsPage = lazyRoute(() => import("../../features/managemen
 const ManagedEventsPage = lazyRoute(() => import("../../features/management/ManagedEventsPage/ManagedEventsPage.jsx"));
 const ManagedRoutesPage = lazyRoute(() => import("../../features/management/ManagedRoutesPage/ManagedRoutesPage.jsx"));
 const EstablishmentDashboardPage = lazyRoute(() => import("../../features/management/EstablishmentDashboardPage/EstablishmentDashboardPage.jsx"));
+const ManagementLayout = lazyRoute(() => import("../../features/management/EstablishmentNavigation/ManagementLayout.jsx"));
 const ManagementEntryPage = lazyRoute(() => import("../../features/management/EstablishmentDashboardPage/ManagementEntryPage.jsx"));
 const OperationalInfoPage = lazyRoute(() => import("../../features/management/OperationalInfoPage/OperationalInfoPage.jsx"));
 const AdminCreditsPage = lazyRoute(() => import("../../features/admin/AdminCreditsPage/AdminCreditsPage.jsx"));
@@ -42,31 +44,35 @@ const ActivityDetailPage = lazyRoute(() => import("../../features/activities/Act
 const MerchandisePage = lazyRoute(() => import("../../features/merchandise/MerchandisePage.jsx"));
 const MerchandiseDetailPage = lazyRoute(() => import("../../features/merchandise/MerchandiseDetailPage.jsx"));
 
-export function routeElements() {
+export function routeElements({ notifications = true } = {}) {
   return (
     <>
-      <Route element={<NotificationProvider><PublicLayout /></NotificationProvider>}>
+      <Route element={notifications ? <NotificationProvider><PublicLayout /></NotificationProvider> : <PublicLayout />}>
         <Route index element={<HomePage />} />
         <Route path="/registro" element={<RegistrationPage />} />
         <Route path="/iniciar-sesion" element={<LoginPage />} />
-        <Route path="/admin" element={<AdminDashboardPage />} />
-        <Route path="/admin/trazabilidad" element={<AdminAuditPage />} />
-        <Route path="/admin/usuarios" element={<AdminUsersPage />} />
-        <Route path="/admin/merchandising" element={<AdminMerchandisePage />} />
-        <Route path="/admin/rutas" element={<AdminRoutesPage />} />
-        <Route path="/admin/establecimientos" element={<AdminEstablishmentsPage />} />
-        <Route path="/admin/membresias" element={<AdminMembershipRequestsPage />} />
-        <Route path="/admin/creditos" element={<AdminCreditsPage />} />
+        <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<AdminDashboardPage />} />
+        <Route path="trazabilidad" element={<AdminAuditPage />} />
+        <Route path="usuarios" element={<AdminUsersPage />} />
+        <Route path="merchandising" element={<AdminMerchandisePage />} />
+        <Route path="rutas" element={<AdminRoutesPage />} />
+        <Route path="establecimientos" element={<AdminEstablishmentsPage />} />
+        <Route path="membresias" element={<AdminMembershipRequestsPage />} />
+        <Route path="creditos" element={<AdminCreditsPage />} />
+        </Route>
         <Route path="/gestion" element={<ManagementEntryPage />} />
-        <Route path="/gestion/establecimientos/:establecimientoId" element={<EstablishmentDashboardPage />} />
-        <Route path="/gestion/establecimientos/:establecimientoId/creditos" element={<PromotionalCreditsPage />} />
-        <Route path="/gestion/establecimientos/:establecimientoId/salidas" element={<ManagedRidesPage />} />
-        <Route path="/gestion/establecimientos/:establecimientoId/reservas" element={<ManagedReservationsPage />} />
-        <Route path="/gestion/establecimientos/:establecimientoId/eventos" element={<ManagedEventsPage />} />
-        <Route path="/gestion/establecimientos/:establecimientoId/rutas" element={<ManagedRoutesPage />} />
-        <Route path="/gestion/establecimientos/:establecimientoId/informacion" element={<OperationalInfoPage />} />
+        <Route path="/gestion/establecimientos/:establecimientoId" element={<ManagementLayout />}>
+          <Route index element={<EstablishmentDashboardPage />} />
+          <Route path="creditos" element={<PromotionalCreditsPage />} />
+          <Route path="salidas" element={<ManagedRidesPage />} />
+          <Route path="reservas" element={<ManagedReservationsPage />} />
+          <Route path="eventos" element={<ManagedEventsPage />} />
+          <Route path="rutas" element={<ManagedRoutesPage />} />
+          <Route path="informacion" element={<OperationalInfoPage />} />
+          <Route path="aparcamiento" element={<ParkingManagementPage />} />
+        </Route>
         <Route path="/aparcamiento" element={<ParkingAvailabilityPage />} />
-        <Route path="/gestion/establecimientos/:establecimientoId/aparcamiento" element={<ParkingManagementPage />} />
         <Route path="/cuenta" element={<AccountPage />}>
           <Route index element={<AccountSummaryPage />} />
           <Route path="perfil" element={<ProfilePage />} />

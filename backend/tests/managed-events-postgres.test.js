@@ -70,6 +70,16 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-193/194
     expect((await db.owner.query("SELECT count(*)::int AS n FROM public.operation_records WHERE orc_evt_id=$1", [eventId])).rows[0].n).toBe(1);
     await manager.agent.patch(`${path()}/${eventId}`).set("Origin", origin).send({ title: "Sin CSRF" }).expect(403);
   });
+  it("filters the complete event set before paginating in the established order", async () => {
+    const manager = await login("manager"), name = `Filtro ${Date.now()}`, ids = [];
+    for (let i = 0; i < 2; i++) { const result = await send(manager, "post", path(), { ...input, title: name }).expect(201); ids.push(result.body.id); events.push(result.body.id); }
+    const params = `name=${encodeURIComponent(name)}&status=unpublished&pageSize=1`;
+    const first = (await manager.agent.get(`${path()}?${params}&page=1`).expect(200)).body;
+    const second = (await manager.agent.get(`${path()}?${params}&page=2`).expect(200)).body;
+    expect(first.items.map(item => item.id)).toEqual([ids[0]]); expect(first.pagination).toEqual({ page: 1, pageSize: 1, hasNextPage: true });
+    expect(second.items.map(item => item.id)).toEqual([ids[1]]); expect(second.pagination.hasNextPage).toBe(false);
+    await manager.agent.get(`${path()}?status=unknown`).expect(400);
+  });
   it("audits only actual event changes, preserving timestamp offsets and microseconds", async () => {
     const manager = await login("manager"), created = await send(manager, "post", path(), input).expect(201);
     const id = created.body.id, url = `${path()}/${id}`; events.push(id);
@@ -90,7 +100,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-193/194
     const manager = await login("manager"), user = await login("user"), admin = await login("admin");
     await request(app).get(path()).expect(401); await user.agent.get(path()).expect(403);
     await manager.agent.get(`/api/v1/establishments/${fixtures.venues.inactive.est_id}/events`).expect(403);
-    await admin.agent.get(`${path()}?page=1`).expect(400); await admin.agent.get(`${path()}/bad`).expect(400);
+    await admin.agent.get(`${path()}?page=0`).expect(400); await admin.agent.get(`${path()}/bad`).expect(400);
     await admin.agent.get(`${path()}/9223372036854775807`).expect(404);
     await send(manager, "post", path(), { ...input, cancelled: true }).expect(422);
     await send(manager, "post", path(), { ...input, startsAt: "2035-01-01" }).expect(422);

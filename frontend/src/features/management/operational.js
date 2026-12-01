@@ -11,7 +11,7 @@ export function isService(item) {
     optionalText(item.name) && optionalText(item.description) && typeof item.available === "boolean";
 }
 export function isOperationalInfo(value) {
-  return exact(value, [...operationalFields, "services"]) && operationalFields.every(field => optionalText(value[field])) &&
+  return exact(value, ["tradeName", ...operationalFields, "services"]) && typeof value.tradeName === "string" && Boolean(value.tradeName.trim()) && operationalFields.every(field => optionalText(value[field])) &&
     Array.isArray(value.services) && value.services.every(isService);
 }
 export const operationalOptions = (actorId, id) => ({ queryKey: operationalKey(actorId, id), meta: { private: true },

@@ -326,7 +326,7 @@ describe("IF-26 establishment administration", () => {
     expect(screen.getByRole("button", { name: "Desactivar establecimiento" })).toHaveFocus();
     await user.click(screen.getByRole("button", { name: "Desactivar establecimiento" }));
     await user.click(screen.getByRole("button", { name: "Confirmar desactivación" }));
-    expect(await screen.findByText("Establecimiento desactivado.")).toHaveFocus();
+    expect(await screen.findByText("Establecimiento desactivado.")).not.toHaveFocus();
     expect(await screen.findByRole("button", { name: "Reactivar establecimiento" })).toBeVisible();
     const calls = fetch.mock.calls.filter(([path]) => path.endsWith("/deactivate"));
     expect(calls).toHaveLength(1); expect(calls[0][1].headers["X-CSRF-Token"]).toBe(token);

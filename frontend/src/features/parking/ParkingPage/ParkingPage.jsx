@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, Navigate, useLocation } from "react-router";
 import { useSession } from "../../auth/useSession.js";
@@ -7,8 +7,15 @@ import { anonymousSession, refreshSession, replaceSession, sessionKey } from "..
 import { preselectedEstablishment } from "../parking.js";
 import PhotoHero from "../../../components/PhotoHero/PhotoHero.jsx";
 import styles from "../../workspace.module.css";
+import { ManagementContext } from "../../management/EstablishmentNavigation/ManagementContext.js";
 
-export default function ParkingPage({ title, establishmentId, children, accessLabel = "al aparcamiento", showParkingLink = true, publicHero = false }) {
+export default function ParkingPage(props) {
+  const management = useContext(ManagementContext);
+  if (management && props.establishmentId === management.establishmentId) return props.children(management.actor, management.accessError);
+  return <StandaloneParkingPage {...props} />;
+}
+
+function StandaloneParkingPage({ title, establishmentId, children, accessLabel = "al aparcamiento", showParkingLink = true, publicHero = false }) {
   const location = useLocation(), client = useQueryClient(), session = useSession({ enabled: false });
   const [verification, setVerification] = useState({ state: "pending" });
   const request = useRef(null), busy = useRef(false), heading = useRef(null);

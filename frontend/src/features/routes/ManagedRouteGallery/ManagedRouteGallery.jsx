@@ -9,7 +9,7 @@ function permissions(actor, establishmentId, route) {
   return { canRead: admin || responsible || route.publicationStatus === "published", canEdit: establishmentId === null ? admin : responsible };
 }
 
-export default function ManagedRouteGallery({ actor, route, establishmentId, disabled, onLockChange, onAccessError }) {
+export default function ManagedRouteGallery({ actor, route, establishmentId, disabled, onLockChange, onAccessError, appearance, modalEditor = false, directEditor = false, directViewer = false }) {
   const client = useQueryClient();
   async function verifyAccess(signal) {
     const options = detailOptions(actor.id, establishmentId, route.id);
@@ -18,7 +18,7 @@ export default function ManagedRouteGallery({ actor, route, establishmentId, dis
     signal.throwIfAborted();
     return permissions(actor, establishmentId, persisted);
   }
-  return <ManagedImageGallery key={route.id} actor={actor} resourceType="route" resourceId={route.id}
-    {...permissions(actor, establishmentId, route)} disabled={disabled} verifyAccess={verifyAccess}
+  return <ManagedImageGallery appearance={appearance} key={route.id} actor={actor} resourceType="route" resourceId={route.id}
+    {...permissions(actor, establishmentId, route)} disabled={disabled} verifyAccess={verifyAccess} modalEditor={modalEditor} directEditor={directEditor} directViewer={directViewer}
     onLockChange={onLockChange} onAccessError={onAccessError} />;
 }

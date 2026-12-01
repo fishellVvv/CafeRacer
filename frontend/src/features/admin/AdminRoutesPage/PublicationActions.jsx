@@ -4,9 +4,11 @@ import { getCsrf } from "../../auth/auth.js";
 import { sessionKey } from "../../auth/session.js";
 import { changeRoutePublication, routesKey } from "../../management/managedRoutes.js";
 import shared from "../../workspace.module.css";
+import { useNotification } from "../../../app/NotificationProvider/useNotification.js";
 
 export default function PublicationActions({ route, actor, dirty, onAccessError, onRefresh, onBusy, onFileBlock }) {
   const client = useQueryClient(), busy = useRef(false), request = useRef(null), cancel = useRef(null);
+  const notify = useNotification();
   const [confirming, setConfirming] = useState(false), [pending, setPending] = useState(false), [uncertain, setUncertain] = useState(false), [message, setMessage] = useState("");
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => { onFileBlock?.(confirming || pending || uncertain); return () => onFileBlock?.(false); }, [confirming, pending, uncertain, onFileBlock]);
@@ -24,11 +26,12 @@ export default function PublicationActions({ route, actor, dirty, onAccessError,
       const updated = await changeRoutePublication(route.id, action, { signal: controller.signal, csrfToken });
       if (!current()) return;
       client.setQueryData([...routesKey(actor.id, null), route.id], updated);
-      setConfirming(false); await invalidate(); if (current()) setMessage(action === "publish" ? "Ruta publicada." : "Ruta retirada del catálogo.");
+      setConfirming(false); await invalidate(); if (current()) notify?.({ type: "success", message: action === "publish" ? "Ruta publicada." : "Ruta retirada del catálogo." });
     } catch (error) {
       if (!current()) return;
       if ([401, 403].includes(error.status)) { await onAccessError(error.status, source); return; }
       setUncertain(Boolean(error.uncertain)); setConfirming(false);
+      if (!error.uncertain && ![404, 409].includes(error.status)) { notify?.({ type: "error", message: "No se ha podido completar la operación." }); return; }
       setMessage(error.uncertain ? "No se ha podido confirmar la operación. Consulta el estado persistido antes de continuar." : error.status === 409 ? "La ruta está incompleta o su estado no permite esta operación." : error.status === 404 ? "La ruta ya no está disponible." : "No se ha podido completar la operación.");
     } finally { busy.current = false; if (!controller.signal.aborted) { setPending(false); onBusy(false); } }
   }

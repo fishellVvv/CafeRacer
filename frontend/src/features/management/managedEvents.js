@@ -25,10 +25,11 @@ function parse(value, detail, establishmentId, id) {
 const policy = { meta: { private: true }, staleTime: 0, gcTime: 0, retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false };
 const base = id => `/api/v1/establishments/${id}/events`;
 export const eventsKey = (actor, id) => ["private", "managed-events", actor, id];
-export const eventListOptions = (actor, id) => ({ ...policy, queryKey: eventsKey(actor, id), queryFn: async ({ signal }) => {
-  const { status, data } = await authJson(base(id), { signal, headers: { Accept: "application/json" } });
-  if (status !== 200 || !exact(data, ["items"]) || !Array.isArray(data.items)) throw new AuthRequestError();
-  const seen = new Set(); return data.items.map(item => { const parsed = parse(item, false, id); if (seen.has(parsed.id)) throw new AuthRequestError(); seen.add(parsed.id); return parsed; });
+export const eventListOptions = (actor, id, page, filters) => ({ ...policy, queryKey: [...eventsKey(actor, id), "list", page, filters], queryFn: async ({ signal }) => {
+  const params = new URLSearchParams({ page, pageSize: 20 }); for (const [key, value] of Object.entries(filters)) if (value.trim()) params.set(key, value.trim());
+  const { status, data } = await authJson(`${base(id)}?${params}`, { signal, headers: { Accept: "application/json" } });
+  if (status !== 200 || !exact(data, ["items", "pagination"]) || !Array.isArray(data.items) || data.items.length > 20 || !exact(data.pagination, ["page", "pageSize", "hasNextPage"]) || data.pagination.page !== page || data.pagination.pageSize !== 20 || typeof data.pagination.hasNextPage !== "boolean") throw new AuthRequestError();
+  const seen = new Set(); return { ...data, items: data.items.map(item => { const parsed = parse(item, false, id); if (seen.has(parsed.id)) throw new AuthRequestError(); seen.add(parsed.id); return parsed; }) };
 } });
 export const eventDetailOptions = (actor, establishment, id) => ({ ...policy, enabled: Boolean(id), queryKey: [...eventsKey(actor, establishment), id], queryFn: async ({ signal }) => {
   const { status, data } = await authJson(`${base(establishment)}/${id}`, { signal, headers: { Accept: "application/json" } });

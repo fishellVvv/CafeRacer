@@ -9,6 +9,7 @@ import styles from "../AuthForm.module.css";
 import AuthDialog from "../AuthDialog/AuthDialog.jsx";
 import { switchAuth } from "../AuthDialog/switchAuth.js";
 import loginStyles from "../AuthDialog/AuthDialog.module.css";
+import { useNotification } from "../../../app/NotificationProvider/useNotification.js";
 
 const fields = [
   { name: "email", label: "Correo electrónico", type: "email", autoComplete: "username", placeholder: "nombre@ejemplo.com" },
@@ -25,17 +26,22 @@ const notices = {
 
 export default function LoginPage({ modal = false, opener, onClose, onSwitch, returnSearch = "" }) {
   const client = useQueryClient(), session = useSession();
+  const notify = useNotification();
   const location = useLocation(), notice = Object.hasOwn(notices, location.state?.notice) ? location.state.notice : null;
   const uncertain = ["email-change-uncertain", "password-change-uncertain"].includes(notice);
   const successNotice = ["email-updated", "password-updated"].includes(notice);
   const [loggedIn, setLoggedIn] = useState(false);
   const noticeMessage = useRef(null);
+  const announcedNotice = useRef(null);
   const form = useRef(null), message = useRef(null), request = useRef(null), busy = useRef(false);
   const [mode, setMode] = useState("idle");
   const [feedback, setFeedback] = useState(null);
   const [errors, setErrors] = useState({});
   useEffect(() => () => request.current?.abort(), []);
-  useEffect(() => { if (notice) noticeMessage.current?.focus(); }, [notice]);
+  useEffect(() => {
+    if (successNotice && notice && announcedNotice.current !== notice) { announcedNotice.current = notice; notify?.({ type: "success", message: notices[notice] }); }
+    else if (notice && !successNotice) noticeMessage.current?.focus();
+  }, [notice, successNotice, notify]);
   useEffect(() => {
     if (!feedback && !session.authenticated) return;
     const first = fields.find(field => errors[field.name]);
@@ -114,8 +120,8 @@ export default function LoginPage({ modal = false, opener, onClose, onSwitch, re
   return <AuthDialog modal={modal} opener={opener} onClose={onClose} pending={submitting}
     title="Iniciar sesión" titleId="login-title" closeLabel="Cerrar inicio de sesión">
       <div>
-        {notice && <p ref={noticeMessage} tabIndex={-1} role={successNotice ? "status" : "alert"}
-          className={`${styles.message} ${successNotice ? styles.success : styles.error}`}>{notices[notice]}</p>}
+        {notice && !successNotice && <p ref={noticeMessage} tabIndex={-1} role="alert"
+          className={`${styles.message} ${styles.error}`}>{notices[notice]}</p>}
         {authenticated && uncertain && <p className={styles.alternative}>La sesión sigue activa. {notice === "password-change-uncertain" && "Esta consulta no confirma si la contraseña cambió. "}
           <Link to="/cuenta/perfil">{notice === "password-change-uncertain" ? "Volver a mi perfil" : "Comprobar el correo en mi perfil"}</Link> antes de solicitar otro cambio.</p>}
         {visibleFeedback && <div ref={message} tabIndex={-1} role="alert"

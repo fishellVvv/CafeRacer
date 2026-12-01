@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import NotificationProvider from "./NotificationProvider.jsx";
 import { useNotification } from "./useNotification.js";
@@ -76,5 +76,21 @@ describe("transient and persistent notifications", () => {
     advance(200);
     expect(screen.getByRole("status")).toHaveTextContent("Información temporal.");
     expect(vi.getTimerCount()).toBe(1);
+  });
+
+  it("places one notification inside the active nested dialog and restores it when the dialog closes", async () => {
+    const { rerender } = render(<NotificationProvider><Actions /><dialog open aria-label="Principal"><dialog open aria-label="Secundario" /></dialog></NotificationProvider>);
+    send("Éxito");
+    expect(within(screen.getByRole("dialog", { name: "Secundario" })).getByRole("status")).toHaveTextContent("Éxito confirmado.");
+    advance(2000);
+    rerender(<NotificationProvider><Actions /><dialog open aria-label="Principal" /></NotificationProvider>);
+    await act(async () => {});
+    expect(within(screen.getByRole("dialog", { name: "Principal" })).getByRole("status")).toHaveTextContent("Éxito confirmado.");
+    expect(screen.getAllByText("Éxito confirmado.")).toHaveLength(1);
+    rerender(<NotificationProvider><Actions /></NotificationProvider>);
+    await act(async () => {});
+    expect(screen.getByRole("status")).toHaveTextContent("Éxito confirmado.");
+    advance(2000);
+    expect(screen.getByRole("status").closest("[data-closing]")).not.toBeNull();
   });
 });

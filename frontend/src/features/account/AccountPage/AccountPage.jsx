@@ -1,10 +1,11 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { matchPath, Navigate, NavLink, Outlet, useLocation } from "react-router";
+import { matchPath, Navigate, Outlet, useLocation } from "react-router";
 import { useSession } from "../../auth/useSession.js";
 import { refreshSession } from "../../auth/session.js";
 import { loginPath } from "../../auth/auth.js";
 import styles from "./AccountPage.module.css";
+import WorkspaceNavigation from "../../WorkspaceNavigation.jsx";
 import LazyRouteBoundary from "../../../app/App/PublicLayout/LazyRouteBoundary.jsx";
 
 const sections = [
@@ -21,32 +22,9 @@ export default function AccountPage() {
   const currentSection = sections.find(({ path, end }) => matchPath({ path, end: !!end }, location.pathname)) ?? sections[0];
   const [verification, setVerification] = useState({ state: "pending" });
   const [transitionKey, setTransitionKey] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const leaving = transitionKey === location.key;
   const busy = useRef(true), heading = useRef(null), error = useRef(null), request = useRef(null);
-  const navigation = useRef(null), menuButton = useRef(null);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const outside = event => { if (!navigation.current?.contains(event.target)) setMenuOpen(false); };
-    const keydown = event => {
-      if (event.key === "Escape" && !event.defaultPrevented && !event.target.closest?.("dialog")) {
-        event.preventDefault(); setMenuOpen(false); menuButton.current?.focus();
-      }
-    };
-    const resize = () => { if (window.innerWidth >= 768) setMenuOpen(false); };
-    const back = () => setMenuOpen(false);
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", keydown);
-    window.addEventListener("resize", resize);
-    window.addEventListener("popstate", back);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", keydown);
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("popstate", back);
-    };
-  }, [menuOpen]);
 
   useEffect(() => {
     let active = true;
@@ -85,17 +63,7 @@ export default function AccountPage() {
   const pending = leaving || verification.state === "pending" || session.isFetching;
   return <section className={styles.page} aria-labelledby="account-title">
     <div className={valid && !pending ? styles.layout : undefined}>
-      {valid && !pending && <nav ref={navigation} className={styles.navigation} aria-label="Navegación de Mi cuenta">
-        <button ref={menuButton} type="button" className={styles.mobileToggle} aria-expanded={menuOpen}
-          aria-controls="account-navigation-links" aria-label={`Sección de Mi cuenta: ${currentSection.title}`}
-          onClick={() => setMenuOpen(value => !value)}>
-          <span>{currentSection.title}</span><span className={styles.chevron} aria-hidden="true" />
-        </button>
-        <div id="account-navigation-links" className={`${styles.navigationLinks} ${menuOpen ? styles.open : ""}`}>
-          {sections.map(({ path, title, end }) => <NavLink key={path} end={end} to={path} className={styles.navLink}
-            onClick={() => { if (menuOpen) { setMenuOpen(false); menuButton.current?.focus({ preventScroll: true }); } }}>{title}</NavLink>)}
-        </div>
-      </nav>}
+      {valid && !pending && <WorkspaceNavigation sections={sections} currentSection={currentSection} label="Mi cuenta" controlsId="account-navigation-links" />}
       <div className={styles.content}>
         <p className={styles.eyebrow}>Área personal</p>
         <h1 id="account-title" ref={heading} tabIndex={-1} className={styles.title}>{currentSection.title}</h1>

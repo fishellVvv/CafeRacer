@@ -17,7 +17,7 @@ function AccountMark({ initial, avatar = false }) {
   </span>;
 }
 
-export default function SessionControls({ children, navigationOpen, accountOpen, onToggleAccount, onCloseAccount, onOpenLogin }) {
+export default function SessionControls({ children, navigationOpen, accountOpen, onToggleAccount, onCloseAccount, onOpenLogin, onOpenManagement }) {
   const location = useLocation();
   const notify = useNotification();
   const privateEntry = /^\/(?:cuenta|admin|gestion|aparcamiento)(?:\/|$)/i.test(location.pathname);
@@ -26,7 +26,9 @@ export default function SessionControls({ children, navigationOpen, accountOpen,
   const client = useQueryClient();
   // Cached account options can stay available while entry verification confirms the displayed identity.
   const sessionVersion = client.getQueryState(sessionKey)?.dataUpdateCount ?? 0;
-  const entryKey = /^\/cuenta(?:\/|$)/i.test(location.pathname) ? "/cuenta" : location.key;
+  const area = location.pathname.match(/^\/(cuenta|admin)(?:\/|$)/i);
+  const management = location.pathname.match(/^\/gestion\/establecimientos\/[^/]+/i);
+  const entryKey = area ? `/${area[1].toLowerCase()}` : management?.[0] ?? location.key;
   const [entry, setEntry] = useState({ key: entryKey, sessionVersion });
   if (entry.key !== entryKey) setEntry({ key: entryKey, sessionVersion });
   const lock = useRef(false), request = useRef(null), message = useRef(null);
@@ -105,7 +107,7 @@ export default function SessionControls({ children, navigationOpen, accountOpen,
         </button>
         <div id="opciones-cuenta" className={`${layout.dropdown} ${styles.accountMenu}`} hidden={!accountOpen}>
           <NavLink className={layout.navLink} to="/cuenta" end>Mi cuenta</NavLink>
-          {canManage && <NavLink className={layout.navLink} to="/gestion" end>Gestionar establecimiento</NavLink>}
+          {canManage && <NavLink className={layout.navLink} to={user.administrativeRole === "establishment_manager" && user.managedEstablishmentId ? `/gestion/establecimientos/${user.managedEstablishmentId}` : "/gestion"} end onClick={user.administrativeRole === "general_administrator" ? onOpenManagement : undefined}>Gestionar establecimiento</NavLink>}
           {user.administrativeRole === "general_administrator" &&
             <NavLink className={layout.navLink} to="/admin" end>Administración general</NavLink>}
           <button className={`${layout.navLink} ${styles.logoutOption}`} type="button" onClick={logout} disabled={pending || session.isFetching}>

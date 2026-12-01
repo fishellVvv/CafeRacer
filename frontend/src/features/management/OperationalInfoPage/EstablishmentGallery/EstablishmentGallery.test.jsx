@@ -12,7 +12,7 @@ const admin = { id: "9", name: "Admin", administrativeRole: "general_administrat
 const base = "/api/v1/establishments/7/images", uploads = "/api/v1/files/uploads", token = "a".repeat(43);
 const initial = [{ fileId: "9007199254740993", isPrimary: false, sortOrder: 2 }, { fileId: "9", isPrimary: true, sortOrder: 8 },
   { fileId: "10", isPrimary: false, sortOrder: 21 }];
-const info = { openingHours: "Lunes", contactPhone: null, contactEmail: null, operationalNotices: null, services: [] };
+const info = { tradeName: "Local", openingHours: "Lunes", contactPhone: null, contactEmail: null, operationalNotices: null, services: [] };
 const uploaded = { fileId: "9007199254740995", kind: "image", originalName: "prueba.png", mimeType: "image/webp", sizeBytes: "3",
   width: 640, height: 480, associationProof: "opaque-association-proof" };
 const problem = status => Response.json({ status, detail: "private-marker" }, { status, headers: { "Content-Type": "application/problem+json" } });

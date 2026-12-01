@@ -13,6 +13,7 @@ import RoutePoints from "../../routes/RoutePoints.jsx";
 import ManagedRouteGpx from "../../routes/ManagedRouteGpx/ManagedRouteGpx.jsx";
 import ManagedRouteGallery from "../../routes/ManagedRouteGallery/ManagedRouteGallery.jsx";
 import shared from "../../workspace.module.css";
+import { useNotification } from "../../../app/NotificationProvider/useNotification.js";
 
 const status = { unpublished: "No publicada", published: "Publicada", withdrawn: "Retirada" };
 const responsibility = route => route.responsibleEstablishmentId === null ? "Administración central" : `Establecimiento ${route.responsibleEstablishmentId}`;
@@ -23,8 +24,9 @@ export default function AdminRoutesPage() {
 }
 
 function RoutesPanel({ actor, onAccessError }) {
+  const notify = useNotification();
   const query = useQuery(listOptions(actor.id, null)), denied = useParkingAccess(query.error, onAccessError);
-  const [selected, setSelected] = useState(null), [revision, setRevision] = useState(0), [created, setCreated] = useState(false), [dirty, setDirty] = useState(false),
+  const [selected, setSelected] = useState(null), [revision, setRevision] = useState(0), [dirty, setDirty] = useState(false),
     [transitionBusy, setTransitionBusy] = useState(false), [galleryLocked, setGalleryLocked] = useState(false), [gpxLocked, setGpxLocked] = useState(false), [createBusy, setCreateBusy] = useState(false);
   const fileLocked = galleryLocked || gpxLocked;
   const blocker = useBlocker(dirty || transitionBusy || fileLocked), stay = useRef(null);
@@ -44,17 +46,17 @@ function RoutesPanel({ actor, onAccessError }) {
           <button type="button" className={shared.secondary} disabled={transitionBusy || fileLocked} onClick={() => { if (!dirty || window.confirm("Hay cambios sin guardar. ¿Descartarlos?")) { setDirty(false); setSelected(route.id); } }}>Ver ruta {route.name}</button>
         </li>)}</ul>}
     </section>
-    {created && <p role="status" className={shared.success}>Ruta creada.</p>}
     {selected && <Detail key={selected} actor={actor} id={selected} onAccessError={onAccessError} onDirty={setDirty} dirty={dirty} onBusy={setTransitionBusy} transitionBusy={transitionBusy}
       galleryLocked={galleryLocked} onGalleryLock={setGalleryLocked} gpxLocked={gpxLocked} onGpxLock={setGpxLocked} createBusy={createBusy} />}
     <CreateRoute key={revision} blocked={dirty || transitionBusy || fileLocked} actor={actor} establishmentId={null} onAccessError={onAccessError} onBusy={setCreateBusy}
-      onCreated={route => { setSelected(route.id); setCreated(true); setRevision(value => value + 1); }}
+      onCreated={route => { setSelected(route.id); notify?.({ type: "success", message: "Ruta creada." }); setRevision(value => value + 1); }}
       onChecked={async () => { const result = await query.refetch(); if (result.isSuccess) setRevision(value => value + 1); }} />
   </div>;
 }
 
 function Detail({ actor, id, onAccessError, onDirty, dirty, onBusy, transitionBusy, galleryLocked, onGalleryLock, gpxLocked, onGpxLock, createBusy }) {
-  const [editing, setEditing] = useState(false), [editingPoints, setEditingPoints] = useState(false), [saved, setSaved] = useState(false), [publicationBlocked, setPublicationBlocked] = useState(false);
+  const [editing, setEditing] = useState(false), [editingPoints, setEditingPoints] = useState(false), [publicationBlocked, setPublicationBlocked] = useState(false);
+  const notify = useNotification();
   const dirtyParts = useRef({ general: false, points: false });
   function updateDirty(part, value) { dirtyParts.current[part] = value; onDirty(dirtyParts.current.general || dirtyParts.current.points); }
   const query = useQuery(detailOptions(actor.id, null, id)), denied = useParkingAccess(query.error, onAccessError);
@@ -72,9 +74,8 @@ function Detail({ actor, id, onAccessError, onDirty, dirty, onBusy, transitionBu
       onAccessError={onAccessError} onRefresh={() => query.refetch()} published={route.publicationStatus === "published"}
       onDirty={value => updateDirty("points", value)} onClose={() => setEditingPoints(false)} />
       : <button type="button" className={shared.secondary} onClick={() => setEditingPoints(true)}>Editar recorrido</button>}
-    {saved && <p role="status" className={shared.success}>Cambios guardados.</p>}
     {editing ? <EditRoute actor={actor} establishmentId={null} route={route} onAccessError={onAccessError} onDirty={value => updateDirty("general", value)}
-      onClose={(confirmed = false) => { setEditing(false); updateDirty("general", false); if (confirmed) setSaved(true); }} onRefresh={() => query.refetch()} />
+      onClose={(confirmed = false) => { setEditing(false); updateDirty("general", false); if (confirmed) notify?.({ type: "success", message: "Cambios guardados." }); }} onRefresh={() => query.refetch()} />
       : <button type="button" className={shared.secondary} onClick={() => setEditing(true)}>Editar datos generales</button>}
     </fieldset>
     <ManagedRouteGallery route={route} actor={actor} establishmentId={null} disabled={editing || editingPoints || transitionBusy || createBusy || publicationBlocked || gpxLocked}

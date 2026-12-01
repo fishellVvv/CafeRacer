@@ -1,0 +1,10 @@
+.context { display: grid; gap: var(--space-8); margin-block-end: var(--space-16); padding: 0 0 var(--space-16); border-block-end: var(--stroke-default) solid var(--color-border); }
+.toggle, .name { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-inline-size: 0; min-block-size: var(--size-control-48); padding: var(--space-8) var(--space-16); color: var(--color-text-primary); font: inherit; text-align: start; text-transform: uppercase; overflow-wrap: anywhere; }
+.toggle { inline-size: 100%; border: 0; background: transparent; cursor: pointer; }
+.toggle:hover { color: var(--color-accent-text); }
+.chevron { flex: none; inline-size: var(--space-8); block-size: var(--space-8); border-inline-end: var(--stroke-default) solid currentColor; border-block-end: var(--stroke-default) solid currentColor; transform: rotate(45deg); }
+.retry { composes: link from '../../../styles/textLinks.module.css'; justify-self: start; padding: 0 var(--space-16); border: 0; background: transparent; cursor: pointer; }
+@media (max-width: 47.999rem) {
+  .context { margin-block-end: var(--space-8); padding: 0; border: 0; }
+  .toggle, .name { inline-size: 100%; border: var(--stroke-default) solid var(--color-border); border-radius: var(--radius-8); background: var(--color-header); font-size: var(--font-size-body); }
+}

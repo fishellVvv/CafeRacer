@@ -1,8 +1,20 @@
 import { z } from "zod";
-import { idSchema } from "../../http/validation.js";
+import { idSchema, validatePaginationQuery } from "../../http/validation.js";
 import { HttpError } from "../../http/http-error.js";
 
 const schema = z.strictObject({ type: z.enum(["all", "events", "rides"]).default("all") });
+
+export function validateManagedActivitiesQuery(req) {
+  const params = new URLSearchParams(req.originalUrl.split("?")[1] ?? "");
+  const filters = {};
+  for (const [key, allowed] of [["name", null], ["status", ["unpublished", "published", "withdrawn", "cancelled"]], ["period", ["upcoming", "past"]]]) {
+    const values = params.getAll(key);
+    if (values.length > 1 || (values.length && (!values[0].trim() || values[0].includes("\0") || (allowed && !allowed.includes(values[0]))))) throw new HttpError(400, "Los filtros de actividad no son válidos.");
+    if (values.length) filters[key] = values[0].trim();
+    params.delete(key);
+  }
+  return { ...validatePaginationQuery({ originalUrl: `/?${params}` }), ...filters };
+}
 
 export function validateActivitiesQuery(req) {
   const questionMark = req.originalUrl.indexOf("?");

@@ -20,7 +20,16 @@ function setup(handler, sessionActor = actor) {
   const fetch = vi.fn(async (path, options = {}) => {
     if (path === "/api/v1/auth/session") return Response.json({ authenticated: true, user: sessionActor });
     if (path === "/api/v1/auth/csrf") return Response.json({ csrfToken: token });
-    const result = await handler?.(path, options); if (result) return result;
+    const params = path.startsWith(`${base}?`) ? new URLSearchParams(path.split("?")[1]) : null;
+    if (params) path = base;
+    const result = await handler?.(path, options);
+    if (params) {
+      const response = result ?? Response.json({ items: [summary] }); if (!response.ok) return response;
+      const { items } = await response.json(), page = Number(params.get("page")), pageSize = Number(params.get("pageSize")), name = (params.get("name") ?? "").toLowerCase(), status = params.get("status"), period = params.get("period");
+      const filtered = items.filter(item => item.title.toLowerCase().includes(name) && (!status || (status === "cancelled" ? item.cancelled : item.publicationStatus === status)) && (!period || (period === "upcoming" ? Date.parse(item.startsAt) >= Date.now() : Date.parse(item.startsAt) < Date.now())));
+      return Response.json({ items: filtered.slice((page - 1) * pageSize, page * pageSize), pagination: { page, pageSize, hasNextPage: filtered.length > page * pageSize } });
+    }
+    if (result) return result;
     if (path.endsWith("/images")) return Response.json({ items: [] });
     if (path === base) return Response.json({ items: [summary] });
     if (path === `${base}/${summary.id}`) return Response.json(detail);
@@ -32,12 +41,12 @@ function setup(handler, sessionActor = actor) {
   fetch.router = router; render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>); return fetch;
 }
 async function openEdit() {
-  await user.click(await screen.findByRole("button", { name: "Ver evento Encuentro" }));
+  await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
   await user.click(await screen.findByRole("button", { name: "Editar evento" }));
 }
 function change(label, value) { fireEvent.change(screen.getByLabelText(label), { target: { value } }); }
 async function fillCreation(mode) {
-  await user.click(await screen.findByRole("button", { name: "Crear evento" }));
+  await user.click(await screen.findByRole("button", { name: "Crear nuevo" }));
   change("Título", "Nuevo"); change("Descripción", "Texto");
   change("Inicio (Europe/Madrid)", "2030-06-02T12:00"); change("Fin previsto (Europe/Madrid)", "2030-06-02T14:00");
   if (mode !== "informational") { await user.selectOptions(screen.getByLabelText("Modalidad"), mode);
@@ -45,14 +54,75 @@ async function fillCreation(mode) {
     change("Capacidad", "5"); change("Coste en créditos", "2"); }
 }
 it.each([actor, admin])("consulta listado y detalle privado con sus estados y navegación para $administrativeRole", async sessionActor => {
-  setup(undefined, sessionActor); await user.click(await screen.findByRole("button", { name: "Ver evento Encuentro" }, { timeout: 5000 }));
+  setup(undefined, sessionActor); await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }, { timeout: 5000 }));
   const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
   expect(nav.getAllByRole("link")).toHaveLength(8);
   expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", "/gestion/establecimientos/7/eventos");
   expect(nav.getByRole("link", { name: "Créditos promocionales" })).toHaveAttribute("href", "/gestion/establecimientos/7/creditos");
-  expect(await screen.findByText(/Plazas disponibles: 4/u)).toBeVisible(); expect(screen.getByText(/Reservable para usuarios/u)).toBeVisible();
+  expect((await screen.findByText("Plazas disponibles")).parentElement).toHaveTextContent("4"); expect(screen.getByText(/Reservable para usuarios/u)).toBeVisible();
   expect(screen.getByRole("button", { name: "Publicar evento" })).toBeVisible();
   expect(screen.getByRole("button", { name: "Cancelar evento" })).toBeVisible();
+});
+it("abre el detalle desde la fila y devuelve el foco al cerrarlo", async () => {
+  setup();
+  const row = await screen.findByRole("button", { name: /^Ver evento Encuentro,/u });
+  expect(row).toHaveTextContent(`ID ${summary.id}`);
+  expect(row).toHaveTextContent("No publicado · No cancelado");
+  expect(row).toHaveTextContent("02/06/2030 12:00");
+  await user.click(row);
+  const dialog = await screen.findByRole("dialog", { name: "Encuentro" });
+  expect(await within(dialog).findByText("Descripcion")).toBeVisible();
+  fireEvent(dialog, new Event("cancel", { cancelable: true }));
+  expect(screen.queryByRole("dialog", { name: "Encuentro" })).not.toBeInTheDocument();
+  expect(row).toHaveFocus();
+});
+it("edita el bloque de datos y mantiene las acciones después de la galería", async () => {
+  setup();
+  await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
+  const dialog = await screen.findByRole("dialog", { name: "Encuentro" });
+  const gallery = await within(dialog).findByRole("heading", { name: "Imágenes del evento" });
+  const edit = within(dialog).getByRole("button", { name: "Editar evento" });
+  expect(gallery.compareDocumentPosition(edit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  await user.click(edit);
+  expect(within(dialog).getByLabelText("Título")).toHaveValue("Encuentro");
+  expect(within(dialog).getByLabelText("Descripción")).toHaveValue("Descripcion");
+  expect(edit).toBeDisabled();
+  expect(within(dialog).getByRole("button", { name: "Guardar evento" }).form.id).toBe("event-edit-form");
+  await user.click(within(dialog).getByRole("button", { name: "Descartar cambios" }));
+  expect(within(dialog).getByText("Descripcion")).toBeVisible();
+});
+it("combina nombre, estado y periodo sobre todos los eventos", async () => {
+  setup(path => path === base ? Response.json({ items: [
+    { ...summary, id: "1", title: "Encuentro futuro", startsAt: "2099-06-02T10:00:00.000Z", expectedEndAt: "2099-06-02T12:00:00.000Z", publicationStatus: "published" },
+    { ...summary, id: "2", title: "Encuentro pasado", startsAt: "2000-06-02T10:00:00.000Z", expectedEndAt: "2000-06-02T12:00:00.000Z", publicationStatus: "published" },
+    { ...summary, id: "3", title: "Otro futuro", startsAt: "2099-06-02T10:00:00.000Z", expectedEndAt: "2099-06-02T12:00:00.000Z", cancelled: true }
+  ] }) : undefined);
+  await screen.findByRole("button", { name: /Ver evento Encuentro futuro/u });
+  await user.type(screen.getByLabelText("Buscar por nombre"), "encuentro");
+  await user.selectOptions(screen.getByLabelText("Estado"), "published");
+  await user.selectOptions(screen.getByLabelText("Periodo"), "upcoming");
+  expect(screen.getByRole("button", { name: /Ver evento Encuentro futuro/u })).toBeVisible();
+  expect(screen.queryByRole("button", { name: /Ver evento Encuentro pasado/u })).not.toBeInTheDocument();
+  await user.selectOptions(screen.getByLabelText("Periodo"), "past");
+  expect(screen.getByRole("button", { name: /Ver evento Encuentro pasado/u })).toBeVisible();
+  await user.selectOptions(screen.getByLabelText("Estado"), "cancelled");
+  expect(screen.getByText("No hay resultados para estos filtros.")).toBeVisible();
+  await user.clear(screen.getByLabelText("Buscar por nombre"));
+  await user.selectOptions(screen.getByLabelText("Periodo"), "");
+  expect(screen.getByRole("button", { name: /Ver evento Otro futuro/u })).toBeVisible();
+});
+it("pagina en el servidor y vuelve a la primera página al cambiar filtros", async () => {
+  const items = Array.from({ length: 25 }, (_, index) => ({ ...summary, id: String(index + 1), title: `Evento ${index + 1}` }));
+  const fetch = setup(path => path === base ? Response.json({ items }) : undefined);
+  await screen.findByRole("button", { name: /Ver evento Evento 1,/u });
+  await user.click(screen.getByRole("button", { name: "Siguiente" }));
+  expect(await screen.findByText("Página 2")).toBeVisible();
+  expect(await screen.findByRole("button", { name: /Ver evento Evento 21,/u })).toBeVisible();
+  await user.type(screen.getByLabelText("Buscar por nombre"), "25");
+  expect(await screen.findByRole("button", { name: /Ver evento Evento 25,/u })).toBeVisible();
+  expect(screen.getByText("Página 1")).toBeVisible();
+  expect(fetch.mock.calls.some(([url]) => url.includes("page=2&pageSize=20"))).toBe(true);
+  expect(fetch.mock.calls.some(([url]) => url.includes("page=1&pageSize=20&name=25"))).toBe(true);
 });
 it.each(["informational", "registered_users", "active_members"])("crea la modalidad %s con CSRF y horas de Madrid", async mode => {
   let body; const fetch = setup((path, options) => {
@@ -105,7 +175,7 @@ it("bloquea el reenvío incierto y permite consultar el detalle sin perder el bo
   await user.click(screen.getByRole("button", { name: "Conservar borrador" })); expect(writes).toBe(1);
 });
 it("rechaza horas inexistentes y exige seleccionar la ocurrencia repetida", async () => {
-  setup(); await user.click(await screen.findByRole("button", { name: "Crear evento" })); change("Título", "Nuevo"); change("Descripción", "Texto");
+  setup(); await user.click(await screen.findByRole("button", { name: "Crear nuevo" })); change("Título", "Nuevo"); change("Descripción", "Texto");
   change("Inicio (Europe/Madrid)", "2026-03-29T02:30"); change("Fin previsto (Europe/Madrid)", "2026-03-29T04:00");
   await user.click(screen.getByRole("button", { name: "Guardar evento" })); expect(await screen.findByText(/exista en Europe\/Madrid/u)).toBeVisible();
   change("Inicio (Europe/Madrid)", "2026-10-25T02:30"); expect(screen.getByLabelText("Ocurrencia de inicio")).toBeVisible();
@@ -145,10 +215,11 @@ it("consulta el listado tras creación incierta sin repetir la operación", asyn
 it("impide envíos simultáneos antes de recibir la primera respuesta", async () => {
   let finish, writes = 0; setup((path, options) => { if (path === `${base}/${summary.id}` && options.method === "PATCH") { writes++;
     return new Promise(resolve => { finish = () => resolve(Response.json({ ...detail, title: "Nuevo" })); }); } });
-  await openEdit(); change("Título", "Nuevo"); const form = screen.getByRole("button", { name: "Guardar evento" }).closest("form");
+  await openEdit(); change("Título", "Nuevo"); const form = screen.getByRole("button", { name: "Guardar evento" }).form;
   fireEvent.submit(form); fireEvent.submit(form); await waitFor(() => expect(writes).toBe(1));
   expect(screen.getByRole("button", { name: "Guardando…" })).toBeDisabled(); finish();
   expect(await screen.findByText("Evento guardado correctamente.")).toBeVisible(); expect(writes).toBe(1);
+  await waitFor(() => expect(screen.getByRole("button", { name: "Cerrar ventana" })).toBeEnabled());
 });
 
 it("recupera una reasignación incierta consultando el contexto de destino", async () => {
@@ -184,7 +255,7 @@ it("publica, retira y republica, actualizando detalle, listado y consultas públ
     }
   });
   client.setQueryData(["activities", "list", "all"], { items: [] });
-  await user.click(await screen.findByRole("button", { name: "Ver evento Encuentro" }));
+  await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
   for (const [label, confirmation, result] of [["Publicar evento", "Confirmar publicación", "Evento publicado."], ["Retirar evento", "Confirmar retirada", "Evento retirado."], ["Publicar evento", "Confirmar publicación", "Evento publicado."]]) {
     await user.click(await screen.findByRole("button", { name: label }));
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: confirmation }));
@@ -193,13 +264,13 @@ it("publica, retira y republica, actualizando detalle, listado y consultas públ
   expect(posts.map(item => item.action)).toEqual(["publish", "withdraw", "publish"]);
   expect(posts.every(item => item.options.body === undefined && item.options.headers["X-CSRF-Token"] === token)).toBe(true);
   expect(client.getQueryState(["activities", "list", "all"]).isInvalidated).toBe(true);
-  expect(fetch.mock.calls.filter(([path]) => path === base).length).toBeGreaterThan(1);
+  expect(fetch.mock.calls.filter(([path]) => path.startsWith(`${base}?`)).length).toBeGreaterThan(1);
 });
 it.each(["unpublished", "published", "withdrawn"])("confirma o desiste de la cancelación en estado %s", async status => {
   let state = { ...detail, publicationStatus: status }, writes = 0;
   setup(path => { if (path === `${base}/${summary.id}/cancel`) { writes++; state = { ...state, cancelled: true }; return Response.json(state); }
     if (path === `${base}/${summary.id}`) return Response.json(state); });
-  await user.click(await screen.findByRole("button", { name: "Ver evento Encuentro" }));
+  await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
   await user.click(await screen.findByRole("button", { name: "Cancelar evento" }));
   expect(screen.getByRole("alertdialog")).toHaveTextContent(/irreversible.*reservas confirmadas.*créditos históricos/iu);
   expect(screen.getByRole("alertdialog")).toHaveTextContent(/No cambia automáticamente el estado de publicación/iu);
@@ -214,7 +285,7 @@ it.each(["unpublished", "published", "withdrawn"])("confirma o desiste de la can
 it.each(["withdraw", "cancel"])("muestra conflictos de %s sin modificar el estado", async action => {
   setup((path, options) => { if (path === `${base}/${summary.id}`) return Response.json({ ...detail, publicationStatus: "published" });
     if (path === `${base}/${summary.id}/${action}` && options.method === "POST") return problem(409); });
-  await user.click(await screen.findByRole("button", { name: "Ver evento Encuentro" }));
+  await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
   await user.click(await screen.findByRole("button", { name: action === "withdraw" ? "Retirar evento" : "Cancelar evento" }));
   await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: action === "withdraw" ? "Confirmar retirada" : "Confirmar cancelación" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(/plazo o las reservas confirmadas/u);
@@ -231,10 +302,13 @@ it("evita un doble envío y recupera una respuesta incierta por consulta", async
     if (path === `${base}/${summary.id}/publish`) { writes++; return new Promise(resolve => { finish = () => { current = { ...current, publicationStatus: "published" }; resolve(problem(503)); }; }); }
     if (path === `${base}/${summary.id}`) return Response.json(current);
   });
-  await user.click(await screen.findByRole("button", { name: "Ver evento Encuentro" }));
+  await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
   await user.click(await screen.findByRole("button", { name: "Publicar evento" }));
   const confirm = within(screen.getByRole("alertdialog")).getByRole("button", { name: "Confirmar publicación" });
   fireEvent.click(confirm); fireEvent.click(confirm); await waitFor(() => expect(writes).toBe(1));
+  const dialog = screen.getByRole("dialog", { name: "Encuentro" });
+  expect(within(dialog).getByRole("button", { name: "Cerrar ventana" })).toBeDisabled();
+  fireEvent(dialog, new Event("cancel", { cancelable: true })); expect(dialog).toBeVisible();
   expect(screen.getByRole("button", { name: "Procesando…" })).toBeDisabled(); finish();
   await user.click(await screen.findByRole("button", { name: "Consultar estado persistido" }));
   expect(await screen.findByText(/Estado actualizado/u)).toBeVisible();
@@ -242,7 +316,7 @@ it("evita un doble envío y recupera una respuesta incierta por consulta", async
 });
 it("elimina los datos privados si la sesión caduca durante la acción", async () => {
   setup((path, options) => path === `${base}/${summary.id}/publish` && options.method === "POST" ? problem(401) : null);
-  await user.click(await screen.findByRole("button", { name: "Ver evento Encuentro" }));
+  await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
   await user.click(await screen.findByRole("button", { name: "Publicar evento" }));
   await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Confirmar publicación" }));
   await waitFor(() => expect(screen.queryByText("Descripcion")).not.toBeInTheDocument());
@@ -251,7 +325,7 @@ it("elimina los datos privados si la sesión caduca durante la acción", async (
 
 it("trata un 404 como recurso no disponible y pide consultar antes de otra acción", async () => {
   setup((path, options) => path === `${base}/${summary.id}/publish` && options.method === "POST" ? problem(404) : null);
-  await user.click(await screen.findByRole("button", { name: "Ver evento Encuentro" }));
+  await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
   await user.click(await screen.findByRole("button", { name: "Publicar evento" }));
   await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Confirmar publicación" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(/ya no está disponible/u);
@@ -260,7 +334,7 @@ it("trata un 404 como recurso no disponible y pide consultar antes de otra acci�
 });
 it("retira los datos privados si se pierden los permisos durante una acción", async () => {
   setup((path, options) => path === `${base}/${summary.id}/publish` && options.method === "POST" ? problem(403) : null);
-  await user.click(await screen.findByRole("button", { name: "Ver evento Encuentro" }));
+  await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
   await user.click(await screen.findByRole("button", { name: "Publicar evento" }));
   await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Confirmar publicación" }));
   await waitFor(() => expect(screen.queryByText("Descripcion")).not.toBeInTheDocument());

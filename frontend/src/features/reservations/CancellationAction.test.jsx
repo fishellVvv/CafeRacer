@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import CancellationAction from "./CancellationAction.jsx";
 import { anonymousSession, replaceSession } from "../auth/session.js";
+import NotificationProvider from "../../app/NotificationProvider/NotificationProvider.jsx";
 const actor = { id: "7", name: "Eva", administrativeRole: "general_administrator", managedEstablishmentId: null };
 const session = { authenticated: true, user: actor }, token = "x".repeat(43);
 const item = { id: "20", resourceType: "parking", resourceId: "3", establishmentId: "4", resourceTitle: null, startsAt: "2099-01-03T12:00:00Z", endsAt: "2099-01-03T14:00:00Z", status: "confirmed", creditsSpent: 0, confirmedAt: "2026-11-10T12:00:00Z", cancelledAt: null, cancellationOrigin: null, canCancel: true };
@@ -14,7 +15,7 @@ afterEach(() => { client?.clear(); vi.unstubAllGlobals(); });
 function setup({ reservation = item, establishment, handler, inspect = vi.fn(), access = vi.fn() } = {}) {
   client = new QueryClient(); client.setQueryData(["auth", "session"], session);
   const fetch = vi.fn(async (path, options) => path === "/api/v1/auth/csrf" ? Response.json({ csrfToken: token }) : handler?.(path, options));
-  vi.stubGlobal("fetch", fetch); render(<QueryClientProvider client={client}><CancellationAction reservation={reservation} actor={actor} establishment={establishment} onInspect={inspect} onAccessError={access} /></QueryClientProvider>); return { fetch, access };
+  vi.stubGlobal("fetch", fetch); render(<QueryClientProvider client={client}><NotificationProvider><CancellationAction reservation={reservation} actor={actor} establishment={establishment} onInspect={inspect} onAccessError={access} /></NotificationProvider></QueryClientProvider>); return { fetch, access };
 }
 it("presenta la gratuidad y permite cancelar la revisión sin POST", async () => {
   const user = userEvent.setup(), { fetch } = setup(); await user.click(screen.getByRole("button", { name: "Cancelar reserva" }));

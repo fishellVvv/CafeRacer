@@ -88,7 +88,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-283–2
     expect(value.upcomingActivities.map(item => item.id)).toEqual(["2", "10", "20", "30", "40"]);
     expect(value.upcomingActivities[0]).toEqual({ type: "event", id: "2", title: "Event", startsAt: "2090-01-01T12:00:00.000000Z", publicationStatus: "unpublished", cancelled: false });
     expect(value.upcomingParkingBlocks).toHaveLength(5);
-    expect(Object.keys(value.upcomingParkingBlocks[0]).sort()).toEqual(["cancelled", "endsAt", "id", "startsAt"]);
+    expect(Object.keys(value.upcomingParkingBlocks[0]).sort()).toEqual(["availablePlaces", "cancelled", "capacity", "creditCost", "endsAt", "id", "startsAt"]);
+    expect(value.upcomingParkingBlocks[0]).toMatchObject({ capacity: 5, availablePlaces: 4, creditCost: 0 });
+    expect(value.upcomingParkingBlocks[1]).toMatchObject({ capacity: 5, availablePlaces: 5, creditCost: 0 });
     await db.owner.query("UPDATE public.events SET evt_est_id=$1 WHERE evt_id=2", [venues[1]]);
     expect((await manager.get(local()).expect(200)).body.indicators.futureConfirmedReservations).toBe(3);
     expect((await admin.get(local(venues[1])).expect(200)).body.indicators.futureConfirmedReservations).toBe(2);

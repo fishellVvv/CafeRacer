@@ -2,16 +2,21 @@
 .summaryGrid { display: grid; gap: var(--space-16); }
 .summaryCard, .reservation { min-inline-size: 0; padding: var(--space-24); border: var(--stroke-default) solid var(--color-border); border-radius: var(--radius-8); background: var(--color-body); }
 .summaryCard { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); color: var(--color-text-secondary); }
+.personalCard { flex-direction: row; flex-wrap: wrap; align-items: end; }
+.personalCard > .cardLabel { flex-basis: 100%; }
+.personalCard > p { flex: 1 1 auto; }
+.personalCard > .link { margin-inline-start: auto; }
 .cardLabel { color: var(--color-text-secondary); font-size: var(--font-size-eyebrow); font-weight: var(--font-weight-regular); text-transform: uppercase; }
 .cardValue { color: var(--color-text-display); font-family: var(--font-family-heading); font-size: var(--font-size-section); font-weight: var(--font-weight-bold); text-transform: uppercase; }
 .cardDetail { color: var(--color-text-secondary); font-family: var(--font-family-body); font-size: var(--font-size-body); font-weight: var(--font-weight-regular); text-transform: none; }
 .reservationList { display: grid; gap: var(--space-16); margin: 0; padding: 0; list-style: none; }
-.reservation { display: grid; gap: var(--space-8); color: var(--color-text-primary); }
+.reservation { display: grid; gap: var(--space-8); padding-block: var(--space-12); color: var(--color-text-primary); }
 .reservation > * { min-inline-size: 0; overflow-wrap: anywhere; }
 .reservationStatus { color: var(--color-accent-text); text-transform: uppercase; }
 .section { margin-block-start: var(--space-48); }
+.reservationsAction { display: flex; justify-content: flex-end; }
 .subtitle { composes: sectionTitle from '../../../styles/sectionHeading.module.css'; margin-block-end: var(--space-24); }
-.link { composes: link from '../../../styles/textLinks.module.css'; gap: var(--space-8); min-block-size: var(--size-control-48); text-decoration: none; }
+.link { composes: link from '../../../styles/textLinks.module.css'; composes: withArrow from '../../establishments/establishmentLinks.module.css'; }
 .summaryCard > .link { margin-block-start: auto; }
 .retry { composes: button from '../accountButtons.module.css'; }
 @media (min-width: 48rem) {

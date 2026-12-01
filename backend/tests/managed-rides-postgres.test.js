@@ -90,6 +90,16 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-196/197
       .send({ points: [] }).expect(422);
     expect((await manager.agent.get(`${path()}/${rides[0]}`).expect(200)).body.route.points).toHaveLength(2);
   });
+  it("filters the complete ride set before paginating in the established order", async () => {
+    const manager = await login("manager"), name = `Filtro ${Date.now()}`, ids = [];
+    for (let i = 0; i < 2; i++) { const result = await send(manager, path(), { ...input(routes[0]), title: name }).expect(201); ids.push(result.body.id); rides.push(result.body.id); }
+    const params = `name=${encodeURIComponent(name)}&status=unpublished&pageSize=1`;
+    const first = (await manager.agent.get(`${path()}?${params}&page=1`).expect(200)).body;
+    const second = (await manager.agent.get(`${path()}?${params}&page=2`).expect(200)).body;
+    expect(first.items.map(item => item.id)).toEqual([ids[0]]); expect(first.pagination).toEqual({ page: 1, pageSize: 1, hasNextPage: true });
+    expect(second.items.map(item => item.id)).toEqual([ids[1]]); expect(second.pagination.hasNextPage).toBe(false);
+    await manager.agent.get(`${path()}?status=unknown`).expect(400);
+  });
   it("audits only actual ride changes, preserving timestamp offsets and microseconds", async () => {
     const manager = await login("manager"), created = await send(manager, path(), input(routes[0])).expect(201);
     const id = created.body.id, url = `${path()}/${id}`; rides.push(id);
@@ -109,7 +119,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-196/197
     const manager = await login("manager"), user = await login("user"), admin = await login("admin");
     await request(app).get(path()).expect(401); await user.agent.get(path()).expect(403);
     await manager.agent.get(`/api/v1/establishments/${fixtures.venues.inactive.est_id}/organized-rides`).expect(403);
-    await admin.agent.get(`${path()}?page=1`).expect(400); await admin.agent.get(`${path()}/bad`).expect(400);
+    await admin.agent.get(`${path()}?page=0`).expect(400); await admin.agent.get(`${path()}/bad`).expect(400);
     await admin.agent.get(`${path()}/9223372036854775807`).expect(404);
     await manager.agent.post(path()).set("Origin", origin).send(input(routes[0])).expect(403);
     await manager.agent.post(path()).set("Origin", "http://example.test").set("X-CSRF-Token", manager.token).send(input(routes[0])).expect(403);

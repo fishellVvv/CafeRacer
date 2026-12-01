@@ -1,0 +1,17 @@
+.toolbar { composes: toolbar from '../ActivityFilters.module.css'; }
+.create { composes: create from '../ActivityFilters.module.css'; }
+.routeRow { composes: activityRow from '../EstablishmentDashboardPage/EstablishmentDashboardPage.module.css'; inline-size: 100%; text-align: start; font: inherit; cursor: pointer; }
+.routeRow.routeRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.routeRow:disabled { cursor: not-allowed; opacity: 0.6; }
+.secondary { color: var(--color-text-secondary); }
+.local { color: var(--color-accent-text); }
+.routeState { text-transform: uppercase; }
+.pointList { composes: movements from '../../account/CreditsPage/CreditsPage.module.css'; }
+.pointRow { composes: movement from '../../account/CreditsPage/CreditsPage.module.css'; }
+.pointRow.pointRow { padding-block: var(--space-12); }
+.pointFields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--space-16); min-inline-size: 0; padding: 0; border: 0; }
+.pointFields > div:last-child { grid-column: 1 / -1; }
+.formFooter { padding-block-start: var(--space-24); border-block-start: var(--stroke-default) solid var(--color-border); }
+.footerLinks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16); }
+.linkButton { composes: link from '../../account/AccountSummaryPage/AccountSummaryPage.module.css'; composes: linkButton from '../../../components/ManagedImageGallery/ManagedImageGallery.module.css'; }
+@media (min-width: 64rem) { .routeRow.routeRow.routeRow { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, .7fr)) minmax(0, 1.4fr) max-content; } }

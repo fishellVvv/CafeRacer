@@ -77,7 +77,7 @@ describe("IF-28 review with controlled HTTP", () => {
     await screen.findByText("Cargando solicitudes…"); expect(screen.queryByText(pending.applicant.email)).not.toBeInTheDocument();
     await act(async () => { finishRead(Response.json(result([pending]))); });
     expect(await screen.findByText(pending.applicant.email)).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Solicitudes de membresía", level: 1 })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "Membresías", level: 1 })).toHaveFocus();
     expect(fetch.mock.calls.map(([path]) => path)).toEqual(["/api/v1/auth/session", listPath(1)]);
     expect(fetch.mock.calls[1][1]).toMatchObject({ credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } });
     expect(client.getQueryData(listKey(actor.id, 1))).toEqual(result([pending]));

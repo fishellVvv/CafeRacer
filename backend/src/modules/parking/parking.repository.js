@@ -1,12 +1,12 @@
 import { pool } from "../../db/pool.js";
+import { confirmedParkingCount } from "./parkingAvailability.js";
 
 // Preserve PostgreSQL microseconds: pg's default Date parser truncates to milliseconds.
 const columns = `p.pbl_id,p.pbl_est_id,p.pbl_capacity,p.pbl_credit_cost,p.pbl_cancelled,e.est_active,
   to_char(p.pbl_starts_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS starts_at,
   to_char(p.pbl_ends_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS ends_at,
   p.pbl_starts_at > clock_timestamp() AS before_start,
-  (SELECT count(*)::int FROM public.reservations r
-    WHERE r.rsv_pbl_id=p.pbl_id AND r.rsv_status='confirmed') AS confirmed`;
+  ${confirmedParkingCount("p")} AS confirmed`;
 
 export async function findParkingEstablishment(id, client = pool) {
   return (await client.query("SELECT est_id,est_active FROM public.establishments WHERE est_id=$1", [id])).rows[0];

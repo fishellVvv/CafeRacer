@@ -406,8 +406,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-146–1
   it("returns exactly operational information and all ordered services to the assigned manager and administrator", async () => {
     const manager = await login("manager"), admin = await login("admin"), id = fixtures.venues.full.est_id;
     const response = await manager.get(operationalPath(id)).expect(200).expect("Cache-Control", "no-store");
-    expect(Object.keys(response.body).sort()).toEqual(["openingHours", "contactPhone", "contactEmail", "operationalNotices", "services"].sort());
-    expect(response.body).toMatchObject({ openingHours: fixtures.venues.full.est_opening_hours, contactPhone: fixtures.venues.full.est_contact_phone,
+    expect(Object.keys(response.body).sort()).toEqual(["tradeName", "openingHours", "contactPhone", "contactEmail", "operationalNotices", "services"].sort());
+    expect(response.body).toMatchObject({ tradeName: fixtures.venues.full.est_trade_name, openingHours: fixtures.venues.full.est_opening_hours, contactPhone: fixtures.venues.full.est_contact_phone,
       contactEmail: fixtures.venues.full.est_contact_email, operationalNotices: fixtures.venues.full.est_operational_notices });
     expect(response.body.services.map(item => item.id)).toEqual([fixtures.services.barLow.esv_id, fixtures.services.barHigh.esv_id,
       fixtures.services.terrace.esv_id, fixtures.services.unnamed.esv_id, fixtures.services.books.esv_id]);
@@ -423,7 +423,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-146–1
     const before = (await admin.get(`/api/v1/admin/establishments/${id}`).expect(200)).body;
     const result = (await operationalPatch(manager, operationalPath(id), { openingHours: "Horario revisado", contactEmail: null }, token)
       .expect(200).expect("Cache-Control", "no-store")).body;
-    expect(result).toEqual({ openingHours: "Horario revisado", contactPhone: before.contactPhone, contactEmail: null,
+    expect(result).toEqual({ tradeName: before.tradeName, openingHours: "Horario revisado", contactPhone: before.contactPhone, contactEmail: null,
       operationalNotices: before.operationalNotices, services: before.services });
     const after = (await admin.get(`/api/v1/admin/establishments/${id}`).expect(200)).body;
     expect(after).toEqual({ ...before, openingHours: "Horario revisado", contactEmail: null });

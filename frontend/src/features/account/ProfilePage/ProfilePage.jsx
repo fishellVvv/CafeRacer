@@ -9,6 +9,7 @@ import EmailChange from "./EmailChange/EmailChange.jsx";
 import PasswordChange from "./PasswordChange/PasswordChange.jsx";
 import AccountDialog from "../AccountDialog.jsx";
 import layout from "../actionLayout.module.css";
+import { useNotification } from "../../../app/NotificationProvider/useNotification.js";
 
 const fields = [
   { name: "name", label: "Nombre", autoComplete: "given-name" },
@@ -18,6 +19,7 @@ const fields = [
 
 export default function ProfilePage() {
   const user = useOutletContext(), client = useQueryClient();
+  const notify = useNotification();
   const query = useQuery(profileOptions(user.id));
   const [mode, setMode] = useState("reading"), [feedback, setFeedback] = useState(null), [errors, setErrors] = useState({});
   const [activeCredential, setActiveCredential] = useState(null);
@@ -50,7 +52,7 @@ export default function ProfilePage() {
         client.getQueryCache().find({ queryKey: profileKey(user.id), exact: true }) === sourceQuery) {
       client.setQueryData(sessionKey, { ...sourceSession, user: { ...sourceSession.user, name: result.data.name } });
       setMode("reading"); setErrors({});
-      setFeedback({ kind: "success", text: "Datos comprobados con el servidor." });
+      setFeedback(null); notify?.({ type: "success", message: "Datos comprobados con el servidor." });
     }
   }
 
@@ -84,12 +86,13 @@ export default function ProfilePage() {
       if (!current()) return;
       client.setQueryData(profileKey(user.id), updated);
       client.setQueryData(sessionKey, { ...sourceSession, user: { ...sourceSession.user, name: updated.name } });
-      setMode("reading"); setFeedback({ kind: "success", text: "Perfil actualizado." });
+      setMode("reading"); setFeedback(null); notify?.({ type: "success", message: "Perfil actualizado." });
     } catch (error) {
       if (!current()) return;
       if (error.status === 401) { await replaceSession(client, anonymousSession); return; }
       setMode(error.uncertain ? "uncertain" : "editing");
       setErrors(error.fieldErrors ?? {});
+      if (!error.uncertain && ![403, 422].includes(error.status)) { notify?.({ type: "error", message: "No se ha podido preparar el guardado. Revisa la conexión y vuelve a intentarlo." }); return; }
       setFeedback({ kind: "error", text: error.uncertain
         ? "No se ha podido confirmar el guardado. Comprueba los datos antes de volver a editarlos."
         : error.status === 403 ? "No se ha podido verificar la seguridad del envío. No se ha guardado este cambio. Puedes volver a intentarlo."

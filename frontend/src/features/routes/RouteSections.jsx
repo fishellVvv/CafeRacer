@@ -11,10 +11,10 @@ import back from "../establishments/EstablishmentDetailPage/DetailQuery/DetailQu
 import heading from "../../styles/sectionHeading.module.css";
 import GpxDownload from "./GpxDownload/GpxDownload.jsx";
 import styles from "./RouteDetailPage.module.css";
+import RouteItinerary from "./RouteItinerary.jsx";
 
 const difficulties = { easy: "Fácil", medium: "Media", difficult: "Difícil" };
 const types = { linear: "Lineal", circular: "Circular" };
-const roles = { departure: "Salida", intermediate: "Paso", arrival: "Llegada" };
 const number = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 
 export function PhotoDetailIntro({ resourceType, resourceId, name, introduction, description, eyebrow, backTo, backLabel, sectionEyebrow, sectionTitle }) {
@@ -69,14 +69,7 @@ export function RouteSections({ route, resourceType = "route", resourceId = rout
     <section className={`${detail.container} ${detail.section}`} aria-labelledby="route-points">
       <div className={heading.sectionHeader}><p className={heading.linedEyebrow}>Itinerario</p>
         <h2 className={heading.sectionTitle} id="route-points">Puntos del recorrido</h2></div>
-      {route.points.length ? <ol className={styles.points}>{route.points.map((point, index) =>
-        <li className={styles.point} key={point.id}><span className={styles.number} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-          <span className={`${heading.linedEyebrow} ${styles.pointRole}`}>{roles[point.role]}</span>
-          <div className={styles.pointContent}>
-            {point.name && <h3 className={styles.pointName}>{point.name}</h3>}
-          </div>
-          <span className={styles.coordinates}>{point.latitude.toFixed(5)}, {point.longitude.toFixed(5)}</span>
-        </li>)}</ol> : <p>No hay puntos disponibles.</p>}
+      <RouteItinerary points={route.points} />
     </section>
     <section className={`${detail.container} ${detail.lastSection}`} aria-labelledby="route-gpx">
       <div className={heading.sectionHeader}><p className={heading.linedEyebrow}>Recorrido y descarga</p>

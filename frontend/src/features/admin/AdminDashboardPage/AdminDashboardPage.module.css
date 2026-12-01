@@ -1,4 +1,6 @@
-.indicators { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-16); }
-.indicator { padding: var(--space-16); border: var(--stroke-default) solid var(--color-border); border-radius: var(--radius-8); overflow-wrap: anywhere; }
-.indicator dt { font-weight: var(--font-weight-semibold); }
-.indicator dd { margin-block-start: var(--space-8); font-size: var(--font-size-section); }
+.indicator.indicator { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.indicator dt { grid-column: 1 / -1; }
+.indicator dd { margin: 0; }
+.indicator a { justify-self: end; }
+.secondary { color: var(--color-text-secondary); }
+.listAction { display: flex; justify-content: flex-end; }

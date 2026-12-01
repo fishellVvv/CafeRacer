@@ -4,6 +4,7 @@ import request from "supertest";
 import app from "../src/app.js";
 import { pool } from "../src/db/pool.js";
 import { logger } from "../src/logging/logger.js";
+import { toOperationalInfo } from "../src/modules/establishments/establishments.mapper.js";
 
 let logs;
 beforeEach(() => {
@@ -11,6 +12,12 @@ beforeEach(() => {
   vi.spyOn(logger[pino.symbols.streamSym], "write").mockImplementation(line => logs.push(JSON.parse(line)));
 });
 afterAll(async () => { await pool.end(); });
+
+it("includes the trade name in operational information for an inactive establishment", () => {
+  expect(toOperationalInfo({ est_trade_name: "Local inactivo", est_active: false }, [])).toEqual({
+    tradeName: "Local inactivo", openingHours: null, contactPhone: null, contactEmail: null, operationalNotices: null, services: [],
+  });
+});
 
 describe("Supertest public queries and actual Pino serialization, controlled pool only", () => {
   const maximumId = "9223372036854775807";

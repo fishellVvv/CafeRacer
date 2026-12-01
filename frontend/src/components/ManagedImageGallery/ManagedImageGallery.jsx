@@ -8,12 +8,17 @@ import { changeGallery, galleryInvalidationKeys, galleryKey, galleryOptions, sam
 import GalleryImage from "./GalleryImage/GalleryImage.jsx";
 import shared from "../../features/workspace.module.css";
 import styles from "./ManagedImageGallery.module.css";
+import AccountDialog from "../../features/account/AccountDialog.jsx";
+import links from "../../features/account/AccountSummaryPage/AccountSummaryPage.module.css";
+import { useNotification } from "../../app/NotificationProvider/useNotification.js";
 
-export default function ManagedImageGallery({ actor, resourceType, resourceId, disabled = false, canRead = true, canEdit = true, verifyAccess, onLockChange, onAccessError }) {
+export default function ManagedImageGallery({ actor, resourceType, resourceId, disabled = false, canRead = true, canEdit = true, verifyAccess, onLockChange, onAccessError, appearance = shared, modalEditor = false, directEditor = false, directEditorButton = false, directViewer = false }) {
   const client = useQueryClient(), query = useQuery({ ...galleryOptions(resourceType, actor.id, resourceId), enabled: canRead });
+  const notify = useNotification();
   const denied = useParkingAccess(query.error, onAccessError);
   const [file, setFile] = useState(null), [pending, setPending] = useState(false), [check, setCheck] = useState(false), [notice, setNotice] = useState(null);
-  const lock = useRef(false), request = useRef(null), input = useRef(null);
+  const lock = useRef(false), request = useRef(null), input = useRef(null), editorOpener = useRef(null);
+  const [editor, setEditor] = useState(false), [position, setPosition] = useState(0);
   const label = { route: "de la ruta", establishment: "del establecimiento", event: "del evento", ride: "de la salida", merchandise: "del producto" }[resourceType];
   const inputId = `${resourceType}-${resourceId}-image`, product = resourceType === "merchandise";
   const items = product ? query.data?.images : query.data, primaryRequired = product && query.data?.publicationStatus === "published";
@@ -65,7 +70,9 @@ export default function ManagedImageGallery({ actor, resourceType, resourceId, d
           if (!product) client.setQueryData(galleryKey(resourceType, actor.id, resourceId), result);
           await read(); if (!current()) return;
           await invalidate(); if (!current()) return;
-          setNotice({ text: "Galería actualizada correctamente." });
+          if (modalEditor && action === "before") setPosition(value => Math.max(0, value - 1));
+          if (modalEditor && action === "after") setPosition(value => value + 1);
+          notify?.({ type: "success", message: "Galería actualizada correctamente." });
         }
       }
     } catch (error) {
@@ -73,6 +80,10 @@ export default function ManagedImageGallery({ actor, resourceType, resourceId, d
       if ([401, 403].includes(error.status)) { await onAccessError(error.status, source); return; }
       keepLocked = recover ? check : uploaded || wrote || Boolean(error.uncertain);
       setCheck(keepLocked);
+      if (!recover && !keepLocked && ![400, 413, 415, 422].includes(error.status)) {
+        notify?.({ type: "error", message: "No se ha podido completar la operación. Consulta la galería antes de intentarlo de nuevo." });
+        return;
+      }
       setNotice({ error: true, text: recover ? "No se ha podido consultar la galería. Inténtalo de nuevo."
         : keepLocked ? "La operación no está completada o confirmada. Consulta la galería antes de continuar; no se repetirá automáticamente."
           : [400, 413, 415, 422].includes(error.status) ? "La imagen ha sido rechazada. Revisa su formato, contenido y tamaño."
@@ -85,8 +96,41 @@ export default function ManagedImageGallery({ actor, resourceType, resourceId, d
       }
     }
   }
-  return <section className={shared.panel} aria-labelledby={`${inputId}-title`} aria-busy={pending || query.isFetching}>
-    <h2 className={shared.subtitle} id={`${inputId}-title`}>Imágenes {label}</h2>
+  if (modalEditor) {
+    const index = Math.min(position, Math.max(0, (items?.length ?? 0) - 1)), image = items?.[index];
+    const preview = !canRead || denied ? <p>La galería no está disponible en este contexto.</p> : image ? <div className={styles.carousel} aria-label={`Galería ${label}`}>
+      <GalleryImage key={image.fileId} image={image} resourceType={resourceType} resourceId={resourceId} label={label} position={index + 1} />
+      <div className={styles.carouselNavigation}><button type="button" className={appearance.secondary} aria-label="Imagen anterior" disabled={index === 0} onClick={() => setPosition(index - 1)}>‹</button>
+        <span aria-live="polite">{index + 1} / {items.length}{image.isPrimary ? " · Principal" : ""}</span>
+        <button type="button" className={appearance.secondary} aria-label="Imagen siguiente" disabled={index === items.length - 1} onClick={() => setPosition(index + 1)}>›</button></div>
+    </div> : <p>No hay imágenes asociadas.</p>;
+    return <section className={directEditor ? undefined : appearance.panel} aria-label={directEditor ? `Imágenes ${label}` : undefined} aria-labelledby={directEditor ? undefined : `${inputId}-title`} aria-busy={pending || query.isFetching}>
+      {!directEditor && <><h2 className={appearance.subtitle} id={`${inputId}-title`}>Imágenes {label}</h2>
+      {!canRead ? <p>La galería no está disponible en este contexto.</p> : denied ? <p role="status">Actualizando el acceso…</p> : query.isPending ? <p role="status">Cargando imágenes…</p> : query.isError ? <><p role="alert">No se han podido cargar las imágenes.</p><button type="button" className={appearance.secondary} onClick={() => execute("read")}>Reintentar galería</button></> : preview}</>}
+      {(canEdit || directViewer) && canRead && <button type="button" className={directEditor && !directEditorButton ? `${links.link} ${styles.linkButton}` : appearance.secondary} disabled={disabled || denied || (!directEditor && (query.isError || query.isPending))} ref={editorOpener} onClick={() => setEditor(true)}>{canEdit ? "Editar galería" : "Ver galería"}</button>}
+      {editor && <AccountDialog eyebrow="Gestión de establecimientos" title={canEdit ? "Editar galería" : "Ver galería"} titleId={`${inputId}-editor`} opener={editorOpener} pending={pending || check} onClose={() => setEditor(false)} wide>
+        {pending && <p role="status">Procesando la galería…</p>}
+        {notice && <p role={notice.error ? "alert" : "status"} className={notice.error ? shared.error : shared.success}>{notice.text}</p>}
+        {query.isPending ? <p role="status">Cargando imágenes…</p> : query.isError ? <><p role="alert">No se han podido cargar las imágenes.</p><button type="button" className={appearance.secondary} onClick={() => execute("read")}>Reintentar galería</button></> : preview}
+        {canRead && (canEdit || !directViewer) && !denied && <><div className={styles.editorActions}>
+          {image && <>
+            <button type="button" className={appearance.secondary} title={image.isPrimary ? "Quitar principal" : "Establecer como principal"} aria-label={`${image.isPrimary ? "Quitar principal" : "Establecer como principal"}: imagen ${index + 1}`} disabled={blocked || (primaryRequired && image.isPrimary)} onClick={() => execute("primary", image.fileId)}>★</button>
+            <button type="button" className={appearance.secondary} title="Mover antes" aria-label={`Mover antes: imagen ${index + 1}`} disabled={blocked || index === 0} onClick={() => execute("before", image.fileId)}>←</button>
+            <button type="button" className={appearance.secondary} title="Mover después" aria-label={`Mover después: imagen ${index + 1}`} disabled={blocked || index === items.length - 1} onClick={() => execute("after", image.fileId)}>→</button>
+            <button type="button" className={appearance.secondary} title="Desvincular imagen" aria-label={`Desvincular: imagen ${index + 1}`} disabled={blocked || (primaryRequired && image.isPrimary)} onClick={() => execute("remove", image.fileId)}>×</button>
+          </>}
+          <button type="button" className={appearance.secondary} title="Seleccionar imagen" aria-label="Seleccionar imagen" disabled={blocked} onClick={() => input.current?.click()}>＋</button>
+          <button type="button" className={appearance.secondary} title="Subir y asociar imagen" aria-label="Subir y asociar imagen" disabled={blocked || !file} onClick={() => execute("upload")}>↑</button>
+          <button type="button" className={appearance.secondary} title={check ? "Consultar estado de las imágenes" : "Actualizar galería"} aria-label={check ? "Consultar estado de las imágenes" : "Actualizar galería"} disabled={disabled || pending || denied || (!canRead && !check)} onClick={() => execute("read")}>↻</button>
+        </div>
+        <input ref={input} className={styles.fileInput} id={inputId} type="file" tabIndex={-1} accept={imageTypes.join(",")} disabled={blocked} aria-label="Nueva imagen" onChange={event => { setFile(event.target.files[0] ?? null); setNotice(null); }} />
+        <p>{file ? file.name : "JPEG, PNG o WebP. Máximo 4 MiB."}</p></>}
+        {check && !canRead && !denied && <button type="button" className={appearance.secondary} disabled={disabled || pending} onClick={() => execute("read")}>Consultar estado de las imágenes</button>}
+      </AccountDialog>}
+    </section>;
+  }
+  return <section className={appearance.panel} aria-labelledby={`${inputId}-title`} aria-busy={pending || query.isFetching}>
+    <h2 className={appearance.subtitle} id={`${inputId}-title`}>Imágenes {label}</h2>
     {canEdit ? <p>Los cambios se guardan al usar cada control. Desvincular una imagen conserva el archivo y sus otras asociaciones.</p>
       : <p>Consulta de imágenes. No dispones de edición en este contexto.</p>}
     {primaryRequired && <p>El producto publicado debe conservar una principal. Para desvincularla, establece antes otra imagen como principal.</p>}
@@ -99,20 +143,20 @@ export default function ManagedImageGallery({ actor, resourceType, resourceId, d
             <h3>Imagen {index + 1}{image.isPrimary ? " · Principal" : ""}</h3>
             <GalleryImage image={image} resourceType={resourceType} resourceId={resourceId} label={label} position={index + 1} />
             {canEdit && <div className={shared.actions}>
-              <button type="button" className={shared.secondary} disabled={blocked || (primaryRequired && image.isPrimary)} onClick={() => execute("primary", image.fileId)}>{image.isPrimary ? "Quitar principal" : "Establecer como principal"}: imagen {index + 1}</button>
-              <button type="button" className={shared.secondary} disabled={blocked || index === 0} onClick={() => execute("before", image.fileId)}>Mover antes: imagen {index + 1}</button>
-              <button type="button" className={shared.secondary} disabled={blocked || index === items.length - 1} onClick={() => execute("after", image.fileId)}>Mover después: imagen {index + 1}</button>
-              <button type="button" className={shared.secondary} disabled={blocked || (primaryRequired && image.isPrimary)} onClick={() => execute("remove", image.fileId)}>Desvincular: imagen {index + 1}</button>
+              <button type="button" className={appearance.secondary} disabled={blocked || (primaryRequired && image.isPrimary)} onClick={() => execute("primary", image.fileId)}>{image.isPrimary ? "Quitar principal" : "Establecer como principal"}: imagen {index + 1}</button>
+              <button type="button" className={appearance.secondary} disabled={blocked || index === 0} onClick={() => execute("before", image.fileId)}>Mover antes: imagen {index + 1}</button>
+              <button type="button" className={appearance.secondary} disabled={blocked || index === items.length - 1} onClick={() => execute("after", image.fileId)}>Mover después: imagen {index + 1}</button>
+              <button type="button" className={appearance.secondary} disabled={blocked || (primaryRequired && image.isPrimary)} onClick={() => execute("remove", image.fileId)}>Desvincular: imagen {index + 1}</button>
             </div>}
           </li>)}
         </ol>}
-    <button type="button" className={shared.secondary} disabled={disabled || pending || denied || (!canRead && !check)} onClick={() => execute("read")}>{check ? "Consultar estado de las imágenes" : query.isError ? "Reintentar galería" : "Actualizar galería"}</button>
+    <button type="button" className={appearance.secondary} disabled={disabled || pending || denied || (!canRead && !check)} onClick={() => execute("read")}>{check ? "Consultar estado de las imágenes" : query.isError ? "Reintentar galería" : "Actualizar galería"}</button>
     {canEdit && canRead && <form className={shared.fields} aria-label={`Subir imagen ${label}`} onSubmit={event => { event.preventDefault(); execute("upload"); }}>
       <div className={shared.field}><label htmlFor={inputId}>Nueva imagen</label>
         <input ref={input} id={inputId} type="file" accept={imageTypes.join(",")} disabled={blocked} aria-describedby={`${inputId}-help`}
           onChange={event => { setFile(event.target.files[0] ?? null); setNotice(null); }} />
         <p id={`${inputId}-help`}>JPEG, PNG o WebP. Máximo 4 MiB. {product && !items?.length ? "La primera imagen se incorpora como principal." : "La imagen se incorpora sin marcarla como principal."}</p>
-      </div><button type="submit" className={shared.button} disabled={blocked || !file}>Subir y asociar imagen</button>
+      </div><button type="submit" className={appearance.button} disabled={blocked || !file}>Subir y asociar imagen</button>
     </form>}
   </section>;
 }

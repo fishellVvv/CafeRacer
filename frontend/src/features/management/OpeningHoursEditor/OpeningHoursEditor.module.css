@@ -1,0 +1,25 @@
+.editor { display: grid; gap: var(--space-16); min-inline-size: 0; container-type: inline-size; }
+.label { color: var(--color-text-secondary); }
+.actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-16); }
+.block { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-16); min-inline-size: 0; padding: 0; border: 0; }
+.block > div:not(.dayField) { flex: 1 1 8rem; }
+.dayField { display: grid; gap: var(--space-8); }
+.days { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.day.day, .delete.delete { box-sizing: border-box; inline-size: var(--size-control-48); block-size: var(--size-control-48); min-inline-size: var(--size-control-48); padding: 0; }
+.day.day[aria-pressed="true"] { border-color: var(--color-border-emphasis); color: var(--color-on-action-primary); background-color: var(--color-action-primary); }
+.delete.delete { color: var(--color-error-text); border-color: var(--color-error-border); background-color: var(--color-error-background); }
+.delete svg { inline-size: var(--size-icon-status); block-size: var(--size-icon-status); }
+@media (max-width: 47.999rem) {
+  .dayField { flex: 1 1 100%; min-inline-size: 0; }
+  .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .day.day { inline-size: 100%; min-inline-size: 0; block-size: auto; min-block-size: 0; aspect-ratio: 1; }
+}
+@media (min-width: 64rem) { .day.day, .delete.delete { inline-size: var(--size-control-40); block-size: var(--size-control-40); min-inline-size: var(--size-control-40); } }
+@container (min-width: 58rem) {
+  .block { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(7rem, 1fr) max-content max-content max-content; }
+}
+.singleRow .later .fieldLabel { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.eve { display: flex; align-items: center; gap: var(--space-8); min-block-size: var(--size-control-40); }
+.original { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16); }
+.original p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.srOnly { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

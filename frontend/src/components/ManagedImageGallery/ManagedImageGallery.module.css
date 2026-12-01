@@ -3,3 +3,9 @@
 .image, .placeholder { inline-size: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius-8); background: var(--color-image-placeholder); }
 .image { display: block; block-size: auto; object-fit: contain; }
 .placeholder { display: grid; place-items: center; padding: var(--space-16); color: var(--color-text-secondary); text-align: center; }
+.carousel { margin-block: var(--space-16); max-inline-size: 36rem; }
+.carouselNavigation, .editorActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-block: var(--space-12); }
+.carouselNavigation { justify-content: center; }
+.fileInput { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.linkButton { border: 0; padding: 0; background: transparent; cursor: pointer; }
+.linkButton:disabled { opacity: 0.6; cursor: not-allowed; }

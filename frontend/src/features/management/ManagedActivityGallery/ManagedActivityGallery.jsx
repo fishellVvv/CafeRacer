@@ -2,8 +2,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import ManagedImageGallery from "../../../components/ManagedImageGallery/ManagedImageGallery.jsx";
 import { eventDetailOptions } from "../managedEvents.js";
 import { rideDetailOptions } from "../managedRides.js";
+import workbench from "../workbench.module.css";
 
-export default function ManagedActivityGallery({ actor, activity, establishmentId, unavailable, disabled, onLockChange, onAccessError }) {
+export default function ManagedActivityGallery({ actor, activity, establishmentId, unavailable, disabled, onLockChange, onAccessError, directEditor = false }) {
   const client = useQueryClient();
   const allowed = actor.administrativeRole === "general_administrator" ||
     (actor.administrativeRole === "establishment_manager" && actor.managedEstablishmentId === activity.establishmentId);
@@ -17,7 +18,7 @@ export default function ManagedActivityGallery({ actor, activity, establishmentI
       throw error;
     }
   }
-  return <ManagedImageGallery key={activity.id} actor={actor} resourceType={activity.type} resourceId={activity.id}
+  return <ManagedImageGallery appearance={workbench} modalEditor directEditor={directEditor} key={activity.id} actor={actor} resourceType={activity.type} resourceId={activity.id}
     canRead={allowed && !unavailable} canEdit={allowed && !unavailable} disabled={disabled} verifyAccess={verifyAccess}
     onLockChange={onLockChange} onAccessError={onAccessError} />;
 }

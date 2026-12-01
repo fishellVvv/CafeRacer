@@ -30,15 +30,28 @@ it("revalidates session before fetching cached private data", async () => {
 });
 it("shows exact indicators, minimal lists, origins, dates and eight navigation destinations", async () => {
   mount(); expect(await screen.findByText("Eva Prueba")).toBeVisible();
-  for (const value of ["7", "20", "8", "6"]) expect(screen.getByText(value, { selector: "dd" })).toBeVisible();
+  for (const value of ["07", "20", "08", "06"]) expect(screen.getByText(value, { selector: "dd" })).toBeVisible();
   expect(screen.getByText(/Semestral/)).toHaveTextContent(big); expect(screen.getByText("Sistema · maintenance")).toBeVisible();
   expect(screen.getAllByText(/13:00/)).toHaveLength(3);
   const nav = within(screen.getByRole("navigation", { name: "Navegación de administración general" }));
-  expect(nav.getAllByRole("link")).toHaveLength(8); expect(nav.getByRole("link", { name: "Resumen general" })).toHaveAttribute("aria-current", "page");
-  expect(screen.getByRole("link", { name: "Consultar historial completo" })).toHaveAttribute("href", "/admin/trazabilidad");
-  expect(screen.getByRole("link", { name: /Crear establecimiento:/ })).toHaveAttribute("href", "/admin/establecimientos");
+  expect(nav.getAllByRole("link")).toHaveLength(8); expect(nav.getByRole("link", { name: "Resumen" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("link", { name: "Ver trazabilidad" })).toHaveAttribute("href", "/admin/trazabilidad");
+  expect(within(screen.getByRole("region", { name: "Solicitudes de membresía" })).getByRole("link", { name: "Ver membresías" })).toHaveAttribute("href", "/admin/membresias");
+  expect(screen.queryByRole("heading", { name: "Accesos rápidos" })).not.toBeInTheDocument();
   expect(fetch.mock.calls.every(([, options]) => !options.method || options.method === "GET")).toBe(true);
   expect(fetch.mock.calls.every(([, options]) => !Object.keys(options.headers ?? {}).some(key => key.toLowerCase() === "x-csrf-token"))).toBe(true);
+});
+it("keeps navigation mounted and the verified session when switching sections", async () => {
+  mount(); await screen.findByText("Eva Prueba");
+  const navigation = screen.getByRole("navigation", { name: "Navegación de administración general" });
+  await userEvent.click(within(navigation).getByRole("link", { name: "Usuarios" }));
+  expect(screen.getByRole("heading", { name: "Usuarios", level: 1 })).toBeVisible();
+  expect(screen.getByRole("navigation", { name: "Navegación de administración general" })).toBe(navigation);
+  expect(within(navigation).getByRole("link", { name: "Usuarios" })).toHaveAttribute("aria-current", "page");
+  expect(fetch.mock.calls.filter(([url]) => url === "/api/v1/auth/session")).toHaveLength(1);
+  await userEvent.click(within(navigation).getByRole("link", { name: "Resumen" }));
+  expect(await screen.findByText("Eva Prueba")).toBeVisible();
+  expect(screen.getByRole("navigation", { name: "Navegación de administración general" })).toBe(navigation);
 });
 it.each([null, "establishment_manager"])("rejects role %s without reading the dashboard", async administrativeRole => {
   sessionReply = () => Response.json({ authenticated: true, user: { ...actor, administrativeRole } }); mount();
@@ -51,7 +64,7 @@ it("distinguishes loading, failed reads and confirmed zero/empty lists", async (
   expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido");
   reply = () => Response.json({ indicators: Object.fromEntries(Object.keys(data.indicators).map(key => [key, 0])), pendingMembershipRequests: [], recentOperations: [] });
   await userEvent.click(screen.getByRole("button", { name: "Reintentar resumen" }));
-  expect(await screen.findByText("No hay operaciones recientes.")).toBeVisible(); expect(screen.getAllByText("0", { selector: "dd" })).toHaveLength(4);
+  expect(await screen.findByText("No hay operaciones recientes.")).toBeVisible(); expect(screen.getAllByText("00", { selector: "dd" })).toHaveLength(4);
 });
 it.each(["limit", "requestsLimit", "bigint", "extra"])("rejects incompatible response: %s", async kind => {
   reply = () => Response.json(kind === "requestsLimit" ? { ...data, pendingMembershipRequests: Array(6).fill(data.pendingMembershipRequests[0]) } : kind === "limit" ? { ...data, recentOperations: Array(6).fill(human) } : kind === "bigint" ? { ...data, pendingMembershipRequests: [{ ...data.pendingMembershipRequests[0], id: 123 }] } : { ...data, secret: "not-contractual" });

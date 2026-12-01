@@ -6,7 +6,7 @@ import { cancelManagedActivity, changeActivityPublication, editManagedRide, crea
 
 import { ProfileAuthenticationError } from "../users/users.service.js";
 
-import { validateActivitiesQuery, validateEventInput, validateRideInput } from "./activities.validation.js";
+import { validateActivitiesQuery, validateManagedActivitiesQuery, validateEventInput, validateRideInput } from "./activities.validation.js";
 
 import { HttpError } from "../../http/http-error.js";
 
@@ -68,9 +68,9 @@ export async function listPrivateEvents(req, res) {
 
   const establishmentId = validateId(req.params.id);
 
-  validateStrictEmptyQuery(req);
-
-  res.json({ items: (await listManagedEvents(establishmentId)).map(toManagedActivitySummary) });
+  const query = validateManagedActivitiesQuery(req);
+  const rows = await listManagedEvents(establishmentId, query);
+  res.json({ items: rows.slice(0, query.pageSize).map(toManagedActivitySummary), pagination: { page: query.page, pageSize: query.pageSize, hasNextPage: rows.length > query.pageSize } });
 
 }
 
@@ -129,8 +129,9 @@ export async function requireEventManagement(req, res, next) {
 
 export async function listPrivateRides(req, res) {
   const establishmentId = validateId(req.params.id);
-  validateStrictEmptyQuery(req);
-  res.json({ items: (await listManagedRides(establishmentId)).map(toManagedActivitySummary) });
+  const query = validateManagedActivitiesQuery(req);
+  const rows = await listManagedRides(establishmentId, query);
+  res.json({ items: rows.slice(0, query.pageSize).map(toManagedActivitySummary), pagination: { page: query.page, pageSize: query.pageSize, hasNextPage: rows.length > query.pageSize } });
 }
 
 export async function getPrivateRide(req, res) {

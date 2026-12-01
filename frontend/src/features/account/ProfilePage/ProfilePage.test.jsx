@@ -109,7 +109,7 @@ describe("IF-14 private profile with controlled HTTP", () => {
     page(); await edit(); fireEvent.change(screen.getByLabelText("Teléfono"), { target: { value: updated.phone } });
     expect(screen.queryByRole("textbox", { name: "Correo electrónico" })).not.toBeInTheDocument();
     save(); save(); expect(await screen.findByText("Perfil actualizado.")).toBeVisible();
-    expect(screen.getByText("Perfil actualizado.")).toHaveFocus();
+    expect(screen.getByText("Perfil actualizado.")).not.toHaveFocus();
     const [, options] = fetch.mock.calls[3];
     expect(options).toMatchObject({ method: "PATCH", credentials: "same-origin", cache: "no-store", headers: { "X-CSRF-Token": token } });
     expect(JSON.parse(options.body)).toEqual({ name: updated.name, phone: updated.phone });

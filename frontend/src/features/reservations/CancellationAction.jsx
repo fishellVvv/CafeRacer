@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNotification } from "../../app/NotificationProvider/useNotification.js";
 import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
 import { authJson, AuthRequestError, getCsrf } from "../auth/auth.js";
 import { anonymousSession, replaceSession, sessionKey } from "../auth/session.js";
@@ -10,6 +11,7 @@ import { formatParkingTime } from "../parking/dates.js";
 import shared from "../workspace.module.css";
 
 export default function CancellationAction({ reservation, actor, establishment, onAccessError, onInspect, readError = false, buttonStyles = shared, inlineReview = false, onBlockingChange }) {
+  const notify = useNotification();
   const client = useQueryClient(), busy = useRef(false), controller = useRef(null), [mode, setMode] = useState("idle"),
     [reason, setReason] = useState(""), [message, setMessage] = useState(""), [invalid, setInvalid] = useState(false);
   const administrative = Boolean(establishment), key = ["private", "reservation-cancellation", actor.id, establishment ?? "own", reservation.id];
@@ -49,7 +51,7 @@ export default function CancellationAction({ reservation, actor, establishment, 
     const current = () => !request.signal.aborted && client.getQueryData(sessionKey) === source;
     try {
       await mutation.mutateAsync({ signal: request.signal, source, text: reason.trim() }); if (!current()) return;
-      forget(); setMode("done"); setMessage("Reserva cancelada. El reintegro corresponde al consumo histórico, si lo hubo."); await refresh();
+      forget(); setMode("done"); notify?.({ type: "success", message: "Reserva cancelada. El reintegro corresponde al consumo histórico, si lo hubo." }); await refresh();
     } catch (error) {
       if (!current()) return;
       if (error.status === 401) { await replaceSession(client, anonymousSession, { expected: source }); return; }

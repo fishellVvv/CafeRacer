@@ -10,14 +10,16 @@ import { StructuralEditor, ServiceEditor } from "./EditForms.jsx";
 import StatusChange from "./StatusChange.jsx";
 import shared from "../../workspace.module.css";
 import styles from "./EstablishmentsPanel.module.css";
+import { useNotification } from "../../../app/NotificationProvider/useNotification.js";
 
 export default function EstablishmentsPanel({ actor, onAccessError }) {
+  const notify = useNotification();
   const client = useQueryClient(), [selected, setSelected] = useState(null), [creating, setCreating] = useState(false);
   const [notice, setNotice] = useState(null), [locked, setLocked] = useState(false);
   const query = useQuery(adminEstablishmentsOptions(actor.id));
   const denied = useParkingAccess(query.error, onAccessError);
   async function saved(result) {
-    setCreating(false); setSelected(result.id); setNotice("Establecimiento creado correctamente.");
+    setCreating(false); setSelected(result.id); notify?.({ type: "success", message: "Establecimiento creado correctamente." });
     await client.invalidateQueries({ queryKey: adminEstablishmentsKey(actor.id), exact: true });
   }
   async function inspect() {
@@ -50,11 +52,10 @@ export default function EstablishmentsPanel({ actor, onAccessError }) {
 }
 
 function EstablishmentDetail({ actor, id, onAccessError, onLockChange }) {
+  const notify = useNotification();
   const query = useQuery(detailOptions(actor.id, id)), denied = useParkingAccess(query.error, onAccessError);
-  const [form, setForm] = useState(null), [notice, setNotice] = useState(null);
+  const [form, setForm] = useState(null);
   const [statusRevision, setStatusRevision] = useState(0);
-  const message = useRef(null);
-  useEffect(() => { if (notice && !query.isFetching) message.current?.focus(); }, [notice, query.isFetching]);
   const [editingLocked, setEditingLocked] = useState(false);
   const lock = useCallback(value => { setEditingLocked(value); onLockChange(value); }, [onLockChange]);
   const labels = { address: "Dirección", description: "Descripción", latitude: "Latitud", longitude: "Longitud", openingHours: "Horarios",
@@ -71,19 +72,18 @@ function EstablishmentDetail({ actor, id, onAccessError, onLockChange }) {
               {item.description && <p>{item.description}</p>}</li>)}
           </ul>}
           <div className={shared.actions}><Link to={`/gestion/establecimientos/${id}/informacion`}>Editar información operativa</Link>
-            <button type="button" className={shared.secondary} disabled={editingLocked} onClick={() => { setForm({ kind: "establishment" }); setNotice(null); }}>Editar datos estructurales</button>
-            <button type="button" className={shared.secondary} disabled={editingLocked} onClick={() => { setForm({ kind: "service" }); setNotice(null); }}>Añadir servicio</button>
+            <button type="button" className={shared.secondary} disabled={editingLocked} onClick={() => setForm({ kind: "establishment" })}>Editar datos estructurales</button>
+            <button type="button" className={shared.secondary} disabled={editingLocked} onClick={() => setForm({ kind: "service" })}>Añadir servicio</button>
           </div>
           {query.data.services.map(item => <button key={item.id} type="button" className={shared.secondary} disabled={editingLocked}
-            onClick={() => { setForm({ kind: "service", item }); setNotice(null); }}>Editar servicio {item.name ?? item.type.name} · {item.id}</button>)}
-          {notice && <p ref={message} tabIndex={-1} role="status" className={shared.success}>{notice}</p>}
+            onClick={() => setForm({ kind: "service", item })}>Editar servicio {item.name ?? item.type.name} · {item.id}</button>)}
           {!form && <StatusChange key={statusRevision} actor={actor} item={query.data} onAccessError={onAccessError} onLockChange={lock}
-            onSaved={active => setNotice(active ? "Establecimiento reactivado." : "Establecimiento desactivado.")}
-            onInspect={async () => { setNotice(null); const result = await query.refetch(); if (result.isSuccess) setStatusRevision(value => value + 1); }} />}
+            onSaved={active => notify?.({ type: "success", message: active ? "Establecimiento reactivado." : "Establecimiento desactivado." })}
+            onInspect={async () => { const result = await query.refetch(); if (result.isSuccess) setStatusRevision(value => value + 1); }} />}
           {form?.kind === "establishment" && <StructuralEditor actor={actor} item={query.data} onAccessError={onAccessError} onLockChange={lock}
-            onCancel={() => setForm(null)} onSaved={() => { setForm(null); setNotice("Datos estructurales actualizados."); }} onInspect={() => { setForm(null); void query.refetch(); }} />}
+            onCancel={() => setForm(null)} onSaved={() => { setForm(null); notify?.({ type: "success", message: "Datos estructurales actualizados." }); }} onInspect={() => { setForm(null); void query.refetch(); }} />}
           {form?.kind === "service" && <ServiceEditor key={form.item?.id ?? "new"} actor={actor} establishmentId={id} item={form.item} onAccessError={onAccessError} onLockChange={lock}
-            onCancel={() => setForm(null)} onSaved={() => { setForm(null); setNotice("Servicio guardado."); }} onInspect={() => { setForm(null); void query.refetch(); }} />}</>}
+            onCancel={() => setForm(null)} onSaved={() => { setForm(null); notify?.({ type: "success", message: "Servicio guardado." }); }} onInspect={() => { setForm(null); void query.refetch(); }} />}</>}
   </section>;
 }
 

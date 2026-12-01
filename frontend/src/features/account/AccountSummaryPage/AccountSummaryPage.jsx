@@ -3,7 +3,7 @@ import { Link, useOutletContext } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { anonymousSession, replaceSession, sessionKey } from "../../auth/session.js";
 import { balanceOptions } from "../../credits.js";
-import { membershipOptions, planLabels, formatCoverageEnd } from "../membership.js";
+import { membershipOptions, formatCoverageEnd } from "../membership.js";
 import styles from "./AccountSummaryPage.module.css";
 import { upcomingReservationsOptions } from "./upcomingReservations.js";
 
@@ -36,11 +36,11 @@ export default function AccountSummaryPage() {
   }, [unauthorized, session, user.id, client]);
 
   if (unauthorized) return <p role="status">Actualizando el acceso…</p>;
-  const confirmed = membership.data?.membership, pending = membership.data?.pendingRequest;
+  const confirmed = membership.data?.membership;
   const coverageEnd = confirmed?.active ? formatCoverageEnd(confirmed.latestPeriod.endDate) : null;
   return <section className={styles.welcome} aria-label="Resumen de Mi cuenta">
     <div className={styles.summaryGrid}>
-      <section className={styles.summaryCard} aria-labelledby="summary-membership">
+      <section className={`${styles.summaryCard} ${styles.personalCard}`} aria-labelledby="summary-membership">
         <h3 id="summary-membership" className={styles.cardLabel}>Membresía</h3>
         {membership.isPending || membership.isFetching ? <p role="status">Cargando tu membresía…</p>
           : membership.isError ? <>
@@ -53,21 +53,18 @@ export default function AccountSummaryPage() {
                   {coverageEnd.text}
                 </time></span></p>
               </> : <p className={styles.cardValue}>Membresía expirada.</p>}
-            {pending && <>
-              <p>Solicitud pendiente · Modalidad {planLabels[pending.plan].toLowerCase()}. Pendiente de confirmación administrativa.</p>
-              {pending.requiresAcceptance && <p>La solicitud necesita una nueva aceptación de condiciones.</p>}
-            </>}
+
           </>}
-        <Link className={styles.link} to="/cuenta/membresia">Ver membresía <span aria-hidden="true">→</span></Link>
+        <Link className={styles.link} to="/cuenta/membresia">Ver membresía</Link>
       </section>
-      <section className={styles.summaryCard} aria-labelledby="summary-credits">
+      <section className={`${styles.summaryCard} ${styles.personalCard}`} aria-labelledby="summary-credits">
         <h3 id="summary-credits" className={styles.cardLabel}>Saldo de créditos</h3>
         {balance.isPending || balance.isFetching ? <p role="status">Cargando tu saldo…</p>
           : balance.isError ? <>
             <p role="alert">No se ha podido consultar tu saldo.</p>
             <button type="button" className={styles.retry} onClick={() => balance.refetch()}>Reintentar saldo</button>
           </> : <p className={styles.cardValue}>{new Intl.NumberFormat("es-ES").format(balance.data.balance)} <span className={styles.cardDetail}>créditos</span></p>}
-        <Link className={styles.link} to="/cuenta/creditos">Ver movimientos <span aria-hidden="true">→</span></Link>
+        <Link className={styles.link} to="/cuenta/creditos">Ver movimientos</Link>
       </section>
     </div>
     <section className={styles.section} aria-labelledby="summary-reservations">
@@ -82,7 +79,7 @@ export default function AccountSummaryPage() {
               <span className={styles.reservationStatus}>Confirmada</span>
               <time dateTime={item.startsAt}>{date.format(new Date(item.startsAt))}</time>
             </li>)}</ul>}
-      <Link className={styles.link} to="/cuenta/reservas">Mis reservas <span aria-hidden="true">→</span></Link>
+      <div className={styles.reservationsAction}><Link className={styles.link} to="/cuenta/reservas">Ver reservas</Link></div>
     </section>
   </section>;
 }

@@ -5,6 +5,9 @@ import { sessionKey } from "../../auth/session.js";
 import { saveRoutePoints, routesKey } from "../managedRoutes.js";
 import { validatePointDraft } from "./pointsValidation.js";
 import shared from "../../workspace.module.css";
+import styles from "./ManagedRoutesPage.module.css";
+import activityStyles from "../ActivityDetails.module.css";
+import { useNotification } from "../../../app/NotificationProvider/useNotification.js";
 
 const valuesOf = point => ({ ...point, name: point.name ?? "", establishmentId: point.establishmentId ?? "",
   sortOrder: String(point.sortOrder), latitude: String(point.latitude), longitude: String(point.longitude) });
@@ -13,10 +16,12 @@ const normalized = point => ({ ...(point.id === undefined ? {} : { id: point.id 
   name: point.name === "" ? null : point.name, latitude: numeric(point.latitude), longitude: numeric(point.longitude),
   establishmentId: point.establishmentId === "" ? null : point.establishmentId });
 
-export default function PointsEditor({ points, published, routeId, actor, establishmentId, onAccessError, onRefresh, onDirty, onClose }) {
+export default function PointsEditor({ points, published, routeId, actor, establishmentId, onAccessError, onRefresh, onDirty, onClose, onBusy, compact = false }) {
   const client = useQueryClient(), busy = useRef(false), request = useRef(null);
+  const notify = useNotification();
   const [pending, setPending] = useState(false), [uncertain, setUncertain] = useState(false), [message, setMessage] = useState(""), [fieldErrors, setFieldErrors] = useState({}), [persisted, setPersisted] = useState(null);
   useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => { onBusy?.(pending || uncertain); return () => onBusy?.(false); }, [onBusy, pending, uncertain]);
   const counter = useRef(0);
   const [initial, setInitial] = useState(() => points.map(point => ({ key: `existing-${point.id}`, ...valuesOf(point) })));
   const [draft, setDraft] = useState(initial), [checked, setChecked] = useState(false);
@@ -54,7 +59,7 @@ export default function PointsEditor({ points, published, routeId, actor, establ
     try {
       const csrfToken = await getCsrf({ signal: controller.signal });
       const saved = await saveRoutePoints(routeId, body, { signal: controller.signal, csrfToken });
-      if (current()) { adopt(saved); setMessage("Recorrido guardado."); }
+      if (current()) { adopt(saved); notify?.({ type: "success", message: "Recorrido guardado." }); }
     } catch (error) {
       if (!current()) return;
       if ([401, 403].includes(error.status)) { await onAccessError(error.status, source); return; }
@@ -85,8 +90,8 @@ export default function PointsEditor({ points, published, routeId, actor, establ
     {message && <p role={uncertain || fieldErrors && Object.keys(fieldErrors).length ? "alert" : "status"}>{message}</p>}
     {uncertain && <button type="button" className={shared.secondary} onClick={recover}>Consultar recorrido persistido</button>}
     {persisted && <section className={shared.confirmation}><h4>Recorrido persistido</h4><ol>{persisted.map(point => <li key={point.id}>{point.sortOrder} · {point.role} · {point.name ?? "Sin nombre"} · {point.latitude}, {point.longitude} · Establecimiento {point.establishmentId ?? "sin indicar"} · ID {point.id}</li>)}</ol><p>El borrador local sigue visible abajo. Si no coinciden, no se puede volver a guardar hasta adoptar el estado persistido.</p><button type="button" className={shared.secondary} onClick={() => setMessage("Borrador conservado para revisión; el guardado sigue bloqueado hasta reconciliarlo.")}>Conservar borrador para revisión</button><button type="button" className={shared.secondary} onClick={() => { adopt(persisted); setMessage("Se ha adoptado el recorrido persistido."); }}>Descartar borrador y adoptar recorrido</button></section>}
-    <ol>{draft.map((point, index) => <li key={point.key}>
-      <fieldset className={shared.fields} disabled={pending || uncertain}><legend>Punto {index + 1}{point.id ? ` · ID ${point.id}` : " · Nuevo"}</legend>
+    <ol className={compact ? styles.pointList : undefined}>{draft.map((point, index) => <li className={compact ? styles.pointRow : undefined} key={point.key}>
+      <fieldset className={compact ? `${styles.pointFields} ${activityStyles.inlineForm}` : shared.fields} disabled={pending || uncertain}><legend>Punto {index + 1}{point.id ? ` · ID ${point.id}` : " · Nuevo"}</legend>
         {[ ["sortOrder", "Posición"], ["name", "Nombre"], ["latitude", "Latitud"], ["longitude", "Longitud"], ["establishmentId", "ID del establecimiento"] ].map(([field, label]) =>
           <div className={shared.field} key={field}><label htmlFor={`${point.key}-${field}`}>{label}</label>
             <input id={`${point.key}-${field}`} value={point[field]} aria-invalid={Boolean(fieldErrors[`points/${index}/${field}`])} aria-describedby={fieldErrors[`points/${index}/${field}`] ? `${point.key}-${field}-error` : checked && errors.length ? "points-errors" : undefined}

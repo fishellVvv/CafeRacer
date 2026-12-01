@@ -117,10 +117,12 @@ Tras un PATCH se valida el recurso completo, combinando la propuesta con los val
 
 | Operación | Respuesta `200 OK` |
 | --- | --- |
-| `GET /api/v1/establishments/{establishmentId}/events` | `items` de `ManagedActivitySummary`, con `type: event` |
+| `GET /api/v1/establishments/{establishmentId}/events` | `items` de `ManagedActivitySummary`, con `type: event`, y `pagination` |
 | `GET /api/v1/establishments/{establishmentId}/events/{eventId}` | `ManagedEventDetail` directo |
 
-Acceden el gestor asignado y el administrador general, autenticados y activos. Incluyen todos los estados, también no publicados, retirados, cancelados y finalizados. El listado se ordena por `startsAt` descendente y `id` ascendente como desempate; no admite filtros, búsqueda, ordenación configurable ni paginación inicial. Los parámetros no admitidos generan `400`; el vacío conserva `items: []`.
+Acceden el gestor asignado y el administrador general, autenticados y activos. Incluyen todos los estados, también no publicados, retirados, cancelados y finalizados. El listado se ordena por `startsAt` descendente e `id` ascendente como desempate. Admite `page` y `pageSize` como enteros positivos, con valores predeterminados 1 y 20 y tamaño máximo 100. Devuelve `pagination: { page, pageSize, hasNextPage }`; una página vacía conserva `items: []`.
+
+Los filtros opcionales combinables se aplican antes de paginar: `name` busca una subcadena del título sin distinguir mayúsculas, `status` admite `unpublished`, `published`, `withdrawn` o `cancelled`, y `period` admite `upcoming` o `past` según si `startsAt` es posterior o igual al instante de consulta, o anterior, respectivamente. `cancelled` selecciona las actividades canceladas con independencia de su publicación; los demás estados seleccionan el estado de publicación sin excluir canceladas. Valores vacíos, repetidos o no admitidos y parámetros desconocidos producen `400`. La ordenación no es configurable.
 
 `ManagedActivitySummary` contiene los ocho campos comunes de API-188 y `publicationStatus`, nueve propiedades en total. `ManagedEventDetail` añade únicamente esa propiedad a `EventDetail`, con dieciséis en total. Su dominio es `unpublished`, `published` o `withdrawn`; `cancelled` sigue siendo independiente. No se incluyen participantes ni reservas individuales.
 
@@ -147,10 +149,10 @@ Con reservas confirmadas se permiten cambios descriptivos y capacidad no inferio
 
 | Operación | Respuesta `200 OK` |
 | --- | --- |
-| `GET /api/v1/establishments/{establishmentId}/organized-rides` | `items` de `ManagedActivitySummary`, con `type: ride` |
+| `GET /api/v1/establishments/{establishmentId}/organized-rides` | `items` de `ManagedActivitySummary`, con `type: ride`, y `pagination` |
 | `GET /api/v1/establishments/{establishmentId}/organized-rides/{rideId}` | `ManagedOrganizedRideDetail` directo |
 
-Acceden gestores autorizados para el establecimiento y el administrador general, con sesión y cuenta activa. Incluyen todos los estados, ordenados por `startsAt` descendente e `id` ascendente como desempate, sin filtros ni paginación inicial. Se aplican las mismas condiciones de consultas de API-193.
+Acceden gestores autorizados para el establecimiento y el administrador general, con sesión y cuenta activa. Se aplican los mismos filtros, paginación, ordenación y condiciones de consulta de API-193.
 
 `ManagedOrganizedRideDetail` reutiliza las diecisiete propiedades de `OrganizedRideDetail` y añade solo `publicationStatus`: dieciocho en total. Conserva el objeto `route` de API-164, incluso para rutas no publicadas. La autorización privada no convierte ese recorrido en una ficha pública independiente.
 

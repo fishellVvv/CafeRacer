@@ -7,6 +7,20 @@
   pointer-events: none;
 }
 
+.viewport[popover] {
+  inset: auto;
+  inset-inline-end: max(var(--space-16), env(safe-area-inset-right));
+  inset-block-end: max(var(--space-16), env(safe-area-inset-bottom));
+  margin: 0;
+  overflow: visible;
+}
+
+dialog .viewport:not([popover]) {
+  position: absolute;
+  inset-inline-end: var(--space-16);
+  inset-block-end: var(--space-16);
+}
+
 .toast {
   display: flex;
   align-items: center;

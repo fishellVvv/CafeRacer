@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useBlocker } from "react-router";
 import ManagedImageGallery from "../../../../components/ManagedImageGallery/ManagedImageGallery.jsx";
 import shared from "../../../workspace.module.css";
+import workbench from "../../workbench.module.css";
 
 export default function EstablishmentGallery({ actor, establishmentId, disabled, onLockChange, onAccessError }) {
   const [locked, setLocked] = useState(false), stay = useRef(null), blocker = useBlocker(locked);
@@ -16,7 +17,10 @@ export default function EstablishmentGallery({ actor, establishmentId, disabled,
     {blocker.state === "blocked" && <section role="alertdialog" aria-modal="true" aria-label="Operación de imágenes pendiente" className={shared.confirmation}>
       <p>Consulta o completa la operación de imágenes antes de salir.</p><button ref={stay} type="button" className={shared.secondary} onClick={() => blocker.reset()}>Continuar aquí</button>
     </section>}
-    <ManagedImageGallery actor={actor} resourceType="establishment" resourceId={establishmentId} disabled={disabled}
-      onLockChange={lock} onAccessError={onAccessError} />
+    <section className={workbench.panel} aria-labelledby="establishment-gallery-title">
+      <h2 className={workbench.subtitle} id="establishment-gallery-title">Imágenes del establecimiento</h2>
+      <ManagedImageGallery appearance={workbench} actor={actor} resourceType="establishment" resourceId={establishmentId} disabled={disabled}
+        modalEditor directEditor directEditorButton onLockChange={lock} onAccessError={onAccessError} />
+    </section>
   </>;
 }

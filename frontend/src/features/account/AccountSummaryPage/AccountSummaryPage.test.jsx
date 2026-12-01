@@ -45,7 +45,7 @@ it("shows the empty reservations state and its link without redundant management
   http(); page();
   const reservations = await screen.findByRole("region", { name: "Próximas reservas" });
   expect(screen.queryByRole("region", { name: "Gestiona tu cuenta" })).not.toBeInTheDocument();
-  expect(within(reservations).getByRole("link", { name: "Mis reservas" })).toHaveAttribute("href", "/cuenta/reservas");
+  expect(within(reservations).getByRole("link", { name: "Ver reservas" })).toHaveAttribute("href", "/cuenta/reservas");
   expect(await within(reservations).findByText("No tienes próximas reservas confirmadas.")).toBeVisible();
 });
 
@@ -217,15 +217,15 @@ describe("IF-13 personal membership summary", () => {
   it("shows expired membership independently of a pending renewal", async () => {
     http(() => Response.json({ membership: { ...active, active: false, currentPeriod: null, latestPeriod: period }, pendingRequest: pending })); page();
     expect(await screen.findByText("Membresía expirada.")).toBeVisible();
-    expect(membershipSection().getByText(/Solicitud pendiente · Modalidad semestral/u)).toHaveTextContent("Pendiente de confirmación administrativa.");
+    expect(membershipSection().queryByText(/Solicitud pendiente/u)).not.toBeInTheDocument();
     expect(membershipSection().queryByText(/^Activa\b|Vencimiento/u)).not.toBeInTheDocument();
   });
 
   it.each([false, true])("keeps a pending first request distinct from confirmed membership, requiresAcceptance=%s", async requiresAcceptance => {
     http(() => Response.json({ membership: null, pendingRequest: { ...pending, requiresAcceptance } })); page();
     expect(await screen.findByText("No tienes una membresía confirmada.")).toBeVisible();
-    expect(membershipSection().getByText(/Solicitud pendiente · Modalidad semestral/u)).toBeVisible();
-    expect(Boolean(membershipSection().queryByText("La solicitud necesita una nueva aceptación de condiciones."))).toBe(requiresAcceptance);
+    expect(membershipSection().queryByText(/Solicitud pendiente/u)).not.toBeInTheDocument();
+    expect(membershipSection().queryByText("La solicitud necesita una nueva aceptación de condiciones.")).not.toBeInTheDocument();
     expect(membershipSection().queryByText(/^Activa\b/u)).not.toBeInTheDocument();
   });
 

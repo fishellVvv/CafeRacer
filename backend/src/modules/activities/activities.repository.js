@@ -74,8 +74,19 @@ const managedEventFields = `SELECT 'event'::text AS type, e.evt_id AS id, e.evt_
     (SELECT count(*)::integer FROM public.reservations WHERE rsv_evt_id=e.evt_id AND rsv_status='confirmed') END AS available_places
   FROM public.events e JOIN public.establishments s ON s.est_id=e.evt_est_id`;
 
-export async function listManagedEvents(establishmentId) {
-  return (await pool.query(`${managedEventFields} WHERE e.evt_est_id=$1 ORDER BY e.evt_starts_at DESC, e.evt_id ASC`, [establishmentId])).rows;
+function managedListQuery(alias, prefix, query) {
+  const conditions = [`${alias}.${prefix}_est_id=$1`], values = [query.establishmentId];
+  const add = (clause, value) => { values.push(value); conditions.push(clause.replace("?", `$${values.length}`)); };
+  if (query.name) add(`position(lower(?) in lower(${alias}.${prefix}_title)) > 0`, query.name);
+  if (query.status === "cancelled") conditions.push(`${alias}.${prefix}_cancelled=true`);
+  else if (query.status) add(`${alias}.${prefix}_publication_status=?`, query.status);
+  if (query.period) conditions.push(`${alias}.${prefix}_starts_at ${query.period === "upcoming" ? ">=" : "<"} CURRENT_TIMESTAMP`);
+  values.push(query.pageSize + 1, (BigInt(query.page - 1) * BigInt(query.pageSize)).toString());
+  return { sql: `WHERE ${conditions.join(" AND ")} ORDER BY ${alias}.${prefix}_starts_at DESC, ${alias}.${prefix}_id ASC LIMIT $${values.length - 1} OFFSET $${values.length}`, values };
+}
+export async function listManagedEvents(establishmentId, query) {
+  const { sql, values } = managedListQuery("e", "evt", { ...query, establishmentId });
+  return (await pool.query(`${managedEventFields} ${sql}`, values)).rows;
 }
 export async function findManagedEvent(establishmentId, eventId, client = pool) {
   return (await client.query(`${managedEventFields} WHERE e.evt_est_id=$1 AND e.evt_id=$2`, [establishmentId, eventId])).rows[0];
@@ -99,13 +110,14 @@ export async function updateEvent(client, id, data) {
   [...values(data), id]);
 }
 
-export async function listManagedRides(establishmentId) {
+export async function listManagedRides(establishmentId, query) {
+  const { sql, values } = managedListQuery("o", "ord", { ...query, establishmentId });
   const { rows } = await pool.query(`SELECT 'ride'::text AS type, o.ord_id AS id, o.ord_title AS title,
     o.ord_est_id AS establishment_id, s.est_trade_name AS establishment_name,
     o.ord_starts_at AS starts_at, o.ord_expected_end_at AS expected_end_at,
     o.ord_cancelled AS cancelled, o.ord_publication_status AS publication_status
     FROM public.organized_rides o JOIN public.establishments s ON s.est_id=o.ord_est_id
-    WHERE o.ord_est_id=$1 ORDER BY o.ord_starts_at DESC, o.ord_id ASC`, [establishmentId]);
+    ${sql}`, values);
   return rows;
 }
 

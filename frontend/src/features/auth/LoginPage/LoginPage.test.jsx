@@ -253,9 +253,8 @@ describe("IF-12 with controlled HTTP", () => {
     for (const [label, value] of [["Nombre", "Eva"], ["Apellidos", "Ríos"], ["Teléfono", "+34000123456"],
       ["Correo electrónico", credentials.email], ["Contraseña", credentials.password]]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
     await userEvent.setup().click(screen.getByRole("button", { name: "Crear cuenta" }));
-    await screen.findByRole("heading", { name: "Cuenta creada" });
     const documentBefore = document;
-    await userEvent.setup().click(within(screen.getByRole("dialog", { name: "Crear una cuenta" })).getByRole("link", { name: "Iniciar sesión" }));
+    await screen.findByRole("dialog", { name: "Iniciar sesión" });
     await waitFor(() => expect(window.location.pathname).toBe("/iniciar-sesion"));
     expect(document).toBe(documentBefore); expect(await screen.findByRole("form")).toHaveAccessibleName("Inicio de sesión");
   });

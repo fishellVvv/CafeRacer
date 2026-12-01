@@ -33,10 +33,47 @@ function setup(handler, sessionActor = actor, entries = ["/gestion/establecimien
   return fetch;
 }
 async function fillForm() {
+  await user.click(await screen.findByRole("button", { name: "Crear nuevo" }));
   await user.type(await screen.findByLabelText("Nombre"), "Ruta nueva");
   await user.selectOptions(screen.getByLabelText("Dificultad"), "easy");
   await user.selectOptions(screen.getByLabelText("Tipo de recorrido"), "linear");
 }
+
+it("filtra el listado completo y conserva las responsabilidades y el orden", async () => {
+  const local = { ...route, id: "1", name: "Alhambra", responsibleEstablishmentId: "7" };
+  const transferred = { ...route, id: "2", name: "Sierra", publicationStatus: "published" };
+  setup(path => path === base ? Response.json({ items: [local, transferred] }) : undefined);
+  const first = await screen.findByRole("button", { name: "Ver ruta Alhambra" });
+  expect(first).toHaveTextContent("Gestión local");
+  expect(screen.getByRole("button", { name: "Ver ruta Sierra" })).toHaveTextContent("Gestión central");
+  await user.type(screen.getByLabelText("Buscar por nombre"), "sierra");
+  expect(screen.queryByRole("button", { name: "Ver ruta Alhambra" })).not.toBeInTheDocument();
+  await user.selectOptions(screen.getByLabelText("Estado"), "unpublished");
+  expect(screen.getByText("No hay resultados para estos filtros.")).toBeVisible();
+  await user.selectOptions(screen.getByLabelText("Estado"), "published");
+  expect(screen.getByRole("button", { name: "Ver ruta Sierra" })).toBeVisible();
+});
+
+it("confirma antes de cerrar un borrador de creación", async () => {
+  setup(); await fillForm();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+  await user.click(screen.getByRole("button", { name: "Cerrar ventana" }));
+  expect(screen.getByRole("dialog", { name: "Crear ruta" })).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Cerrar ventana" }));
+  expect(screen.queryByRole("dialog", { name: "Crear ruta" })).not.toBeInTheDocument();
+  confirm.mockRestore();
+});
+
+it("presenta los campos de creación en el orden acordado y con descripciones multilínea", async () => {
+  setup();
+  await user.click(await screen.findByRole("button", { name: "Crear nuevo" }));
+  const dialog = screen.getByRole("dialog", { name: "Crear ruta" });
+  const fields = within(dialog).getAllByRole("textbox");
+  expect(fields.map(field => field.id)).toEqual(["route-name", "route-geographicArea", "route-approximateDistanceKm", "route-estimatedDurationMinutes", "route-offroadPercentage", "route-shortDescription", "route-fullDescription"]);
+  expect(within(dialog).getByLabelText("Descripción breve").tagName).toBe("TEXTAREA");
+  expect(within(dialog).getByLabelText("Descripción completa").tagName).toBe("TEXTAREA");
+  expect(within(dialog).queryByText(/El recorrido se incorporará posteriormente/u)).not.toBeInTheDocument();
+});
 
 it("muestra rutas transferidas y detalle con puntos", async () => {
   setup(); await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
@@ -46,6 +83,7 @@ it("muestra rutas transferidas y detalle con puntos", async () => {
   expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", "/gestion/establecimientos/7/rutas");
   expect(nav.getByRole("link", { name: "Reservas y participantes" })).toHaveAttribute("href", "/gestion/establecimientos/7/reservas");
   expect(nav.getByRole("link", { name: "Créditos promocionales" })).toHaveAttribute("href", "/gestion/establecimientos/7/creditos");
+  await user.click(screen.getByRole("button", { name: "Ver recorrido" }));
   expect(screen.getByRole("heading", { name: "Salida · Inicio" })).toBeVisible();
   expect(screen.queryByRole("button", { name: /Editar/u })).not.toBeInTheDocument();
 });
@@ -54,7 +92,7 @@ it("permite permanecer o descartar conservando el destino de navegación", async
   const local = { ...route, responsibleEstablishmentId: "7" }, localDetail = { ...detail, responsibleEstablishmentId: "7" };
   const fetch = setup(path => path === base ? Response.json({ items: [local] }) : path === `${base}/${route.id}` ? Response.json(localDetail) : undefined);
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
-  await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
+  await screen.findByLabelText("Nombre", { selector: "#edit-route-name" });
   const name = screen.getByLabelText("Nombre", { selector: "#edit-route-name" }); await user.type(name, " modificada");
   await user.click(screen.getByRole("link", { name: "Información", exact: true }));
   expect(await screen.findByRole("alertdialog")).toBeVisible();
@@ -70,7 +108,7 @@ it("bloquea atrás y después permite avanzar hacia el destino original", async 
   const fetch = setup(path => path === base ? Response.json({ items: [local] }) : path === `${base}/${route.id}` ? Response.json(localDetail) : undefined,
     actor, ["/", "/gestion/establecimientos/7/rutas"]);
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
-  await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
+  await screen.findByLabelText("Nombre", { selector: "#edit-route-name" });
   await user.type(screen.getByLabelText("Nombre", { selector: "#edit-route-name" }), " editada");
   await act(async () => { await fetch.router.navigate(-1); });
   expect(await screen.findByRole("alertdialog")).toBeVisible();
@@ -86,7 +124,7 @@ it("advierte al salir del documento y limpia el borrador al perder la sesión", 
   const local = { ...route, responsibleEstablishmentId: "7" }, localDetail = { ...detail, responsibleEstablishmentId: "7" };
   setup(path => path === base ? Response.json({ items: [local] }) : path === `${base}/${route.id}` ? Response.json(localDetail) : undefined);
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
-  await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
+  await screen.findByLabelText("Nombre", { selector: "#edit-route-name" });
   await user.type(screen.getByLabelText("Nombre", { selector: "#edit-route-name" }), " pendiente");
   const event = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(event);
   expect(event.defaultPrevented).toBe(true);
@@ -99,7 +137,7 @@ it("advierte al salir del documento y limpia el borrador al perder la sesión", 
 it("crea una ruta usando CSRF y muestra el detalle", async () => {
   const created = { ...detail, name: "Ruta nueva", responsibleEstablishmentId: "7" };
   const fetch = setup((path, options) => path === base && options.method === "POST" ? Response.json(created, { status: 201 }) : undefined);
-  await fillForm(); await user.click(screen.getByRole("button", { name: "Crear ruta" }));
+  await fillForm(); await user.click(screen.getByRole("button", { name: "Guardar" }));
   expect(await screen.findByText("Ruta creada.")).toBeVisible();
   const call = fetch.mock.calls.find(([path, options]) => path === base && options.method === "POST");
   expect(call[1].headers["X-CSRF-Token"]).toBe(token);
@@ -109,10 +147,10 @@ it("crea una ruta usando CSRF y muestra el detalle", async () => {
 
 it("no repite un resultado incierto y permite consultar el listado", async () => {
   const fetch = setup((path, options) => path === base && options.method === "POST" ? problem(503) : undefined);
-  await fillForm(); await user.click(screen.getByRole("button", { name: "Crear ruta" }));
+  await fillForm(); await user.click(screen.getByRole("button", { name: "Guardar" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido confirmar");
   await user.click(screen.getByRole("button", { name: "Consultar listado" }));
-  await waitFor(() => expect(screen.getByRole("button", { name: "Crear ruta" })).toBeEnabled());
+  await waitFor(() => expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled());
   expect(fetch.mock.calls.filter(([path, options]) => path === base && options.method === "POST")).toHaveLength(1);
 });
 
@@ -128,7 +166,7 @@ it("permite al administrador consultar sin ofrecer creación", async () => {
   const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
   expect(nav.getAllByRole("link")).toHaveLength(8);
   expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", "/gestion/establecimientos/7/rutas");
-  expect(screen.queryByRole("button", { name: "Crear ruta" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Crear nuevo" })).not.toBeInTheDocument();
 });
 
 it("presenta el catálogo vacío y permite recuperar un error", async () => {
@@ -142,11 +180,10 @@ it("presenta el catálogo vacío y permite recuperar un error", async () => {
 it("rechaza datos inválidos y presenta un 422 sin exponer detalles privados", async () => {
   const fetch = setup((path, options) => path === base && options.method === "POST" ? problem(422) : undefined);
   await fillForm(); await user.type(screen.getByLabelText("Distancia aproximada (km)"), "1.234");
-  await user.click(screen.getByRole("button", { name: "Crear ruta" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Revisa los campos");
+  expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
   expect(fetch.mock.calls.filter(([path, options]) => path === base && options.method === "POST")).toHaveLength(0);
   await user.clear(screen.getByLabelText("Distancia aproximada (km)"));
-  await user.click(screen.getByRole("button", { name: "Crear ruta" }));
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Los datos no son válidos");
 });
 
@@ -171,10 +208,10 @@ it("edita parcialmente una ruta local y usa CSRF", async () => {
     if (path === `${base}/${route.id}`) return Response.json(localDetail);
   });
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
-  await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
+  await screen.findByLabelText("Nombre", { selector: "#edit-route-name" });
   const description = screen.getByLabelText("Descripción breve", { selector: "#edit-route-shortDescription" });
   expect(description).toHaveValue("Anterior"); await user.clear(description);
-  await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
   await waitFor(() => expect(fetch.mock.calls.some(([path, options]) => path === `${base}/${route.id}` && options.method === "PATCH")).toBe(true));
   const [, options] = fetch.mock.calls.find(([path, config]) => path === `${base}/${route.id}` && config.method === "PATCH");
   expect(JSON.parse(options.body)).toEqual({ shortDescription: null }); expect(options.headers["X-CSRF-Token"]).toBe(token);
@@ -188,9 +225,9 @@ it("asocia un error 422 al campo de edición sin revelar detalles del servidor",
     if (path === `${base}/${route.id}`) return Response.json(localDetail);
   });
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
-  await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
+  await screen.findByLabelText("Nombre", { selector: "#edit-route-name" });
   const input = screen.getByLabelText("Nombre", { selector: "#edit-route-name" });
-  await user.clear(input); await user.type(input, "Cambio"); await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+  await user.clear(input); await user.type(input, "Cambio"); await user.click(screen.getByRole("button", { name: "Guardar" }));
   expect(await screen.findByText("Revisa este campo.")).toBeVisible();
   expect(input).toHaveAttribute("aria-invalid", "true"); expect(screen.queryByText("privado")).not.toBeInTheDocument();
 });
@@ -204,10 +241,10 @@ it("no duplica PATCH inciertos y permite comparar con lo persistido", async () =
     if (path === `${base}/${route.id}`) return Response.json(localDetail);
   });
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
-  await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
+  await screen.findByLabelText("Nombre", { selector: "#edit-route-name" });
   const input = screen.getByLabelText("Nombre", { selector: "#edit-route-name" });
   await user.clear(input); await user.type(input, "Borrador");
-  await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
   expect(await screen.findByRole("button", { name: "Guardando…" })).toBeDisabled();
   await act(async () => resolvePatch(problem(503)));
   expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido confirmar");
@@ -226,7 +263,7 @@ async function openEditor(handler) {
     if (path === `${base}/${route.id}`) return Response.json(localDetail);
   });
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
-  await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
+  await screen.findByLabelText("Nombre", { selector: "#edit-route-name" });
   const input = screen.getByLabelText("Nombre", { selector: "#edit-route-name" });
   await user.clear(input); await user.type(input, "Cambiado");
   return fetch;
@@ -234,29 +271,29 @@ async function openEditor(handler) {
 it.each(editableFields)("asocia 422 de %s a su control", async field => {
   await openEditor(() => Response.json({ status: 422, errors: [{ source: "body", field: "/" + field, detail: "secreto" }] },
     { status: 422, headers: { "Content-Type": "application/problem+json" } }));
-  await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
-  const control = document.getElementById(field === "routeType" ? "edit-route-type" : field === "difficulty" ? "edit-route-difficulty" : `edit-route-${field}`);
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
+  const control = document.getElementById(field === "routeType" ? "edit-route-routeType" : field === "difficulty" ? "edit-route-difficulty" : `edit-route-${field}`);
   await waitFor(() => expect(control).toHaveAttribute("aria-invalid", "true"));
   expect(document.getElementById(control.getAttribute("aria-describedby"))).toHaveTextContent("Revisa este campo.");
   expect(screen.queryByText("secreto")).not.toBeInTheDocument();
 });
 it.each([[404, "La ruta ya no está disponible"], [409, "protegidas por reservas"], [422, "Los datos no son válidos"]])("muestra el resultado HTTP %s", async (status, message) => {
-  await openEditor(() => problem(status)); await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+  await openEditor(() => problem(status)); await user.click(screen.getByRole("button", { name: "Guardar" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(message);
 });
 it("impide dos envíos antes del siguiente render", async () => {
   let resolvePatch; const fetch = await openEditor(() => new Promise(resolve => { resolvePatch = resolve; }));
-  const form = screen.getByRole("button", { name: "Guardar cambios" }).closest("form");
+  const form = document.getElementById("managed-route-general-form");
   act(() => { fireEvent.submit(form); fireEvent.submit(form); });
   await waitFor(() => expect(fetch.mock.calls.filter(([path, options]) => path === `${base}/${route.id}` && options.method === "PATCH")).toHaveLength(1));
   await act(async () => resolvePatch(problem(409)));
   expect(await screen.findByRole("alert")).toHaveTextContent("protegidas por reservas");
-  expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Guardar" })).toBeEnabled();
 });
 
 it.each([401, 403])("retira datos privados al recibir %s durante la edición", async status => {
   const fetch = await openEditor(() => problem(status));
-  await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
   await waitFor(() => expect(screen.queryByDisplayValue("Cambiado")).not.toBeInTheDocument());
   if (status === 403) expect(await screen.findByRole("alert")).toHaveTextContent("Acceso denegado");
   else expect(await screen.findByRole("heading", { name: "Iniciar sesión" })).toBeVisible();
@@ -264,7 +301,7 @@ it.each([401, 403])("retira datos privados al recibir %s durante la edición", a
 });
 it.each(["Conservar borrador", "Descartar borrador"])("la recuperación incierta permite %s", async choice => {
   const fetch = await openEditor(() => Promise.reject(new TypeError("red")));
-  await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido confirmar");
   await user.click(screen.getByRole("button", { name: "Consultar detalle" }));
   const persisted = await screen.findByRole("heading", { name: "Valores persistidos" });
@@ -280,7 +317,7 @@ it("protege el borrador de puntos junto al de datos generales", async () => {
   const local = { ...route, responsibleEstablishmentId: "7" }, localDetail = { ...detail, responsibleEstablishmentId: "7" };
   setup(path => path === base ? Response.json({ items: [local] }) : path === `${base}/${route.id}` ? Response.json(localDetail) : undefined);
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
-  await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
+  await screen.findByLabelText("Nombre", { selector: "#edit-route-name" });
   await user.type(screen.getByLabelText("Nombre", { selector: "#edit-route-name" }), " cambio");
   await user.click(screen.getByRole("button", { name: "Editar recorrido" }));
   await user.click(screen.getByRole("button", { name: "Añadir punto" }));
@@ -290,6 +327,26 @@ it("protege el borrador de puntos junto al de datos generales", async () => {
   expect(await screen.findByRole("alertdialog")).toBeVisible();
   expect(screen.getByDisplayValue("Ruta de prueba cambio")).toBeVisible();
   confirm.mockRestore();
+});
+
+it("conserva el borrador general al guardar puntos y cerrar el modal secundario", async () => {
+  const local = { ...route, responsibleEstablishmentId: "7" }, original = { ...detail, responsibleEstablishmentId: "7" };
+  const fetch = setup((path, options) => {
+    if (path === `/api/v1/routes/${route.id}/points` && options.method === "PUT") return Response.json({ items: [{ ...detail.points[0], latitude: 42 }] });
+    if (path === base) return Response.json({ items: [local] });
+    if (path === `${base}/${route.id}`) return Response.json(original);
+  });
+  await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
+  const name = await screen.findByLabelText("Nombre", { selector: "#edit-route-name" });
+  await user.clear(name); await user.type(name, "Borrador pendiente");
+  await user.click(screen.getByRole("button", { name: "Editar recorrido" }));
+  const dialog = await screen.findByRole("dialog", { name: "Editar recorrido" });
+  const latitude = within(dialog).getByLabelText("Latitud"); await user.clear(latitude); await user.type(latitude, "42");
+  await user.click(within(dialog).getByRole("button", { name: "Guardar recorrido" }));
+  expect(await within(dialog).findByText("Recorrido guardado.")).toBeVisible();
+  await user.click(within(dialog).getByRole("button", { name: "Cerrar ventana" }));
+  expect(name).toHaveValue("Borrador pendiente");
+  expect(fetch.mock.calls.some(([, options]) => options.method === "PATCH")).toBe(false);
 });
 
 it("los cambios de puntos bloquean la navegación sin modificar datos generales", async () => {
@@ -416,7 +473,7 @@ it("mantiene ambos borradores al guardar puntos y después datos generales", asy
     if (path === base) return Response.json({ items: [local] }); if (path === `${base}/${route.id}`) return Response.json(original);
   });
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
-  await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
+  await screen.findByLabelText("Nombre", { selector: "#edit-route-name" });
   const name = screen.getByLabelText("Nombre", { selector: "#edit-route-name" }); await user.clear(name); await user.type(name, "Nombre guardado");
   await user.click(screen.getByRole("button", { name: "Editar recorrido" }));
   const lat = within(screen.getByRole("group", { name: /ID 11/u })).getByLabelText("Latitud"); await user.clear(lat); await user.type(lat, "42");
@@ -425,7 +482,7 @@ it("mantiene ambos borradores al guardar puntos y después datos generales", asy
   await user.click(screen.getByRole("link", { name: "Información", exact: true })); expect(await screen.findByRole("alertdialog")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Seguir editando" }));
   const lat2 = within(screen.getByRole("group", { name: /ID 11/u })).getByLabelText("Latitud"); await user.clear(lat2); await user.type(lat2, "43");
-  await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
   expect(await screen.findByText("Cambios guardados.")).toBeVisible(); expect(lat2).toHaveValue("43");
   await user.click(screen.getByRole("link", { name: "Información", exact: true })); expect(await screen.findByRole("alertdialog")).toBeVisible();
   expect(fetch.mock.calls.some(([path, options]) => path === `/api/v1/routes/${route.id}/points` && options.method === "PUT")).toBe(true);
@@ -459,7 +516,7 @@ it("un conflicto de puntos conserva el borrador de datos generales", async () =>
   setup((path, options) => { if (path === `/api/v1/routes/${route.id}/points` && options.method === "PUT") return problem(409);
     if (path === base) return Response.json({ items: [local] }); if (path === `${base}/${route.id}`) return Response.json(localDetail); });
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
-  await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
+  await screen.findByLabelText("Nombre", { selector: "#edit-route-name" });
   const name = screen.getByLabelText("Nombre", { selector: "#edit-route-name" }); await user.type(name, " pendiente");
   await user.click(screen.getByRole("button", { name: "Editar recorrido" }));
   const latitude = within(screen.getByRole("group", { name: /ID 11/u })).getByLabelText("Latitud"); await user.clear(latitude); await user.type(latitude, "42");

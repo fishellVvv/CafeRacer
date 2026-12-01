@@ -97,7 +97,7 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
     ]);
     expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", management);
     expect(screen.queryByRole("navigation", { name: "Navegación de gestión de aparcamiento" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Disponibilidad del establecimiento" })).toHaveAttribute("href", "/aparcamiento?establecimiento=7");
+    expect(await screen.findByRole("link", { name: "Disponibilidad del establecimiento" })).toHaveAttribute("href", "/aparcamiento?establecimiento=7");
     expect(await screen.findByRole("button", { name: "Crear bloque", exact: true })).toBeVisible();
   });
   it.each([session, { authenticated: true, user: { ...manager.user, managedEstablishmentId: "8" } }])("denies a session outside the authorized establishment", async context => {

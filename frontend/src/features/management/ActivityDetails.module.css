@@ -1,0 +1,58 @@
+.details.details, .editGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16) var(--space-24); margin-block-end: var(--space-48); overflow-wrap: anywhere; }
+.editGrid { margin-block-end: var(--space-12); }
+@media (min-width: 48rem) { .details.details, .editGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .details.details, .editGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.details > *, .editGrid > * { min-inline-size: 0; }
+.inlineForm { min-inline-size: 0; }
+.inlineForm label, .inlineForm .editGrid label { color: var(--color-text-secondary); font-family: var(--font-family-body); font-size: var(--font-size-body); font-weight: var(--font-weight-regular); }
+.editGrid :is([class]):has(> input, > select) { grid-template-rows: minmax(0, 1fr) var(--size-control-48); }
+.editGrid :is([class]) > :is(input, select) { block-size: var(--size-control-48); }
+@media (min-width: 64rem) {
+  .editGrid :is([class]):has(> input, > select) { grid-template-rows: minmax(0, 1fr) var(--size-control-40); }
+  .editGrid :is([class]) > :is(input, select) { block-size: var(--size-control-40); }
+}
+.description { grid-column: 1 / -1; }
+.editGrid fieldset { display: contents; }
+.editGrid legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.editGrid :is([class]):has(> [id="event-title"], > [id="ride-title"]) { order: 0; }
+.editGrid :is([class]):has(> [id="event-startsAt"], > [id="ride-startsAt"]) { order: 1; }
+.editGrid :is([class]):has(> [id="event-expectedEndAt"], > [id="ride-expectedEndAt"]) { order: 2; }
+.editGrid :is([class]):has(> [id="event-mode"], > [id="ride-route"]) { order: 3; }
+.editGrid :is([class]):has(> [id="event-creditCost"], > [id="ride-creditCost"]) { order: 4; }
+.editGrid :is([class]):has(> [id="event-registrationStartsAt"], > [id="ride-registrationStartsAt"]) { order: 5; }
+.editGrid :is([class]):has(> [id="event-registrationEndsAt"], > [id="ride-registrationEndsAt"]) { order: 6; }
+.editGrid :is([class]):has(> label[for="event-destination"], > label[for="ride-destination"]) { order: 7; }
+.editGrid :is([class]):has(> [id="event-capacity"], > [id="ride-capacity"]) { order: 8; }
+.editGrid .availability { order: 9; }
+.editGrid :is([class]):has(> [id="event-description"]) { grid-column: 1 / -1; order: 10; }
+.editGrid :is([class]):has(> [id="ride-meetingPoint"]) { order: 10; }
+.editGrid :is([class]):has(> [id="ride-participationConditions"]) { grid-column: 1 / -1; order: 11; }
+.editGrid :is([class]):has(> [id="ride-description"]) { grid-column: 1 / -1; order: 12; }
+@media (min-width: 48rem) {
+  .editGrid :is([class]):has(> [id="event-title"], > [id="ride-title"]) { grid-column: span 2; }
+}
+@media (min-width: 64rem) {
+  .editGrid :is([class]):has(> [id="event-title"], > [id="ride-title"]) { grid-column: 1 / 3; grid-row: 1; }
+  .editGrid :is([class]):has(> [id="event-startsAt"], > [id="ride-startsAt"]) { grid-column: 3; grid-row: 1; }
+  .editGrid :is([class]):has(> [id="event-expectedEndAt"], > [id="ride-expectedEndAt"]) { grid-column: 4; grid-row: 1; }
+  .editGrid :is([class]):has(> [id="event-mode"], > [id="ride-route"]) { grid-column: 1; grid-row: 2; }
+  .editGrid :is([class]):has(> [id="event-creditCost"], > [id="ride-creditCost"]) { grid-column: 2; grid-row: 2; }
+  .editGrid :is([class]):has(> [id="event-registrationStartsAt"], > [id="ride-registrationStartsAt"]) { grid-column: 3; grid-row: 2; }
+  .editGrid :is([class]):has(> [id="event-registrationEndsAt"], > [id="ride-registrationEndsAt"]) { grid-column: 4; grid-row: 2; }
+  .editGrid :is([class]):has(> label[for="event-destination"], > label[for="ride-destination"]) { grid-column: 1; grid-row: 3; }
+  .editGrid :is([class]):has(> [id="event-capacity"], > [id="ride-capacity"]) { grid-column: 2; grid-row: 3; }
+  .editGrid .availability { grid-column: 3; grid-row: 3; }
+  .editGrid :is([class]):has(> [id="event-description"]) { grid-column: 1 / -1; grid-row: 4; }
+  .editGrid :is([class]):has(> [id="ride-meetingPoint"]) { grid-column: 4; grid-row: 3; }
+  .editGrid :is([class]):has(> [id="ride-participationConditions"]) { grid-column: 1 / -1; grid-row: 4; }
+  .editGrid :is([class]):has(> [id="ride-description"]) { grid-column: 1 / -1; grid-row: 5; }
+}
+.readOnly { order: 11; color: var(--color-text-secondary); }
+.unavailable { opacity: 0.35; }
+.readOnly strong { display: block; margin-block-start: var(--space-4); color: var(--color-text-primary); font-weight: var(--font-weight-regular); }
+.actions { display: flex; flex-wrap: wrap; align-items: start; gap: var(--space-16); }
+.statusControls { display: flex; flex-wrap: wrap; gap: var(--space-16) var(--space-24); margin-block: var(--space-24); padding: var(--space-24) 0; border: 0; border-block: var(--stroke-default) solid var(--color-border); }
+.statusControls label { display: flex; align-items: center; gap: var(--space-8); }
+.statusControls input, .checkbox { accent-color: var(--color-accent); }
+.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16); }
+.footer > :only-child { margin-inline-start: auto; }

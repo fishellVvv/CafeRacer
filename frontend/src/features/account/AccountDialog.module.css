@@ -1,1 +1,4 @@
 .title { composes: title from './AccountPage/AccountPage.module.css'; margin-block-end: 0; }
+.wide.wide { inline-size: min(54rem, calc(100% - 2 * var(--space-16))); }
+.extraWide.extraWide { inline-size: min(72rem, calc(100% - 2 * var(--space-16))); }
+.extraWide > div > header { margin-block-end: var(--space-16); }

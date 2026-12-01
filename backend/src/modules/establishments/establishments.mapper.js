@@ -43,7 +43,7 @@ export function toEstablishmentService(service) {
 }
 
 export function toOperationalInfo(row, services) {
-  return { openingHours: row.est_opening_hours ?? null, contactPhone: row.est_contact_phone ?? null,
+  return { tradeName: row.est_trade_name, openingHours: row.est_opening_hours ?? null, contactPhone: row.est_contact_phone ?? null,
     contactEmail: row.est_contact_email ?? null, operationalNotices: row.est_operational_notices ?? null,
     services: services.map(toEstablishmentService) };
 }

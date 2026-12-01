@@ -1,3 +1,4 @@
+import workbench from "../../../../management/workbench.module.css";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCsrf, isIdentifier } from "../../../../auth/auth.js";
@@ -71,9 +72,9 @@ export default function BlockForm({ actor, establishmentId, block = null, onAcce
     } finally { busy.current = false; if (!controller.signal.aborted) onLockChange(false); }
   }
   if (denied) return <p role="status">Actualizando el acceso…</p>;
-  return <section className={shared.panel} aria-labelledby="parking-form-title" aria-busy={mutation.isPending}>
-    <h2 id="parking-form-title" className={shared.subtitle}>{block ? `Editar bloque ${block.id}` : "Crear bloque de aparcamiento"}</h2>
-    <p className={styles.note}>Establecimiento {establishmentId}. Introduce las fechas y horas de Europe/Madrid. Capacidad y coste se expresan como enteros.</p>
+  return <section className={workbench.panel} aria-labelledby="parking-form-title" aria-busy={mutation.isPending}>
+    <h2 id="parking-form-title" className={workbench.subtitle}>{block ? `Editar bloque ${block.id}` : "Crear bloque de aparcamiento"}</h2>
+    <p className={styles.note}>Introduce las fechas y horas de Europe/Madrid. Capacidad y coste se expresan como enteros.</p>
     {block && block.availablePlaces < block.capacity && <p>Hay reservas confirmadas: solo puede cambiarse la capacidad sin bajar de {block.capacity - block.availablePlaces} plazas.</p>}
     {feedback && <p ref={message} tabIndex={-1} role="alert" className={shared.error}>{feedback}</p>}
     <form ref={form} noValidate onSubmit={submit}>
@@ -100,7 +101,7 @@ export default function BlockForm({ actor, establishmentId, block = null, onAcce
           {errors[name] && <p className={shared.fieldError} id={`parking-${name}-error`}>{errors[name]}</p>}</div>)}
         {admin && block && <div className={shared.field}><label htmlFor="parking-destination">Establecimiento de destino</label>
           {destinations.isPending || destinations.isFetching ? <p role="status">Cargando destinos…</p> : destinations.isError ? <>
-            <p role="alert">No se han podido cargar los destinos.</p><button type="button" className={shared.secondary} onClick={() => destinations.refetch()}>Reintentar destinos</button></>
+            <p role="alert">No se han podido cargar los destinos.</p><button type="button" className={workbench.secondary} onClick={() => destinations.refetch()}>Reintentar destinos</button></>
             : <select id="parking-destination" name="establishmentId" value={values.establishmentId} aria-invalid={Boolean(errors.establishmentId)}
               aria-describedby={errors.establishmentId ? "parking-destination-error" : undefined} onChange={event => change("establishmentId", event.target.value)}>
               {destinations.data.items.map(item => <option key={item.id} value={item.id}>{item.tradeName}{item.active ? "" : " · Inactivo"}</option>)}
@@ -108,9 +109,9 @@ export default function BlockForm({ actor, establishmentId, block = null, onAcce
           {errors.establishmentId && <p id="parking-destination-error" className={shared.fieldError}>{errors.establishmentId}</p>}</div>}
       </fieldset>
       <div className={shared.actions}>
-        {!uncertain && <button className={shared.button} disabled={mutation.isPending} type="submit">{mutation.isPending ? "Guardando bloque…" : "Guardar bloque"}</button>}
-        {!uncertain && <button className={shared.secondary} disabled={mutation.isPending} type="button" onClick={onClose}>{block ? "Volver al detalle" : "Descartar formulario"}</button>}
-        {(uncertain || feedback) && <button className={shared.secondary} disabled={mutation.isPending} type="button" onClick={onInspect}>Consultar estado actual</button>}
+        {!uncertain && <button className={workbench.button} disabled={mutation.isPending} type="submit">{mutation.isPending ? "Guardando bloque…" : "Guardar bloque"}</button>}
+        {!uncertain && <button className={workbench.secondary} disabled={mutation.isPending} type="button" onClick={onClose}>{block ? "Volver al detalle" : "Descartar formulario"}</button>}
+        {(uncertain || feedback) && <button className={workbench.secondary} disabled={mutation.isPending} type="button" onClick={onInspect}>Consultar estado actual</button>}
       </div>
     </form>
   </section>;

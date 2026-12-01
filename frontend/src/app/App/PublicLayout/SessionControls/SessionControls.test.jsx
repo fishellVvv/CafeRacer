@@ -29,7 +29,7 @@ async function logout() {
 describe("L-01 shared session and visual logout", () => {
   it.each([
     [null, null, ["/cuenta"]],
-    ["establishment_manager", "7", ["/cuenta", "/gestion"]],
+    ["establishment_manager", "7", ["/cuenta", "/gestion/establecimientos/7"]],
     ["establishment_manager", null, ["/cuenta", "/gestion"]],
     ["general_administrator", null, ["/cuenta", "/gestion", "/admin"]],
   ])("groups only the entry points allowed for %s with assignment %s", async (administrativeRole, managedEstablishmentId, paths) => {

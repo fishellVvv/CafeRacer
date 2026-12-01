@@ -68,7 +68,7 @@ describe("IF-27 / CU-24 user administration with controlled HTTP", () => {
     expect(await screen.findByText(target.email)).toBeVisible();
     const navigation = within(screen.getByRole("navigation", { name: "Navegación de administración general" }));
     expect(navigation.getByRole("link", { name: "Usuarios" })).toHaveAttribute("href", "/admin/usuarios");
-    expect(screen.getByRole("heading", { name: "Administración de usuarios", level: 1 })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "Usuarios", level: 1 })).toHaveFocus();
     expect(fetch.mock.calls.filter(([url]) => url === "/api/v1/auth/session")).toHaveLength(1);
     expect(client.getQueryCache().find({ queryKey: listKey(actor.id, 1), exact: true }).meta.private).toBe(true);
   });
@@ -109,7 +109,7 @@ describe("IF-27 / CU-24 user administration with controlled HTTP", () => {
     await actions.clear(establishment()); await actions.type(establishment(), "9223372036854775807"); await review();
     expect(screen.getByText(/Las sesiones de esta cuenta dejarán de ser válidas/u)).toBeVisible(); expect(mutations()).toHaveLength(0);
     const button = screen.getByRole("button", { name: "Confirmar cambios" }); fireEvent.click(button); fireEvent.click(button);
-    expect(await screen.findByText(/Rol y asignación actualizados/u)).toHaveFocus();
+    expect(await screen.findByText(/Rol y asignación actualizados/u)).not.toHaveFocus();
     expect(mutations()).toHaveLength(1);
     expect(mutations()[0][1]).toMatchObject({ credentials: "same-origin", cache: "no-store", headers: { "X-CSRF-Token": csrf } });
     expect(JSON.parse(mutations()[0][1].body)).toEqual({ administrativeRole: "establishment_manager", managedEstablishmentId: "9223372036854775807" });
@@ -205,7 +205,7 @@ describe("IF-27 / CU-24 user administration with controlled HTTP", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Activar cuenta", exact: true }));
     const confirmActivation = screen.getByRole("button", { name: "Confirmar activación" });
     expect(confirmActivation).toHaveFocus(); fireEvent.click(confirmActivation); fireEvent.click(confirmActivation);
-    expect(await screen.findByText(/Cuenta activada\./u)).toHaveFocus();
+    expect(await screen.findByText(/Cuenta activada\./u)).not.toHaveFocus();
     expect(activations()).toHaveLength(1); expect(mutations()).toHaveLength(0);
     expect(activations()[0][1]).toMatchObject({ method: "POST", credentials: "same-origin", cache: "no-store", headers: { "X-CSRF-Token": csrf } });
     expect(activations()[0][1].body).toBeUndefined();

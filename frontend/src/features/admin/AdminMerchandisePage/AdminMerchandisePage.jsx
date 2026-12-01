@@ -9,6 +9,7 @@ import { categories, formatPrice } from "../../merchandise/merchandise.js";
 import { detailOptions, fields, key, labels, listOptions, validPrice, writeProduct } from "./adminMerchandise.js";
 import MerchandiseGallery from "./FirstProductImage/FirstProductImage.jsx";
 import shared from "../../workspace.module.css";
+import { useNotification } from "../../../app/NotificationProvider/useNotification.js";
 
 const states = { draft: "Borrador", published: "Publicado", withdrawn: "Retirado" };
 const initial = product => Object.fromEntries(fields.map(field => [field, product?.[field] ?? ""]));
@@ -16,6 +17,7 @@ export default function AdminMerchandisePage() {
   return <AdminPage title="Administración de merchandising">{(actor, onAccessError) => <Panel key={actor.id} actor={actor} onAccessError={onAccessError} />}</AdminPage>;
 }
 function Panel({ actor, onAccessError }) {
+  const notify = useNotification();
   const client = useQueryClient(), [filter, setFilter] = useState(""), [selected, setSelected] = useState(null), [editing, setEditing] = useState(false),
     [draft, setDraft] = useState(initial(null)), [baseline, setBaseline] = useState(initial(null)), [pending, setPending] = useState(false), [uncertain, setUncertain] = useState(false),
     [checked, setChecked] = useState(false), [message, setMessage] = useState(""), [errors, setErrors] = useState({}), [confirm, setConfirm] = useState(null),
@@ -54,10 +56,11 @@ function Panel({ actor, onAccessError }) {
       const csrf = await getCsrf({ signal: controller.signal });
       const result = await writeProduct(id, data, action, csrf, controller.signal); if (!current()) return;
       client.setQueryData([...key(actor.id), "detail", result.id], result); setSelected(result.id); setEditing(false); setConfirm(null); setBaseline(initial(result)); setDraft(initial(result));
-      await invalidate(); if (current()) setMessage(action === "publish" ? "Producto publicado." : action === "withdraw" ? "Producto retirado." : "Producto guardado.");
+      await invalidate(); if (current()) notify?.({ type: "success", message: action === "publish" ? "Producto publicado." : action === "withdraw" ? "Producto retirado." : "Producto guardado." });
     } catch (error) {
       if (!current()) return; if ([401, 403].includes(error.status)) { await onAccessError(error.status, source); return; }
       setConfirm(null); setErrors(error.fieldErrors ?? {}); setUncertain(Boolean(error.uncertain)); setChecked(false);
+      if (!error.uncertain && ![404, 409, 422].includes(error.status)) { notify?.({ type: "error", message: "No se ha podido completar la operación." }); return; }
       setMessage(error.uncertain ? "No se conoce el resultado. Consulta el estado persistido antes de continuar." : error.status === 409 ? "El estado del producto no permite esta operación." : error.status === 422 ? "Revisa los datos y la imagen principal necesaria para publicar." : error.status === 404 ? "El producto ya no está disponible." : "No se ha podido completar la operación.");
     } finally { lock.current = false; if (!controller.signal.aborted) setPending(false); }
   }
