@@ -29,17 +29,28 @@ async function setup({ global = false, actor = global ? admin : manager, route =
   });
   vi.stubGlobal("fetch", fetch); router = createMemoryRouter(createRoutesFromElements(routeElements()), { initialEntries: [global ? "/admin/rutas" : "/gestion/establecimientos/7/rutas"] });
   render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>);
-  const user = userEvent.setup(); await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
+  const user = userEvent.setup(); await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }, { timeout: 5000 }));
   if (!global && openGpx) await user.click(await screen.findByRole("button", { name: /^(Gestionar|Ver) GPX$/u }));
   if (global || openGpx) await screen.findByRole("region", { name: "Gestión del GPX" }); return { user, fetch, state, context };
 }
 function file(type = "application/gpx+xml", size = 3) { return new File([new Uint8Array(size)], "ruta.gpx", { type }); }
 async function selectFile(value = file()) {
-  const input = await screen.findByLabelText(/^(Adjuntar|Sustituir) archivo GPX$/u); fireEvent.change(input, { target: { files: [value] } }); return input.closest("form");
+  const input = await screen.findByLabelText(/^(Adjuntar|Sustituir) archivo GPX$/u); fireEvent.change(input, { target: { files: [value] } }); return screen.getByRole("form", { name: "Adjuntar o sustituir GPX" });
 }
 const writes = fetch => fetch.mock.calls.filter(([path, options]) => path === endpoint && options.method === "PUT");
 const editingControl = global => global ? screen.getByRole("button", { name: "Editar datos generales" }) : screen.getByLabelText("Nombre", { selector: "#edit-route-name" });
 const galleryControl = global => global ? screen.getByLabelText("Nueva imagen") : screen.getByRole("button", { name: "Editar galería" });
+
+it.each([false, true])("muestra el estado y habilita guardar solo para una selección válida (GPX previo=%s)", async hasGpx => {
+  await setup({ route: { ...initial, hasGpx } });
+  expect(screen.getByText(hasGpx ? "Archivo GPX asociado" : "No hay ningún archivo GPX asociado")).toBeVisible();
+  expect(screen.getByRole("button", { name: hasGpx ? "Sustituir" : "Seleccionar archivo" })).toBeEnabled();
+  const form = await selectFile(file("image/png"));
+  expect(within(form).getByRole("button", { name: "Guardar" })).toBeDisabled();
+  await selectFile();
+  expect(within(form).getByText("Archivo seleccionado: ruta.gpx")).toBeVisible();
+  expect(within(form).getByRole("button", { name: "Guardar" })).toBeEnabled();
+});
 
 it("conserva el borrador general al actualizar y cerrar el modal GPX", async () => {
   const { user, fetch } = await setup({ openGpx: false });

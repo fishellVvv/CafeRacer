@@ -1,0 +1,18 @@
+.panel { min-inline-size: 0; }
+.hint, .selected { color: var(--color-text-secondary); }
+.hint { margin-block: var(--space-16); }
+.form { display: grid; gap: var(--space-12); }
+.fileRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16); padding: var(--space-16); border: var(--stroke-default) solid var(--color-border); border-radius: var(--radius-8); }
+.empty { flex-direction: column; justify-content: center; gap: var(--space-16); padding: var(--space-32) var(--space-16); text-align: center; }
+.empty .hint { margin: 0; }
+.icon { flex: none; inline-size: var(--space-32); block-size: var(--space-32); color: var(--color-text-secondary); }
+.empty .icon { inline-size: var(--size-control-48); block-size: var(--size-control-48); }
+.fileLabel { min-inline-size: 0; flex: 1 1 10rem; }
+.empty .fileLabel { flex: 0 1 auto; }
+.available { display: block; margin-block-start: var(--space-4); color: var(--color-success-text); }
+.fileInput { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.select { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); margin-inline-start: auto; }
+.empty .select { margin-inline-start: 0; }
+.buttonIcon { inline-size: var(--size-icon-status); block-size: var(--size-icon-status); }
+.selected { overflow-wrap: anywhere; }
+.actions { display: flex; justify-content: flex-end; margin-block-start: var(--space-12); }

@@ -24,8 +24,8 @@ const detail = { ...summary, description: null, participationConditions: "Casco"
   registrationStartsAt: "2030-06-01T08:00:00.000Z", registrationEndsAt: "2030-06-02T09:00:00.000Z", availablePlaces: 4, route: cleanRoute };
 const problem = status => Response.json({ status }, { status, headers: { "Content-Type": "application/problem+json" } });
 let client, user;
-beforeEach(() => { client = new QueryClient(); user = userEvent.setup(); });
-afterEach(() => { client.clear(); vi.unstubAllGlobals(); });
+beforeEach(() => { client = new QueryClient(); user = userEvent.setup(); vi.spyOn(window, "confirm").mockReturnValue(true); });
+afterEach(() => { client.clear(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 function setup(handler, sessionActor = actor) {
   const fetch = vi.fn(async (path, options = {}) => {
     if (path === "/api/v1/auth/session") return Response.json({ authenticated: true, user: sessionActor });
@@ -61,17 +61,16 @@ const change = (label, value) => fireEvent.change(screen.getByLabelText(label), 
 it("edita la salida en el mismo bloque y conserva las acciones al pie", async () => {
   setup();
   await user.click(await screen.findByRole("button", { name: /^Ver salida Salida,/u }));
-  const dialog = await screen.findByRole("dialog", { name: "Salida" });
-  const gallery = await within(dialog).findByRole("heading", { name: "Imágenes de la salida" });
-  const edit = within(dialog).getByRole("button", { name: "Editar salida" });
-  expect(gallery.compareDocumentPosition(edit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  await user.click(edit);
+  const dialog = await screen.findByRole("dialog", { name: "Editar salida" });
+  const gallery = await within(dialog).findByRole("button", { name: "Editar galería" });
+  const save = within(dialog).getByRole("button", { name: "Guardar" });
+  expect(gallery.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(within(dialog).getByLabelText("Título")).toHaveValue("Salida");
   expect(within(dialog).getByLabelText("Punto de encuentro")).toHaveValue("Plaza");
-  expect(edit).toBeDisabled();
-  expect(within(dialog).getByRole("button", { name: "Guardar salida" }).form.id).toBe("ride-edit-form");
-  await user.click(within(dialog).getByRole("button", { name: "Descartar cambios" }));
-  expect(within(dialog).getByText("Punto de encuentro").parentElement).toHaveTextContent("Plaza");
+  expect(save).toBeDisabled();
+  expect(save.form.id).toBe("ride-edit-form");
+  fireEvent.change(within(dialog).getByLabelText("Título"), { target: { value: "Cambio" } });
+  expect(save).toBeEnabled();
 });
 it("combina los filtros sobre todas las salidas", async () => {
   setup(path => path === base ? Response.json({ items: [
@@ -85,12 +84,12 @@ it("combina los filtros sobre todas las salidas", async () => {
   expect(screen.getByRole("button", { name: /Ver salida Ruta pasada/u })).toBeVisible();
   expect(screen.queryByRole("button", { name: /Ver salida Ruta futura/u })).not.toBeInTheDocument();
 });
-async function openEdit() { await user.click(await screen.findByRole("button", { name: /^Ver salida Salida,/u })); await user.click(await screen.findByRole("button", { name: "Editar salida" })); }
+async function openEdit() { await user.click(await screen.findByRole("button", { name: /^Ver salida Salida,/u })); await screen.findByRole("dialog", { name: "Editar salida" }); }
 async function fillCreation() {
-  await user.click(await screen.findByRole("button", { name: "Crear salida" }));
+  await user.click(await screen.findByRole("button", { name: "Crear nuevo" }));
   change("Título", "Nueva"); change("Punto de encuentro", "Plaza");
-  change("Inicio (Europe/Madrid)", "2030-06-02T12:00"); change("Fin previsto (Europe/Madrid)", "2030-06-02T14:00");
-  change("Apertura de inscripción (Europe/Madrid)", "2030-06-01T10:00"); change("Cierre de inscripción (Europe/Madrid)", "2030-06-02T11:00");
+  change("Inicio", "2030-06-02T12:00"); change("Fin previsto", "2030-06-02T14:00");
+  change("Apertura de inscripción", "2030-06-01T10:00"); change("Cierre de inscripción", "2030-06-02T11:00");
   change("Capacidad", "5"); change("Coste en créditos", "2");
 }
 it.each([actor, admin])("muestra listado, detalle, datos opcionales, ruta y navegación para $administrativeRole", async sessionActor => {
@@ -104,22 +103,22 @@ it.each([actor, admin])("muestra listado, detalle, datos opcionales, ruta y nave
   expect(nav.getAllByRole("link")).toHaveLength(8);
   expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", "/gestion/establecimientos/7/salidas");
   expect(nav.getByRole("link", { name: "Créditos promocionales" })).toHaveAttribute("href", "/gestion/establecimientos/7/creditos");
-  expect((await screen.findByText("Punto de encuentro")).parentElement).toHaveTextContent("Plaza");
+  expect(await screen.findByLabelText("Punto de encuentro")).toHaveValue("Plaza");
   expect(screen.getByText("Plazas disponibles").parentElement).toHaveTextContent("4"); expect(screen.getByText("Ruta: Ruta local")).toBeVisible();
-  expect(screen.getByRole("heading", { name: "Llegada", level: 3 })).toBeVisible();
-  expect(screen.getByRole("button", { name: "Publicar salida" })).toBeVisible();
-  expect(screen.getByRole("button", { name: "Cancelar salida" })).toBeVisible();
+  expect(screen.getByText("Llegada")).toBeVisible();
+  expect(screen.getByLabelText("Publicado")).not.toBeChecked();
+  expect(screen.getByLabelText("Cancelado")).not.toBeChecked();
 });
 it("crea con ruta pública, CSRF, BIGINT y fechas de Madrid", async () => {
   let body; const fetch = setup((path, options) => { if (path === base && options.method === "POST") { body = JSON.parse(options.body);
     return Response.json({ ...detail, ...body, id: "10", title: "Nueva", route: publicDetail, availablePlaces: 5 }, { status: 201 }); } });
   await fillCreation(); await user.selectOptions(await screen.findByLabelText("Ruta asociada"), publicRoute.id);
-  expect(await screen.findByText("Recorrido completo.")).toBeVisible(); await user.click(screen.getByRole("button", { name: "Guardar salida" }));
+  expect(await screen.findByText("Recorrido completo.")).toBeVisible(); await user.click(screen.getByRole("button", { name: "Guardar" }));
   await waitFor(() => expect(body).toBeDefined()); expect(body).toMatchObject({ routeId: publicRoute.id, startsAt: "2030-06-02T10:00:00Z", description: null });
   expect(fetch.mock.calls.find(([path, options]) => path === base && options.method === "POST")[1].headers["X-CSRF-Token"]).toBe(token);
 });
 it("ofrece rutas locales y rutas centrales solo al administrador", async () => {
-  setup(null, admin); await user.click(await screen.findByRole("button", { name: "Crear salida" }));
+  setup(null, admin); await user.click(await screen.findByRole("button", { name: "Crear nuevo" }));
   const select = await screen.findByLabelText("Ruta asociada");
   expect(await within(select).findByRole("option", { name: /Ruta central/u })).toBeInTheDocument();
   expect(within(select).getByRole("option", { name: /Ruta local/u })).toBeInTheDocument();
@@ -130,37 +129,37 @@ it("rechaza recorrido incompleto antes de enviar", async () => {
   let writes = 0; setup((path, options) => { if (path === `/api/v1/routes/${publicRoute.id}`) return Response.json({ ...publicDetail, points: [points[0]] });
     if (path === base && options.method === "POST") writes++; });
   await fillCreation(); await user.selectOptions(await screen.findByLabelText("Ruta asociada"), publicRoute.id);
-  expect(await screen.findByText(/Recorrido incompleto/u)).toBeVisible(); await user.click(screen.getByRole("button", { name: "Guardar salida" }));
-  expect(await screen.findByText(/Selecciona una ruta autorizada/u)).toBeVisible(); expect(writes).toBe(0);
+  expect(await screen.findByText(/Recorrido incompleto/u)).toBeVisible(); expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled(); expect(writes).toBe(0);
 });
 it("conserva ruta retirada ya asociada al editar descripción", async () => {
   let changes; const fetch = setup((path, options) => { if (path === `${base}/${summary.id}` && options.method === "PATCH") { changes = JSON.parse(options.body); return Response.json({ ...detail, ...changes }); }
     if (path === "/api/v1/establishments/7/routes") return Response.json({ items: [] }); });
-  await openEdit(); change("Descripción", "Nueva descripción"); await user.click(screen.getByRole("button", { name: "Guardar salida" }));
+  await openEdit(); change("Descripción", "Nueva descripción"); await user.click(screen.getByRole("button", { name: "Guardar" }));
   await waitFor(() => expect(changes).toEqual({ description: "Nueva descripción" }));
   expect(fetch.mock.calls.some(([path]) => path === "/api/v1/establishments/7/routes/101")).toBe(false);
   expect(await screen.findByText("Salida guardada correctamente.")).toBeVisible();
 });
 it("permite reasignar solo al administrador y valida ruta del nuevo contexto", async () => {
   let changes; const fetch = setup((path, options) => { if (path === `${base}/${summary.id}` && options.method === "PATCH") { changes = JSON.parse(options.body);
-    const { routeId, ...rest } = changes; return Response.json({ ...detail, ...rest, route: routeId ? publicDetail : detail.route, establishmentName: "Otro" }); } }, admin);
+    const { routeId, ...rest } = changes; return Response.json({ ...detail, ...rest, route: routeId ? publicDetail : detail.route, establishmentName: "Otro", availablePlaces: detail.capacity }); }
+    if (path === `${base}/${summary.id}`) return Response.json({ ...detail, availablePlaces: detail.capacity }); }, admin);
   await openEdit(); await user.selectOptions(await screen.findByLabelText("Establecimiento de destino"), "8");
   await user.selectOptions(await screen.findByLabelText("Ruta asociada"), publicRoute.id); expect(await screen.findByText("Recorrido completo.")).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Guardar salida" }));
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
   await waitFor(() => expect(changes).toMatchObject({ establishmentId: "8", routeId: publicRoute.id }));
   await waitFor(() => expect(fetch.router.state.location.pathname).toBe("/gestion/establecimientos/8/salidas"));
 });
 it("mantiene cambios ante conflicto 409 y protege la navegación", async () => {
   const fetch = setup((path, options) => path === `${base}/${summary.id}` && options.method === "PATCH" ? problem(409) : null);
   await openEdit(); expect(screen.queryByLabelText("Establecimiento de destino")).not.toBeInTheDocument(); change("Título", "Cambio");
-  await user.click(screen.getByRole("button", { name: "Guardar salida" })); expect(await screen.findByRole("alert")).toHaveTextContent(/reservas confirmadas/u);
+  await user.click(screen.getByRole("button", { name: "Guardar" })); expect(await screen.findByRole("alert")).toHaveTextContent(/reservas confirmadas/u);
   await user.click(within(screen.getByRole("navigation", { name: "Gestión del establecimiento" })).getByRole("link", { name: "Eventos" }));
   await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Seguir editando" }));
   expect(fetch.router.state.location.pathname).toBe("/gestion/establecimientos/7/salidas"); expect(screen.getByLabelText("Título")).toHaveValue("Cambio");
 });
 it("consulta resultado incierto sin repetir el PATCH", async () => {
   let writes = 0; setup((path, options) => { if (path === `${base}/${summary.id}` && options.method === "PATCH") { writes++; return problem(503); } });
-  await openEdit(); change("Título", "Borrador"); await user.click(screen.getByRole("button", { name: "Guardar salida" }));
+  await openEdit(); change("Título", "Borrador"); await user.click(screen.getByRole("button", { name: "Guardar" }));
   await user.click(await screen.findByRole("button", { name: "Consultar estado actual" })); expect(await screen.findByText("Estado persistido")).toBeVisible();
   expect(screen.getByDisplayValue("Borrador")).toBeVisible(); await user.click(screen.getByRole("button", { name: "Conservar borrador" })); expect(writes).toBe(1);
 });
@@ -171,19 +170,19 @@ it("rechaza acceso sin asignación sin consultar salidas", async () => {
 
 it("conserva el borrador si el backend rechaza una ruta que ya no es elegible", async () => {
   setup((path, options) => path === `${base}/${summary.id}` && options.method === "PATCH" ? problem(403) : null);
-  await openEdit(); change("Título", "Borrador"); await user.click(screen.getByRole("button", { name: "Guardar salida" }));
+  await openEdit(); change("Título", "Borrador"); await user.click(screen.getByRole("button", { name: "Guardar" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(/ruta ya no es elegible/u);
   expect(screen.getByLabelText("Título")).toHaveValue("Borrador");
 });
 it("elimina los datos privados si la sesión expira durante el guardado", async () => {
   setup((path, options) => path === `${base}/${summary.id}` && options.method === "PATCH" ? problem(401) : null);
-  await openEdit(); change("Título", "Privado"); await user.click(screen.getByRole("button", { name: "Guardar salida" }));
+  await openEdit(); change("Título", "Privado"); await user.click(screen.getByRole("button", { name: "Guardar" }));
   await waitFor(() => expect(screen.queryByDisplayValue("Privado")).not.toBeInTheDocument());
   expect(client.getQueryData(["auth", "session"])).toMatchObject({ authenticated: false });
 });
 it("asocia un error 422 al campo afectado sin exponer el texto del servidor", async () => {
-  setup((path, options) => path === `${base}/${summary.id}` && options.method === "PATCH" ? Response.json({ status: 422, errors: [{ source: "body", field: "/meetingPoint", detail: "privado" }] }, { status: 422, headers: { "Content-Type": "application/problem+json" } }) : null);
-  await openEdit(); change("Punto de encuentro", "Nuevo"); await user.click(screen.getByRole("button", { name: "Guardar salida" }));
+  setup((path, options) => path === `${base}/${summary.id}` && options.method === "PATCH" ? Response.json({ status: 422, errors: [{ source: "body", field: "/meetingPoint", detail: "privado" }] }, { status: 422, headers: { "Content-Type": "application/problem+json" } }) : path === `${base}/${summary.id}` ? Response.json({ ...detail, availablePlaces: detail.capacity }) : null);
+  await openEdit(); change("Punto de encuentro", "Nuevo"); await user.click(screen.getByRole("button", { name: "Guardar" }));
   expect(await screen.findByText("Revisa este campo.")).toBeVisible(); expect(screen.getByLabelText("Punto de encuentro")).toHaveAttribute("aria-describedby", "ride-meetingPoint-error");
   expect(screen.queryByText("privado")).not.toBeInTheDocument();
 });
@@ -199,17 +198,18 @@ it("recupera una reasignación incierta consultando el nuevo contexto", async ()
   let writes = 0; const fetch = setup((path, options) => {
     if (path === `${base}/${summary.id}` && options.method === "PATCH") { writes++; return problem(503); }
     if (path === `/api/v1/establishments/8/organized-rides/${summary.id}`) return Response.json({ ...detail, establishmentId: "8", establishmentName: "Otro", route: publicDetail });
+    if (path === `${base}/${summary.id}`) return Response.json({ ...detail, availablePlaces: detail.capacity });
   }, admin);
   await openEdit(); await user.selectOptions(await screen.findByLabelText("Establecimiento de destino"), "8");
   await user.selectOptions(await screen.findByLabelText("Ruta asociada"), publicRoute.id); expect(await screen.findByText("Recorrido completo.")).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Guardar salida" })); await user.click(await screen.findByRole("button", { name: "Consultar estado actual" }));
+  await user.click(screen.getByRole("button", { name: "Guardar" })); await user.click(await screen.findByRole("button", { name: "Consultar estado actual" }));
   await user.click(await screen.findByRole("button", { name: "Ir al establecimiento de destino" }));
   await waitFor(() => expect(fetch.router.state.location.pathname).toBe("/gestion/establecimientos/8/salidas")); expect(writes).toBe(1);
 });
 it("impide envíos simultáneos de una misma edición", async () => {
   let finish, writes = 0; setup((path, options) => { if (path === `${base}/${summary.id}` && options.method === "PATCH") { writes++;
     return new Promise(resolve => { finish = () => resolve(Response.json({ ...detail, title: "Nuevo" })); }); } });
-  await openEdit(); change("Título", "Nuevo"); const form = screen.getByRole("button", { name: "Guardar salida" }).form;
+  await openEdit(); change("Título", "Nuevo"); const form = screen.getByRole("button", { name: "Guardar" }).form;
   fireEvent.submit(form); fireEvent.submit(form); await waitFor(() => expect(writes).toBe(1));
   expect(screen.getByRole("button", { name: "Guardando…" })).toBeDisabled(); finish();
   expect(await screen.findByText("Salida guardada correctamente.")).toBeVisible(); expect(writes).toBe(1);
@@ -230,11 +230,13 @@ it("permite reintentar la consulta de un recorrido seleccionado", async () => {
 });
 
 async function selectRide() { await user.click(await screen.findByRole("button", { name: /^Ver salida Salida,/u })); }
-async function confirmAction(label, confirmation) {
-  await user.click(screen.getByRole("button", { name: label }));
-  const dialog = await screen.findByRole("alertdialog");
-  await user.click(within(dialog).getByRole("button", { name: confirmation }));
+async function confirmAction(label) {
+  if (!screen.queryByRole("dialog", { name: "Editar salida" })) await selectRide();
+  const field = label === "Cancelar salida" ? "Cancelado" : "Publicado";
+  await user.click(await screen.findByLabelText(field));
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
 }
+
 it("publica, retira y republica con CSRF e invalida la agenda", async () => {
   let state = { ...detail }; const actions = [];
   const fetch = setup((path, options) => {
@@ -245,10 +247,10 @@ it("publica, retira y republica con CSRF e invalida la agenda", async () => {
     }
   });
   client.setQueryData(["activities", "test"], { items: [] }); await selectRide();
-  await confirmAction("Publicar salida", "Confirmar publicación"); expect(await screen.findByText("Salida publicada.")).toBeVisible();
+  await confirmAction("Publicar salida"); await waitFor(() => expect(actions).toHaveLength(1)); expect(await screen.findByText("Salida guardada correctamente.")).toBeVisible();
   expect(client.getQueryState(["activities", "test"]).isInvalidated).toBe(true);
-  await confirmAction("Retirar salida", "Confirmar retirada"); expect(await screen.findByText("Salida retirada.")).toBeVisible();
-  await confirmAction("Publicar salida", "Confirmar publicación"); expect(await screen.findByText("Salida publicada.")).toBeVisible();
+  await confirmAction("Retirar salida"); await waitFor(() => expect(actions).toHaveLength(2));
+  await confirmAction("Publicar salida"); await waitFor(() => expect(actions).toHaveLength(3));
   expect(actions.map(a => a.path.split("/").at(-1))).toEqual(["publish", "withdraw", "publish"]);
   expect(actions.every(a => a.options.headers["X-CSRF-Token"] === token && !a.options.body)).toBe(true);
   expect(fetch).toHaveBeenCalled();
@@ -260,31 +262,32 @@ it("exige confirmación y conserva publicación y ruta al cancelar", async () =>
     if (path === `${base}/${summary.id}`) return Response.json(state);
     if (path === `${base}/${summary.id}/cancel` && options.method === "POST") { writes++; state = { ...state, cancelled: true }; return Response.json(state); }
   });
-  await selectRide(); await user.click(screen.getByRole("button", { name: "Cancelar salida" }));
-  const dialog = await screen.findByRole("alertdialog"); expect(dialog).toHaveTextContent(/irreversible/u);
-  expect(dialog).toHaveTextContent(/créditos históricos/u); expect(dialog).toHaveTextContent(/ruta asociada se conserva/u);
-  await user.click(within(dialog).getByRole("button", { name: "Volver" })); expect(writes).toBe(0);
-  await confirmAction("Cancelar salida", "Confirmar cancelación"); expect(await screen.findByText("Salida cancelada.")).toBeVisible();
-  expect(screen.queryByRole("button", { name: "Cancelar salida" })).not.toBeInTheDocument();
-  expect(state.publicationStatus).toBe("published"); expect(state.route.id).toBe(cleanRoute.id); expect(writes).toBe(1);
+  await selectRide(); await user.click(await screen.findByLabelText("Cancelado"));
+  vi.mocked(window.confirm).mockReturnValueOnce(false);
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
+  expect(window.confirm).toHaveBeenCalledWith(expect.stringMatching(/irreversible.*reservas confirmadas.*créditos/i)); expect(writes).toBe(0);
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
+  await waitFor(() => expect(writes).toBe(1));
+  expect(await screen.findByText("Salida guardada correctamente.")).toBeVisible();
+  await selectRide(); expect(await screen.findByLabelText("Cancelado")).toBeDisabled();
+  expect(state.publicationStatus).toBe("published"); expect(state.route.id).toBe(cleanRoute.id);
 });
 it.each([["publish", "unpublished", "Publicar salida", "Confirmar publicación"], ["withdraw", "published", "Retirar salida", "Confirmar retirada"]])("muestra conflicto de %s sin alterar el estado", async (action, status, label, confirm) => {
   setup((path, options) => { if (path === base) return Response.json({ items: [{ ...summary, publicationStatus: status }] });
     if (path === `${base}/${summary.id}`) return Response.json({ ...detail, publicationStatus: status });
     if (path === `${base}/${summary.id}/${action}` && options.method === "POST") return problem(409); });
-  await selectRide(); await confirmAction(label, confirm); expect(await screen.findByRole("alert")).toHaveTextContent(/estado, el plazo, las reservas confirmadas o un recorrido incompleto/u);
-  expect(screen.getByRole("button", { name: label })).toBeVisible();
+  await selectRide(); await confirmAction(label, confirm); expect(await screen.findByRole("alert")).toHaveTextContent(/reservas confirmadas/u);
+  expect(screen.getByLabelText("Publicado")).toBeEnabled();
 });
 it("bloquea acciones durante la edición y evita reenvíos de resultados inciertos", async () => {
   let writes = 0, finish; setup((path, options) => { if (path === `${base}/${summary.id}/publish` && options.method === "POST") { writes++; return new Promise(resolve => { finish = () => resolve(problem(503)); }); } });
-  await openEdit(); change("Título", "Borrador"); expect(screen.getByRole("button", { name: "Publicar salida" })).toBeDisabled();
-  vi.spyOn(window, "confirm").mockReturnValue(true); await user.click(screen.getByRole("button", { name: "Descartar cambios" }));
-  await user.click(screen.getByRole("button", { name: "Publicar salida" }));
-  const confirm = within(screen.getByRole("alertdialog")).getByRole("button", { name: "Confirmar publicación" });
-  fireEvent.click(confirm); fireEvent.click(confirm); await waitFor(() => expect(writes).toBe(1)); finish();
+  await openEdit(); await user.click(await screen.findByLabelText("Publicado"));
+  const form = screen.getByRole("button", { name: "Guardar" }).form;
+  fireEvent.submit(form); fireEvent.submit(form); await waitFor(() => expect(writes).toBe(1));
+  expect(screen.getByLabelText("Publicado")).toBeDisabled(); finish();
   expect(await screen.findByRole("alert")).toHaveTextContent(/No se conoce el resultado/u);
-  await user.click(screen.getByRole("button", { name: "Consultar estado persistido" }));
-  expect(await screen.findByText(/Estado actualizado/u)).toBeVisible(); expect(writes).toBe(1);
+  await user.click(screen.getByRole("button", { name: "Consultar estado actual" }));
+  expect(await screen.findByText("Estado persistido")).toBeVisible(); expect(writes).toBe(1);
 });
 
 it.each([401, 403, 404])("gestiona el error %i durante una acción de estado", async status => {
@@ -292,5 +295,5 @@ it.each([401, 403, 404])("gestiona el error %i durante una acción de estado", a
   await selectRide(); await confirmAction("Publicar salida", "Confirmar publicación");
   if (status === 401) await waitFor(() => expect(client.getQueryData(["auth", "session"])).toMatchObject({ authenticated: false }));
   else if (status === 403) await waitFor(() => expect(screen.queryByText("Punto de encuentro: Plaza")).not.toBeInTheDocument());
-  else { expect(await screen.findByRole("alert")).toHaveTextContent(/ya no está disponible/u); expect(screen.getByRole("button", { name: "Consultar estado persistido" })).toBeVisible(); }
+  else expect(await screen.findByRole("alert")).toHaveTextContent(/no está disponible/u);
 });

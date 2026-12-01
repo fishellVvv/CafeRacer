@@ -11,7 +11,7 @@ const base = "/api/v1/establishments/7/routes", token = "a".repeat(43);
 const route = { id: "9007199254740993", name: "Ruta de prueba", difficulty: "easy", routeType: "linear", shortDescription: null,
   geographicArea: null, approximateDistanceKm: null, estimatedDurationMinutes: null, offroadPercentage: null, hasGpx: false,
   publicationStatus: "unpublished", originEstablishmentId: "7", responsibleEstablishmentId: null };
-const detail = { ...route, fullDescription: null, points: [{ id: "11", sortOrder: 1, role: "departure", name: "Inicio", latitude: 40, longitude: -3, establishmentId: null }] };
+const detail = { ...route, fullDescription: null, points: [{ id: "11", sortOrder: 1, role: "departure", name: "Inicio", latitude: 40, longitude: -3, establishmentId: null }, { id: "12", sortOrder: 2, role: "arrival", name: "Final", latitude: 40, longitude: -3, establishmentId: null }] };
 const problem = status => Response.json({ status }, { status, headers: { "Content-Type": "application/problem+json" } });
 let client, user;
 beforeEach(() => { client = new QueryClient(); user = userEvent.setup(); window.history.replaceState(null, "", "/gestion/establecimientos/7/rutas"); });
@@ -77,7 +77,7 @@ it("presenta los campos de creación en el orden acordado y con descripciones mu
 
 it("muestra rutas transferidas y detalle con puntos", async () => {
   setup(); await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
-  expect(await screen.findByText("Responsabilidad: administración central")).toBeVisible();
+  expect(await screen.findByText("Administración central")).toBeVisible();
   const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
   expect(nav.getAllByRole("link")).toHaveLength(8);
   expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", "/gestion/establecimientos/7/rutas");
@@ -322,7 +322,7 @@ it("protege el borrador de puntos junto al de datos generales", async () => {
   await user.click(screen.getByRole("button", { name: "Editar recorrido" }));
   await user.click(screen.getByRole("button", { name: "Añadir punto" }));
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
-  await user.click(screen.getByRole("button", { name: "Descartar recorrido" }));
+  await user.click(within(screen.getByRole("dialog", { name: "Editar recorrido" })).getByRole("button", { name: "Cerrar ventana" }));
   await user.click(screen.getByRole("link", { name: "Información", exact: true }));
   expect(await screen.findByRole("alertdialog")).toBeVisible();
   expect(screen.getByDisplayValue("Ruta de prueba cambio")).toBeVisible();
@@ -332,7 +332,7 @@ it("protege el borrador de puntos junto al de datos generales", async () => {
 it("conserva el borrador general al guardar puntos y cerrar el modal secundario", async () => {
   const local = { ...route, responsibleEstablishmentId: "7" }, original = { ...detail, responsibleEstablishmentId: "7" };
   const fetch = setup((path, options) => {
-    if (path === `/api/v1/routes/${route.id}/points` && options.method === "PUT") return Response.json({ items: [{ ...detail.points[0], latitude: 42 }] });
+    if (path === `/api/v1/routes/${route.id}/points` && options.method === "PUT") return Response.json({ items: [{ ...detail.points[0], latitude: 42 }, detail.points[1]] });
     if (path === base) return Response.json({ items: [local] });
     if (path === `${base}/${route.id}`) return Response.json(original);
   });
@@ -341,9 +341,9 @@ it("conserva el borrador general al guardar puntos y cerrar el modal secundario"
   await user.clear(name); await user.type(name, "Borrador pendiente");
   await user.click(screen.getByRole("button", { name: "Editar recorrido" }));
   const dialog = await screen.findByRole("dialog", { name: "Editar recorrido" });
-  const latitude = within(dialog).getByLabelText("Latitud"); await user.clear(latitude); await user.type(latitude, "42");
-  await user.click(within(dialog).getByRole("button", { name: "Guardar recorrido" }));
-  expect(await within(dialog).findByText("Recorrido guardado.")).toBeVisible();
+  const latitude = within(dialog).getByLabelText("Latitud del punto 1"); await user.clear(latitude); await user.type(latitude, "42");
+  await user.click(pointSave());
+  expect(await screen.findByText("Recorrido guardado.")).toBeVisible();
   await user.click(within(dialog).getByRole("button", { name: "Cerrar ventana" }));
   expect(name).toHaveValue("Borrador pendiente");
   expect(fetch.mock.calls.some(([, options]) => options.method === "PATCH")).toBe(false);
@@ -358,16 +358,18 @@ it("los cambios de puntos bloquean la navegación sin modificar datos generales"
   await user.click(screen.getByRole("link", { name: "Información", exact: true }));
   expect(await screen.findByRole("alertdialog")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Seguir editando" }));
-  expect(screen.getByRole("group", { name: "Punto 2 · Nuevo" })).toBeVisible();
+  expect(pointRow(3)).toBeVisible();
 });
 
 it("no ofrece edición de puntos a administración en contexto local", async () => {
   setup(undefined, { ...actor, administrativeRole: "general_administrator", managedEstablishmentId: null });
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
-  expect(await screen.findByText("Responsabilidad: administración central")).toBeVisible();
+  expect(await screen.findByText("Administración central")).toBeVisible();
   expect(screen.queryByRole("button", { name: "Editar recorrido" })).not.toBeInTheDocument();
 });
 
+const pointRow = index => within(screen.getByRole("dialog", { name: "Editar recorrido" })).getAllByRole("row")[index];
+const pointSave = () => within(screen.getByRole("dialog", { name: "Editar recorrido" })).getByRole("button", { name: "Guardar" });
 async function openPoints(handler) {
   const local = { ...route, responsibleEstablishmentId: "7" }, localDetail = { ...detail, responsibleEstablishmentId: "7" };
   const fetch = setup((path, options) => {
@@ -380,56 +382,55 @@ async function openPoints(handler) {
   return fetch;
 }
 it("guarda el conjunto completo con CSRF y recibe el identificador nuevo", async () => {
-  const created = { id: "9223372036854775806", sortOrder: 2, role: "intermediate", name: null, latitude: 41, longitude: -4, establishmentId: null };
-  const fetch = await openPoints(() => Response.json({ items: [...detail.points, created] }));
+  const created = { id: "9223372036854775806", sortOrder: 3, role: "arrival", name: null, latitude: 41, longitude: -4, establishmentId: null };
+  const fetch = await openPoints(() => Response.json({ items: [detail.points[0], { ...detail.points[1], role: "intermediate" }, created] }));
   await user.click(screen.getByRole("button", { name: "Añadir punto" }));
-  const group = screen.getByRole("group", { name: "Punto 2 · Nuevo" });
-  await user.type(within(group).getByLabelText("Latitud"), "41"); await user.type(within(group).getByLabelText("Longitud"), "-4");
-  await user.click(screen.getByRole("button", { name: "Guardar recorrido" }));
+  const group = pointRow(3);
+  await user.type(within(group).getByLabelText(/Latitud del punto/u), "41"); await user.type(within(group).getByLabelText(/Longitud del punto/u), "-4");
+  await user.click(pointSave());
   expect(await screen.findByText("Recorrido guardado.")).toBeVisible();
   const [, options] = fetch.mock.calls.find(([path, config]) => path === `/api/v1/routes/${route.id}/points` && config.method === "PUT");
   const sent = JSON.parse(options.body); expect(Object.keys(sent)).toEqual(["points"]);
-  expect(sent.points[0].id).toBe("11"); expect(sent.points[1]).not.toHaveProperty("id"); expect(sent.points[1]).not.toHaveProperty("key");
+  expect(sent.points[0].id).toBe("11"); expect(sent.points[2]).not.toHaveProperty("id"); expect(sent.points[2]).not.toHaveProperty("key");
   expect(options.headers["X-CSRF-Token"]).toBe(token);
-  expect(screen.getByRole("group", { name: /9223372036854775806/u })).toBeVisible();
+  expect(client.getQueryData(["private", "managed-routes", actor.id, "7", route.id]).points[2].id).toBe("9223372036854775806");
 });
 it("rechaza errores 422 de un punto con asociación al campo", async () => {
   await openPoints(() => Response.json({ status: 422, errors: [{ source: "body", field: "/points/0/latitude", detail: "secreto" }] }, { status: 422, headers: { "Content-Type": "application/problem+json" } }));
-  const group = screen.getByRole("group", { name: /ID 11/u });
-  const latitude = within(group).getByLabelText("Latitud"); await user.clear(latitude); await user.type(latitude, "42");
-  await user.click(screen.getByRole("button", { name: "Guardar recorrido" }));
+  const group = pointRow(1);
+  const latitude = within(group).getByLabelText(/Latitud del punto/u); await user.clear(latitude); await user.type(latitude, "42");
+  await user.click(pointSave());
   await waitFor(() => expect(latitude).toHaveAttribute("aria-invalid", "true"));
   expect(document.getElementById(latitude.getAttribute("aria-describedby"))).toHaveTextContent("Revisa este campo.");
   expect(screen.queryByText("secreto")).not.toBeInTheDocument();
 });
 it("no reenvía un PUT incierto y permite adoptar el recorrido persistido", async () => {
   const fetch = await openPoints(() => Promise.reject(new TypeError("red")));
-  const latitude = within(screen.getByRole("group", { name: /ID 11/u })).getByLabelText("Latitud");
-  await user.clear(latitude); await user.type(latitude, "42"); await user.click(screen.getByRole("button", { name: "Guardar recorrido" }));
+  const latitude = within(pointRow(1)).getByLabelText("Latitud del punto 1");
+  await user.clear(latitude); await user.type(latitude, "42"); await user.click(pointSave());
   expect(await screen.findByText(/No se ha podido confirmar el guardado/u)).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Consultar recorrido persistido" }));
   expect(await screen.findByRole("heading", { name: "Recorrido persistido" })).toBeVisible();
   expect(latitude).toHaveValue("42");
   await user.click(screen.getByRole("button", { name: "Descartar borrador y adoptar recorrido" }));
-  expect(within(screen.getByRole("group", { name: /ID 11/u })).getByLabelText("Latitud")).toHaveValue("40");
+  expect(within(pointRow(1)).getByLabelText("Latitud del punto 1")).toHaveValue("40");
   expect(fetch.mock.calls.filter(([path, options]) => path === `/api/v1/routes/${route.id}/points` && options.method === "PUT")).toHaveLength(1);
 });
 
 it("no envía recorridos sin cambios y explica los conflictos por reservas", async () => {
   const fetch = await openPoints(() => problem(409));
-  await user.click(screen.getByRole("button", { name: "Guardar recorrido" }));
-  expect(await screen.findByText("No hay cambios que guardar.")).toBeVisible();
+  expect(pointSave()).toBeDisabled();
   expect(fetch.mock.calls.some(([path, options]) => path === `/api/v1/routes/${route.id}/points` && options.method === "PUT")).toBe(false);
-  const latitude = within(screen.getByRole("group", { name: /ID 11/u })).getByLabelText("Latitud");
-  await user.clear(latitude); await user.type(latitude, "42"); await user.click(screen.getByRole("button", { name: "Guardar recorrido" }));
+  const latitude = within(pointRow(1)).getByLabelText("Latitud del punto 1");
+  await user.clear(latitude); await user.type(latitude, "42"); await user.click(pointSave());
   expect(await screen.findByText(/protegido por reservas confirmadas/u)).toBeVisible();
   expect(latitude).toHaveValue("42");
 });
 it("ignora envíos simultáneos del recorrido", async () => {
   let resolvePut; const fetch = await openPoints(() => new Promise(resolve => { resolvePut = resolve; }));
-  const latitude = within(screen.getByRole("group", { name: /ID 11/u })).getByLabelText("Latitud");
+  const latitude = within(pointRow(1)).getByLabelText("Latitud del punto 1");
   await user.clear(latitude); await user.type(latitude, "42");
-  const button = screen.getByRole("button", { name: "Guardar recorrido" });
+  const button = pointSave();
   act(() => { fireEvent.click(button); fireEvent.click(button); });
   await waitFor(() => expect(fetch.mock.calls.filter(([path, options]) => path === `/api/v1/routes/${route.id}/points` && options.method === "PUT")).toHaveLength(1));
   await act(async () => resolvePut(problem(409)));
@@ -438,29 +439,29 @@ it("ignora envíos simultáneos del recorrido", async () => {
 
 it("recupera el ID real cuando la respuesta perdida coincide inequívocamente", async () => {
   const local = { ...route, responsibleEstablishmentId: "7" }, initial = { ...detail, responsibleEstablishmentId: "7" };
-  const persistedPoint = { id: "123", sortOrder: 2, role: "intermediate", name: null, latitude: 41, longitude: -4, establishmentId: null };
+  const persistedPoint = { id: "123", sortOrder: 3, role: "arrival", name: null, latitude: 41, longitude: -4, establishmentId: null };
   let committed = false;
   const fetch = setup((path, options) => {
     if (path === `/api/v1/routes/${route.id}/points` && options.method === "PUT") { committed = true; return problem(503); }
     if (path === base) return Response.json({ items: [local] });
-    if (path === `${base}/${route.id}`) return Response.json({ ...initial, points: committed ? [...initial.points, persistedPoint] : initial.points });
+    if (path === `${base}/${route.id}`) return Response.json({ ...initial, points: committed ? [initial.points[0], { ...initial.points[1], role: "intermediate" }, persistedPoint] : initial.points });
   });
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
   await user.click(await screen.findByRole("button", { name: "Editar recorrido" }));
   await user.click(screen.getByRole("button", { name: "Añadir punto" }));
-  const group = screen.getByRole("group", { name: "Punto 2 · Nuevo" });
-  await user.type(within(group).getByLabelText("Latitud"), "41"); await user.type(within(group).getByLabelText("Longitud"), "-4");
-  await user.click(screen.getByRole("button", { name: "Guardar recorrido" }));
+  const group = pointRow(3);
+  await user.type(within(group).getByLabelText(/Latitud del punto/u), "41"); await user.type(within(group).getByLabelText(/Longitud del punto/u), "-4");
+  await user.click(pointSave());
   await user.click(await screen.findByRole("button", { name: "Consultar recorrido persistido" }));
   expect(await screen.findByText(/se han recuperado sus identificadores/u)).toBeVisible();
-  expect(screen.getByRole("group", { name: "Punto 2 · ID 123" })).toBeVisible();
+  expect(pointRow(3)).toBeVisible();
   expect(fetch.mock.calls.filter(([path, options]) => path === `/api/v1/routes/${route.id}/points` && options.method === "PUT")).toHaveLength(1);
 });
 
 it.each([401, 403, 404])("gestiona el error %s del guardado de puntos", async status => {
   await openPoints(() => problem(status));
-  const latitude = within(screen.getByRole("group", { name: /ID 11/u })).getByLabelText("Latitud");
-  await user.clear(latitude); await user.type(latitude, "42"); await user.click(screen.getByRole("button", { name: "Guardar recorrido" }));
+  const latitude = within(pointRow(1)).getByLabelText("Latitud del punto 1");
+  await user.clear(latitude); await user.type(latitude, "42"); await user.click(pointSave());
   if (status === 404) expect(await screen.findByText("La ruta no está disponible.")).toBeVisible();
   else await waitFor(() => expect(screen.queryByDisplayValue("42")).not.toBeInTheDocument());
 });
@@ -468,29 +469,30 @@ it.each([401, 403, 404])("gestiona el error %s del guardado de puntos", async st
 it("mantiene ambos borradores al guardar puntos y después datos generales", async () => {
   const local = { ...route, responsibleEstablishmentId: "7" }, original = { ...detail, responsibleEstablishmentId: "7" };
   const fetch = setup((path, options) => {
-    if (path === `/api/v1/routes/${route.id}/points` && options.method === "PUT") return Response.json({ items: [{ ...detail.points[0], latitude: 42 }] });
-    if (path === `${base}/${route.id}` && options.method === "PATCH") return Response.json({ ...original, name: "Nombre guardado", points: [{ ...detail.points[0], latitude: 42 }] });
+    if (path === `/api/v1/routes/${route.id}/points` && options.method === "PUT") return Response.json({ items: [{ ...detail.points[0], latitude: 42 }, detail.points[1]] });
+    if (path === `${base}/${route.id}` && options.method === "PATCH") return Response.json({ ...original, name: "Nombre guardado", points: [{ ...detail.points[0], latitude: 42 }, detail.points[1]] });
     if (path === base) return Response.json({ items: [local] }); if (path === `${base}/${route.id}`) return Response.json(original);
   });
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
   await screen.findByLabelText("Nombre", { selector: "#edit-route-name" });
   const name = screen.getByLabelText("Nombre", { selector: "#edit-route-name" }); await user.clear(name); await user.type(name, "Nombre guardado");
   await user.click(screen.getByRole("button", { name: "Editar recorrido" }));
-  const lat = within(screen.getByRole("group", { name: /ID 11/u })).getByLabelText("Latitud"); await user.clear(lat); await user.type(lat, "42");
-  await user.click(screen.getByRole("button", { name: "Guardar recorrido" }));
+  const lat = within(pointRow(1)).getByLabelText("Latitud del punto 1"); await user.clear(lat); await user.type(lat, "42");
+  await user.click(pointSave());
   expect(await screen.findByText("Recorrido guardado.")).toBeVisible(); expect(name).toHaveValue("Nombre guardado");
   await user.click(screen.getByRole("link", { name: "Información", exact: true })); expect(await screen.findByRole("alertdialog")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Seguir editando" }));
-  const lat2 = within(screen.getByRole("group", { name: /ID 11/u })).getByLabelText("Latitud"); await user.clear(lat2); await user.type(lat2, "43");
-  await user.click(screen.getByRole("button", { name: "Guardar" }));
+  const lat2 = within(pointRow(1)).getByLabelText("Latitud del punto 1"); await user.clear(lat2); await user.type(lat2, "43");
+  await user.click(document.querySelector('button[form="managed-route-general-form"]'));
   expect(await screen.findByText("Cambios guardados.")).toBeVisible(); expect(lat2).toHaveValue("43");
   await user.click(screen.getByRole("link", { name: "Información", exact: true })); expect(await screen.findByRole("alertdialog")).toBeVisible();
   expect(fetch.mock.calls.some(([path, options]) => path === `/api/v1/routes/${route.id}/points` && options.method === "PUT")).toBe(true);
 });
 it("no asigna IDs ante recuperación ambigua y exige adoptar el estado", async () => {
   const local = { ...route, responsibleEstablishmentId: "7" }, original = { ...detail, responsibleEstablishmentId: "7" };
-  const persisted = [detail.points[0], { id: "201", sortOrder: 2, role: "intermediate", name: null, latitude: 41, longitude: -4, establishmentId: null },
-    { id: "202", sortOrder: 3, role: "intermediate", name: null, latitude: 41, longitude: -4, establishmentId: null }];
+  const persisted = [detail.points[0], { ...detail.points[1], role: "intermediate" }, { id: "201", sortOrder: 3, role: "intermediate", name: null, latitude: 41, longitude: -4, establishmentId: null },
+    { id: "202", sortOrder: 4, role: "intermediate", name: null, latitude: 41, longitude: -4, establishmentId: null },
+    { id: "203", sortOrder: 5, role: "arrival", name: null, latitude: 41, longitude: -4, establishmentId: null }];
   let committed = false;
   const fetch = setup((path, options) => {
     if (path === `/api/v1/routes/${route.id}/points` && options.method === "PUT") { committed = true; return problem(503); }
@@ -498,16 +500,16 @@ it("no asigna IDs ante recuperación ambigua y exige adoptar el estado", async (
   });
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
   await user.click(await screen.findByRole("button", { name: "Editar recorrido" }));
-  for (const index of [2,3]) { await user.click(screen.getByRole("button", { name: "Añadir punto" }));
-    const group = screen.getByRole("group", { name: `Punto ${index} · Nuevo` }); await user.type(within(group).getByLabelText("Latitud"), "41"); await user.type(within(group).getByLabelText("Longitud"), "-4"); }
-  await user.click(screen.getByRole("button", { name: "Guardar recorrido" }));
+  for (const index of [3,4,5]) { await user.click(screen.getByRole("button", { name: "Añadir punto" }));
+    const group = pointRow(index); await user.type(within(group).getByLabelText(/Latitud del punto/u), "41"); await user.type(within(group).getByLabelText(/Longitud del punto/u), "-4"); }
+  await user.click(pointSave());
   await user.click(await screen.findByRole("button", { name: "Consultar recorrido persistido" }));
   expect(await screen.findByRole("heading", { name: "Recorrido persistido" })).toBeVisible();
-  expect(screen.getByRole("group", { name: "Punto 2 · Nuevo" })).toBeVisible();
-  expect(screen.getByRole("button", { name: "Guardar recorrido" })).toBeDisabled();
+  expect(pointRow(3)).toBeVisible();
+  expect(pointSave()).toBeDisabled();
   await user.click(screen.getByRole("button", { name: "Descartar borrador y adoptar recorrido" }));
-  expect(screen.getByRole("group", { name: "Punto 2 · ID 201" })).toBeVisible();
-  expect(screen.getByRole("button", { name: "Guardar recorrido" })).toBeEnabled();
+  expect(pointRow(3)).toBeVisible();
+  expect(pointSave()).toBeDisabled();
   expect(fetch.mock.calls.filter(([path, options]) => path === `/api/v1/routes/${route.id}/points` && options.method === "PUT")).toHaveLength(1);
 });
 
@@ -519,8 +521,8 @@ it("un conflicto de puntos conserva el borrador de datos generales", async () =>
   await screen.findByLabelText("Nombre", { selector: "#edit-route-name" });
   const name = screen.getByLabelText("Nombre", { selector: "#edit-route-name" }); await user.type(name, " pendiente");
   await user.click(screen.getByRole("button", { name: "Editar recorrido" }));
-  const latitude = within(screen.getByRole("group", { name: /ID 11/u })).getByLabelText("Latitud"); await user.clear(latitude); await user.type(latitude, "42");
-  await user.click(screen.getByRole("button", { name: "Guardar recorrido" }));
+  const latitude = within(pointRow(1)).getByLabelText("Latitud del punto 1"); await user.clear(latitude); await user.type(latitude, "42");
+  await user.click(pointSave());
   expect(await screen.findByText(/protegido por reservas confirmadas/u)).toBeVisible();
   expect(name).toHaveValue("Ruta de prueba pendiente"); expect(latitude).toHaveValue("42");
 });

@@ -82,7 +82,7 @@ it("ofrece acceso desde el resumen personal", async () => {
   http(async path => path.includes("pageSize=100") ? Response.json({ items: [reservation], pagination: { page: 1, pageSize: 100, hasNextPage: false } }) :
     path.includes("/me/reservations") ? Response.json(history([reservation])) : problem(500)); page();
   const section = await screen.findByRole("region", { name: "Próximas reservas" });
-  await userEvent.setup().click(within(section).getByRole("link", { name: "Mis reservas" }));
+  await userEvent.setup().click(within(section).getByRole("link", { name: "Ver reservas" }));
   expect(await screen.findByText("Salida organizada · Ruta histórica")).toBeVisible();
   expect(window.location.pathname).toBe("/cuenta/reservas");
 });

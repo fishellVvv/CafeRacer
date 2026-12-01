@@ -7,6 +7,7 @@ import { associateRouteGpx, detailOptions, routesKey } from "../../management/ma
 import GpxDownload from "../GpxDownload/GpxDownload.jsx";
 import shared from "../../workspace.module.css";
 import { useNotification } from "../../../app/NotificationProvider/useNotification.js";
+import styles from "./ManagedRouteGpx.module.css";
 
 const canManage = (actor, establishmentId, route) => establishmentId === null ? actor.administrativeRole === "general_administrator"
   : actor.administrativeRole === "establishment_manager" && actor.managedEstablishmentId === establishmentId && route.responsibleEstablishmentId === establishmentId;
@@ -18,6 +19,7 @@ export default function ManagedRouteGpx({ actor, route, establishmentId, disable
   useEffect(() => () => { request.current?.abort(); onLockChange(false); }, [onLockChange]);
   const allowed = canManage(actor, establishmentId, route), inputId = `route-${route.id}-gpx`;
   const blocked = disabled || pending || check;
+  const validFile = file && (gpxTypes.includes(file.type) || (file.type === "" && /\.gpx$/iu.test(file.name))) && file.size > 0 && file.size <= maxGpxBytes;
   async function execute(recover = false) {
     if (lock.current || disabled || (!recover && (!allowed || check))) return;
     if (!recover && (!file || !(gpxTypes.includes(file.type) || (file.type === "" && /\.gpx$/iu.test(file.name))) || file.size === 0 || file.size > maxGpxBytes)) {
@@ -72,16 +74,20 @@ export default function ManagedRouteGpx({ actor, route, establishmentId, disable
       if (current()) { setPending(false); onLockChange(keepLocked); if (!recover) { setFile(null); if (input.current) input.current.value = ""; } }
     }
   }
-  return <section className={appearance.panel} aria-label="Gestión del GPX" aria-busy={pending}>
-    <h2 className={appearance.subtitle}>Archivo GPX de la ruta</h2>
-    <p>{route.hasGpx ? "La ruta tiene un GPX asociado." : "La ruta no tiene GPX asociado."}</p>
-    {allowed && <><p>La incorporación y sustitución están bloqueadas si hay salidas no finalizadas con reservas confirmadas. El servidor comprueba esta protección.</p>
-      <form className={shared.fields} aria-label="Adjuntar o sustituir GPX" onSubmit={event => { event.preventDefault(); execute(); }}>
-        <div className={shared.field}><label htmlFor={inputId}>{route.hasGpx ? "Sustituir archivo GPX" : "Adjuntar archivo GPX"}</label>
-          <input ref={input} id={inputId} type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" disabled={blocked} aria-describedby={`${inputId}-help`} onChange={event => { setFile(event.target.files[0] ?? null); setNotice(null); }} />
-          <p id={`${inputId}-help`}>GPX 1.0 o 1.1. Máximo 4 MiB. La sustitución conserva el archivo anterior y sus otras referencias.</p></div>
-        <button type="submit" className={appearance.button} disabled={blocked || !file}>{route.hasGpx ? "Subir y sustituir GPX" : "Subir y asociar GPX"}</button>
-      </form></>}
+  return <section className={styles.panel} aria-label="Gestión del GPX" aria-busy={pending}>
+    <div className={route.hasGpx ? styles.fileRow : `${styles.fileRow} ${styles.empty}`}>
+      <svg className={styles.icon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h5" />{route.hasGpx ? <path d="m9 15 2 2 4-4" /> : <path d="M12 18v-6m-3 3 3-3 3 3" />}</svg>
+      <div className={styles.fileLabel}><span>{route.hasGpx ? "Archivo GPX asociado" : "No hay ningún archivo GPX asociado"}</span>{route.hasGpx && <span className={styles.available}>Disponible</span>}</div>
+      {allowed && <><input ref={input} className={styles.fileInput} id={inputId} type="file" tabIndex={-1} aria-label={route.hasGpx ? "Sustituir archivo GPX" : "Adjuntar archivo GPX"} accept=".gpx,application/gpx+xml,application/xml,text/xml" disabled={blocked} aria-describedby={`${inputId}-help`} onChange={event => { setFile(event.target.files[0] ?? null); setNotice(null); }} />
+        <button type="button" className={`${appearance.secondary} ${styles.select}`} disabled={blocked} onClick={() => input.current?.click()}><svg className={styles.buttonIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{route.hasGpx ? <path d="M20 7v5h-5M4 17v-5h5M5 9a7 7 0 0 1 12-2l3 5M4 12l3 5a7 7 0 0 0 12-2" /> : <path d="M3 19V5h7l2 3h9l-3 11z" />}</svg>{route.hasGpx ? "Sustituir" : "Seleccionar archivo"}</button></>}
+      {!route.hasGpx && <p id={`${inputId}-help`} className={styles.hint}>GPX 1.0 o 1.1 · Máximo 4 MiB</p>}
+    </div>
+    {route.hasGpx && <p id={`${inputId}-help`} className={styles.hint}>GPX 1.0 o 1.1 · Máximo 4 MiB</p>}
+    {allowed && <form className={styles.form} aria-label="Adjuntar o sustituir GPX" onSubmit={event => { event.preventDefault(); execute(); }}>
+      {file && <p className={styles.selected}>Archivo seleccionado: {file.name}</p>}
+      {file && !validFile && !notice && <p role="alert" className={shared.fieldError}>Selecciona un archivo GPX no vacío de hasta 4 MiB. Se admiten GPX 1.0 y 1.1.</p>}
+      <div className={styles.actions}><button type="submit" className={appearance.button} disabled={blocked || !validFile}>Guardar</button></div>
+    </form>}
     {pending && <p role="status">Procesando GPX…</p>}
     {notice && <p role={notice.error ? "alert" : "status"}>{notice.text}</p>}
     {check && <><button type="button" className={appearance.secondary} disabled={disabled || pending} onClick={() => execute(true)}>Consultar estado del GPX</button>

@@ -65,7 +65,7 @@ describe("IF-14 email change with controlled HTTP", () => {
     } }).catch(() => undefined);
     await fill(); submit(); submit();
     const notice = await screen.findByText(/El correo electrónico se ha actualizado/u);
-    await waitFor(() => expect(notice).toHaveFocus());
+    expect(notice).toBeVisible(); await waitFor(() => expect(screen.getByRole("button", { name: "Cerrar inicio de sesión" })).toHaveFocus());
     expect(window.location.pathname).toBe("/iniciar-sesion"); expect(screen.getByRole("form", { name: "Inicio de sesión" })).toBeVisible();
     expect(client.getQueryData(sessionKey)).toEqual(anonymousSession); expect(client.getQueryData(profileKey(user.id))).toBeUndefined();
     expect(signal.aborted).toBe(true); await act(async () => { resolveLate("old-private-marker"); await privateRequest; });
@@ -122,7 +122,7 @@ describe("IF-14 email change with controlled HTTP", () => {
       ...profile, email: fault === "wrong-email" ? profile.email : newEmail.trim(),
       ...(fault === "wrong-owner" ? { id: "26" } : {}), ...(fault === "extra-field" ? { secret: "private-marker" } : {}),
     }));
-    await fill(); submit(); expect(await screen.findByText(/No se ha podido confirmar el cambio de correo/u)).toBeVisible();
+    await fill(); submit(); await waitFor(() => expect(window.location.pathname).toBe("/iniciar-sesion")); expect(await screen.findByText(/No se ha podido confirmar el cambio de correo/u)).toBeVisible();
     expect(window.location.pathname).toBe("/iniciar-sesion"); expect(client.getQueryData(profileKey(user.id))).toBeUndefined();
     expect(client.getQueryData(sessionKey)).toBeNull(); expect(fetch).toHaveBeenCalledTimes(4);
     expect(screen.queryByRole("form")).not.toBeInTheDocument(); expect(screen.queryByText(profile.email)).not.toBeInTheDocument();
@@ -137,7 +137,7 @@ describe("IF-14 email change with controlled HTTP", () => {
     const { fetch } = page(); fetch.mockResolvedValueOnce(Response.json({ csrfToken: token })).mockRejectedValueOnce(new TypeError("offline"));
     await fill(); submit(); await screen.findByText(/No se ha podido confirmar el cambio/u);
     fetch.mockResolvedValueOnce(Response.json(authenticated));
-    await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar sesión", exact: true }));
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Comprobar sesión", exact: true }));
     const link = await screen.findByRole("link", { name: "Comprobar el correo en mi perfil" });
     expect(window.location.pathname).toBe("/iniciar-sesion"); expect(screen.queryByRole("form")).not.toBeInTheDocument();
     fetch.mockResolvedValueOnce(Response.json(authenticated)).mockResolvedValueOnce(Response.json(profile));

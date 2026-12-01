@@ -83,7 +83,7 @@ describe("IF-28 review with controlled HTTP", () => {
     expect(client.getQueryData(listKey(actor.id, 1))).toEqual(result([pending]));
   });
 
-  it("navigates between the implemented administrative areas and verifies access again without mutations", async () => {
+  it("navigates between administrative areas with the verified persistent layout and without mutations", async () => {
     const { fetch } = http(); page(); await screen.findByText(pending.applicant.email);
     const nav = () => within(screen.getByRole("navigation", { name: "Navegación de administración general" }));
     expect(nav().getByRole("link", { name: "Membresías" })).toHaveAttribute("aria-current", "page");
@@ -92,7 +92,7 @@ describe("IF-28 review with controlled HTTP", () => {
     await userEvent.setup().click(nav().getByRole("link", { name: "Membresías" }));
     await screen.findByText(pending.applicant.email);
     expect(window.location.pathname).toBe("/admin/membresias");
-    expect(fetch.mock.calls.filter(([path]) => path === "/api/v1/auth/session")).toHaveLength(3);
+    expect(fetch.mock.calls.filter(([path]) => path === "/api/v1/auth/session")).toHaveLength(1);
     expect(fetch.mock.calls.every(([, options]) => !options.method || options.method === "GET")).toBe(true);
   });
 

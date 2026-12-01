@@ -37,3 +37,38 @@ it("presenta errores accesibles y permite descartar", async () => {
   await user.click(screen.getByRole("button", { name: "Descartar recorrido" }));
   expect(close).toHaveBeenCalledOnce(); expect(changed).toHaveBeenLastCalledWith(false); confirm.mockRestore();
 });
+
+it("reordena el editor compacto y valida únicamente al intentar guardar", async () => {
+  const user = userEvent.setup(), changed = vi.fn();
+  render(<QueryClientProvider client={new QueryClient()}><PointsEditor compact points={points} published={false} onDirty={changed} onClose={vi.fn()} /></QueryClientProvider>);
+  expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+  await user.click(screen.getByRole("button", { name: "Bajar punto 1" }));
+  const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1, 3);
+  expect(within(rows[0]).getByLabelText("Nombre del punto 1")).toHaveValue("Final");
+  expect(within(rows[0]).getByText("01")).toBeVisible();
+  expect(within(rows[0]).getByText("Salida")).toBeVisible();
+  expect(within(rows[1]).getByText("02")).toBeVisible();
+  expect(within(rows[1]).getByText("Llegada")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Guardar" })).toBeEnabled();
+  await user.clear(within(rows[0]).getByLabelText("Latitud del punto 1"));
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
+  expect(screen.getByRole("alert")).toHaveTextContent("coordenadas");
+  await user.type(within(rows[0]).getByLabelText("Latitud del punto 1"), "40");
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
+it("asocia el origen con sus datos y preserva otra asociación", async () => {
+  const user = userEvent.setup(), client = new QueryClient();
+  client.setQueryData(["establishments", "list"], { items: [{ id: "7", tradeName: "Local", latitude: 40.1, longitude: -3.2 }] });
+  render(<QueryClientProvider client={client}><PointsEditor compact points={[points[0], { ...points[1], establishmentId: "8" }]} establishmentId="7" onDirty={vi.fn()} onClose={vi.fn()} /></QueryClientProvider>);
+  const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1, 3);
+  await user.click(within(rows[0]).getByRole("checkbox", { name: "Establecimiento del punto 1" }));
+  expect(within(rows[0]).getByLabelText("Nombre del punto 1")).toHaveValue("Local");
+  expect(within(rows[0]).getByLabelText("Latitud del punto 1")).toHaveValue("40.1");
+  expect(within(rows[0]).getByLabelText("Longitud del punto 1")).toHaveAttribute("readonly");
+  expect(within(rows[1]).getByRole("checkbox", { name: /Otro establecimiento asociado/u })).toBeDisabled();
+  await user.click(within(rows[0]).getByRole("checkbox", { name: "Establecimiento del punto 1" }));
+  expect(within(rows[0]).getByLabelText("Nombre del punto 1")).toHaveValue("Local");
+  expect(within(rows[0]).getByLabelText("Nombre del punto 1")).not.toHaveAttribute("readonly");
+});

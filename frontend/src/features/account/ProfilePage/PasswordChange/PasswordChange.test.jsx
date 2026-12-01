@@ -82,7 +82,7 @@ describe("IF-14 password change with controlled HTTP", () => {
       signal = context.signal; return new Promise(resolve => { resolveLate = resolve; });
     } }).catch(() => undefined);
     await fill(); submit(); submit();
-    const notice = await screen.findByText(/La contraseña se ha actualizado/u); await waitFor(() => expect(notice).toHaveFocus());
+    const notice = await screen.findByText(/La contraseña se ha actualizado/u); expect(notice).toBeVisible(); await waitFor(() => expect(screen.getByRole("button", { name: "Cerrar inicio de sesión" })).toHaveFocus());
     expect(window.location.pathname).toBe("/iniciar-sesion"); expect(screen.getByRole("form", { name: "Inicio de sesión" })).toBeVisible();
     expect(json).not.toHaveBeenCalled(); expect(fetch).toHaveBeenCalledTimes(4);
     expect(JSON.parse(fetch.mock.calls[3][1].body)).toEqual({ currentPassword, newPassword });

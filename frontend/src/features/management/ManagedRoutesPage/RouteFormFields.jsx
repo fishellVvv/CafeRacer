@@ -14,7 +14,7 @@ export default function RouteFormFields({ values, onChange, prefix, disabled, fi
           <option value="">Selecciona</option>{(key === "difficulty" ? [["easy", "Fácil"], ["medium", "Media"], ["difficult", "Difícil"]] : [["linear", "Lineal"], ["circular", "Circular"]]).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
         </select>
         : ["shortDescription", "fullDescription"].includes(key)
-          ? <textarea id={`${prefix}-${key}`} rows="3" value={values[key]} aria-invalid={Boolean(fieldErrors[key])} aria-describedby={fieldErrors[key] ? `${prefix}-${key}-error` : undefined} onChange={event => onChange(key, event.target.value)} />
+          ? <textarea id={`${prefix}-${key}`} rows={key === "shortDescription" ? 2 : 3} value={values[key]} aria-invalid={Boolean(fieldErrors[key])} aria-describedby={fieldErrors[key] ? `${prefix}-${key}-error` : undefined} onChange={event => onChange(key, event.target.value)} />
           : <input id={`${prefix}-${key}`} value={values[key]} required={key === "name"} aria-invalid={Boolean(fieldErrors[key])} aria-describedby={fieldErrors[key] ? `${prefix}-${key}-error` : undefined} onChange={event => onChange(key, event.target.value)} />}
       {fieldErrors[key] && <p id={`${prefix}-${key}-error`} className={shared.fieldError}>{fieldErrors[key]}</p>}
     </div>; })}

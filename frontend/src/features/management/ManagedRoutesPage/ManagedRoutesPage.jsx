@@ -10,6 +10,7 @@ import ManagedRouteGpx from "../../routes/ManagedRouteGpx/ManagedRouteGpx.jsx";
 import ManagedRouteGallery from "../../routes/ManagedRouteGallery/ManagedRouteGallery.jsx";
 import PointsEditor from "./PointsEditor.jsx";
 import { detailOptions, listOptions } from "../managedRoutes.js";
+import { operationalOptions } from "../operational.js";
 import shared from "../../workspace.module.css";
 import workbench from "../workbench.module.css";
 import styles from "./ManagedRoutesPage.module.css";
@@ -82,6 +83,7 @@ function RoutesPanel({ actor, establishmentId, onAccessError }) {
 
 function RouteDetail({ actor, establishmentId, id, onAccessError, onDirty, galleryLocked, onGalleryLock, gpxLocked, onGpxLock, editBusy, onEditBusy, pointsBusy, onPointsBusy }) {
   const [secondary, setSecondary] = useState(null);
+  const establishment = useQuery({ ...operationalOptions(actor.id, establishmentId), enabled: false });
   const notify = useNotification();
   const secondaryOpener = useRef(null);
   const dirtyParts = useRef({ general: false, points: false });
@@ -99,9 +101,13 @@ function RouteDetail({ actor, establishmentId, id, onAccessError, onDirty, galle
   if (query.isError && !query.data) return <section className={workbench.panel}><p role="alert">{query.error.status === 404 ? "La ruta no está disponible." : "No se ha podido cargar el detalle."}</p><button className={workbench.secondary} onClick={() => query.refetch()}>Reintentar detalle</button></section>;
   const route = query.data;
   const editable = actor.administrativeRole === "establishment_manager" && actor.managedEstablishmentId === establishmentId && route.responsibleEstablishmentId === establishmentId;
+  const establishmentName = establishment.data?.tradeName ?? (establishment.isError ? "Establecimiento no disponible" : "Cargando establecimiento…");
   return <section className={workbench.panel}>
-    <p>{status[route.publicationStatus]} · Origen: {route.originEstablishmentId}</p>
-    <p>{route.responsibleEstablishmentId === null ? "Responsabilidad: administración central" : `Responsabilidad: establecimiento ${route.responsibleEstablishmentId}`}</p>
+    <dl className={styles.routeMeta}>
+      <div><dt>Estado</dt><dd>{status[route.publicationStatus]}</dd></div>
+      <div><dt>Origen</dt><dd>{establishmentName}</dd></div>
+      <div><dt>Responsabilidad</dt><dd>{route.responsibleEstablishmentId === null ? "Administración central" : establishmentName}</dd></div>
+    </dl>
     <EditRoute management actor={actor} establishmentId={establishmentId} route={route} readOnly={!editable} disabled={galleryLocked || gpxLocked || pointsBusy} onBusy={onEditBusy} onAccessError={onAccessError} onDirty={value => updateDirty("general", value)} onClose={confirmed => { if (confirmed) notify?.({ type: "success", message: "Cambios guardados." }); }} onRefresh={() => query.refetch()}
       footerActions={<>
         <button type="button" className={styles.linkButton} disabled={galleryLocked || gpxLocked || editBusy} onClick={event => openSecondary(event, "points")}>{editable ? "Editar recorrido" : "Ver recorrido"}</button>
@@ -112,7 +118,7 @@ function RouteDetail({ actor, establishmentId, id, onAccessError, onDirty, galle
     {secondary === "points" && <AccountDialog eyebrow="Gestión de establecimientos" title={editable ? "Editar recorrido" : "Ver recorrido"} titleId="route-points-title" opener={secondaryOpener} pending={pointsBusy} onClose={closeSecondary} wide="large">
       {editable ? <PointsEditor compact key={id} points={route.points} routeId={id} actor={actor} establishmentId={establishmentId} onAccessError={onAccessError} onRefresh={() => query.refetch()} published={route.publicationStatus === "published"} onDirty={value => updateDirty("points", value)} onClose={() => setSecondary(null)} onBusy={onPointsBusy} /> : <RoutePoints points={route.points} />}
     </AccountDialog>}
-    {secondary === "gpx" && <AccountDialog eyebrow="Gestión de establecimientos" title="Gestionar GPX" titleId="route-gpx-title" opener={secondaryOpener} pending={gpxLocked} onClose={closeSecondary} wide>
+    {secondary === "gpx" && <AccountDialog eyebrow="Gestión de establecimientos" title="Gestionar GPX" titleId="route-gpx-title" opener={secondaryOpener} pending={gpxLocked} onClose={closeSecondary}>
       <ManagedRouteGpx appearance={workbench} actor={actor} route={route} establishmentId={establishmentId} disabled={pointsBusy || editBusy || galleryLocked}
         onLockChange={onGpxLock} onAccessError={onAccessError} />
     </AccountDialog>}

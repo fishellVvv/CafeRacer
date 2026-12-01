@@ -5,13 +5,70 @@
 .routeRow:disabled { cursor: not-allowed; opacity: 0.6; }
 .secondary { color: var(--color-text-secondary); }
 .local { color: var(--color-accent-text); }
+.routeMeta { composes: details from '../../account/MembershipPage/MembershipPage.module.css'; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); margin-block-end: var(--space-24); }
 .routeState { text-transform: uppercase; }
-.pointList { composes: movements from '../../account/CreditsPage/CreditsPage.module.css'; }
-.pointRow { composes: movement from '../../account/CreditsPage/CreditsPage.module.css'; }
-.pointRow.pointRow { padding-block: var(--space-12); }
-.pointFields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--space-16); min-inline-size: 0; padding: 0; border: 0; }
-.pointFields > div:last-child { grid-column: 1 / -1; }
+.pointsEditor { max-inline-size: 100%; container-type: inline-size; }
+.mobileCoordinate, .mobileAssociation { display: none; }
+.pointsTable { inline-size: 100%; min-inline-size: 56rem; border-collapse: collapse; }
+.pointsTable th:nth-child(4), .pointsTable th:nth-child(5) { inline-size: 8rem; }
+.pointsTable th, .pointsTable td { padding: var(--space-4) var(--space-8); vertical-align: middle; text-align: start; }
+.pointsTable th { color: var(--color-text-secondary); font-weight: var(--font-weight-regular); }
+.pointsTable thead { border-block-end: var(--stroke-default) solid var(--color-border); }
+.pointsTable tbody tr:last-child { border-block-start: var(--stroke-default) solid var(--color-border); }
+.pointsTable thead th { padding-block-end: var(--space-16); }
+.pointsTable tbody tr:first-child:not(:last-child) td { padding-block-start: var(--space-16); }
+.pointsTable tbody tr:nth-last-child(2) td { padding-block-end: var(--space-16); }
+.pointsTable tbody tr:last-child td { padding-block-start: var(--space-16); }
+.pointsTable td input:not([type="checkbox"]) { border-color: transparent; background-color: var(--color-background); }
+.pointsTable td input:read-only:not([type="checkbox"]) { color: var(--color-text-secondary); background-color: transparent; cursor: default; }
+.pointsTable th:nth-child(6), .pointsTable .pointAssociation, .pointsTable .addPoint { text-align: center; }
+.pointNumber { color: var(--color-text-secondary); }
+.pointAssociation input { accent-color: var(--color-accent); }
+.pointActions { display: flex; align-items: center; gap: var(--space-8); }
+.pointArrows { display: flex; flex-direction: column; }
+.pointAction { border: 0; padding: 0 var(--space-8); color: var(--color-text-primary); background: transparent; cursor: pointer; }
+.pointAction svg { display: block; inline-size: var(--space-16); block-size: var(--space-16); }
+.pointAction:disabled { opacity: .5; cursor: not-allowed; }
+.pointAction:focus-visible { outline: var(--stroke-accent) solid var(--color-accent); }
+.pointDelete { display: inline-flex; align-items: center; justify-content: center; }
+.pointAddButton.pointAddButton { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; inline-size: var(--size-control-48); block-size: var(--size-control-48); min-inline-size: var(--size-control-48); padding: 0; color: var(--color-success-text); border-color: var(--color-success-border); background-color: var(--color-success-background); font-size: var(--font-size-introduction); }
+@media (min-width: 64rem) { .pointAddButton.pointAddButton { inline-size: var(--size-control-40); block-size: var(--size-control-40); min-inline-size: var(--size-control-40); } }
+.pointsTable .savePoint { text-align: end; }
+@container (max-width: 55.999rem) {
+  .pointsTable { min-inline-size: 0; }
+  .pointsTable thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pointsTable, .pointsTable tbody { display: block; }
+  .pointsTable tbody tr:not(:last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--space-4) var(--space-8); padding-block: var(--space-12); border-block-end: var(--stroke-default) solid var(--color-border); }
+  .pointsTable tbody tr:first-child:not(:last-child) { border-block-start: var(--stroke-default) solid var(--color-border); }
+  .pointsTable tbody tr:not(:last-child) td, .pointsTable tbody tr:first-child:not(:last-child) td, .pointsTable tbody tr:nth-last-child(2) td { min-inline-size: 0; padding: 0; }
+  .pointsTable tbody tr:not(:last-child) td:nth-child(1) { grid-column: 1; grid-row: 1; }
+  .pointsTable tbody tr:not(:last-child) td:nth-child(2) { grid-column: 1; grid-row: 1; padding-inline-start: var(--space-32); }
+  .pointsTable tbody tr:not(:last-child) td:nth-child(3) { grid-column: 1 / -1; grid-row: 2; padding-inline-end: calc(var(--size-control-48) + var(--space-32)); }
+  .pointsTable tbody tr:not(:last-child) td:nth-child(4) { grid-column: 1; grid-row: 3; }
+  .pointsTable tbody tr:not(:last-child) td:nth-child(5) { grid-column: 2; grid-row: 3; }
+  .pointsTable tbody tr:not(:last-child) td:nth-child(6) { grid-column: 2; grid-row: 1; }
+  .pointsTable tbody tr:not(:last-child) td:nth-child(7) { grid-column: 2; grid-row: 2; justify-self: end; }
+  .pointsTable tbody tr:not(:last-child) td:nth-child(4) > div, .pointsTable tbody tr:not(:last-child) td:nth-child(5) > div { display: flex; align-items: center; gap: var(--space-4); min-inline-size: 0; }
+  .pointsTable td input:not([type="checkbox"]) { min-block-size: var(--size-control-40); block-size: var(--size-control-40); padding: var(--space-4); }
+  .pointsTable td:nth-child(4) input, .pointsTable td:nth-child(5) input { flex: 1 1 0; min-inline-size: 0; }
+  .pointsTable td:nth-child(4) input:read-only, .pointsTable td:nth-child(5) input:read-only { padding-inline: 0; }
+  .mobileCoordinate { display: inline; flex: none; white-space: nowrap; color: var(--color-text-secondary); }
+  .pointAssociation label { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-4); min-block-size: var(--size-control-40); }
+  .mobileAssociation { display: inline; }
+  .pointAction { min-inline-size: var(--space-24); min-block-size: var(--space-24); padding: 0 var(--space-4); }
+  .pointActions { gap: var(--space-4); }
+  .pointsTable tbody tr:last-child { display: flex; justify-content: space-between; border: 0; }
+}
 .formFooter { padding-block-start: var(--space-24); border-block-start: var(--stroke-default) solid var(--color-border); }
 .footerLinks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16); }
 .linkButton { composes: link from '../../account/AccountSummaryPage/AccountSummaryPage.module.css'; composes: linkButton from '../../../components/ManagedImageGallery/ManagedImageGallery.module.css'; }
+@media (max-width: 47.999rem) {
+  .pointsEditor { max-inline-size: none; margin-inline: calc(-1 * var(--space-24)); }
+  .pointsTable tbody tr:not(:last-child), .pointsTable tbody tr:last-child { padding-inline: var(--space-24); }
+  .formFooter.formFooter { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: var(--space-4) var(--space-8); padding-block-start: var(--space-12); }
+  .footerLinks { display: contents; }
+  .footerLinks > :nth-child(2), .formFooter > button { justify-self: end; }
+  .footerLinks > :nth-child(2) button, .footerLinks > button { font-size: var(--font-size-label); }
+  .footerLinks > :nth-child(2) button { min-block-size: var(--size-control-40); }
+}
 @media (min-width: 64rem) { .routeRow.routeRow.routeRow { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, .7fr)) minmax(0, 1.4fr) max-content; } }

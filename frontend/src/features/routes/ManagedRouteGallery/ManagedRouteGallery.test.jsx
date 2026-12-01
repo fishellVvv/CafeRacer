@@ -105,7 +105,7 @@ it("cambia y retira la principal, reordena y desvincula conservando el array com
 
 it.each(["published", "withdrawn", "unpublished"])("el antiguo gestor no modifica una ruta central %s", async publicationStatus => {
   const { fetch } = setup({ route: { ...local, publicationStatus, responsibleEstablishmentId: null } }); await open();
-  expect(await screen.findByText("Responsabilidad: administración central")).toBeVisible();
+  expect(await screen.findByText("Administración central")).toBeVisible();
   expect(screen.queryByLabelText("Nueva imagen")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /Desvincular|Establecer como principal|Quitar principal/u })).not.toBeInTheDocument();
   if (publicationStatus === "published") { await userEvent.setup().click(screen.getByRole("button", { name: "Ver galería" })); expect(await screen.findByRole("img", { name: /Imagen principal de la ruta/u })).toBeVisible(); }

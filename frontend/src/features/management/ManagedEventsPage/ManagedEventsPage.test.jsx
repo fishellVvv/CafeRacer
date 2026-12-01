@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, createRoutesFromElements, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -42,15 +42,16 @@ function setup(handler, sessionActor = actor) {
 }
 async function openEdit() {
   await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
-  await user.click(await screen.findByRole("button", { name: "Editar evento" }));
+  await screen.findByRole("dialog", { name: "Editar evento" });
 }
 function change(label, value) { fireEvent.change(screen.getByLabelText(label), { target: { value } }); }
 async function fillCreation(mode) {
   await user.click(await screen.findByRole("button", { name: "Crear nuevo" }));
   change("Título", "Nuevo"); change("Descripción", "Texto");
-  change("Inicio (Europe/Madrid)", "2030-06-02T12:00"); change("Fin previsto (Europe/Madrid)", "2030-06-02T14:00");
-  if (mode !== "informational") { await user.selectOptions(screen.getByLabelText("Modalidad"), mode);
-    change("Apertura de inscripción (Europe/Madrid)", "2030-06-01T10:00"); change("Cierre de inscripción (Europe/Madrid)", "2030-06-02T11:00");
+  change("Inicio", "2030-06-02T12:00"); change("Fin previsto", "2030-06-02T14:00");
+  if (mode !== "informational") { await user.selectOptions(screen.getByLabelText("Modalidad"), "registered_users");
+    if (mode === "active_members") await user.click(screen.getByLabelText("Exclusivo para socios"));
+    change("Apertura de inscripción", "2030-06-01T10:00"); change("Cierre de inscripción", "2030-06-02T11:00");
     change("Capacidad", "5"); change("Coste en créditos", "2"); }
 }
 it.each([actor, admin])("consulta listado y detalle privado con sus estados y navegación para $administrativeRole", async sessionActor => {
@@ -60,8 +61,8 @@ it.each([actor, admin])("consulta listado y detalle privado con sus estados y na
   expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", "/gestion/establecimientos/7/eventos");
   expect(nav.getByRole("link", { name: "Créditos promocionales" })).toHaveAttribute("href", "/gestion/establecimientos/7/creditos");
   expect((await screen.findByText("Plazas disponibles")).parentElement).toHaveTextContent("4"); expect(screen.getByText(/Reservable para usuarios/u)).toBeVisible();
-  expect(screen.getByRole("button", { name: "Publicar evento" })).toBeVisible();
-  expect(screen.getByRole("button", { name: "Cancelar evento" })).toBeVisible();
+  expect(screen.getByLabelText("Publicado")).not.toBeChecked();
+  expect(screen.getByLabelText("Cancelado")).not.toBeChecked();
 });
 it("abre el detalle desde la fila y devuelve el foco al cerrarlo", async () => {
   setup();
@@ -70,26 +71,25 @@ it("abre el detalle desde la fila y devuelve el foco al cerrarlo", async () => {
   expect(row).toHaveTextContent("No publicado · No cancelado");
   expect(row).toHaveTextContent("02/06/2030 12:00");
   await user.click(row);
-  const dialog = await screen.findByRole("dialog", { name: "Encuentro" });
-  expect(await within(dialog).findByText("Descripcion")).toBeVisible();
+  const dialog = await screen.findByRole("dialog", { name: "Editar evento" });
+  expect(await within(dialog).findByDisplayValue("Descripcion")).toBeVisible();
   fireEvent(dialog, new Event("cancel", { cancelable: true }));
-  expect(screen.queryByRole("dialog", { name: "Encuentro" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("dialog", { name: "Editar evento" })).not.toBeInTheDocument();
   expect(row).toHaveFocus();
 });
 it("edita el bloque de datos y mantiene las acciones después de la galería", async () => {
   setup();
   await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
-  const dialog = await screen.findByRole("dialog", { name: "Encuentro" });
-  const gallery = await within(dialog).findByRole("heading", { name: "Imágenes del evento" });
-  const edit = within(dialog).getByRole("button", { name: "Editar evento" });
-  expect(gallery.compareDocumentPosition(edit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  await user.click(edit);
+  const dialog = await screen.findByRole("dialog", { name: "Editar evento" });
+  const gallery = await within(dialog).findByRole("button", { name: "Editar galería" });
+  const save = within(dialog).getByRole("button", { name: "Guardar" });
+  expect(gallery.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(within(dialog).getByLabelText("Título")).toHaveValue("Encuentro");
   expect(within(dialog).getByLabelText("Descripción")).toHaveValue("Descripcion");
-  expect(edit).toBeDisabled();
-  expect(within(dialog).getByRole("button", { name: "Guardar evento" }).form.id).toBe("event-edit-form");
-  await user.click(within(dialog).getByRole("button", { name: "Descartar cambios" }));
-  expect(within(dialog).getByText("Descripcion")).toBeVisible();
+  expect(save).toBeDisabled();
+  expect(save.form.id).toBe("event-edit-form");
+  fireEvent.change(within(dialog).getByLabelText("Título"), { target: { value: "Cambio" } });
+  expect(save).toBeEnabled();
 });
 it("combina nombre, estado y periodo sobre todos los eventos", async () => {
   setup(path => path === base ? Response.json({ items: [
@@ -130,7 +130,7 @@ it.each(["informational", "registered_users", "active_members"])("crea la modali
       const result = { ...detail, ...body, id: "10", title: "Nuevo", availablePlaces: mode === "informational" ? null : 5 };
       return Response.json(result, { status: 201 }); }
   });
-  await fillCreation(mode); await user.click(screen.getByRole("button", { name: "Guardar evento" }));
+  await fillCreation(mode); await user.click(screen.getByRole("button", { name: "Guardar" }));
   await waitFor(() => expect(body).toBeDefined());
   expect(body.accessMode).toBe(mode); expect(body.startsAt).toBe("2030-06-02T10:00:00Z");
   expect(body.capacity).toBe(mode === "informational" ? null : 5);
@@ -138,18 +138,19 @@ it.each(["informational", "registered_users", "active_members"])("crea la modali
 });
 it("edita parcialmente y envía cuatro nulos al convertir a informativo", async () => {
   let body; setup((path, options) => { if (path === `${base}/${summary.id}` && options.method === "PATCH") { body = JSON.parse(options.body);
-    return Response.json({ ...detail, ...body, availablePlaces: null }); } });
+    return Response.json({ ...detail, ...body, availablePlaces: null }); }
+    if (path === `${base}/${summary.id}`) return Response.json({ ...detail, availablePlaces: detail.capacity }); });
   client.setQueryData(["activities", "event", summary.id], { title: "cached" });
   await openEdit(); await user.selectOptions(screen.getByLabelText("Modalidad"), "informational");
   expect(screen.queryByLabelText("Capacidad")).not.toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: "Guardar evento" }));
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
   await waitFor(() => expect(body).toEqual({ accessMode: "informational", capacity: null, creditCost: null, registrationStartsAt: null, registrationEndsAt: null }));
   expect(await screen.findByText("Evento guardado correctamente.")).toBeVisible();
   expect(client.getQueryState(["activities", "event", summary.id]).isInvalidated).toBe(true);
 });
 it("mantiene el borrador ante un conflicto y protege navegación interna", async () => {
   const fetch = setup((path, options) => path === `${base}/${summary.id}` && options.method === "PATCH" ? problem(409) : null);
-  await openEdit(); change("Título", "Cambio"); await user.click(screen.getByRole("button", { name: "Guardar evento" }));
+  await openEdit(); change("Título", "Cambio"); await user.click(screen.getByRole("button", { name: "Guardar" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(/reservas confirmadas/iu);
   expect(screen.getByLabelText("Título")).toHaveValue("Cambio");
   await user.click(within(screen.getByRole("navigation", { name: "Gestión del establecimiento" })).getByRole("link", { name: "Rutas" })); const dialog = await screen.findByRole("alertdialog");
@@ -159,16 +160,18 @@ it("mantiene el borrador ante un conflicto y protege navegación interna", async
 });
 it("permite reasignar solo al administrador y cambia al contexto de destino", async () => {
   let body; const fetch = setup((path, options) => { if (path === `${base}/${summary.id}` && options.method === "PATCH") { body = JSON.parse(options.body);
-    return Response.json({ ...detail, ...body, establishmentName: "Otro" }); } }, admin);
+    return Response.json({ ...detail, ...body, establishmentName: "Otro", availablePlaces: detail.capacity }); }
+    if (path === `${base}/${summary.id}`) return Response.json({ ...detail, availablePlaces: detail.capacity }); }, admin);
   await openEdit(); await user.selectOptions(await screen.findByLabelText("Establecimiento de destino"), "8");
-  await user.click(screen.getByRole("button", { name: "Guardar evento" }));
+  expect(screen.getByRole("button", { name: "Guardar" })).toBeEnabled();
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
   await waitFor(() => expect(body).toEqual({ establishmentId: "8" }));
   await waitFor(() => expect(fetch.router.state.location.pathname).toBe("/gestion/establecimientos/8/eventos"));
 });
 it("bloquea el reenvío incierto y permite consultar el detalle sin perder el borrador", async () => {
   let writes = 0; setup((path, options) => { if (path === `${base}/${summary.id}` && options.method === "PATCH") { writes++; return problem(503); } });
   await openEdit(); expect(screen.queryByLabelText("Establecimiento de destino")).not.toBeInTheDocument();
-  change("Título", "Borrador"); await user.click(screen.getByRole("button", { name: "Guardar evento" }));
+  change("Título", "Borrador"); await user.click(screen.getByRole("button", { name: "Guardar" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(/No se conoce el resultado/u);
   await user.click(screen.getByRole("button", { name: "Consultar estado actual" }));
   expect(await screen.findByText("Estado persistido")).toBeVisible(); expect(screen.getByLabelText("Título")).toHaveValue("Borrador");
@@ -176,9 +179,10 @@ it("bloquea el reenvío incierto y permite consultar el detalle sin perder el bo
 });
 it("rechaza horas inexistentes y exige seleccionar la ocurrencia repetida", async () => {
   setup(); await user.click(await screen.findByRole("button", { name: "Crear nuevo" })); change("Título", "Nuevo"); change("Descripción", "Texto");
-  change("Inicio (Europe/Madrid)", "2026-03-29T02:30"); change("Fin previsto (Europe/Madrid)", "2026-03-29T04:00");
-  await user.click(screen.getByRole("button", { name: "Guardar evento" })); expect(await screen.findByText(/exista en Europe\/Madrid/u)).toBeVisible();
-  change("Inicio (Europe/Madrid)", "2026-10-25T02:30"); expect(screen.getByLabelText("Ocurrencia de inicio")).toBeVisible();
+  change("Inicio", "2026-03-29T02:30"); change("Fin previsto", "2026-03-29T04:00");
+  expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+  fireEvent.submit(screen.getByRole("button", { name: "Guardar" }).form); expect(await screen.findByText(/exista en Europe\/Madrid/u)).toBeVisible();
+  change("Inicio", "2026-10-25T02:30"); expect(screen.getByLabelText("Ocurrencia de inicio")).toBeVisible();
 });
 it("impide acceso a otro establecimiento sin consultar datos privados", async () => {
   const fetch = setup(null, { ...actor, managedEstablishmentId: "8" });
@@ -188,14 +192,14 @@ it("impide acceso a otro establecimiento sin consultar datos privados", async ()
 
 it("asocia errores 422 al control sin mostrar texto arbitrario del servidor", async () => {
   setup((path, options) => path === `${base}/${summary.id}` && options.method === "PATCH" ? Response.json({ status: 422, errors: [{ source: "body", field: "/title", detail: "dato privado" }] }, { status: 422, headers: { "Content-Type": "application/problem+json" } }) : null);
-  await openEdit(); change("Título", "Nuevo título"); await user.click(screen.getByRole("button", { name: "Guardar evento" }));
+  await openEdit(); change("Título", "Nuevo título"); await user.click(screen.getByRole("button", { name: "Guardar" }));
   expect(await screen.findByText("Revisa este campo.")).toBeVisible(); const control = screen.getByLabelText("Título");
   expect(control).toHaveAttribute("aria-invalid", "true"); expect(control).toHaveAttribute("aria-describedby", "event-title-error");
   expect(screen.queryByText("dato privado")).not.toBeInTheDocument();
 });
 it("limpia el acceso privado cuando caduca la sesión durante una edición", async () => {
   setup((path, options) => path === `${base}/${summary.id}` && options.method === "PATCH" ? problem(401) : null);
-  await openEdit(); change("Título", "Privado"); await user.click(screen.getByRole("button", { name: "Guardar evento" }));
+  await openEdit(); change("Título", "Privado"); await user.click(screen.getByRole("button", { name: "Guardar" }));
   await waitFor(() => expect(screen.queryByDisplayValue("Privado")).not.toBeInTheDocument());
   expect(client.getQueryData(["auth", "session"])).toMatchObject({ authenticated: false });
 });
@@ -207,7 +211,7 @@ it("trata el listado vacío y permite recuperar un error de lectura", async () =
 });
 it("consulta el listado tras creación incierta sin repetir la operación", async () => {
   let writes = 0; setup((path, options) => { if (path === base && options.method === "POST") { writes++; return problem(503); } });
-  await fillCreation("informational"); await user.click(screen.getByRole("button", { name: "Guardar evento" }));
+  await fillCreation("informational"); await user.click(screen.getByRole("button", { name: "Guardar" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(/No se conoce el resultado/u);
   await user.click(screen.getByRole("button", { name: "Consultar estado actual" }));
   expect(await screen.findByText(/Consulta el listado actualizado/u)).toBeVisible(); expect(writes).toBe(1);
@@ -215,20 +219,21 @@ it("consulta el listado tras creación incierta sin repetir la operación", asyn
 it("impide envíos simultáneos antes de recibir la primera respuesta", async () => {
   let finish, writes = 0; setup((path, options) => { if (path === `${base}/${summary.id}` && options.method === "PATCH") { writes++;
     return new Promise(resolve => { finish = () => resolve(Response.json({ ...detail, title: "Nuevo" })); }); } });
-  await openEdit(); change("Título", "Nuevo"); const form = screen.getByRole("button", { name: "Guardar evento" }).form;
+  await openEdit(); change("Título", "Nuevo"); const form = screen.getByRole("button", { name: "Guardar" }).form;
   fireEvent.submit(form); fireEvent.submit(form); await waitFor(() => expect(writes).toBe(1));
   expect(screen.getByRole("button", { name: "Guardando…" })).toBeDisabled(); finish();
   expect(await screen.findByText("Evento guardado correctamente.")).toBeVisible(); expect(writes).toBe(1);
-  await waitFor(() => expect(screen.getByRole("button", { name: "Cerrar ventana" })).toBeEnabled());
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Editar evento" })).not.toBeInTheDocument());
 });
 
 it("recupera una reasignación incierta consultando el contexto de destino", async () => {
   let writes = 0; const fetch = setup((path, options) => {
     if (path === `${base}/${summary.id}` && options.method === "PATCH") { writes++; return problem(503); }
     if (path === `/api/v1/establishments/8/events/${summary.id}`) return Response.json({ ...detail, establishmentId: "8", establishmentName: "Otro" });
+    if (path === `${base}/${summary.id}`) return Response.json({ ...detail, availablePlaces: detail.capacity });
   }, admin);
   await openEdit(); await user.selectOptions(await screen.findByLabelText("Establecimiento de destino"), "8");
-  await user.click(screen.getByRole("button", { name: "Guardar evento" }));
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
   await user.click(await screen.findByRole("button", { name: "Consultar estado actual" }));
   await user.click(await screen.findByRole("button", { name: "Ir al establecimiento de destino" }));
   await waitFor(() => expect(fetch.router.state.location.pathname).toBe("/gestion/establecimientos/8/eventos")); expect(writes).toBe(1);
@@ -238,7 +243,7 @@ it("conserva el borrador si no se puede recuperar el detalle", async () => {
     if (path === `${base}/${summary.id}` && options.method === "PATCH") return problem(503);
     if (path === `${base}/${summary.id}` && ++reads > 1) return problem(503);
   });
-  await openEdit(); change("Título", "Borrador protegido"); await user.click(screen.getByRole("button", { name: "Guardar evento" }));
+  await openEdit(); change("Título", "Borrador protegido"); await user.click(screen.getByRole("button", { name: "Guardar" }));
   await user.click(await screen.findByRole("button", { name: "Consultar estado actual" }));
   expect(await screen.findByText(/No se ha podido consultar el estado/u)).toBeVisible();
   expect(screen.getByDisplayValue("Borrador protegido")).toBeVisible();
@@ -255,12 +260,18 @@ it("publica, retira y republica, actualizando detalle, listado y consultas públ
     }
   });
   client.setQueryData(["activities", "list", "all"], { items: [] });
-  await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
-  for (const [label, confirmation, result] of [["Publicar evento", "Confirmar publicación", "Evento publicado."], ["Retirar evento", "Confirmar retirada", "Evento retirado."], ["Publicar evento", "Confirmar publicación", "Evento publicado."]]) {
-    await user.click(await screen.findByRole("button", { name: label }));
-    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: confirmation }));
-    expect(await screen.findByText(result)).toBeVisible();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  for (const [index, published] of [true, false, true].entries()) {
+    await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
+    const checkbox = await screen.findByLabelText("Publicado");
+    await user.click(checkbox);
+    expect(checkbox.checked).toBe(published);
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(posts).toHaveLength(index + 1));
+    expect(await screen.findByText("Evento guardado correctamente.")).toBeVisible();
   }
+  expect(confirm).toHaveBeenCalledTimes(3);
+  confirm.mockRestore();
   expect(posts.map(item => item.action)).toEqual(["publish", "withdraw", "publish"]);
   expect(posts.every(item => item.options.body === undefined && item.options.headers["X-CSRF-Token"] === token)).toBe(true);
   expect(client.getQueryState(["activities", "list", "all"]).isInvalidated).toBe(true);
@@ -270,31 +281,39 @@ it.each(["unpublished", "published", "withdrawn"])("confirma o desiste de la can
   let state = { ...detail, publicationStatus: status }, writes = 0;
   setup(path => { if (path === `${base}/${summary.id}/cancel`) { writes++; state = { ...state, cancelled: true }; return Response.json(state); }
     if (path === `${base}/${summary.id}`) return Response.json(state); });
+  const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
   await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
-  await user.click(await screen.findByRole("button", { name: "Cancelar evento" }));
-  expect(screen.getByRole("alertdialog")).toHaveTextContent(/irreversible.*reservas confirmadas.*créditos históricos/iu);
-  expect(screen.getByRole("alertdialog")).toHaveTextContent(/No cambia automáticamente el estado de publicación/iu);
-  expect(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Volver" })).toHaveFocus();
-  await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Volver" })); expect(writes).toBe(0);
-  await user.click(screen.getByRole("button", { name: "Cancelar evento" }));
-  await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Confirmar cancelación" }));
-  expect(await screen.findByText("Evento cancelado.")).toBeVisible(); expect(writes).toBe(1);
-  expect(screen.queryByRole("button", { name: "Cancelar evento" })).not.toBeInTheDocument();
-  if (status === "published") expect(screen.getByRole("button", { name: "Retirar evento" })).toBeVisible();
+  await user.click(await screen.findByLabelText("Cancelado"));
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
+  expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/irreversible.*reservas confirmadas.*créditos/i));
+  expect(writes).toBe(0);
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
+  await waitFor(() => expect(writes).toBe(1));
+  expect(await screen.findByText("Evento guardado correctamente.")).toBeVisible();
+  await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
+  expect(await screen.findByLabelText("Cancelado")).toBeChecked();
+  expect(screen.getByLabelText("Cancelado")).toBeDisabled();
+  expect(state.publicationStatus).toBe(status);
+  confirm.mockRestore();
 });
 it.each(["withdraw", "cancel"])("muestra conflictos de %s sin modificar el estado", async action => {
   setup((path, options) => { if (path === `${base}/${summary.id}`) return Response.json({ ...detail, publicationStatus: "published" });
     if (path === `${base}/${summary.id}/${action}` && options.method === "POST") return problem(409); });
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
   await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
-  await user.click(await screen.findByRole("button", { name: action === "withdraw" ? "Retirar evento" : "Cancelar evento" }));
-  await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: action === "withdraw" ? "Confirmar retirada" : "Confirmar cancelación" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent(/plazo o las reservas confirmadas/u);
-  expect(screen.getByText(/Publicado · No cancelado/u)).toBeVisible();
+  await user.click(await screen.findByLabelText(action === "withdraw" ? "Publicado" : "Cancelado"));
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(/reservas confirmadas/u);
+  expect(screen.getByLabelText(action === "withdraw" ? "Publicado" : "Cancelado")).toBeEnabled();
+  confirm.mockRestore();
 });
-it("bloquea los cambios de estado durante la edición", async () => {
-  setup(); await openEdit(); change("Título", "Pendiente");
-  expect(screen.getByRole("button", { name: "Publicar evento" })).toBeDisabled();
-  expect(screen.getByRole("button", { name: "Cancelar evento" })).toBeDisabled();
+it("bloquea los cambios de estado mientras se guarda la edición", async () => {
+  let finish; setup((path, options) => path === `${base}/${summary.id}` && options.method === "PATCH" ? new Promise(resolve => { finish = resolve; }) : null);
+  await openEdit(); change("Título", "Pendiente"); await user.click(screen.getByRole("button", { name: "Guardar" }));
+  await waitFor(() => expect(finish).toBeTypeOf("function"));
+  expect(screen.getByLabelText("Publicado")).toBeDisabled();
+  expect(screen.getByLabelText("Cancelado")).toBeDisabled();
+  await act(async () => finish(problem(409)));
 });
 it("evita un doble envío y recupera una respuesta incierta por consulta", async () => {
   let finish, writes = 0, current = { ...detail };
@@ -302,42 +321,26 @@ it("evita un doble envío y recupera una respuesta incierta por consulta", async
     if (path === `${base}/${summary.id}/publish`) { writes++; return new Promise(resolve => { finish = () => { current = { ...current, publicationStatus: "published" }; resolve(problem(503)); }; }); }
     if (path === `${base}/${summary.id}`) return Response.json(current);
   });
-  await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
-  await user.click(await screen.findByRole("button", { name: "Publicar evento" }));
-  const confirm = within(screen.getByRole("alertdialog")).getByRole("button", { name: "Confirmar publicación" });
-  fireEvent.click(confirm); fireEvent.click(confirm); await waitFor(() => expect(writes).toBe(1));
-  const dialog = screen.getByRole("dialog", { name: "Encuentro" });
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  await openEdit(); await user.click(await screen.findByLabelText("Publicado"));
+  const form = screen.getByRole("button", { name: "Guardar" }).form;
+  fireEvent.submit(form); fireEvent.submit(form); await waitFor(() => expect(writes).toBe(1));
+  const dialog = screen.getByRole("dialog", { name: "Editar evento" });
   expect(within(dialog).getByRole("button", { name: "Cerrar ventana" })).toBeDisabled();
   fireEvent(dialog, new Event("cancel", { cancelable: true })); expect(dialog).toBeVisible();
-  expect(screen.getByRole("button", { name: "Procesando…" })).toBeDisabled(); finish();
-  await user.click(await screen.findByRole("button", { name: "Consultar estado persistido" }));
-  expect(await screen.findByText(/Estado actualizado/u)).toBeVisible();
-  expect(screen.getByRole("button", { name: "Retirar evento" })).toBeVisible(); expect(writes).toBe(1);
+  expect(screen.getByRole("button", { name: "Guardando…" })).toBeDisabled(); finish();
+  await user.click(await screen.findByRole("button", { name: "Consultar estado actual" }));
+  expect(await screen.findByText("Estado persistido")).toBeVisible();
+  expect(writes).toBe(1); confirm.mockRestore();
 });
-it("elimina los datos privados si la sesión caduca durante la acción", async () => {
-  setup((path, options) => path === `${base}/${summary.id}/publish` && options.method === "POST" ? problem(401) : null);
-  await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
-  await user.click(await screen.findByRole("button", { name: "Publicar evento" }));
-  await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Confirmar publicación" }));
-  await waitFor(() => expect(screen.queryByText("Descripcion")).not.toBeInTheDocument());
-  expect(client.getQueryData(["auth", "session"])).toMatchObject({ authenticated: false });
+it.each([401, 403, 404])("gestiona el error %s durante la publicación", async status => {
+  const fetch = setup((path, options) => path === `${base}/${summary.id}/publish` && options.method === "POST" ? problem(status) : null);
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  await openEdit(); await user.click(await screen.findByLabelText("Publicado"));
+  await user.click(screen.getByRole("button", { name: "Guardar" }));
+  if (status === 401) await waitFor(() => expect(client.getQueryData(["auth", "session"])).toMatchObject({ authenticated: false }));
+  else if (status === 403) { await waitFor(() => expect(screen.queryByDisplayValue("Descripcion")).not.toBeInTheDocument()); expect(client.getQueryData(["private", "managed-events", actor.id, "7", summary.id])).toBeUndefined(); }
+  else expect(await screen.findByRole("alert")).toHaveTextContent(/no está disponible/u);
+  expect(fetch.mock.calls.filter(([path, options]) => path === `${base}/${summary.id}/publish` && options.method === "POST")).toHaveLength(1);
+  confirm.mockRestore();
 });
-
-it("trata un 404 como recurso no disponible y pide consultar antes de otra acción", async () => {
-  setup((path, options) => path === `${base}/${summary.id}/publish` && options.method === "POST" ? problem(404) : null);
-  await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
-  await user.click(await screen.findByRole("button", { name: "Publicar evento" }));
-  await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Confirmar publicación" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent(/ya no está disponible/u);
-  expect(screen.queryByRole("button", { name: "Publicar evento" })).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Consultar estado persistido" })).toBeVisible();
-});
-it("retira los datos privados si se pierden los permisos durante una acción", async () => {
-  setup((path, options) => path === `${base}/${summary.id}/publish` && options.method === "POST" ? problem(403) : null);
-  await user.click(await screen.findByRole("button", { name: /^Ver evento Encuentro,/u }));
-  await user.click(await screen.findByRole("button", { name: "Publicar evento" }));
-  await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Confirmar publicación" }));
-  await waitFor(() => expect(screen.queryByText("Descripcion")).not.toBeInTheDocument());
-  expect(client.getQueryData([...eventsKeyForTest(), summary.id])).toBeUndefined();
-});
-function eventsKeyForTest() { return ["private", "managed-events", actor.id, "7"]; }

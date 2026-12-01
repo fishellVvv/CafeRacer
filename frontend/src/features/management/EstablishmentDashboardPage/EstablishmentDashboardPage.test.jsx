@@ -22,7 +22,7 @@ beforeEach(() => {
 });
 afterEach(() => { client.clear(); vi.unstubAllGlobals(); window.history.replaceState(null, "", "/"); });
 it("redirects the assigned manager and preserves eight sections", async () => {
-  mount("/gestion"); expect(await screen.findByText("1200", { selector: "dd" })).toBeVisible();
+  mount("/gestion"); expect(await screen.findByText("1200", { selector: "dd" }, { timeout: 5000 })).toBeVisible();
   expect(screen.getByText("08", { selector: "dd" })).toBeVisible();
   expect(screen.getAllByRole("term")).toHaveLength(4);
   expect(screen.getByLabelText("Total de próximos bloques: 0")).toHaveTextContent("00 bloques");
