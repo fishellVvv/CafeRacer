@@ -1003,3 +1003,11 @@ La revisión documental comprueba las referencias afectadas y `git diff --check`
 Posteriormente se incorporan a IF-23 filtros locales combinables de estado y periodo y se traslada la creación a la barra superior, reutilizando los estilos de Eventos y Salidas. Se preparan comprobaciones de filtros, límites temporales y conservación del orden; quedan pendientes de ejecución. No se modifican API ni backend para este ajuste y no se ejecutan pruebas, ESLint ni build.
 
 En el cierre posterior de IF-23, el autor comunica la aprobación del diseño de escritorio y móvil y los siguientes resultados: 74 pruebas de frontend superadas y 4 omitidas; 319 pruebas de la suite estándar de backend superadas y 614 omitidas; ESLint correcto en ambos workspaces; build de producción correcto con el aviso conocido de PostCSS; y `git diff --check` sin errores, con avisos de conversión LF/CRLF. Las integraciones PostgreSQL permanecen pendientes. Esta evidencia comunicada no se ha repetido durante la actualización documental.
+
+### Revisión de IF-24 · Reservas y participantes
+
+Se revisa el listado responsive con filtros dependientes y paginación del servidor, el detalle y la confirmación modal de cancelación administrativa. Se conservan la consulta en el ámbito autorizado, la información mínima del participante, el reintegro histórico y la recuperación ante resultados inciertos. El autor aprueba el diseño. La trazabilidad corresponde a CU-21, R10F03, R10F04, R04F07 y API-232–API-237.
+
+Se revisan y adaptan las pruebas de la interfaz, de la acción compartida y del recorrido integrado. Por indicación del autor no se ejecutan pruebas, ESLint ni build en este cierre; sus resultados y la integración PostgreSQL quedan pendientes. La revisión de estilos se limita al código y no acredita una comprobación visual independiente de todos los recorridos.
+
+El autor comunica 28 pruebas de frontend superadas en dos suites, sin fallos ni omisiones; ESLint correcto en ambos workspaces; build de producción correcto con el aviso conocido de PostCSS; `git diff --check` y Markdownlint sin incidencias en los cuatro documentos afectados. Aprueba la revisión visual, incluida la navegación entre Reservas y Aparcamiento. La integración PostgreSQL permanece pendiente. Estas comprobaciones comunicadas no se repiten en esta actualización documental.

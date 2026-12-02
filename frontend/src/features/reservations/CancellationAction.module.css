@@ -1,0 +1,4 @@
+.review { display: grid; gap: var(--space-16); }
+.reason label { color: var(--color-text-secondary); }
+.actions { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: flex-end; gap: var(--space-16); }
+.actions > button { align-self: center; padding: var(--space-16); margin: 0; }

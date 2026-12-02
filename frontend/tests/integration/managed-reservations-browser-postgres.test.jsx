@@ -94,16 +94,18 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.5 / IF-
     page.on("pageerror", error => errors.push(error.message));
     try {
       await enter(page, "manager", `/gestion/establecimientos/${venues[0]}/reservas`);
-      await page.getByText(`Participante ${users.get("ordinary")}: ordinary Prueba`, { exact: false }).waitFor();
+      await page.getByText("ordinary Prueba", { exact: true }).waitFor();
       await page.getByRole("button", { name: `Ver reserva ${reservation}` }).click();
-      await page.getByText("Plazo administrativo: Disponible.").waitFor();
-      await page.getByText("Correo: No disponible · Teléfono: No disponible").waitFor();
-      await page.getByLabel("Tipo de recurso").selectOption("parking"); await page.getByLabel("Identificador del recurso").fill(block);
-      await page.getByRole("button", { name: "Aplicar filtro" }).click();
+      await page.getByRole("button", { name: "Cancelar reserva" }).waitFor();
+      await page.getByRole("dialog", { name: `Reserva ${reservation.padStart(3, "0")}` }).getByText("No disponible").first().waitFor();
+      await page.getByRole("button", { name: "Cerrar ventana" }).click();
+      await page.getByLabel("Tipo de recurso").selectOption("parking");
+      await page.getByRole("option", { name: new RegExp(`Bloque ${block.padStart(3, "0")}`) }).waitFor({ state: "attached" });
+      await page.getByLabel("Recurso").selectOption(block);
       await page.getByRole("button", { name: `Ver reserva ${reservation}` }).click();
       await page.getByRole("button", { name: "Cancelar reserva" }).click();
       await page.getByLabel("Motivo opcional").fill("Gestión de prueba");
-      await page.getByRole("button", { name: "Confirmar cancelación" }).click();
+      await page.getByRole("button", { name: "Cancelar", exact: true }).click();
       await page.getByText(/Reserva cancelada. El reintegro/u).waitFor();
       expect((await db.owner.query("SELECT rsv_status FROM public.reservations WHERE rsv_id=$1", [reservation])).rows[0].rsv_status).toBe("cancelled");
       expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=$1", [users.get("ordinary")])).rows[0].cac_balance).toBe(100);
