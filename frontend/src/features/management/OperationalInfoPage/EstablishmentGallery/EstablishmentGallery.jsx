@@ -1,3 +1,4 @@
+import GalleryNavigationWarning from "../../../../components/ManagedImageGallery/GalleryNavigationWarning.jsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBlocker } from "react-router";
 import ManagedImageGallery from "../../../../components/ManagedImageGallery/ManagedImageGallery.jsx";
@@ -14,13 +15,13 @@ export default function EstablishmentGallery({ actor, establishmentId, disabled,
     window.addEventListener("beforeunload", warn); return () => window.removeEventListener("beforeunload", warn);
   }, [locked]);
   return <>
-    {blocker.state === "blocked" && <section role="alertdialog" aria-modal="true" aria-label="Operación de imágenes pendiente" className={shared.confirmation}>
+    {blocker.state === "blocked" && <GalleryNavigationWarning><section role="alertdialog" aria-modal="true" aria-label="Operación de imágenes pendiente" className={shared.confirmation}>
       <p>Consulta o completa la operación de imágenes antes de salir.</p><button ref={stay} type="button" className={shared.secondary} onClick={() => blocker.reset()}>Continuar aquí</button>
-    </section>}
+    </section></GalleryNavigationWarning>}
     <section className={workbench.panel} aria-labelledby="establishment-gallery-title">
       <h2 className={workbench.subtitle} id="establishment-gallery-title">Imágenes del establecimiento</h2>
       <ManagedImageGallery appearance={workbench} actor={actor} resourceType="establishment" resourceId={establishmentId} disabled={disabled}
-        modalEditor directEditor directEditorButton onLockChange={lock} onAccessError={onAccessError} />
+        directEditor directEditorButton onLockChange={lock} onAccessError={onAccessError} />
     </section>
   </>;
 }

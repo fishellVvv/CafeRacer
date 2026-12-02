@@ -39,7 +39,7 @@ async function selectFile(value = file()) {
 }
 const writes = fetch => fetch.mock.calls.filter(([path, options]) => path === endpoint && options.method === "PUT");
 const editingControl = global => global ? screen.getByRole("button", { name: "Editar datos generales" }) : screen.getByLabelText("Nombre", { selector: "#edit-route-name" });
-const galleryControl = global => global ? screen.getByLabelText("Nueva imagen") : screen.getByRole("button", { name: "Editar galería" });
+const galleryControl = () => screen.getByRole("button", { name: "Editar galería" });
 
 it.each([false, true])("muestra el estado y habilita guardar solo para una selección válida (GPX previo=%s)", async hasGpx => {
   await setup({ route: { ...initial, hasGpx } });
@@ -96,14 +96,14 @@ it.each([false, true])("bloquea doble envío, imágenes, edición y navegación 
   let finish; const { fetch, user } = await setup({ global, handler: path => path === uploads ? new Promise(resolve => { finish = resolve; }) : null });
   const form = await selectFile(); fireEvent.submit(form); fireEvent.submit(form); await waitFor(() => expect(finish).toBeTypeOf("function"));
   expect(fetch.mock.calls.filter(([path]) => path === uploads)).toHaveLength(1);
-  expect(galleryControl(global)).toBeDisabled(); expect(editingControl(global)).toBeDisabled();
+  expect(galleryControl()).toBeDisabled(); expect(editingControl(global)).toBeDisabled();
   const nav = screen.getByRole("navigation", { name: global ? "Navegación de administración general" : "Gestión del establecimiento" });
   await user.click(within(nav).getByRole("link", { name: global ? "Merchandising" : "Información" }));
   const dialog = await screen.findByRole("alertdialog"); expect(within(dialog).getByRole("heading")).toHaveTextContent("Operación GPX pendiente");
   expect(within(dialog).getByRole("button", { name: "Descartar y salir" })).toBeDisabled();
   await user.click(within(dialog).getByRole("button", { name: "Seguir editando" }));
   await act(async () => finish(problem(422))); expect(await screen.findByRole("alert")).toHaveTextContent("GPX ha sido rechazado");
-  expect(galleryControl(global)).toBeEnabled(); expect(writes(fetch)).toHaveLength(0);
+  expect(galleryControl()).toBeEnabled(); expect(writes(fetch)).toHaveLength(0);
 });
 
 it.each([false, true])("consulta una asociación incierta sin repetirla ni afirmar la versión persistida (IF-30=%s)", async global => {
@@ -171,7 +171,7 @@ it("desactiva GPX al editar y durante la confirmación de publicación", async (
   const { user } = await setup({ global: true }); await user.click(screen.getByRole("button", { name: "Editar datos generales" }));
   expect(screen.getByLabelText("Adjuntar archivo GPX")).toBeDisabled();
   await user.click(screen.getByRole("button", { name: "Cancelar", exact: true })); await user.click(screen.getByRole("button", { name: "Publicar ruta" }));
-  expect(screen.getByLabelText("Adjuntar archivo GPX")).toBeDisabled(); expect(screen.getByLabelText("Nueva imagen")).toBeDisabled();
+  expect(screen.getByLabelText("Adjuntar archivo GPX")).toBeDisabled(); expect(galleryControl()).toBeDisabled();
 });
 
 it("admite exactamente 4 MiB", async () => {

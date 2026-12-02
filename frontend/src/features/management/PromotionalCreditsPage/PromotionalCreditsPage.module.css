@@ -1,12 +1,17 @@
 .page { inline-size: min(calc(100% - 2 * var(--page-gutter)), var(--container-wide)); margin-inline: auto; padding-block: var(--space-48) var(--space-64); overflow-wrap: anywhere; }
 .eyebrow, .context { color: var(--color-text-secondary); margin-block-end: var(--space-16); }
 .title { font-family: var(--font-family-heading); font-size: var(--font-size-page); color: var(--color-text-display); line-height: var(--line-height-heading); text-transform: uppercase; margin-block-end: var(--space-24); }
-.workspace { display: grid; gap: var(--space-24); align-items: start; }
+.workspace { display: grid; gap: var(--space-24); align-items: start; container-type: inline-size; }
+.balanceHeader { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-16); }
+.balanceHeader > section { flex: 1 1 20rem; }
+.operation { color: var(--color-text-secondary); }
+.credit { color: var(--color-success-text); }
+.debit { color: var(--color-accent-text); }
 .panel { min-inline-size: 0; padding-block: var(--space-16); }
 .subtitle { composes: sectionTitle from '../../../styles/sectionHeading.module.css'; margin-block-end: var(--space-24); }
 .total { color: var(--color-text-display); font-family: var(--font-family-heading); font-size: var(--font-size-section); font-weight: var(--font-weight-bold); margin-block-end: var(--space-24); }
 .form { display: grid; gap: var(--space-16); margin-block-end: var(--space-24); }
-.form label { font-weight: var(--font-weight-bold); }
+.form label { color: var(--color-text-secondary); font-weight: var(--font-weight-semibold); }
 .form input, .form textarea { inline-size: 100%; min-inline-size: 0; min-block-size: var(--size-control-48); padding: var(--space-12); border: var(--stroke-default) solid var(--color-border); border-radius: var(--radius-8); color: var(--color-text-primary); background: var(--color-surface); font: inherit; }
 .form textarea { min-block-size: 6rem; resize: vertical; }
 .button { composes: button from '../../account/accountButtons.module.css'; }
@@ -16,8 +21,14 @@
 .error { padding: var(--space-16); margin-block-end: var(--space-16); border: var(--stroke-default) solid var(--color-error-border); border-radius: var(--radius-8); color: var(--color-error-text); background: var(--color-error-background); }
 .review { border-inline-start: var(--stroke-default) solid var(--color-accent-text); padding-inline-start: var(--space-16); }
 .movements { composes: movements from '../../account/CreditsPage/CreditsPage.module.css'; }
+.movements.movements { row-gap: var(--space-8); }
 .movement { composes: movement from '../../account/CreditsPage/CreditsPage.module.css'; }
-.movement.movement { padding-block: calc(var(--space-12) / 2); align-items: center; gap: var(--space-16); }
+.movement.movement { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'concept amount' 'operation date'; padding-block: calc(var(--space-12) / 2); align-items: center; gap: var(--space-4) var(--space-16); }
+.movement > * { min-inline-size: 0; overflow-wrap: break-word; }
+.movement > :first-child { grid-area: concept; }
+.movement > time { grid-area: date; text-align: end; white-space: nowrap; }
+.movement > .operation { grid-area: operation; }
+.movement > :last-child { grid-area: amount; text-align: end; white-space: nowrap; }
 .movement .details { margin-block-start: 0; }
 .pageArrow { composes: pageArrow from '../../account/CreditsPage/CreditsPage.module.css'; }
 .movement h3 { font-weight: var(--font-weight-bold); }
@@ -26,5 +37,25 @@
 .details { display: flex; flex-wrap: wrap; gap: var(--space-24); margin-block-start: var(--space-16); }
 .details dt { color: var(--color-text-secondary); }
 .details dd { margin: var(--space-4) 0 0; }
-@media (min-width: 60rem) { .workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .history { grid-column: 1 / -1; } }
-@media (min-width: 64rem) { .movement.movement { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); } }
+
+@container (min-width: 52rem) {
+  .movement.movement { grid-template-areas: 'concept date operation amount'; grid-template-columns: minmax(0, 1fr) 9rem 18rem 10rem; column-gap: var(--space-16); }
+  .movement > time { text-align: start; }
+  .movement > .operation { white-space: nowrap; }
+}
+
+.transferPanel { display: grid; gap: var(--space-16); min-inline-size: 0; }
+.transferBalance { color: var(--color-text-secondary); }
+.transferBalance strong { color: var(--color-text-primary); }
+.identifyForm { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-16); }
+.identifyForm > div { flex: 1 1 15rem; }
+.recipient { padding: var(--space-12); border: var(--stroke-default) solid var(--color-border); border-radius: var(--radius-8); }
+.transferForm { display: grid; gap: var(--space-16); }
+.amount { max-inline-size: 14rem; }
+.transferForm textarea { min-block-size: 4rem; resize: vertical; }
+.transferActions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-16); }
+.transferFacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); margin-block-end: var(--space-24); }
+.transferFacts div { min-inline-size: 0; overflow-wrap: anywhere; }
+.transferFacts dt { color: var(--color-text-secondary); }
+.transferFacts dd { color: var(--color-text-primary); margin: var(--space-4) 0 0; }
+@media (max-width: 30rem) { .transferFacts { grid-template-columns: minmax(0, 1fr); } }

@@ -1,29 +1,14 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import useThumbnailNavigation from "../../components/PhotoCarousel/useThumbnailNavigation.js";
 import useHorizontalSwipe from "../../components/PhotoCarousel/useHorizontalSwipe.js";
 import carousel from "../../components/PhotoCarousel/PhotoCarousel.module.css";
 import MerchandiseImage from "./MerchandiseImage/MerchandiseImage.jsx";
 import styles from "./MerchandiseDetailPage.module.css";
 
 export default function ThumbnailCarousel({ product, images, selected, onSelect }) {
-  const viewport = useRef(null), track = useRef(null), region = useRef(null), previous = useRef(null), next = useRef(null);
-  const [edges, setEdges] = useState({ start: true, end: true });
-  function update() {
-    const element = viewport.current;
-    if (!element) return;
-    const start = element.scrollLeft <= 1, end = element.scrollLeft + element.clientWidth >= element.scrollWidth - 1;
-    if ((start && document.activeElement === previous.current) || (end && document.activeElement === next.current)) region.current?.focus({ preventScroll: true });
-    setEdges(current => current.start === start && current.end === end ? current : { start, end });
-  }
-  useLayoutEffect(() => {
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    if (observer) { observer.observe(viewport.current); observer.observe(track.current); }
-    update();
-    return () => observer?.disconnect();
-  }, [images.length]);
-  function move(direction) { viewport.current?.scrollBy({ left: direction * viewport.current.clientWidth, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+  const { viewport, track, region, previous, next, edges, update, move, onKeyDown } = useThumbnailNavigation(images.length);
   const swipe = useHorizontalSwipe(move);
   return <section ref={region} className={styles.carousel} aria-label={`Imágenes de ${product.name}`} aria-roledescription="carrusel" tabIndex={0}
-    onKeyDown={event => { if (event.target === region.current && ["ArrowLeft", "ArrowRight"].includes(event.key)) { event.preventDefault(); move(event.key === "ArrowLeft" ? -1 : 1); } }}>
+    onKeyDown={onKeyDown}>
     <div ref={viewport} className={styles.thumbnailViewport} onScroll={update} {...swipe}>
       <ul ref={track} className={styles.thumbnails} aria-label="Imágenes del producto" onLoadCapture={update}>
         {images.map((image, index) => <li key={image.fileId}><button type="button" className={styles.thumbnail} aria-pressed={selected === image.fileId}

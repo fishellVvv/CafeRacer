@@ -4,13 +4,15 @@ import { AuthRequestError, getCsrf } from "../../../../auth/auth.js";
 import { sessionKey } from "../../../../auth/session.js";
 import { promotionalCreditsKey } from "../../../../credits.js";
 import { recipientOptions, sendTransfer } from "../../transfers.js";
+import AccountDialog from "../../../../account/AccountDialog.jsx";
+import shared from "../../../../workspace.module.css";
 import styles from "../../PromotionalCreditsPage.module.css";
 
-export default function TransferForm({ actor, establishmentId, ready, onAccessError, onConfirmed }) {
-  const client = useQueryClient(), controller = useRef(null), busy = useRef(false), message = useRef(null), confirmButton = useRef(null);
+export default function TransferForm({ actor, establishmentId, ready, balance, onAccessError, onConfirmed }) {
+  const client = useQueryClient(), controller = useRef(null), busy = useRef(false), message = useRef(null), confirmButton = useRef(null), reviewButton = useRef(null);
   const [email, setEmail] = useState(""), [searchedEmail, setSearchedEmail] = useState("");
   const [amount, setAmount] = useState(""), [concept, setConcept] = useState("");
-  const [localMode, setMode] = useState("editing"), [localIntent, setIntent] = useState(null), [feedback, setFeedback] = useState(null), [result, setResult] = useState(null);
+  const [localMode, setMode] = useState("editing"), [localIntent, setIntent] = useState(null), [feedback, setFeedback] = useState(null);
   const mutationKey = [...promotionalCreditsKey(actor.id, establishmentId), "transfer"];
   const latest = useMutationState({ filters: { mutationKey, exact: true }, select: mutation => ({
     status: mutation.state.status, proposal: mutation.state.variables?.proposal, uncertain: mutation.state.error?.uncertain,
@@ -40,7 +42,7 @@ export default function TransferForm({ actor, establishmentId, ready, onAccessEr
   const session = client.getQueryData(sessionKey), accessStatus = lookup.error?.status;
   useEffect(() => { if ([401, 403].includes(accessStatus)) void onAccessError(accessStatus, session); }, [accessStatus, session, onAccessError]);
   useEffect(() => () => controller.current?.abort(), []);
-  useEffect(() => { if (feedback || result) message.current?.focus(); }, [feedback, result]);
+  useEffect(() => { if (feedback) message.current?.focus(); }, [feedback]);
   useEffect(() => { if (mode === "reviewing") confirmButton.current?.focus(); }, [mode]);
   useEffect(() => {
     if (!["saving", "uncertain"].includes(mode)) return;
@@ -62,7 +64,7 @@ export default function TransferForm({ actor, establishmentId, ready, onAccessEr
       setFeedback("Introduce una cantidad entera positiva y un concepto obligatorio."); return;
     }
     try {
-      setIntent({ recipient: { ...recipient }, body: { transferOperationId: crypto.randomUUID(), recipientId: recipient.id, amount: Number(amount), concept } });
+      setIntent({ recipient: { ...recipient }, balanceBefore: balance, body: { transferOperationId: crypto.randomUUID(), recipientId: recipient.id, amount: Number(amount), concept } });
       setFeedback(null); setMode("reviewing");
     } catch { setFeedback("No se ha podido preparar la transferencia. Comprueba que accedes mediante una conexión segura."); }
   }
@@ -78,7 +80,6 @@ export default function TransferForm({ actor, establishmentId, ready, onAccessEr
     try {
       const confirmed = await mutation.mutateAsync({ proposal, signal: request.signal, source, recovering });
       if (!current()) return;
-      setResult({ ...confirmed, recipient: proposal.recipient }); setIntent(null); setMode("confirmed");
       forget();
       onConfirmed(confirmed);
     } catch (error) {
@@ -101,50 +102,47 @@ export default function TransferForm({ actor, establishmentId, ready, onAccessEr
     } finally { busy.current = false; }
   }
   if ([401, 403].includes(accessStatus)) return <p role="status">Actualizando el acceso…</p>;
-  return <section className={styles.panel} aria-labelledby="transfer-title" aria-busy={mode === "saving"}>
-    <h2 id="transfer-title" className={styles.subtitle}>Recompensa promocional</h2>
-    {feedback && <p ref={message} tabIndex={-1} role="alert" className={styles.error}>{feedback}</p>}
-    {mode === "editing" && <>
-      <form noValidate onSubmit={find} className={styles.form}>
-        <label htmlFor="recipient-email">Correo electrónico exacto del beneficiario</label>
-        <input id="recipient-email" type="email" autoComplete="off" required value={email} onChange={event => { setEmail(event.target.value); setSearchedEmail(""); }} />
-        <button type="submit" className={styles.secondary} disabled={lookup.isFetching}>Identificar beneficiario</button>
-      </form>
-      {lookup.isFetching && <p role="status">Identificando al beneficiario…</p>}
-      {searchedEmail && lookup.isError && <p role="alert" className={styles.error}>{lookup.error.status === 429
-        ? "Has alcanzado el límite de consultas. Espera antes de volver a identificar un beneficiario."
-        : lookup.error.status === 404 ? "No se ha encontrado un beneficiario con ese correo exacto."
-          : "No se ha podido identificar al beneficiario. Puedes solicitar la consulta de nuevo."}</p>}
-      {recipient && <p role="status">Beneficiario identificado: {recipient.name} {recipient.lastName} · ID {recipient.id}</p>}
-      <form noValidate onSubmit={review} className={styles.form}>
-        <label htmlFor="transfer-amount">Cantidad de créditos</label>
-        <input id="transfer-amount" inputMode="numeric" required value={amount} onChange={event => setAmount(event.target.value)} />
-        <label htmlFor="transfer-concept">Concepto de la recompensa</label>
-        <textarea id="transfer-concept" required value={concept} onChange={event => setConcept(event.target.value)} />
-        <button type="submit" className={styles.button} disabled={!recipient || !ready}>Revisar transferencia</button>
-      </form>
-    </>}
-    {intent && <section className={styles.review} aria-label="Revisión de la transferencia">
-      <p>Beneficiario: {intent.recipient.name} {intent.recipient.lastName} · ID {intent.body.recipientId}</p>
-      <p>{intent.body.amount} créditos · {intent.body.concept}</p>
-      {mode === "reviewing" && <div className={styles.actions}>
-        <button ref={confirmButton} type="button" className={styles.button} onClick={send} disabled={!ready}>Confirmar transferencia</button>
-        <button type="button" className={styles.secondary} onClick={() => { setIntent(null); setMode("editing"); setFeedback(null); }}>Cancelar revisión</button>
+  return <section className={styles.transferPanel} aria-label="Recompensa promocional" aria-busy={mode === "saving"}>
+    <p className={styles.transferBalance}>Saldo promocional disponible: <strong>{balance == null ? "No disponible" : `${new Intl.NumberFormat("es-ES").format(balance)} créditos`}</strong></p>
+    {feedback && mode === "editing" && <p ref={message} tabIndex={-1} role="alert" className={styles.error}>{feedback}</p>}
+    <form noValidate onSubmit={find} className={styles.identifyForm}>
+      <div className={shared.field}><label htmlFor="recipient-email">Correo electrónico exacto del beneficiario</label>
+        <input id="recipient-email" type="email" autoComplete="off" required value={email} onChange={event => { setEmail(event.target.value); setSearchedEmail(""); }} /></div>
+      <button type="submit" className={styles.secondary} disabled={lookup.isFetching || mode !== "editing"}>Identificar</button>
+    </form>
+    {lookup.isFetching && <p role="status">Identificando al beneficiario…</p>}
+    {searchedEmail && lookup.isError && <p role="alert" className={styles.error}>{lookup.error.status === 429
+      ? "Has alcanzado el límite de consultas. Espera antes de volver a identificar un beneficiario."
+      : lookup.error.status === 404 ? "No se ha encontrado un beneficiario con ese correo exacto."
+        : "No se ha podido identificar al beneficiario. Puedes solicitar la consulta de nuevo."}</p>}
+    {recipient && <p role="status" className={styles.recipient}>Beneficiario identificado: {recipient.name} {recipient.lastName} · ID {recipient.id}</p>}
+    <form noValidate onSubmit={review} className={styles.transferForm}>
+      <div className={`${shared.field} ${styles.amount}`}><label htmlFor="transfer-amount">Cantidad de créditos</label>
+        <input id="transfer-amount" inputMode="numeric" required value={amount} onChange={event => setAmount(event.target.value)} /></div>
+      <div className={shared.field}><label htmlFor="transfer-concept">Concepto de la recompensa</label>
+        <textarea id="transfer-concept" rows="2" required value={concept} onChange={event => setConcept(event.target.value)} /></div>
+      <div className={styles.transferActions}><button ref={reviewButton} type="submit" className={styles.button} disabled={!recipient || !ready || mode !== "editing"}>Transferir</button></div>
+    </form>
+    {intent && ["reviewing", "saving", "uncertain"].includes(mode) && <AccountDialog eyebrow="Gestión de establecimientos" title="Confirmar transferencia" titleId="confirm-transfer-title" opener={reviewButton}
+      pending={["saving", "uncertain"].includes(mode)} onClose={() => { setIntent(null); setMode("editing"); setFeedback(null); }}>
+      <dl className={styles.transferFacts}>
+        <div><dt>Beneficiario</dt><dd>{intent.recipient.name} {intent.recipient.lastName} · ID {intent.body.recipientId}</dd></div>
+        <div><dt>Cantidad</dt><dd>{intent.body.amount} créditos</dd></div>
+        <div><dt>Concepto</dt><dd>{intent.body.concept}</dd></div>
+        <div><dt>Saldo disponible</dt><dd>{intent.balanceBefore == null ? "No disponible" : `${intent.balanceBefore} créditos`}</dd></div>
+        <div><dt>Saldo resultante estimado</dt><dd>{intent.balanceBefore == null ? "No disponible" : `${intent.balanceBefore - intent.body.amount} créditos`}</dd></div>
+      </dl>
+      {feedback && <p ref={message} tabIndex={-1} role="alert" className={styles.error}>{feedback}</p>}
+      {mode === "reviewing" && <div className={styles.transferActions}>
+        <button type="button" className={styles.secondary} onClick={() => { setIntent(null); setMode("editing"); setFeedback(null); }}>Volver</button>
+        <button ref={confirmButton} type="button" className={styles.button} onClick={send} disabled={!ready}>Confirmar</button>
       </div>}
       {mode === "uncertain" && <>
         {!feedback && <p role="alert" className={styles.error}>Hay una transferencia cuyo resultado no se ha confirmado. Recupera esta operación antes de preparar otra.</p>}
         <p>Recuperar enviará los mismos datos y el identificador original. El servidor realizará la transferencia o reconocerá la ya confirmada. No abandones esta página hasta resolver el resultado.</p>
         <button type="button" className={styles.button} onClick={send}>Recuperar esta transferencia</button>
       </>}
-    </section>}
-    {mode === "saving" && <p role="status">Comprobando y enviando la transferencia…</p>}
-    {result && <section aria-labelledby="transfer-result">
-      <h3 id="transfer-result" ref={message} tabIndex={-1}>Transferencia confirmada</h3>
-      <p>{result.recipient.name} {result.recipient.lastName} · {result.amount} créditos</p>
-      <p>Saldo promocional tras esta transferencia: {result.balanceAfter} créditos.</p>
-      <p>Identificador: {result.transferOperationId}</p>
-      <p><time dateTime={result.occurredAt}>{new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short" }).format(new Date(result.occurredAt))}</time></p>
-      <button type="button" className={styles.secondary} onClick={() => { setResult(null); setMode("editing"); setEmail(""); setSearchedEmail(""); setAmount(""); setConcept(""); }}>Preparar otra transferencia</button>
-    </section>}
+      {mode === "saving" && <p role="status">Comprobando y enviando la transferencia…</p>}
+    </AccountDialog>}
   </section>;
 }

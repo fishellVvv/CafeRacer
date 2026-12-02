@@ -1,3 +1,4 @@
+import GalleryNavigationWarning from "../../../components/ManagedImageGallery/GalleryNavigationWarning.jsx";
 import { useEffect, useRef, useState } from "react";
 import { useBlocker } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -33,11 +34,11 @@ function RoutesPanel({ actor, onAccessError }) {
   useEffect(() => { if (blocker.state === "blocked") stay.current?.focus(); }, [blocker.state]);
   useEffect(() => { if (!dirty && !transitionBusy && !fileLocked) return; const warn = event => { event.preventDefault(); event.returnValue = ""; }; window.addEventListener("beforeunload", warn); return () => window.removeEventListener("beforeunload", warn); }, [dirty, transitionBusy, fileLocked]);
   return <div>
-    {blocker.state === "blocked" && <section role="alertdialog" aria-modal="true" aria-labelledby="admin-unsaved" className={shared.confirmation}>
+    {blocker.state === "blocked" && <GalleryNavigationWarning><section role="alertdialog" aria-modal="true" aria-labelledby="admin-unsaved" className={shared.confirmation}>
       <h2 id="admin-unsaved">{gpxLocked ? "Operación GPX pendiente" : galleryLocked ? "Operación de imágenes pendiente" : transitionBusy ? "Operación en curso" : "Cambios sin guardar"}</h2>
       <p>{gpxLocked ? "Consulta o completa la operación GPX antes de salir." : galleryLocked ? "Consulta o completa la operación de imágenes antes de salir." : transitionBusy ? "Espera a que termine la operación." : "¿Quieres seguir editando o descartar los cambios?"}</p>
       <button ref={stay} type="button" className={shared.secondary} onClick={() => blocker.reset()}>Seguir editando</button>
-      <button type="button" className={shared.button} disabled={transitionBusy || fileLocked} onClick={() => blocker.proceed()}>Descartar y salir</button></section>}
+      <button type="button" className={shared.button} disabled={transitionBusy || fileLocked} onClick={() => blocker.proceed()}>Descartar y salir</button></section></GalleryNavigationWarning>}
     <section className={shared.panel}><h2 className={shared.subtitle}>Todas las rutas</h2>
       {denied ? <p role="status">Actualizando el acceso…</p> : query.isPending ? <p role="status">Cargando rutas…</p> : query.isError ? <>
         <p role="alert" className={shared.error}>No se han podido cargar las rutas.</p><button type="button" className={shared.secondary} onClick={() => query.refetch()}>Reintentar</button></>

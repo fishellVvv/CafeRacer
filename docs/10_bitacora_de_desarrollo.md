@@ -1011,3 +1011,13 @@ Se revisa el listado responsive con filtros dependientes y paginación del servi
 Se revisan y adaptan las pruebas de la interfaz, de la acción compartida y del recorrido integrado. Por indicación del autor no se ejecutan pruebas, ESLint ni build en este cierre; sus resultados y la integración PostgreSQL quedan pendientes. La revisión de estilos se limita al código y no acredita una comprobación visual independiente de todos los recorridos.
 
 El autor comunica 28 pruebas de frontend superadas en dos suites, sin fallos ni omisiones; ESLint correcto en ambos workspaces; build de producción correcto con el aviso conocido de PostCSS; `git diff --check` y Markdownlint sin incidencias en los cuatro documentos afectados. Aprueba la revisión visual, incluida la navegación entre Reservas y Aparcamiento. La integración PostgreSQL permanece pendiente. Estas comprobaciones comunicadas no se repiten en esta actualización documental.
+
+### Refinamiento de gestión y editor de galerías
+
+El autor aprueba el diseño de las interfaces de gestión de establecimientos y del editor compartido. IF-25 reorganiza el saldo y el historial y presenta la transferencia y su confirmación en diálogos. IF-22 reutiliza la presentación de los puntos del recorrido en consulta. Se conservan las reglas de CU-19 y CU-22 y la trazabilidad de R04, R06 y las galerías de R05, R07, R08 y R11.
+
+El editor de los cinco recursos mantiene un borrador local y sustituye las operaciones de guardado inmediato por una composición completa mediante PUT, previa carga de los archivos nuevos. Conserva los identificadores y comprobantes recibidos durante la vigencia de API-275. Una carga incierta se detiene sin repetición automática y permite descartar la imagen o el borrador; el contrato no permite recuperar el identificador de una respuesta perdida. Un PUT incierto exige consultar la galería. Los archivos no asociados siguen el tratamiento de AT-20, sin nuevos mecanismos de limpieza ni cambios de API.
+
+El autor comunica que la última ejecución completa de frontend obtuvo 1172 pruebas superadas, 2 fallidas y 39 omitidas. Tras corregir los dos fallos, la comprobación focalizada finalizó con 58 de 58 pruebas superadas. Después de corregir un error de ESLint en `PromotionalCreditsPanel`, otra comprobación focalizada obtuvo 24 de 24 pruebas superadas. Estas selecciones pueden solaparse con la ejecución completa y no se suman a ella.
+
+El autor comunica ESLint sin incidencias en frontend y backend, build correcto con el aviso conocido de PostCSS y validación visual del diseño. La regresión completa final queda pendiente de GitHub Actions y las pruebas de integración con PostgreSQL permanecen pendientes. Los resultados comunicados no se repiten en esta actualización documental.

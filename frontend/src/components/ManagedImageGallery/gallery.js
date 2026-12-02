@@ -25,20 +25,3 @@ export async function saveGallery(type, id, images, csrf, signal) {
 }
 export const sameGallery = (left, right) => left.length === right.length && left.every((image, index) =>
   image.fileId === right[index].fileId && image.isPrimary === right[index].isPrimary && image.sortOrder === right[index].sortOrder);
-
-export function changeGallery(items, action, fileId, upload, primaryOnUpload = false) {
-  if (action === "upload") {
-    let position = (items.at(-1)?.sortOrder ?? -1) + 1;
-    if (position > 2147483647) {
-      const used = new Set(items.map(image => image.sortOrder)); position = 0;
-      while (used.has(position)) position++;
-    }
-    return [...items, { ...upload, isPrimary: primaryOnUpload, sortOrder: position }].sort((left, right) => left.sortOrder - right.sortOrder);
-  }
-  if (action === "remove") return items.filter(image => image.fileId !== fileId);
-  const index = items.findIndex(image => image.fileId === fileId);
-  if (action === "primary") return items.map(image => ({ ...image, isPrimary: image.fileId === fileId && !items[index].isPrimary }));
-  const next = items.map(image => ({ ...image })), other = index + (action === "before" ? -1 : 1);
-  [next[index].sortOrder, next[other].sortOrder] = [next[other].sortOrder, next[index].sortOrder];
-  return next.sort((left, right) => left.sortOrder - right.sortOrder);
-}

@@ -76,7 +76,8 @@ it("presenta los campos de creación en el orden acordado y con descripciones mu
 });
 
 it("muestra rutas transferidas y detalle con puntos", async () => {
-  setup(); await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
+  setup(path => path === `${base}/${route.id}` ? Response.json({ ...detail, points: detail.points.map((point, index) => index === 0 ? { ...point, establishmentId: "7" } : point) }) : undefined);
+  await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
   expect(await screen.findByText("Administración central")).toBeVisible();
   const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
   expect(nav.getAllByRole("link")).toHaveLength(8);
@@ -84,8 +85,13 @@ it("muestra rutas transferidas y detalle con puntos", async () => {
   expect(nav.getByRole("link", { name: "Reservas y participantes" })).toHaveAttribute("href", "/gestion/establecimientos/7/reservas");
   expect(nav.getByRole("link", { name: "Créditos promocionales" })).toHaveAttribute("href", "/gestion/establecimientos/7/creditos");
   await user.click(screen.getByRole("button", { name: "Ver recorrido" }));
-  expect(screen.getByRole("heading", { name: "Salida · Inicio" })).toBeVisible();
-  expect(screen.queryByRole("button", { name: /Editar/u })).not.toBeInTheDocument();
+  const itinerary = within(screen.getByRole("dialog", { name: "Ver recorrido" }));
+  expect(itinerary.getByRole("heading", { name: "Inicio" })).toBeVisible();
+  expect(itinerary.getByText("01")).toBeVisible();
+  expect(itinerary.getByText("Salida")).toBeVisible();
+  expect(itinerary.getAllByText("40.00000, -3.00000")).toHaveLength(2);
+  expect(itinerary.queryByRole("link", { name: "Ver establecimiento" })).not.toBeInTheDocument();
+  expect(itinerary.queryByRole("button", { name: /Editar/u })).not.toBeInTheDocument();
 });
 
 it("permite permanecer o descartar conservando el destino de navegación", async () => {

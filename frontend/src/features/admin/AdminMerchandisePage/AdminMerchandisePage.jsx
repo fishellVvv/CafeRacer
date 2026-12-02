@@ -1,3 +1,4 @@
+import GalleryNavigationWarning from "../../../components/ManagedImageGallery/GalleryNavigationWarning.jsx";
 import { useEffect, useRef, useState } from "react";
 import { useBlocker } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -76,10 +77,10 @@ function Panel({ actor, onAccessError }) {
     } finally { lock.current = false; setPending(false); }
   }
   return <div>
-    {blocker.state === "blocked" && <section role="alertdialog" aria-modal="true" aria-labelledby="merch-unsaved" className={shared.confirmation}>
+    {blocker.state === "blocked" && <GalleryNavigationWarning><section role="alertdialog" aria-modal="true" aria-labelledby="merch-unsaved" className={shared.confirmation}>
       <h2 id="merch-unsaved">Cambios pendientes</h2><p>¿Quieres continuar editando o descartar y salir?</p>
       <button ref={stay} type="button" className={shared.secondary} onClick={() => blocker.reset()}>Seguir editando</button>
-      <button type="button" className={shared.button} disabled={busy} onClick={() => blocker.proceed()}>Descartar y salir</button></section>}
+      <button type="button" className={shared.button} disabled={busy} onClick={() => blocker.proceed()}>Descartar y salir</button></section></GalleryNavigationWarning>}
     <section className={shared.panel}><h2 className={shared.subtitle}>Productos</h2>
       <div className={shared.field}><label htmlFor="product-filter">Estado</label><select id="product-filter" value={filter} disabled={busy} onChange={event => setFilter(event.target.value)}>
         <option value="">Todos</option>{Object.entries(states).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>

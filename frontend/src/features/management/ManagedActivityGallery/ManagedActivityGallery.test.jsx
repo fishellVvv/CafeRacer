@@ -39,19 +39,33 @@ async function setup(type, { actor = manager, items = initial, handler } = {}) {
   if (!edit.disabled) await user.click(edit);
   return { fetch, user, base, gallery, activity, label, stored: () => stored };
 }
+const editor = () => within(screen.getByRole("dialog", { name: "Editar galería" }));
+const save = user => user.click(editor().getByRole("button", { name: "Guardar", exact: true }));
 async function upload(user) {
-  fireEvent.change(await screen.findByLabelText("Nueva imagen"), { target: { files: [new File(["png"], "test.png", { type: "image/png" })] } });
-  await user.click(screen.getByRole("button", { name: "Subir y asociar imagen" }));
+  const input = await screen.findByLabelText("Nuevas imágenes");
+  await waitFor(() => expect(input).toBeEnabled());
+  fireEvent.change(input, { target: { files: [new File(["png"], "test.png", { type: "image/png" })] } });
+  await save(user);
 }
 
 it.each(["event", "ride"])("cierra el editor de %s y vuelve al detalle con el foco restaurado", async type => {
   await setup(type);
   const editor = screen.getByRole("dialog", { name: "Editar galería" });
-  expect(within(editor).getByRole("button", { name: "Imagen siguiente" })).toBeEnabled();
+  expect(await within(editor).findByRole("button", { name: "Imagen 2 principal" })).toBeEnabled();
   fireEvent(editor, new Event("cancel", { cancelable: true }));
   expect(screen.queryByRole("dialog", { name: "Editar galería" })).not.toBeInTheDocument();
   expect(screen.getByRole("dialog", { name: `Editar ${type === "event" ? "evento" : "salida"}` })).toBeVisible();
   expect(screen.getByRole("button", { name: "Editar galería" })).toHaveFocus();
+});
+
+it.each(["event", "ride"])("conserva los cambios de %s como borrador hasta confirmar", async type => {
+  const { user, fetch, gallery, stored } = await setup(type);
+  await user.click(screen.getByRole("button", { name: "Desvincular imagen" }));
+  await user.click(within(screen.getByRole("dialog", { name: "Eliminar imagen" })).getByRole("button", { name: "Eliminar" }));
+  expect(stored()).toEqual(initial);
+  expect(fetch.mock.calls.some(([path, options]) => path === gallery && options.method === "PUT")).toBe(false);
+  await user.click(within(screen.getByRole("dialog", { name: "Editar galería" })).getByRole("button", { name: "Guardar", exact: true }));
+  await waitFor(() => expect(stored()).toEqual([{ fileId: "52", isPrimary: true, sortOrder: 9 }]));
 });
 
 it.each([["event", manager], ["ride", manager], ["event", admin], ["ride", admin]])("sube y asocia en %s con %s conservando imágenes y reservas", async (type, actor) => {
@@ -67,9 +81,9 @@ it.each([["event", manager], ["ride", manager], ["event", admin], ["ride", admin
   const put = fetch.mock.calls.find(([path, options]) => path === gallery && options.method === "PUT")[1];
   expect(JSON.parse(put.body).images).toEqual([...initial, { fileId: uploaded.fileId, isPrimary: false, sortOrder: 10, associationProof: uploaded.associationProof }]);
   expect(put.headers["X-CSRF-Token"]).toBe(token); expect(stored()).toHaveLength(3);
-  await user.click(within(screen.getByRole("dialog", { name: "Editar galería" })).getByRole("button", { name: "Imagen siguiente" }));
+  await user.click(within(screen.getByRole("dialog", { name: "Editar galería" })).getByRole("button", { name: "Imagen 2 principal" }));
   expect(within(screen.getByRole("dialog", { name: "Editar galería" })).getByRole("img", { name: `Imagen principal ${type === "event" ? "del evento" : "de la salida"} 21` }))
-    .toHaveAttribute("src", `/api/v1/images/52/content?resourceType=${type}&resourceId=21&variant=thumbnail`);
+    .toHaveAttribute("src", `/api/v1/images/52/content?resourceType=${type}&resourceId=21`);
   expect(invalidations).toHaveBeenCalledWith({ queryKey: ["activities"] });
   expect(fetch.mock.calls.some(([, options]) => options.method === "PATCH")).toBe(false);
   expect(document.body).not.toHaveTextContent(uploaded.associationProof);
@@ -77,16 +91,14 @@ it.each([["event", manager], ["ride", manager], ["event", admin], ["ride", admin
 
 it.each(["event", "ride"])("cambia y retira principal, reordena y desvincula en %s", async type => {
   const { user, stored, fetch } = await setup(type);
-  await user.click(await screen.findByRole("button", { name: "Establecer como principal: imagen 1" }));
-  await screen.findByText("Galería actualizada correctamente."); expect(stored()[0].isPrimary).toBe(true);
-  await user.click(screen.getByRole("button", { name: "Mover después: imagen 1" }));
-  await waitFor(() => expect(stored().map(image => image.fileId)).toEqual(["52", "51"]));
-  await waitFor(() => expect(screen.getByRole("button", { name: "Quitar principal: imagen 2" })).toBeEnabled());
-  await user.click(screen.getByRole("button", { name: "Quitar principal: imagen 2" }));
-  await waitFor(() => expect(stored().some(image => image.isPrimary)).toBe(false));
-  await user.click(within(screen.getByRole("dialog", { name: "Editar galería" })).getByRole("button", { name: "Imagen anterior" }));
-  await waitFor(() => expect(screen.getByRole("button", { name: "Desvincular: imagen 1" })).toBeEnabled());
-  await user.click(screen.getByRole("button", { name: "Desvincular: imagen 1" }));
+  await user.click(await editor().findByRole("button", { name: "Establecer como principal" }));
+  await user.click(editor().getByRole("button", { name: "Retrasar imagen" }));
+  await user.click(editor().getByRole("button", { name: "Quitar principal" }));
+  await user.click(editor().getByRole("button", { name: "Imagen 1" }));
+  await user.click(editor().getByRole("button", { name: "Desvincular imagen" }));
+  await user.click(within(screen.getByRole("dialog", { name: "Eliminar imagen" })).getByRole("button", { name: "Eliminar" }));
+  expect(stored()).toEqual(initial);
+  await save(user);
   await waitFor(() => expect(stored()).toEqual([{ fileId: "51", isPrimary: false, sortOrder: 9 }]));
   expect(fetch.mock.calls.some(([, options]) => options.method === "DELETE")).toBe(false);
 });
@@ -94,16 +106,18 @@ it.each(["event", "ride"])("cambia y retira principal, reordena y desvincula en 
 it.each(["event", "ride"])("recupera una escritura incierta en %s sin repetirla y bloquea selección, edición y salida", async type => {
   const { user, fetch, gallery, activity, label } = await setup(type, { handler: (path, options) => path.endsWith("/images") && options.method === "PUT" ? problem(503) : null });
   fireEvent.change(screen.getByLabelText("Título"), { target: { value: "Borrador conservado" } });
-  await user.click(await screen.findByRole("button", { name: "Desvincular: imagen 1" }));
-  expect(await screen.findByText(/no está completada o confirmada/u)).toBeVisible();
-  expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+  await user.click(await screen.findByRole("button", { name: "Desvincular imagen" }));
+  await user.click(within(screen.getByRole("dialog", { name: "Eliminar imagen" })).getByRole("button", { name: "Eliminar" }));
+  await save(user);
+  expect(await screen.findByText(/No se ha podido confirmar el guardado/u)).toBeVisible();
+  expect(editor().getByRole("button", { name: "Guardar", exact: true })).toBeDisabled();
   expect(screen.getByRole("button", { name: new RegExp(`^Ver ${label} ${activity.title},`, "u") })).toBeDisabled();
-  await user.click(within(screen.getByRole("navigation", { name: "Gestión del establecimiento" })).getByRole("link", { name: "Información" }));
+  await act(async () => { await router.navigate("/gestion/establecimientos/7/informacion"); });
   const dialog = await screen.findByRole("alertdialog"); expect(within(dialog).getByRole("button", { name: "Descartar y salir" })).toBeDisabled();
   await user.click(within(dialog).getByRole("button", { name: "Seguir editando" }));
   await user.click(screen.getByRole("button", { name: "Consultar estado de las imágenes" }));
   await screen.findByText(/Galería consultada/u);
-  expect(screen.getByRole("button", { name: "Guardar" })).toBeEnabled();
+  expect(editor().getByRole("button", { name: "Guardar", exact: true })).toBeEnabled();
   expect(fetch.mock.calls.filter(([path, options]) => path === gallery && options.method === "PUT")).toHaveLength(1);
 });
 
@@ -113,9 +127,9 @@ it.each(["event", "ride"])("no asocia si %s deja de pertenecer al contexto duran
     if (path === uploads) { moved = true; return Response.json(uploaded, { status: 201 }); }
     if (moved && path.startsWith("/api/v1/establishments/7/") && path.endsWith("/21")) return problem(404);
   } });
-  await upload(user); expect(await screen.findByText(/Ya no tienes permiso/u)).toBeVisible();
+  await upload(user);
+  await waitFor(() => expect(screen.queryByLabelText("Nuevas imágenes")).not.toBeInTheDocument());
   expect(fetch.mock.calls.some(([, options]) => options.method === "PUT")).toBe(false);
-  expect(screen.queryByLabelText("Nueva imagen")).not.toBeInTheDocument();
   expect(screen.queryByRole("img")).not.toBeInTheDocument();
 });
 
@@ -133,9 +147,11 @@ it.each(["event", "ride"])("muestra vacío y permite reintentar una consulta fal
 
 it.each([["event", 401], ["ride", 403]])("gestiona pérdida de sesión o permiso en %s (%i)", async (type, status) => {
   const { user } = await setup(type, { handler: (path, options) => path.endsWith("/images") && options.method === "PUT" ? problem(status) : null });
-  await user.click(await screen.findByRole("button", { name: "Desvincular: imagen 1" }));
+  await user.click(await screen.findByRole("button", { name: "Desvincular imagen" }));
+  await user.click(within(screen.getByRole("dialog", { name: "Eliminar imagen" })).getByRole("button", { name: "Eliminar" }));
+  await save(user);
   if (status === 401) await screen.findByRole("heading", { name: "Iniciar sesión" });
-  else await waitFor(() => expect(screen.queryByLabelText("Nueva imagen")).not.toBeInTheDocument());
+  else await waitFor(() => expect(screen.queryByLabelText("Nuevas imágenes")).not.toBeInTheDocument());
   expect(screen.queryByRole("img")).not.toBeInTheDocument(); expect(document.body).not.toHaveTextContent("private-marker");
 });
 
@@ -145,5 +161,5 @@ it("cancela una intención de carga si cambia la asignación del gestor mientras
   await act(async () => { client.setQueryData(["auth", "session"], { authenticated: true, user: { ...manager, managedEstablishmentId: "8" } }); });
   await act(async () => finish(Response.json({ csrfToken: token })));
   expect(fetch.mock.calls.some(([path]) => path === uploads)).toBe(false);
-  await waitFor(() => expect(screen.queryByLabelText("Nueva imagen")).not.toBeInTheDocument()); expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByLabelText("Nuevas imágenes")).not.toBeInTheDocument()); expect(screen.queryByRole("img")).not.toBeInTheDocument();
 });

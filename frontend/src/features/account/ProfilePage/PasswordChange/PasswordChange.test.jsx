@@ -130,7 +130,7 @@ describe("IF-14 password change with controlled HTTP", () => {
     expect(client.getQueryData(sessionKey)).toBeNull(); expect(client.getQueryData(profileKey(user.id))).toBeUndefined();
     expect(fetch).toHaveBeenCalledTimes(4); expect(screen.queryByRole("form")).not.toBeInTheDocument();
     fetch.mockResolvedValueOnce(Response.json(anonymousSession));
-    await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar sesión", exact: true }));
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Comprobar sesión", exact: true }));
     await screen.findByRole("form", { name: "Inicio de sesión" });
     expect(fetch.mock.calls[4][0]).toBe("/api/v1/auth/session"); expect(fetch.mock.calls.filter(([, options]) => options.method === "POST")).toHaveLength(1);
     expect(screen.queryByText(/La contraseña se ha actualizado/u)).not.toBeInTheDocument(); noSecrets();

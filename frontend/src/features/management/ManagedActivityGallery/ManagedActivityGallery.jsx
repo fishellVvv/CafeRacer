@@ -18,7 +18,7 @@ export default function ManagedActivityGallery({ actor, activity, establishmentI
       throw error;
     }
   }
-  return <ManagedImageGallery appearance={workbench} modalEditor directEditor={directEditor} key={activity.id} actor={actor} resourceType={activity.type} resourceId={activity.id}
+  return <ManagedImageGallery appearance={workbench} directEditor={directEditor} key={activity.id} actor={actor} resourceType={activity.type} resourceId={activity.id}
     canRead={allowed && !unavailable} canEdit={allowed && !unavailable} disabled={disabled} verifyAccess={verifyAccess}
     onLockChange={onLockChange} onAccessError={onAccessError} />;
 }

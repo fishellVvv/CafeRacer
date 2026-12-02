@@ -158,21 +158,22 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       await manager.getByRole("link", { name: "Gestionar establecimiento" }).click();
       await manager.getByRole("navigation", { name: "Gestión del establecimiento" }).getByRole("link", { name: "Créditos promocionales" }).click();
       await manager.getByRole("region", { name: "Saldo promocional disponible", exact: true }).getByText("1000 créditos", { exact: true }).waitFor();
+      await manager.getByRole("button", { name: "Transferir créditos", exact: true }).click();
       await manager.getByLabel("Correo electrónico exacto del beneficiario").fill(creditsRecipientEmail);
       const identified = manager.waitForResponse(response => new URL(response.url()).pathname.endsWith("/credits/recipients"));
-      await manager.getByRole("button", { name: "Identificar beneficiario", exact: true }).click();
+      await manager.getByRole("button", { name: "Identificar", exact: true }).click();
       expect(await (await identified).json()).toEqual({ id: users[1], name: "Beneficiaria I04.5", lastName: "Prueba" });
       await manager.getByText(/Beneficiario identificado: Beneficiaria I04.5/u).waitFor();
       await manager.getByLabel("Cantidad de créditos", { exact: true }).fill("150");
       await manager.getByLabel("Concepto de la recompensa").fill("Recompensa integrada I04.5");
       for (const width of [1440, 390]) await capture(manager, "manager-form", width);
-      await manager.getByRole("button", { name: "Revisar transferencia", exact: true }).click();
+      await manager.getByRole("button", { name: "Transferir", exact: true }).click();
       for (const width of [1440, 390]) await capture(manager, "manager-review", width);
       let upstreamTransfer;
       await manager.route("**/api/v1/establishments/*/credits/transfers", async route => {
         const response = await route.fetch(); expect(response.status()).toBe(201); upstreamTransfer = await response.json(); await route.abort("failed");
       });
-      await manager.getByRole("button", { name: "Confirmar transferencia", exact: true }).click();
+      await manager.getByRole("button", { name: "Confirmar", exact: true }).click();
       await manager.getByRole("button", { name: "Recuperar esta transferencia", exact: true }).waitFor();
       expect(transfers).toHaveLength(1); expect(await manager.getByRole("heading", { name: "Transferencia confirmada", exact: true }).count()).toBe(0);
       await capture(manager, "manager-uncertain", 1440);
@@ -180,7 +181,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       const recoveredResponse = manager.waitForResponse(response => new URL(response.url()).pathname.endsWith("/credits/transfers") && response.request().method() === "POST");
       await manager.getByRole("button", { name: "Recuperar esta transferencia", exact: true }).click();
       const recovered = await recoveredResponse; expect(recovered.status()).toBe(200); expect(await recovered.json()).toEqual(upstreamTransfer);
-      await manager.getByRole("heading", { name: "Transferencia confirmada", exact: true }).waitFor();
+      await manager.getByText("Transferencia confirmada.", { exact: true }).waitFor();
       expect(transfers).toHaveLength(2); expect(transfers[1].postDataJSON()).toEqual(transfers[0].postDataJSON());
       for (const width of [1440, 390]) await capture(manager, "manager-confirmed", width);
       expect((await db.owner.query("SELECT cmv_direction,cmv_amount,cmv_balance_after FROM public.credit_movements WHERE cmv_transfer_operation_id=$1 ORDER BY cmv_direction", [upstreamTransfer.transferOperationId])).rows)

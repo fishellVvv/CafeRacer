@@ -1,3 +1,4 @@
+import GalleryNavigationWarning from "../../../components/ManagedImageGallery/GalleryNavigationWarning.jsx";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -5,7 +6,8 @@ import { useParams, useBlocker } from "react-router";
 import ParkingPage from "../../parking/ParkingPage/ParkingPage.jsx";
 import { useParkingAccess } from "../../parking/useParkingAccess.js";
 import AccountDialog from "../../account/AccountDialog.jsx";
-import RoutePoints from "../../routes/RoutePoints.jsx";
+import RouteItinerary from "../../routes/RouteItinerary.jsx";
+import itineraryStyles from "../ManagedRidesPage/RideRouteItinerary.module.css";
 import ManagedRouteGpx from "../../routes/ManagedRouteGpx/ManagedRouteGpx.jsx";
 import ManagedRouteGallery from "../../routes/ManagedRouteGallery/ManagedRouteGallery.jsx";
 import PointsEditor from "./PointsEditor.jsx";
@@ -44,12 +46,12 @@ function RoutesPanel({ actor, establishmentId, onAccessError }) {
   function close() { if (busy || (dirty && !window.confirm("Hay cambios sin guardar. ¿Descartarlos?"))) return; setDirty(false); setSelected(null); }
   function open(event, id) { if (busy) return; opener.current = event.currentTarget; setSelected(id); }
   const results = query.data?.filter(route => route.name.toLocaleLowerCase("es").includes(name.trim().toLocaleLowerCase("es")) && (!filter || route.publicationStatus === filter)) ?? [];
-  const blockedDialog = blocker.state === "blocked" && <section role="alertdialog" aria-modal="true" aria-labelledby="unsaved-title" className={shared.confirmation}>
+  const blockedDialog = blocker.state === "blocked" && <GalleryNavigationWarning><section role="alertdialog" aria-modal="true" aria-labelledby="unsaved-title" className={shared.confirmation}>
       <h2 id="unsaved-title">{gpxLocked ? "Operación GPX pendiente" : galleryLocked ? "Operación de imágenes pendiente" : busy ? "Operación pendiente" : "Cambios sin guardar"}</h2>
       <p>{busy ? "Consulta o completa la operación antes de salir." : "¿Quieres seguir editando o descartar los cambios?"}</p>
       <button ref={stayButton} type="button" className={workbench.secondary} onClick={() => blocker.reset()}>Seguir editando</button>
       <button type="button" className={workbench.button} disabled={busy} onClick={() => blocker.proceed()}>Descartar y salir</button>
-    </section>;
+    </section></GalleryNavigationWarning>;
   return <div>
     {!selected && blockedDialog}
     <section className={workbench.panel}>
@@ -111,12 +113,12 @@ function RouteDetail({ actor, establishmentId, id, onAccessError, onDirty, galle
     <EditRoute management actor={actor} establishmentId={establishmentId} route={route} readOnly={!editable} disabled={galleryLocked || gpxLocked || pointsBusy} onBusy={onEditBusy} onAccessError={onAccessError} onDirty={value => updateDirty("general", value)} onClose={confirmed => { if (confirmed) notify?.({ type: "success", message: "Cambios guardados." }); }} onRefresh={() => query.refetch()}
       footerActions={<>
         <button type="button" className={styles.linkButton} disabled={galleryLocked || gpxLocked || editBusy} onClick={event => openSecondary(event, "points")}>{editable ? "Editar recorrido" : "Ver recorrido"}</button>
-        <ManagedRouteGallery appearance={workbench} route={route} actor={actor} establishmentId={establishmentId} modalEditor directEditor directViewer disabled={pointsBusy || editBusy || gpxLocked}
+        <ManagedRouteGallery appearance={workbench} route={route} actor={actor} establishmentId={establishmentId} directEditor directViewer disabled={pointsBusy || editBusy || gpxLocked}
           onLockChange={onGalleryLock} onAccessError={onAccessError} />
         <button type="button" className={styles.linkButton} disabled={galleryLocked || pointsBusy || editBusy} onClick={event => openSecondary(event, "gpx")}>{editable ? "Gestionar GPX" : "Ver GPX"}</button>
       </>} />
-    {secondary === "points" && <AccountDialog eyebrow="Gestión de establecimientos" title={editable ? "Editar recorrido" : "Ver recorrido"} titleId="route-points-title" opener={secondaryOpener} pending={pointsBusy} onClose={closeSecondary} wide="large">
-      {editable ? <PointsEditor compact key={id} points={route.points} routeId={id} actor={actor} establishmentId={establishmentId} onAccessError={onAccessError} onRefresh={() => query.refetch()} published={route.publicationStatus === "published"} onDirty={value => updateDirty("points", value)} onClose={() => setSecondary(null)} onBusy={onPointsBusy} /> : <RoutePoints points={route.points} />}
+    {secondary === "points" && <AccountDialog eyebrow="Gestión de establecimientos" title={editable ? "Editar recorrido" : "Ver recorrido"} titleId="route-points-title" opener={secondaryOpener} pending={pointsBusy} onClose={closeSecondary} wide={editable ? "large" : true}>
+      {editable ? <PointsEditor compact key={id} points={route.points} routeId={id} actor={actor} establishmentId={establishmentId} onAccessError={onAccessError} onRefresh={() => query.refetch()} published={route.publicationStatus === "published"} onDirty={value => updateDirty("points", value)} onClose={() => setSecondary(null)} onBusy={onPointsBusy} /> : <RouteItinerary points={route.points} pointClassName={itineraryStyles.point} />}
     </AccountDialog>}
     {secondary === "gpx" && <AccountDialog eyebrow="Gestión de establecimientos" title="Gestionar GPX" titleId="route-gpx-title" opener={secondaryOpener} pending={gpxLocked} onClose={closeSecondary}>
       <ManagedRouteGpx appearance={workbench} actor={actor} route={route} establishmentId={establishmentId} disabled={pointsBusy || editBusy || galleryLocked}

@@ -1,3 +1,4 @@
+import GalleryNavigationWarning from "../../../components/ManagedImageGallery/GalleryNavigationWarning.jsx";
 import workbench from "../workbench.module.css";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -47,10 +48,10 @@ function RidesPanel({ actor, establishmentId, onAccessError }) {
     setDirty(false); if (selected === "new") setSelected(result.id); else setSelected(null);
     notify?.({ message: "Salida guardada correctamente.", type: "success" });
   }
-  const blockedDialog = blocker.state === "blocked" && <section role="alertdialog" aria-modal="true" aria-labelledby="rides-unsaved" className={shared.confirmation}>
+  const blockedDialog = blocker.state === "blocked" && <GalleryNavigationWarning><section role="alertdialog" aria-modal="true" aria-labelledby="rides-unsaved" className={shared.confirmation}>
       <h2 id="rides-unsaved">{galleryLocked ? "Operación de imágenes pendiente" : "Cambios sin guardar"}</h2><p>{galleryLocked ? "Consulta o completa la operación de imágenes antes de salir." : "¿Quieres seguir editando o descartar los cambios?"}</p>
       <button ref={stay} type="button" className={workbench.secondary} onClick={() => blocker.reset()}>Seguir editando</button>
-      <button type="button" className={workbench.button} disabled={busy} onClick={() => blocker.proceed()}>Descartar y salir</button></section>;
+      <button type="button" className={workbench.button} disabled={busy} onClick={() => blocker.proceed()}>Descartar y salir</button></section></GalleryNavigationWarning>;
   return <div className={shared.stack}>
     {!selected && blockedDialog}
     <section className={workbench.panel}>

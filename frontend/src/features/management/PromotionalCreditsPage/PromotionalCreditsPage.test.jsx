@@ -34,20 +34,44 @@ function http(handler, session = () => Response.json(authenticated)) {
   vi.stubGlobal("fetch", fetch); return fetch;
 }
 const posts = fetch => fetch.mock.calls.filter(([path, options]) => path === api + "/transfers" && options?.method === "POST");
+async function openTransfer() {
+  await user.click(await screen.findByRole("button", { name: "Transferir créditos" }));
+}
 async function identify() {
+  await openTransfer();
   await user.type(await screen.findByLabelText("Correo electrónico exacto del beneficiario"), "eva@example.test");
-  await user.click(screen.getByRole("button", { name: "Identificar beneficiario" }));
+  await user.click(screen.getByRole("button", { name: "Identificar" }));
   await screen.findByText(/Beneficiario identificado: Eva García/u);
 }
 async function review() {
   await identify();
   await user.type(screen.getByLabelText("Cantidad de créditos"), "150");
   await user.type(screen.getByLabelText("Concepto de la recompensa"), "Recompensa de participación");
-  await user.click(screen.getByRole("button", { name: "Revisar transferencia" }));
-  await screen.findByRole("button", { name: "Confirmar transferencia" });
+  await user.click(screen.getByRole("button", { name: "Transferir" }));
+  await screen.findByRole("button", { name: "Confirmar" });
 }
 
 describe("IF-25 promotional credits with controlled HTTP", () => {
+  it("opens and closes the transfer modal without sending an operation", async () => {
+    const fetch = http(); page();
+    const trigger = await screen.findByRole("button", { name: "Transferir créditos" });
+    await user.click(trigger);
+    const dialog = screen.getByRole("dialog", { name: "Transferir créditos" });
+    expect(within(dialog).getByLabelText("Correo electrónico exacto del beneficiario")).toBeVisible();
+    await user.click(within(dialog).getByRole("button", { name: "Cerrar ventana" }));
+    expect(trigger).toHaveFocus();
+    expect(posts(fetch)).toHaveLength(0);
+  });
+
+  it("distinguishes credits and debits in the promotional history", async () => {
+    http(path => path.startsWith(api + "/movements") ? Response.json(history([movement,
+      { ...movement, id: "2", concept: "Recompensa", direction: "debit", operationType: "promotional_transfer", amount: 150 }])) : undefined);
+    page();
+    expect(await screen.findByText("+1000 créditos")).toBeVisible();
+    expect(screen.getByText("−150 créditos")).toBeVisible();
+    expect(screen.getAllByText("02/03/2030 09:00")).toHaveLength(2);
+  });
+
   it("checks the current session before showing cached data, then reads balance, paginated movements and the contextual link", async () => {
     let resolve;
     client.setQueryData(sessionKey, authenticated);
@@ -66,7 +90,7 @@ describe("IF-25 promotional credits with controlled HTTP", () => {
     const nav = within(screen.getByRole("navigation", { name: "Gestión del establecimiento" }));
     expect(nav.getAllByRole("link")).toHaveLength(8);
     expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", route);
-    expect(within(screen.getByRole("region", { name: "Saldo promocional disponible" })).getByText("1000 créditos")).toBeVisible();
+    expect(screen.getByRole("region", { name: "Saldo promocional disponible" })).toHaveTextContent("1000 créditos");
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
     expect(await screen.findByText("No hay movimientos en esta página.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
@@ -133,16 +157,18 @@ describe("IF-25 promotional credits with controlled HTTP", () => {
       ? success ? Response.json(path === api ? { balance: 0 } : history([])) : problem(500) : undefined);
     page(); await screen.findByRole("button", { name: "Reintentar historial" });
     expect(screen.queryByText("0 créditos")).not.toBeInTheDocument(); expect(screen.queryByText(/private-marker/u)).not.toBeInTheDocument();
-    success = true; await user.click(screen.getByRole("button", { name: "Actualizar saldo e historial" }));
-    expect(await screen.findByText("0 créditos")).toBeVisible(); expect(await screen.findByText("No hay movimientos en esta página.")).toBeVisible();
+    success = true; await user.click(screen.getByRole("button", { name: "Reintentar saldo" }));
+    await user.click(screen.getByRole("button", { name: "Reintentar historial" }));
+    await waitFor(() => expect(screen.getByRole("region", { name: "Saldo promocional disponible" })).toHaveTextContent("0 créditos"));
+    expect(await screen.findByText("No hay movimientos en esta página.")).toBeVisible();
   });
 
   it.each([404, 429, 500])("handles recipient lookup %i without displaying unauthorized details or enabling a transfer", async status => {
     const fetch = http(path => path.startsWith(api + "/recipients") ? problem(status) : undefined);
-    page(); await user.type(await screen.findByLabelText("Correo electrónico exacto del beneficiario"), "eva@example.test");
-    await user.click(screen.getByRole("button", { name: "Identificar beneficiario" }));
+    page(); await openTransfer(); await user.type(await screen.findByLabelText("Correo electrónico exacto del beneficiario"), "eva@example.test");
+    await user.click(screen.getByRole("button", { name: "Identificar" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(status === 429 ? "límite de consultas" : status === 404 ? "correo exacto" : "solicitar la consulta de nuevo");
-    expect(screen.getByRole("button", { name: "Revisar transferencia" })).toBeDisabled(); expect(posts(fetch)).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Transferir" })).toBeDisabled(); expect(posts(fetch)).toHaveLength(0);
     expect(screen.queryByText(/private-marker/u)).not.toBeInTheDocument();
     const queries = fetch.mock.calls.filter(([path]) => path.startsWith(api + "/recipients"));
     expect(queries).toHaveLength(1); expect(new URL(queries[0][0], "https://example.test").searchParams.get("email")).toBe("eva@example.test");
@@ -151,35 +177,40 @@ describe("IF-25 promotional credits with controlled HTTP", () => {
   it("removes an identified beneficiary when the email changes and ignores late lookup responses", async () => {
     let resolve;
     http(path => path.startsWith(api + "/recipients") ? new Promise(done => { resolve = done; }) : undefined);
-    page(); const input = await screen.findByLabelText("Correo electrónico exacto del beneficiario");
-    await user.type(input, "eva@example.test"); await user.click(screen.getByRole("button", { name: "Identificar beneficiario" }));
+    page(); await openTransfer(); const input = await screen.findByLabelText("Correo electrónico exacto del beneficiario");
+    await user.type(input, "eva@example.test"); await user.click(screen.getByRole("button", { name: "Identificar" }));
     expect(await screen.findByText("Identificando al beneficiario…")).toBeVisible();
     await user.clear(input); await user.type(input, "other@example.test");
     await act(async () => resolve(Response.json(recipient)));
     expect(screen.queryByText(/Beneficiario identificado/u)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Revisar transferencia" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Transferir" })).toBeDisabled();
   });
 
   it("rejects recipient responses containing fields outside the authorized representation", async () => {
     http(path => path.startsWith(api + "/recipients") ? Response.json({ ...recipient, email: "private-marker", balance: 500 }) : undefined);
-    page(); await user.type(await screen.findByLabelText("Correo electrónico exacto del beneficiario"), "eva@example.test");
-    await user.click(screen.getByRole("button", { name: "Identificar beneficiario" }));
+    page(); await openTransfer(); await user.type(await screen.findByLabelText("Correo electrónico exacto del beneficiario"), "eva@example.test");
+    await user.click(screen.getByRole("button", { name: "Identificar" }));
     await screen.findByRole("alert");
     expect(screen.queryByText(/Beneficiario identificado/u)).not.toBeInTheDocument();
     expect(screen.queryByText(/private-marker/u)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Revisar transferencia" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Transferir" })).toBeDisabled();
   });
 
   it("requires review, permits cancellation without writing and validates positive integer amounts and concept", async () => {
     const fetch = http(); page(); await identify();
     await user.type(screen.getByLabelText("Cantidad de créditos"), "1.5");
-    await user.click(screen.getByRole("button", { name: "Revisar transferencia" }));
+    await user.click(screen.getByRole("button", { name: "Transferir" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("cantidad entera positiva");
     await user.clear(screen.getByLabelText("Cantidad de créditos")); await user.type(screen.getByLabelText("Cantidad de créditos"), "150");
     await user.type(screen.getByLabelText("Concepto de la recompensa"), "Recompensa");
-    await user.click(screen.getByRole("button", { name: "Revisar transferencia" }));
-    expect(await screen.findByRole("button", { name: "Confirmar transferencia" })).toHaveFocus();
-    await user.click(screen.getByRole("button", { name: "Cancelar revisión" }));
+    await user.click(screen.getByRole("button", { name: "Transferir" }));
+    const confirmation = screen.getByRole("dialog", { name: "Confirmar transferencia" });
+    expect(confirmation).toHaveTextContent("Eva García");
+    expect(confirmation).toHaveTextContent("1000 créditos");
+    expect(confirmation).toHaveTextContent("850 créditos");
+    expect(confirmation).toHaveTextContent("Recompensa");
+    expect(await screen.findByRole("button", { name: "Confirmar" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Volver" }));
     expect(screen.getByLabelText("Cantidad de créditos")).toHaveValue("150"); expect(posts(fetch)).toHaveLength(0);
   });
 
@@ -193,16 +224,18 @@ describe("IF-25 promotional credits with controlled HTTP", () => {
     client.setQueryData(["establishments", "list"], { items: [] });
     client.setQueryData(["private", "unrelated", actor.id], { retained: true });
     page(); await review();
-    const button = screen.getByRole("button", { name: "Confirmar transferencia" }); fireEvent.click(button); fireEvent.click(button);
+    const button = screen.getByRole("button", { name: "Confirmar" }); fireEvent.click(button); fireEvent.click(button);
     await waitFor(() => expect(posts(fetch)).toHaveLength(1));
     expect(Object.keys(submitted).sort()).toEqual(["amount", "concept", "recipientId", "transferOperationId"]);
     expect(submitted).toMatchObject({ amount: 150, concept: "Recompensa de participación", recipientId: "25", transferOperationId: expect.stringMatching(/^[0-9a-f-]{14}4[0-9a-f-]{21}$/u) });
     expect(posts(fetch)[0][1]).toMatchObject({ credentials: "same-origin", cache: "no-store", headers: { "X-CSRF-Token": token, "Content-Type": "application/json" } });
     expect(screen.queryByText("Transferencia confirmada")).not.toBeInTheDocument();
     done = true; await act(async () => resolve(Response.json(reply(submitted), { status: 201 })));
-    expect(await screen.findByRole("heading", { name: "Transferencia confirmada" })).toBeVisible();
+    expect(await screen.findByText("Transferencia confirmada.")).toBeVisible();
+    expect(screen.queryByRole("dialog", { name: "Transferir créditos" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Confirmar transferencia" })).not.toBeInTheDocument();
     expect(await screen.findByText("Recompensa confirmada")).toBeVisible();
-    expect(within(screen.getByRole("region", { name: "Saldo promocional disponible" })).getByText("850 créditos")).toBeVisible();
+    expect(screen.getByRole("region", { name: "Saldo promocional disponible" })).toHaveTextContent("850 créditos");
     expect(client.getQueryState(["private", "unrelated", actor.id]).isInvalidated).toBe(false);
     expect(client.getQueryData(["establishments", "list"])).toEqual({ items: [] });
   });
@@ -219,27 +252,26 @@ describe("IF-25 promotional credits with controlled HTTP", () => {
       }
       return Response.json(reply(JSON.parse(options.body)), { status: 200 });
     });
-    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar transferencia" }));
+    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar" }));
     await screen.findByRole("button", { name: "Recuperar esta transferencia" });
-    expect(screen.queryByText("Transferencia confirmada")).not.toBeInTheDocument(); expect(screen.queryByLabelText("Cantidad de créditos")).not.toBeInTheDocument();
+    expect(screen.queryByText("Transferencia confirmada")).not.toBeInTheDocument(); expect(screen.getByRole("dialog", { name: "Confirmar transferencia" })).toBeVisible();
     expect(posts(fetch)).toHaveLength(1); expect(fetch.mock.calls.filter(([path]) => path === api)).toHaveLength(1);
     if (failure === "network") {
-      await user.click(screen.getByRole("button", { name: /Opciones de cuenta/u }));
-      await user.click(screen.getByRole("link", { name: "Mi cuenta" }));
+      await act(async () => { window.history.pushState(null, "", "/cuenta"); fireEvent.popState(window); });
       await screen.findByRole("heading", { name: "Resumen", level: 1 });
       await act(async () => { window.history.back(); });
       await screen.findByRole("button", { name: "Recuperar esta transferencia" });
-      expect(screen.queryByLabelText("Cantidad de créditos")).not.toBeInTheDocument();
+      expect(screen.getByRole("dialog", { name: "Confirmar transferencia" })).toBeVisible();
     }
     await user.click(screen.getByRole("button", { name: "Recuperar esta transferencia" }));
-    expect(await screen.findByRole("heading", { name: "Transferencia confirmada" })).toBeVisible();
+    expect(await screen.findByText("Transferencia confirmada.")).toBeVisible();
     expect(posts(fetch)).toHaveLength(2); expect(posts(fetch)[1][1].body).toBe(posts(fetch)[0][1].body); expect(uuid).toHaveBeenCalledOnce();
     expect(screen.queryByText(/private-marker/u)).not.toBeInTheDocument();
   });
 
   it("reports a confirmed conflict without automatically resubmitting or claiming success", async () => {
     const fetch = http(path => path === api + "/transfers" ? problem(409) : undefined);
-    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar transferencia" }));
+    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("saldo es insuficiente o existe un conflicto");
     expect(posts(fetch)).toHaveLength(1); expect(screen.queryByText("Transferencia confirmada")).not.toBeInTheDocument();
   });
@@ -257,7 +289,7 @@ describe("IF-25 promotional credits with controlled HTTP", () => {
   it("does not restore private information or a transfer result after logout while the POST is pending", async () => {
     let resolve, submitted;
     const fetch = http((path, options) => path === api + "/transfers" ? new Promise(done => { submitted = JSON.parse(options.body); resolve = done; }) : undefined);
-    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar transferencia" }));
+    page(); await review(); await user.click(screen.getByRole("button", { name: "Confirmar" }));
     await waitFor(() => expect(posts(fetch)).toHaveLength(1));
     await act(async () => { await replaceSession(client, anonymousSession); });
     await screen.findByRole("heading", { name: "Iniciar sesión" });

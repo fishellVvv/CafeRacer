@@ -48,31 +48,29 @@ function setup({ global = false, actor = global ? admin : manager, route = local
 const puts = fetch => fetch.mock.calls.filter(([path, options]) => path === base && options.method === "PUT");
 const payload = fetch => JSON.parse(puts(fetch).at(-1)[1].body).images;
 async function open() { await userEvent.setup().click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" })); }
+const editor = () => within(screen.getByRole("dialog", { name: "Editar galería" }));
+const save = user => user.click(editor().getByRole("button", { name: "Guardar", exact: true }));
 async function openGallery() {
-  const button = screen.queryByRole("button", { name: "Editar galería" });
-  if (button) await userEvent.setup().click(button);
+  if (!screen.queryByRole("dialog", { name: "Editar galería" })) {
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Editar galería" }));
+  }
 }
 async function submitFile(image = new File(["abc"], "ruta.webp", { type: "image/webp" })) {
   await openGallery();
-  const input = await screen.findByLabelText("Nueva imagen"); await waitFor(() => expect(input).toBeEnabled());
+  const input = await screen.findByLabelText("Nuevas imágenes"); await waitFor(() => expect(input).toBeEnabled());
   fireEvent.change(input, { target: { files: [image] } });
-  const form = input.closest("form");
-  if (form) fireEvent.submit(form); else await userEvent.setup().click(screen.getByRole("button", { name: "Subir y asociar imagen" }));
+  await save(userEvent.setup());
 }
 const updated = async () => expect(await screen.findByText("Galería actualizada correctamente.")).toBeVisible();
 
 it.each([false, true])("consulta y sube imágenes con el ámbito de IF-30=%s", async global => {
   const { fetch, context } = setup({ global, route: global ? { ...local, originEstablishmentId: null, responsibleEstablishmentId: null } : local });
   await open();
-  if (global) {
-    const gallery = within(await screen.findByRole("list", { name: "Imágenes de la ruta" }));
-    expect(gallery.getAllByRole("img").map(image => image.getAttribute("src"))).toEqual(initial.map(image =>
-      `/api/v1/images/${image.fileId}/content?resourceType=route&resourceId=${local.id}&variant=thumbnail`));
-  } else {
-    await openGallery();
-    expect(await screen.findByRole("dialog", { name: "Editar galería" })).toBeVisible();
-    expect(screen.getByRole("img", { name: /Imagen principal de la ruta/u })).toBeVisible();
-  }
+  await openGallery();
+  const gallery = await editor().findByRole("list", { name: "Miniaturas de la ruta" });
+  expect([...gallery.querySelectorAll("img")].map(image => image.getAttribute("src"))).toEqual(initial.map(image =>
+    `/api/v1/images/${image.fileId}/content?resourceType=route&resourceId=${local.id}&variant=thumbnail`));
+  expect(editor().getByRole("img", { name: /Imagen principal de la ruta/u })).toBeVisible();
   await submitFile(); await updated();
   const start = fetch.mock.calls.findIndex(([path]) => path === uploads), upload = fetch.mock.calls[start][1];
   expect(upload.body).toBeInstanceOf(FormData); expect(upload.headers).not.toHaveProperty("Content-Type");
@@ -83,22 +81,23 @@ it.each([false, true])("consulta y sube imágenes con el ámbito de IF-30=%s", a
     .toEqual([[uploads, "POST"], [`${context}/${local.id}`, "GET"], [base, "GET"], [base, "PUT"], [base, "GET"]]);
   expect(payload(fetch)).toEqual([...initial, { fileId: uploadResult.fileId, associationProof: uploadResult.associationProof, isPrimary: false, sortOrder: 9 }]);
   expect(puts(fetch)[0][1]).toMatchObject({ credentials: "same-origin", headers: { "X-CSRF-Token": token } });
-  if (global) expect(screen.getAllByRole("img")).toHaveLength(3);
-  else expect(screen.getByText(/1 \/ 3/)).toBeVisible();
+  expect(editor().getByRole("button", { name: "Imagen 3" })).toBeVisible();
   expect(document.body).not.toHaveTextContent(uploadResult.associationProof);
 });
 
 it("cambia y retira la principal, reordena y desvincula conservando el array completo", async () => {
   const { fetch } = setup(), user = userEvent.setup(); await open();
-  await openGallery(); await user.click(await screen.findByRole("button", { name: "Imagen siguiente" }));
-  await user.click(await screen.findByRole("button", { name: "Establecer como principal: imagen 2" })); await updated();
-  expect(payload(fetch)).toEqual(initial.map((image, index) => ({ ...image, isPrimary: index === 1 })));
-  await user.click(screen.getByRole("button", { name: "Mover antes: imagen 2" })); await updated();
-  expect(payload(fetch)).toEqual([{ ...initial[1], isPrimary: true, sortOrder: 3 }, { ...initial[0], isPrimary: false, sortOrder: 8 }]);
-  await user.click(screen.getByRole("button", { name: "Quitar principal: imagen 1" })); await updated();
-  expect(payload(fetch).every(image => !image.isPrimary)).toBe(true);
-  await user.click(screen.getByRole("button", { name: "Imagen siguiente" }));
-  await user.click(screen.getByRole("button", { name: "Desvincular: imagen 2" })); await updated();
+  await openGallery();
+  await user.click(await editor().findByRole("button", { name: "Imagen 2" }));
+  await user.click(editor().getByRole("button", { name: "Establecer como principal" }));
+  await user.click(editor().getByRole("button", { name: "Adelantar imagen" }));
+  expect(editor().getByRole("button", { name: "Imagen 1 principal" })).toHaveAttribute("aria-pressed", "true");
+  await user.click(editor().getByRole("button", { name: "Quitar principal" }));
+  await user.click(editor().getByRole("button", { name: "Imagen 2" }));
+  await user.click(editor().getByRole("button", { name: "Desvincular imagen" }));
+  await user.click(within(screen.getByRole("dialog", { name: "Eliminar imagen" })).getByRole("button", { name: "Eliminar" }));
+  expect(puts(fetch)).toHaveLength(0);
+  await save(user); await updated();
   expect(payload(fetch)).toEqual([{ ...initial[1], sortOrder: 3 }]);
   expect(fetch.mock.calls.some(([, options]) => options.method === "DELETE")).toBe(false);
 });
@@ -106,16 +105,22 @@ it("cambia y retira la principal, reordena y desvincula conservando el array com
 it.each(["published", "withdrawn", "unpublished"])("el antiguo gestor no modifica una ruta central %s", async publicationStatus => {
   const { fetch } = setup({ route: { ...local, publicationStatus, responsibleEstablishmentId: null } }); await open();
   expect(await screen.findByText("Administración central")).toBeVisible();
-  expect(screen.queryByLabelText("Nueva imagen")).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Nuevas imágenes")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /Desvincular|Establecer como principal|Quitar principal/u })).not.toBeInTheDocument();
   if (publicationStatus === "published") { await userEvent.setup().click(screen.getByRole("button", { name: "Ver galería" })); expect(await screen.findByRole("img", { name: /Imagen principal de la ruta/u })).toBeVisible(); }
   else { expect(screen.queryByRole("img")).not.toBeInTheDocument(); expect(fetch.mock.calls.some(([path]) => path === base)).toBe(false); }
 });
 
 it("el administrador consulta en IF-22 y administra en IF-30", async () => {
-  setup({ actor: admin }); await open(); await userEvent.setup().click(await screen.findByRole("button", { name: "Ver galería" })); expect(await screen.findByRole("img", { name: /Imagen principal de la ruta/u })).toBeVisible();
-  expect(screen.queryByLabelText("Nueva imagen")).not.toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: /Desvincular/u })).not.toBeInTheDocument();
+  const { fetch } = setup({ actor: admin }); const user = userEvent.setup();
+  await open(); await user.click(await screen.findByRole("button", { name: "Ver galería" }));
+  const gallery = within(screen.getByRole("dialog", { name: "Ver galería" }));
+  expect(await gallery.findByRole("img", { name: /Imagen principal de la ruta/u })).toBeVisible();
+  await user.click(gallery.getByRole("button", { name: "Imagen 2" }));
+  expect(gallery.getByRole("img", { name: /Imagen 2 de la ruta/u })).toBeVisible();
+  expect(gallery.queryByRole("button", { name: /Guardar|Añadir imágenes|Desvincular/u })).not.toBeInTheDocument();
+  expect(gallery.queryByLabelText("Nuevas imágenes")).not.toBeInTheDocument();
+  expect(puts(fetch)).toHaveLength(0);
 });
 
 it.each(["published", "withdrawn"])("revalida responsabilidad después de subir y respeta la visibilidad %s", async publicationStatus => {
@@ -123,9 +128,8 @@ it.each(["published", "withdrawn"])("revalida responsabilidad después de subir 
     if (path === uploads) { state.route = { ...state.route, responsibleEstablishmentId: null, publicationStatus }; return Response.json(uploadResult, { status: 201 }); }
   } });
   await open(); await submitFile();
-  expect(await screen.findByRole("alert")).toHaveTextContent("Ya no tienes permiso para modificar esta galería");
-  expect(screen.getByRole("alert")).toHaveTextContent("La imagen subida no se ha asociado"); expect(puts(fetch)).toHaveLength(0);
-  expect(screen.queryByLabelText("Nueva imagen")).not.toBeInTheDocument();
+  await screen.findByText("Administración central"); expect(puts(fetch)).toHaveLength(0);
+  if (publicationStatus === "published") expect(screen.queryByLabelText("Nuevas imágenes")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Editar datos generales" })).not.toBeInTheDocument();
   if (publicationStatus === "withdrawn") expect(screen.queryByRole("img")).not.toBeInTheDocument();
 });
@@ -134,19 +138,20 @@ it.each([false, true])("recupera un PUT incierto sin repetirlo ni permitir cambi
   const { fetch } = setup({ global, handler: (path, options, state) => {
     if (path === base && options.method === "PUT") { state.images = state.images.filter(image => image.fileId !== initial[0].fileId); return problem(503); }
   } }), user = userEvent.setup(); await open();
-  if (!global) await openGallery();
-  await user.click(await screen.findByRole("button", { name: "Desvincular: imagen 1" }));
-  await screen.findByText(/La operación no está completada o confirmada/u);
+  await openGallery();
+  await user.click(await editor().findByRole("button", { name: "Desvincular imagen" }));
+  await user.click(within(screen.getByRole("dialog", { name: "Eliminar imagen" })).getByRole("button", { name: "Eliminar" }));
+  await save(user);
+  await screen.findByText(/No se ha podido confirmar el guardado/u);
   expect(screen.getByRole("button", { name: "Ver ruta Ruta de prueba" })).toBeDisabled();
   expect(global ? screen.getByRole("button", { name: "Editar datos generales" }) : screen.getByLabelText("Nombre", { selector: "#edit-route-name" })).toBeDisabled();
   if (global) expect(screen.getByRole("button", { name: "Publicar ruta" })).toBeDisabled();
-  const nav = within(screen.getByRole("navigation", { name: global ? "Navegación de administración general" : "Gestión del establecimiento" }));
-  await user.click(nav.getByRole("link", { name: global ? "Establecimientos" : "Información", exact: true }));
+  await act(async () => { await router.navigate(global ? "/admin/establecimientos" : "/gestion/establecimientos/7/informacion"); });
   const dialog = await screen.findByRole("alertdialog"); expect(screen.getAllByRole("alertdialog")).toHaveLength(1);
   expect(within(dialog).getByRole("button", { name: "Descartar y salir" })).toBeDisabled();
   await user.click(within(dialog).getByRole("button", { name: "Seguir editando" }));
   await user.click(screen.getByRole("button", { name: "Consultar estado de las imágenes" }));
-  expect(await screen.findByText(/Galería consultada/u)).toBeVisible(); expect(puts(fetch)).toHaveLength(1);
+  await updated(); expect(puts(fetch)).toHaveLength(1);
   expect(screen.getAllByRole("img")).toHaveLength(1); expect(screen.getByRole("button", { name: "Ver ruta Ruta de prueba" })).toBeEnabled();
 });
 
@@ -159,14 +164,12 @@ it("recupera un error de lectura y presenta una galería vacía", async () => {
 
 it("permite recuperar una revalidación de responsabilidad fallida tras la subida", async () => {
   let reads = 0;
-  const { fetch } = setup({ handler: path => path === `/api/v1/establishments/7/routes/${local.id}` && ++reads === 2 ? problem(503) : null });
+  const { fetch } = setup({ handler: path => path === `/api/v1/establishments/7/routes/${local.id}` && ++reads === 3 ? problem(503) : null });
   await open(); await submitFile();
-  await screen.findByText(/La operación no está completada o confirmada/u);
-  const recover = screen.getByRole("button", { name: "Consultar estado de las imágenes" }); expect(recover).toBeEnabled();
-  await userEvent.setup().click(recover);
-  expect(await screen.findByText(/Galería consultada/u)).toBeVisible();
+  expect(await screen.findByText(/Se conservan el borrador/u)).toBeVisible();
   expect(fetch.mock.calls.filter(([path]) => path === uploads)).toHaveLength(1); expect(puts(fetch)).toHaveLength(0);
-  expect(screen.getByRole("button", { name: "Ver ruta Ruta de prueba" })).toBeEnabled();
+  await save(userEvent.setup()); await updated();
+  expect(fetch.mock.calls.filter(([path]) => path === uploads)).toHaveLength(1); expect(puts(fetch)).toHaveLength(1);
 });
 
 it.each([false, true])("desactiva la galería durante una creación de ruta pendiente en IF-30=%s", async global => {
@@ -184,23 +187,25 @@ it.each([false, true])("desactiva la galería durante una creación de ruta pend
     await act(async () => finish(problem(422)));
     return;
   }
-  const user = userEvent.setup(); await open(); await screen.findByRole("list", { name: "Imágenes de la ruta" });
+  const user = userEvent.setup(); await open(); await screen.findByRole("button", { name: "Editar galería" });
   await user.type(screen.getByLabelText("Nombre", { selector: "#route-name" }), "Nueva ruta");
   await user.selectOptions(screen.getByLabelText("Dificultad"), "easy"); await user.selectOptions(screen.getByLabelText("Tipo de recorrido"), "linear");
   await user.click(screen.getByRole("button", { name: "Crear ruta", exact: true }));
   await waitFor(() => expect(finish).toBeTypeOf("function"));
-  expect(screen.getByLabelText("Nueva imagen")).toBeDisabled(); expect(screen.getByRole("button", { name: "Desvincular: imagen 1" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Editar galería" })).toBeDisabled();
   await act(async () => finish(problem(422)));
-  await waitFor(() => expect(screen.getByLabelText("Nueva imagen")).toBeEnabled());
+  await waitFor(() => expect(screen.getByRole("button", { name: "Editar galería" })).toBeEnabled());
 });
 
 it.each([401, 403])("retira las imágenes y los controles tras un rechazo %i", async status => {
   setup({ handler: (path, options) => path === base && options.method === "PUT" ? problem(status) : null }); await open();
   await openGallery();
-  await userEvent.setup().click(await screen.findByRole("button", { name: "Desvincular: imagen 1" }));
+  await userEvent.setup().click(await editor().findByRole("button", { name: "Desvincular imagen" }));
+  await userEvent.setup().click(within(screen.getByRole("dialog", { name: "Eliminar imagen" })).getByRole("button", { name: "Eliminar" }));
+  await save(userEvent.setup());
   if (status === 401) expect(await screen.findByRole("heading", { name: "Iniciar sesión" })).toBeVisible();
   else expect(await screen.findByRole("alert")).toHaveTextContent("Acceso denegado");
-  expect(screen.queryByRole("img")).not.toBeInTheDocument(); expect(screen.queryByLabelText("Nueva imagen")).not.toBeInTheDocument();
+  expect(screen.queryByRole("img")).not.toBeInTheDocument(); expect(screen.queryByLabelText("Nuevas imágenes")).not.toBeInTheDocument();
 });
 
 it("valida los archivos sin iniciar la subida", async () => {
@@ -227,6 +232,6 @@ it("descarta la subida pendiente al cambiar la sesión", async () => {
   await submitFile(); await waitFor(() => expect(finish).toBeTypeOf("function"));
   await act(async () => { await replaceSession(client, anonymousSession); });
   await act(async () => finish(Response.json({ csrfToken: token })));
-  await waitFor(() => expect(screen.queryByLabelText("Nueva imagen")).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.queryByLabelText("Nuevas imágenes")).not.toBeInTheDocument());
   expect(fetch.mock.calls.some(([path]) => path === uploads)).toBe(false); expect(client.getQueryData(galleryKey("route", manager.id, local.id))).toBeUndefined();
 });

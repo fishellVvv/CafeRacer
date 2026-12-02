@@ -1,11 +1,59 @@
-.list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-24); padding: 0; list-style: none; margin-block: var(--space-24); }
-.list > li { min-inline-size: 0; display: grid; gap: var(--space-16); align-content: start; }
-.image, .placeholder { inline-size: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius-8); background: var(--color-image-placeholder); }
-.image { display: block; block-size: auto; object-fit: contain; }
-.placeholder { display: grid; place-items: center; padding: var(--space-16); color: var(--color-text-secondary); text-align: center; }
-.carousel { margin-block: var(--space-16); max-inline-size: 36rem; }
-.carouselNavigation, .editorActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-block: var(--space-12); }
-.carouselNavigation { justify-content: center; }
 .fileInput { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .linkButton { border: 0; padding: 0; background: transparent; cursor: pointer; }
 .linkButton:disabled { opacity: 0.6; cursor: not-allowed; }
+dialog:has(.editorContainer):has(.editorContainer) { inline-size: min(calc(min(54dvh, 36rem) + 2 * var(--space-80) + 2 * var(--space-4) + var(--space-16) + 2 * var(--space-48)), calc(100% - 2 * var(--space-16))); }
+.editorContainer { container: gallery / inline-size; }
+.editorLayout { display: grid; grid-template-columns: minmax(0, min(54dvh, 36rem)) calc(2 * var(--space-80) + 2 * var(--space-4)); gap: var(--space-16); }
+.mainViewer { min-inline-size: 0; position: relative; aspect-ratio: 1; display: grid; place-items: center; }
+.mainViewer img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.placeholder { display: grid; place-items: center; text-align: center; color: var(--color-text-secondary); }
+.strip.strip { margin: 0; min-inline-size: 0; position: relative; inline-size: 100%; }
+.stripViewport.stripViewport { position: absolute; inset: 0; overflow: auto; scrollbar-width: none; touch-action: auto; }
+.stripViewport::-webkit-scrollbar { display: none; }
+.stripTrack.stripTrack { display: flex; flex-direction: column; inline-size: max-content; gap: var(--space-12); }
+.thumb.thumb { position: relative; inline-size: calc(2 * var(--space-80)); block-size: auto; background: transparent; }
+.thumb:has(.star)::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--color-accent-text); border-radius: inherit; pointer-events: none; }
+.strip .thumb.thumb > img { display: block; inline-size: 100%; max-inline-size: 100%; block-size: auto; aspect-ratio: auto; }
+.add.add { position: relative; inline-size: calc(2 * var(--space-80)); block-size: calc(2 * var(--space-80)); }
+.star { position: absolute; inset-block-start: var(--space-4); inset-inline-end: var(--space-4); color: var(--color-accent-text); }
+.add.add { display: grid; place-items: center; font-size: var(--font-size-section); color: var(--color-text-primary); opacity: 1; }
+.previous.previous, .next.next { inset-inline: 50% auto; transform: translateX(-50%); }
+.previous.previous { inset-block: var(--space-4) auto; }
+.next.next { inset-block: auto var(--space-4); }
+.previous.previous::before { transform: rotate(-90deg); }
+.next.next::before { transform: rotate(90deg); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16); margin-block-start: var(--space-16); }
+.tools { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.toolbar > button { margin-inline-start: auto; }
+.save.save { display: inline-grid; }
+.save > span, .save::after { grid-area: 1 / 1; }
+.save::after { content: "PROCESANDO..."; visibility: hidden; }
+.icon { display: grid; place-items: center; inline-size: var(--size-control-48); block-size: var(--size-control-48); padding: 0; border: var(--stroke-default) solid var(--color-border); border-radius: var(--radius-8); color: var(--color-text-primary); background: var(--color-button-secondary); cursor: pointer; }
+.icon svg { inline-size: var(--size-icon-action); block-size: var(--size-icon-action); }
+.earlier::before, .later::before { content: ""; inline-size: var(--size-icon-action); block-size: var(--size-icon-action); background: currentColor; mask: url("/images/icons/arrow-right.svg") center / contain no-repeat; }
+.earlier::before { transform: rotate(-90deg); }
+.later::before { transform: rotate(90deg); }
+.icon:hover:not(:disabled) { border-color: currentColor; }
+.icon:disabled { opacity: 0.6; cursor: not-allowed; }
+.icon.primarySelected, .icon.primarySelected:disabled { color: var(--color-accent-text); opacity: 1; }
+.delete { color: var(--color-error-text); border-color: var(--color-error-border); background: var(--color-error-background); }
+.confirmActions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-16); margin-block-start: var(--space-24); }
+.confirmActions .confirmDelete { color: var(--color-error-text); border-color: var(--color-error-border); background: var(--color-error-background); }
+@container gallery (max-width: 32rem) {
+  .editorLayout { grid-template-columns: minmax(0, 1fr); }
+  .strip.strip { inline-size: 100%; }
+  .stripViewport.stripViewport { position: relative; }
+  .earlier::before { transform: rotate(180deg); }
+  .later::before { transform: none; }
+  .stripTrack.stripTrack { flex-direction: row; inline-size: max-content; }
+  .thumb.thumb { inline-size: auto; block-size: var(--space-80); }
+  .strip .thumb.thumb > img { inline-size: auto; max-inline-size: none; block-size: 100%; }
+  .add.add { inline-size: var(--space-80); block-size: var(--space-80); }
+  .previous.previous, .next.next { inset-block: 50% auto; transform: translateY(-50%); }
+  .previous.previous { inset-inline: var(--space-4) auto; }
+  .next.next { inset-inline: auto var(--space-4); }
+  .previous.previous::before { transform: rotate(180deg); }
+  .next.next::before { transform: none; }
+}
+
+.add:disabled { opacity: 0.6; cursor: not-allowed; }
