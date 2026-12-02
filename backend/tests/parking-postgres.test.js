@@ -141,6 +141,47 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.1 / R09
     expect((await records())[1].orc_new_values).toEqual(precise);
     expect(await records()).toHaveLength(2);
   });
+  it.each(["manager", "admin"])("keeps ended blocks read-only for %s at and after the end", async role => {
+    const actor = await login(role), created = await write(actor).expect(201), endpoint = created.headers.location;
+    const end = created.body.endsAt, before = "2030-06-01T08:59:59.999Z", after = "2030-06-01T09:00:00.001Z";
+    const original = parkingRepository.parkingBeforeEnd;
+    let instant = before;
+    const spy = vi.spyOn(parkingRepository, "parkingBeforeEnd").mockImplementation(async (client, ...args) => {
+      const query = client.query.bind(client);
+      client.query = (sql, params) => query(typeof sql === "string" ? sql.replace("clock_timestamp()", `'${instant}'::timestamptz`) : sql, params);
+      try { return await original(client, ...args); } finally { client.query = query; }
+    });
+    const update = parkingRepository.updateParkingBlock;
+    const updateSpy = vi.spyOn(parkingRepository, "updateParkingBlock").mockImplementation(async (client, ...args) => {
+      const query = client.query.bind(client);
+      client.query = (sql, params) => query(typeof sql === "string" ? sql.replace("clock_timestamp()", `'${instant}'::timestamptz`) : sql, params);
+      try { return await update(client, ...args); } finally { client.query = query; }
+    });
+    try {
+      await write(actor, endpoint, { capacity: 3 }, "patch").expect(200);
+      const snapshot = await db.snapshot(tables);
+      for (instant of [end, after]) {
+        problem(await write(actor, endpoint, { capacity: 4 }, "patch").expect(409));
+        expect((await actor.agent.get(endpoint).expect(200)).body.capacity).toBe(3);
+        expect(await db.snapshot(tables)).toEqual(snapshot);
+      }
+    } finally { spy.mockRestore(); updateSpy.mockRestore(); }
+  });
+  it("rejects an edit if the end is reached after the first time check", async () => {
+    const actor = await login(), created = await write(actor).expect(201), end = created.body.endsAt;
+    const original = parkingRepository.updateParkingBlock;
+    const beforeSpy = vi.spyOn(parkingRepository, "parkingBeforeEnd").mockResolvedValue(true);
+    const spy = vi.spyOn(parkingRepository, "updateParkingBlock").mockImplementation(async (client, ...args) => {
+      const query = client.query.bind(client);
+      client.query = (sql, params) => query(typeof sql === "string" ? sql.replace("clock_timestamp()", `'${end}'::timestamptz`) : sql, params);
+      try { return await original(client, ...args); } finally { client.query = query; }
+    });
+    try {
+      const snapshot = await db.snapshot(tables);
+      problem(await write(actor, created.headers.location, { capacity: 3 }, "patch").expect(409));
+      expect(await db.snapshot(tables)).toEqual(snapshot);
+    } finally { spy.mockRestore(); beforeSpy.mockRestore(); }
+  });
   it("uses Madrid start dates across midnight and both DST transitions, including all states without side effects", async () => {
     const context = await login("ordinary"), manager = await login();
     const springBefore = await seed("2026-03-28T22:59:59Z", "2026-03-28T23:00:00Z");

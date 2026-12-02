@@ -124,19 +124,21 @@ El administrador reutiliza los mismos endpoints por establecimiento. No se añad
 
 `PATCH /api/v1/establishments/{establishmentId}/parking-blocks/{blockId}` admite campos parciales de API-208 y la excepción administrativa de API-216. Los omitidos mantienen su valor; se valida el recurso completo resultante, incluidos horario, solapamientos y protecciones.
 
-Devuelve `200 OK` con `ParkingAvailabilityBlock` actualizado. No admite identidad, cancelación, reservas, saldos, valores derivados ni propiedades desconocidas. Un cuerpo inválido produce `422`. No se modifica un bloque cancelado por PATCH (`409`); la cancelación utiliza API-217.
+Devuelve `200 OK` con `ParkingAvailabilityBlock` actualizado. No admite identidad, cancelación, reservas, saldos, valores derivados ni propiedades desconocidas. Un cuerpo inválido produce `422`. No se modifica un bloque cancelado ni finalizado por PATCH (`409`); la finalización comienza en `endsAt`, inclusive, para gestor y administrador. La comprobación se realiza bajo coordinación transaccional y el rechazo no produce cambios ni auditoría. La cancelación utiliza API-217.
+
+La verificación prevista cubre modificación antes del fin, rechazo en el instante exacto y después para ambos roles, consulta histórica y ausencia de efectos parciales, incluida la finalización entre la comprobación inicial y el UPDATE. Las pruebas preparadas están pendientes de ejecución.
 
 ### API-215 · Protección de reservas confirmadas
 
-Con reservas `confirmed` se permite aumentar capacidad o reducirla hasta su número, incluido ese valor. No se permite reducirla por debajo ni modificar inicio, fin, establecimiento o coste. La protección se aplica a todas las confirmadas, no solo a las futuras; las canceladas no cuentan.
+Antes del fin de un bloque no cancelado, con reservas `confirmed` se permite aumentar capacidad o reducirla hasta su número, incluido ese valor. No se permite reducirla por debajo ni modificar inicio, fin, establecimiento o coste. La protección se aplica a todas las confirmadas, no solo a las futuras; las canceladas no cuentan.
 
 Capacidad nula, no entera o no positiva es dato inválido (`422`). Una capacidad positiva inferior a las confirmadas o un cambio protegido es conflicto (`409`), sin efectos parciales. La comprobación se coordina con nuevas confirmaciones y recuenta tras adquirir la coordinación transaccional; no utiliza una lectura anterior como garantía.
 
 ### API-216 · Reasignación administrativa
 
-Solo el administrador general puede incluir `establishmentId` en el PATCH de un bloque no cancelado. Se exige autorización global vigente, destino existente y válido, ausencia de confirmadas que impidan el cambio y ausencia de solapamientos en el destino. El destino y los demás campos propuestos se validan conjuntamente; no se añade una exigencia de publicación ni un endpoint de traslado.
+Solo el administrador general puede incluir `establishmentId` en el PATCH de un bloque no cancelado y aún no finalizado. Se exige autorización global vigente, destino existente y válido, ausencia de confirmadas que impidan el cambio y ausencia de solapamientos en el destino. El destino y los demás campos propuestos se validan conjuntamente; no se añade una exigencia de publicación ni un endpoint de traslado.
 
-Un gestor que intenta reasignar recibe `403`. Un identificador de destino inválido o una referencia inexistente en el cuerpo produce `422`; confirmadas, solapamiento o estado cancelado producen `409`. El contexto de la URL identifica y autoriza el bloque antes del cambio.
+Un gestor que intenta reasignar recibe `403`. Un identificador de destino inválido o una referencia inexistente en el cuerpo produce `422`; confirmadas, solapamiento, cancelación o finalización producen `409`. El contexto de la URL identifica y autoriza el bloque antes del cambio.
 
 Tras reasignar, la respuesta muestra el establecimiento de destino y el recurso pertenece a ese ámbito; la URL contextual anterior deja de identificarlo (`404` dentro del ámbito autorizado). Se conservan las referencias históricas, incluida `rsv_est_historical_id` de reservas canceladas; no se reescriben al trasladar el bloque.
 

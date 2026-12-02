@@ -2111,14 +2111,14 @@ Cada bloque representa una fecha, una franja horaria, una capacidad de plazas ge
 - **FA-03 · Bloque solapado:** se rechaza la creación o modificación cuando provoque un solapamiento con otro bloque activo del mismo establecimiento.
 - **FA-04 · Cancelación completa:** el gestor cancela un bloque antes de finalizar su franja horaria. El sistema cancela sus reservas confirmadas y devuelve los créditos efectivamente consumidos.
 - **FA-05 · Franja comenzada:** se permite cancelar el bloque si su franja ya ha comenzado, pero todavía no ha finalizado.
-- **FA-06 · Bloque finalizado:** se rechaza la cancelación cuando se ha alcanzado la fecha y hora de finalización, aunque no existan reservas confirmadas.
+- **FA-06 · Bloque finalizado:** desde el instante de finalización inclusive, gestor y administrador solo pueden consultar el bloque; se rechazan su modificación y cancelación, aunque no existan reservas confirmadas.
 - **FA-07 · Operación no autorizada:** se rechaza gestionar un bloque perteneciente a otro establecimiento.
 - **FA-08 · Fallo durante la cancelación:** el sistema debe evitar inconsistencias entre el bloque, sus reservas y los movimientos de créditos.
 
 #### CU-20 · Postcondiciones
 
 - Los bloques válidos quedan registrados con su establecimiento, horario y capacidad.
-- Las modificaciones respetan las reservas confirmadas y los solapamientos.
+- Las modificaciones se realizan antes del fin del bloque y respetan las reservas confirmadas y los solapamientos; los bloques finalizados o cancelados permanecen como histórico de consulta.
 - Los bloques cancelados dejan de admitir reservas.
 - Las cancelaciones conservan el bloque, sus reservas históricas y los movimientos de créditos asociados.
 

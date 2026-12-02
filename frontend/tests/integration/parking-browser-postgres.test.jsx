@@ -96,23 +96,22 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.1 / IF-
     }
     try {
       await enter(manager, "manager", management);
-      await manager.getByRole("button", { name: "Crear bloque", exact: true }).click();
-      await manager.getByLabel("Inicio (Europe/Madrid)").fill("2030-06-01T10:00");
-      await manager.getByLabel("Fin (Europe/Madrid)").fill("2030-06-01T11:00");
+      await manager.getByRole("button", { name: "Crear nuevo", exact: true }).click();
+      await manager.getByLabel("Inicio").fill("2030-06-01T10:00");
+      await manager.getByLabel("Fin").fill("2030-06-01T11:00");
       await manager.getByLabel("Capacidad", { exact: true }).fill("4");
       await capture(manager, "create");
       const creation = manager.waitForResponse(response => response.request().method() === "POST" && response.url().endsWith("/parking-blocks"));
-      await manager.getByRole("button", { name: "Guardar bloque", exact: true }).click();
+      await manager.getByRole("button", { name: "Guardar", exact: true }).click();
       const createdResponse = await creation; expect(createdResponse.status()).toBe(201); const block = await createdResponse.json();
       expect(block).toMatchObject({ establishmentId: venues[0], startsAt: "2030-06-01T08:00:00.000Z", endsAt: "2030-06-01T09:00:00.000Z", capacity: 4, creditCost: 0 });
-      await manager.getByRole("heading", { name: `Detalle del bloque ${block.id}`, exact: true }).waitFor();
-      await manager.getByRole("button", { name: "Editar bloque", exact: true }).click();
-      expect(await manager.getByLabel("Inicio (Europe/Madrid)").inputValue()).toBe("2030-06-01T10:00");
+      await manager.getByRole("button", { name: `Consultar bloque ${block.id}`, exact: true }).click();
+      expect(await manager.getByLabel("Inicio").inputValue()).toBe("2030-06-01T10:00");
       expect(await manager.getByLabel("Establecimiento de destino").count()).toBe(0);
       await manager.getByLabel("Capacidad", { exact: true }).fill("6"); await manager.getByLabel("Coste en créditos").fill("2");
       const editing = manager.waitForResponse(response => response.request().method() === "PATCH" && response.url().includes("/parking-blocks/"));
-      await manager.getByRole("button", { name: "Guardar bloque", exact: true }).click(); expect((await editing).status()).toBe(200);
-      await manager.getByRole("heading", { name: `Detalle del bloque ${block.id}`, exact: true }).waitFor();
+      await manager.getByRole("button", { name: "Guardar", exact: true }).click(); expect((await editing).status()).toBe(200);
+      await manager.getByRole("dialog", { name: `Bloque de aparcamiento ${block.id.padStart(3, "0")}` }).waitFor({ state: "hidden" });
 
       await enter(ordinary, "ordinary", `/aparcamiento?establecimiento=${venues[0]}`);
       await ordinary.getByLabel("Fecha", { exact: true }).fill("2030-06-01");
@@ -124,13 +123,12 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.1 / IF-
 
       await enter(admin, "admin", management);
       await admin.getByRole("button", { name: `Consultar bloque ${block.id}`, exact: true }).click();
-      await admin.getByRole("button", { name: "Editar bloque", exact: true }).click();
       await admin.getByLabel("Establecimiento de destino").selectOption(venues[1]);
       await capture(admin, "reassign");
       const reassignment = admin.waitForResponse(response => response.request().method() === "PATCH" && response.url().includes("/parking-blocks/"));
-      await admin.getByRole("button", { name: "Guardar bloque", exact: true }).click(); expect((await reassignment).status()).toBe(200);
+      await admin.getByRole("button", { name: "Guardar", exact: true }).click(); expect((await reassignment).status()).toBe(200);
       await admin.waitForURL(origin + `/gestion/establecimientos/${venues[1]}/aparcamiento`);
-      await admin.getByRole("heading", { name: `Detalle del bloque ${block.id}`, exact: true }).waitFor();
+      await admin.getByRole("button", { name: `Consultar bloque ${block.id}`, exact: true }).waitFor();
       await ordinary.getByRole("button", { name: "Actualizar disponibilidad", exact: true }).click();
       await ordinary.getByText("No hay bloques de aparcamiento para esta fecha.", { exact: true }).waitFor();
       expect((await db.owner.query("SELECT pbl_est_id,pbl_capacity,pbl_credit_cost FROM public.parking_blocks WHERE pbl_id=$1", [block.id])).rows)
@@ -167,13 +165,15 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.1 / IF-
       await page.getByLabel("Contraseña", { exact: true }).fill(password);
       await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
       await page.getByRole("button", { name: `Consultar bloque ${block}` }).click();
-      await page.getByRole("button", { name: "Cancelar bloque", exact: true }).click();
-      await page.getByRole("dialog").getByText(/irreversible/u).waitFor();
+      await page.getByRole("button", { name: "Cancelar", exact: true }).click();
+      await page.getByRole("dialog", { name: "Confirmar cancelación del bloque" }).getByText(/irreversible/u).waitFor();
       const response = page.waitForResponse(value => value.url().endsWith(`/parking-blocks/${block}/cancel`) && value.request().method() === "POST");
       await page.getByRole("button", { name: "Confirmar cancelación" }).click();
       expect((await response).status()).toBe(200);
-      await page.getByText(/Este bloque está cancelado y conserva su historial/u).waitFor();
-      expect(await page.getByRole("button", { name: "Cancelar bloque", exact: true }).count()).toBe(0);
+      await page.getByRole("dialog", { name: `Bloque de aparcamiento ${block.padStart(3, "0")}` }).getByText("Cancelado", { exact: true }).waitFor();
+      expect(await page.getByLabel("Capacidad", { exact: true }).isDisabled()).toBe(true);
+      expect(await page.getByRole("button", { name: "Guardar", exact: true }).count()).toBe(0);
+      expect(await page.getByRole("button", { name: "Cancelar", exact: true }).count()).toBe(0);
       expect((await db.owner.query("SELECT rsv_status,rsv_cancellation_origin FROM public.reservations WHERE rsv_id=$1",[reservation])).rows[0]).toEqual({ rsv_status: "cancelled", rsv_cancellation_origin: "resource_cancellation" });
       expect((await db.owner.query("SELECT cac_balance FROM public.credit_accounts WHERE cac_usr_id=$1",[users[2]])).rows[0].cac_balance).toBe(30);
       expect((await db.owner.query("SELECT cmv_operation_type,cmv_amount FROM public.credit_movements WHERE cmv_rsv_id=$1 ORDER BY cmv_id",[reservation])).rows).toEqual([

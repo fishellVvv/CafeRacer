@@ -828,7 +828,7 @@ La capacidad podrá modificarse siempre que no quede por debajo del número de r
 
 Los cambios de fechas, horarios, establecimiento, condiciones de acceso o ruta asociada quedarán sujetos a las restricciones específicas de R07, R08 y R09.
 
-El coste en créditos no podrá modificarse mientras existan reservas confirmadas.
+El coste en créditos no podrá modificarse mientras existan reservas confirmadas. Los bloques de aparcamiento finalizados o cancelados no admiten modificaciones y se conservan para consulta histórica; se consideran finalizados desde el instante de fin inclusive.
 
 Las cancelaciones válidas de recursos deberán cancelar las reservas afectadas y devolver los créditos efectivamente consumidos, conservando sus históricos.
 

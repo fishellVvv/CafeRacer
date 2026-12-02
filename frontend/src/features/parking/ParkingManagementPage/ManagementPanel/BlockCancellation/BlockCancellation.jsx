@@ -6,9 +6,10 @@ import { sessionKey } from "../../../../auth/session.js";
 import { creditsKey } from "../../../../credits.js";
 import { blockOptions, cancelBlock, parkingKey } from "../../../parking.js";
 import shared from "../../../../workspace.module.css";
+import styles from "../BlockForm/BlockForm.module.css";
 import { useNotification } from "../../../../../app/NotificationProvider/useNotification.js";
 
-export default function BlockCancellation({ block, actor, establishmentId, onAccessError, onLockChange, onInspect }) {
+export default function BlockCancellation({ block, actor, establishmentId, onAccessError, onLockChange, onInspect, disabled = false }) {
   const notify = useNotification();
   const client = useQueryClient(), busy = useRef(false), controller = useRef(null);
   const [mode, setMode] = useState("idle"), [message, setMessage] = useState(""), [now, setNow] = useState(Date.now);
@@ -32,7 +33,7 @@ export default function BlockCancellation({ block, actor, establishmentId, onAcc
     client.invalidateQueries({ queryKey: ["private", "managed-reservations", actor.id, establishmentId] }),
   ]);
   async function submit() {
-    if (busy.current || mode !== "reviewing") return;
+    if (busy.current || disabled || mode !== "reviewing") return;
     busy.current = true; onLockChange(true); setMode("saving"); setMessage("");
     const request = new AbortController(); controller.current = request;
     const source = client.getQueryData(sessionKey), current = () => !request.signal.aborted && client.getQueryData(sessionKey) === source;
@@ -65,11 +66,11 @@ export default function BlockCancellation({ block, actor, establishmentId, onAcc
   }
   const allowed = !block.cancelled && Date.parse(block.endsAt) > now;
   return <section aria-label="Cancelación del bloque">
-    {mode === "idle" && allowed && <button type="button" className={workbench.secondary} onClick={() => setMode("reviewing")}>Cancelar bloque</button>}
+    {mode === "idle" && allowed && <button type="button" className={styles.destructive} disabled={disabled} onClick={() => setMode("reviewing")}>Cancelar</button>}
     {mode === "reviewing" && <section role="dialog" aria-labelledby="parking-cancel-title" className={shared.confirmation}>
       <h3 id="parking-cancel-title">Confirmar cancelación del bloque</h3>
       <p>La cancelación es irreversible, cancela todas las reservas confirmadas y devuelve automáticamente los créditos históricos consumidos.</p>
-      <div className={shared.actions}><button type="button" className={workbench.button} onClick={submit}>Confirmar cancelación</button>
+      <div className={shared.actions}><button type="button" className={workbench.button} disabled={disabled} onClick={submit}>Confirmar cancelación</button>
         <button type="button" className={workbench.secondary} onClick={() => setMode("idle")}>Volver</button></div>
     </section>}
     {mode === "saving" && <p role="status">Cancelando el bloque…</p>}

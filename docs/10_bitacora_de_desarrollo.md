@@ -991,3 +991,15 @@ Se mantienen los avisos de sincronización de React, navegación de React Router
 Se corrige una condición de carrera del sistema compartido de notificaciones que podía intentar abrir un popover en un elemento desconectado al cerrar el modal de origen. El portal utiliza un diálogo conectado y abierto cuando está disponible, y la apertura del popover exige que su elemento siga conectado. Se añade una prueba de regresión para notificar y cerrar el diálogo en la misma actualización.
 
 El autor comunica una verificación manual satisfactoria mediante la edición del perfil y 98 pruebas automatizadas superadas en cinco suites, sin fallos. Estos resultados se registran como evidencia comunicada; no se han repetido pruebas en esta actualización documental.
+
+### Protección de bloques de aparcamiento finalizados
+
+Se incorpora la restricción aprobada de consulta histórica desde el instante de fin inclusive para gestor y administrador. El PATCH comprueba el límite bajo bloqueo y al actualizar; el modal compartido de IF-23 e IF-33 presenta los bloques finalizados o cancelados sin acciones de modificación. La definición vigente y sus límites se recogen en [API-214–API-216](api/b08_aparcamiento.md#api-b084--edición-y-protección-por-reservas) y [CU-20](04_casos_de_uso.md#cu-20--gestionar-bloques-de-aparcamiento).
+
+El incremento también refina IF-23 con listado y modal compartidos con IF-33, indicador de ocupación, formulario y validación contextual. El autor aprueba el diseño de escritorio y móvil. Se preparan pruebas con tiempos controlados para ambos roles, el límite exacto, el paso del tiempo y la ausencia de efectos parciales, además de la consulta histórica y el modal. Su ejecución permanece pendiente; no se han ejecutado pruebas de aplicación, ESLint ni build durante esta revisión de cierre, ni integraciones PostgreSQL en esta intervención.
+
+La revisión documental comprueba las referencias afectadas y `git diff --check`. Markdownlint CLI2 informa de 19 incidencias preexistentes de alineación de tablas en el modelo de datos; los otros seis documentos revisados no presentan incidencias.
+
+Posteriormente se incorporan a IF-23 filtros locales combinables de estado y periodo y se traslada la creación a la barra superior, reutilizando los estilos de Eventos y Salidas. Se preparan comprobaciones de filtros, límites temporales y conservación del orden; quedan pendientes de ejecución. No se modifican API ni backend para este ajuste y no se ejecutan pruebas, ESLint ni build.
+
+En el cierre posterior de IF-23, el autor comunica la aprobación del diseño de escritorio y móvil y los siguientes resultados: 74 pruebas de frontend superadas y 4 omitidas; 319 pruebas de la suite estándar de backend superadas y 614 omitidas; ESLint correcto en ambos workspaces; build de producción correcto con el aviso conocido de PostCSS; y `git diff --check` sin errores, con avisos de conversión LF/CRLF. Las integraciones PostgreSQL permanecen pendientes. Esta evidencia comunicada no se ha repetido durante la actualización documental.

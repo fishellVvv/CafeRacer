@@ -59,7 +59,7 @@ export async function saveParkingBlock(context, sid, establishmentId, changes, b
     if (!establishments.some(row => row.est_id === establishmentId)) throw new ParkingError("notFound");
     const previous = blockId === null ? null : await lockParkingBlock(client, establishmentId, blockId);
     if (blockId !== null && !previous) throw new ParkingError("notFound");
-    if (previous?.pbl_cancelled) throw new ParkingError("conflict");
+    if (previous && (previous.pbl_cancelled || !await parkingBeforeEnd(client, blockId))) throw new ParkingError("conflict");
     const before = previous ? toParkingBlock(previous) : null;
     const data = { establishmentId, ...before, ...changes };
     if (!establishments.some(row => row.est_id === data.establishmentId)) throw new ParkingError("invalidDestination");
@@ -69,7 +69,7 @@ export async function saveParkingBlock(context, sid, establishmentId, changes, b
     // Compare instants in PostgreSQL, including microseconds and equivalent offsets.
     if (previous?.confirmed && !await sameParkingSchedule(client, before, data)) throw new ParkingError("conflict");
     if (blockId === null) blockId = await insertParkingBlock(client, establishmentId, data);
-    else await updateParkingBlock(client, blockId, data);
+    else if (!await updateParkingBlock(client, blockId, data)) throw new ParkingError("conflict");
     const result = toParkingBlock(await findParkingBlock(data.establishmentId, blockId, client));
     await recordParkingChange(client, context.id, before, result);
     if (!validSession()) throw new ProfileAuthenticationError();

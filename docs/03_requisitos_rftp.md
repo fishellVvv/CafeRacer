@@ -3254,7 +3254,7 @@ El administrador general podrá utilizar las herramientas de gestión correspond
 
 #### R09F04 · Modificación de bloques con reservas confirmadas
 
-El sistema debe permitir modificar los bloques de aparcamiento respetando las reservas ya confirmadas.
+El sistema debe permitir modificar los bloques de aparcamiento no cancelados antes de su finalización, respetando las reservas ya confirmadas. A partir del instante de fin inclusive, el gestor y el administrador general solo pueden consultar el histórico; tampoco se modifican bloques cancelados.
 
 Cuando un bloque tenga reservas confirmadas:
 
@@ -3303,7 +3303,9 @@ La comprobación deberá mantener la consistencia frente a nuevas reservas reali
 
 ##### R09F04T04 · Implementar la edición de bloques
 
-Implementar las operaciones y controles de interfaz necesarios para modificar bloques respetando las restricciones establecidas.
+Implementar las operaciones y controles de interfaz necesarios para modificar bloques respetando las restricciones establecidas. Verificar el límite temporal en backend y presentar sin acciones de modificación los bloques finalizados o cancelados.
+
+El detalle modal compartido por IF-23 e IF-33 utiliza el mismo formulario de gestión y conserva los históricos de solo lectura. La validación, los permisos y las protecciones transaccionales se contrastan con [API-B08](api/b08_aparcamiento.md#api-b084--edición-y-protección-por-reservas); las integraciones PostgreSQL del incremento están pendientes de ejecución y las comprobaciones ordinarias comunicadas se recogen en la [bitácora](10_bitacora_de_desarrollo.md#protección-de-bloques-de-aparcamiento-finalizados).
 
 La interfaz deberá informar cuando una modificación no sea válida debido a reservas confirmadas o solapamientos.
 

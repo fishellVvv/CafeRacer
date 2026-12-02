@@ -1,28 +1,41 @@
-import workbench from "../../../../management/workbench.module.css";
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { blockOptions } from "../../../parking.js";
 import { useParkingAccess } from "../../../useParkingAccess.js";
-import ParkingBlock from "../../../ParkingBlock/ParkingBlock.jsx";
 import BlockForm from "../BlockForm/BlockForm.jsx";
 import BlockCancellation from "../BlockCancellation/BlockCancellation.jsx";
+import OccupancyIndicator from "../../../../../components/OccupancyIndicator/OccupancyIndicator.jsx";
+import workbench from "../../../../management/workbench.module.css";
+import styles from "../BlockForm/BlockForm.module.css";
 
-export default function BlockDetails({ actor, establishmentId, blockId, onAccessError, onSaved, onInspect, onLockChange, onCancelLockChange, cancelLocked }) {
-  const query = useQuery(blockOptions(actor.id, establishmentId, blockId)), [editing, setEditing] = useState(false);
+export default function BlockDetails({ actor, establishmentId, blockId, onAccessError, onSaved, onInspect, onLockChange, onCancelLockChange, cancelLocked, saveLocked }) {
+  const query = useQuery(blockOptions(actor.id, establishmentId, blockId));
+  const [now, setNow] = useState(Date.now);
+  const endsAt = query.data?.endsAt;
+  useEffect(() => {
+    if (!endsAt || now >= Date.parse(endsAt)) return;
+    const delay = Date.parse(endsAt) - Date.now();
+    if (delay <= 0) { const timer = setTimeout(() => setNow(Date.now()), 0); return () => clearTimeout(timer); }
+    const timer = setTimeout(() => setNow(Date.now()), Math.min(delay, 2147483647));
+    return () => clearTimeout(timer);
+  }, [endsAt, now]);
   const denied = useParkingAccess(query.error, onAccessError);
   if (denied) return <p role="status">Actualizando el acceso…</p>;
   if (query.isPending) return <p role="status">Cargando detalle del bloque…</p>;
-  if (query.isError && (!cancelLocked || !query.data)) return <section className={workbench.panel}><h2 className={workbench.subtitle}>Detalle del bloque</h2>
+  if (query.isError && (!cancelLocked || !query.data)) return <section className={workbench.panel}>
     <p role="alert">{query.error.status === 404 ? "El bloque no existe en este establecimiento. Puede haber sido reasignado." : "No se ha podido consultar el bloque."}</p>
     <button className={workbench.secondary} onClick={() => query.refetch()}>Reintentar detalle</button></section>;
-  if (editing) return <BlockForm key={JSON.stringify(query.data)} block={query.data} actor={actor} establishmentId={establishmentId} onAccessError={onAccessError}
-    onSaved={async (block, source) => { await onSaved(block, source); setEditing(false); }} onInspect={onInspect} onLockChange={onLockChange} onClose={() => setEditing(false)} />;
-  return <section className={workbench.panel} aria-labelledby="parking-block-detail">
-    <h2 className={workbench.subtitle} id="parking-block-detail">Detalle del bloque {blockId}</h2>
-    <ParkingBlock key={query.dataUpdatedAt} block={query.data} />
-    {query.data.cancelled ? <p>Este bloque está cancelado y conserva su historial. No puede editarse.</p>
-      : <><button className={workbench.button} disabled={cancelLocked} onClick={() => setEditing(true)}>Editar bloque</button>
-        <BlockCancellation block={query.data} actor={actor} establishmentId={establishmentId} onAccessError={onAccessError}
-          onLockChange={onCancelLockChange} onInspect={() => query.refetch()} /></>}
-  </section>;
+  const block = query.data;
+  const readOnly = block.cancelled || now >= Date.parse(block.endsAt);
+  const status = block.cancelled ? "Cancelado" : now >= Date.parse(block.endsAt) ? "Finalizado"
+    : now >= Date.parse(block.startsAt) ? "En curso" : block.availablePlaces === 0 ? "Completo"
+      : block.acceptingReservations ? "Plazas disponibles" : "No admite nuevas reservas";
+  return <>
+    <div className={styles.status}><span className={styles.statusLabel}>{status}</span><OccupancyIndicator capacity={block.capacity} availablePlaces={block.availablePlaces} /></div>
+    <BlockForm key={JSON.stringify(block)} block={block} actor={actor} establishmentId={establishmentId} onAccessError={onAccessError}
+      onSaved={onSaved} onInspect={onInspect} onLockChange={onLockChange} disabled={cancelLocked} readOnly={readOnly}>
+      {(!readOnly || cancelLocked) && <BlockCancellation block={block} actor={actor} establishmentId={establishmentId} onAccessError={onAccessError} disabled={saveLocked || readOnly}
+        onLockChange={onCancelLockChange} onInspect={() => query.refetch()} />}
+    </BlockForm>
+  </>;
 }

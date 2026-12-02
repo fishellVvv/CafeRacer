@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { BrowserRouter } from "react-router";
+import { BrowserRouter, createMemoryRouter, RouterProvider } from "react-router";
 import { beforeEach, afterEach, it, expect, vi } from "vitest";
 import App from "../../../app/App/App.jsx";
 const id = "9007199254740993";
@@ -107,8 +107,7 @@ it("shows activities, UTC dates in Madrid and contextual parking links", async (
   mount(); expect(await screen.findByRole("link", { name: /Salida: Salida de prueba/ })).toHaveAttribute("href", `/gestion/establecimientos/${id}/salidas`);
   expect(screen.getByText(/Publicado/)).toHaveTextContent("No cancelado");
   expect(screen.getAllByText(/13:00/)).toHaveLength(2);
-  const block = screen.getByRole("link", { name: /Bloque 031/ });
-  expect(block).toHaveAttribute("href", `/gestion/establecimientos/${id}/aparcamiento`);
+  const block = screen.getByRole("button", { name: "Consultar bloque 31" });
   expect(block).toHaveTextContent("01/01/2030 13:00 – 14:00");
   expect(within(block).getByRole("progressbar", { name: "Ocupación: 7 de 10 plazas" })).toHaveAttribute("aria-valuenow", "7");
   expect(within(block).getByText("0 créditos")).toBeVisible();
@@ -137,9 +136,27 @@ it("rejects a block whose availability exceeds its capacity", async () => {
 });
 it("shows the end date when a block crosses a calendar day in Madrid", async () => {
   reply = () => Response.json({ ...data, upcomingParkingBlocks: [{ id: "5", startsAt: "2030-01-01T22:00:00Z", endsAt: "2030-01-01T23:30:00Z", capacity: 5, availablePlaces: 5, creditCost: 3, cancelled: false }] });
-  mount(); const block = await screen.findByRole("link", { name: /Bloque 005/ });
+  mount(); const block = await screen.findByRole("button", { name: "Consultar bloque 5" });
   expect(block).toHaveTextContent("01/01/2030 23:00 – 02/01/2030 00:30");
   expect(within(block).getByRole("progressbar", { name: "Ocupación: 0 de 5 plazas" })).toBeVisible();
+});
+it("opens and closes the selected block detail over the dashboard without navigating", async () => {
+  const item = { id: "31", startsAt: "2030-01-01T12:00:00Z", endsAt: "2030-01-01T13:00:00Z", capacity: 10, availablePlaces: 3, creditCost: 0, cancelled: false };
+  reply = () => Response.json({ ...data, upcomingParkingBlocks: [item] });
+  const previous = fetch.getMockImplementation();
+  fetch.mockImplementation(url => url.endsWith("/parking-blocks/31")
+    ? Promise.resolve(Response.json({ ...item, establishmentId: id, acceptingReservations: true })) : previous(url));
+  const path = `/gestion/establecimientos/${id}`;
+  const router = createMemoryRouter([{ path: "*", element: <App /> }], { initialEntries: [path] });
+  render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>);
+  const trigger = await screen.findByRole("button", { name: "Consultar bloque 31" });
+  await userEvent.click(trigger);
+  const dialog = await screen.findByRole("dialog", { name: "Bloque de aparcamiento 031" });
+  expect(await within(dialog).findByLabelText("Capacidad")).toHaveValue("10");
+  expect(router.state.location.pathname).toBe(path);
+  await userEvent.click(within(dialog).getByRole("button", { name: "Cerrar ventana" }));
+  expect(screen.queryByRole("dialog", { name: "Bloque de aparcamiento 031" })).not.toBeInTheDocument();
+  expect(router.state.location.pathname).toBe(path);
 });
 it.each([401, 403])("clears private queries after %s", async status => {
   reply = () => Response.json({ status }, { status, headers: { "Content-Type": "application/problem+json" } }); mount();

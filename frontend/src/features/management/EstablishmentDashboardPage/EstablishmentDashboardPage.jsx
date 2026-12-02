@@ -7,7 +7,8 @@ import styles from "../../workspace.module.css";
 import summary from "../../account/AccountSummaryPage/AccountSummaryPage.module.css";
 import dashboard from "../../admin/AdminDashboardPage/AdminDashboardPage.module.css";
 import local from "./EstablishmentDashboardPage.module.css";
-import OccupancyIndicator from "../../../components/OccupancyIndicator/OccupancyIndicator.jsx";
+import ParkingBlockRow from "../../parking/ParkingBlockRow/ParkingBlockRow.jsx";
+import useParkingBlockDialog from "../../parking/ParkingBlockDialog/useParkingBlockDialog.jsx";
 const date = value => new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(value)).replace(",", "");
 const states = { unpublished: "No publicado", published: "Publicado", withdrawn: "Retirado" };
 export default function EstablishmentDashboardPage() {
@@ -18,6 +19,7 @@ export default function EstablishmentDashboardPage() {
 }
 function Panel({ actor, id, onAccessError }) {
   const query = useQuery(dashboardOptions(actor.id, id)), denied = useParkingAccess(query.error, onAccessError), base = `/gestion/establecimientos/${id}`;
+  const parking = useParkingBlockDialog({ actor, establishmentId: id, onAccessError });
   if (denied) return null;
   return <div className={styles.content}>
     {query.isPending || query.isFetching ? <p role="status">Cargando resumen…</p> : query.isError ? <section className={styles.panel}>
@@ -39,12 +41,11 @@ function Panel({ actor, id, onAccessError }) {
       <section className={summary.section} aria-labelledby="management-blocks">
         <div className={local.blockHeader}><h2 id="management-blocks" className={summary.subtitle}>Próximos bloques</h2><span className={dashboard.secondary} aria-label={`Total de próximos bloques: ${query.data.indicators.upcomingParkingBlocks}`}>{String(query.data.indicators.upcomingParkingBlocks).padStart(2, "0")} bloques</span></div>
         {!query.data.upcomingParkingBlocks.length ? <p>No hay próximos bloques de aparcamiento.</p> : <ul className={summary.reservationList}>{query.data.upcomingParkingBlocks.map(item => <li key={item.id}>
-          <Link className={`${local.activityRow} ${local.blockRow}`} to={`${base}/aparcamiento`} state={{ blockId: item.id }}>
-          <span><time dateTime={item.startsAt}>{date(item.startsAt)}</time> – <time dateTime={item.endsAt}>{date(item.startsAt).slice(0, 10) === date(item.endsAt).slice(0, 10) ? date(item.endsAt).slice(11) : date(item.endsAt)}</time></span>
-          <OccupancyIndicator capacity={item.capacity} availablePlaces={item.availablePlaces} /><span>{item.creditCost} créditos</span><span className={dashboard.secondary}>Bloque {item.id.padStart(3, "0")}</span>
-          </Link>
+          <ParkingBlockRow block={item} disabled={parking.locked} onSelect={event => parking.open(item.id, event)} />
         </li>)}</ul>}
       </section>
     </>}
+    {parking.feedback && <p role="status">{parking.feedback}</p>}
+    {parking.dialog}
   </div>;
 }

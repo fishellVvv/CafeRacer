@@ -1,0 +1,12 @@
+.fields { composes: formFields from '../../../../management/OperationalInfoPage/OperationalPanel.module.css'; }
+.field { composes: field from '../../../../workspace.module.css'; align-content: start; grid-auto-rows: max-content; }
+.field label { color: var(--color-text-secondary); }
+.field:has(:disabled) { opacity: .6; }
+.status { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--space-8); margin-block-end: var(--space-24); color: var(--color-text-secondary); }
+.statusLabel { composes: reservationStatus from '../../../../account/AccountSummaryPage/AccountSummaryPage.module.css'; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status > :last-child { flex: 1 1 0; flex-wrap: nowrap; justify-content: flex-end; min-inline-size: 0; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-16); }
+.actions:has(> section > .destructive) { flex-wrap: nowrap; }
+.actions > button, .actions > section > button { margin: 0; }
+.destructive { composes: secondary from '../../../../management/workbench.module.css'; composes: error from '../../../../workspace.module.css'; }
+.destructive.destructive, .destructive.destructive:hover:not(:disabled), .destructive.destructive:active:not(:disabled) { color: var(--color-error-text); border-color: var(--color-error-border); background-color: var(--color-error-background); }

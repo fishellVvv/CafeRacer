@@ -1,74 +1,60 @@
-import workbench from "../../../management/workbench.module.css";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useBlocker, useLocation, useNavigate } from "react-router";
+import { useLocation } from "react-router";
 import { isIdentifier } from "../../../auth/auth.js";
-import { sessionKey } from "../../../auth/session.js";
-import { blocksOptions, parkingKey } from "../../parking.js";
+import { blocksOptions } from "../../parking.js";
 import { useParkingAccess } from "../../useParkingAccess.js";
-import ParkingBlock from "../../ParkingBlock/ParkingBlock.jsx";
 import ParkingManagementContext from "../../ParkingManagementContext/ParkingManagementContext.jsx";
-import BlockDetails from "./BlockDetails/BlockDetails.jsx";
-import BlockForm from "./BlockForm/BlockForm.jsx";
+import ParkingBlockRow from "../../ParkingBlockRow/ParkingBlockRow.jsx";
+import useParkingBlockDialog from "../../ParkingBlockDialog/useParkingBlockDialog.jsx";
+import workbench from "../../../management/workbench.module.css";
 import shared from "../../../workspace.module.css";
 import styles from "../../parking.module.css";
-import OccupancyIndicator from "../../../../components/OccupancyIndicator/OccupancyIndicator.jsx";
-import { useNotification } from "../../../../app/NotificationProvider/useNotification.js";
+import filtersStyle from "../../../management/ActivityFilters.module.css";
 
 export default function ManagementPanel({ actor, establishmentId, onAccessError }) {
-  const notify = useNotification();
-  const client = useQueryClient(), location = useLocation(), navigate = useNavigate();
-  const [selection, setSelection] = useState(isIdentifier(location.state?.blockId) ? location.state.blockId : null);
-  const [feedback, setFeedback] = useState(null), [locked, setLocked] = useState(false), [cancelLocked, setCancelLocked] = useState(false);
-  const blocker = useBlocker(cancelLocked);
-  useEffect(() => {
-    if (!cancelLocked) return;
-    const warn = event => { event.preventDefault(); event.returnValue = ""; };
-    window.addEventListener("beforeunload", warn); return () => window.removeEventListener("beforeunload", warn);
-  }, [cancelLocked]);
+  const location = useLocation();
+  const [status, setStatus] = useState(""), [period, setPeriod] = useState(""), [now, setNow] = useState(Date.now);
+  const { open, dialog, feedback, locked } = useParkingBlockDialog({ actor, establishmentId, onAccessError,
+    initialSelection: isIdentifier(location.state?.blockId) ? location.state.blockId : null });
   const query = useQuery(blocksOptions(actor.id, establishmentId)), denied = useParkingAccess(query.error, onAccessError);
-  async function saved(block, source) {
-    await client.invalidateQueries({ queryKey: parkingKey(actor.id) });
-    if (client.getQueryData(sessionKey) !== source) return;
-    if (block.establishmentId !== establishmentId) {
-      notify?.({ type: "success", message: "Bloque guardado." });
-      navigate(`/gestion/establecimientos/${block.establishmentId}/aparcamiento`, { replace: true, state: { blockId: block.id } });
-    } else { notify?.({ type: "success", message: "Bloque guardado." }); setSelection(block.id); }
-  }
-  async function inspect() {
-    await client.invalidateQueries({ queryKey: parkingKey(actor.id) });
-    setSelection(null); setFeedback("Consulta el listado y el detalle antes de decidir una nueva operación. El envío anterior no se repetirá automáticamente.");
-  }
+  useEffect(() => {
+    if (!period || !query.data) return;
+    const next = query.data.items.reduce((nearest, block) => [Date.parse(block.startsAt), Date.parse(block.endsAt)]
+      .reduce((current, time) => time > now ? Math.min(current, time) : current, nearest), Infinity);
+    if (!Number.isFinite(next)) return;
+    const delay = Math.max(0, next - Date.now());
+    const timer = setTimeout(() => setNow(Date.now()), Math.min(delay, 2147483647));
+    return () => clearTimeout(timer);
+  }, [period, query.data, now]);
+  const items = query.data?.items.filter(block => {
+    if (status === "active" && block.cancelled) return false;
+    if (status === "cancelled" && !block.cancelled) return false;
+    const start = Date.parse(block.startsAt), end = Date.parse(block.endsAt);
+    return !period || (period === "upcoming" && now < start) || (period === "ongoing" && now >= start && now < end) || (period === "ended" && now >= end);
+  });
   return <div className={`${shared.content} ${styles.stack}`}>
-    {blocker.state === "blocked" && <section role="dialog" aria-label="Operación pendiente" className={shared.confirmation}>
-      <p>Comprueba el resultado de la operación antes de abandonar esta pantalla.</p>
-      <button type="button" className={workbench.secondary} onClick={() => blocker.reset()}>Continuar aquí</button>
-    </section>}
-    <p><Link to={`/aparcamiento?establecimiento=${establishmentId}`}>Disponibilidad del establecimiento</Link></p>
     {feedback && <p role="status" className={shared.success}>{feedback}</p>}
-    <div className={shared.layout}>
-      <section className={workbench.panel} aria-labelledby="parking-block-list" aria-busy={query.isFetching}>
-        <h2 id="parking-block-list" className={workbench.subtitle}>Listado de bloques</h2>
-        {denied ? <p role="status">Actualizando el acceso…</p> : query.isPending || query.isFetching ? <p role="status">Cargando bloques…</p>
-          : query.isError ? <><p role="alert" className={shared.error}>{query.error.status === 404 ? "No se ha encontrado el establecimiento." : "No se han podido cargar los bloques."}</p>
-            <button className={workbench.secondary} onClick={() => query.refetch()}>Reintentar bloques</button></>
-            : <><div className={shared.actions}>
-              <button className={workbench.button} disabled={locked || cancelLocked} onClick={() => { setSelection("new"); setFeedback(null); }}>Crear bloque</button>
-              <button className={workbench.secondary} disabled={locked || cancelLocked} onClick={() => query.refetch()}>Actualizar bloques</button></div>
-            {!query.data.items.length ? <p>No hay bloques registrados para este establecimiento.</p>
-              : <ul className={styles.blocks} aria-label="Bloques del establecimiento">{query.data.items.map(block => <li key={block.id} className={workbench.row}>
-                <ParkingBlock key={query.dataUpdatedAt} block={block} />
-                <OccupancyIndicator capacity={block.capacity} availablePlaces={block.availablePlaces} />
-                <button className={workbench.secondary} disabled={locked || cancelLocked} aria-pressed={selection === block.id}
-                  onClick={() => { setSelection(block.id); setFeedback(null); }} aria-label={`Consultar bloque ${block.id}`}>Consultar bloque {block.id}</button>
-              </li>)}</ul>}</>}
-      </section>
-      {selection === "new" ? <BlockForm key="new" actor={actor} establishmentId={establishmentId} onAccessError={onAccessError}
-        onSaved={saved} onInspect={inspect} onLockChange={setLocked} onClose={() => setSelection(null)} />
-        : selection ? <BlockDetails key={selection} actor={actor} establishmentId={establishmentId} blockId={selection} onAccessError={onAccessError}
-          onSaved={saved} onInspect={inspect} onLockChange={setLocked} onCancelLockChange={setCancelLocked} cancelLocked={cancelLocked} />
-          : <aside className={workbench.panel}><h2 className={workbench.subtitle}>Detalle del bloque</h2><p>Selecciona un bloque para consultar sus datos o crea uno nuevo.</p></aside>}
-    </div>
-    {!locked && !cancelLocked && <ParkingManagementContext actor={actor} establishmentId={establishmentId} onAccessError={onAccessError} />}
+    <section aria-label="Bloques del establecimiento" aria-busy={query.isFetching}>
+      {denied ? <p role="status">Actualizando el acceso…</p> : query.isPending || query.isFetching ? <p role="status">Cargando bloques…</p>
+        : query.isError ? <><p role="alert" className={shared.error}>{query.error.status === 404 ? "No se ha encontrado el establecimiento." : "No se han podido cargar los bloques."}</p>
+          <button className={workbench.secondary} onClick={() => query.refetch()}>Reintentar bloques</button></>
+          : <><div className={filtersStyle.toolbar}>
+              <div className={shared.field}><label htmlFor="parking-status">Estado</label><select id="parking-status" value={status} onChange={event => setStatus(event.target.value)}>
+                <option value="">Todos</option><option value="active">No cancelados</option><option value="cancelled">Cancelados</option>
+              </select></div>
+              <div className={shared.field}><label htmlFor="parking-period">Periodo</label><select id="parking-period" value={period} onChange={event => { setNow(Date.now()); setPeriod(event.target.value); }}>
+                <option value="">Todos</option><option value="upcoming">Próximos</option><option value="ongoing">En curso</option><option value="ended">Finalizados</option>
+              </select></div>
+              <div className={filtersStyle.create}><button className={workbench.button} disabled={locked} onClick={event => open("new", event)}>Crear nuevo</button></div>
+            </div>
+            {!items.length ? <p>{status || period ? "No hay resultados para estos filtros." : "No hay bloques registrados para este establecimiento."}</p>
+            : <ul className={styles.blocks} aria-label="Bloques del establecimiento">{items.map(block => <li key={block.id}>
+              <ParkingBlockRow block={block} disabled={locked} onSelect={event => open(block.id, event)} />
+            </li>)}</ul>}
+          </>}
+    </section>
+    {!locked && actor.administrativeRole !== "establishment_manager" && <ParkingManagementContext actor={actor} establishmentId={establishmentId} onAccessError={onAccessError} />}
+    {dialog}
   </div>;
 }

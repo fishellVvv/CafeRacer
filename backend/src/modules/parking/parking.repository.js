@@ -62,9 +62,9 @@ export async function insertParkingBlock(client, establishmentId, data) {
 }
 
 export async function updateParkingBlock(client, blockId, data) {
-  await client.query(`UPDATE public.parking_blocks SET pbl_est_id=$2,pbl_starts_at=$3,
-    pbl_ends_at=$4,pbl_capacity=$5,pbl_credit_cost=$6 WHERE pbl_id=$1`,
-  [blockId, data.establishmentId, data.startsAt, data.endsAt, data.capacity, data.creditCost]);
+  return (await client.query(`UPDATE public.parking_blocks SET pbl_est_id=$2,pbl_starts_at=$3,
+    pbl_ends_at=$4,pbl_capacity=$5,pbl_credit_cost=$6 WHERE pbl_id=$1 AND pbl_ends_at>clock_timestamp() RETURNING pbl_id`,
+  [blockId, data.establishmentId, data.startsAt, data.endsAt, data.capacity, data.creditCost])).rowCount === 1;
 }
 
 export async function listConfirmedParkingReservations(client, blockId, lock = false) {

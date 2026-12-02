@@ -57,6 +57,6 @@ describe("IF-18/IF-23 dates, safe navigation and API-B08 transport", () => {
         { status: 422, headers: { "content-type": "application/problem+json" } })));
     await expect(blockOptions("5", "7", block.id).queryFn({ signal })).rejects.toMatchObject({ uncertain: false });
     await expect(saveBlock("7", block.id, { capacity: 0 }, { signal, csrfToken: "x".repeat(43) })).rejects.toMatchObject({
-      fieldErrors: { capacity: "La capacidad debe ser un entero entre 1 y 2147483647." } });
+      fieldErrors: { capacity: "La capacidad debe ser un número entero mayor que cero." } });
   });
 });

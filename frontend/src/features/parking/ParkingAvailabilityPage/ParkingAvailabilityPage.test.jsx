@@ -38,9 +38,9 @@ function http({ context = session, handle, sessionResponse, csrfResponse } = {})
 const manager = { authenticated: true, user: { ...actor, administrativeRole: "establishment_manager", managedEstablishmentId: "7" } };
 const admin = { authenticated: true, user: { ...actor, administrativeRole: "general_administrator" } };
 async function createForm() {
-  await user.click(await screen.findByRole("button", { name: "Crear bloque", exact: true }));
-  fireEvent.change(screen.getByLabelText("Inicio (Europe/Madrid)"), { target: { value: "2030-06-02T10:00" } });
-  fireEvent.change(screen.getByLabelText("Fin (Europe/Madrid)"), { target: { value: "2030-06-02T11:00" } });
+  await user.click(await screen.findByRole("button", { name: "Crear nuevo", exact: true }));
+  fireEvent.change(screen.getByLabelText("Inicio"), { target: { value: "2030-06-02T10:00" } });
+  fireEvent.change(screen.getByLabelText("Fin"), { target: { value: "2030-06-02T11:00" } });
   await user.type(screen.getByLabelText("Capacidad", { exact: true }), "8");
 }
 beforeEach(() => { client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } }); user = userEvent.setup(); });
@@ -86,6 +86,69 @@ describe("IF-18 / R09F02 consultation and private navigation with controlled HTT
 });
 
 describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
+  it("combines cancellation and time filters across the loaded list without changing order or refetching", async () => {
+    const instant = Date.parse("2030-06-01T09:00:00Z");
+    vi.spyOn(Date, "now").mockReturnValue(instant);
+    const items = [
+      { ...block, id: "14", startsAt: "2030-06-01T10:00:00Z", endsAt: "2030-06-01T11:00:00Z" },
+      { ...block, id: "13", startsAt: "2030-06-01T09:00:00Z", endsAt: "2030-06-01T10:00:00Z", cancelled: true, acceptingReservations: false },
+      { ...block, id: "12", startsAt: "2030-06-01T08:00:00Z", endsAt: "2030-06-01T09:00:00Z", cancelled: true, acceptingReservations: false },
+      { ...block, id: "11", startsAt: "2030-06-01T07:00:00Z", endsAt: "2030-06-01T08:00:00Z" },
+    ];
+    const fetch = http({ context: manager, handle: path => path === api ? Response.json({ items }) : undefined });
+    page(management);
+    const list = await screen.findByRole("list", { name: "Bloques del establecimiento" });
+    const names = () => within(list).getAllByRole("button").map(item => item.getAttribute("aria-label"));
+    expect(names()).toEqual(["Consultar bloque 14", "Consultar bloque 13", "Consultar bloque 12", "Consultar bloque 11"]);
+    expect(screen.getByLabelText("Estado")).toHaveValue("");
+    expect(screen.getByLabelText("Periodo")).toHaveValue("");
+    const reads = fetch.mock.calls.filter(([path]) => path === api).length;
+    await user.selectOptions(screen.getByLabelText("Periodo"), "ongoing");
+    expect(names()).toEqual(["Consultar bloque 13"]);
+    await user.selectOptions(screen.getByLabelText("Estado"), "cancelled");
+    await user.selectOptions(screen.getByLabelText("Periodo"), "ended");
+    expect(names()).toEqual(["Consultar bloque 12"]);
+    await user.selectOptions(screen.getByLabelText("Estado"), "active");
+    expect(names()).toEqual(["Consultar bloque 11"]);
+    await user.selectOptions(screen.getByLabelText("Periodo"), "upcoming");
+    expect(names()).toEqual(["Consultar bloque 14"]);
+    await user.selectOptions(screen.getByLabelText("Estado"), "cancelled");
+    expect(screen.getByText("No hay resultados para estos filtros.")).toBeVisible();
+    expect(fetch.mock.calls.filter(([path]) => path === api)).toHaveLength(reads);
+    expect(screen.getByRole("button", { name: "Crear nuevo" })).toBeVisible();
+  });
+  it("updates the period filter when a block reaches its start", async () => {
+    const now = Date.parse("2030-06-01T07:59:00Z"), clock = vi.spyOn(Date, "now").mockReturnValue(now);
+    const schedule = globalThis.setTimeout, callbacks = [];
+    vi.spyOn(globalThis, "setTimeout").mockImplementation((callback, delay, ...args) => {
+      if (delay === 60000) callbacks.push(callback);
+      return schedule(callback, delay, ...args);
+    });
+    http({ context: manager }); page(management);
+    await screen.findByRole("button", { name: "Consultar bloque 11" });
+    await user.selectOptions(screen.getByLabelText("Periodo"), "upcoming");
+    expect(screen.getByRole("button", { name: "Consultar bloque 11" })).toBeVisible();
+    expect(callbacks.length).toBeGreaterThan(0);
+    clock.mockReturnValue(Date.parse(block.startsAt));
+    act(() => callbacks.forEach(callback => callback()));
+    expect(screen.getByText("No hay resultados para estos filtros.")).toBeVisible();
+  });
+  it("shows cancelled blocks in the full list and opens and closes their detail in a modal", async () => {
+    const cancelled = { ...block, cancelled: true, acceptingReservations: false };
+    http({ context: manager, handle: path => path === api ? Response.json({ items: [cancelled] })
+      : path === api + "/11" ? Response.json(cancelled) : undefined });
+    page(management);
+    const row = await screen.findByRole("button", { name: "Consultar bloque 11" });
+    expect(row).toHaveTextContent("Bloque 011 · Cancelado");
+    expect(within(row).getByRole("progressbar", { name: "Ocupación: 0 de 4 plazas" })).toBeVisible();
+    await user.click(row);
+    const dialog = await screen.findByRole("dialog", { name: "Bloque de aparcamiento 011" });
+    expect(await within(dialog).findByText("Cancelado")).toBeVisible();
+    expect(within(dialog).getByLabelText("Capacidad")).toBeDisabled();
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    expect(screen.queryByRole("dialog", { name: "Bloque de aparcamiento 011" })).not.toBeInTheDocument();
+    expect(row).toHaveFocus();
+  });
   it.each([manager, admin])("shows the seven management sections for $user.administrativeRole", async context => {
     http({ context }); page(management);
     const nav = within(await screen.findByRole("navigation", { name: "Gestión del establecimiento" }));
@@ -97,14 +160,49 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
     ]);
     expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", management);
     expect(screen.queryByRole("navigation", { name: "Navegación de gestión de aparcamiento" })).not.toBeInTheDocument();
-    expect(await screen.findByRole("link", { name: "Disponibilidad del establecimiento" })).toHaveAttribute("href", "/aparcamiento?establecimiento=7");
-    expect(await screen.findByRole("button", { name: "Crear bloque", exact: true })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Disponibilidad del establecimiento" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Crear nuevo", exact: true })).toBeVisible();
   });
   it.each([session, { authenticated: true, user: { ...manager.user, managedEstablishmentId: "8" } }])("denies a session outside the authorized establishment", async context => {
     const fetch = http({ context }); page(management);
     expect(await screen.findByRole("alert")).toHaveTextContent("Acceso denegado");
     expect(screen.queryByRole("navigation", { name: "Gestión del establecimiento" })).not.toBeInTheDocument();
     expect(fetch.mock.calls.some(([path]) => path.includes("parking-blocks"))).toBe(false);
+  });
+  it("locks protected fields and validates changed capacity with confirmed reservations", async () => {
+    const reserved = { ...block, availablePlaces: 1 };
+    http({ context: admin, handle: path => path === api + "/11" ? Response.json(reserved) : undefined });
+    page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
+    const capacity = await screen.findByLabelText("Capacidad", { exact: true });
+    expect(screen.getByLabelText("Inicio", { exact: true })).toBeDisabled();
+    expect(screen.getByLabelText("Fin", { exact: true })).toBeDisabled();
+    expect(screen.getByLabelText("Coste en créditos")).toBeDisabled();
+    expect(screen.getByLabelText("Establecimiento de destino")).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+    await user.clear(capacity); await user.type(capacity, "2");
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(screen.getByText(/inferior a 3 plazas confirmadas/)).toBeVisible();
+    await user.clear(capacity); await user.type(capacity, "3");
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeEnabled();
+  });
+  it("shows validation only after saving and updates errors as fields are corrected", async () => {
+    const fetch = http({ context: manager }); page(management);
+    await user.click(await screen.findByRole("button", { name: "Crear nuevo", exact: true }));
+    expect(screen.queryByText("Introduce una fecha y hora de inicio válidas.")).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("Capacidad", { exact: true }), "0");
+    expect(screen.queryByText("La capacidad debe ser un número entero mayor que cero.")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(screen.getByText("Introduce una fecha y hora de inicio válidas.")).toBeVisible();
+    expect(screen.getByText("Introduce una fecha y hora de fin posteriores al inicio.")).toBeVisible();
+    expect(screen.getByText("La capacidad debe ser un número entero mayor que cero.")).toBeVisible();
+    await user.clear(screen.getByLabelText("Capacidad", { exact: true }));
+    await user.type(screen.getByLabelText("Capacidad", { exact: true }), "2147483648");
+    expect(screen.getByText("El valor máximo es 2147483647.")).toBeVisible();
+    await user.clear(screen.getByLabelText("Capacidad", { exact: true }));
+    await user.type(screen.getByLabelText("Capacidad", { exact: true }), "8");
+    expect(screen.queryByText("El valor máximo es 2147483647.")).not.toBeInTheDocument();
+    expect(fetch.mock.calls.some(([, options]) => options?.method === "POST")).toBe(false);
   });
   it("creates with Madrid instants and CSRF, then edits with only changed fields and no manager reassignment", async () => {
     let items = [block], created;
@@ -120,16 +218,16 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
       }
     } });
     page(management); await createForm();
-    await user.click(screen.getByRole("button", { name: "Guardar bloque" }));
-    await screen.findByRole("heading", { name: "Detalle del bloque 22" });
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(await screen.findByRole("button", { name: "Consultar bloque 22" }));
+    await screen.findByLabelText("Capacidad", { exact: true });
     const post = fetch.mock.calls.find(([path, options]) => path === api && options?.method === "POST");
     expect(JSON.parse(post[1].body)).toEqual({ startsAt: "2030-06-02T08:00:00Z", endsAt: "2030-06-02T09:00:00Z", capacity: 8, creditCost: 0 });
     expect(post[1].headers["X-CSRF-Token"]).toBe(token);
-    await user.click(screen.getByRole("button", { name: "Editar bloque" }));
     expect(screen.queryByLabelText("Establecimiento de destino")).not.toBeInTheDocument();
     await user.clear(screen.getByLabelText("Capacidad", { exact: true })); await user.type(screen.getByLabelText("Capacidad", { exact: true }), "9");
-    await user.click(screen.getByRole("button", { name: "Guardar bloque" }));
-    await screen.findByRole("heading", { name: "Detalle del bloque 22" });
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Bloque de aparcamiento 022" })).not.toBeInTheDocument());
     expect(JSON.parse(fetch.mock.calls.find(([path, options]) => path === api + "/22" && options?.method === "PATCH")[1].body)).toEqual({ capacity: 9 });
   });
 
@@ -138,11 +236,11 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
     const fetch = http({ context: manager, handle: (path, options) => path === api + "/11"
       ? Response.json(options?.method === "PATCH" ? { ...precise, capacity: 5, availablePlaces: 5 } : precise) : undefined });
     page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
-    await user.click(await screen.findByRole("button", { name: "Editar bloque" }));
-    expect(screen.getByLabelText("Inicio (Europe/Madrid)")).not.toHaveValue("");
+    await screen.findByLabelText("Capacidad", { exact: true });
+    expect(screen.getByLabelText("Inicio")).not.toHaveValue("");
     await user.clear(screen.getByLabelText("Capacidad", { exact: true })); await user.type(screen.getByLabelText("Capacidad", { exact: true }), "5");
-    await user.click(screen.getByRole("button", { name: "Guardar bloque" }));
-    await screen.findByRole("heading", { name: "Detalle del bloque 11" });
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Bloque de aparcamiento 011" })).not.toBeInTheDocument());
     expect(JSON.parse(fetch.mock.calls.find(([path, options]) => path === api + "/11" && options?.method === "PATCH")[1].body)).toEqual({ capacity: 5 });
   });
   it("reassigns only as administrator, navigates to the destination and allows inactive management contexts", async () => {
@@ -154,25 +252,25 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
       if (path === api) return Response.json({ items: moved ? [] : [block] });
     } });
     page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
-    await user.click(await screen.findByRole("button", { name: "Editar bloque" }));
+    await screen.findByLabelText("Capacidad", { exact: true });
     await user.selectOptions(await screen.findByLabelText("Establecimiento de destino"), "8");
-    await user.click(screen.getByRole("button", { name: "Guardar bloque" }));
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
     await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/gestion/establecimientos/8/aparcamiento"));
     expect(JSON.parse(fetch.mock.calls.find(([path, options]) => path === api + "/11" && options?.method === "PATCH")[1].body)).toEqual({ establishmentId: "8" });
-    expect(await screen.findByRole("heading", { name: "Detalle del bloque 11" })).toBeVisible();
+    expect(await screen.findByRole("button", { name: "Consultar bloque 11" })).toBeVisible();
   });
   it("preserves inputs after overlap conflicts, requires a DST occurrence and rejects nonexistent hours before sending", async () => {
     const fetch = http({ context: manager, handle: (path, options) => path === api && options?.method === "POST" ? problem(409) : undefined });
     page(management); await createForm();
-    fireEvent.change(screen.getByLabelText("Inicio (Europe/Madrid)"), { target: { value: "2026-03-29T02:30" } });
-    await user.click(screen.getByRole("button", { name: "Guardar bloque" }));
-    expect(screen.getByText(/no existe en Europe\/Madrid/u)).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Inicio"), { target: { value: "2026-03-29T02:30" } });
+    expect(screen.queryByText("Introduce una fecha y hora de inicio válidas.")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(screen.getByText("Introduce una fecha y hora de inicio válidas.")).toBeVisible();
     expect(fetch.mock.calls.some(([, options]) => options?.method === "POST")).toBe(false);
-    fireEvent.change(screen.getByLabelText("Inicio (Europe/Madrid)"), { target: { value: "2026-10-25T02:30" } });
-    await user.click(screen.getByRole("button", { name: "Guardar bloque" }));
+    fireEvent.change(screen.getByLabelText("Inicio"), { target: { value: "2026-10-25T02:30" } });
     expect(screen.getByText("Esta hora se repite. Selecciona su desplazamiento UTC.")).toBeVisible();
     await user.selectOptions(screen.getByLabelText("Ocurrencia de inicio"), "2026-10-25T01:30:00Z");
-    await user.click(screen.getByRole("button", { name: "Guardar bloque" }));
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
     expect(await screen.findByText(/No se puede guardar: la franja se solapa/u)).toBeVisible();
     expect(screen.getByLabelText("Capacidad", { exact: true })).toHaveValue("8");
   });
@@ -180,9 +278,9 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
     const fetch = http({ context: manager, handle: (path, options) => {
       if (path === api && options?.method === "POST") throw new TypeError("Connection lost");
     } });
-    page(management); await createForm(); await user.click(screen.getByRole("button", { name: "Guardar bloque" }));
+    page(management); await createForm(); await user.click(screen.getByRole("button", { name: "Guardar" }));
     expect(await screen.findByText(/No se ha podido confirmar el guardado/u)).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Guardar bloque" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Guardar" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Consultar estado actual" }));
     expect(await screen.findByText(/Consulta el listado y el detalle antes/u)).toBeVisible();
     expect(fetch.mock.calls.filter(([path, options]) => path === api && options?.method === "POST")).toHaveLength(1);
@@ -190,8 +288,49 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
   it("keeps cancelled block details read-only", async () => {
     http({ context: manager, handle: path => path === api + "/11" ? Response.json({ ...block, cancelled: true, acceptingReservations: false }) : undefined });
     page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
-    expect(await screen.findByText(/Este bloque está cancelado y conserva su historial/u)).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Editar bloque" })).not.toBeInTheDocument();
+    expect(await screen.findByLabelText("Capacidad", { exact: true })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Guardar" })).not.toBeInTheDocument();
+  });
+  it.each([manager, admin])("shows a block as read-only at its end for $user.administrativeRole", async context => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse(block.endsAt));
+    http({ context }); page(management);
+    await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
+    expect(await screen.findByText("Finalizado")).toBeVisible();
+    for (const label of ["Inicio", "Fin", "Capacidad", "Coste en créditos"]) expect(screen.getByLabelText(label, { exact: true })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Guardar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancelar", exact: true })).not.toBeInTheDocument();
+    expect(within(screen.getByRole("dialog", { name: "Bloque de aparcamiento 011" })).getByRole("progressbar", { name: "Ocupación: 0 de 4 plazas" })).toBeVisible();
+  });
+  it("switches to read-only when the open block reaches its end", async () => {
+    const now = Date.parse("2030-06-01T08:59:00Z"), clock = vi.spyOn(Date, "now").mockReturnValue(now);
+    const schedule = globalThis.setTimeout, callbacks = [];
+    vi.spyOn(globalThis, "setTimeout").mockImplementation((callback, delay, ...args) => {
+      if (delay === 60000) callbacks.push(callback);
+      return schedule(callback, delay, ...args);
+    });
+    http({ context: manager }); page(management);
+    await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
+    const capacity = await screen.findByLabelText("Capacidad", { exact: true });
+    expect(capacity).toBeEnabled();
+    await user.clear(capacity); await user.type(capacity, "5");
+    expect(callbacks.length).toBeGreaterThan(0);
+    clock.mockReturnValue(Date.parse(block.endsAt));
+    act(() => callbacks.forEach(callback => callback()));
+    expect(screen.getByText("Finalizado")).toBeVisible();
+    expect(screen.getByLabelText("Capacidad", { exact: true })).toBeDisabled();
+    expect(screen.getByLabelText("Capacidad", { exact: true })).toHaveValue("4");
+    expect(screen.queryByRole("button", { name: "Guardar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancelar", exact: true })).not.toBeInTheDocument();
+  });
+  it("explains a conflict when the server rejects an edit after the block has ended", async () => {
+    const fetch = http({ context: manager, handle: (path, options) => path === api + "/11" && options?.method === "PATCH" ? problem(409) : undefined });
+    page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
+    const capacity = await screen.findByLabelText("Capacidad", { exact: true });
+    await user.clear(capacity); await user.type(capacity, "5");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("finalizado");
+    expect(fetch.mock.calls.filter(([path, options]) => path === api + "/11" && options?.method === "PATCH")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Consultar estado actual" })).toBeVisible();
   });
   it("requires explicit confirmation and updates the cancelled block without a duplicate POST", async () => {
     let current = block, resolve;
@@ -202,17 +341,17 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
       if (path === api + "/11") return Response.json(current);
     } });
     page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
-    await user.click(await screen.findByRole("button", { name: "Cancelar bloque" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent("irreversible");
+    await user.click(await screen.findByRole("button", { name: "Cancelar", exact: true }));
+    expect(screen.getByRole("dialog", { name: "Confirmar cancelación del bloque" })).toHaveTextContent("irreversible");
     expect(fetch.mock.calls.filter(([path]) => path.endsWith("/cancel"))).toHaveLength(0);
     await user.click(screen.getByRole("button", { name: "Confirmar cancelación" }));
     expect(await screen.findByText("Cancelando el bloque…")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Editar bloque" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Crear bloque" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Crear nuevo" })).toBeDisabled();
     await act(async () => resolve());
-    expect(await screen.findByText(/Este bloque está cancelado y conserva su historial/u)).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Cancelar bloque" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Editar bloque" })).not.toBeInTheDocument();
+    expect(await screen.findByLabelText("Capacidad", { exact: true })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Cancelar", exact: true })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Guardar" })).not.toBeInTheDocument();
     const writes = fetch.mock.calls.filter(([path]) => path.endsWith("/cancel"));
     expect(writes).toHaveLength(1); expect(writes[0][1].headers["X-CSRF-Token"]).toBe(token); expect(writes[0][1].body).toBeUndefined();
     expect(invalidations).toHaveBeenCalledWith({ queryKey: parkingKey(actor.id) });
@@ -224,10 +363,10 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
       if (path === api + "/11/cancel" && options?.method === "POST") throw new TypeError("lost response");
     } });
     page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
-    await user.click(await screen.findByRole("button", { name: "Cancelar bloque" }));
+    await user.click(await screen.findByRole("button", { name: "Cancelar", exact: true }));
     await user.click(screen.getByRole("button", { name: "Confirmar cancelación" }));
     expect(await screen.findByText(/El resultado es incierto/u)).toBeVisible();
-    expect(screen.getByRole("button", { name: "Crear bloque" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Crear nuevo" })).toBeDisabled();
     await user.click(within(screen.getByRole("navigation", { name: "Gestión del establecimiento" })).getByRole("link", { name: "Información" }));
     expect(await screen.findByRole("dialog", { name: "Operación pendiente" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Continuar aquí" }));
@@ -240,14 +379,14 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
     const ended = { ...block, startsAt: "2020-01-01T08:00:00Z", endsAt: "2020-01-01T09:00:00Z", acceptingReservations: false };
     http({ context: manager, handle: path => path === api + "/11" ? Response.json(ended) : undefined });
     page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
-    await screen.findByRole("heading", { name: "Detalle del bloque 11" });
-    expect(screen.queryByRole("button", { name: "Cancelar bloque" })).not.toBeInTheDocument();
+    await screen.findByRole("heading", { name: "Bloque de aparcamiento 011" });
+    expect(screen.queryByRole("button", { name: "Cancelar", exact: true })).not.toBeInTheDocument();
   });
 
   it("requires an updated detail after a concurrent conflict", async () => {
     const fetch = http({ context: manager, handle: (path, options) => path === api + "/11/cancel" && options?.method === "POST" ? problem(409) : undefined });
     page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
-    await user.click(await screen.findByRole("button", { name: "Cancelar bloque" }));
+    await user.click(await screen.findByRole("button", { name: "Cancelar", exact: true }));
     await user.click(screen.getByRole("button", { name: "Confirmar cancelación" }));
     expect(await screen.findByText(/El bloque ha cambiado o ha finalizado/u)).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Comprobar estado del bloque" }));
@@ -257,9 +396,9 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
   it.each([401, 403])("clears private data when cancellation loses access (%s)", async status => {
     const fetch = http({ context: manager, handle: (path, options) => path === api + "/11/cancel" && options?.method === "POST" ? problem(status) : undefined });
     page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
-    await user.click(await screen.findByRole("button", { name: "Cancelar bloque" }));
+    await user.click(await screen.findByRole("button", { name: "Cancelar", exact: true }));
     await user.click(screen.getByRole("button", { name: "Confirmar cancelación" }));
-    await waitFor(() => expect(screen.queryByRole("heading", { name: "Detalle del bloque 11" })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Bloque de aparcamiento 011" })).not.toBeInTheDocument());
     await waitFor(() => expect(client.getQueryCache().findAll({ queryKey: parkingKey(actor.id) })).toHaveLength(0));
     expect(fetch.mock.calls.filter(([path]) => path.endsWith("/cancel"))).toHaveLength(1);
   });
@@ -271,26 +410,26 @@ describe("IF-23 / R09F03–F04 management with controlled HTTP", () => {
       if (path === api + "/11" && ++reads === 2) return problem(503);
     } });
     page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
-    await user.click(await screen.findByRole("button", { name: "Cancelar bloque" }));
+    await user.click(await screen.findByRole("button", { name: "Cancelar", exact: true }));
     await user.click(screen.getByRole("button", { name: "Confirmar cancelación" }));
     expect(await screen.findByText(/El resultado es incierto/u)).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Comprobar estado del bloque" }));
     expect(await screen.findByText(/No se ha podido comprobar el estado/u)).toBeVisible();
-    expect(screen.getByRole("button", { name: "Crear bloque" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Editar bloque" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Crear nuevo" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
     await user.click(within(screen.getByRole("navigation", { name: "Gestión del establecimiento" })).getByRole("link", { name: "Información" }));
     expect(await screen.findByRole("dialog", { name: "Operación pendiente" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Continuar aquí" }));
     await user.click(screen.getByRole("button", { name: "Comprobar estado del bloque" }));
     expect(await screen.findByText(/La consulta muestra el bloque sin cancelar/u)).toBeVisible();
-    expect(screen.getByRole("button", { name: "Crear bloque" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Crear nuevo" })).toBeEnabled();
     expect(fetch.mock.calls.filter(([path]) => path === api + "/11/cancel")).toHaveLength(1);
   });
   it("does not submit if the session changes while CSRF is being obtained", async () => {
     let resolveCsrf;
     const fetch = http({ context: manager, csrfResponse: () => new Promise(resolve => { resolveCsrf = resolve; }) });
     page(management); await user.click(await screen.findByRole("button", { name: "Consultar bloque 11" }));
-    await user.click(await screen.findByRole("button", { name: "Cancelar bloque" }));
+    await user.click(await screen.findByRole("button", { name: "Cancelar", exact: true }));
     await user.click(screen.getByRole("button", { name: "Confirmar cancelación" }));
     await waitFor(() => expect(resolveCsrf).toBeTypeOf("function"));
     await act(async () => { client.setQueryData(sessionKey, { authenticated: true, user: { ...manager.user, id: "6" } }); });

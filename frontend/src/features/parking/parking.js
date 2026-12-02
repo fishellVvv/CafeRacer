@@ -6,8 +6,8 @@ const policy = { meta: { private: true }, staleTime: 0, gcTime: 0, retry: false,
 const base = id => `/api/v1/establishments/${id}/parking-blocks`;
 const integer = value => Number.isInteger(value) && value >= 0 && value <= 2147483647;
 const instant = value => typeof value === "string" && value.endsWith("Z") && Number.isFinite(Date.parse(value));
-export const parkingMessages = { startsAt: "Introduce un inicio válido en Europe/Madrid.", endsAt: "Introduce un fin posterior al inicio en Europe/Madrid.",
-  capacity: "La capacidad debe ser un entero entre 1 y 2147483647.", creditCost: "El coste debe ser un entero entre 0 y 2147483647.",
+export const parkingMessages = { startsAt: "Introduce una fecha y hora de inicio válidas.", endsAt: "Introduce una fecha y hora de fin posteriores al inicio.",
+  capacity: "La capacidad debe ser un número entero mayor que cero.", creditCost: "El coste debe ser un número entero mayor o igual que cero.",
   establishmentId: "Selecciona un establecimiento de destino válido." };
 
 export function isParkingBlock(block) {

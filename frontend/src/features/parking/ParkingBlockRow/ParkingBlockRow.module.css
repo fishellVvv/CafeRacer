@@ -1,0 +1,22 @@
+.row { composes: activityRow from '../../management/EstablishmentDashboardPage/EstablishmentDashboardPage.module.css'; inline-size: 100%; font: inherit; text-align: start; cursor: pointer; }
+.row:disabled { cursor: not-allowed; opacity: .6; }
+.identifier { composes: secondary from '../../admin/AdminDashboardPage/AdminDashboardPage.module.css'; text-align: end; }
+.finished.finished { color: var(--color-text-secondary); border-color: color-mix(in srgb, var(--color-border) 70%, var(--color-body)); background-color: color-mix(in srgb, var(--color-body) 85%, var(--color-background)); }
+.finished > :nth-child(3), .finished .identifier { color: var(--color-text-tertiary); }
+.finished [role="progressbar"] { opacity: .75; }
+.finished.finished:hover { border-color: var(--color-accent); }
+@media (max-width: 63.999rem) {
+  .row.row { grid-template-columns: minmax(0, 1fr) 12ch; align-items: center; gap: var(--space-4) var(--space-8); }
+  .row > :nth-child(1) { grid-area: 1 / 1; }
+  .row > :nth-child(2) { grid-area: 2 / 1; flex-wrap: nowrap; }
+  .row > :nth-child(2) [role="progressbar"] { flex: 1 1 0; min-inline-size: 0; }
+  .row > :nth-child(3) { grid-area: 2 / 2; overflow: hidden; text-align: end; text-overflow: ellipsis; white-space: nowrap; }
+  .row > :nth-child(4) { grid-area: 1 / 2; }
+}
+@media (min-width: 64rem) {
+  .row.row { grid-template-columns: 16rem calc(7ch + var(--space-8) + 120px) minmax(0, 1fr) 11rem; }
+  .row > :nth-child(1), .row > :nth-child(3) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row > :nth-child(2) { flex-wrap: nowrap; }
+  .row > :nth-child(2) [role="progressbar"] { flex: 0 0 120px; }
+  .identifier { white-space: nowrap; }
+}
