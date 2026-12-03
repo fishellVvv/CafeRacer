@@ -259,7 +259,7 @@ El efecto de una cuenta desactivada sobre el acceso a funcionalidades privadas s
 
 Implementar en el backend las operaciones necesarias para que el administrador general pueda consultar las cuentas existentes y acceder a la información necesaria para su administración.
 
-- **R01F05T01P01:** consultar el listado de cuentas como administrador y comprobar que se recuperan las cuentas existentes
+- **R01F05T01P01:** consultar el listado de cuentas como administrador y comprobar que la paginación y los filtros combinables funcionan conforme a [API-69](api/b02_usuarios_autenticacion_y_seguridad.md#api-69--listado-administrativo-de-usuarios)
 - **R01F05T01P02:** consultar una cuenta concreta y comprobar que se obtiene la información necesaria para su administración
 
 ##### R01F05T02 · Implementar la activación y desactivación de cuentas

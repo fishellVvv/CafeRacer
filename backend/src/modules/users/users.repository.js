@@ -29,10 +29,25 @@ export async function findSessionUser(id) {
 const adminUserColumns = `usr_id, usr_name, usr_last_name, usr_phone, usr_email,
   usr_active, usr_administrative_role, usr_est_managed_id`;
 
-export async function findAdminUsers({ page, pageSize }) {
+export async function findAdminUsers({ page, pageSize, search, role, status }) {
   const offset = (BigInt(page - 1) * BigInt(pageSize)).toString();
+  const params = [pageSize + 1, offset];
+  const filters = [];
+  if (search !== undefined) {
+    // strpos treats percent signs, underscores and backslashes as literal text.
+    const term = `lower($${params.push(search)}::text)`;
+    filters.push(`(strpos(lower(usr_name), ${term}) > 0
+      OR strpos(lower(usr_last_name), ${term}) > 0
+      OR strpos(lower(usr_name || ' ' || usr_last_name), ${term}) > 0
+      OR strpos(lower(usr_email), ${term}) > 0)`);
+  }
+  if (role === "none") filters.push("usr_administrative_role IS NULL");
+  else if (role !== undefined) filters.push(`usr_administrative_role = $${params.push(role)}`);
+  if (status !== undefined) filters.push(`usr_active = $${params.push(status === "active")}`);
+  const where = filters.length ? `WHERE ${filters.join(" AND ")}` : "";
   const { rows } = await pool.query(`SELECT ${adminUserColumns} FROM public.users
-    ORDER BY usr_id ASC LIMIT $1 OFFSET $2`, [pageSize + 1, offset]);
+    ${where}
+    ORDER BY usr_id ASC LIMIT $1 OFFSET $2`, params);
   return rows;
 }
 

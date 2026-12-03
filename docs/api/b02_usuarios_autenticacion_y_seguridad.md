@@ -272,7 +272,13 @@ No incluirá contraseñas, hashes, tokens ni información de membresía o crédi
 
 Admitirá `page` y `pageSize` según API-41: página inicial `1`, valores predeterminados `page=1` y `pageSize=20`, y tamaño máximo `pageSize=100`. Se mantienen sus validaciones de enteros positivos. El orden será determinista por `id` ascendente.
 
-Este contrato inicial no admitirá filtros ni búsqueda configurable adicionales. La ordenación queda fijada por el contrato, sin añadir parámetros arbitrarios de consulta.
+Admitirá tres filtros opcionales y combinables, evaluados antes de paginar:
+
+- `search`: coincidencia parcial en el nombre, los apellidos, el nombre completo o el correo electrónico, sin distinguir mayúsculas y minúsculas. Se descartan los espacios exteriores. Los caracteres especiales se interpretan literalmente, incluidos `%`, `_` y la barra inversa.
+- `role`: `none` para cuentas sin rol administrativo, `establishment_manager` o `general_administrator`.
+- `status`: `active` o `inactive`.
+
+Omitir un parámetro deja sin aplicar su filtro. Se rechazarán con `400 Bad Request` los parámetros desconocidos, repetidos o con valores no válidos, incluida la búsqueda vacía, formada solo por espacios o con el carácter nulo. La ordenación permanece fija. Los filtros no se devuelven en `pagination`, que conserva únicamente `page`, `pageSize` y `hasNextPage`.
 
 ### API-70 · Detalle administrativo de usuario
 
@@ -1372,7 +1378,7 @@ Los datos se prepararán y restablecerán de forma reproducible en los entornos 
 | CSRF y origen | Token válido, ausente, incorrecto y de otra sesión en las mutaciones aprobadas; comprobación de origen y defensas de AT-19. Rechazar antes de efectos funcionales sin revelar el token esperado; no excluir registro, login o logout. |
 | Recuperación | Expiración o rechazo CSRF: limpiar datos no autorizados, recuperar contexto o token de forma controlada y exigir nueva solicitud expresa. Una respuesta perdida no permite asumir ausencia de efectos ni repetir automáticamente una mutación sensible. |
 | Perfil y credenciales | Consultar y editar solo datos propios; PATCH parcial no vacío, sin null ni campos ajenos. Cambio de correo y contraseña verifica contraseña actual, formato, unicidad o política correspondiente e invalida sesiones; sin recuperación de contraseña olvidada confirmada. |
-| Administración | Administrador activo autorizado; visitante, usuario o gestor rechazados. AdminUser exacto, paginación y orden numérico por id, valores inválidos y recurso inexistente. Roles y asignaciones D04; un gestor sin local no ejerce gestión y la asignación no cambia la pertenencia de recursos. |
+| Administración | Administrador activo autorizado; visitante, usuario o gestor rechazados. AdminUser exacto, paginación y orden numérico por id. Filtros combinables de API-69 antes de paginar, búsqueda literal sin distinguir mayúsculas, cuentas sin rol y ambos estados; valores inválidos y recurso inexistente. Roles y asignaciones D04; un gestor sin local no ejerce gestión y la asignación no cambia la pertenencia de recursos. |
 | Desactivación y dependencias | Cuenta sin reservas y cuenta con reservas futuras confirmadas, incluidas gratuitas y con créditos. Conservar históricos, devolver consumos reales sin duplicarlos y coordinar nuevas reservas. Fallo en cancelación, reintegro o auditoría: reversión conjunta. Se verificará con API-B04/B09/B12 implementados; no se atribuye cobertura completa ahora. |
 | Protección administrativa | Único administrador A: desactivación propia y retirada o sustitución propia del rol rechazadas. A y B activos: actuación válida de A sobre B conserva al menos A. Desactivaciones mutuas o retirada de roles concurrentes, también combinadas: nunca cero administradores activos. Un rechazo no produce cambios parciales, invalidación indebida ni auditoría de éxito. Perfil ordinario y contraseña personales siguen autorizados. |
 | Limitación y datos sensibles | Límites de registro y login por origen y destino conforme al mecanismo futuro; 429 seguro sin enumeración. Cache-Control: no-store en sesión, CSRF, perfil y administración. Ausencia de credenciales, hashes, cookies o IDs de sesión, tokens y secretos en logs y auditoría; respuestas tardías no reponen datos de otra identidad. |

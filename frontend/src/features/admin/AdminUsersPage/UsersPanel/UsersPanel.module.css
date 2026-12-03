@@ -1,0 +1,22 @@
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.results .list { gap: var(--space-8); }
+.results > nav { margin-block-start: var(--space-12); }
+.list .row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr) 5rem;
+  align-items: center;
+  text-align: start;
+}
+.list .row > :last-child { text-align: end; }
+.active { color: var(--color-success-text); }
+.inactive { color: var(--color-text-secondary); }
+.details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); }
+.details dd { margin: 0; overflow-wrap: anywhere; }
+.meta { color: var(--color-text-secondary); }
+.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16); }
+.destructive { composes: destructive from '../../../parking/ParkingManagementPage/ManagementPanel/BlockForm/BlockForm.module.css'; margin: 0; }
+@container (max-width: 40rem) {
+  .list .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .list .row > :first-child { grid-column: 1 / -1; }
+  .list .row > :last-child { grid-column: 2; }
+}
+@media (max-width: 30rem) { .details { grid-template-columns: minmax(0, 1fr); } }

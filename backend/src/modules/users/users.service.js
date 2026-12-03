@@ -21,10 +21,11 @@ export class AccountAlreadyActiveError extends Error {}
 export class AccountAlreadyInactiveError extends Error {}
 class AccountRootsChanged extends Error {}
 
-export async function listUsers(pagination) {
-  const rows = await findAdminUsers(pagination);
-  return { items: rows.slice(0, pagination.pageSize).map(toAdminUser),
-    pagination: { ...pagination, hasNextPage: rows.length > pagination.pageSize } };
+export async function listUsers(query) {
+  const { page, pageSize } = query;
+  const rows = await findAdminUsers(query);
+  return { items: rows.slice(0, pageSize).map(toAdminUser),
+    pagination: { page, pageSize, hasNextPage: rows.length > pageSize } };
 }
 
 export async function getUser(id) {

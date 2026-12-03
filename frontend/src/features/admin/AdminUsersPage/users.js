@@ -4,7 +4,10 @@ export const roleLabels = { "": "Sin rol administrativo", establishment_manager:
 export const administrationMessages = { administrativeRole: "Selecciona un rol administrativo válido.",
   managedEstablishmentId: "Introduce un identificador decimal válido de un establecimiento existente, o deja el campo vacío." };
 export const usersKey = actorId => ["private", "adminUsers", actorId];
-export const listKey = (actorId, page) => [...usersKey(actorId), "list", page];
+export const listsKey = actorId => [...usersKey(actorId), "list"];
+export const listKey = (actorId, page, filters = {}) => Object.keys(filters).length
+  ? [...listsKey(actorId), page, filters]
+  : [...listsKey(actorId), page];
 export const detailKey = (actorId, id) => [...usersKey(actorId), "detail", id];
 const queryPolicy = { meta: { private: true }, staleTime: Infinity, gcTime: 0, retry: false,
   refetchOnMount: "always", refetchOnWindowFocus: false, refetchOnReconnect: false, refetchInterval: false };
@@ -24,8 +27,9 @@ export function validateAdministration(values) {
   return errors;
 }
 
-async function getUsers(page, { signal }) {
-  const { status, data } = await authJson(`/api/v1/admin/users?page=${page}&pageSize=20`, { signal, headers: { Accept: "application/json" } });
+async function getUsers(page, filters, { signal }) {
+  const params = new URLSearchParams({ page, pageSize: 20, ...filters });
+  const { status, data } = await authJson(`/api/v1/admin/users?${params}`, { signal, headers: { Accept: "application/json" } });
   signal.throwIfAborted();
   if (status !== 200 || !isObject(data) || Object.keys(data).sort().join(",") !== "items,pagination" ||
     !Array.isArray(data.items) || data.items.length > 20 || !data.items.every(isAdminUser) || !isObject(data.pagination) ||
@@ -41,7 +45,9 @@ export async function getUser(id, { signal }) {
   return data;
 }
 
-export const listOptions = (actorId, page) => ({ ...queryPolicy, queryKey: listKey(actorId, page), queryFn: context => getUsers(page, context) });
+export const listOptions = (actorId, page, filters = {}) => ({
+  ...queryPolicy, queryKey: listKey(actorId, page, filters), queryFn: context => getUsers(page, filters, context),
+});
 export const detailOptions = (actorId, id) => ({ ...queryPolicy, queryKey: detailKey(actorId, id), queryFn: context => getUser(id, context) });
 
 export async function updateAdministration(id, changes, { csrfToken, signal }) {

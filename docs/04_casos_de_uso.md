@@ -2488,7 +2488,7 @@ Incluye la asignación, modificación y retirada del rol administrativo de cada 
 #### CU-24 · Flujo principal
 
 1. El administrador accede a la gestión de usuarios.
-2. El sistema presenta el listado de cuentas y permite consultar su información administrativa.
+2. El sistema presenta el listado paginado de cuentas y permite combinar la búsqueda por nombre, apellidos o correo electrónico con los filtros de rol administrativo y estado, según [API-69](api/b02_usuarios_autenticacion_y_seguridad.md#api-69--listado-administrativo-de-usuarios).
 3. El administrador selecciona una cuenta.
 4. El sistema muestra su estado, su rol administrativo si lo tiene y el establecimiento asignado si corresponde a un gestor.
 5. El administrador selecciona una operación de gestión.

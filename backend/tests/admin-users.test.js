@@ -66,9 +66,24 @@ describe("R02F03–06 / API-68–70 administrative reads with controlled SQL and
     expect(query.mock.calls.at(-1)[1]).toEqual([101, "900719925474099000"]);
   });
 
-  it("rejects unknown, repeated, malformed and out-of-range pagination before listing", async () => {
+  it("binds combined filters before pagination and keeps them out of the response metadata", async () => {
+    const search = "Eva%_\\";
+    const response = await agent.get(root).query({ page: 2, pageSize: 5, search: `  ${search}  `, role: "none", status: "inactive" }).expect(200);
+    const [sql, params] = query.mock.calls[1];
+    expect(sql).toMatch(/WHERE \(strpos[\s\S]*usr_administrative_role IS NULL AND usr_active = \$4\s+ORDER BY usr_id ASC LIMIT \$1 OFFSET \$2/u);
+    expect(sql).not.toContain(search);
+    expect(params).toEqual([6, "5", search, false]);
+    expect(response.body.pagination).toEqual({ page: 2, pageSize: 5, hasNextPage: false });
+
+    await agent.get(root).query({ role: "establishment_manager", status: "active" }).expect(200);
+    expect(query.mock.calls.at(-1)[1]).toEqual([21, "0", "establishment_manager", true]);
+  });
+
+  it("rejects unknown, repeated, malformed and out-of-range query parameters before listing", async () => {
     for (const suffix of ["page=0", "page=-1", "page=1.5", "page=1e2", "page=+1", "page=", "page=9007199254740992",
-      "pageSize=0", "pageSize=101", "pageSize=20&pageSize=2", "page=1&page=2", "page[]=1", "search=Eva", "sort=id"]) {
+      "pageSize=0", "pageSize=101", "pageSize=20&pageSize=2", "page=1&page=2", "page[]=1", "sort=id",
+      "search=", "search=%20", "search=%00", "search=Eva&search=Ana", "search[]=Eva", "role=", "role=admin",
+      "role=none&role=general_administrator", "status=", "status=Active", "status=active&status=inactive"]) {
       query.mockClear(); problem(await agent.get(root + "?" + suffix).expect(400));
       expect(query).toHaveBeenCalledOnce();
     }
@@ -85,7 +100,8 @@ describe("R02F03–06 / API-68–70 administrative reads with controlled SQL and
   });
 
   it("denies unauthenticated requests and rejects ordinary users and managers before querying users", async () => {
-    for (const path of [root, root + "/1"]) {
+    const paths = [root, root + "?search=Eva&role=none&status=active", root + "/1"];
+    for (const path of paths) {
       problem(await request(app).get(path).expect(401));
       problem(await request(app).get(path).set("Cookie", "caferacer.sid=tampered").expect(401));
     }
@@ -94,7 +110,7 @@ describe("R02F03–06 / API-68–70 administrative reads with controlled SQL and
       const user = { ...context, administrativeRole: role }; await setContext(user);
       query.mockResolvedValue({ rows: [{ usr_id: user.id, usr_active: true,
         usr_administrative_role: role, usr_est_managed_id: null }] });
-      for (const path of [root, root + "/1"]) problem(await agent.get(path).expect(403));
+      for (const path of paths) problem(await agent.get(path).expect(403));
     }
     expect(query.mock.calls.every(([sql]) => !sql.includes("usr_email"))).toBe(true);
   });

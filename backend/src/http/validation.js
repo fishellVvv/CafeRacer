@@ -17,12 +17,12 @@ export function validateStrictEmptyQuery(req) {
     });
   }
 }
-const paginationSchema = z.strictObject({
+export const paginationSchema = z.strictObject({
   page: positiveInteger.optional().default(1),
   pageSize: positiveInteger.refine(value => value <= 100).optional().default(20),
 });
 
-export function validatePaginationQuery(req) {
+export function validatePaginationQuery(req, schema = paginationSchema) {
   const questionMark = req.originalUrl.indexOf("?");
   const params = new URLSearchParams(questionMark === -1 ? "" : req.originalUrl.slice(questionMark + 1));
   // Preserve repeated values so Zod rejects them instead of choosing one.
@@ -30,12 +30,15 @@ export function validatePaginationQuery(req) {
     const values = params.getAll(key);
     return [key, values.length === 1 ? values[0] : values];
   }));
-  const result = paginationSchema.safeParse(query);
+  const result = schema.safeParse(query);
   if (result.success) return result.data;
-  throw new HttpError(400, "Los parámetros de paginación no son válidos.", {
+  const detail = schema === paginationSchema ? "Los parámetros de paginación no son válidos." : "Los parámetros de consulta no son válidos.";
+  throw new HttpError(400, detail, {
     errors: result.error.issues.flatMap(issue => issue.code === "unrecognized_keys"
       ? issue.keys.map(field => ({ source: "query", field, code: "unknown_field", detail: "Parámetro de consulta no admitido." }))
-      : [{ source: "query", field: issue.path[0], code: "invalid_value", detail: "Se requiere un entero positivo dentro del intervalo admitido." }]),
+      : [{ source: "query", field: issue.path[0], code: "invalid_value",
+        detail: Object.hasOwn(paginationSchema.shape, issue.path[0])
+          ? "Se requiere un entero positivo dentro del intervalo admitido." : "Valor de consulta no válido." }]),
   });
 }
 

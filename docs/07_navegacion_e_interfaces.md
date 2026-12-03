@@ -261,7 +261,9 @@ IF-26 mantiene diferenciadas la configuración estructural y la edición operati
 
 El refinamiento visual de IF-26 presenta búsqueda y filtro de estado sobre el listado completo y abre la consulta y las operaciones en diálogos. En el alta, horarios y servicios iniciales se editan en diálogos secundarios y permanecen en el borrador hasta confirmar la creación. El autor aprueba el diseño; la ejecución de las pruebas adaptadas queda pendiente, como se recoge en la [bitácora](10_bitacora_de_desarrollo.md#refinamiento-visual-de-if-26).
 
-IF-27–IF-32 disponen de una primera adaptación local a los listados, diálogos y estilos compartidos de administración. Su refinamiento visual individual y la ejecución de las pruebas afectadas permanecen pendientes.
+IF-28–IF-32 disponen de una primera adaptación local a los listados, diálogos y estilos compartidos de administración. Su refinamiento visual individual y la ejecución de las pruebas afectadas permanecen pendientes.
+
+IF-27 presenta un listado compacto con búsqueda automática y filtros combinables de rol administrativo y estado. [API-69](api/b02_usuarios_autenticacion_y_seguridad.md#api-69--listado-administrativo-de-usuarios) aplica los filtros sobre toda la colección antes de paginar. Al cambiar un filtro, la interfaz vuelve a la primera página. Cada fila abre una ficha de consulta con el nombre comercial del establecimiento asignado, cuando corresponde. La edición de rol y asignación se realiza en un diálogo independiente y requiere confirmación. La interfaz oculta las acciones sobre la propia cuenta. El refinamiento está implementado y las comprobaciones quedan pendientes de ejecución.
 
 En IF-27, cada cuenta conserva cero o un rol administrativo y cada gestor como máximo un establecimiento asignado. La desactivación de una cuenta impide sus operaciones privadas, cancela sus reservas futuras confirmadas y devuelve los créditos consumidos, conservando los datos e históricos. No se incorpora eliminación física de usuarios ni un sistema de múltiples roles simultáneos.
 

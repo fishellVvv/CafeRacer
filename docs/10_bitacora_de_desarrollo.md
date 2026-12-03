@@ -1033,3 +1033,11 @@ La primera adaptación local de IF-27–IF-32 reutiliza listados, diálogos y co
 El autor comunica una primera ejecución con 228 pruebas superadas y 29 fallidas en dos suites. Tras corregir las pruebas afectadas por los recorridos modales, la segunda ejecución de IF-28 obtiene 35 de 35 pruebas superadas y la comprobación de rutas, GPX y galería obtiene 75 de 75. Estas selecciones pueden solaparse con la primera ejecución y no se suman a ella.
 
 El autor comunica ESLint de frontend y backend sin errores, build correcto con 418 módulos transformados en 1,35 segundos, y Markdownlint y `git diff --check` sin errores. La validación completa mediante CI queda pendiente del próximo push. Las comprobaciones de aplicación comunicadas no se repiten en esta actualización documental.
+
+### Cierre de IF-27 · Administración de usuarios
+
+El autor aprueba el refinamiento visual de IF-27, que alinea las columnas del listado y separa la ficha de consulta, la edición de rol y asignación y su confirmación. La ampliación de [API-69](api/b02_usuarios_autenticacion_y_seguridad.md#api-69--listado-administrativo-de-usuarios) incorpora búsqueda y filtros combinables de rol y estado aplicados en servidor antes de paginar. La consulta conserva la autorización exclusiva del administrador general y se vincula a [CU-24](04_casos_de_uso.md#cu-24--administrar-cuentas-y-roles-de-usuario) y [R01F05T01](03_requisitos_rftp.md#r01f05t01--implementar-la-consulta-administrativa-de-cuentas).
+
+En la primera ejecución comunicada por el autor, frontend obtiene 117 pruebas superadas, 1 fallida y 1 omitida, y backend obtiene 7 superadas y 20 omitidas. El fallo corresponde a la restauración de foco al salir de la confirmación anidada. Se corrige el retorno al botón «Revisar cambios» al cancelar y a «Editar rol y asignación» al guardar. La ejecución final de [AdminUsersPage](../frontend/src/features/admin/AdminUsersPage/AdminUsersPage.test.jsx) obtiene 34 de 34 pruebas superadas en 15,48 segundos.
+
+El autor comunica ESLint sin errores en ambos workspaces, build correcto con 419 módulos transformados en 1,29 segundos y Markdownlint y `git diff --check` sin errores. Las pruebas de aplicación no se repiten en este cierre documental. Quedan pendientes la integración con PostgreSQL y la validación completa mediante CI tras el push.

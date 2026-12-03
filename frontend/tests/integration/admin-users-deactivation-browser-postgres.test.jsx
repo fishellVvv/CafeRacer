@@ -75,12 +75,20 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-27 deact
     try {
       await enter(target,"target","/cuenta"); await enter(admin,"admin","/admin/usuarios");
       expect((await db.owner.query("SELECT count(*)::int n FROM public.http_sessions WHERE sess->'user'->>'id'=$1", [users.get("target")])).rows[0].n).toBeGreaterThan(0);
+      await admin.getByRole("combobox", { name: "Estado" }).selectOption("active");
+      await admin.getByRole("searchbox", { name: "Buscar", exact: true }).fill(email("target"));
       await admin.getByRole("button", { name: "Ver cuenta de target Prueba" }).click();
-      await admin.getByRole("button", { name: "Desactivar cuenta" }).click();
-      await admin.getByText(/inicio sea estrictamente posterior/u).waitFor();
+      const detail = admin.getByRole("dialog", { name: "target Prueba" });
+      await detail.getByRole("button", { name: "Desactivar cuenta" }).click();
+      const confirmation = admin.getByRole("dialog", { name: "Confirmar desactivación de cuenta" });
+      await confirmation.getByText(/inicio sea estrictamente posterior/u).waitFor();
       const response = admin.waitForResponse(value => value.url().endsWith(`/admin/users/${users.get("target")}/deactivate`) && value.request().method() === "POST");
-      await admin.getByRole("button", { name: "Confirmar desactivación" }).click(); expect((await response).status()).toBe(200);
-      await admin.getByText(/Cuenta desactivada\./u).waitFor(); await admin.getByRole("button", { name: "Activar cuenta" }).waitFor();
+      await confirmation.getByRole("button", { name: "Confirmar desactivación" }).click(); expect((await response).status()).toBe(200);
+      await admin.getByText(/Cuenta desactivada\./u).waitFor(); await detail.getByRole("button", { name: "Activar cuenta" }).waitFor();
+      await detail.getByRole("button", { name: "Cerrar ventana" }).click();
+      await admin.getByText("No hay usuarios que coincidan con los filtros.").waitFor();
+      await admin.getByRole("combobox", { name: "Estado" }).selectOption("inactive");
+      await admin.getByRole("button", { name: "Ver cuenta de target Prueba" }).waitFor();
       expect((await db.owner.query("SELECT usr_active FROM public.users WHERE usr_id=$1", [users.get("target")])).rows[0].usr_active).toBe(false);
       expect((await db.owner.query("SELECT rsv_status,rsv_cancellation_origin FROM public.reservations WHERE rsv_id=$1", [reservation])).rows[0])
         .toEqual({ rsv_status: "cancelled", rsv_cancellation_origin: "account_deactivation" });

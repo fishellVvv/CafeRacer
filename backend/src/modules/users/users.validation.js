@@ -1,12 +1,16 @@
 import { z } from "zod";
 import { HttpError } from "../../http/http-error.js";
-import { idSchema } from "../../http/validation.js";
+import { idSchema, paginationSchema, validatePaginationQuery } from "../../http/validation.js";
 export { validateEmptyQuery as validateRegistrationQuery } from "../../http/validation.js";
-export { validatePaginationQuery as validateAdminUsersQuery } from "../../http/validation.js";
 import { emailSchema, passwordSchema } from "../../security/credentials.validation.js";
 
 // PostgreSQL TEXT cannot represent NUL. Do not impose undocumented contact limits.
 const text = z.string().refine(value => /\S/u.test(value) && !value.includes("\0"));
+const adminUsersQuerySchema = paginationSchema.extend({
+  search: text.transform(value => value.trim()).optional(),
+  role: z.enum(["none", "establishment_manager", "general_administrator"]).optional(),
+  status: z.enum(["active", "inactive"]).optional(),
+});
 const phone = z.string().refine(value => /^\+?[0-9](?:[0-9 ]*[0-9])?$/u.test(value) &&
   value.replace(/[^0-9]/gu, "").length >= 7 && value.replace(/[^0-9]/gu, "").length <= 15);
 const registrationSchema = z.strictObject({
@@ -31,6 +35,10 @@ const administrationSchema = z.strictObject({
   }
 });
 const pointer = key => "/" + key.replaceAll("~", "~0").replaceAll("/", "~1");
+
+export function validateAdminUsersQuery(req) {
+  return validatePaginationQuery(req, adminUsersQuerySchema);
+}
 
 export function validateRegistration(body) {
   return validateBody(registrationSchema, body, "Los datos de registro no son válidos.");

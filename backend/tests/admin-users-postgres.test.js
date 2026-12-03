@@ -46,9 +46,51 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I02.4 / API
         (usr_id,usr_name,usr_last_name,usr_phone,usr_email,usr_password_hash,usr_active,usr_administrative_role)
         OVERRIDING SYSTEM VALUE VALUES (${label === "bigint" ? "9223372036854775807" : "DEFAULT"},$1,$2,$3,$4,$5,$6,$7)
         RETURNING usr_id,usr_name,usr_last_name,usr_phone,usr_email,usr_active,usr_administrative_role,usr_est_managed_id`,
-      ["Prueba " + label, "Ríos 李", "+34 000", email(label), hash, label !== "inactive", role]);
+      [label === "filler-0" ? "Prueba %_\\ literal" : "Prueba " + label, "Ríos 李", "+34 000", email(label), hash, label !== "inactive", role]);
       users.set(label, row);
     }
+  });
+
+  it("searches case-insensitively by name, surname, full name and email with literal punctuation", async () => {
+    trackSessions();
+    const { agent } = await login();
+    for (const [search, label] of [
+      ["a BiGiN", "bigint"],
+      ["RÍOS 李", null],
+      ["prUEBa BiGiNt rÍOs", "bigint"],
+      [email("manager").slice(5).toUpperCase(), "manager"],
+      ["%_\\", "filler-0"],
+    ]) {
+      const { body } = await agent.get(root).query({ search, pageSize: 100 }).expect(200);
+      if (label) expect(body.items).toEqual([adminUser(users.get(label))]);
+      else expect(body.items.map(user => user.id)).toEqual([...users.values()].map(row => row.usr_id));
+    }
+    const unmatched = await agent.get(root).query({ search: "%never%_\\" }).expect(200);
+    expect(unmatched.body.items).toEqual([]);
+  });
+
+  it("combines roles, states and search before paging in ascending ID order", async () => {
+    trackSessions();
+    const { agent } = await login();
+    const filters = { search: marker, role: "none", status: "active", pageSize: 2 };
+    const filtered = [...users.values()].filter(row => row.usr_administrative_role === null && row.usr_active).map(adminUser);
+    for (const page of [1, 2, Math.ceil(filtered.length / 2)]) {
+      const { body } = await agent.get(root).query({ ...filters, page }).expect(200);
+      expect(body).toEqual({
+        items: filtered.slice((page - 1) * 2, page * 2),
+        pagination: { page, pageSize: 2, hasNextPage: page * 2 < filtered.length },
+      });
+    }
+    for (const [role, status, label] of [
+      ["none", "inactive", "inactive"],
+      ["establishment_manager", "active", "manager"],
+      ["general_administrator", "active", "admin"],
+    ]) {
+      const { body } = await agent.get(root).query({ search: marker, role, status }).expect(200);
+      expect(body.items).toEqual([adminUser(users.get(label))]);
+    }
+    const { body } = await agent.get(root).query({ search: marker, role: "establishment_manager", status: "inactive" }).expect(200);
+    expect(body.items).toEqual([]);
   });
 
   afterAll(async () => {
