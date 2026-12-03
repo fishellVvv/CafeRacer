@@ -46,7 +46,12 @@ async function setup({ view = "route", user = actor, hasGpx = true, publicationS
   vi.stubGlobal("fetch", fetch);
   router = createMemoryRouter(createRoutesFromElements(routeElements()), { initialEntries: [view === "admin" ? "/admin/rutas" : view === "ride" ? "/agenda/salidas/21" : `/rutas/${route.id}`] });
   render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>);
-  const interaction = userEvent.setup(); if (view === "admin") await interaction.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
+  const interaction = userEvent.setup();
+  if (view === "admin") {
+    await interaction.click(await screen.findByRole("button", { name: "Ver ruta Ruta de prueba" }));
+    await interaction.click(await screen.findByRole("button", { name: "Gestionar GPX" }));
+    await screen.findByRole("dialog", { name: "Gestionar GPX" });
+  }
   await screen.findByRole("region", { name: "Descarga GPX" }); return { fetch, user: interaction };
 }
 

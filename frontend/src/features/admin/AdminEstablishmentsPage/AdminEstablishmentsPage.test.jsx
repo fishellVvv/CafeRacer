@@ -235,7 +235,7 @@ describe("IF-26 establishment administration", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("obligatorias");
     await user.clear(screen.getByLabelText("Nombre comercial")); await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
     expect(screen.getByRole("alert")).toHaveTextContent("nombre y la dirección");
-    expect(screen.queryByLabelText("Estado")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("dialog", { name: "Editar datos estructurales" })).queryByLabelText("Estado")).not.toBeInTheDocument();
     expect(fetch.mock.calls.some(([, options]) => options.method === "PATCH")).toBe(false);
   });
 
@@ -354,7 +354,7 @@ describe("IF-26 establishment administration", () => {
     });
     page(); await user.click(await screen.findByRole("button", { name: "Ver establecimiento Alfa" }));
     await user.click(await screen.findByRole("button", { name: "Desactivar" }));
-    const confirmation = screen.getByRole("region", { name: "Confirmar desactivación" });
+    const confirmation = screen.getByRole("dialog", { name: "Confirmar desactivación" });
     expect(within(confirmation).getByText(/no admitirá nuevas reservas/u)).toHaveTextContent("no cancela reservas existentes ni devuelve créditos");
     expect(screen.getByRole("button", { name: "Confirmar desactivación" })).toHaveFocus();
     expect(fetch.mock.calls.filter(([path]) => path.endsWith("/deactivate"))).toHaveLength(0);
@@ -367,7 +367,7 @@ describe("IF-26 establishment administration", () => {
     const calls = fetch.mock.calls.filter(([path]) => path.endsWith("/deactivate"));
     expect(calls).toHaveLength(1); expect(calls[0][1].headers["X-CSRF-Token"]).toBe(token);
     expect(calls[0][1].body).toBeUndefined();
-    expect(await screen.findByText(/Inactivo · 9007199254740993/u)).toBeVisible();
+    expect(await screen.findByText(/Identificador: 9007199254740993/)).toHaveTextContent("Identificador: 9007199254740993 · Inactivo");
     expect(client.getQueryState(["establishments", "list"]).isInvalidated).toBe(true);
     expect(client.getQueryState(["establishments", "detail", first.id]).isInvalidated).toBe(true);
     expect(client.getQueryState(["private", "operational-info", actor.id, first.id]).isInvalidated).toBe(true);
