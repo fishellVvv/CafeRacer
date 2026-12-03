@@ -1,0 +1,22 @@
+.srOnly { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.list { gap: var(--space-8); }
+.list .row { grid-template-columns: minmax(0, 1.5fr) 6rem 6rem 6rem minmax(0, 1.2fr) 7rem; align-items: center; }
+.active { color: var(--color-success-text); }
+.withdrawn { color: var(--color-warning-text); }
+.inactive, .meta, .details dt { color: var(--color-text-secondary); }
+.details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16) var(--space-24); margin: 0; }
+.details dd { margin: 0; }
+.detail.detail { gap: var(--space-12); }
+.publication { min-inline-size: 0; }
+.publication > button { margin: 0; }
+.publicationButton { composes: secondary from '../../workspace.module.css'; }
+.destructive { composes: publicationButton; }
+.destructive.destructive { color: var(--color-error-text); border-color: var(--color-error-border); background-color: var(--color-error-background); }
+.destructive:hover:not(:disabled), .destructive:active:not(:disabled) { color: var(--color-error-text); border-color: var(--color-error-border); background-color: var(--color-error-background); }
+@media (min-width: 64rem) {
+  .details { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .details > div { grid-column: span 2; }
+}
+@container (max-width: 55rem) {
+  .list .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

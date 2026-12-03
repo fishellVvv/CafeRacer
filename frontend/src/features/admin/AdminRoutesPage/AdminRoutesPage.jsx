@@ -8,8 +8,6 @@ import EditRoute from "../../management/ManagedRoutesPage/EditRoute.jsx";
 import CreateRoute from "../../management/ManagedRoutesPage/CreateRoute.jsx";
 import { detailOptions, listOptions } from "../../management/managedRoutes.js";
 import { useParkingAccess } from "../../parking/useParkingAccess.js";
-import RouteItinerary from "../../routes/RouteItinerary.jsx";
-import itinerary from "../../management/ManagedRidesPage/RideRouteItinerary.module.css";
 import AccountDialog from "../../account/AccountDialog.jsx";
 import workbench from "../../management/workbench.module.css";
 import toolbar from "../../management/ActivityFilters.module.css";
@@ -18,10 +16,13 @@ import ManagedRouteGpx from "../../routes/ManagedRouteGpx/ManagedRouteGpx.jsx";
 import ManagedRouteGallery from "../../routes/ManagedRouteGallery/ManagedRouteGallery.jsx";
 import shared from "../../workspace.module.css";
 import { useNotification } from "../../../app/NotificationProvider/useNotification.js";
+import { adminEstablishmentsOptions } from "../../establishments/administration.js";
+import routeStyles from "./AdminRoutesPage.module.css";
 
 const status = { unpublished: "No publicada", published: "Publicada", withdrawn: "Retirada" };
+const statusClass = { unpublished: routeStyles.inactive, published: routeStyles.active, withdrawn: routeStyles.withdrawn };
 const difficulty = { easy: "Fácil", medium: "Media", difficult: "Difícil" };
-const responsibility = route => route.responsibleEstablishmentId === null ? "Administración central" : `Establecimiento ${route.responsibleEstablishmentId}`;
+const establishmentName = (id, establishments) => id === null ? "Administración central" : establishments?.find(item => item.id === id)?.tradeName ?? "Establecimiento no disponible";
 
 export default function AdminRoutesPage() {
   return <AdminPage title="Administración de rutas">{(actor, onAccessError) =>
@@ -31,12 +32,15 @@ export default function AdminRoutesPage() {
 function RoutesPanel({ actor, onAccessError }) {
   const notify = useNotification();
   const query = useQuery(listOptions(actor.id, null)), denied = useParkingAccess(query.error, onAccessError);
+  const establishments = useQuery(adminEstablishmentsOptions(actor.id));
+  const establishmentsDenied = useParkingAccess(establishments.error, onAccessError);
   const [selected, setSelected] = useState(null), [dirty, setDirty] = useState(false);
   const [transitionBusy, setTransitionBusy] = useState(false), [publicationBlocked, setPublicationBlocked] = useState(false);
   const [galleryLocked, setGalleryLocked] = useState(false), [gpxLocked, setGpxLocked] = useState(false);
   const [createBusy, setCreateBusy] = useState(false), [editBusy, setEditBusy] = useState(false), [pointsBusy, setPointsBusy] = useState(false);
   const [search, setSearch] = useState(""), [filter, setFilter] = useState("");
   const opener = useRef(null), listHeading = useRef(null), navigationOpener = useRef(null);
+  const detail = useQuery({ ...detailOptions(actor.id, null, selected), enabled: selected !== null && selected !== "new" && !denied && !establishmentsDenied });
   const fileLocked = galleryLocked || gpxLocked;
   const busy = transitionBusy || publicationBlocked || fileLocked || createBusy || editBusy || pointsBusy;
   const routes = query.data?.filter(route => (!filter || route.publicationStatus === filter) &&
@@ -49,10 +53,14 @@ function RoutesPanel({ actor, onAccessError }) {
   const blocker = useBlocker(dirty || busy), stay = useRef(null);
   useEffect(() => { if (blocker.state === "blocked") stay.current?.focus(); }, [blocker.state]);
   useEffect(() => { if (!dirty && !busy) return; const warn = event => { event.preventDefault(); event.returnValue = ""; }; window.addEventListener("beforeunload", warn); return () => window.removeEventListener("beforeunload", warn); }, [dirty, busy]);
-  return <div>
+  return <div onFocusCapture={event => {
+    if (event.target.closest("dialog")?.getAttribute("aria-labelledby") !== "route-navigation-dialog") {
+      navigationOpener.current = event.target;
+    }
+  }}>
 
     <section className={workbench.panel} aria-labelledby="admin-route-list">
-      <h2 id="admin-route-list" ref={listHeading} tabIndex={-1} className={workbench.subtitle}>Todas las rutas</h2>
+      <h2 id="admin-route-list" ref={listHeading} tabIndex={-1} className={routeStyles.srOnly}>Todas las rutas</h2>
       <div className={admin.filters}>
         <div className={shared.field}><label htmlFor="admin-route-search">Buscar por nombre</label>
           <input id="admin-route-search" type="search" value={search} onChange={event => setSearch(event.target.value)} /></div>
@@ -60,28 +68,29 @@ function RoutesPanel({ actor, onAccessError }) {
           <select id="admin-route-state" value={filter} onChange={event => setFilter(event.target.value)}>
             <option value="">Todos</option>{Object.entries(status).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select></div>
-        <button type="button" className={workbench.button + " " + toolbar.create} disabled={busy || denied} onClick={event => open(event, "new")}>Crear ruta</button>
+        <button type="button" className={workbench.button + " " + toolbar.create} disabled={busy || denied || establishmentsDenied} onClick={event => open(event, "new")}>Crear ruta</button>
       </div>
-      {denied ? <p role="status">Actualizando el acceso…</p> : query.isPending ? <p role="status">Cargando rutas…</p> : query.isError ? <>
-        <p role="alert" className={shared.error}>No se han podido cargar las rutas.</p><button type="button" className={workbench.secondary} onClick={() => query.refetch()}>Reintentar</button></>
-        : !routes.length ? <p>{query.data.length ? "No hay rutas que coincidan con los filtros." : "No hay rutas registradas."}</p> : <ul className={admin.list}>{routes.map(route => <li key={route.id}>
-          <button type="button" className={admin.row} aria-label={"Ver ruta " + route.name} disabled={busy} onClick={event => open(event, route.id)}>
+      {denied || establishmentsDenied ? <p role="status">Actualizando el acceso…</p> : query.isPending || establishments.isPending ? <p role="status">Cargando rutas…</p> : query.isError || establishments.isError ? <>
+        <p role="alert" className={shared.error}>No se han podido cargar las rutas o los establecimientos.</p><button type="button" className={workbench.secondary} onClick={() => { if (query.isError) query.refetch(); if (establishments.isError) establishments.refetch(); }}>Reintentar</button></>
+        : !routes.length ? <p>{query.data.length ? "No hay rutas que coincidan con los filtros." : "No hay rutas registradas."}</p> : <ul className={`${admin.list} ${routeStyles.list}`}>{routes.map(route => <li key={route.id}>
+          <button type="button" className={`${admin.row} ${routeStyles.row}`} aria-label={"Ver ruta " + route.name} disabled={busy} onClick={event => open(event, route.id)}>
             <strong>{route.name}</strong>
-            <span>{route.approximateDistanceKm == null ? "Sin distancia" : route.approximateDistanceKm + " km"} · {route.estimatedDurationMinutes == null ? "Sin duración" : route.estimatedDurationMinutes + " min"}<br />
-              {difficulty[route.difficulty]} · {route.routeType === "circular" ? "Circular" : "Lineal"} · {route.hasGpx ? "GPX disponible" : "Sin GPX"}
-              {route.geographicArea && <><br />{route.geographicArea}</>}
-              {route.offroadPercentage != null && <> · {route.offroadPercentage} % offroad</>}</span>
-            <span>{status[route.publicationStatus]}<br />Origen: {route.originEstablishmentId ?? "central"} · {responsibility(route)} · ID {route.id}</span>
+            <span>{route.approximateDistanceKm == null ? "Sin distancia" : route.approximateDistanceKm + " km"}</span>
+            <span>{route.estimatedDurationMinutes == null ? "Sin duración" : route.estimatedDurationMinutes + " min"}</span>
+            <span>{difficulty[route.difficulty]}</span>
+            <span>{establishmentName(route.responsibleEstablishmentId, establishments.data?.items)}</span>
+            <span className={statusClass[route.publicationStatus]}>{status[route.publicationStatus]}</span>
           </button>
         </li>)}</ul>}
     </section>
-    {selected && !denied && <AccountDialog eyebrow="Administración general" title={selected === "new" ? "Crear ruta" : "Gestión de ruta"}
+    {selected && !denied && !establishmentsDenied && <AccountDialog eyebrow="Administración general"
+      title={selected === "new" ? "Crear ruta" : detail.data?.name ?? query.data?.find(route => route.id === selected)?.name ?? "Detalle de ruta"}
       titleId="admin-route-dialog" opener={opener} fallbackFocus={listHeading} pending={busy} onClose={close} wide="large">
       {selected === "new" ? <CreateRoute management appearance={workbench} actor={actor} establishmentId={null} onAccessError={onAccessError}
         onBusy={setCreateBusy} onDirty={setDirty}
         onCreated={route => { setDirty(false); setSelected(route.id); notify?.({ type: "success", message: "Ruta creada." }); }}
         onChecked={async () => { const result = await query.refetch(); if (result.isSuccess) { setDirty(false); setSelected(null); } }} />
-      : <Detail key={selected} actor={actor} id={selected} onAccessError={onAccessError} onDirty={setDirty} dirty={dirty}
+      : <Detail key={selected} actor={actor} id={selected} query={detail} establishments={establishments.data?.items} onAccessError={onAccessError} onDirty={setDirty} dirty={dirty}
         transitionBusy={transitionBusy} onBusy={setTransitionBusy} publicationBlocked={publicationBlocked} onPublicationBlock={setPublicationBlocked}
         galleryLocked={galleryLocked} onGalleryLock={setGalleryLocked} gpxLocked={gpxLocked} onGpxLock={setGpxLocked}
         editBusy={editBusy} onEditBusy={setEditBusy} pointsBusy={pointsBusy} onPointsBusy={setPointsBusy} />}
@@ -96,7 +105,7 @@ function RoutesPanel({ actor, onAccessError }) {
   </div>;
 }
 
-function Detail({ actor, id, onAccessError, onDirty, dirty, onBusy, transitionBusy, publicationBlocked, onPublicationBlock,
+function Detail({ actor, id, query, establishments, onAccessError, onDirty, dirty, onBusy, transitionBusy, publicationBlocked, onPublicationBlock,
   galleryLocked, onGalleryLock, gpxLocked, onGpxLock, editBusy, onEditBusy, pointsBusy, onPointsBusy }) {
   const [secondary, setSecondary] = useState(null);
   const notify = useNotification();
@@ -109,17 +118,17 @@ function Detail({ actor, id, onAccessError, onDirty, dirty, onBusy, transitionBu
     if (secondary === "points") updateDirty("points", false);
     setSecondary(null);
   }
-  const query = useQuery(detailOptions(actor.id, null, id)), denied = useParkingAccess(query.error, onAccessError);
+  const denied = useParkingAccess(query.error, onAccessError);
   if (denied) return <p role="status">Actualizando el acceso…</p>;
   if (query.isPending) return <p role="status">Cargando detalle…</p>;
   if (query.isError && !query.data) return <div className={admin.content}><p role="alert">{query.error.status === 404 ? "La ruta no está disponible." : "No se ha podido cargar el detalle."}</p><button type="button" className={workbench.secondary} onClick={() => query.refetch()}>Reintentar detalle</button></div>;
   const route = query.data;
   const blocked = transitionBusy || publicationBlocked || galleryLocked || gpxLocked || editBusy || pointsBusy;
-  return <section className={admin.content} aria-label={route.name}>
-    <dl className={admin.fields}>
-      <div><dt>Estado</dt><dd>{status[route.publicationStatus]}</dd></div>
-      <div><dt>Origen</dt><dd>{route.originEstablishmentId ?? "Central"}</dd></div>
-      <div><dt>Responsabilidad</dt><dd>{responsibility(route)}</dd></div>
+  return <section className={`${admin.content} ${routeStyles.detail}`} aria-label={route.name}>
+    <p className={routeStyles.meta}>Identificador: {route.id} · <span className={statusClass[route.publicationStatus]}>{status[route.publicationStatus]}</span></p>
+    <dl className={routeStyles.details}>
+      <div><dt>Origen</dt><dd>{establishmentName(route.originEstablishmentId, establishments)}</dd></div>
+      <div><dt>Responsabilidad</dt><dd>{establishmentName(route.responsibleEstablishmentId, establishments)}</dd></div>
     </dl>
     <EditRoute management actor={actor} establishmentId={null} route={route}
       disabled={galleryLocked || gpxLocked || pointsBusy || transitionBusy || publicationBlocked} onBusy={onEditBusy}
@@ -130,21 +139,14 @@ function Detail({ actor, id, onAccessError, onDirty, dirty, onBusy, transitionBu
         <ManagedRouteGallery appearance={workbench} route={route} actor={actor} establishmentId={null} directEditor
           disabled={editBusy || pointsBusy || gpxLocked || transitionBusy || publicationBlocked} onLockChange={onGalleryLock} onAccessError={onAccessError} />
         <button type="button" className={admin.link} disabled={blocked} onClick={event => openSecondary(event, "gpx")}>Gestionar GPX</button>
-      </>} />
-    <div className={admin.actions}>
-      <button type="button" className={admin.link} disabled={blocked} onClick={event => openSecondary(event, "itinerary")}>Ver recorrido</button>
-      <PublicationActions key={id} route={route} actor={actor} dirty={dirty || galleryLocked || gpxLocked || editBusy || pointsBusy}
-        onAccessError={onAccessError} onRefresh={() => query.refetch()} onBusy={onBusy} onFileBlock={onPublicationBlock} />
-    </div>
+      </>}
+      footerEndActions={<PublicationActions key={id} route={route} actor={actor} dirty={dirty || galleryLocked || gpxLocked || editBusy || pointsBusy}
+        onAccessError={onAccessError} onRefresh={() => query.refetch()} onBusy={onBusy} onFileBlock={onPublicationBlock} />} />
     {secondary === "points" && <AccountDialog eyebrow="Administración general" title="Editar recorrido" titleId="admin-route-points"
       opener={opener} pending={pointsBusy} onClose={closeSecondary} wide="large">
-      <PointsEditor embedded points={route.points} routeId={id} actor={actor} establishmentId={null} published={route.publicationStatus === "published"}
+      <PointsEditor compact points={route.points} routeId={id} actor={actor} establishmentId={null} knownEstablishments={establishments} published={route.publicationStatus === "published"}
         onAccessError={onAccessError} onRefresh={() => query.refetch()} onDirty={value => updateDirty("points", value)}
         onClose={() => setSecondary(null)} onBusy={onPointsBusy} />
-    </AccountDialog>}
-    {secondary === "itinerary" && <AccountDialog eyebrow="Administración general" title="Ver recorrido" titleId="admin-route-itinerary"
-      opener={opener} onClose={closeSecondary} wide>
-      <RouteItinerary points={route.points} pointClassName={itinerary.point} />
     </AccountDialog>}
     {secondary === "gpx" && <AccountDialog eyebrow="Administración general" title="Gestionar GPX" titleId="admin-route-gpx"
       opener={opener} pending={gpxLocked} onClose={closeSecondary}>

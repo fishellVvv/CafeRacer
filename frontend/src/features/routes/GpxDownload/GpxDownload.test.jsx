@@ -34,6 +34,7 @@ async function setup({ view = "route", user = actor, hasGpx = true, publicationS
   const fetch = vi.fn(async (path, options = {}) => {
     const response = await handler?.(path, options); if (response) return response;
     if (path === "/api/v1/auth/session") return Response.json({ authenticated: Boolean(user), user });
+    if (path === "/api/v1/admin/establishments") return Response.json({ items: [] });
     if (path.endsWith("/images")) return Response.json({ items: [] });
     if (path === `/api/v1/routes/${route.id}`) return Response.json({ ...route, hasGpx });
     if (path === "/api/v1/routes/2") return Response.json(makeRouteDetail({ id: "2", name: "Otra ruta", hasGpx: false }));
@@ -68,7 +69,9 @@ it.each(["route", "ride"])("descarga bytes de %s sin CSRF, reservas ni consultas
 
 it.each(["unpublished", "published", "withdrawn"])("permite revisión administrativa de %s sin membresía desde IF-30", async publicationStatus => {
   const { fetch, user } = await setup({ view: "admin", user: admin, publicationStatus });
-  await user.click(screen.getByRole("button", { name: "Descargar GPX" })); await screen.findByText("Descarga iniciada.");
+  const form = within(screen.getByRole("form", { name: "Adjuntar o sustituir GPX" }));
+  expect(form.getByRole("button", { name: "Guardar" })).toBeDisabled();
+  await user.click(form.getByRole("button", { name: "Descargar GPX" })); await screen.findByText("Descarga iniciada.");
   expect(fetch.mock.calls.filter(([path]) => path === endpoint)).toHaveLength(1); expect(create).toHaveBeenCalledTimes(1);
   expect(fetch.mock.calls.some(([path]) => path.includes("membership"))).toBe(false);
 });

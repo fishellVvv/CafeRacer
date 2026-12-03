@@ -26,6 +26,7 @@ function setup({ global = false, actor = global ? admin : manager, route = local
   const context = global ? "/api/v1/admin/routes" : "/api/v1/establishments/7/routes";
   const fetch = vi.fn(async (path, options = {}) => {
     if (path === "/api/v1/auth/session") return Response.json({ authenticated: true, user: actor });
+    if (path === "/api/v1/admin/establishments") return Response.json({ items: [] });
     const response = await handler?.(path, options, state); if (response) return response;
     if (path === "/api/v1/auth/csrf") return Response.json({ csrfToken: token });
     if (path === context) {
@@ -148,7 +149,7 @@ it.each([false, true])("recupera un PUT incierto sin repetirlo ni permitir cambi
   await screen.findByText(/No se ha podido confirmar el guardado/u);
   expect(screen.getByRole("button", { name: "Ver ruta Ruta de prueba" })).toBeDisabled();
   expect(screen.getByLabelText("Nombre", { selector: "#edit-route-name" })).toBeDisabled();
-  if (global) expect(screen.getByRole("button", { name: "Publicar ruta" })).toBeDisabled();
+  if (global) expect(screen.getByRole("button", { name: "Publicar" })).toBeDisabled();
   await act(async () => { await router.navigate(global ? "/admin/establecimientos" : "/gestion/establecimientos/7/informacion"); });
   const dialog = await screen.findByRole("alertdialog"); expect(screen.getAllByRole("alertdialog")).toHaveLength(1);
   expect(within(dialog).getByRole("button", { name: "Descartar y salir" })).toBeDisabled();

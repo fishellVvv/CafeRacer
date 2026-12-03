@@ -3,10 +3,10 @@ import { insertMerchandisePublication, insertMerchandiseOperation, insertRideCan
 import { listOperationRecordRows, findOperationRecord } from "./audit.repository.js";
 import { toOperationRecordSummary, toOperationRecordDetail } from "./audit.mapper.js";
 
-export async function listOperationRecords(pagination) {
-  const rows = await listOperationRecordRows(pagination);
-  return { items: rows.slice(0, pagination.pageSize).map(toOperationRecordSummary),
-    pagination: { ...pagination, hasNextPage: rows.length > pagination.pageSize } };
+export async function listOperationRecords({ page, pageSize, ...filters }) {
+  const rows = await listOperationRecordRows({ page, pageSize, ...filters });
+  return { items: rows.slice(0, pageSize).map(toOperationRecordSummary),
+    pagination: { page, pageSize, hasNextPage: rows.length > pageSize } };
 }
 
 export async function getOperationRecord(id) {

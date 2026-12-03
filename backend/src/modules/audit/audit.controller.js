@@ -1,9 +1,10 @@
 import { HttpError } from "../../http/http-error.js";
-import { validatePaginationQuery, validateId, validateEmptyQuery } from "../../http/validation.js";
+import { validateId, validateEmptyQuery } from "../../http/validation.js";
 import { listOperationRecords, getOperationRecord } from "./audit.service.js";
+import { validateOperationRecordsQuery } from "./audit.validation.js";
 
 export async function getOperationRecords(req, res) {
-  res.json(await listOperationRecords(validatePaginationQuery(req)));
+  res.json(await listOperationRecords(validateOperationRecordsQuery(req)));
 }
 
 export async function getOperationRecordDetail(req, res) {

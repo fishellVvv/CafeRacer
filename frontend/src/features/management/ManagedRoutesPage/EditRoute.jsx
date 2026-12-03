@@ -10,7 +10,7 @@ import RouteFormFields from "./RouteFormFields.jsx";
 import routeStyles from "./ManagedRoutesPage.module.css";
 import { useNotification } from "../../../app/NotificationProvider/useNotification.js";
 
-export default function EditRoute({ actor, establishmentId, route, onAccessError, onDirty, onClose, onRefresh, onBusy, readOnly = false, disabled = false, management = false, footerActions }) {
+export default function EditRoute({ actor, establishmentId, route, onAccessError, onDirty, onClose, onRefresh, onBusy, readOnly = false, disabled = false, management = false, footerActions, footerEndActions }) {
   const notify = useNotification();
   const [baseline, setBaseline] = useState(route), [recovered, setRecovered] = useState(null);
   const client = useQueryClient(), [values, setValues] = useState(() => Object.fromEntries(Object.keys(initial).map(key => [key, baseline[key] == null ? "" : String(baseline[key])])));
@@ -40,6 +40,7 @@ export default function EditRoute({ actor, establishmentId, route, onAccessError
   }
   const parsed = parseForm(values);
   const hasChanges = parsed && Object.entries(parsed).some(([key, value]) => value !== baseline[key]);
+  const saveButton = !readOnly && <button type="submit" form="managed-route-general-form" className={shared.button} disabled={pending || uncertain || disabled || !hasChanges}>{pending ? "Guardando…" : "Guardar"}</button>;
   return <section>{!management && <h3>Editar datos generales</h3>}{message && <p role="alert" className={shared.error}>{message}</p>}
     {uncertain && <button type="button" className={shared.secondary} onClick={async () => { const result = await onRefresh(); if (result.isSuccess) setRecovered(result.data); else setMessage("No se ha podido consultar el detalle. Inténtalo de nuevo."); }}>Consultar detalle</button>}
     {recovered && <section className={shared.confirmation}><h4>Valores persistidos</h4><dl>{Object.keys(initial).map(key => <div key={key}><dt>{labels[key] ?? (key === "difficulty" ? "Dificultad" : "Tipo de recorrido")}</dt><dd>{recovered[key] == null ? "Sin indicar" : String(recovered[key])}</dd></div>)}</dl><button type="button" className={shared.secondary} onClick={() => { setBaseline(recovered); setRecovered(null); setUncertain(false); setMessage(""); }}>Conservar borrador</button><button type="button" className={shared.secondary} onClick={() => { if (!management) { onClose(); return; } setBaseline(recovered); setValues(Object.fromEntries(Object.keys(initial).map(key => [key, recovered[key] == null ? "" : String(recovered[key])]))); setRecovered(null); setUncertain(false); setMessage(""); onDirty(false); }}>Descartar borrador</button></section>}
@@ -47,9 +48,9 @@ export default function EditRoute({ actor, establishmentId, route, onAccessError
       {!management && !readOnly && <div className={shared.actions}><button className={shared.button} disabled={pending || uncertain || disabled}>{pending ? "Guardando…" : "Guardar cambios"}</button>
         <button type="button" className={shared.secondary} disabled={pending || uncertain} onClick={() => { if (!Object.keys(values).some(key => values[key] !== (baseline[key] == null ? "" : String(baseline[key]))) || window.confirm("Hay cambios sin guardar. ¿Descartarlos?")) onClose(); }}>Cancelar</button></div>}
     </form>
-    {management && <div className={`${styles.footer} ${routeStyles.formFooter}`}>
+    {management && <div className={`${styles.footer} ${routeStyles.formFooter} ${footerEndActions ? routeStyles.groupedFormFooter : ""}`}>
       <div className={routeStyles.footerLinks}>{footerActions}</div>
-      {!readOnly && <button type="submit" form="managed-route-general-form" className={shared.button} disabled={pending || uncertain || disabled || !hasChanges}>{pending ? "Guardando…" : "Guardar"}</button>}
+      {footerEndActions ? <div className={routeStyles.footerEnd}>{footerEndActions}{saveButton}</div> : saveButton}
     </div>}
   </section>;
 }

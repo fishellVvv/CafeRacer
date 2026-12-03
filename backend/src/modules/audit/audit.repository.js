@@ -1,27 +1,52 @@
 import { pool } from "../../db/pool.js";
 
+const resourceColumns = Object.freeze({
+  user: "r.orc_usr_id",
+  membership: "r.orc_mbr_id",
+  establishment: "r.orc_est_id",
+  route: "r.orc_rte_id",
+  event: "r.orc_evt_id",
+  ride: "r.orc_ord_id",
+  parking: "r.orc_pbl_id",
+  merchandise: "r.orc_mpr_id",
+  reservation: "r.orc_rsv_id",
+  creditMovement: "r.orc_cmv_id",
+});
+export const operationRecordResourceTypes = Object.keys(resourceColumns);
+const resourceCases = Object.entries(resourceColumns).map(([type, column]) => `WHEN ${column} IS NOT NULL THEN '${type}'`).join("\n    ");
+
 export const recordSummaryColumns = `r.orc_id,
   to_char(r.orc_occurred_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS occurred_at,
   r.orc_operation_type,r.orc_origin,r.orc_usr_responsible_id,r.orc_system_origin,u.usr_name,u.usr_last_name,
-  CASE WHEN r.orc_usr_id IS NOT NULL THEN 'user'
-    WHEN r.orc_mbr_id IS NOT NULL THEN 'membership'
-    WHEN r.orc_est_id IS NOT NULL THEN 'establishment'
-    WHEN r.orc_rte_id IS NOT NULL THEN 'route'
-    WHEN r.orc_evt_id IS NOT NULL THEN 'event'
-    WHEN r.orc_ord_id IS NOT NULL THEN 'ride'
-    WHEN r.orc_pbl_id IS NOT NULL THEN 'parking'
-    WHEN r.orc_mpr_id IS NOT NULL THEN 'merchandise'
-    WHEN r.orc_rsv_id IS NOT NULL THEN 'reservation'
-    WHEN r.orc_cmv_id IS NOT NULL THEN 'creditMovement' END AS resource_type,
-  COALESCE(r.orc_usr_id,r.orc_mbr_id,r.orc_est_id,r.orc_rte_id,r.orc_evt_id,r.orc_ord_id,
-    r.orc_pbl_id,r.orc_mpr_id,r.orc_rsv_id,r.orc_cmv_id) AS resource_id`;
+  CASE ${resourceCases} END AS resource_type,
+  COALESCE(${Object.values(resourceColumns).join(",")}) AS resource_id`;
 export const recordSource = `FROM public.operation_records r
   LEFT JOIN public.users u ON u.usr_id=r.orc_usr_responsible_id`;
 
-export async function listOperationRecordRows({ page, pageSize }) {
+const priorDays = { today: 0, last7: 6, last30: 29 };
+const madridToday = "(statement_timestamp() AT TIME ZONE 'Europe/Madrid')::date";
+const localMidnight = date => `((${date})::timestamp AT TIME ZONE 'Europe/Madrid')`;
+
+export async function listOperationRecordRows({ page, pageSize, responsible, operationType, resourceType, period, from, to }) {
   const offset = (BigInt(page - 1) * BigInt(pageSize)).toString();
+  const params = [pageSize + 1, offset];
+  const filters = [];
+  if (responsible !== undefined) {
+    filters.push(`strpos(lower(u.usr_name || ' ' || u.usr_last_name), lower($${params.push(responsible)}::text)) > 0`);
+  }
+  if (operationType !== undefined) filters.push(`r.orc_operation_type = $${params.push(operationType)}`);
+  if (Object.hasOwn(resourceColumns, resourceType)) filters.push(`${resourceColumns[resourceType]} IS NOT NULL`);
+  if (period !== undefined) {
+    filters.push(`r.orc_occurred_at >= ${localMidnight(`${madridToday} - $${params.push(priorDays[period])}::int`)}`,
+      `r.orc_occurred_at < ${localMidnight(`${madridToday} + 1`)}`);
+  } else {
+    if (from !== undefined) filters.push(`r.orc_occurred_at >= ${localMidnight(`$${params.push(from)}::date`)}`);
+    if (to !== undefined) filters.push(`r.orc_occurred_at < ${localMidnight(`$${params.push(to)}::date + 1`)}`);
+  }
+  const where = filters.length ? `WHERE ${filters.join(" AND ")}` : "";
   return (await pool.query(`SELECT ${recordSummaryColumns} ${recordSource}
-    ORDER BY r.orc_occurred_at DESC,r.orc_id DESC LIMIT $1 OFFSET $2`, [pageSize + 1, offset])).rows;
+    ${where}
+    ORDER BY r.orc_occurred_at DESC,r.orc_id DESC LIMIT $1 OFFSET $2`, params)).rows;
 }
 
 export async function findOperationRecord(id) {

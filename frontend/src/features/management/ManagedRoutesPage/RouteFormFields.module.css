@@ -1,4 +1,4 @@
-.grid { composes: editGrid from '../ActivityDetails.module.css'; min-inline-size: 0; padding: 0; border: 0; }
+.grid { composes: editGrid from '../ActivityDetails.module.css'; min-inline-size: 0; margin-inline: 0; padding: 0; border: 0; }
 .grid > legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .description { grid-column: 1 / -1; }
 @media (min-width: 64rem) { .name { grid-column: span 2; } }

@@ -10,7 +10,7 @@ import dialogStyles from "../../../app/App/PublicLayout/InformationDialog/Inform
 import actions from "../../../styles/actionButtons.module.css";
 import styles from "./GpxDownload.module.css";
 
-export default function GpxDownload({ resourceType = "route", resourceId, hasGpx, disabled = false, onAccessError }) {
+export default function GpxDownload({ resourceType = "route", resourceId, hasGpx, disabled = false, onAccessError, secondary = false }) {
   const client = useQueryClient(), session = useSession(), location = useLocation();
   const [pending, setPending] = useState(false), [denied, setDenied] = useState(false), [message, setMessage] = useState("");
   const titleId = useId();
@@ -38,7 +38,12 @@ export default function GpxDownload({ resourceType = "route", resourceId, hasGpx
   }
   const adminReview = resourceType === "route" && session.data?.user?.administrativeRole === "general_administrator";
   return <section aria-label="Descarga GPX" aria-busy={pending}>
-    {!hasGpx ? <p>No hay archivo GPX asociado.</p> : <button ref={button} type="button" className={shared.button} disabled={disabled || pending || !session.known} onClick={download}>{pending ? "Descargando GPX…" : "Descargar GPX"}</button>}
+    {!hasGpx ? <p>No hay archivo GPX asociado.</p> : <button ref={button} type="button"
+      className={secondary ? `${shared.secondary} ${styles.downloadButton}` : shared.button}
+      disabled={disabled || pending || !session.known} onClick={download}>
+      {secondary && <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg>}
+      {pending ? "Descargando GPX…" : "Descargar GPX"}
+    </button>}
     {hasGpx && !session.known && (session.isError ? <button type="button" className={shared.secondary} disabled={session.isFetching} onClick={() => session.refetch()}>Reintentar sesión</button> : <p role="status">Comprobando sesión…</p>)}
     {message && <p role={message === "Descarga iniciada." ? "status" : "alert"}>{message}</p>}
     {denied && <dialog ref={dialog} className={dialogStyles.dialog} aria-labelledby={titleId}

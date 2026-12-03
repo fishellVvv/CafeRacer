@@ -10,7 +10,17 @@ Las cuatro operaciones son consultas GET privadas, requieren sesión válida y c
 
 ### API-277 · Consulta del historial
 
-`GET /api/v1/admin/operation-records` está reservado al administrador general. Devuelve `200 OK` con `items` de tipo `OperationRecordSummary` y `pagination`, conforme a API-41/API-42: `page` y `pageSize` son enteros positivos, por defecto 1 y 20, con máximo 100 para `pageSize`. Una página válida vacía devuelve `items: []`. El orden fijo es `orc_occurred_at DESC, orc_id DESC`. No admite otros filtros, búsqueda, exportación ni orden configurable. Es estrictamente de lectura y no registra la consulta.
+`GET /api/v1/admin/operation-records` está reservado al administrador general. Devuelve `200 OK` con `items` de tipo `OperationRecordSummary` y `pagination`, conforme a API-41/API-42. `page` y `pageSize` son enteros positivos, por defecto 1 y 20, con máximo 100 para `pageSize`. Una página válida vacía devuelve `items: []`. El orden fijo es `orc_occurred_at DESC, orc_id DESC`. La operación es exclusivamente de lectura y no genera registros de auditoría. La consulta no incluye exportación ni orden configurable.
+
+| Filtro opcional | Valor admitido |
+| --- | --- |
+| `responsible` | Subcadena literal del nombre, los apellidos o el nombre completo actual del usuario responsable. Se ignoran las mayúsculas y minúsculas y se recortan los espacios exteriores. El valor debe contener texto y no admite NUL. Este filtro excluye los registros de origen automático. |
+| `operationType` | Uno de los 15 códigos del dominio citado en [API-279](#api-279--representación-mínima). |
+| `resourceType` | Uno de los diez tipos de recurso de [API-279](#api-279--representación-mínima). |
+| `period` | `today`, `last7` o `last30`. Abarca el día actual o los últimos 7 o 30 días de calendario, incluido el día actual. Se calcula en el servidor al consultar. |
+| `from`, `to` | Fechas de calendario en formato `YYYY-MM-DD` con año de 0001 a 9999. Se admite cualquiera de los dos límites por separado. Cuando se informan ambos, `from` debe ser anterior o igual a `to`. |
+
+`period` y las fechas explícitas son alternativas. Todos los límites se calculan en Europe/Madrid y se convierten en instantes UTC. El inicio incluye la medianoche del primer día y el fin excluye la medianoche posterior al último día. El intervalo abarca jornadas completas de 23 o 25 horas al cambiar el horario. Los filtros se combinan mediante AND y se aplican antes de paginar. Al omitirlos se obtiene la consulta habitual. `pagination` conserva únicamente `page`, `pageSize` y `hasNextPage`.
 
 ### API-278 · Consulta individual
 
@@ -105,7 +115,7 @@ La siguiente matriz relaciona cobertura prevista, sin afirmar ejecución ni prue
 
 | Alcance | Requisitos y tareas existentes | Caso de uso e interfaz | Verificación prevista |
 | --- | --- | --- | --- |
-| Listado y detalle del registro | R12F03T01 y R12F03T02; R12F03T01P01–P06 y R12F03T02P01–P05 | CU-29; IF-32 | Permisos, paginación, orden y desempate; detalle y ausencia de históricos no conservados |
+| Listado y detalle del registro | R12F03T01 y R12F03T02, R12F03T01P01–P07 y R12F03T02P01–P06 | CU-29, IF-32 | Permisos, filtros previos a paginar, límites temporales, orden y desempate, detalle y ausencia de históricos no conservados |
 | Origen, privacidad e historiales | R12F01; R12F02T02 y R12F02T03 | CU-29; IF-32 | Responsable humano o sistema, nombres actuales, minimización y coherencia con históricos funcionales |
 | Atomicidad e inmutabilidad | R12F04T01P01–P07 y R12F04T02P01–P06 | CU-29; IF-32 | Un registro por operación requerida, rollback, reintentos y protección frente a modificación y eliminación |
 | Resumen local | R07/R08/R09/R10 y R04; funciones de IF-33 | IF-33 | Ámbito del gestor, futuros y cancelados, publicaciones, reservas confirmadas y saldo actual |

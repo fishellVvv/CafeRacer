@@ -18,6 +18,7 @@ async function setup({ global = false, actor = global ? admin : manager, route =
   client = new QueryClient(); const state = { route: { ...route } }, context = global ? "/api/v1/admin/routes" : "/api/v1/establishments/7/routes";
   const fetch = vi.fn(async (path, options = {}) => {
     if (path === "/api/v1/auth/session") return Response.json({ authenticated: true, user: actor });
+    if (path === "/api/v1/admin/establishments") return Response.json({ items: [] });
     const response = await handler?.(path, options, state); if (response) return response;
     if (path === "/api/v1/auth/csrf") return Response.json({ csrfToken: token });
     if (path === context) { const { fullDescription, points, ...summary } = state.route; void fullDescription; void points; return Response.json({ items: [summary] }); }
@@ -172,9 +173,9 @@ it("desactiva GPX al editar y durante la confirmación de publicación", async (
   const { user } = await setup({ global: true, openGpx: false });
   const name = screen.getByLabelText("Nombre", { selector: "#edit-route-name" });
   await user.type(name, " cambio");
-  expect(screen.getByRole("button", { name: "Publicar ruta" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Publicar" })).toBeDisabled();
   await user.clear(name); await user.type(name, initial.name);
-  await user.click(screen.getByRole("button", { name: "Publicar ruta" }));
+  await user.click(screen.getByRole("button", { name: "Publicar" }));
   expect(screen.getByRole("dialog", { name: "Confirmar publicación" })).toBeVisible();
   expect(galleryControl()).toBeDisabled();
   expect(screen.getByRole("button", { name: "Gestionar GPX" })).toBeDisabled();

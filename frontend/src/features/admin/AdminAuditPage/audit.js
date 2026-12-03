@@ -16,8 +16,9 @@ export function validRecord(value, detail = false) {
 }
 export const auditKey = actorId => ["private", "adminAudit", actorId];
 const policy = { meta: { private: true }, staleTime: Infinity, gcTime: 0, retry: false, refetchOnMount: "always", refetchOnWindowFocus: false, refetchOnReconnect: false };
-export const listOptions = (actorId, page) => ({ ...policy, queryKey: [...auditKey(actorId), "list", page], queryFn: async ({ signal }) => {
-  const { status, data } = await authJson(`/api/v1/admin/operation-records?page=${page}&pageSize=20`, { signal, headers: { Accept: "application/json" } });
+export const listOptions = (actorId, page, filters = {}) => ({ ...policy, queryKey: [...auditKey(actorId), "list", page, filters], queryFn: async ({ signal }) => {
+  const params = new URLSearchParams({ page, pageSize: 20, ...filters });
+  const { status, data } = await authJson(`/api/v1/admin/operation-records?${params}`, { signal, headers: { Accept: "application/json" } });
   signal.throwIfAborted();
   if (status !== 200 || !exact(data, ["items", "pagination"]) || !Array.isArray(data.items) || data.items.length > 20 || !data.items.every(item => validRecord(item, false)) ||
       !exact(data.pagination, ["page", "pageSize", "hasNextPage"]) || data.pagination.page !== page || data.pagination.pageSize !== 20 || typeof data.pagination.hasNextPage !== "boolean") throw new AuthRequestError();

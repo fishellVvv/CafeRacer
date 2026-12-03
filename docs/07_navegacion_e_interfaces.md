@@ -261,7 +261,7 @@ IF-26 mantiene diferenciadas la configuración estructural y la edición operati
 
 El refinamiento visual de IF-26 presenta búsqueda y filtro de estado sobre el listado completo y abre la consulta y las operaciones en diálogos. En el alta, horarios y servicios iniciales se editan en diálogos secundarios y permanecen en el borrador hasta confirmar la creación. El autor aprueba el diseño; la ejecución de las pruebas adaptadas queda pendiente, como se recoge en la [bitácora](10_bitacora_de_desarrollo.md#refinamiento-visual-de-if-26).
 
-IF-30–IF-32 disponen de una primera adaptación local a los listados, diálogos y estilos compartidos de administración. Su refinamiento visual individual y la ejecución de las pruebas afectadas permanecen pendientes.
+IF-30 e IF-31 disponen de una primera adaptación local a los listados, diálogos y estilos compartidos de administración. Su refinamiento visual individual y la ejecución de las pruebas afectadas permanecen pendientes.
 
 IF-27 presenta un listado compacto con búsqueda automática y filtros combinables de rol administrativo y estado. [API-69](api/b02_usuarios_autenticacion_y_seguridad.md#api-69--listado-administrativo-de-usuarios) aplica los filtros sobre toda la colección antes de paginar. Al cambiar un filtro, la interfaz vuelve a la primera página. Cada fila abre una ficha de consulta con el nombre comercial del establecimiento asignado, cuando corresponde. La edición de rol y asignación se realiza en un diálogo independiente y requiere confirmación. La interfaz oculta las acciones sobre la propia cuenta. El refinamiento está implementado y las comprobaciones quedan pendientes de ejecución.
 
@@ -290,6 +290,8 @@ IF-30 conserva la protección del recorrido y del GPX cuando la ruta está asoci
 IF-31 administra el catálogo global que se consulta públicamente en IF-09 e IF-10. La publicación exige los datos e imagen principal válidos definidos en CU-28; la retirada conserva el producto. No incluye existencias, pedidos, carrito, pagos ni eliminación física de productos.
 
 IF-32 consulta el registro común y no sustituye los historiales funcionales autorizados en las interfaces personales y de gestión local. No permite edición, eliminación, exportaciones, estadísticas ni dashboard de auditoría. La generación de registros sigue siendo un comportamiento transversal del backend, no una acción manual de esta interfaz.
+
+El diseño del listado y del diálogo de IF-32 cuenta con aprobación visual del autor. La barra superior combina búsqueda de responsable con una espera de 300 ms, selectores de operación y entidad y un periodo. Las opciones de periodo son Todos, Hoy, Últimos 7 días, Últimos 30 días y Personalizado, que muestra Desde y Hasta. Cada cambio efectivo vuelve a la primera página. Los filtros se aplican en servidor y el listado conserva 20 registros por página según [API-277](api/b12_trazabilidad_y_resumenes.md#api-277--consulta-del-historial). Las pruebas del refinamiento y de los filtros quedan pendientes de ejecución.
 
 **Estado de implementación de I06.3:** IF-32 está implementada en `/admin/trazabilidad`, IF-33 en `/gestion/establecimientos/:establecimientoId` con entrada contextual desde `/gestion`, e IF-34 en `/admin`. Se conservan N-03, N-04 y P-03, los permisos por rol y establecimiento y las siete secciones de cada área. El [cierre local de I06.3](10_bitacora_de_desarrollo.md#i063--cierre-local-de-consultas-y-dashboards) distingue pruebas HTTP/PostgreSQL, React con HTTP simulado y comprobaciones manuales comunicadas.
 

@@ -1,6 +1,29 @@
 import { describe, expect, it, vi } from "vitest";
 import * as audit from "../src/modules/audit/audit.service.js";
 import * as repository from "../src/modules/audit/audit.repository.js";
+import { validateOperationRecordsQuery } from "../src/modules/audit/audit.validation.js";
+
+describe("API-277 audit query validation", () => {
+  const validate = query => validateOperationRecordsQuery({ originalUrl: `/api/v1/admin/operation-records?${query}` });
+
+  it("preserves pagination defaults and accepts combined filters with either date bound", () => {
+    expect(validate("")).toEqual({ page: 1, pageSize: 20 });
+    expect(validate("responsible=%20Ana%25_%5C%20&operationType=update&resourceType=route&from=2028-02-29&page=2"))
+      .toEqual({ page: 2, pageSize: 20, responsible: "Ana%_\\", operationType: "update", resourceType: "route", from: "2028-02-29" });
+    expect(validate("to=2028-02-29")).toMatchObject({ to: "2028-02-29" });
+    expect(validate("from=2028-02-29&to=2028-02-29")).toMatchObject({ from: "2028-02-29", to: "2028-02-29" });
+  });
+
+  it.each([
+    "responsible=%20", "responsible=a%00", "responsible=a&responsible=b",
+    "operationType=delete", "resourceType=system", "resourceType=constructor",
+    "period=nextWeek", "period=today&from=2028-01-01", "period=last7&to=2028-01-01",
+    "from=2027-02-29", "from=0000-01-01", "to=2028-12-32", "to=2028-1-01",
+    "from=2028-01-02&to=2028-01-01", "to=2028-01-01&to=2028-01-02",
+  ])("rejects invalid filters %s", query => {
+    expect(() => validate(query)).toThrow(expect.objectContaining({ status: 400 }));
+  });
+});
 
 const privateFields = { password: "excluded-password", passwordHash: "excluded-hash", token: "excluded-token",
   cookie: "excluded-cookie", associationProof: "excluded-proof", storageLocator: "excluded-locator",

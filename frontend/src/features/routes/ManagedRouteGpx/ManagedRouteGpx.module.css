@@ -16,3 +16,8 @@
 .buttonIcon { inline-size: var(--size-icon-status); block-size: var(--size-icon-status); }
 .selected { overflow-wrap: anywhere; }
 .actions { display: flex; justify-content: flex-end; margin-block-start: var(--space-12); }
+.administrative .actions { justify-content: space-between; align-items: start; flex-wrap: wrap; gap: var(--space-8); margin-block-start: var(--space-8); }
+.administrative .actions > button { margin-inline-start: auto; }
+.administrative .hint { margin-block: var(--space-8); }
+.administrative .empty .hint { margin: 0; }
+.administrative .empty { padding-block: var(--space-16); }

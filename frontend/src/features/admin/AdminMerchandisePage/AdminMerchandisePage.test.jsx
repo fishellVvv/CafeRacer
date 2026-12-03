@@ -15,7 +15,10 @@ function setup(handler, user = actor) {
     if (path === "/api/v1/auth/session") return Response.json({ authenticated: true, user });
     if (path === "/api/v1/auth/csrf") return Response.json({ csrfToken: token });
     const result = await handler?.(path, options); if (result) return result;
-    if (path.startsWith(base + "?") || path === base) return Response.json({ items: [published, draft] });
+    if (path.startsWith(base + "?publicationStatus=")) {
+      return Response.json({ items: [published, draft].filter(product => product.publicationStatus === path.split("=")[1]) });
+    }
+    if (path === base) return Response.json({ items: [published, draft] });
     if (path === `${base}/${draft.id}`) return Response.json(draft);
     if (path === `${base}/${published.id}`) return Response.json(published);
     return problem(404);
@@ -23,9 +26,26 @@ function setup(handler, user = actor) {
   const router = createMemoryRouter(createRoutesFromElements(routeElements()), { initialEntries: ["/admin/merchandising"] });
   render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>); return { fetch, router };
 }
-it("muestra listado y filtra mediante la API", async () => {
-  const user = userEvent.setup(), { fetch } = setup(); expect(await screen.findByRole("button", { name: "Ver producto Taza" })).toBeVisible();
-  await user.selectOptions(screen.getByLabelText("Estado"), "withdrawn"); await waitFor(() => expect(fetch.mock.calls.some(([path]) => path === base + "?publicationStatus=withdrawn")).toBe(true));
+it("combina nombre y categoría sobre la colección completa del estado consultado", async () => {
+  const user = userEvent.setup(), { fetch } = setup();
+  const list = within(await screen.findByRole("region", { name: "Productos" }));
+  const row = await list.findByRole("button", { name: "Ver producto Taza" });
+  expect(row).toHaveTextContent(/Taza.*Otros.*9,90\s+€.*Publicado/u);
+  expect(row).not.toHaveTextContent("Identificador");
+  await user.type(list.getByRole("searchbox", { name: "Buscar por nombre" }), "AZ");
+  expect(list.queryByRole("button", { name: "Ver producto Camiseta" })).not.toBeInTheDocument();
+  expect(row).toBeVisible();
+  await user.selectOptions(list.getByLabelText("Categoría"), "clothing");
+  expect(list.getByText("No hay productos que coincidan con los filtros.")).toBeVisible();
+  await user.selectOptions(list.getByLabelText("Categoría"), "other");
+  await user.selectOptions(list.getByLabelText("Estado"), "published");
+  expect(await list.findByRole("button", { name: "Ver producto Taza" })).toBeVisible();
+  expect(list.getByRole("searchbox")).toHaveValue("AZ");
+  expect(list.getByLabelText("Categoría")).toHaveValue("other");
+  expect(fetch.mock.calls.filter(([path]) => path.startsWith(base)).map(([path]) => path)).toEqual([base, base + "?publicationStatus=published"]);
+  await user.selectOptions(list.getByLabelText("Estado"), "withdrawn");
+  expect(await list.findByText("No hay productos que coincidan con los filtros.")).toBeVisible();
+  expect(fetch.mock.calls.some(([path]) => path === base + "?publicationStatus=withdrawn")).toBe(true);
 });
 it("deniega gestores sin cargar productos", async () => {
   const { fetch } = setup(null, { ...actor, administrativeRole: "establishment_manager", managedEstablishmentId: "7" });
@@ -33,37 +53,70 @@ it("deniega gestores sin cargar productos", async () => {
 });
 it("crea borrador vacío con CSRF y muestra su detalle", async () => {
   const user = userEvent.setup(), { fetch } = setup((path, options) => path === base && options.method === "POST" ? Response.json(draft, { status: 201 }) : null);
-  await user.click(await screen.findByRole("button", { name: "Crear borrador" })); await user.click(screen.getByRole("button", { name: "Guardar producto" }));
+  await user.click(await screen.findByRole("button", { name: "Crear producto", exact: true })); await user.click(screen.getByRole("button", { name: "Guardar", exact: true }));
   expect(await screen.findByText("Producto guardado.")).toBeVisible(); const call = fetch.mock.calls.find(([path, options]) => path === base && options.method === "POST");
   expect(JSON.parse(call[1].body)).toEqual({}); expect(call[1].headers["X-CSRF-Token"]).toBe(token);
-  expect(screen.getByRole("button", { name: "Publicar producto" })).toBeDisabled(); expect(screen.getByRole("button", { name: "Editar galería" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Publicar", exact: true })).toBeDisabled(); expect(screen.getByRole("button", { name: "Editar galería" })).toBeVisible();
 });
 it("edita parcialmente y valida precio y obligatorios de un publicado", async () => {
   const user = userEvent.setup(); let body; setup((path, options) => { if (path === `${base}/9` && options.method === "PATCH") { body = JSON.parse(options.body); return Response.json({ ...published, ...body }); } });
-  await user.click(await screen.findByRole("button", { name: "Ver producto Taza" })); await user.click(await screen.findByRole("button", { name: "Editar producto" }));
-  fireEvent.change(screen.getByLabelText("Precio en euros"), { target: { value: "1.999" } }); await user.click(screen.getByRole("button", { name: "Guardar producto" }));
+  await user.click(await screen.findByRole("button", { name: "Ver producto Taza" })); await user.click(await screen.findByRole("button", { name: "Editar", exact: true }));
+  fireEvent.change(screen.getByLabelText("Precio en euros"), { target: { value: "1.999" } }); await user.click(screen.getByRole("button", { name: "Guardar", exact: true }));
   expect(screen.getByText("Indica un precio positivo con dos decimales.")).toBeVisible(); expect(screen.getByLabelText("Precio en euros")).toHaveAttribute("aria-invalid", "true");
   fireEvent.change(screen.getByLabelText("Precio en euros"), { target: { value: "9.90" } }); fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "" } });
-  await user.click(screen.getByRole("button", { name: "Guardar producto" })); expect(screen.getByText("Este dato es obligatorio para un producto publicado.")).toBeVisible();
-  fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "Nueva" } }); await user.click(screen.getByRole("button", { name: "Guardar producto" }));
+  await user.click(screen.getByRole("button", { name: "Guardar", exact: true })); expect(screen.getByText("Este dato es obligatorio para un producto publicado.")).toBeVisible();
+  fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "Nueva" } }); await user.click(screen.getByRole("button", { name: "Guardar", exact: true }));
   await waitFor(() => expect(body).toEqual({ name: "Nueva" })); expect(await screen.findByText("Producto guardado.")).toBeVisible();
 });
 it("retira y republica previa confirmación", async () => {
   const user = userEvent.setup(); let state = { ...published }; const actions = [];
   setup((path, options) => { if (path === `${base}/9` && !options.method) return Response.json(state);
     if (path === `${base}/9/withdraw` || path === `${base}/9/publish`) { actions.push(path); state = { ...state, publicationStatus: path.endsWith("withdraw") ? "withdrawn" : "published" }; return Response.json(state); } });
-  await user.click(await screen.findByRole("button", { name: "Ver producto Taza" })); await user.click(await screen.findByRole("button", { name: "Retirar producto" }));
+  await user.click(await screen.findByRole("button", { name: "Ver producto Taza" }));
+  const withdraw = await screen.findByRole("button", { name: "Retirar", exact: true });
+  await user.click(withdraw);
+  const confirmWithdrawal = screen.getByRole("dialog", { name: "Confirmar retirada" });
+  await user.click(within(confirmWithdrawal).getByRole("button", { name: "Volver" }));
+  expect(withdraw).toHaveFocus();
+  expect(actions).toHaveLength(0);
+  await user.click(withdraw);
+  fireEvent(screen.getByRole("dialog", { name: "Confirmar retirada" }), new Event("cancel", { bubbles: true, cancelable: true }));
+  expect(withdraw).toHaveFocus();
+  expect(actions).toHaveLength(0);
+  await user.click(withdraw);
   await user.click(within(screen.getByRole("dialog", { name: "Confirmar retirada" })).getByRole("button", { name: "Confirmar retirada" })); expect(await screen.findByText("Producto retirado.")).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Publicar producto" })); await user.click(within(screen.getByRole("dialog", { name: "Confirmar publicación" })).getByRole("button", { name: "Confirmar publicación" }));
+  await user.click(screen.getByRole("button", { name: "Publicar", exact: true })); await user.click(within(screen.getByRole("dialog", { name: "Confirmar publicación" })).getByRole("button", { name: "Confirmar publicación" }));
   expect(await screen.findByText("Producto publicado.")).toBeVisible(); expect(actions).toHaveLength(2);
+});
+it("protege el borrador al cerrar la edición y devuelve el foco al detalle al descartarlo", async () => {
+  const user = userEvent.setup(), { fetch } = setup();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+  try {
+    await user.click(await screen.findByRole("button", { name: "Ver producto Taza" }));
+    const edit = await screen.findByRole("button", { name: "Editar", exact: true });
+    await user.click(edit);
+    const dialog = screen.getByRole("dialog", { name: "Editar producto" });
+    const form = within(dialog);
+    expect(form.getByLabelText("Nombre")).toHaveFocus();
+    expect(form.getByLabelText("Descripción").tagName).toBe("TEXTAREA");
+    expect(form.getByLabelText("Características").tagName).toBe("TEXTAREA");
+    await user.type(form.getByLabelText("Características"), "Cerámica");
+    fireEvent(dialog, new Event("cancel", { bubbles: true, cancelable: true }));
+    expect(form.getByLabelText("Características")).toHaveValue("Cerámica");
+    await user.click(form.getByRole("button", { name: "Cerrar ventana" }));
+    expect(screen.getByRole("dialog", { name: "Taza" })).toBeVisible();
+    expect(edit).toHaveFocus();
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(fetch.mock.calls.filter(([, options]) => options?.method === "PATCH")).toHaveLength(0);
+  } finally { confirm.mockRestore(); }
 });
 it("protege el borrador y consulta una respuesta incierta sin repetir la escritura", async () => {
   const user = userEvent.setup(); let writes = 0; const { router } = setup((path, options) => { if (path === `${base}/${draft.id}` && options.method === "PATCH") { writes++; return problem(503); } });
-  await user.click(await screen.findByRole("button", { name: "Ver producto Camiseta" })); await user.click(await screen.findByRole("button", { name: "Editar producto" }));
+  await user.click(await screen.findByRole("button", { name: "Ver producto Camiseta" })); await user.click(await screen.findByRole("button", { name: "Editar", exact: true }));
   fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "Nuevo" } });
   await act(async () => { await router.navigate("/admin/rutas"); });
   await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Seguir editando" })); expect(router.state.location.pathname).toBe("/admin/merchandising");
-  await user.click(screen.getByRole("button", { name: "Guardar producto" })); expect(await screen.findByRole("alert")).toHaveTextContent("No se conoce el resultado");
+  await user.click(screen.getByRole("button", { name: "Guardar", exact: true })); expect(await screen.findByRole("alert")).toHaveTextContent("No se conoce el resultado");
   await user.click(screen.getByRole("button", { name: "Consultar estado persistido" })); expect(await screen.findByText(/Estado persistido: Borrador/u)).toBeVisible();
   expect(screen.getByLabelText("Nombre")).toHaveValue("Nuevo"); await user.click(screen.getByRole("button", { name: "Conservar borrador" })); expect(writes).toBe(1);
 });
@@ -72,13 +125,19 @@ it("evita envíos simultáneos y recupera una creación incierta sin limitar el 
   const user = userEvent.setup(); let finish, writes = 0; const { fetch } = setup((path, options) => {
     if (path === base && options.method === "POST") { writes++; return new Promise(resolve => { finish = () => resolve(problem(503)); }); }
   });
-  await user.selectOptions(await screen.findByLabelText("Estado"), "published");
-  await user.click(screen.getByRole("button", { name: "Crear borrador" }));
-  const form = screen.getByRole("button", { name: "Guardar producto" }).closest("form");
+  const list = within(await screen.findByRole("region", { name: "Productos" }));
+  await user.selectOptions(list.getByLabelText("Estado"), "published");
+  await user.type(list.getByRole("searchbox"), "Taza");
+  await user.selectOptions(list.getByLabelText("Categoría"), "other");
+  await user.click(screen.getByRole("button", { name: "Crear producto", exact: true }));
+  const form = screen.getByRole("button", { name: "Guardar", exact: true }).closest("form");
   fireEvent.submit(form); fireEvent.submit(form); await waitFor(() => expect(writes).toBe(1)); finish();
   expect(await screen.findByRole("alert")).toHaveTextContent("No se conoce el resultado");
   await user.click(screen.getByRole("button", { name: "Consultar estado persistido" }));
-  expect(await screen.findByText(/Revisa el listado/u)).toBeVisible(); expect(screen.getByLabelText("Estado")).toHaveValue("");
+  expect(await screen.findByText(/Revisa el listado/u)).toBeVisible();
+  expect(list.getByLabelText("Estado")).toHaveValue("");
+  expect(list.getByLabelText("Categoría")).toHaveValue("");
+  expect(list.getByRole("searchbox")).toHaveValue("");
   expect(fetch.mock.calls.filter(([path, options]) => path === base && options.method === "POST")).toHaveLength(1);
 });
 
@@ -133,7 +192,7 @@ it("carga FormData, reconsulta, asocia con comprobante y permite publicar tras c
   expect(invalidations).toHaveBeenCalledWith({ queryKey: ["private", "admin-merchandise", actor.id, "list"] });
   expect(stored.name).toBe(draft.name); expect(stored.description).toBe("Algodón"); expect(stored.priceEur).toBe("29.90");
   await user.click(editor().getByRole("button", { name: "Cerrar ventana" }));
-  await user.click(screen.getByRole("button", { name: "Publicar producto" }));
+  await user.click(screen.getByRole("button", { name: "Publicar", exact: true }));
   await user.click(within(screen.getByRole("dialog", { name: "Confirmar publicación" })).getByRole("button", { name: "Confirmar publicación" }));
   expect(await screen.findByText("Producto publicado.")).toBeVisible();
 });
@@ -146,8 +205,8 @@ it.each(["image/jpeg", "image/png", "image/webp"])("acepta %s y bloquea envíos 
   const button = editor().getByRole("button", { name: "Guardar", exact: true });
   fireEvent.click(button); fireEvent.click(button);
   await waitFor(() => expect(fetch.mock.calls.filter(([path]) => path === uploads)).toHaveLength(1));
-  expect(input).toBeDisabled(); expect(screen.getByRole("button", { name: "Editar producto" })).toBeDisabled();
-  expect(screen.getByRole("button", { name: "Crear borrador" })).toBeDisabled();
+  expect(input).toBeDisabled(); expect(screen.getByRole("button", { name: "Editar", exact: true })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Crear producto", exact: true })).toBeDisabled();
   await act(async () => { await router.navigate("/admin/rutas"); });
   const dialog = await screen.findByRole("alertdialog");
   expect(within(dialog).getByRole("button", { name: "Descartar y salir" })).toBeDisabled();
@@ -177,7 +236,7 @@ it.each(["gallery", "status"])("no reemplaza el producto si cambia su %s durante
   expect(await screen.findByRole("alert")).toHaveTextContent("La galería ha cambiado");
   expect(fetch.mock.calls.some(([path]) => path === images)).toBe(false);
   expect(editor().getByRole("button", { name: "Guardar", exact: true })).toBeDisabled();
-  expect(screen.getByRole("button", { name: "Editar producto" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Editar", exact: true })).toBeDisabled();
 });
 
 it.each(["upload", "association", "invalid-upload", "invalid-association"])("consulta el estado tras %s sin repetir cargas ni asociaciones", async failure => {
@@ -195,8 +254,8 @@ it.each(["upload", "association", "invalid-upload", "invalid-association"])("con
   const uploadsUncertain = failure === "upload" || failure === "invalid-upload";
   expect(await editor().findByRole("alert")).toHaveTextContent(uploadsUncertain ? /No se ha podido confirmar la subida/u
     : failure === "association" ? /Se conservan el borrador/u : /Consulta la galería/u);
-  expect(screen.getByRole("button", { name: "Editar producto" })).toBeDisabled();
-  expect(screen.getByRole("button", { name: "Crear borrador" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Editar", exact: true })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Crear producto", exact: true })).toBeDisabled();
   const writes = fetch.mock.calls.filter(([path]) => path === uploads || path === images).length;
   if (uploadsUncertain) {
     expect(editor().getByRole("button", { name: "Guardar", exact: true })).toBeDisabled();
@@ -228,17 +287,19 @@ it.each(["published", "withdrawn"])("ofrece galería para %s y borradores existe
   const user = userEvent.setup();
   setup(path => path === `${base}/${draft.id}` ? Response.json({ ...draft, primaryImageFileId: "10", images: published.images })
     : path === `${base}/9` ? Response.json({ ...published, publicationStatus }) : null);
-  await user.click(await screen.findByRole("button", { name: "Crear borrador" }));
+  await user.click(await screen.findByRole("button", { name: "Crear producto", exact: true }));
   expect(screen.queryByLabelText("Nuevas imágenes")).not.toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: "Cancelar edición" }));
+  await user.click(within(screen.getByRole("dialog", { name: "Crear producto" })).getByRole("button", { name: "Cerrar ventana" }));
   await user.click(screen.getByRole("button", { name: "Ver producto Taza" }));
-  expect(await screen.findByText(`${publicationStatus === "published" ? "Publicado" : "Retirado"} · Identificador 9`)).toBeVisible();
+  const metadata = await within(await screen.findByRole("dialog", { name: "Taza" })).findByText("Identificador: 9 ·");
+  expect(metadata).toBeVisible();
+  expect(metadata).toHaveTextContent(`Identificador: 9 · ${publicationStatus === "published" ? "Publicado" : "Retirado"}`);
   await openGallery(user);
   expect(screen.getByLabelText("Nuevas imágenes")).toBeEnabled();
   await user.click(editor().getByRole("button", { name: "Cerrar ventana" }));
   await user.click(within(screen.getByRole("dialog", { name: "Taza" })).getByRole("button", { name: "Cerrar ventana" }));
   await user.click(screen.getByRole("button", { name: "Ver producto Camiseta" }));
-  expect(await screen.findByText(`Borrador · Identificador ${draft.id}`)).toBeVisible();
+  expect(await within(await screen.findByRole("dialog", { name: "Camiseta" })).findByText(`Identificador: ${draft.id} ·`)).toHaveTextContent("Borrador");
   await openGallery(user);
   expect(screen.getByLabelText("Nuevas imágenes")).toBeEnabled();
 });
@@ -251,15 +312,15 @@ it("mantiene el bloqueo si falla la consulta posterior y permite recuperarla sin
   const { user } = await selectImage(); await save(user);
   await user.click(await screen.findByRole("button", { name: "Consultar estado de las imágenes" }));
   expect(await screen.findByText("No se ha podido consultar la galería. Inténtalo de nuevo.")).toHaveAttribute("role", "alert");
-  expect(screen.getByRole("button", { name: "Editar producto" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Editar", exact: true })).toBeDisabled();
   await user.click(screen.getByRole("button", { name: "Consultar estado de las imágenes" }));
   expect(await screen.findByText(/Galería consultada/u)).toBeVisible();
-  expect(screen.getByRole("button", { name: "Editar producto" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Editar", exact: true })).toBeDisabled();
   const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(true);
   await user.click(editor().getByRole("button", { name: "Cerrar ventana" }));
   expect(confirm).toHaveBeenCalled();
   confirm.mockRestore();
-  await waitFor(() => expect(screen.getByRole("button", { name: "Editar producto" })).toBeEnabled());
+  await waitFor(() => expect(screen.getByRole("button", { name: "Editar", exact: true })).toBeEnabled());
   expect(fetch.mock.calls.filter(([path]) => path === uploads)).toHaveLength(1);
   expect(fetch.mock.calls.filter(([path]) => path === images)).toHaveLength(1);
 });
@@ -340,7 +401,7 @@ it.each(["draft", "withdrawn"])("permite quitar la principal y vaciar una galer�
   expect(await screen.findByText("No hay imágenes asociadas.")).toBeVisible();
   await save(user);
   await waitFor(() => expect(stored.images).toEqual([]));
-  expect(stored.images).toEqual([]); expect(screen.getByRole("button", { name: "Publicar producto" })).toBeDisabled();
+  expect(stored.images).toEqual([]); expect(screen.getByRole("button", { name: "Publicar", exact: true })).toBeDisabled();
 });
 
 it("revalida la publicación antes de quitar una principal y no envía una galería inválida", async () => {

@@ -94,57 +94,63 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-30 / Pre
       const localId = (await db.owner.query(`INSERT INTO public.routes (rte_name,rte_difficulty,rte_route_type,rte_publication_status,rte_est_origin_id,rte_est_responsible_id) VALUES ($1,'easy','linear','unpublished',$2,$2) RETURNING rte_id`, [localName, venues[0]])).rows[0].rte_id;
       for (const [order, role] of [[1,"departure"],[5,"arrival"]]) await db.owner.query("INSERT INTO public.route_points (rpt_rte_id,rpt_sort_order,rpt_point_role,rpt_latitude,rpt_longitude) VALUES ($1,$2,$3,40,-3)", [localId,order,role]);
       await enter(page, "admin", "/admin/rutas"); await page.getByRole("button", { name: `Ver ruta ${localName}` }).waitFor();
-      await page.getByLabel("Nombre", { exact: true }).fill(name); await page.getByLabel("Dificultad", { exact: true }).selectOption("easy");
-      await page.getByLabel("Tipo de recorrido", { exact: true }).selectOption("linear"); await page.getByRole("button", { name: "Crear ruta" }).click();
+      await page.getByRole("button", { name: "Crear ruta", exact: true }).click();
+      const creation = page.getByRole("dialog", { name: "Crear ruta", exact: true });
+      await creation.getByLabel("Nombre", { exact: true }).fill(name); await page.getByLabel("Dificultad", { exact: true }).selectOption("easy");
+      await page.getByLabel("Tipo de recorrido", { exact: true }).selectOption("linear"); await creation.getByRole("button", { name: "Guardar", exact: true }).click();
       await page.getByText("Ruta creada.").waitFor();
       const centralId = (await db.owner.query("SELECT rte_id FROM public.routes WHERE rte_name=$1 AND rte_est_origin_id IS NULL AND rte_est_responsible_id IS NULL AND rte_publication_status='unpublished'", [name])).rows[0].rte_id;
-      await page.getByRole("button", { name: "Publicar ruta" }).click(); await page.getByRole("button", { name: "Confirmar publicación" }).click();
+      await page.getByRole("button", { name: "Publicar" }).click(); await page.getByRole("button", { name: "Confirmar publicación" }).click();
       await page.getByText(/ruta está incompleta/u).waitFor();
-      await page.getByRole("button", { name: "Editar datos generales" }).click(); await page.locator("#edit-route-shortDescription").fill("Texto temporal");
-      await page.getByRole("button", { name: "Guardar cambios" }).click(); await page.getByText("Cambios guardados.").waitFor();
-      await page.getByRole("button", { name: "Editar datos generales" }).click(); await page.locator("#edit-route-shortDescription").fill("");
-      await page.getByRole("button", { name: "Guardar cambios" }).click();
+      await page.locator("#edit-route-shortDescription").fill("Texto temporal");
+      await page.getByRole("button", { name: "Guardar", exact: true }).click(); await page.getByText("Cambios guardados.").waitFor();
+      await page.locator("#edit-route-shortDescription").fill("");
+      await page.getByRole("button", { name: "Guardar", exact: true }).click();
       await expect.poll(async () => (await db.owner.query("SELECT rte_short_description FROM public.routes WHERE rte_id=$1", [centralId])).rows[0].rte_short_description).toBeNull();
       await page.getByRole("button", { name: "Editar recorrido" }).click();
-      for (const [index, role] of [[1,"departure"],[2,"intermediate"],[3,"arrival"]]) {
-        await page.getByRole("button", { name: "Añadir punto" }).click(); const group = page.getByRole("group", { name: `Punto ${index} · Nuevo` });
-        await group.getByLabel("Función").selectOption(role); await group.getByLabel("Latitud").fill("40"); await group.getByLabel("Longitud").fill("-3");
+      const pointsEditor = page.getByRole("dialog", { name: "Editar recorrido" });
+      for (const index of [1, 2, 3]) {
+        await pointsEditor.getByRole("button", { name: "Añadir punto" }).click();
+        await pointsEditor.getByLabel(`Latitud del punto ${index}`).fill("40");
+        await pointsEditor.getByLabel(`Longitud del punto ${index}`).fill("-3");
       }
       for (const width of [1440,390]) {
         await page.setViewportSize({ width, height: 900 });
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         expect(await page.getByRole("button", { name: "Bajar punto 1" }).isVisible()).toBe(true);
       }
-      await page.getByRole("button", { name: "Guardar recorrido" }).click(); await page.getByText("Recorrido guardado.").waitFor();
+      await pointsEditor.getByRole("button", { name: "Guardar", exact: true }).click(); await page.getByText("Recorrido guardado.").waitFor();
       const pointIds = (await db.owner.query("SELECT rpt_id FROM public.route_points WHERE rpt_rte_id=$1 ORDER BY rpt_sort_order", [centralId])).rows.map(row => row.rpt_id); expect(pointIds).toHaveLength(3);
-      await page.getByRole("button", { name: "Bajar punto 1" }).click(); await page.getByRole("button", { name: "Guardar recorrido" }).click();
+      await page.getByRole("button", { name: "Bajar punto 1" }).click(); await pointsEditor.getByRole("button", { name: "Guardar", exact: true }).click();
       await expect.poll(async () => (await db.owner.query("SELECT rpt_id FROM public.route_points WHERE rpt_rte_id=$1 ORDER BY rpt_sort_order", [centralId])).rows[0].rpt_id).toBe(pointIds[1]);
+      await pointsEditor.getByRole("button", { name: "Cerrar ventana" }).click();
       await page.reload(); await page.getByRole("button", { name: `Ver ruta ${name}` }).click();
       expect((await db.owner.query("SELECT count(*)::int AS n FROM public.route_points WHERE rpt_rte_id=$1", [centralId])).rows[0].n).toBe(3);
-      await page.getByRole("button", { name: "Editar datos generales" }).click(); await page.locator("#edit-route-name").fill(name + " cambio");
-      expect(await page.getByRole("button", { name: "Publicar ruta" }).isDisabled()).toBe(true);
-      await page.getByRole("link", { name: "Usuarios", exact: true }).click(); await page.getByRole("alertdialog").waitFor();
+      await page.locator("#edit-route-name").fill(name + " cambio");
+      expect(await page.getByRole("button", { name: "Publicar" }).isDisabled()).toBe(true);
+      await page.locator('a[href="/admin/usuarios"]').first().evaluate(link => link.click()); await page.getByRole("alertdialog").waitFor();
       await page.getByRole("button", { name: "Seguir editando" }).click();
-      page.once("dialog", dialog => dialog.accept()); await page.getByRole("button", { name: "Cancelar" }).click();
+      page.once("dialog", dialog => dialog.accept()); await page.getByRole("dialog", { name, exact: true }).getByRole("button", { name: "Cerrar ventana" }).click();
       await page.getByRole("button", { name: `Ver ruta ${localName}` }).click();
       for (const width of [1440,390]) {
         await page.setViewportSize({ width, height: 900 }); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-        await page.keyboard.press("Tab"); const publishButton = page.getByRole("button", { name: "Publicar ruta" }); await publishButton.focus();
+        await page.keyboard.press("Tab"); const publishButton = page.getByRole("button", { name: "Publicar" }); await publishButton.focus();
         expect(await publishButton.evaluate(element => element === document.activeElement && element.matches(":focus-visible"))).toBe(true);
         await page.keyboard.press("Enter"); await page.getByText(/transfiere permanentemente/u).waitFor();
         await page.getByRole("button", { name: "Cancelar" }).click();
       }
-      await page.getByRole("button", { name: "Publicar ruta" }).click(); await page.getByText(/transfiere permanentemente/u).waitFor();
+      await page.getByRole("button", { name: "Publicar" }).click(); await page.getByText(/transfiere permanentemente/u).waitFor();
       const count = posts.length; await page.getByRole("button", { name: "Cancelar" }).click(); expect(posts.length).toBe(count);
-      await page.getByRole("button", { name: "Publicar ruta" }).click(); await page.getByRole("button", { name: "Confirmar publicación" }).click();
+      await page.getByRole("button", { name: "Publicar" }).click(); await page.getByRole("button", { name: "Confirmar publicación" }).click();
       await page.getByText("Ruta publicada.").waitFor();
       expect((await db.owner.query("SELECT rte_publication_status,rte_est_origin_id,rte_est_responsible_id FROM public.routes WHERE rte_id=$1", [localId])).rows[0]).toEqual({ rte_publication_status: "published", rte_est_origin_id: venues[0], rte_est_responsible_id: null });
       expect((await (await context.request.get(origin + "/api/v1/routes")).json()).items.some(item => item.id === localId)).toBe(true);
-      await page.getByRole("button", { name: "Retirar del catálogo" }).click(); await page.getByRole("button", { name: "Confirmar retirada" }).click(); await page.getByText("Ruta retirada del catálogo.").waitFor();
+      await page.getByRole("button", { name: "Retirar" }).click(); await page.getByRole("button", { name: "Confirmar retirada" }).click(); await page.getByText("Ruta retirada del catálogo.").waitFor();
       expect((await (await context.request.get(origin + "/api/v1/routes")).json()).items.some(item => item.id === localId)).toBe(false);
-      await page.getByRole("button", { name: "Publicar ruta" }).click(); await page.getByRole("button", { name: "Confirmar publicación" }).click();
+      await page.getByRole("button", { name: "Publicar" }).click(); await page.getByRole("button", { name: "Confirmar publicación" }).click();
       await expect.poll(async () => (await db.owner.query("SELECT rte_publication_status FROM public.routes WHERE rte_id=$1", [localId])).rows[0].rte_publication_status).toBe("published");
       expect((await db.owner.query("SELECT rte_est_responsible_id FROM public.routes WHERE rte_id=$1", [localId])).rows[0].rte_est_responsible_id).toBeNull();
+      await page.getByRole("dialog", { name: localName, exact: true }).getByRole("button", { name: "Cerrar ventana" }).click();
       await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
       await page.getByRole("button", { name: "Cerrar sesión" }).click(); await page.getByText("Sesión cerrada.").waitFor();
       await enter(page, "manager", `/gestion/establecimientos/${venues[0]}/rutas`); await page.getByRole("button", { name: `Ver ruta ${localName}` }).click();

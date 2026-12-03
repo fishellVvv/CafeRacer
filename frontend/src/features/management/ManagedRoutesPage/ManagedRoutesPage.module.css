@@ -24,6 +24,7 @@
 .pointsTable th:nth-child(6), .pointsTable .pointAssociation, .pointsTable .addPoint { text-align: center; }
 .pointNumber { color: var(--color-text-secondary); }
 .pointAssociation input { accent-color: var(--color-accent); }
+.centralPoints .pointAssociation { inline-size: min(16rem, 26%); }
 .pointActions { display: flex; align-items: center; gap: var(--space-8); }
 .pointArrows { display: flex; flex-direction: column; }
 .pointAction { border: 0; padding: 0 var(--space-8); color: var(--color-text-primary); background: transparent; cursor: pointer; }
@@ -35,6 +36,7 @@
 @media (min-width: 64rem) { .pointAddButton.pointAddButton { inline-size: var(--size-control-40); block-size: var(--size-control-40); min-inline-size: var(--size-control-40); } }
 .pointsTable .savePoint { text-align: end; }
 @container (max-width: 55.999rem) {
+  .centralPoints .pointAssociation { inline-size: auto; }
   .pointsTable { min-inline-size: 0; }
   .pointsTable thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .pointsTable, .pointsTable tbody { display: block; }
@@ -61,8 +63,12 @@
 }
 .formFooter { padding-block-start: var(--space-24); border-block-start: var(--stroke-default) solid var(--color-border); }
 .footerLinks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16); }
+.footerEnd { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-16); margin-inline-start: auto; }
+.formFooter.groupedFormFooter { padding-block-start: var(--space-12); }
 .linkButton { composes: link from '../../account/AccountSummaryPage/AccountSummaryPage.module.css'; composes: linkButton from '../../../components/ManagedImageGallery/ManagedImageGallery.module.css'; }
 @media (max-width: 47.999rem) {
+  .formFooter.formFooter.groupedFormFooter { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+  .groupedFormFooter .footerLinks { display: flex; }
   .pointsEditor { max-inline-size: none; margin-inline: calc(-1 * var(--space-24)); }
   .pointsTable tbody tr:not(:last-child), .pointsTable tbody tr:last-child { padding-inline: var(--space-24); }
   .formFooter.formFooter { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: var(--space-4) var(--space-8); padding-block-start: var(--space-12); }

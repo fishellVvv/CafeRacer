@@ -1049,3 +1049,15 @@ El autor aprueba visualmente Membresías y Créditos. IF-28 organiza la consulta
 Se revisan y adaptan las pruebas de las interfaces y el recorrido integrado, incluyendo cancelación, foco, filtros y operaciones inciertas. El autor comunica una ejecución agrupada inicial con 125 pruebas superadas, 2 fallidas y 5 omitidas. Tras corregir las dos expectativas obsoletas de los estados de membresía, la ejecución posterior de IF-28 obtiene 37 de 37 pruebas superadas en 10,91 segundos. El resultado consolidado comunicado es de 127 pruebas superadas y 5 omitidas; la ejecución posterior se solapa con la selección inicial.
 
 El autor comunica ESLint correcto en frontend y backend, build correcto con 421 módulos transformados en 1,16 segundos, y Markdownlint y `git diff --check` correctos. Se mantienen los avisos conocidos de PostCSS y conversión LF/CRLF, sin errores bloqueantes. Las integraciones PostgreSQL y la validación general de CI quedan pendientes. Las comprobaciones de aplicación comunicadas no se repiten en esta actualización documental.
+
+### Cierre de IF-30, IF-31 e IF-32
+
+El autor aprueba visualmente la administración de rutas, merchandising y trazabilidad. IF-30 reutiliza el formulario y los editores de recorrido, galería y GPX; IF-31 organiza el catálogo y su gestión en diálogos. IF-32 presenta el listado y el detalle de operaciones mediante los componentes compartidos.
+
+Se incorporan filtros combinables por responsable, operación, entidad y periodo a [IF-32](07_navegacion_e_interfaces.md) y [API-277](api/b12_trazabilidad_y_resumenes.md#api-277--consulta-del-historial). El servidor filtra antes de paginar para consultar todo el registro disponible y aplica los límites por días de calendario en Europe/Madrid. Se conservan el diseño aprobado del listado y el diálogo, la autorización exclusiva del administrador general y el carácter de consulta de [CU-29](04_casos_de_uso.md#cu-29--consultar-el-registro-de-trazabilidad).
+
+La ampliación se vincula a [R12F03](03_requisitos_rftp.md#r12f03--consulta-administrativa-de-la-trazabilidad). Se preparan comprobaciones de validación, combinación, paginación y permisos, límites de los cambios de horario en PostgreSQL aislado y reinicio de página en la interfaz.
+
+El autor comunica una ejecución inicial con 212 pruebas superadas y una fallida en frontend, y 33 superadas en backend. La incidencia correspondía a una expectativa obsoleta sobre la clave de consulta de TanStack Query en IF-32. Tras corregirla, la ejecución posterior de [AdminAuditPage](../frontend/src/features/admin/AdminAuditPage/AdminAuditPage.test.jsx) obtiene 13 de 13 pruebas superadas en 5,25 segundos. El resultado consolidado comunicado es de 246 pruebas superadas sin fallos; la ejecución posterior se solapa con la selección inicial.
+
+El autor comunica ESLint correcto en frontend y backend, build correcto con 423 módulos en 1,48 segundos, y Markdownlint y `git diff --check` correctos. Los avisos de React `act`, PostCSS y conversión LF/CRLF no fueron bloqueantes. Las integraciones PostgreSQL y la validación general de CI quedan pendientes.

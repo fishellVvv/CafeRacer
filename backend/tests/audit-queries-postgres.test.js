@@ -14,7 +14,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-277–2
   const authorId = "9007199254740993", subjectId = "9223372036854775807";
   const bigintRecordId = "9007199254740993", maximumRecordId = "9223372036854775807";
   const recordIds = [...Array.from({ length: 23 }, (_, i) => String(100 + i)), bigintRecordId, maximumRecordId,
-    ...Array.from({ length: 8 }, (_, i) => String(202 + i))];
+    ...Array.from({ length: 8 }, (_, i) => String(202 + i)), "230", "231", "232", "233", "234"];
   const actor = { id: authorId, name: "Autor actual", lastName: "Prueba 李" };
   const previousValues = { name: "Anterior", geographicArea: null,
     points: [{ id: "51", sortOrder: 4, role: "departure", name: null, latitude: 40, longitude: -3, establishmentId: null }] };
@@ -129,6 +129,64 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-277–2
     await db.owner.query("DELETE FROM public.operation_records WHERE orc_id=ANY($1::bigint[])", [recordIds]);
     expect((await (await login()).get(root).expect(200)).body).toEqual({ items: [], pagination: { page: 1, pageSize: 20, hasNextPage: false } });
   });
+  it("finds parts of the current name and surname, treating wildcard characters as literal text", async () => {
+    const admin = await login();
+    for (const responsible of ["aUTOR", "pRUEBA 李", "actual prueba", "  AUTOR actual Prueba 李  "]) {
+      const { body } = await admin.get(root).query({ responsible, pageSize: 100 }).expect(200);
+      expect(body.items).toHaveLength(32);
+      expect(body.items.every(item => item.responsibleUser?.id === authorId)).toBe(true);
+    }
+    for (const responsible of ["%", "_", "\\"]) {
+      expect((await admin.get(root).query({ responsible }).expect(200)).body.items).toEqual([]);
+    }
+    try {
+      await db.owner.query("UPDATE public.users SET usr_name=$1 WHERE usr_id=$2", ["Autor %_\\ literal", authorId]);
+      expect((await admin.get(root).query({ responsible: "%_\\", resourceType: "route" }).expect(200)).body.items.map(item => item.id)).toEqual(["203"]);
+    } finally { await db.owner.query("UPDATE public.users SET usr_name=$2 WHERE usr_id=$1", [authorId, actor.name]); }
+  });
+  it("applies combined filters before pagination and keeps system operations when no responsible is requested", async () => {
+    const admin = await login();
+    const updated = (await admin.get(root).query({ operationType: "update" }).expect(200)).body;
+    expect(updated.items.slice(0, 3).map(item => item.id)).toEqual(["203", "202", "122"]);
+    expect(updated.items[1]).toMatchObject({ origin: "system", responsibleUser: null });
+    const credits = (await admin.get(root).query({ resourceType: "creditMovement" }).expect(200)).body;
+    expect(credits.items.map(item => item.id)).toEqual(["209"]);
+    const filters = { operationType: "update", resourceType: "establishment", responsible: "autor" };
+    const first = (await admin.get(root).query(filters).expect(200)).body;
+    expect(first.items.map(item => item.id)).toEqual(Array.from({ length: 20 }, (_, i) => String(122 - i)));
+    expect(first.pagination).toEqual({ page: 1, pageSize: 20, hasNextPage: true });
+    const second = (await admin.get(root).query({ ...filters, page: 2 }).expect(200)).body;
+    expect(second.items.map(item => item.id)).toEqual(["102", "101", "100"]);
+    expect(second.pagination).toEqual({ page: 2, pageSize: 20, hasNextPage: false });
+    expect((await admin.get(root).query({ ...filters, from: "2030-01-02" }).expect(200)).body.items).toEqual([]);
+    expect((await admin.get(root).query({ to: "2030-01-01", pageSize: 100 }).expect(200)).body.items).toHaveLength(23);
+    const tied = (await admin.get(root).query({ from: "2031-01-01", to: "2031-01-01" }).expect(200)).body;
+    expect(tied.items.slice(0, 3).map(item => item.id)).toEqual([maximumRecordId, bigintRecordId, "209"]);
+  });
+  it.each([
+    ["2030-03-31", "2030-03-30T23:00:00Z", "2030-03-31T22:00:00Z"],
+    ["2030-10-27", "2030-10-26T22:00:00Z", "2030-10-27T23:00:00Z"],
+  ])("uses both Madrid midnights on %s including adjacent instants only inside the interval", async (day, first, next) => {
+    await db.owner.query(`INSERT INTO public.operation_records(orc_id,orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_est_id)
+      OVERRIDING SYSTEM VALUE SELECT id, instant, 'update', 'human', $1, $2 FROM (VALUES
+        (230, $3::timestamptz - interval '1 microsecond'), (231, $3::timestamptz),
+        (232, $4::timestamptz - interval '1 microsecond'), (233, $4::timestamptz)) boundaries(id, instant)`,
+    [authorId, resources.establishment, first, next]);
+    const { body } = await (await login()).get(root).query({ from: day, to: day }).expect(200);
+    expect(body.items.map(item => item.id)).toEqual(["232", "231"]);
+    expect(body.items[0].occurredAt).toMatch(/\.999999Z$/u);
+  });
+  it("includes the current Madrid day in each preset with the correct number of calendar days", async () => {
+    await db.owner.query(`INSERT INTO public.operation_records(orc_id,orc_occurred_at,orc_operation_type,orc_origin,orc_usr_responsible_id,orc_est_id)
+      OVERRIDING SYSTEM VALUE SELECT id, ((statement_timestamp() AT TIME ZONE 'Europe/Madrid')::date - days)::timestamp
+        AT TIME ZONE 'Europe/Madrid', 'update', 'human', $1, $2
+        FROM (VALUES (230, 0), (231, 6), (232, 7), (233, 29), (234, 30)) offsets(id, days)`, [authorId, resources.establishment]);
+    const admin = await login();
+    for (const [period, expectedIds] of [["today", ["230"]], ["last7", ["230", "231"]], ["last30", ["230", "231", "232", "233"]]]) {
+      const { body } = await admin.get(root).query({ period, resourceType: "establishment", pageSize: 100 }).expect(200);
+      expect(body.items.map(item => item.id).filter(id => Number(id) >= 230 && Number(id) <= 234)).toEqual(expectedIds);
+    }
+  });
   it("returns exact details for all ten principal types, human/system origins, stored JSON and SQL NULL", async () => {
     const admin = await login();
     for (const detail of expected) {
@@ -148,7 +206,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-277–2
     } finally { await db.owner.query("UPDATE public.users SET usr_name=$2 WHERE usr_id=$1", [authorId, actor.name]); }
   });
   it("requires a valid active administrator for both queries without leaking record existence", async () => {
-    for (const endpoint of [root, `${root}/${bigintRecordId}`, `${root}/9223372036854775806`]) {
+    for (const endpoint of [root, `${root}?responsible=autor&period=today`, `${root}/${bigintRecordId}`, `${root}/9223372036854775806`]) {
       problem(await request(app).get(endpoint), 401);
       problem(await request(app).get(endpoint).set("Cookie", "caferacer.sid=s%3Ainvalid.signature"), 401);
       for (const label of ["manager", "registered"]) problem(await (await login(label)).get(endpoint), 403);
@@ -166,8 +224,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("API-277–2
   });
   it("rejects unknown, repeated and invalid pagination and detail parameters", async () => {
     const admin = await login();
-    for (const query of ["filter=x", "search=x", "sort=id", "page=1&page=1", "pageSize=2&pageSize=2", "page=", "page=0", "page=-1", "page=1.5", "page=1e2", "page=%201", "page=9007199254740992", "pageSize=0", "pageSize=101"]) problem(await admin.get(`${root}?${query}`), 400);
-    for (const query of ["page=1", "pageSize=20", "x=1&x=2"]) problem(await admin.get(`${root}/${bigintRecordId}?${query}`), 400);
+    for (const query of ["filter=x", "search=x", "sort=id", "page=1&page=1", "pageSize=2&pageSize=2", "page=", "page=0", "page=-1", "page=1.5", "page=1e2", "page=%201", "page=9007199254740992", "pageSize=0", "pageSize=101",
+      "responsible=a&responsible=b", "operationType=delete", "resourceType=constructor", "from=2030-03-32", "from=2030-03-02&to=2030-03-01", "period=today&to=2030-03-01"]) problem(await admin.get(`${root}?${query}`), 400);
+    for (const query of ["page=1", "pageSize=20", "x=1&x=2", "responsible=autor"]) problem(await admin.get(`${root}/${bigintRecordId}?${query}`), 400);
     for (const id of ["0", "01", "-1", "1.0", "1e3", "abc", "9223372036854775808", "%20", "%2F", "%E0%A4%A"]) problem(await admin.get(`${root}/${id}`), 400);
     problem(await admin.get(`${root}/9223372036854775806`), 404);
   });

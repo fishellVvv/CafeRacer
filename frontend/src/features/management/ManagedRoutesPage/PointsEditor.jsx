@@ -18,9 +18,11 @@ const normalized = point => ({ ...(point.id === undefined ? {} : { id: point.id 
   establishmentId: point.establishmentId === "" ? null : point.establishmentId });
 const arrange = points => points.map((point, index) => ({ ...point, sortOrder: String(index + 1), role: index === 0 ? "departure" : index === points.length - 1 ? "arrival" : "intermediate" }));
 
-export default function PointsEditor({ points, published, routeId, actor, establishmentId, onAccessError, onRefresh, onDirty, onClose, onBusy, compact = false, embedded = false }) {
+export default function PointsEditor({ points, published, routeId, actor, establishmentId, knownEstablishments, onAccessError, onRefresh, onDirty, onClose, onBusy, compact = false, embedded = false }) {
   const client = useQueryClient(), busy = useRef(false), request = useRef(null);
-  const establishments = useQuery({ queryKey: ["establishments", "list"], queryFn: getEstablishments, enabled: compact && Boolean(establishmentId), retry: false });
+  const central = compact && establishmentId === null;
+  const establishments = useQuery({ queryKey: ["establishments", "list"], queryFn: getEstablishments, enabled: compact && (central || Boolean(establishmentId)), retry: false });
+  const options = establishments.data?.items ?? [];
   const origin = establishments.data?.items.find(item => item.id === establishmentId);
   const notify = useNotification();
   const [pending, setPending] = useState(false), [uncertain, setUncertain] = useState(false), [message, setMessage] = useState(""), [fieldErrors, setFieldErrors] = useState({}), [persisted, setPersisted] = useState(null);
@@ -50,6 +52,13 @@ export default function PointsEditor({ points, published, routeId, actor, establ
   }
   function associate(key, enabled) {
     update(draft.map(point => point.key !== key ? point : enabled && origin ? { ...point, establishmentId, name: origin.tradeName, latitude: String(origin.latitude), longitude: String(origin.longitude) } : { ...point, establishmentId: "" }));
+  }
+  function selectEstablishment(key, id) {
+    if (!id) { change(key, "establishmentId", ""); return; }
+    const option = options.find(item => item.id === id);
+    if (!option) return;
+    update(draft.map(point => point.key === key ? { ...point, establishmentId: option.id, name: option.tradeName,
+      latitude: String(option.latitude), longitude: String(option.longitude) } : point));
   }
   function adopt(items) {
     const mapped = items.map(point => ({ key: `existing-${point.id}`, ...valuesOf(point) }));
@@ -99,7 +108,9 @@ export default function PointsEditor({ points, published, routeId, actor, establ
     {message && <p role={uncertain || fieldErrors && Object.keys(fieldErrors).length ? "alert" : "status"}>{message}</p>}
     {uncertain && <button type="button" className={shared.secondary} onClick={recover}>Consultar recorrido persistido</button>}
     {persisted && <section className={shared.confirmation}><h4>Recorrido persistido</h4><ol>{persisted.map(point => <li key={point.id}>{point.sortOrder} · {point.role} · {point.name ?? "Sin nombre"} · {point.latitude}, {point.longitude} · Establecimiento {point.establishmentId ?? "sin indicar"} · ID {point.id}</li>)}</ol><p>El borrador local sigue visible abajo. Si no coinciden, no se puede volver a guardar hasta adoptar el estado persistido.</p><button type="button" className={shared.secondary} onClick={() => setMessage("Borrador conservado para revisión; el guardado sigue bloqueado hasta reconciliarlo.")}>Conservar borrador para revisión</button><button type="button" className={shared.secondary} onClick={() => { adopt(persisted); setMessage("Se ha adoptado el recorrido persistido."); }}>Descartar borrador y adoptar recorrido</button></section>}
-    {compact ? <div className={styles.pointsEditor} role="region" aria-label="Tabla de puntos del recorrido" tabIndex={0}><table className={styles.pointsTable}>
+    {central && establishments.isPending && <p role="status">Cargando establecimientos…</p>}
+    {central && establishments.isError && <p role="status">No se han podido consultar los establecimientos. <button type="button" className={shared.secondary} onClick={() => establishments.refetch()}>Reintentar</button></p>}
+    {compact ? <div className={styles.pointsEditor} role="region" aria-label="Tabla de puntos del recorrido" tabIndex={0}><table className={`${styles.pointsTable} ${central ? styles.centralPoints : ""}`}>
       <thead><tr>{["Posición", "Función", "Nombre", "Latitud", "Longitud", "Establecimiento", "Acciones"].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
       <tbody>{draft.map((point, index) => <tr key={point.key}>
         <td className={styles.pointNumber}>{String(index + 1).padStart(2, "0")}</td>
@@ -107,16 +118,27 @@ export default function PointsEditor({ points, published, routeId, actor, establ
         {[["name", "Nombre"], ["latitude", "Latitud"], ["longitude", "Longitud"]].map(([field, label]) =>
           <td key={field}><div className={shared.field}>
             {field !== "name" && <span className={styles.mobileCoordinate} aria-hidden="true">{field === "latitude" ? "Lat:" : "Lon:"}</span>}
-            <input id={`${point.key}-${field}`} aria-label={`${label} del punto ${index + 1}`} disabled={pending || uncertain} value={point[field]} readOnly={point.establishmentId === establishmentId && Boolean(establishmentId)} onChange={event => change(point.key, field, event.target.value)} aria-invalid={Boolean(fieldErrors[`points/${index}/${field}`])} aria-describedby={fieldErrors[`points/${index}/${field}`] ? `${point.key}-${field}-error` : checked && errors.length ? "points-errors" : undefined} />
+            <input id={`${point.key}-${field}`} aria-label={`${label} del punto ${index + 1}`} disabled={pending || uncertain} value={point[field]} readOnly={Boolean(point.establishmentId) && (central || point.establishmentId === establishmentId)} onChange={event => change(point.key, field, event.target.value)} aria-invalid={Boolean(fieldErrors[`points/${index}/${field}`])} aria-describedby={fieldErrors[`points/${index}/${field}`] ? `${point.key}-${field}-error` : checked && errors.length ? "points-errors" : undefined} />
             {fieldErrors[`points/${index}/${field}`] && <p id={`${point.key}-${field}-error`} className={shared.fieldError}>{fieldErrors[`points/${index}/${field}`]}</p>}</div></td>)}
-        <td className={styles.pointAssociation}><label><input type="checkbox" title={point.establishmentId && point.establishmentId !== establishmentId ? `Otro establecimiento asociado (${point.establishmentId})` : undefined} aria-label={point.establishmentId && point.establishmentId !== establishmentId ? `Otro establecimiento asociado (${point.establishmentId}), punto ${index + 1}` : `Establecimiento del punto ${index + 1}`} checked={Boolean(point.establishmentId)} disabled={pending || uncertain || (point.establishmentId !== "" && point.establishmentId !== establishmentId) || (!point.establishmentId && !origin)} onChange={event => associate(point.key, event.target.checked)} /><span className={styles.mobileAssociation} aria-hidden="true">Establecimiento</span></label></td>
+        <td className={styles.pointAssociation}>{central ? <div className={shared.field}>
+          <select aria-label={`Establecimiento del punto ${index + 1}`} value={point.establishmentId}
+            disabled={pending || uncertain} onChange={event => selectEstablishment(point.key, event.target.value)}
+            aria-invalid={Boolean(fieldErrors[`points/${index}/establishmentId`])}
+            aria-describedby={fieldErrors[`points/${index}/establishmentId`] ? `${point.key}-establishment-error` : undefined}>
+            <option value="">Sin establecimiento</option>
+            {point.establishmentId && !options.some(item => item.id === point.establishmentId) &&
+              <option value={point.establishmentId} disabled>{knownEstablishments?.find(item => item.id === point.establishmentId)?.tradeName ?? "Establecimiento asociado"} (no disponible)</option>}
+            {options.map(item => <option value={item.id} key={item.id}>{item.tradeName}</option>)}
+          </select>
+          {fieldErrors[`points/${index}/establishmentId`] && <p id={`${point.key}-establishment-error`} className={shared.fieldError}>{fieldErrors[`points/${index}/establishmentId`]}</p>}
+        </div> : <label><input type="checkbox" title={point.establishmentId && point.establishmentId !== establishmentId ? `Otro establecimiento asociado (${point.establishmentId})` : undefined} aria-label={point.establishmentId && point.establishmentId !== establishmentId ? `Otro establecimiento asociado (${point.establishmentId}), punto ${index + 1}` : `Establecimiento del punto ${index + 1}`} checked={Boolean(point.establishmentId)} disabled={pending || uncertain || (point.establishmentId !== "" && point.establishmentId !== establishmentId) || (!point.establishmentId && !origin)} onChange={event => associate(point.key, event.target.checked)} /><span className={styles.mobileAssociation} aria-hidden="true">Establecimiento</span></label>}</td>
         <td><div className={styles.pointActions}>
           <div className={styles.pointArrows}>
           <button type="button" className={styles.pointAction} title="Subir punto" aria-label={`Subir punto ${index + 1}`} disabled={pending || uncertain || index === 0} onClick={() => move(index, -1)}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 15 6-6 6 6" /></svg></button>
           <button type="button" className={styles.pointAction} title="Bajar punto" aria-label={`Bajar punto ${index + 1}`} disabled={pending || uncertain || index === draft.length - 1} onClick={() => move(index, 1)}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></button>
           </div><button type="button" className={`${shared.secondary} ${hours.delete} ${styles.pointDelete}`} title="Eliminar punto" aria-label={`Eliminar punto ${index + 1}`} disabled={pending || uncertain} onClick={() => update(arrange(draft.filter(item => item.key !== point.key)))}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 4h4m-8 3 1 13h10l1-13M10 11v5m4-5v5" /></svg></button>
         </div></td>
-      </tr>)}<tr><td><button type="button" className={`${shared.secondary} ${styles.pointAddButton}`} aria-label="Añadir punto" title="Añadir punto" disabled={pending || uncertain} onClick={add}>+</button></td><td colSpan={6} className={styles.savePoint}><button type="button" className={shared.button} disabled={pending || uncertain || !dirty || draft.length < 2} onClick={save}>{pending ? "Guardando recorrido…" : "Guardar"}</button></td></tr></tbody>
+      </tr>)}<tr><td><button type="button" className={`${shared.secondary} ${styles.pointAddButton}`} aria-label="Añadir punto" title="Añadir punto" disabled={pending || uncertain} onClick={add}>+</button></td><td colSpan={6} className={styles.savePoint}><button type="button" className={shared.button} disabled={pending || uncertain || !dirty || (!central && draft.length < 2)} onClick={save}>{pending ? "Guardando recorrido…" : "Guardar"}</button></td></tr></tbody>
     </table></div> : <ol>{draft.map((point, index) => <li key={point.key}>
       <fieldset className={shared.fields} disabled={pending || uncertain}><legend>Punto {index + 1}{point.id ? ` · ID ${point.id}` : " · Nuevo"}</legend>
         {[ ["sortOrder", "Posición"], ["name", "Nombre"], ["latitude", "Latitud"], ["longitude", "Longitud"], ["establishmentId", "ID del establecimiento"] ].map(([field, label]) =>
@@ -131,7 +153,7 @@ export default function PointsEditor({ points, published, routeId, actor, establ
           <button type="button" className={shared.secondary} onClick={() => update(draft.filter(item => item.key !== point.key))}>Eliminar punto {index + 1}</button></div>
       </fieldset>
     </li>)}</ol>}
-    {compact && !origin && <p role="status">{establishments.isPending ? "Cargando establecimiento de origen…" : "No se pueden obtener los datos del establecimiento de origen."}</p>}
+    {compact && !central && !origin && <p role="status">{establishments.isPending ? "Cargando establecimiento de origen…" : "No se pueden obtener los datos del establecimiento de origen."}</p>}
     {!compact && <div className={shared.actions}><button type="button" className={shared.secondary} disabled={pending || uncertain} onClick={add}>Añadir punto</button>
       <button type="button" className={shared.secondary} onClick={() => setChecked(true)}>Comprobar recorrido</button>
       <button type="button" className={shared.button} disabled={pending || uncertain} onClick={save}>{pending ? "Guardando recorrido…" : "Guardar recorrido"}</button>

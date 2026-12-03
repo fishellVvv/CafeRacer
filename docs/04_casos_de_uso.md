@@ -3019,14 +3019,14 @@ El registro será exclusivamente de lectura.
 
 1. El administrador accede al apartado de trazabilidad.
 2. El sistema comprueba sus permisos de acceso.
-3. El sistema recupera los registros administrativos disponibles.
-4. La aplicación presenta un listado de operaciones, que podrá ordenarse cronológicamente desde las más recientes.
+3. El sistema recupera los registros administrativos disponibles, aplicando los filtros opcionales antes de paginar.
+4. La aplicación presenta un listado paginado desde las operaciones más recientes. El administrador puede combinar responsable, operación, entidad y periodo. Al cambiar la consulta, el listado vuelve a la primera página.
 5. El administrador consulta la fecha y hora, el responsable, el tipo de operación y el recurso afectado.
 6. Cuando exista información adicional registrada, el administrador puede consultarla para comprender el cambio realizado.
 
 #### CU-29 · Flujos alternativos y excepciones
 
-- **FA-01 · Sin registros:** el sistema presenta un listado vacío.
+- **FA-01 · Sin registros o coincidencias:** el sistema presenta un listado vacío.
 - **FA-02 · Operación automática:** el registro identifica el sistema como origen cuando corresponda.
 - **FA-03 · Información adicional disponible:** se muestran los datos necesarios para comprender el cambio, incluidos valores anteriores y nuevos cuando hayan sido registrados.
 - **FA-04 · Acceso no autorizado:** se rechaza la consulta desde perfiles de gestor, usuario registrado o visitante, incluso mediante peticiones directas al backend.
@@ -3039,7 +3039,7 @@ El registro será exclusivamente de lectura.
 
 #### CU-29 · Datos de entrada
 
-Solicitud de consulta administrativa desde una sesión autenticada y autorizada.
+Solicitud de consulta administrativa desde una sesión autenticada y autorizada, con paginación y filtros opcionales según [API-277](api/b12_trazabilidad_y_resumenes.md#api-277--consulta-del-historial).
 
 #### CU-29 · Datos de salida
 

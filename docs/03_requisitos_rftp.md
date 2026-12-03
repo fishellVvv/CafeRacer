@@ -4488,6 +4488,8 @@ La consulta deberá devolver la información necesaria para identificar:
 
 Los registros podrán presentarse ordenados desde los más recientes.
 
+La consulta aplicará filtros combinables por responsable, tipo de operación, recurso principal y periodo sobre el registro completo antes de paginar. El contrato [API-277](api/b12_trazabilidad_y_resumenes.md#api-277--consulta-del-historial) define los parámetros, la búsqueda literal y los límites temporales.
+
 La consulta estará reservada al administrador general.
 
 Los gestores, usuarios registrados y visitantes no podrán acceder al registro común, aunque intenten invocar directamente la operación del backend.
@@ -4500,6 +4502,7 @@ Esta restricción no afectará al acceso a los historiales funcionales que los d
 - **R12F03T01P04:** intentar consultar el registro común como gestor y comprobar que se rechaza
 - **R12F03T01P05:** intentar consultar el registro común como usuario registrado o visitante y comprobar que se rechaza
 - **R12F03T01P06:** comprobar que la restricción de acceso se aplica también a las peticiones directas al backend
+- **R12F03T01P07:** comprobar los filtros individuales y combinados antes de paginar, la búsqueda literal, los límites en los cambios de horario y el rechazo de parámetros inválidos
 
 ##### R12F03T02 · Implementar la interfaz de consulta administrativa
 
@@ -4512,6 +4515,7 @@ La interfaz incluirá:
 - responsable
 - tipo de operación
 - recurso afectado
+- filtros combinables de responsable, operación, entidad y periodo
 - acceso a la información adicional del registro, cuando exista
 
 La interfaz será exclusivamente de lectura.
@@ -4523,6 +4527,7 @@ No se desarrollarán herramientas de edición, eliminación, exportación, estad
 - **R12F03T02P03:** consultar un registro con información adicional y comprobar que puede visualizarse
 - **R12F03T02P04:** comprobar que la interfaz no ofrece acciones para modificar o eliminar registros
 - **R12F03T02P05:** comprobar que un gestor no puede acceder a la interfaz administrativa de trazabilidad
+- **R12F03T02P06:** combinar los filtros, verificar que una modificación efectiva vuelve a la primera página y comprobar el estado de resultados vacíos
 
 #### R12F04 · Integridad y protección de la trazabilidad
 
