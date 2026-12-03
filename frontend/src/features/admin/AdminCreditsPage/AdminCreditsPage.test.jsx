@@ -40,7 +40,8 @@ const posts = fetch => fetch.mock.calls.filter(([, options]) => options?.method 
 async function select(kind = "user") {
   if (kind === "establishment") await user.click(await screen.findByRole("button", { name: "Establecimientos", exact: true }));
   await user.click(await screen.findByRole("button", { name: kind === "user" ? "Seleccionar Eva García" : "Seleccionar CafeRacer inactivo" }));
-  await screen.findByText("100 créditos");
+  await waitFor(() => expect(screen.getByRole("region", { name: /Eva García|CafeRacer inactivo/u })).toHaveTextContent("100 créditos"));
+  await user.click(screen.getByRole("button", { name: "Ajuste administrativo" }));
   await waitFor(() => expect(screen.getByRole("button", { name: "Revisar ajuste" })).toBeEnabled());
 }
 async function review(increase = true) {
@@ -104,8 +105,8 @@ describe("IF-29 administrative adjustments with controlled HTTP", () => {
     });
     client.setQueryData(["private", "unrelated", actor.id], { marker: true });
     page(); await select(kind); await review(increase);
-    const confirmation = within(screen.getByRole("region", { name: "Revisión del ajuste" }));
-    expect(confirmation.getByRole("heading")).toHaveTextContent(`${increase ? "Incremento" : "Reducción"} para ${kind === "user" ? "Eva García" : establishment.tradeName}`);
+    const confirmation = within(screen.getByRole("dialog", { name: "Revisión del ajuste" }));
+    expect(confirmation.getByText(/^(Incremento|Reducción) para/u)).toHaveTextContent(`${increase ? "Incremento" : "Reducción"} para ${kind === "user" ? "Eva García" : establishment.tradeName}`);
     expect(confirmation.getByText("Motivo: Corrección")).toBeVisible();
     expect(confirmation.getByText("Comentario: Rectificación controlada.")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Confirmar ajuste" }));
@@ -114,7 +115,7 @@ describe("IF-29 administrative adjustments with controlled HTTP", () => {
     expect(JSON.parse(posts(fetch)[0][1].body)).toEqual({ amount: 25, reasonType: "correction", comment: "Rectificación controlada." });
     expect(posts(fetch)[0][1]).toMatchObject({ credentials: "same-origin", cache: "no-store", headers: { "X-CSRF-Token": token } });
     expect(await screen.findByRole("list", { name: "Movimientos de la cuenta" })).toHaveTextContent(confirmed.concept);
-    expect(screen.getByText(`${confirmed.balanceAfter} créditos`, { selector: "p" })).toBeVisible();
+    expect(screen.getByRole("region", { name: kind === "user" ? "Eva García" : establishment.tradeName })).toHaveTextContent(`${confirmed.balanceAfter} créditos`);
     expect(client.getQueryState(["private", "unrelated", actor.id]).isInvalidated).toBe(false);
   });
 
@@ -153,9 +154,11 @@ describe("IF-29 administrative adjustments with controlled HTTP", () => {
     listed = true; await user.click(screen.getByRole("button", { name: "Reintentar destinatarios" }));
     await user.click(await screen.findByRole("button", { name: "Seleccionar Eva García" }));
     await screen.findByRole("button", { name: "Reintentar historial" }); expect(screen.queryByText("0 créditos")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Revisar ajuste" })).toBeDisabled(); loaded = true;
+    await user.click(screen.getByRole("button", { name: "Ajuste administrativo" }));
+    expect(screen.getByRole("button", { name: "Revisar ajuste" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Cerrar ventana" })); loaded = true;
     await user.click(screen.getByRole("button", { name: "Actualizar saldo e historial" }));
-    expect(await screen.findByText("0 créditos")).toBeVisible();
+    await waitFor(() => expect(screen.getByRole("region", { name: "Eva García" })).toHaveTextContent("0 créditos"));
     expect(await screen.findByText("No hay movimientos en esta página.")).toBeVisible();
   });
 
@@ -167,6 +170,7 @@ describe("IF-29 administrative adjustments with controlled HTTP", () => {
       return Response.json(history(next ? [] : [item], next ? 2 : 1, !next));
     });
     page(); await select();
+    await user.click(screen.getByRole("button", { name: "Cerrar ventana" }));
     const pagination = within(screen.getByRole("navigation", { name: "Paginación de movimientos de la cuenta" }));
     await user.click(pagination.getByRole("button", { name: "Siguiente" }));
     expect(await screen.findByText("No hay movimientos en esta página.")).toBeVisible();
@@ -202,6 +206,7 @@ describe("IF-29 administrative adjustments with controlled HTTP", () => {
     expect(screen.queryByText("Ajuste confirmado")).not.toBeInTheDocument(); expect(posts(fetch)).toHaveLength(1);
     expect(screen.queryByText(/private-marker/u)).not.toBeInTheDocument();
     // Leaving and selecting the same account cannot silently turn this into a new attempt.
+    await user.click(screen.getByRole("button", { name: "Cerrar ventana" }));
     await user.click(screen.getByRole("button", { name: "Establecimientos", exact: true }));
     await user.click(screen.getByRole("button", { name: "Usuarios", exact: true }));
     await user.click(await screen.findByRole("button", { name: "Seleccionar Eva García" }));

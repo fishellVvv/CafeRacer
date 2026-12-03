@@ -122,12 +122,13 @@ describe("IF-14 email change with controlled HTTP", () => {
       ...profile, email: fault === "wrong-email" ? profile.email : newEmail.trim(),
       ...(fault === "wrong-owner" ? { id: "26" } : {}), ...(fault === "extra-field" ? { secret: "private-marker" } : {}),
     }));
-    await fill(); submit(); await waitFor(() => expect(window.location.pathname).toBe("/iniciar-sesion")); expect(await screen.findByText(/No se ha podido confirmar el cambio de correo/u)).toBeVisible();
+    await fill(); submit(); await waitFor(() => expect(window.location.pathname).toBe("/iniciar-sesion"));
+    await waitFor(() => expect(screen.getByText(/No se ha podido confirmar el cambio de correo/u)).toBeVisible());
     expect(window.location.pathname).toBe("/iniciar-sesion"); expect(client.getQueryData(profileKey(user.id))).toBeUndefined();
     expect(client.getQueryData(sessionKey)).toBeNull(); expect(fetch).toHaveBeenCalledTimes(4);
     expect(screen.queryByRole("form")).not.toBeInTheDocument(); expect(screen.queryByText(profile.email)).not.toBeInTheDocument();
     fetch.mockResolvedValueOnce(Response.json(anonymousSession));
-    await userEvent.setup().click(screen.getByRole("button", { name: "Comprobar sesión", exact: true }));
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Comprobar sesión", exact: true }));
     await screen.findByRole("form", { name: "Inicio de sesión" });
     expect(fetch.mock.calls[4][0]).toBe("/api/v1/auth/session"); expect(fetch.mock.calls.filter(([, options]) => options.method === "POST")).toHaveLength(1);
     expect(screen.queryByText(/El correo electrónico se ha actualizado/u)).not.toBeInTheDocument(); assertNoSecrets();

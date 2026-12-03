@@ -18,7 +18,7 @@ const normalized = point => ({ ...(point.id === undefined ? {} : { id: point.id 
   establishmentId: point.establishmentId === "" ? null : point.establishmentId });
 const arrange = points => points.map((point, index) => ({ ...point, sortOrder: String(index + 1), role: index === 0 ? "departure" : index === points.length - 1 ? "arrival" : "intermediate" }));
 
-export default function PointsEditor({ points, published, routeId, actor, establishmentId, onAccessError, onRefresh, onDirty, onClose, onBusy, compact = false }) {
+export default function PointsEditor({ points, published, routeId, actor, establishmentId, onAccessError, onRefresh, onDirty, onClose, onBusy, compact = false, embedded = false }) {
   const client = useQueryClient(), busy = useRef(false), request = useRef(null);
   const establishments = useQuery({ queryKey: ["establishments", "list"], queryFn: getEstablishments, enabled: compact && Boolean(establishmentId), retry: false });
   const origin = establishments.data?.items.find(item => item.id === establishmentId);
@@ -94,8 +94,8 @@ export default function PointsEditor({ points, published, routeId, actor, establ
     if (JSON.stringify(draft) !== JSON.stringify(initial) && !window.confirm("Hay cambios sin guardar. ¿Descartarlos?")) return;
     onDirty(false); onClose();
   }
-  return <section aria-label={compact ? "Puntos del recorrido" : undefined} aria-labelledby={compact ? undefined : "points-editor-title"}>
-    {!compact && <><h3 id="points-editor-title">Editar recorrido</h3><p>Los cambios se guardan como recorrido completo.</p></>}
+  return <section aria-label={compact || embedded ? "Puntos del recorrido" : undefined} aria-labelledby={compact || embedded ? undefined : "points-editor-title"}>
+    {!compact && !embedded && <><h3 id="points-editor-title">Editar recorrido</h3><p>Los cambios se guardan como recorrido completo.</p></>}
     {message && <p role={uncertain || fieldErrors && Object.keys(fieldErrors).length ? "alert" : "status"}>{message}</p>}
     {uncertain && <button type="button" className={shared.secondary} onClick={recover}>Consultar recorrido persistido</button>}
     {persisted && <section className={shared.confirmation}><h4>Recorrido persistido</h4><ol>{persisted.map(point => <li key={point.id}>{point.sortOrder} · {point.role} · {point.name ?? "Sin nombre"} · {point.latitude}, {point.longitude} · Establecimiento {point.establishmentId ?? "sin indicar"} · ID {point.id}</li>)}</ol><p>El borrador local sigue visible abajo. Si no coinciden, no se puede volver a guardar hasta adoptar el estado persistido.</p><button type="button" className={shared.secondary} onClick={() => setMessage("Borrador conservado para revisión; el guardado sigue bloqueado hasta reconciliarlo.")}>Conservar borrador para revisión</button><button type="button" className={shared.secondary} onClick={() => { adopt(persisted); setMessage("Se ha adoptado el recorrido persistido."); }}>Descartar borrador y adoptar recorrido</button></section>}

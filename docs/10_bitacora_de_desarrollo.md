@@ -1021,3 +1021,15 @@ El editor de los cinco recursos mantiene un borrador local y sustituye las opera
 El autor comunica que la última ejecución completa de frontend obtuvo 1172 pruebas superadas, 2 fallidas y 39 omitidas. Tras corregir los dos fallos, la comprobación focalizada finalizó con 58 de 58 pruebas superadas. Después de corregir un error de ESLint en `PromotionalCreditsPanel`, otra comprobación focalizada obtuvo 24 de 24 pruebas superadas. Estas selecciones pueden solaparse con la ejecución completa y no se suman a ella.
 
 El autor comunica ESLint sin incidencias en frontend y backend, build correcto con el aviso conocido de PostCSS y validación visual del diseño. La regresión completa final queda pendiente de GitHub Actions y las pruebas de integración con PostgreSQL permanecen pendientes. Los resultados comunicados no se repiten en esta actualización documental.
+
+### Refinamiento visual de IF-26
+
+El autor aprueba visualmente la administración de establecimientos. El listado permite combinar búsqueda y estado sobre la colección disponible; los diálogos reúnen el alta, el detalle, la edición estructural, los servicios y la confirmación de cambios de estado. Los horarios y servicios iniciales se conservan en el borrador y se incluyen en la creación confirmada, manteniendo el formato de horarios y las restricciones de CU-23, R05F03 y R05F05.
+
+Se adaptan las pruebas existentes al diseño y se prepara cobertura del borrador de horarios y de los filtros. También se corrige la sincronización de la prueba de recuperación de correo afectada por la incidencia de CI del commit `b2b10d5`.
+
+La primera adaptación local de IF-27–IF-32 reutiliza listados, diálogos y controles compartidos de administración. El refinamiento visual individual de estas seis interfaces permanece pendiente.
+
+El autor comunica una primera ejecución con 228 pruebas superadas y 29 fallidas en dos suites. Tras corregir las pruebas afectadas por los recorridos modales, la segunda ejecución de IF-28 obtiene 35 de 35 pruebas superadas y la comprobación de rutas, GPX y galería obtiene 75 de 75. Estas selecciones pueden solaparse con la primera ejecución y no se suman a ella.
+
+El autor comunica ESLint de frontend y backend sin errores, build correcto con 418 módulos transformados en 1,35 segundos, y Markdownlint y `git diff --check` sin errores. La validación completa mediante CI queda pendiente del próximo push. Las comprobaciones de aplicación comunicadas no se repiten en esta actualización documental.

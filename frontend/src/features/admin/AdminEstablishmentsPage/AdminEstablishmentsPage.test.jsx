@@ -43,14 +43,14 @@ describe("IF-26 establishment administration", () => {
   it("shows ordered active and inactive establishments and an exact nullable detail with IF-19 access", async () => {
     http(); page(); const list = await screen.findByRole("region", { name: "Establecimientos" });
     expect((await within(list).findAllByRole("listitem")).map(item => item.textContent)).toEqual([expect.stringContaining("Alfa"), expect.stringContaining("Beta")]);
-    expect(within(list).getByText(/Activo · 9007199254740993/u)).toBeVisible();
-    expect(within(list).getByText(/Inactivo · 3/u)).toBeVisible();
+    expect(within(list).getByText("Activo")).toBeVisible();
+    expect(within(list).getByText("Inactivo")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Ver establecimiento Beta" }));
-    const panel = await screen.findByRole("region", { name: "Detalle del establecimiento" });
+    const panel = await screen.findByRole("dialog", { name: "Beta" });
     const serviceItem = await within(panel).findByRole("listitem");
     expect(within(panel).getAllByText("No informado").length).toBeGreaterThan(2);
-    expect(serviceItem).toHaveTextContent("Sin nombre propio · Tipo: Taller · No disponible");
-    expect(within(panel).getByRole("link", { name: "Editar información operativa" })).toHaveAttribute("href", "/gestion/establecimientos/3/informacion");
+    expect(serviceItem).toHaveTextContent("TallerTallerNo disponible");
+    expect(within(panel).getByRole("link", { name: "Gestión operativa" })).toHaveAttribute("href", "/gestion/establecimientos/3/informacion");
   });
 
   it("creates an establishment with optional initial services, explicit availability and CSRF", async () => {
@@ -62,10 +62,11 @@ describe("IF-26 establishment administration", () => {
       if (path === api + "/55") return Response.json(created);
     });
     page(); await basicForm(); await user.click(screen.getByRole("button", { name: "Añadir servicio" }));
-    await user.selectOptions(screen.getByLabelText("Tipo de servicio 1 *"), types[0].id);
-    await user.selectOptions(screen.getByLabelText("Disponibilidad del servicio 1 *"), "false");
-    await user.type(screen.getByLabelText("Nombre del servicio 1"), "Foso");
-    await user.click(screen.getByRole("button", { name: "Crear establecimiento", exact: true }));
+    await user.selectOptions(screen.getByLabelText("Tipo de servicio *"), types[0].id);
+    await user.selectOptions(screen.getByLabelText("Disponibilidad *"), "false");
+    await user.type(screen.getByLabelText("Nombre del servicio"), "Foso");
+    await user.click(within(screen.getByRole("dialog", { name: "Servicio" })).getByRole("button", { name: "Guardar" }));
+    await user.click(within(screen.getByRole("dialog", { name: "Crear establecimiento" })).getByRole("button", { name: "Crear establecimiento", exact: true }));
     expect(await screen.findByText("Establecimiento creado correctamente.")).toBeVisible();
     expect(await screen.findByText(/Identificador: 55/u)).toBeVisible();
     const call = posts(fetch)[0]; expect(posts(fetch)).toHaveLength(1); expect(call[1].headers["X-CSRF-Token"]).toBe(token);
@@ -73,19 +74,53 @@ describe("IF-26 establishment administration", () => {
       services: [{ typeId: types[0].id, available: false, name: "Foso" }] });
   });
 
+  it("keeps overnight schedules and services in the creation draft until the final submission", async () => {
+    const fetch = http(); page(); await basicForm();
+    await user.click(screen.getByRole("button", { name: "Añadir horario" }));
+    const hours = within(screen.getByRole("dialog", { name: "Horario" }));
+    await user.click(hours.getByRole("button", { name: "Viernes" }));
+    await user.click(hours.getByLabelText("Vísperas de festivo"));
+    fireEvent.change(hours.getByLabelText("Apertura"), { target: { value: "20:00" } });
+    fireEvent.change(hours.getByLabelText("Cierre"), { target: { value: "02:00" } });
+    await user.click(hours.getByRole("button", { name: "Guardar" }));
+    expect(screen.getByText("20:00 – 02:00")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Editar horario 1" }));
+    const editor = within(screen.getByRole("dialog", { name: "Horario" }));
+    fireEvent.change(editor.getByLabelText("Cierre"), { target: { value: "03:00" } });
+    await user.click(editor.getByRole("button", { name: "Cerrar ventana" }));
+    expect(screen.getByText("20:00 – 02:00")).toBeVisible();
+    expect(posts(fetch)).toHaveLength(0);
+    await user.click(within(screen.getByRole("dialog", { name: "Crear establecimiento" })).getByRole("button", { name: "Crear establecimiento" }));
+    await waitFor(() => expect(posts(fetch)).toHaveLength(1));
+    expect(JSON.parse(posts(fetch)[0][1].body).openingHours).toBe("Viernes y vísperas de festivo: 20:00–02:00.");
+  });
+
+  it("combines the name and status filters over the complete establishment list", async () => {
+    http(); page(); await screen.findByRole("button", { name: "Ver establecimiento Beta" });
+    await user.selectOptions(screen.getByLabelText("Estado"), "inactive");
+    await user.type(screen.getByLabelText("Buscar por nombre"), "bet");
+    expect(screen.getByRole("button", { name: "Ver establecimiento Beta" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Ver establecimiento Alfa" })).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Estado"), "active");
+    expect(screen.getByText("No hay establecimientos para estos filtros.")).toBeVisible();
+  });
+
   it("validates coordinates and explicit service choices and permits removal without writes", async () => {
     const fetch = http(); page(); await openForm();
-    await user.click(screen.getByRole("button", { name: "Crear establecimiento", exact: true }));
+    await user.click(within(screen.getByRole("dialog", { name: "Crear establecimiento" })).getByRole("button", { name: "Crear establecimiento", exact: true }));
     expect(screen.getByRole("alert")).toHaveTextContent("nombre, dirección y estado");
     await user.type(screen.getByLabelText("Nombre comercial *"), "Nuevo"); await user.type(screen.getByLabelText("Dirección *"), "Dirección");
     await user.selectOptions(screen.getByLabelText("Estado *"), "true"); await user.type(screen.getByLabelText("Latitud"), "40");
-    await user.click(screen.getByRole("button", { name: "Crear establecimiento", exact: true }));
+    await user.click(within(screen.getByRole("dialog", { name: "Crear establecimiento" })).getByRole("button", { name: "Crear establecimiento", exact: true }));
     expect(screen.getByRole("alert")).toHaveTextContent("ambas coordenadas");
     await user.type(screen.getByLabelText("Longitud"), "-3"); await user.click(screen.getByRole("button", { name: "Añadir servicio" }));
-    await user.click(screen.getByRole("button", { name: "Crear establecimiento", exact: true }));
-    expect(screen.getByRole("alert")).toHaveTextContent("tipo y la disponibilidad");
-    await user.click(screen.getByRole("button", { name: "Retirar servicio 1" }));
-    expect(screen.queryByLabelText("Tipo de servicio 1 *")).not.toBeInTheDocument(); expect(posts(fetch)).toHaveLength(0);
+    await user.click(within(screen.getByRole("dialog", { name: "Servicio" })).getByRole("button", { name: "Guardar" }));
+    expect(within(screen.getByRole("dialog", { name: "Servicio" })).getByRole("alert")).toHaveTextContent("tipo y una disponibilidad");
+    await user.selectOptions(screen.getByLabelText("Tipo de servicio *"), types[0].id);
+    await user.selectOptions(screen.getByLabelText("Disponibilidad *"), "true");
+    await user.click(within(screen.getByRole("dialog", { name: "Servicio" })).getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("button", { name: "Eliminar servicio 1" }));
+    expect(screen.queryByRole("button", { name: "Editar servicio 1" })).not.toBeInTheDocument(); expect(posts(fetch)).toHaveLength(0);
   });
 
   it("allows an inactive establishment without coordinates or initial services", async () => {
@@ -94,7 +129,7 @@ describe("IF-26 establishment administration", () => {
       : path === api + "/55" ? Response.json(created) : undefined);
     page(); await openForm(); await user.type(screen.getByLabelText("Nombre comercial *"), "Nuevo");
     await user.type(screen.getByLabelText("Dirección *"), "Calle nueva"); await user.selectOptions(screen.getByLabelText("Estado *"), "false");
-    await user.click(screen.getByRole("button", { name: "Crear establecimiento", exact: true }));
+    await user.click(within(screen.getByRole("dialog", { name: "Crear establecimiento" })).getByRole("button", { name: "Crear establecimiento", exact: true }));
     await screen.findByText("Establecimiento creado correctamente.");
     expect(JSON.parse(posts(fetch)[0][1].body)).toEqual({ tradeName: "Nuevo", address: "Calle nueva", active: false });
   });
@@ -104,7 +139,7 @@ describe("IF-26 establishment administration", () => {
     http(path => path === api ? stage === 0 ? problem(503) : Response.json({ items: [] }) : undefined);
     page(); expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido consultar");
     stage = 1; await user.click(screen.getByRole("button", { name: "Reintentar listado" }));
-    expect(await screen.findByText("No hay establecimientos registrados.")).toBeVisible();
+    expect(await screen.findByText("No hay establecimientos para estos filtros.")).toBeVisible();
     expect(screen.queryByText(/private-marker/u)).not.toBeInTheDocument();
   });
 
@@ -120,16 +155,16 @@ describe("IF-26 establishment administration", () => {
 
   it("never resends an uncertain creation and permits explicit list inspection", async () => {
     const fetch = http((path, options) => path === api && options.method === "POST" ? problem(503) : undefined);
-    page(); await basicForm(); await user.click(screen.getByRole("button", { name: "Crear establecimiento", exact: true }));
+    page(); await basicForm(); await user.click(within(screen.getByRole("dialog", { name: "Crear establecimiento" })).getByRole("button", { name: "Crear establecimiento", exact: true }));
     expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido confirmar");
-    expect(screen.getByRole("button", { name: "Crear establecimiento", exact: true })).toBeDisabled();
+    expect(within(screen.getByRole("dialog", { name: "Crear establecimiento" })).getByRole("button", { name: "Crear establecimiento", exact: true })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Consultar listado" }));
     expect(await screen.findByText(/El envío anterior no se repetirá/u)).toBeVisible(); expect(posts(fetch)).toHaveLength(1);
   });
 
   it("reports rejected data and permits correction without leaking server details", async () => {
     const fetch = http((path, options) => path === api && options.method === "POST" ? problem(422) : undefined);
-    page(); await basicForm(); await user.click(screen.getByRole("button", { name: "Crear establecimiento", exact: true }));
+    page(); await basicForm(); await user.click(within(screen.getByRole("dialog", { name: "Crear establecimiento" })).getByRole("button", { name: "Crear establecimiento", exact: true }));
     expect(await screen.findByRole("alert")).toHaveTextContent("El servidor ha rechazado los datos");
     expect(screen.getByLabelText("Nombre comercial *")).toHaveValue("Nuevo"); expect(posts(fetch)).toHaveLength(1);
     expect(screen.queryByText(/private-marker/u)).not.toBeInTheDocument();
@@ -146,7 +181,7 @@ describe("IF-26 establishment administration", () => {
   it("discards a delayed creation response when the session changes", async () => {
     let resolve;
     http((path, options) => path === api && options.method === "POST" ? new Promise(done => { resolve = done; }) : undefined);
-    page(); await basicForm(); await user.click(screen.getByRole("button", { name: "Crear establecimiento", exact: true }));
+    page(); await basicForm(); await user.click(within(screen.getByRole("dialog", { name: "Crear establecimiento" })).getByRole("button", { name: "Crear establecimiento", exact: true }));
     await waitFor(() => expect(resolve).toBeTypeOf("function"));
     await act(async () => { await replaceSession(client, anonymousSession); });
     await act(async () => resolve(Response.json({ ...detail, id: "55" }, { status: 201 })));
@@ -175,11 +210,12 @@ describe("IF-26 establishment administration", () => {
       if (path === api) return Response.json({ items: [first, { ...second, tradeName: current.tradeName }] });
     });
     page(); await user.click(await screen.findByRole("button", { name: "Ver establecimiento Beta" }));
-    await user.click(await screen.findByRole("button", { name: "Editar datos estructurales" }));
+    await user.click(await screen.findByRole("button", { name: "Editar datos" }));
     const name = screen.getByLabelText("Nombre comercial"); await user.clear(name); await user.type(name, "Beta nueva");
     await user.type(screen.getByLabelText("Descripción general"), "Descripción");
     await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
     expect(await screen.findByText("Datos estructurales actualizados.")).toBeVisible();
+    await user.click(within(await screen.findByRole("dialog", { name: "Beta nueva" })).getByRole("button", { name: "Cerrar ventana" }));
     expect(await screen.findByRole("button", { name: "Ver establecimiento Beta nueva" })).toBeVisible();
     const write = fetch.mock.calls.find(([path, options]) => path === api + "/3" && options.method === "PATCH");
     expect(JSON.parse(write[1].body)).toEqual({ tradeName: "Beta nueva", description: "Descripción" });
@@ -191,7 +227,7 @@ describe("IF-26 establishment administration", () => {
     const active = { ...detail, ...first, latitude: 40, longitude: -3 };
     const fetch = http(path => path === api + "/" + first.id ? Response.json(active) : undefined);
     page(); await user.click(await screen.findByRole("button", { name: "Ver establecimiento Alfa" }));
-    await user.click(await screen.findByRole("button", { name: "Editar datos estructurales" }));
+    await user.click(await screen.findByRole("button", { name: "Editar datos" }));
     const lat = screen.getByLabelText("Latitud"), lon = screen.getByLabelText("Longitud");
     await user.clear(lat); await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
     expect(screen.getByRole("alert")).toHaveTextContent("ambas coordenadas");
@@ -210,7 +246,7 @@ describe("IF-26 establishment administration", () => {
       if (path === api + "/3") return Response.json(current);
     });
     page(); await user.click(await screen.findByRole("button", { name: "Ver establecimiento Beta" }));
-    await user.click(await screen.findByRole("button", { name: "Editar datos estructurales" }));
+    await user.click(await screen.findByRole("button", { name: "Editar datos" }));
     await user.clear(screen.getByLabelText("Latitud")); await user.clear(screen.getByLabelText("Longitud"));
     await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
     await screen.findByText("Datos estructurales actualizados.");
@@ -281,7 +317,7 @@ describe("IF-26 establishment administration", () => {
     const fetch = http((path, options) => options.method === "PATCH" && path.startsWith(api + "/3") ? problem(503) : undefined);
     page(); await user.click(await screen.findByRole("button", { name: "Ver establecimiento Beta" }));
     if (kind === "structure") {
-      await user.click(await screen.findByRole("button", { name: "Editar datos estructurales" }));
+      await user.click(await screen.findByRole("button", { name: "Editar datos" }));
       await user.type(screen.getByLabelText("Descripción general"), "Nueva");
     } else {
       await user.click(await screen.findByRole("button", { name: /Editar servicio Taller/u }));
@@ -291,14 +327,14 @@ describe("IF-26 establishment administration", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido confirmar el guardado");
     expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Consultar estado actual" }));
-    expect(await screen.findByRole("button", { name: "Editar datos estructurales" })).toBeVisible();
+    expect(await screen.findByRole("button", { name: "Editar datos" })).toBeVisible();
     expect(fetch.mock.calls.filter(([, options]) => options.method === "PATCH")).toHaveLength(1);
   });
 
   it("hides editing after an authorization error and does not expose server details", async () => {
     http((path, options) => path === api + "/3" && options.method === "PATCH" ? problem(403) : undefined);
     page(); await user.click(await screen.findByRole("button", { name: "Ver establecimiento Beta" }));
-    await user.click(await screen.findByRole("button", { name: "Editar datos estructurales" }));
+    await user.click(await screen.findByRole("button", { name: "Editar datos" }));
     await user.type(screen.getByLabelText("Descripción general"), "Nueva");
     await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Acceso denegado");
@@ -317,17 +353,17 @@ describe("IF-26 establishment administration", () => {
       if (path === api) return Response.json({ items: [{ ...first, active: current.active }, second] });
     });
     page(); await user.click(await screen.findByRole("button", { name: "Ver establecimiento Alfa" }));
-    await user.click(await screen.findByRole("button", { name: "Desactivar establecimiento" }));
+    await user.click(await screen.findByRole("button", { name: "Desactivar" }));
     const confirmation = screen.getByRole("region", { name: "Confirmar desactivación" });
     expect(within(confirmation).getByText(/no admitirá nuevas reservas/u)).toHaveTextContent("no cancela reservas existentes ni devuelve créditos");
     expect(screen.getByRole("button", { name: "Confirmar desactivación" })).toHaveFocus();
     expect(fetch.mock.calls.filter(([path]) => path.endsWith("/deactivate"))).toHaveLength(0);
     await user.click(within(confirmation).getByRole("button", { name: "Cancelar" }));
-    expect(screen.getByRole("button", { name: "Desactivar establecimiento" })).toHaveFocus();
-    await user.click(screen.getByRole("button", { name: "Desactivar establecimiento" }));
+    expect(screen.getByRole("button", { name: "Desactivar" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Desactivar" }));
     await user.click(screen.getByRole("button", { name: "Confirmar desactivación" }));
     expect(await screen.findByText("Establecimiento desactivado.")).not.toHaveFocus();
-    expect(await screen.findByRole("button", { name: "Reactivar establecimiento" })).toBeVisible();
+    expect(await screen.findByRole("button", { name: "Activar" })).toBeVisible();
     const calls = fetch.mock.calls.filter(([path]) => path.endsWith("/deactivate"));
     expect(calls).toHaveLength(1); expect(calls[0][1].headers["X-CSRF-Token"]).toBe(token);
     expect(calls[0][1].body).toBeUndefined();
@@ -345,17 +381,17 @@ describe("IF-26 establishment administration", () => {
       if (path === api) return Response.json({ items: [first, { ...second, active: current.active }] });
     });
     page(); await user.click(await screen.findByRole("button", { name: "Ver establecimiento Beta" }));
-    await user.click(await screen.findByRole("button", { name: "Reactivar establecimiento" }));
+    await user.click(await screen.findByRole("button", { name: "Activar" }));
     expect(screen.getByText(/No se restaurarán reservas canceladas ni recursos retirados/u)).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Confirmar reactivación" }));
     expect(await screen.findByText("Establecimiento reactivado.")).toBeVisible();
-    expect(await screen.findByRole("button", { name: "Desactivar establecimiento" })).toBeVisible();
+    expect(await screen.findByRole("button", { name: "Desactivar" })).toBeVisible();
     expect(fetch.mock.calls.filter(([path]) => path.endsWith("/activate"))).toHaveLength(1);
   });
 
   it("explains missing coordinates and disables confirmation while preserving keyboard focus", async () => {
     const fetch = http(); page(); await user.click(await screen.findByRole("button", { name: "Ver establecimiento Beta" }));
-    await user.click(await screen.findByRole("button", { name: "Reactivar establecimiento" }));
+    await user.click(await screen.findByRole("button", { name: "Activar" }));
     expect(screen.getByRole("alert")).toHaveTextContent("completa ambas coordenadas");
     expect(screen.getByRole("button", { name: "Confirmar reactivación" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Cancelar" })).toHaveFocus();
@@ -370,12 +406,12 @@ describe("IF-26 establishment administration", () => {
       if (url === path && !options.method) return Response.json(current);
     });
     page(); await user.click(await screen.findByRole("button", { name: active ? "Ver establecimiento Alfa" : "Ver establecimiento Beta" }));
-    await user.click(await screen.findByRole("button", { name: active ? "Desactivar establecimiento" : "Reactivar establecimiento" }));
+    await user.click(await screen.findByRole("button", { name: active ? "Desactivar" : "Activar" }));
     await user.click(screen.getByRole("button", { name: active ? "Confirmar desactivación" : "Confirmar reactivación" }));
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveFocus(); expect(alert).toHaveTextContent(active ? "reservas confirmadas pendientes de finalizar" : "coordenadas estén informadas");
     await user.click(screen.getByRole("button", { name: "Consultar estado actual" }));
-    await screen.findByRole("button", { name: active ? "Reactivar establecimiento" : "Desactivar establecimiento" });
+    await screen.findByRole("button", { name: active ? "Activar" : "Desactivar" });
     expect(fetch.mock.calls.filter(([url]) => url === `${path}/${operation}`)).toHaveLength(1);
   });
 
@@ -385,7 +421,7 @@ describe("IF-26 establishment administration", () => {
     const fetch = http((path, options) => path === api + `/${first.id}/deactivate` ? new Promise(done => { resolve = done; })
       : path === api + `/${first.id}` && !options.method ? Response.json(current) : undefined);
     page(); await user.click(await screen.findByRole("button", { name: "Ver establecimiento Alfa" }));
-    await user.click(await screen.findByRole("button", { name: "Desactivar establecimiento" }));
+    await user.click(await screen.findByRole("button", { name: "Desactivar" }));
     const button = screen.getByRole("button", { name: "Confirmar desactivación" }); fireEvent.click(button); fireEvent.click(button);
     await waitFor(() => expect(resolve).toBeTypeOf("function"));
     expect(fetch.mock.calls.filter(([path]) => path.endsWith("/deactivate"))).toHaveLength(1);
@@ -402,12 +438,12 @@ describe("IF-26 establishment administration", () => {
       if (path === api + `/${first.id}` && !options.method) return Response.json(current);
     });
     page(); await user.click(await screen.findByRole("button", { name: "Ver establecimiento Alfa" }));
-    await user.click(await screen.findByRole("button", { name: "Desactivar establecimiento" }));
+    await user.click(await screen.findByRole("button", { name: "Desactivar" }));
     await user.click(screen.getByRole("button", { name: "Confirmar desactivación" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido confirmar el resultado");
     expect(screen.queryByRole("button", { name: "Confirmar desactivación" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Consultar estado actual" }));
-    expect(await screen.findByRole("button", { name: "Reactivar establecimiento" })).toBeVisible();
+    expect(await screen.findByRole("button", { name: "Activar" })).toBeVisible();
     expect(fetch.mock.calls.filter(([path]) => path.endsWith("/deactivate"))).toHaveLength(1);
     expect(screen.queryByText("Establecimiento desactivado.")).not.toBeInTheDocument();
   });
@@ -417,7 +453,7 @@ describe("IF-26 establishment administration", () => {
     http((path, options) => path === api + `/${first.id}/deactivate` ? problem(status)
       : path === api + `/${first.id}` && !options.method ? Response.json(current) : undefined);
     page(); await user.click(await screen.findByRole("button", { name: "Ver establecimiento Alfa" }));
-    await user.click(await screen.findByRole("button", { name: "Desactivar establecimiento" }));
+    await user.click(await screen.findByRole("button", { name: "Desactivar" }));
     await user.click(screen.getByRole("button", { name: "Confirmar desactivación" }));
     if (status === 401) await screen.findByRole("heading", { name: "Iniciar sesión" });
     else expect(await screen.findByRole("alert")).toHaveTextContent("Acceso denegado");

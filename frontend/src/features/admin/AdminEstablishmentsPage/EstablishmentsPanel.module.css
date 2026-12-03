@@ -3,4 +3,33 @@
 .services { display: grid; gap: var(--space-12); margin-block: var(--space-16) var(--space-24); padding-inline-start: var(--space-24); }
 .serviceForm { border: var(--stroke-default) solid var(--color-border); border-radius: var(--radius-8); padding: var(--space-16); margin-block-start: var(--space-16); }
 .actions { margin-block-start: var(--space-24); }
-.statusAction { margin-block-start: var(--space-24); }
+.statusAction { min-inline-size: 0; }
+.creationForm { display: grid; gap: var(--space-16); }
+.draftRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-12); min-inline-size: 0; padding: var(--space-8) var(--space-16); border: var(--stroke-default) solid var(--color-border); border-radius: var(--radius-8); background: var(--color-body); }
+.draftInfo { display: flex; flex: 1 1 16rem; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8) var(--space-16); min-inline-size: 0; overflow-wrap: anywhere; }
+.draftActions { display: flex; align-items: center; gap: var(--space-8); margin-inline-start: auto; }
+.activeDay { color: var(--color-text-primary); }
+.inactiveDay { color: var(--color-text-secondary); }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.list { gap: var(--space-8); }
+.list .row { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(6rem, auto); }
+.list .serviceInfo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 10rem) minmax(0, 7rem); align-items: center; gap: var(--space-12); min-inline-size: 0; }
+.list .serviceInfo > :last-child { text-align: end; }
+.active { color: var(--color-success-text); }
+.inactive, .meta { color: var(--color-text-secondary); }
+.details, .formFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); min-inline-size: 0; padding: 0; border: 0; }
+.details dd { margin: 0; white-space: pre-wrap; }
+.full { grid-column: 1 / -1; }
+.sectionHeading, .footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16); }
+.footer a { display: inline-flex; align-items: center; text-decoration: none; }
+.footer .statusAction > button { margin: 0; }
+.destructive { composes: destructive from '../../parking/ParkingManagementPage/ManagementPanel/BlockForm/BlockForm.module.css'; }
+@container (max-width: 34rem) {
+  .list .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .list .row > :first-child { grid-column: 1 / -1; }
+  .list .serviceInfo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .list .serviceInfo > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 30rem) {
+  .details, .formFields { grid-template-columns: minmax(0, 1fr); }
+}

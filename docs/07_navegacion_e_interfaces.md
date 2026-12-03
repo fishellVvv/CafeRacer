@@ -259,6 +259,10 @@ IF-26 mantiene diferenciadas la configuración estructural y la edición operati
 
 **Implementación local de I03.5:** [IF-26](../frontend/src/features/admin/AdminEstablishmentsPage/AdminEstablishmentsPage.jsx), en `/admin/establecimientos`, ofrece listado, detalle, alta, edición estructural y configuración de servicios, además de desactivación y reactivación con confirmación y recuperación por consulta ante resultado incierto. Reutiliza IF-19 para información operativa. El [cierre local](10_bitacora_de_desarrollo.md#i035--cierre-local-de-gestión-de-establecimientos-y-servicios) recoge verificaciones y límites; no acredita IF-34, imágenes ni despliegue productivo.
 
+El refinamiento visual de IF-26 presenta búsqueda y filtro de estado sobre el listado completo y abre la consulta y las operaciones en diálogos. En el alta, horarios y servicios iniciales se editan en diálogos secundarios y permanecen en el borrador hasta confirmar la creación. El autor aprueba el diseño; la ejecución de las pruebas adaptadas queda pendiente, como se recoge en la [bitácora](10_bitacora_de_desarrollo.md#refinamiento-visual-de-if-26).
+
+IF-27–IF-32 disponen de una primera adaptación local a los listados, diálogos y estilos compartidos de administración. Su refinamiento visual individual y la ejecución de las pruebas afectadas permanecen pendientes.
+
 En IF-27, cada cuenta conserva cero o un rol administrativo y cada gestor como máximo un establecimiento asignado. La desactivación de una cuenta impide sus operaciones privadas, cancela sus reservas futuras confirmadas y devuelve los créditos consumidos, conservando los datos e históricos. No se incorpora eliminación física de usuarios ni un sistema de múltiples roles simultáneos.
 
 IF-27 respetará la [protección de administradores generales de CU-24](04_casos_de_uso.md#cu-24--administrar-cuentas-y-roles-de-usuario). Sus rechazos se comunicarán mediante los estados de error ya previstos, conservando el estado confirmado; el backend deberá garantizar la restricción, incluida la concurrencia. Esta precisión no añade pantallas, diálogos ni cambios en las maquetas.

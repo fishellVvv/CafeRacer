@@ -1,3 +1,7 @@
+import AccountDialog from "../../../account/AccountDialog.jsx";
+import ActivityPagination from "../../../management/ActivityPagination.jsx";
+import workbench from "../../../management/workbench.module.css";
+import admin from "../../adminWorkbench.module.css";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { sessionKey } from "../../../auth/session.js";
@@ -17,41 +21,38 @@ export default function MembershipRequestsPanel({ actor, onAccessError }) {
   const [locked, setLocked] = useState(false);
   const client = useQueryClient(), source = client.getQueryData(sessionKey);
   const query = useQuery(listOptions(actor.id, page));
-  const reviewHeading = useRef(null);
+  const opener = useRef(null), listHeading = useRef(null);
   useEffect(() => {
     if ([401, 403].includes(query.error?.status)) void onAccessError(query.error.status, source);
   }, [query.error, source, onAccessError]);
   const request = query.isSuccess && !query.isFetching ? query.data.items.find(item => item.id === selected) : null;
-  useEffect(() => { if (request) reviewHeading.current?.focus(); }, [request]);
   const membership = request?.membership, period = membership?.currentPeriod ?? membership?.latestPeriod;
   if ([401, 403].includes(query.error?.status)) return <p role="status">Actualizando el acceso…</p>;
   return <div className={styles.stack}>
-    <section className={shared.panel} aria-labelledby="membership-requests-list" aria-busy={query.isFetching}>
-      <h2 id="membership-requests-list" className={shared.subtitle}>Solicitudes pendientes</h2>
-      <p>Revisión de altas y renovaciones pendientes.</p>
+    <section className={workbench.panel} aria-labelledby="membership-requests-list" aria-busy={query.isFetching}>
+      <h2 ref={listHeading} tabIndex={-1} id="membership-requests-list" className={shared.subtitle}>Solicitudes pendientes</h2>
       {query.isPending || query.isFetching ? <p role="status">Cargando solicitudes…</p>
         : query.isError ? <><p role="alert" className={shared.error}>No se han podido consultar las solicitudes.</p>
           <button className={shared.secondary} type="button" disabled={locked} onClick={() => query.refetch()}>Reintentar solicitudes</button></>
           : <>
-            {!query.data.items.length ? <p>No hay solicitudes pendientes en esta página.</p> : <ul className={styles.list}>
-              {query.data.items.map(item => <li key={item.id} className={styles.row}>
-                <div><h3 className={styles.name}>{item.applicant.name} {item.applicant.lastName}</h3><p>{item.applicant.email}</p></div>
-                <div><p>{item.membership === null ? "Primera activación" : "Renovación"} · {planLabels[item.plan]}</p>
-                  <p>{time(item.requestedAt)}</p><p>{item.requiresAcceptance ? "Necesita nueva aceptación" : "Pendiente de confirmación"}</p></div>
-                <button className={shared.secondary} type="button" disabled={locked} aria-pressed={selected === item.id}
-                  aria-label={`Revisar solicitud de ${item.applicant.name} ${item.applicant.lastName}`} onClick={() => setSelected(item.id)}>Revisar solicitud</button>
+            {!query.data.items.length ? <p>No hay solicitudes pendientes en esta página.</p> : <ul className={admin.list}>
+              {query.data.items.map(item => <li key={item.id}>
+                <button className={admin.row} type="button" disabled={locked}
+                  aria-label={"Revisar solicitud de " + item.applicant.name + " " + item.applicant.lastName}
+                  onClick={event => { opener.current = event.currentTarget; setSelected(item.id); }}>
+                  <strong>{item.applicant.name} {item.applicant.lastName}<br />{item.applicant.email}</strong>
+                  <span>{item.membership === null ? "Primera activación" : "Renovación"} · {planLabels[item.plan]}<br />{time(item.requestedAt)}</span>
+                  <span>{item.requiresAcceptance ? "Necesita nueva aceptación" : "Pendiente de confirmación"}</span>
+                </button>
               </li>)}
             </ul>}
-            <nav className={shared.actions} aria-label="Paginación de solicitudes">
-              <button className={shared.secondary} type="button" disabled={locked || page === 1} onClick={() => { setPage(page - 1); setSelected(null); }}>Anterior</button>
-              <span>Página {page}</span>
-              <button className={shared.secondary} type="button" disabled={locked || !query.data.pagination.hasNextPage} onClick={() => { setPage(page + 1); setSelected(null); }}>Siguiente</button>
-            </nav>
+            <ActivityPagination page={page} query={query} disabled={locked} label="Paginación de solicitudes" onChange={setPage} />
           </>}
     </section>
-    <section className={shared.panel} aria-labelledby="membership-request-review">
-      <h2 id="membership-request-review" ref={reviewHeading} tabIndex={-1} className={shared.subtitle}>Revisión de la solicitud</h2>
-      {!request ? <p>Selecciona una solicitud del listado para revisar sus datos.</p> : <>
+    {selected && <AccountDialog eyebrow="Administración general" title="Revisión de la solicitud" titleId="membership-request-review"
+      opener={opener} fallbackFocus={listHeading} pending={locked} onClose={() => setSelected(null)} wide>
+      <div className={admin.content}>
+      {!request ? <p>{query.isFetching ? "Actualizando la solicitud…" : "La solicitud ya no figura en esta página."}</p> : <>
         <h3 className={styles.sectionTitle}>Solicitante y solicitud</h3>
         <dl className={styles.details}>
           <div><dt>Nombre</dt><dd>{request.applicant.name} {request.applicant.lastName}</dd></div>
@@ -89,7 +90,8 @@ export default function MembershipRequestsPanel({ actor, onAccessError }) {
           </>}
         </>}
       </>}
-    </section>
-    <MembershipConfirmation actor={actor} request={request} query={query} page={page} onAccessError={onAccessError} onLockChange={setLocked} />
+      <MembershipConfirmation key={selected} actor={actor} request={request} query={query} page={page} onAccessError={onAccessError} onLockChange={setLocked} />
+      </div>
+    </AccountDialog>}
   </div>;
 }

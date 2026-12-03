@@ -1,0 +1,113 @@
+.list {
+  composes: list from '../management/workbench.module.css';
+  container-type: inline-size;
+}
+
+.row {
+  composes: row from '../management/workbench.module.css';
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  inline-size: 100%;
+  box-sizing: border-box;
+  color: var(--color-text-secondary);
+  text-align: start;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.list .row {
+  display: grid;
+  gap: var(--space-12);
+  padding-block: var(--space-8);
+}
+
+button.row {
+  cursor: pointer;
+}
+
+button.row:not(:disabled):hover,
+button.row:focus-visible {
+  border-color: var(--color-accent-text);
+}
+
+button.row:disabled {
+  cursor: not-allowed;
+}
+
+.row > :first-child {
+  color: var(--color-text-primary);
+}
+
+.row > :last-child {
+  text-align: end;
+}
+
+.content {
+  display: grid;
+  gap: var(--space-16);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.content label,
+.content dt,
+.filters label,
+.accountFilters legend {
+  color: var(--color-text-secondary);
+}
+
+.filters {
+  composes: toolbar from '../management/ActivityFilters.module.css';
+}
+
+.accountFilters {
+  composes: fields from '../workspace.module.css';
+  margin-block-end: var(--space-16);
+}
+
+.fields {
+  composes: fields from '../workspace.module.css';
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: start;
+}
+
+.actions {
+  composes: actions from '../workspace.module.css';
+  justify-content: flex-end;
+}
+
+.content[hidden],
+.actions[hidden] {
+  display: none;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.link {
+  composes: linkButton from '../management/ManagedRoutesPage/ManagedRoutesPage.module.css';
+}
+
+.credit {
+  color: var(--color-success-text);
+}
+
+.debit {
+  color: var(--color-accent-text);
+}
+
+@container (max-width: 34rem) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .list .row {
+    row-gap: var(--space-4);
+    column-gap: var(--space-12);
+  }
+
+  .row > :first-child {
+    grid-column: 1 / -1;
+  }
+}

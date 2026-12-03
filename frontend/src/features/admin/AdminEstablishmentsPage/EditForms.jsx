@@ -1,3 +1,5 @@
+import AccountDialog from "../../account/AccountDialog.jsx";
+import admin from "../adminWorkbench.module.css";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCsrf } from "../../auth/auth.js";
@@ -7,7 +9,6 @@ import { operationalKey } from "../../management/operational.js";
 import { useParkingAccess } from "../../parking/useParkingAccess.js";
 import { adminDetailKey, editEstablishment, saveStructuralService, serviceTypesOptions } from "./establishments.js";
 import shared from "../../workspace.module.css";
-import styles from "./EstablishmentsPanel.module.css";
 
 function useSave({ actor, establishmentId, onAccessError, onLockChange, onSaved }) {
   const client = useQueryClient(), [pending, setPending] = useState(false), [message, setMessage] = useState(null), [uncertain, setUncertain] = useState(false);
@@ -41,7 +42,7 @@ function useSave({ actor, establishmentId, onAccessError, onLockChange, onSaved 
 }
 
 const structureLabels = { tradeName: "Nombre comercial", address: "Dirección", description: "Descripción general", latitude: "Latitud", longitude: "Longitud" };
-export function StructuralEditor({ actor, item, onAccessError, onLockChange, onSaved, onCancel, onInspect }) {
+export function StructuralEditor({ actor, item, onAccessError, onLockChange, onSaved, onCancel, onInspect, opener }) {
   const [values, setValues] = useState(() => Object.fromEntries(Object.keys(structureLabels).map(field => [field, item[field] === null ? "" : String(item[field])])));
   const action = useSave({ actor, establishmentId: item.id, onAccessError, onLockChange, onSaved });
   function submit(event) {
@@ -59,20 +60,24 @@ export function StructuralEditor({ actor, item, onAccessError, onLockChange, onS
     if (!Object.keys(changes).length) { action.setMessage("No hay cambios que guardar."); return; }
     void action.save(options => editEstablishment(item.id, changes, options));
   }
-  return <section className={`${shared.panel} ${styles.serviceForm}`} aria-labelledby="edit-structure-title">
-    <h3 id="edit-structure-title">Editar datos estructurales</h3>
+  const dirty = Object.keys(values).some(field => values[field] !== String(item[field] ?? ""));
+  function close() { if (!dirty || window.confirm("Hay cambios sin guardar. ¿Descartarlos?")) onCancel(); }
+  return <AccountDialog eyebrow="Administración general" title="Editar datos estructurales" titleId="edit-structure-title"
+    opener={opener} pending={action.pending || action.uncertain} onClose={close} wide>
+    <div className={admin.content}>
     <EditorFeedback action={action} onInspect={onInspect} />
-    <form onSubmit={submit} noValidate><fieldset className={shared.fields} disabled={action.pending || action.uncertain}>
+    <form onSubmit={submit} noValidate><fieldset className={admin.fields} disabled={action.pending || action.uncertain}>
       <legend>Datos de {item.tradeName}</legend>
       {Object.entries(structureLabels).map(([field, label]) => <div key={field} className={shared.field}>
         <label htmlFor={`edit-${field}`}>{label}</label><input id={`edit-${field}`} value={values[field]}
           inputMode={["latitude", "longitude"].includes(field) ? "decimal" : undefined}
           onChange={event => setValues(old => ({ ...old, [field]: event.target.value }))} /></div>)}
-    </fieldset><EditorActions action={action} onCancel={onCancel} /></form>
-  </section>;
+    </fieldset><EditorActions action={action} onCancel={close} /></form>
+    </div>
+  </AccountDialog>;
 }
 
-export function ServiceEditor({ actor, establishmentId, item, onAccessError, onLockChange, onSaved, onCancel, onInspect }) {
+export function ServiceEditor({ actor, establishmentId, item, onAccessError, onLockChange, onSaved, onCancel, onInspect, opener }) {
   const [values, setValues] = useState(() => ({ typeId: item?.type.id ?? "", name: item?.name ?? "", description: item?.description ?? "",
     available: item ? String(item.available) : "" }));
   const types = useQuery(serviceTypesOptions(actor.id)), denied = useParkingAccess(types.error, onAccessError);
@@ -89,13 +94,17 @@ export function ServiceEditor({ actor, establishmentId, item, onAccessError, onL
     if (!Object.keys(changes).length) { action.setMessage("No hay cambios que guardar."); return; }
     void action.save(options => saveStructuralService(establishmentId, item?.id ?? null, changes, options));
   }
-  return <section className={`${shared.panel} ${styles.serviceForm}`} aria-labelledby="edit-service-title">
-    <h3 id="edit-service-title">{item ? `Editar servicio ${item.id}` : "Añadir servicio"}</h3>
+  const dirty = values.typeId !== (item?.type.id ?? "") || values.name !== (item?.name ?? "") ||
+    values.description !== (item?.description ?? "") || values.available !== (item ? String(item.available) : "");
+  function close() { if (!dirty || window.confirm("Hay cambios sin guardar. ¿Descartarlos?")) onCancel(); }
+  return <AccountDialog eyebrow="Administración general" title={item ? "Editar servicio " + item.id : "Añadir servicio"} titleId="edit-service-title"
+    opener={opener} pending={action.pending || action.uncertain} onClose={close} wide>
+    <div className={admin.content}>
     {denied ? <p role="status">Actualizando el acceso…</p> : types.isPending || types.isFetching ? <p role="status">Cargando tipos de servicio…</p>
       : types.isError ? <><p role="alert" className={shared.error}>No se han podido cargar los tipos de servicio.</p>
         <button type="button" className={shared.secondary} onClick={() => types.refetch()}>Reintentar tipos</button></>
         : <><EditorFeedback action={action} onInspect={onInspect} />
-          <form onSubmit={submit} noValidate><fieldset className={shared.fields} disabled={action.pending || action.uncertain}>
+          <form onSubmit={submit} noValidate><fieldset className={admin.fields} disabled={action.pending || action.uncertain}>
             <legend>Configuración del servicio</legend>
             <div className={shared.field}><label htmlFor="edit-service-type">Tipo de servicio</label>
               <select id="edit-service-type" value={values.typeId} onChange={event => setValues(old => ({ ...old, typeId: event.target.value }))}>
@@ -106,8 +115,9 @@ export function ServiceEditor({ actor, establishmentId, item, onAccessError, onL
             <div className={shared.field}><label htmlFor="edit-service-available">Disponibilidad del servicio</label>
               <select id="edit-service-available" value={values.available} onChange={event => setValues(old => ({ ...old, available: event.target.value }))}>
                 <option value="">Selecciona disponibilidad</option><option value="true">Disponible</option><option value="false">No disponible</option></select></div>
-          </fieldset><EditorActions action={action} onCancel={onCancel} /></form></>}
-  </section>;
+          </fieldset><EditorActions action={action} onCancel={close} /></form></>}
+    </div>
+  </AccountDialog>;
 }
 
 function EditorFeedback({ action, onInspect }) {
@@ -115,7 +125,7 @@ function EditorFeedback({ action, onInspect }) {
     {action.uncertain && <button type="button" className={shared.secondary} onClick={onInspect}>Consultar estado actual</button>}</>;
 }
 function EditorActions({ action, onCancel }) {
-  return <div className={shared.actions}>
+  return <div className={admin.actions}>
     <button type="submit" className={shared.button} disabled={action.pending || action.uncertain}>{action.pending ? "Guardando…" : "Guardar cambios"}</button>
     <button type="button" className={shared.secondary} disabled={action.pending || action.uncertain} onClick={onCancel}>Cancelar edición</button>
   </div>;

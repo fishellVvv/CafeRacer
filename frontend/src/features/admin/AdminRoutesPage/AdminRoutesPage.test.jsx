@@ -36,17 +36,20 @@ function setup(handler, user = actor) {
 it("consulta rutas locales y centrales con su detalle", async () => {
   const user = userEvent.setup(); setup();
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta local" }));
-  expect(await screen.findAllByText(/Responsable: Establecimiento 7/u)).toHaveLength(2);
+  expect(await screen.findByText("Establecimiento 7")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Cerrar ventana" }));
   await user.click(screen.getByRole("button", { name: "Ver ruta Ruta central" }));
-  expect(await screen.findAllByText(/Responsable: Administración central/u)).toHaveLength(2);
+  expect(await screen.findByText("Administración central")).toBeVisible();
+  await user.click(await screen.findByRole("button", { name: "Ver recorrido" }));
   expect(screen.getByText("No hay puntos disponibles.")).toBeVisible();
 });
 
 it("crea una ruta central con CSRF y abre su detalle", async () => {
   const user = userEvent.setup(); const fetch = setup((path, options) => path === "/api/v1/admin/routes" && options.method === "POST" ? Response.json(detail, { status: 201 }) : undefined);
+  await user.click(await screen.findByRole("button", { name: "Crear ruta" }));
   await user.type(await screen.findByLabelText("Nombre"), "Ruta central");
   await user.selectOptions(screen.getByLabelText("Dificultad"), "easy"); await user.selectOptions(screen.getByLabelText("Tipo de recorrido"), "linear");
-  await user.click(screen.getByRole("button", { name: "Crear ruta" })); expect(await screen.findByText("Ruta creada.")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Guardar", exact: true })); expect(await screen.findByText("Ruta creada.")).toBeVisible();
   const [, options] = fetch.mock.calls.find(([path, config]) => path === "/api/v1/admin/routes" && config.method === "POST");
   expect(options.headers["X-CSRF-Token"]).toBe(token); expect(JSON.parse(options.body)).not.toHaveProperty("originEstablishmentId");
 });
@@ -59,8 +62,9 @@ it("deniega gestores sin consultar el listado", async () => {
 
 it("no repite creaciones inciertas y permite consultar", async () => {
   const user = userEvent.setup(); const fetch = setup((path, options) => path === "/api/v1/admin/routes" && options.method === "POST" ? problem(503) : undefined);
+  await user.click(await screen.findByRole("button", { name: "Crear ruta" }));
   await user.type(await screen.findByLabelText("Nombre"), "Ruta"); await user.selectOptions(screen.getByLabelText("Dificultad"), "easy");
-  await user.selectOptions(screen.getByLabelText("Tipo de recorrido"), "linear"); await user.click(screen.getByRole("button", { name: "Crear ruta" }));
+  await user.selectOptions(screen.getByLabelText("Tipo de recorrido"), "linear"); await user.click(screen.getByRole("button", { name: "Guardar", exact: true }));
   expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido confirmar"); await user.click(screen.getByRole("button", { name: "Consultar listado" }));
   await waitFor(() => expect(screen.getByRole("button", { name: "Crear ruta" })).toBeEnabled());
   expect(fetch.mock.calls.filter(([path, options]) => path === "/api/v1/admin/routes" && options.method === "POST")).toHaveLength(1);
@@ -87,9 +91,8 @@ it.each([route, local])("edita parcialmente la ruta administrativa $name sin tra
     if (path === `/api/v1/admin/routes/${item.id}`) return Response.json(full);
   });
   await user.click(await screen.findByRole("button", { name: `Ver ruta ${item.name}` }));
-  await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
-  const field = screen.getByLabelText("Descripción breve", { selector: "#edit-route-shortDescription" }); await user.clear(field);
-  await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+  const field = await screen.findByLabelText("Descripción breve", { selector: "#edit-route-shortDescription" }); await user.clear(field);
+  await user.click(screen.getByRole("button", { name: "Guardar", exact: true }));
   expect(await screen.findByText("Cambios guardados.")).toBeVisible();
   const [, options] = fetch.mock.calls.find(([path, config]) => path === `/api/v1/admin/routes/${item.id}` && config.method === "PATCH");
   expect(JSON.parse(options.body)).toEqual({ shortDescription: null }); expect(options.headers["X-CSRF-Token"]).toBe(token);
@@ -98,16 +101,15 @@ it.each([route, local])("edita parcialmente la ruta administrativa $name sin tra
 it("protege cambios pendientes y presenta el conflicto 409", async () => {
   const user = userEvent.setup(); setup((path, options) => path === `/api/v1/admin/routes/${route.id}` && options.method === "PATCH" ? problem(409) : undefined);
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta central" }));
-  await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
-  const name = screen.getByLabelText("Nombre", { selector: "#edit-route-name" }); await user.type(name, " cambio");
+  const name = await screen.findByLabelText("Nombre", { selector: "#edit-route-name" }); await user.type(name, " cambio");
   await user.click(screen.getByRole("link", { name: "Usuarios", exact: true })); expect(await screen.findByRole("alertdialog")).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Seguir editando" })); await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+  await user.click(screen.getByRole("button", { name: "Seguir editando" })); await user.click(screen.getByRole("button", { name: "Guardar", exact: true }));
   expect(await screen.findByRole("alert")).toHaveTextContent("protegidas por reservas"); expect(name).toHaveValue("Ruta central cambio");
 });
 it("ofrece consultar tras un PATCH incierto sin repetirlo", async () => {
   const user = userEvent.setup(); const fetch = setup((path, options) => path === `/api/v1/admin/routes/${route.id}` && options.method === "PATCH" ? problem(503) : undefined);
-  await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta central" })); await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
-  await user.type(screen.getByLabelText("Nombre", { selector: "#edit-route-name" }), " cambio"); await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+  await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta central" }));
+  await user.type(await screen.findByLabelText("Nombre", { selector: "#edit-route-name" }), " cambio"); await user.click(screen.getByRole("button", { name: "Guardar", exact: true }));
   expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido confirmar"); await user.click(screen.getByRole("button", { name: "Consultar detalle" }));
   expect(await screen.findByRole("heading", { name: "Valores persistidos" })).toBeVisible();
   expect(fetch.mock.calls.filter(([path, options]) => path === `/api/v1/admin/routes/${route.id}` && options.method === "PATCH")).toHaveLength(1);
@@ -116,9 +118,9 @@ it("ofrece consultar tras un PATCH incierto sin repetirlo", async () => {
 it("mantiene un único PATCH simultáneo y asocia el error 422 al control", async () => {
   const user = userEvent.setup(); let resolvePatch;
   const fetch = setup((path, options) => path === `/api/v1/admin/routes/${route.id}` && options.method === "PATCH" ? new Promise(resolve => { resolvePatch = resolve; }) : undefined);
-  await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta central" })); await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
-  const field = screen.getByLabelText("Nombre", { selector: "#edit-route-name" }); await user.type(field, " cambio");
-  const form = screen.getByRole("button", { name: "Guardar cambios" }).closest("form"); act(() => { fireEvent.submit(form); fireEvent.submit(form); });
+  await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta central" }));
+  const field = await screen.findByLabelText("Nombre", { selector: "#edit-route-name" }); await user.type(field, " cambio");
+  const form = document.getElementById("managed-route-general-form"); act(() => { fireEvent.submit(form); fireEvent.submit(form); });
   await waitFor(() => expect(fetch.mock.calls.filter(([path, options]) => path === `/api/v1/admin/routes/${route.id}` && options.method === "PATCH")).toHaveLength(1));
   await act(async () => resolvePatch(Response.json({ status: 422, errors: [{ source: "body", field: "/name", detail: "privado" }] }, { status: 422, headers: { "Content-Type": "application/problem+json" } })));
   await waitFor(() => expect(field).toHaveAttribute("aria-invalid", "true")); expect(screen.queryByText("privado")).not.toBeInTheDocument();
@@ -149,9 +151,8 @@ it.each([route, local, { ...route, publicationStatus: "published" }])("guarda pu
 it("conserva ambos borradores y muestra conflicto de puntos", async () => {
   const user = userEvent.setup(); setup((path, options) => path === `/api/v1/routes/${route.id}/points` && options.method === "PUT" ? problem(409) : undefined);
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta central" }));
-  await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
-  const name = screen.getByLabelText("Nombre", { selector: "#edit-route-name" }); await user.type(name, " pendiente");
-  await user.click(screen.getByRole("button", { name: "Editar recorrido" })); await user.click(screen.getByRole("button", { name: "Añadir punto" }));
+  const name = await screen.findByLabelText("Nombre", { selector: "#edit-route-name" }); await user.type(name, " pendiente");
+  await user.click(await screen.findByRole("button", { name: "Editar recorrido" })); await user.click(screen.getByRole("button", { name: "Añadir punto" }));
   const point = screen.getByRole("group", { name: "Punto 1 · Nuevo" }); await user.type(within(point).getByLabelText("Latitud"), "41"); await user.type(within(point).getByLabelText("Longitud"), "-3");
   await user.click(screen.getByRole("button", { name: "Guardar recorrido" })); expect(await screen.findByText(/protegido por reservas confirmadas/u)).toBeVisible();
   expect(name).toHaveValue("Ruta central pendiente"); await user.click(screen.getByRole("link", { name: "Usuarios", exact: true }));
@@ -191,7 +192,7 @@ it("confirma la primera publicación local y conserva el origen", async () => {
   });
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta local" }));
   await user.click(await screen.findByRole("button", { name: "Publicar ruta" }));
-  expect(screen.getByRole("alertdialog")).toHaveTextContent("permanentemente");
+  expect(screen.getByRole("dialog", { name: /Confirmar (publicación|retirada)/u })).toHaveTextContent("permanentemente");
   await user.click(screen.getByRole("button", { name: "Cancelar" }));
   expect(fetch.mock.calls.some(([path]) => path.endsWith("/publish"))).toBe(false);
   await user.click(screen.getByRole("button", { name: "Publicar ruta" })); await user.click(screen.getByRole("button", { name: "Confirmar publicación" }));
@@ -208,9 +209,9 @@ it("retira y republica sin ofrecer transiciones incompatibles", async () => {
     if (path === `/api/v1/admin/routes/${route.id}`) return Response.json({ ...detail, publicationStatus: state });
   });
   await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta central" }));
-  await user.click(await screen.findByRole("button", { name: "Retirar del catálogo" })); expect(screen.getByRole("alertdialog")).toHaveTextContent("no se cancelan salidas ni reservas");
+  await user.click(await screen.findByRole("button", { name: "Retirar del catálogo" })); expect(screen.getByRole("dialog", { name: /Confirmar (publicación|retirada)/u })).toHaveTextContent("no se cancelan salidas ni reservas");
   await user.click(screen.getByRole("button", { name: "Confirmar retirada" })); await screen.findByText("Ruta retirada del catálogo.");
-  await user.click(screen.getByRole("button", { name: "Publicar ruta" })); expect(screen.getByRole("alertdialog")).toHaveTextContent("responsabilidad permanece");
+  await user.click(screen.getByRole("button", { name: "Publicar ruta" })); expect(screen.getByRole("dialog", { name: /Confirmar (publicación|retirada)/u })).toHaveTextContent("responsabilidad permanece");
   await user.click(screen.getByRole("button", { name: "Confirmar publicación" })); expect(await screen.findByText("Ruta publicada.")).toBeVisible();
 });
 it("bloquea publicación con borradores y recupera una respuesta incierta sin reenvío", async () => {
@@ -218,9 +219,10 @@ it("bloquea publicación con borradores y recupera una respuesta incierta sin re
     if (path === `/api/v1/admin/routes/${route.id}/publish` && options.method === "POST") { writes++; return problem(503); }
     if (path === `/api/v1/admin/routes/${route.id}`) return Response.json({ ...detail, publicationStatus: writes ? "published" : "unpublished" });
   });
-  await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta central" })); await user.click(await screen.findByRole("button", { name: "Editar datos generales" }));
-  await user.type(screen.getByLabelText("Nombre", { selector: "#edit-route-name" }), " cambio"); expect(screen.getByRole("button", { name: "Publicar ruta" })).toBeDisabled();
-  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true); await user.click(screen.getByRole("button", { name: "Cancelar" })); confirm.mockRestore();
+  await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta central" }));
+  await user.type(await screen.findByLabelText("Nombre", { selector: "#edit-route-name" }), " cambio"); expect(screen.getByRole("button", { name: "Publicar ruta" })).toBeDisabled();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true); await user.click(screen.getByRole("button", { name: "Cerrar ventana" })); confirm.mockRestore();
+  await user.click(await screen.findByRole("button", { name: "Ver ruta Ruta central" }));
   await user.click(screen.getByRole("button", { name: "Publicar ruta" })); await user.click(screen.getByRole("button", { name: "Confirmar publicación" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido confirmar"); await user.click(screen.getByRole("button", { name: "Consultar estado persistido" }));
   expect(await screen.findByRole("button", { name: "Retirar del catálogo" })).toBeVisible();

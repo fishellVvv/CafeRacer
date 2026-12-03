@@ -1,3 +1,5 @@
+import AccountDialog from "../../../../account/AccountDialog.jsx";
+import admin from "../../../adminWorkbench.module.css";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getCsrf } from "../../../../auth/auth.js";
@@ -86,13 +88,16 @@ export default function MembershipConfirmation({ actor, request, query, page, on
     } finally { busy.current = false; }
   }
 
+  function cancelReview() { setProposal(null); setMode("idle"); }
+
   if (!eligible && !feedback && !confirmed && mode === "idle") return null;
   const result = confirmed?.result;
-  return <section className={shared.panel} aria-label="Confirmación administrativa" aria-busy={mode === "saving" || mode === "checking"}>
+  return <section className={admin.content} aria-label="Confirmación administrativa" aria-busy={mode === "saving" || mode === "checking"}>
     {feedback && <p ref={message} tabIndex={-1} role={feedback.kind === "error" ? "alert" : "status"} className={shared[feedback.kind === "notice" ? "confirmation" : "error"]}>{feedback.text}</p>}
-    {mode === "idle" && eligible && <button ref={reviewButton} type="button" className={shared.button} disabled={!ready} onClick={review}>Revisar confirmación</button>}
-    {(mode === "reviewing" || mode === "saving") && <section className={shared.confirmation} aria-labelledby="confirm-membership-title">
-      <h2 id="confirm-membership-title" className={shared.subtitle}>Confirmar solicitud de membresía</h2>
+    {eligible && <button hidden={mode !== "idle"} ref={reviewButton} type="button" className={shared.button} disabled={!ready || mode !== "idle"} onClick={review}>Revisar confirmación</button>}
+    {(mode === "reviewing" || mode === "saving") && <AccountDialog eyebrow="Administración general" title="Confirmar solicitud de membresía" titleId="confirm-membership-title"
+      opener={reviewButton} pending={mode === "saving"} onClose={cancelReview}>
+      <div className={admin.content}>
       <p>{proposal.applicant.name} {proposal.applicant.lastName} · {proposal.applicant.email}</p>
       <p>Solicitud {proposal.id} · {planLabels[proposal.plan]} · Versión {proposal.conditionsVersion}</p>
       <p>Tarifa: {membershipMoney.format(Number(proposal.conditions.totalPriceEur))} · Equivalente mensual: {membershipMoney.format(Number(proposal.conditions.monthlyPriceEur))} · {proposal.conditions.months} meses.</p>
@@ -101,9 +106,10 @@ export default function MembershipConfirmation({ actor, request, query, page, on
       {!reviewed && mode === "reviewing" && <p>Los datos han cambiado. Cancela esta revisión y consulta la solicitud actual.</p>}
       <div className={shared.actions}>
         <button ref={confirmButton} type="button" className={shared.button} disabled={mode === "saving" || !reviewed} onClick={save}>Confirmar membresía</button>
-        <button type="button" className={shared.secondary} disabled={mode === "saving"} onClick={() => { setProposal(null); setMode("idle"); }}>Cancelar revisión</button>
+        <button type="button" className={shared.secondary} disabled={mode === "saving"} onClick={cancelReview}>Cancelar revisión</button>
       </div>
-    </section>}
+      </div>
+    </AccountDialog>}
     {mode === "saving" && <p role="status">Confirmando la membresía…</p>}
     {mode === "checking" && <p role="status">Consultando solicitudes actuales…</p>}
     {mode === "blocked" && <>

@@ -1,3 +1,6 @@
+import AccountDialog from "../../../../../account/AccountDialog.jsx";
+import workbench from "../../../../../management/workbench.module.css";
+import admin from "../../../../adminWorkbench.module.css";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
 import { AuthRequestError, getCsrf } from "../../../../../auth/auth.js";
@@ -8,7 +11,8 @@ import styles from "../../../../../workspace.module.css";
 import local from "../../../AdminCreditsPage.module.css";
 
 export default function AdjustmentForm({ actor, target, ready, onAccessError, onLockChange, onConfirmed, onInspect }) {
-  const client = useQueryClient(), request = useRef(null), busy = useRef(false), confirmButton = useRef(null), message = useRef(null);
+  const client = useQueryClient(), request = useRef(null), busy = useRef(false), confirmButton = useRef(null), message = useRef(null), opener = useRef(null), reviewButton = useRef(null);
+  const [dialog, setDialog] = useState(null);
   const [increase, setIncrease] = useState(true), [amount, setAmount] = useState(""), [reason, setReason] = useState(""), [comment, setComment] = useState("");
   const [localMode, setMode] = useState("editing"), [localProposal, setProposal] = useState(null), [feedback, setFeedback] = useState(null), [result, setResult] = useState(null);
   const mutationKey = [...adminCreditsKey(actor.id, target), "adjustment"];
@@ -89,36 +93,55 @@ export default function AdjustmentForm({ actor, target, ready, onAccessError, on
       }
     } finally { busy.current = false; }
   }
-  return <section className={styles.panel} aria-labelledby="adjustment-title" aria-busy={["saving", "checking"].includes(mode)}>
-    <h2 id="adjustment-title" className={styles.subtitle}>Ajuste administrativo</h2>
+  const open = dialog ?? Boolean(unresolved);
+  function close() {
+    if (busy.current || ["saving", "checking", "reviewing"].includes(mode)) return;
+    if (mode === "editing" && (!increase || amount || reason || comment) && !window.confirm("Hay cambios sin guardar. ¿Descartarlos?")) return;
+    if (mode === "editing") { setIncrease(true); setAmount(""); setReason(""); setComment(""); setFeedback(null); }
+    setDialog(false);
+  }
+  function cancelReview() { setMode("editing"); setProposal(null); setFeedback(null); }
+  return <>
+    <div className={admin.actions}>
+      <button ref={opener} type="button" className={workbench.button} onClick={() => setDialog(true)}>
+        {mode === "uncertain" ? "Consultar ajuste pendiente" : "Ajuste administrativo"}
+      </button>
+    </div>
+    {open && <AccountDialog eyebrow="Administración general" title="Ajuste administrativo" titleId="adjustment-title"
+      opener={opener} pending={["saving", "checking", "reviewing"].includes(mode)} onClose={close} wide>
+    <div className={admin.content} aria-busy={["saving", "checking"].includes(mode)}>
     {feedback && <p ref={message} tabIndex={-1} role={feedback.error ? "alert" : "status"} className={feedback.error ? styles.error : styles.confirmation}>{feedback.text}</p>}
-    {mode === "editing" && <form noValidate onSubmit={review}>
-      <fieldset className={styles.fields}><legend>Operación</legend><div className={styles.actions}>
+    <form noValidate onSubmit={review} hidden={mode !== "editing"}>
+      <fieldset className={admin.fields}><legend>Operación</legend><div className={styles.actions}>
         <button type="button" className={styles.secondary} aria-pressed={increase} onClick={() => setIncrease(true)}>Incrementar créditos</button>
         <button type="button" className={styles.secondary} aria-pressed={!increase} onClick={() => setIncrease(false)}>Reducir créditos</button>
       </div></fieldset>
       <h3>{increase ? "Añadir créditos" : "Retirar créditos"}</h3>
-      <fieldset className={styles.fields}>
+      <fieldset className={admin.fields}>
         <div className={styles.field}><label htmlFor="adjustment-amount">Cantidad de créditos</label><input id="adjustment-amount" required inputMode="numeric" value={amount} onChange={event => setAmount(event.target.value)} /></div>
         <div className={styles.field}><label htmlFor="adjustment-reason">Motivo del ajuste</label><select id="adjustment-reason" required value={reason} onChange={event => setReason(event.target.value)}>
           <option value="">Selecciona un motivo</option>{Object.entries(reasonLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></div>
-        <div className={styles.field}><label htmlFor="adjustment-comment">Comentario justificativo</label><textarea className={local.comment} id="adjustment-comment" required value={comment} onChange={event => setComment(event.target.value)} /></div>
+        <div className={styles.field + " " + admin.full}><label htmlFor="adjustment-comment">Comentario justificativo</label><textarea className={local.comment} id="adjustment-comment" required value={comment} onChange={event => setComment(event.target.value)} /></div>
       </fieldset>
-      <button type="submit" className={styles.button} disabled={!ready}>Revisar ajuste</button>
-    </form>}
-    {proposal && <section className={styles.confirmation} aria-label="Revisión del ajuste">
+      <div className={admin.actions}><button ref={reviewButton} type="submit" className={workbench.button} disabled={!ready}>Revisar ajuste</button></div>
+    </form>
+    {proposal && ["reviewing", "saving"].includes(mode) && <AccountDialog eyebrow="Administración general" title="Revisión del ajuste"
+      titleId="admin-adjustment-review" opener={reviewButton} pending={mode === "saving"} onClose={cancelReview}>
+      <div className={admin.content}>
       <h3>{proposal.increase ? "Incremento" : "Reducción"} para {proposal.target.label}</h3>
       <p>{proposal.target.kind === "user" ? "Usuario" : "Establecimiento"} · ID {proposal.target.id} · {proposal.body.amount} créditos</p>
       <p>Motivo: {reasonLabels[proposal.body.reasonType]}</p><p>Comentario: {proposal.body.comment}</p>
       {mode === "reviewing" && <div className={styles.actions}>
         <button ref={confirmButton} className={styles.button} type="button" disabled={!ready} onClick={send}>Confirmar ajuste</button>
-        <button className={styles.secondary} type="button" onClick={() => { setMode("editing"); setProposal(null); setFeedback(null); }}>Cancelar revisión</button>
+        <button className={styles.secondary} type="button" onClick={cancelReview}>Cancelar revisión</button>
       </div>}
-    </section>}
-    {mode === "saving" && <p role="status">Enviando el ajuste…</p>}
+      {mode === "saving" && <p role="status">Enviando el ajuste…</p>}
+      </div>
+    </AccountDialog>}
     {mode === "checking" && <p role="status">Consultando el estado actual…</p>}
     {mode === "uncertain" && <>
+      {proposal && <p>{proposal.increase ? "Incremento" : "Reducción"} para {proposal.target.label} · ID {proposal.target.id} · {proposal.body.amount} créditos · {reasonLabels[proposal.body.reasonType]} · {proposal.body.comment}</p>}
       {!feedback && <p role="alert" className={styles.error}>Hay un ajuste de resultado incierto. No lo reenvíes: podrías duplicarlo.</p>}
       <p>Consultar el saldo y el historial permite revisar la cuenta, pero no acreditar por sí solo qué ocurrió con este envío. No se ofrece un reintento del ajuste.</p>
       <button className={styles.secondary} type="button" onClick={inspect}>Consultar estado del ajuste</button>
@@ -130,5 +153,7 @@ export default function AdjustmentForm({ actor, target, ready, onAccessError, on
       <p>Saldo resultante del ajuste: {result.balanceAfter} créditos.</p><p>Movimiento {result.id} · <time dateTime={result.occurredAt}>{new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short" }).format(new Date(result.occurredAt))}</time></p>
       <button type="button" className={styles.secondary} onClick={() => { setResult(null); setMode("editing"); setAmount(""); setReason(""); setComment(""); }}>Preparar otro ajuste</button>
     </section>}
-  </section>;
+    </div>
+    </AccountDialog>}
+  </>;
 }

@@ -93,6 +93,7 @@ describe("IF-27 / CU-24 user administration with controlled HTTP", () => {
     page(); await selectTarget(); await screen.findByRole("form", { name: "Administración de la cuenta" });
     expect(establishment()).toHaveValue("9007199254740993"); expect(screen.getByText(target.phone)).toBeVisible();
     expect(screen.getByText(target.id)).toBeVisible(); expect(screen.getAllByText(/Cuenta inactiva/u).length).toBeGreaterThan(0);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Cerrar ventana" }));
     expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
     await userEvent.setup().click(screen.getByRole("button", { name: "Siguiente" }));
     await screen.findByText("Página 2"); expect(screen.queryByText(target.phone)).not.toBeInTheDocument();
@@ -126,6 +127,8 @@ describe("IF-27 / CU-24 user administration with controlled HTTP", () => {
     page(); await editRole();
     await userEvent.setup().click(screen.getByRole("button", { name: "Volver al formulario" }));
     expect(mutations()).toHaveLength(0);
+    vi.spyOn(window, "confirm").mockReturnValueOnce(true);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Cerrar ventana" }));
     await userEvent.setup().click(screen.getByRole("button", { name: "Ver cuenta de Ana Ríos" }));
     await waitFor(() => expect(role()).toHaveValue("general_administrator"));
     expect(role()).toBeDisabled(); expect(form().getByRole("button", { name: "Revisar cambios" })).toBeDisabled();

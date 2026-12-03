@@ -1,3 +1,6 @@
+import AccountDialog from "../../../../account/AccountDialog.jsx";
+import workbench from "../../../../management/workbench.module.css";
+import admin from "../../../adminWorkbench.module.css";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCsrf } from "../../../../auth/auth.js";
@@ -6,12 +9,12 @@ import { activateAccount, deactivateAccount, detailKey, detailOptions, roleLabel
 import styles from "../../../../workspace.module.css";
 import { useNotification } from "../../../../../app/NotificationProvider/useNotification.js";
 
-export default function UserAdministration({ actor, userId, onAccessError, onLockChange }) {
+export default function UserAdministration({ actor, userId, onAccessError, onLockChange, opener, fallbackFocus, onClose }) {
   const client = useQueryClient(), query = useQuery(detailOptions(actor.id, userId));
   const notify = useNotification();
   const [draft, setDraft] = useState(null), [proposal, setProposal] = useState(null), [mode, setMode] = useState("editing");
   const [errors, setErrors] = useState({}), [feedback, setFeedback] = useState(null);
-  const request = useRef(null), busy = useRef(false), form = useRef(null), message = useRef(null), heading = useRef(null), confirm = useRef(null);
+  const request = useRef(null), busy = useRef(false), form = useRef(null), message = useRef(null), heading = useRef(null), confirm = useRef(null), reviewOpener = useRef(null);
   const source = client.getQueryData(sessionKey);
   const user = query.data, own = actor.id === userId;
   const role = draft?.role ?? user?.administrativeRole ?? "", establishment = draft?.establishment ?? user?.managedEstablishmentId ?? "";
@@ -49,6 +52,7 @@ export default function UserAdministration({ actor, userId, onAccessError, onLoc
     if (changes.administrativeRole === user.administrativeRole && changes.managedEstablishmentId === user.managedEstablishmentId) {
       setFeedback({ kind: "error", text: "Modifica el rol o la asignación antes de continuar." }); return;
     }
+    reviewOpener.current = event.nativeEvent.submitter ?? form.current.querySelector('button[type="submit"]');
     setProposal(changes); setFeedback(null); setMode("confirming");
   }
   async function save() {
@@ -97,13 +101,20 @@ export default function UserAdministration({ actor, userId, onAccessError, onLoc
   }
 
   const disabled = mode !== "editing" || query.isFetching;
-  return <section className={styles.panel} aria-labelledby="user-detail-title" aria-busy={query.isFetching || mode === "saving"}>
-    <h2 id="user-detail-title" ref={heading} tabIndex={-1} className={styles.subtitle}>Detalle de la cuenta</h2>
+  function close() {
+    if (busy.current || mode !== "editing") return;
+    const dirty = draft && (role !== (user?.administrativeRole ?? "") || establishment !== (user?.managedEstablishmentId ?? ""));
+    if (!dirty || window.confirm("Hay cambios sin guardar. ¿Descartarlos?")) onClose();
+  }
+  function cancelReview() { setMode("editing"); setProposal(null); }
+  return <AccountDialog eyebrow="Administración general" title="Detalle de la cuenta" titleId="user-detail-title"
+    opener={opener} fallbackFocus={fallbackFocus} pending={mode !== "editing"} onClose={close} wide>
+    <div ref={heading} tabIndex={-1} className={admin.content} aria-busy={query.isFetching || mode === "saving"}>
     {query.isPending || (query.isFetching && !user) ? <p role="status">Cargando la cuenta…</p>
       : query.isError ? <><p role="alert" className={styles.error}>{query.error.status === 404 ? "La cuenta no está disponible." : "No se ha podido consultar el detalle de la cuenta."}</p>
         <button type="button" className={styles.secondary} disabled={query.isFetching} onClick={check}>Comprobar cuenta</button></>
         : <>
-          <dl className={styles.details}>
+          <dl className={admin.fields}>
             <div><dt>Nombre</dt><dd>{user.name} {user.lastName}</dd></div>
             <div><dt>Correo electrónico</dt><dd>{user.email}</dd></div>
             <div><dt>Teléfono</dt><dd>{user.phone}</dd></div>
@@ -112,7 +123,7 @@ export default function UserAdministration({ actor, userId, onAccessError, onLoc
           </dl>
           {feedback && <p ref={message} tabIndex={-1} role={feedback.kind === "error" ? "alert" : "status"} className={styles[feedback.kind]}>{feedback.text}</p>}
           <form ref={form} aria-label="Administración de la cuenta" onSubmit={review} noValidate>
-            <fieldset disabled={disabled} className={styles.fields}>
+            <fieldset disabled={disabled} className={admin.fields}>
               <legend>Rol y establecimiento</legend>
               <div className={styles.field}>
                 <label htmlFor="administrative-role">Rol administrativo</label>
@@ -134,20 +145,24 @@ export default function UserAdministration({ actor, userId, onAccessError, onLoc
                 {errors.managedEstablishmentId && <p id="establishment-error" className={styles.fieldError}>{errors.managedEstablishmentId}</p>}
               </div>
             </fieldset>
-            {mode === "editing" && <div className={styles.actions}>
-              <button type="submit" className={styles.button} disabled={own || query.isFetching}>Revisar cambios</button>
-              {user.active && !own && <button type="button" className={styles.secondary} disabled={query.isFetching} onClick={() => {
+            <div className={admin.actions} hidden={mode !== "editing"}>
+              <button type="submit" className={workbench.button} disabled={own || query.isFetching}>Revisar cambios</button>
+              {user.active && !own && <button type="button" className={styles.secondary} disabled={query.isFetching} onClick={event => {
                 if (busy.current) return;
+                reviewOpener.current = event.currentTarget;
                 setErrors({}); setFeedback(null); setProposal({ action: "deactivate" }); setMode("confirming");
               }}>Desactivar cuenta</button>}
-              {!user.active && <button type="button" className={styles.secondary} disabled={query.isFetching} onClick={() => {
+              {!user.active && <button type="button" className={styles.secondary} disabled={query.isFetching} onClick={event => {
                 if (busy.current) return;
+                reviewOpener.current = event.currentTarget;
                 setErrors({}); setFeedback(null); setProposal({ action: "activate" }); setMode("confirming");
               }}>Activar cuenta</button>}
-            </div>}
+            </div>
           </form>
-          {(mode === "confirming" || mode === "saving") && <section className={styles.confirmation} aria-labelledby="confirm-administration-title">
-            <h3 id="confirm-administration-title">{activating ? "Confirmar activación de cuenta" : deactivating ? "Confirmar desactivación de cuenta" : "Confirmar cambio de administración"}</h3>
+          {(mode === "confirming" || mode === "saving") && <AccountDialog eyebrow="Administración general"
+            title={activating ? "Confirmar activación de cuenta" : deactivating ? "Confirmar desactivación de cuenta" : "Confirmar cambio de administración"}
+            titleId="confirm-administration-title" opener={reviewOpener} pending={mode === "saving"} onClose={cancelReview}>
+            <div className={admin.content}>
             <p>Cuenta: {user.name} {user.lastName} ({user.email}).</p>
             {activating ? <p>La cuenta recuperará el acceso con su rol y establecimiento actuales. Deberá iniciar sesión de nuevo. No se restaurarán reservas ni sesiones anteriores.</p>
               : deactivating ? <><p>La cuenta perderá el acceso a las funciones privadas y se invalidarán sus sesiones.</p>
@@ -156,14 +171,16 @@ export default function UserAdministration({ actor, userId, onAccessError, onLoc
               : <><p>Rol: {roleLabels[user.administrativeRole ?? ""]} → {roleLabels[proposal.administrativeRole ?? ""]}.</p>
                 <p>Establecimiento: {user.managedEstablishmentId ?? "Sin asignación"} → {proposal.managedEstablishmentId ?? "Sin asignación"}.</p>
                 <p>Las sesiones de esta cuenta dejarán de ser válidas y deberá iniciar sesión de nuevo.</p></>}
-            <div className={styles.actions}>
+            <div className={admin.actions}>
               <button ref={confirm} type="button" className={styles.button} disabled={mode === "saving"} onClick={save}>{activating ? "Confirmar activación" : deactivating ? "Confirmar desactivación" : "Confirmar cambios"}</button>
-              <button type="button" className={styles.secondary} disabled={mode === "saving"} onClick={() => { setMode("editing"); setProposal(null); }}>Volver al formulario</button>
+              <button type="button" className={styles.secondary} disabled={mode === "saving"} onClick={cancelReview}>Volver al formulario</button>
             </div>
-          </section>}
-          {mode === "saving" && <p role="status">Aplicando los cambios…</p>}
+            {mode === "saving" && <p role="status">Aplicando los cambios…</p>}
+            </div>
+          </AccountDialog>}
           {mode === "uncertain" && <button type="button" className={styles.button} disabled={query.isFetching} onClick={check}>Comprobar cuenta</button>}
           {query.isFetching && <p role="status">Comprobando el estado actual…</p>}
         </>}
-  </section>;
+    </div>
+  </AccountDialog>;
 }

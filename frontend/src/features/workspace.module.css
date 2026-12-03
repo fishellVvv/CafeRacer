@@ -32,6 +32,7 @@
 .field .fieldError { color: var(--color-error-text); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: center; }
 .button, .secondary { min-block-size: var(--size-control-48); padding: var(--space-8) var(--space-16); border: var(--stroke-default) solid var(--color-action-primary); border-radius: var(--radius-8); cursor: pointer; font-weight: var(--font-weight-bold); }
+.button:not([aria-pressed]), .secondary:not([aria-pressed]) { text-transform: uppercase; }
 .button { composes: primary from '../styles/actionStates.module.css'; }
 .secondary { color: var(--color-text-primary); background: var(--color-background); }
 .secondary { composes: secondary from '../styles/actionStates.module.css'; }

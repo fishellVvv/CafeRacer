@@ -53,8 +53,8 @@ it("retira y republica previa confirmación", async () => {
   setup((path, options) => { if (path === `${base}/9` && !options.method) return Response.json(state);
     if (path === `${base}/9/withdraw` || path === `${base}/9/publish`) { actions.push(path); state = { ...state, publicationStatus: path.endsWith("withdraw") ? "withdrawn" : "published" }; return Response.json(state); } });
   await user.click(await screen.findByRole("button", { name: "Ver producto Taza" })); await user.click(await screen.findByRole("button", { name: "Retirar producto" }));
-  await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Confirmar retirada" })); expect(await screen.findByText("Producto retirado.")).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Publicar producto" })); await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Confirmar publicación" }));
+  await user.click(within(screen.getByRole("dialog", { name: "Confirmar retirada" })).getByRole("button", { name: "Confirmar retirada" })); expect(await screen.findByText("Producto retirado.")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Publicar producto" })); await user.click(within(screen.getByRole("dialog", { name: "Confirmar publicación" })).getByRole("button", { name: "Confirmar publicación" }));
   expect(await screen.findByText("Producto publicado.")).toBeVisible(); expect(actions).toHaveLength(2);
 });
 it("protege el borrador y consulta una respuesta incierta sin repetir la escritura", async () => {
@@ -134,7 +134,7 @@ it("carga FormData, reconsulta, asocia con comprobante y permite publicar tras c
   expect(stored.name).toBe(draft.name); expect(stored.description).toBe("Algodón"); expect(stored.priceEur).toBe("29.90");
   await user.click(editor().getByRole("button", { name: "Cerrar ventana" }));
   await user.click(screen.getByRole("button", { name: "Publicar producto" }));
-  await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Confirmar publicación" }));
+  await user.click(within(screen.getByRole("dialog", { name: "Confirmar publicación" })).getByRole("button", { name: "Confirmar publicación" }));
   expect(await screen.findByText("Producto publicado.")).toBeVisible();
 });
 
@@ -236,6 +236,7 @@ it.each(["published", "withdrawn"])("ofrece galería para %s y borradores existe
   await openGallery(user);
   expect(screen.getByLabelText("Nuevas imágenes")).toBeEnabled();
   await user.click(editor().getByRole("button", { name: "Cerrar ventana" }));
+  await user.click(within(screen.getByRole("dialog", { name: "Taza" })).getByRole("button", { name: "Cerrar ventana" }));
   await user.click(screen.getByRole("button", { name: "Ver producto Camiseta" }));
   expect(await screen.findByText(`Borrador · Identificador ${draft.id}`)).toBeVisible();
   await openGallery(user);

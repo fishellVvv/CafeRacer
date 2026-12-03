@@ -1,4 +1,7 @@
-import GalleryNavigationWarning from "../../../components/ManagedImageGallery/GalleryNavigationWarning.jsx";
+import AccountDialog from "../../account/AccountDialog.jsx";
+import workbench from "../../management/workbench.module.css";
+import toolbar from "../../management/ActivityFilters.module.css";
+import admin from "../adminWorkbench.module.css";
 import { useEffect, useRef, useState } from "react";
 import { useBlocker } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,17 +26,20 @@ function Panel({ actor, onAccessError }) {
     [draft, setDraft] = useState(initial(null)), [baseline, setBaseline] = useState(initial(null)), [pending, setPending] = useState(false), [uncertain, setUncertain] = useState(false),
     [checked, setChecked] = useState(false), [message, setMessage] = useState(""), [errors, setErrors] = useState({}), [confirm, setConfirm] = useState(null),
     [imageLocked, setImageLocked] = useState(false);
-  const lock = useRef(false), request = useRef(null), stay = useRef(null), cancel = useRef(null);
+  const lock = useRef(false), request = useRef(null), stay = useRef(null), opener = useRef(null), publicationOpener = useRef(null), listHeading = useRef(null), navigationOpener = useRef(null);
   const dirty = editing && fields.some(field => draft[field] !== baseline[field]);
   const busy = pending || uncertain || imageLocked;
   const list = useQuery(listOptions(actor.id, filter)), detail = useQuery(detailOptions(actor.id, selected && selected !== "new" ? selected : null));
   const denied = useParkingAccess(list.error || detail.error, onAccessError), blocker = useBlocker(dirty || busy);
   useEffect(() => { if (blocker.state === "blocked") stay.current?.focus(); }, [blocker.state]);
-  useEffect(() => { if (confirm) cancel.current?.focus(); }, [confirm]);
   useEffect(() => { if (!dirty && !busy) return; const warn = event => { event.preventDefault(); event.returnValue = ""; }; window.addEventListener("beforeunload", warn); return () => window.removeEventListener("beforeunload", warn); }, [dirty, busy]);
   useEffect(() => () => request.current?.abort(), []);
-  function switchTo(id) {
+  function close() {
+    switchTo(null);
+  }
+  function switchTo(id, event) {
     if (busy || (dirty && !window.confirm("Hay cambios sin guardar. ¿Descartarlos?"))) return;
+    if (event) opener.current = event.currentTarget;
     setSelected(id); setEditing(id === "new"); setDraft(initial(null)); setBaseline(initial(null)); setErrors({}); setMessage(""); setChecked(false);
   }
   function edit() { const values = initial(detail.data); setDraft(values); setBaseline(values); setEditing(true); setMessage(""); setErrors({}); }
@@ -77,38 +83,66 @@ function Panel({ actor, onAccessError }) {
     } finally { lock.current = false; setPending(false); }
   }
   return <div>
-    {blocker.state === "blocked" && <GalleryNavigationWarning><section role="alertdialog" aria-modal="true" aria-labelledby="merch-unsaved" className={shared.confirmation}>
-      <h2 id="merch-unsaved">Cambios pendientes</h2><p>¿Quieres continuar editando o descartar y salir?</p>
-      <button ref={stay} type="button" className={shared.secondary} onClick={() => blocker.reset()}>Seguir editando</button>
-      <button type="button" className={shared.button} disabled={busy} onClick={() => blocker.proceed()}>Descartar y salir</button></section></GalleryNavigationWarning>}
-    <section className={shared.panel}><h2 className={shared.subtitle}>Productos</h2>
+
+    <section className={workbench.panel} aria-labelledby="admin-products"><h2 id="admin-products" ref={listHeading} tabIndex={-1} className={workbench.subtitle}>Productos</h2>
+      <div className={admin.filters}>
       <div className={shared.field}><label htmlFor="product-filter">Estado</label><select id="product-filter" value={filter} disabled={busy} onChange={event => setFilter(event.target.value)}>
         <option value="">Todos</option>{Object.entries(states).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+        <button type="button" className={workbench.button + " " + toolbar.create} disabled={busy || denied} onClick={event => switchTo("new", event)}>Crear borrador</button>
+      </div>
       {denied ? <p role="status">Actualizando el acceso…</p> : list.isPending ? <p role="status">Cargando productos…</p> : list.isError ? <><p role="alert">No se han podido cargar los productos.</p><button type="button" onClick={() => list.refetch()}>Reintentar</button></> :
-        !list.data.length ? <p>No hay productos para este estado.</p> : <ul className={shared.users}>{list.data.map(product => <li key={product.id}><div className={shared.userSummary}><h3>{product.name ?? "Producto sin nombre"}</h3><p>{states[product.publicationStatus]} · {product.category ? categories[product.category] : "Sin categoría"} · {product.priceEur ? formatPrice(product.priceEur) : "Sin precio"}</p></div>
-          <button type="button" className={shared.secondary} disabled={busy} onClick={() => switchTo(product.id)}>Ver producto {product.name ?? product.id}</button></li>)}</ul>}
-      <button type="button" className={shared.button} disabled={busy} onClick={() => switchTo("new")}>Crear borrador</button></section>
+        !list.data.length ? <p>No hay productos para este estado.</p> : <ul className={admin.list}>{list.data.map(product => <li key={product.id}>
+          <button type="button" className={admin.row} disabled={busy} onClick={event => switchTo(product.id, event)} aria-label={"Ver producto " + (product.name ?? product.id)}>
+            <strong>{product.name ?? "Producto sin nombre"}</strong>
+            <span>{product.category ? categories[product.category] : "Sin categoría"} · {product.priceEur ? formatPrice(product.priceEur) : "Sin precio"}</span>
+            <span>{states[product.publicationStatus]} · {product.id}</span>
+          </button>
+        </li>)}</ul>}
+    </section>
+    {selected && !denied && <AccountDialog eyebrow="Administración general" title={selected === "new" ? "Crear borrador" : editing ? "Editar producto" : detail.data?.name ?? "Detalle del producto"}
+      titleId="admin-product-dialog" opener={opener} fallbackFocus={listHeading} pending={busy || Boolean(confirm)} onClose={close} wide>
+      <div className={admin.content}>
     {message && <p role={uncertain || message.startsWith("No se") || message.startsWith("Revisa") || message.startsWith("El estado") || message.startsWith("El producto ya") ? "alert" : "status"}>{message}</p>}
-    {selected && selected !== "new" && (detail.isPending ? <p role="status">Cargando detalle…</p> : detail.isError && !detail.data ? <section className={shared.panel}><p role="alert">{detail.error.status === 404 ? "El producto no está disponible." : "No se ha podido cargar el detalle."}</p><button type="button" onClick={() => detail.refetch()}>Reintentar detalle</button></section> : <section className={shared.panel}>
-      <h2 className={shared.subtitle}>{detail.data.name ?? "Producto sin nombre"}</h2><p>{states[detail.data.publicationStatus]} · Identificador {detail.data.id}</p>
-      {fields.map(field => <p key={field}>{labels[field]}: {detail.data[field] ?? "No indicado"}</p>)}
+    {selected && selected !== "new" && (detail.isPending ? <p role="status">Cargando detalle…</p> : detail.isError && !detail.data ? <section className={shared.panel}><p role="alert">{detail.error.status === 404 ? "El producto no está disponible." : "No se ha podido cargar el detalle."}</p><button type="button" onClick={() => detail.refetch()}>Reintentar detalle</button></section> : <section className={admin.content} hidden={editing}><p>{states[detail.data.publicationStatus]} · Identificador {detail.data.id}</p>
+      <dl className={admin.fields}>
+        {fields.map(field => <div key={field}><dt>{labels[field]}</dt><dd>{detail.data[field] ?? "No indicado"}</dd></div>)}
+      </dl>
       <MerchandiseGallery key={detail.data.id} product={detail.data} actor={actor} disabled={editing || Boolean(confirm) || pending || uncertain}
         onLockChange={setImageLocked} onAccessError={onAccessError} />
       {!editing && <button type="button" className={shared.secondary} disabled={busy} onClick={edit}>Editar producto</button>}
-      {!editing && !confirm && !uncertain && <button type="button" className={shared.secondary} disabled={busy || (detail.data.publicationStatus !== "published" && !detail.data.primaryImageFileId)} onClick={() => setConfirm(detail.data.publicationStatus === "published" ? "withdraw" : "publish")}>{detail.data.publicationStatus === "published" ? "Retirar producto" : "Publicar producto"}</button>}
-      {confirm && <section role="alertdialog" aria-modal="true" aria-labelledby="product-confirm" className={shared.confirmation}><h3 id="product-confirm">{confirm === "publish" ? "Confirmar publicación" : "Confirmar retirada"}</h3><p>{confirm === "publish" ? "El producto aparecerá en el catálogo si cumple los requisitos." : "El producto dejará de aparecer públicamente; se conservan sus datos e imágenes."}</p>
-        <button ref={cancel} type="button" disabled={pending} onClick={() => setConfirm(null)}>Volver</button><button type="button" disabled={pending} onClick={() => execute(confirm)}>{pending ? "Procesando…" : confirm === "publish" ? "Confirmar publicación" : "Confirmar retirada"}</button></section>}
+      {!editing && !uncertain && <button type="button" hidden={Boolean(confirm)} className={shared.secondary} disabled={busy || (detail.data.publicationStatus !== "published" && !detail.data.primaryImageFileId)} onClick={event => { publicationOpener.current = event.currentTarget; setConfirm(detail.data.publicationStatus === "published" ? "withdraw" : "publish"); }}>{detail.data.publicationStatus === "published" ? "Retirar producto" : "Publicar producto"}</button>}
+      {confirm && <AccountDialog eyebrow="Administración general" title={confirm === "publish" ? "Confirmar publicación" : "Confirmar retirada"}
+        titleId="product-confirm" opener={publicationOpener} pending={pending} onClose={() => setConfirm(null)}>
+        <div className={admin.content}>
+          <p>{confirm === "publish" ? "El producto aparecerá en el catálogo si cumple los requisitos." : "El producto dejará de aparecer públicamente; se conservan sus datos e imágenes."}</p>
+          <div className={admin.actions}>
+            <button type="button" className={workbench.secondary} disabled={pending} onClick={() => setConfirm(null)}>Volver</button>
+            <button type="button" className={workbench.button} disabled={pending} onClick={() => execute(confirm)}>{pending ? "Procesando…" : confirm === "publish" ? "Confirmar publicación" : "Confirmar retirada"}</button>
+          </div>
+        </div>
+      </AccountDialog>}
     </section>)}
-    {editing && <section className={shared.panel}><h2 className={shared.subtitle}>{selected === "new" ? "Crear borrador" : "Editar producto"}</h2>
+    {editing && <section>
       {detail.data?.publicationStatus === "published" && <p>El producto publicado debe conservar nombre, descripción, categoría y precio válidos.</p>}
-      <form className={shared.fields} onSubmit={event => { event.preventDefault(); execute(); }}>
-        {fields.map(field => <div className={shared.field} key={field}><label htmlFor={`product-${field}`}>{labels[field]}</label>{field === "category" ? <select id={`product-${field}`} value={draft[field]} disabled={pending || uncertain} aria-invalid={Boolean(errors[field])} aria-describedby={errors[field] ? `product-${field}-error` : undefined} onChange={event => setDraft({ ...draft, [field]: event.target.value })}><option value="">Sin categoría</option>{Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select> :
+      <form className={admin.fields} onSubmit={event => { event.preventDefault(); execute(); }}>
+        {fields.map(field => <div className={field === "description" ? shared.field + " " + admin.full : shared.field} key={field}><label htmlFor={`product-${field}`}>{labels[field]}</label>{field === "category" ? <select id={`product-${field}`} value={draft[field]} disabled={pending || uncertain} aria-invalid={Boolean(errors[field])} aria-describedby={errors[field] ? `product-${field}-error` : undefined} onChange={event => setDraft({ ...draft, [field]: event.target.value })}><option value="">Sin categoría</option>{Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select> :
+          field === "description" ? <textarea id="product-description" rows={3} value={draft[field]} disabled={pending || uncertain} aria-invalid={Boolean(errors[field])}
+            aria-describedby={errors[field] ? "product-description-error" : undefined} onChange={event => setDraft({ ...draft, [field]: event.target.value })} /> :
           <input id={`product-${field}`} type="text" inputMode={field === "priceEur" ? "decimal" : undefined} value={draft[field]} disabled={pending || uncertain} aria-invalid={Boolean(errors[field])} aria-describedby={errors[field] ? `product-${field}-error` : undefined} onChange={event => setDraft({ ...draft, [field]: event.target.value })} />}{errors[field] && <p id={`product-${field}-error`} className={shared.fieldError}>{errors[field]}</p>}</div>)}
-        <button type="submit" className={shared.button} disabled={pending || uncertain}>{pending ? "Guardando…" : "Guardar producto"}</button>
-        <button type="button" className={shared.secondary} disabled={pending || uncertain} onClick={() => { if (!dirty || window.confirm("Hay cambios sin guardar. ¿Descartarlos?")) { setEditing(false); if (selected === "new") setSelected(null); } }}>Cancelar edición</button></form></section>}
+        <div className={admin.actions + " " + admin.full}>
+        <button type="submit" className={workbench.button} disabled={pending || uncertain}>{pending ? "Guardando…" : "Guardar producto"}</button>
+        <button type="button" className={shared.secondary} disabled={pending || uncertain} onClick={() => { if (!dirty || window.confirm("Hay cambios sin guardar. ¿Descartarlos?")) { setEditing(false); if (selected === "new") setSelected(null); } }}>Cancelar edición</button></div></form></section>}
     {uncertain && <section className={shared.confirmation}><button type="button" disabled={pending} onClick={recover}>Consultar estado persistido</button>
       {checked && <><p>{selected === "new" ? "Revisa el listado para comprobar si el borrador se creó." : `Estado persistido: ${states[detail.data.publicationStatus]}. Nombre: ${detail.data.name ?? "Sin nombre"}. Precio: ${detail.data.priceEur ?? "Sin precio"}.`}</p>
         {editing && selected !== "new" && <button type="button" onClick={() => { setBaseline(initial(detail.data)); setUncertain(false); setChecked(false); setMessage("Borrador conservado; revisa los cambios antes de guardar."); }}>Conservar borrador</button>}
         <button type="button" onClick={() => { setEditing(false); setUncertain(false); setChecked(false); if (selected === "new") setSelected(null); setMessage("Estado consultado."); }}>{editing ? "Descartar borrador y continuar" : "Continuar"}</button></>}</section>}
+      </div>
+    </AccountDialog>}
+    {blocker.state === "blocked" && <AccountDialog eyebrow="Administración general" title="Confirmar navegación" titleId="merch-navigation-dialog"
+      opener={navigationOpener} onClose={() => blocker.reset()}>
+      <section role="alertdialog" aria-modal="true" aria-labelledby="merch-unsaved" className={admin.content}>
+      <h2 id="merch-unsaved">Cambios pendientes</h2><p>¿Quieres continuar editando o descartar y salir?</p>
+      <button ref={stay} type="button" className={shared.secondary} onClick={() => blocker.reset()}>Seguir editando</button>
+      <button type="button" className={shared.button} disabled={busy} onClick={() => blocker.proceed()}>Descartar y salir</button></section></AccountDialog>}
   </div>;
 }

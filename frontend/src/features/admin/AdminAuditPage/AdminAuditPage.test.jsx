@@ -34,7 +34,7 @@ it("verifies session before private reads and integrates the active navigation",
   await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
   expect(screen.queryByText(`Operación ${record.id}`)).not.toBeInTheDocument();
   await act(async () => resolve(Response.json(session)));
-  expect(await screen.findByText(`Operación ${record.id}`)).toBeVisible();
+  expect(await screen.findByRole("button", { name: `Ver operación ${record.id}` })).toBeVisible();
   expect(screen.getByRole("link", { name: "Trazabilidad" })).toHaveAttribute("aria-current", "page");
   expect(client.getQueryCache().find({ queryKey: [...auditKey(actor.id), "list", 1] }).meta.private).toBe(true);
 });
@@ -47,7 +47,7 @@ it("shows safe stored detail, absent history and BIGINT identifiers using GET on
   expect(await screen.findByText("Cambio descriptivo")).toBeVisible();
   expect(screen.getByText(/<img src=x/)).toBeVisible(); expect(document.querySelector("img[src=x]")).toBeNull();
   expect(screen.getByText("No se conservaron estos valores.")).toBeVisible();
-  expect(screen.getByRole("heading", { name: "Detalle de operación" })).toHaveFocus();
+  expect(screen.getByRole("dialog", { name: "Detalle de operación" })).toBeVisible();
   expect(fetch.mock.calls.every(([, options]) => !options.method || options.method === "GET")).toBe(true);
   expect(fetch.mock.calls.every(([, options]) => !Object.keys(options.headers ?? {}).some(key => key.toLowerCase() === "x-csrf-token"))).toBe(true);
 });
@@ -80,6 +80,7 @@ it("aborts an obsolete detail when changing pages", async () => {
   detailReply = (_url, options) => { signal = options.signal; return new Promise(done => { resolve = done; }); };
   mount(); await userEvent.click(await screen.findByRole("button", { name: `Ver operación ${record.id}` }));
   await screen.findByText("Cargando detalle…");
+  await userEvent.click(screen.getByRole("button", { name: "Cerrar ventana" }));
   await userEvent.click(screen.getByRole("button", { name: "Siguiente" }));
   expect(await screen.findByText("No hay operaciones en esta página.")).toBeVisible();
   expect(signal.aborted).toBe(true);
