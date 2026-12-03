@@ -128,7 +128,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       await page.screenshot({ path: repoPath(`frontend/test-results/i045-${state}-${width}.png`), fullPage: true });
     }
     async function prepareAdjustment(amount, reason, comment, increase = true) {
-      if (!increase) await administrator.getByRole("button", { name: "Reducir créditos", exact: true }).click();
+      if (!increase) await administrator.getByLabel("Tipo de operación", { exact: true }).selectOption("decrease");
       await administrator.getByLabel("Cantidad de créditos", { exact: true }).fill(String(amount));
       await administrator.getByLabel("Motivo del ajuste", { exact: true }).selectOption(reason);
       await administrator.getByLabel("Comentario justificativo", { exact: true }).fill(comment);
@@ -140,9 +140,12 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       await administrator.getByRole("button", { name: /Opciones de cuenta/u }).click();
       await administrator.getByRole("link", { name: "Administración general", exact: true }).click();
       await administrator.getByRole("navigation", { name: "Navegación de administración general" }).getByRole("link", { name: "Créditos" }).click();
-      await administrator.getByRole("button", { name: "Establecimientos", exact: true }).click();
+      await administrator.getByLabel("Tipo de cuenta", { exact: true }).selectOption("establishment");
       await administrator.getByRole("button", { name: `Seleccionar ${names[0]}`, exact: true }).click();
-      await administrator.getByRole("region", { name: names[0], exact: true }).getByText("0 créditos", { exact: true }).waitFor();
+      const fundedAccount = administrator.getByRole("dialog", { name: names[0], exact: true });
+      const adjustment = administrator.getByRole("dialog", { name: "Ajustar créditos", exact: true });
+      await fundedAccount.getByRole("region", { name: "Saldo disponible" }).getByText("0 créditos", { exact: true }).waitFor();
+      await fundedAccount.getByRole("button", { name: "Ajustar créditos", exact: true }).click();
       await prepareAdjustment(1000, "promotion", "Dotación integrada I04.5");
       for (const width of [1440, 390]) await capture(administrator, "admin-review", width);
       await administrator.getByRole("button", { name: "Cancelar revisión", exact: true }).click(); expect(adjustments).toHaveLength(0);
@@ -191,10 +194,15 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-12 Chrom
       await manager.goto(origin + `/gestion/establecimientos/${inactiveId}/creditos`);
       await manager.getByRole("alert").filter({ hasText: "Acceso denegado" }).waitFor(); await capture(manager, "manager-denied", 390);
 
-      await administrator.getByRole("button", { name: "Actualizar saldo e historial", exact: true }).click();
-      await administrator.getByRole("region", { name: names[0], exact: true }).getByText("850 créditos", { exact: true }).waitFor();
+      await adjustment.getByRole("button", { name: "Cerrar ventana" }).click();
+      await fundedAccount.getByRole("button", { name: "Cerrar ventana" }).click();
+      await administrator.getByRole("button", { name: `Seleccionar ${names[0]}`, exact: true }).click();
+      await fundedAccount.getByRole("region", { name: "Saldo disponible" }).getByText("850 créditos", { exact: true }).waitFor();
+      await fundedAccount.getByRole("button", { name: "Cerrar ventana" }).click();
       await administrator.getByRole("button", { name: `Seleccionar ${names[1]}`, exact: true }).click();
-      await administrator.getByText(/Titular inactivo/u).waitFor();
+      const inactiveAccount = administrator.getByRole("dialog", { name: names[1], exact: true });
+      await inactiveAccount.getByText(/Titular inactivo/u).waitFor();
+      await inactiveAccount.getByRole("button", { name: "Ajustar créditos", exact: true }).click();
       await prepareAdjustment(100, "promotion", "Dotación local inactivo");
       await administrator.getByRole("button", { name: "Confirmar ajuste", exact: true }).click();
       await administrator.getByRole("heading", { name: "Ajuste confirmado", exact: true }).waitFor();

@@ -26,11 +26,11 @@ let client;
 beforeEach(() => { client = new QueryClient(); window.history.replaceState(null, "", "/admin/membresias"); });
 afterEach(() => { client.clear(); window.history.replaceState(null, "", "/"); });
 const page = () => render(<QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider>);
-const review = () => within(screen.getByRole("dialog", { name: "Revisión de la solicitud" }));
+const review = () => within(screen.getByRole("dialog", { name: "Zoe Ríos" }));
 const requestButton = name => screen.findByRole("button", { name: `Revisar solicitud de ${name} Ríos` });
 async function select(name) {
   await userEvent.setup().click(await requestButton(name));
-  await screen.findByRole("dialog", { name: "Revisión de la solicitud" });
+  await screen.findByRole("dialog", { name: `${name} Ríos` });
 }
 function http(read = () => Response.json(result([pending, second]))) {
   const server = { session: authenticated };
@@ -105,25 +105,25 @@ describe("IF-28 review with controlled HTTP", () => {
     page(); await requestButton("Zoe");
     expect(screen.getAllByRole("button", { name: /Revisar solicitud de/u }).map(button => button.getAttribute("aria-label")))
       .toEqual(["Revisar solicitud de Zoe Ríos", "Revisar solicitud de Eva Ríos"]);
-    await select("Zoe"); expect(review().getByText(pending.id)).toBeVisible();
+    await select("Zoe"); expect(review().getByText(new RegExp(`Solicitud ${pending.id}`, "u"))).toBeVisible();
     await userEvent.setup().click(review().getByRole("button", { name: "Cerrar ventana" }));
     expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
     await userEvent.setup().click(screen.getByRole("button", { name: "Siguiente" })); await screen.findByText("Página 2");
-    expect(screen.queryByRole("dialog", { name: "Revisión de la solicitud" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Zoe Ríos" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
     await userEvent.setup().click(screen.getByRole("button", { name: "Anterior" })); await screen.findByText("Página 1");
-    expect(screen.queryByRole("dialog", { name: "Revisión de la solicitud" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Zoe Ríos" })).not.toBeInTheDocument();
     expect(fetch.mock.calls.every(([path]) => path === "/api/v1/auth/session" || path.startsWith("/api/v1/admin/membership-requests?"))).toBe(true);
   });
 
   it.each(["absent", "active", "expired"])("shows accepted conditions, identity and %s membership without confirmation controls", async state => {
     const membership = state === "absent" ? null : state === "active" ? active : { ...active, active: false, currentPeriod: null, latestPeriod: current };
     http(() => Response.json(result([{ ...pending, membership }]))); page(); await requestButton("Zoe"); await select("Zoe");
-    expect(review().getByText(pending.applicant.id)).toBeVisible(); expect(review().getByText(pending.applicant.email)).toBeVisible();
+    expect(review().getByText(new RegExp(`Usuario ${pending.applicant.id}`, "u"))).toBeVisible(); expect(review().getByText(pending.applicant.email)).toBeVisible();
     expect(review().getByText("6 meses")).toBeVisible(); expect(review().getByText("48,00 €")).toBeVisible();
     expect(review().getByText("8,00 €")).toBeVisible(); expect(review().getByText("44,39 €")).toBeVisible();
-    expect(review().getByText("1 de abril de 2031")).toHaveAttribute("datetime", "2031-04-01");
-    expect(review().getByText(state === "absent" ? "Sin membresía confirmada." : state === "active" ? "Membresía activa" : "Membresía expirada")).toBeVisible();
+    expect(review().getByText("01/04/2031")).toHaveAttribute("datetime", "2031-04-01");
+    expect(review().getByText(state === "absent" ? "Sin membresía confirmada." : state === "active" ? /Membresía activa/u : /Membresía expirada/u)).toBeVisible();
     if (state === "active") expect(review().getByRole("heading", { name: "Renovación futura confirmada" })).toBeVisible();
     else expect(review().queryByRole("heading", { name: "Renovación futura confirmada" })).not.toBeInTheDocument();
     expect(review().queryByRole("button", { name: "Confirmar membresía" })).not.toBeInTheDocument();
@@ -136,7 +136,7 @@ describe("IF-28 review with controlled HTTP", () => {
     http(() => Response.json(result([item]))); page(); await requestButton("Zoe"); await select("Zoe");
     expect(review().getByText(/nueva aceptación de condiciones por el usuario/u)).toBeVisible();
     expect(review().getByText("No aceptada")).toBeVisible(); expect(review().getByText("No informado")).toBeVisible();
-    expect(review().queryByText("0,00 €")).not.toBeInTheDocument(); expect(review().queryByText("1 de abril de 2031")).not.toBeInTheDocument();
+    expect(review().queryByText("0,00 €")).not.toBeInTheDocument(); expect(review().queryByText("01/04/2031")).not.toBeInTheDocument();
   });
 
   it("shows an empty list without inventing a selected request", async () => {
@@ -212,17 +212,34 @@ describe("IF-28 review with controlled HTTP", () => {
 });
 
 describe("IF-28 express confirmation and recovery", () => {
-  it("requires an explicit review and allows cancellation without CSRF or a write", async () => {
+  it.each(["close", "escape"])("requires an explicit review and permits %s without CSRF or a write", async closeMethod => {
     const { fetch } = confirmationHttp(); await beginConfirmation();
-    const step = within(screen.getByRole("dialog", { name: "Confirmar solicitud de membresía" }));
-    expect(step.getByText(/Zoe Ríos.*zoe@example.test/u)).toBeVisible();
+    const dialog = screen.getByRole("dialog", { name: "Confirmar solicitud de membresía" });
+    const step = within(dialog);
+    expect(step.getByText("Zoe Ríos")).toBeVisible();
+    expect(step.getByText(/zoe@example.test/u)).toBeVisible();
     expect(step.getByText(/Versión 2/u)).toHaveTextContent(pending.id);
-    expect(step.getByText(/Estimación aceptada: 44,39/u)).toBeVisible();
+    for (const [label, value] of [
+      ["Modalidad", "Semestral"], ["Duración", "6 meses"], ["Tarifa total", "48,00 €"],
+      ["Equivalente mensual", "8,00 €"], ["Estimación aceptada", "44,39 €"],
+      ["Fecha de referencia", "15/10/2030"], ["Fin previsto (no incluido)", "01/04/2031"],
+    ]) {
+      expect(step.getByText(label).nextElementSibling).toHaveTextContent(value);
+    }
+    expect(step.getByText(/El servidor determinará el inicio efectivo/u)).toBeVisible();
     expect(screen.getByRole("button", { name: "Confirmar membresía" })).toHaveFocus();
     expect(fetch.mock.calls.some(([path]) => path === "/api/v1/auth/csrf")).toBe(false); expect(writes(fetch)).toHaveLength(0);
-    await userEvent.setup().click(step.getByRole("button", { name: "Cancelar revisión" }));
+    if (closeMethod === "close") await userEvent.setup().click(step.getByRole("button", { name: "Cerrar ventana" }));
+    else fireEvent(dialog, new Event("cancel", { bubbles: true, cancelable: true }));
     expect(screen.queryByRole("button", { name: "Confirmar membresía" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Revisar confirmación" })).toHaveFocus(); expect(writes(fetch)).toHaveLength(0);
+  });
+
+  it("uses the singular duration for a one-month request", async () => {
+    confirmationHttp({ ...pending, conditions: { ...pending.conditions, months: 1 } });
+    await beginConfirmation();
+    const step = within(screen.getByRole("dialog", { name: "Confirmar solicitud de membresía" }));
+    expect(step.getByText("Duración").nextElementSibling).toHaveTextContent(/^1 mes$/u);
   });
 
   it("sends only the reviewed version and CSRF once, keeps the confirmed result after refresh and invalidates only related private data", async () => {
@@ -236,7 +253,10 @@ describe("IF-28 express confirmation and recovery", () => {
     await beginConfirmation(); const button = screen.getByRole("button", { name: "Confirmar membresía" });
     fireEvent.click(button); fireEvent.click(button); await waitFor(() => expect(finish).toBeTypeOf("function"));
     expect(writes(fetch)).toHaveLength(1); expect(button).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Cancelar revisión" })).toBeDisabled();
+    const dialog = screen.getByRole("dialog", { name: "Confirmar solicitud de membresía" });
+    expect(within(dialog).getByRole("button", { name: "Cerrar ventana" })).toBeDisabled();
+    fireEvent(dialog, new Event("cancel", { bubbles: true, cancelable: true }));
+    expect(dialog).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Revisar solicitud de Zoe Ríos" })).toBeDisabled();
     expect(writes(fetch)[0][0]).toBe(`/api/v1/admin/membership-requests/${pending.id}/confirm`);
     expect(writes(fetch)[0][1]).toMatchObject({ credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf } });
@@ -245,8 +265,8 @@ describe("IF-28 express confirmation and recovery", () => {
     await screen.findByText("No hay solicitudes pendientes en esta página.");
     const output = within(screen.getByRole("region", { name: "Membresía confirmada" }));
     expect(output.getByText(confirmed.requestId)).toBeVisible(); expect(output.getByText(confirmed.membershipId)).toBeVisible(); expect(output.getByText(confirmed.periodId)).toBeVisible();
-    expect(output.getByText("Semestral")).toBeVisible(); expect(output.getByText("16 de octubre de 2030")).toHaveAttribute("datetime", confirmed.startDate);
-    expect(output.getByText("1 de abril de 2031")).toHaveAttribute("datetime", confirmed.endDate);
+    expect(output.getByText("Semestral")).toBeVisible(); expect(output.getByText("16/10/2030")).toHaveAttribute("datetime", confirmed.startDate);
+    expect(output.getByText("01/04/2031")).toHaveAttribute("datetime", confirmed.endDate);
     expect(output.getByText("44,39 €")).toBeVisible(); expect(output.getByText("44,13 €")).toBeVisible(); expect(output.getByText("619")).toBeVisible();
     expect(output.getByRole("heading", { name: "Membresía confirmada" })).toHaveFocus();
     expect(fetch.mock.calls.filter(([path]) => path === listPath(1))).toHaveLength(2);
@@ -261,7 +281,7 @@ describe("IF-28 express confirmation and recovery", () => {
     server.confirmed = { ...confirmed, requestId: second.id, membershipId: active.id, startDate: "2031-11-01", endDate: "2032-05-01", confirmedAmountEur: "48.00", creditsAssigned: 0 };
     await beginConfirmation("Eva"); await sendConfirmation(); await screen.findByText("No hay solicitudes pendientes en esta página.");
     const output = within(screen.getByRole("region", { name: "Membresía confirmada" }));
-    expect(output.getByText(active.id)).toBeVisible(); expect(output.getByText("1 de noviembre de 2031")).toBeVisible(); expect(output.getByText("1 de mayo de 2032")).toBeVisible();
+    expect(output.getByText(active.id)).toBeVisible(); expect(output.getByText("01/11/2031")).toBeVisible(); expect(output.getByText("01/05/2032")).toBeVisible();
     expect(output.getByText("0")).toBeVisible(); expect(output.queryByText("Membresía activa")).not.toBeInTheDocument();
   });
 

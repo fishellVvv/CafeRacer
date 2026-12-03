@@ -9,7 +9,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { getCsrf } from "../../auth/auth.js";
 import { sessionKey } from "../../auth/session.js";
-import { adminEstablishmentsKey, adminEstablishmentsOptions } from "../../establishments/administration.js";
+import { adminEstablishmentsKey, adminEstablishmentsOptions, filterAdminEstablishments } from "../../establishments/administration.js";
 import { useParkingAccess } from "../../parking/useParkingAccess.js";
 import { createEstablishment, detailOptions, serviceTypesOptions } from "./establishments.js";
 import { StructuralEditor, ServiceEditor } from "./EditForms.jsx";
@@ -26,6 +26,7 @@ export default function EstablishmentsPanel({ actor, onAccessError }) {
   const opener = useRef(null), listHeading = useRef(null);
   const query = useQuery(adminEstablishmentsOptions(actor.id));
   const denied = useParkingAccess(query.error, onAccessError);
+  const items = filterAdminEstablishments(query.data?.items ?? [], search, filter);
   async function saved(result) {
     setCreating(false); setSelected(result.id); notify?.({ type: "success", message: "Establecimiento creado correctamente." });
     await client.invalidateQueries({ queryKey: adminEstablishmentsKey(actor.id), exact: true });
@@ -49,8 +50,8 @@ export default function EstablishmentsPanel({ actor, onAccessError }) {
         {denied ? <p role="status">Actualizando el acceso…</p> : query.isPending || query.isFetching ? <p role="status">Cargando establecimientos…</p>
           : query.isError ? <><p role="alert" className={shared.error}>No se ha podido consultar el listado.</p>
             <button type="button" className={shared.secondary} onClick={() => query.refetch()}>Reintentar listado</button></>
-            : !query.data.items.some(item => item.tradeName.toLocaleLowerCase("es").includes(search.trim().toLocaleLowerCase("es")) && (!filter || item.active === (filter === "active"))) ? <p className={styles.note}>No hay establecimientos para estos filtros.</p> : <ul className={admin.list + " " + styles.list}>
-              {query.data.items.filter(item => item.tradeName.toLocaleLowerCase("es").includes(search.trim().toLocaleLowerCase("es")) && (!filter || item.active === (filter === "active"))).map(item => <li key={item.id}>
+            : !items.length ? <p className={styles.note}>No hay establecimientos para estos filtros.</p> : <ul className={admin.list + " " + styles.list}>
+              {items.map(item => <li key={item.id}>
                 <button type="button" className={admin.row + " " + styles.row} disabled={locked} aria-label={"Ver establecimiento " + item.tradeName}
                   onClick={event => { opener.current = event.currentTarget; setSelected(item.id); setNotice(null); }}>
                   <strong>{item.tradeName}</strong><span>{item.address}</span><span className={item.active ? styles.active : styles.inactive}>{item.active ? "Activo" : "Inactivo"}</span>

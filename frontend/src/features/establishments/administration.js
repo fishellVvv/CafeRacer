@@ -1,6 +1,12 @@
 import { authJson, AuthRequestError, isIdentifier, isObject } from "../auth/auth.js";
 
 export const adminEstablishmentsKey = actorId => ["private", "adminEstablishments", actorId];
+
+export function filterAdminEstablishments(items, search, status) {
+  const name = search.trim().toLocaleLowerCase("es");
+  return items.filter(item => item.tradeName.toLocaleLowerCase("es").includes(name) &&
+    (!status || item.active === (status === "active")));
+}
 export const adminEstablishmentsOptions = actorId => ({
   queryKey: adminEstablishmentsKey(actorId), meta: { private: true }, staleTime: Infinity, gcTime: 0, retry: false,
   refetchOnMount: "always", refetchOnWindowFocus: false, refetchOnReconnect: false,

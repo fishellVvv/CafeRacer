@@ -6,10 +6,12 @@ import { getCsrf } from "../../../../auth/auth.js";
 import { sessionKey } from "../../../../auth/session.js";
 import { membershipKey } from "../../../../account/membership.js";
 import { creditsKey } from "../../../../credits.js";
-import { membershipMoney, planLabels, formatMembershipDate } from "../../../../membership.js";
+import { membershipMoney, planLabels } from "../../../../membership.js";
 import { confirmMembershipRequest, listKey, membershipRequestsKey } from "../../requests.js";
 import shared from "../../../../workspace.module.css";
 import styles from "../MembershipRequestsPanel.module.css";
+
+const formatMembershipDate = value => value.split("-").reverse().join("/");
 
 export default function MembershipConfirmation({ actor, request, query, page, onAccessError, onLockChange }) {
   const client = useQueryClient();
@@ -92,21 +94,29 @@ export default function MembershipConfirmation({ actor, request, query, page, on
 
   if (!eligible && !feedback && !confirmed && mode === "idle") return null;
   const result = confirmed?.result;
-  return <section className={admin.content} aria-label="Confirmación administrativa" aria-busy={mode === "saving" || mode === "checking"}>
+  return <section className={`${admin.content} ${styles.confirmation}`} aria-label="Confirmación administrativa" aria-busy={mode === "saving" || mode === "checking"}>
     {feedback && <p ref={message} tabIndex={-1} role={feedback.kind === "error" ? "alert" : "status"} className={shared[feedback.kind === "notice" ? "confirmation" : "error"]}>{feedback.text}</p>}
     {eligible && <button hidden={mode !== "idle"} ref={reviewButton} type="button" className={shared.button} disabled={!ready || mode !== "idle"} onClick={review}>Revisar confirmación</button>}
     {(mode === "reviewing" || mode === "saving") && <AccountDialog eyebrow="Administración general" title="Confirmar solicitud de membresía" titleId="confirm-membership-title"
       opener={reviewButton} pending={mode === "saving"} onClose={cancelReview}>
-      <div className={admin.content}>
-      <p>{proposal.applicant.name} {proposal.applicant.lastName} · {proposal.applicant.email}</p>
-      <p>Solicitud {proposal.id} · {planLabels[proposal.plan]} · Versión {proposal.conditionsVersion}</p>
-      <p>Tarifa: {membershipMoney.format(Number(proposal.conditions.totalPriceEur))} · Equivalente mensual: {membershipMoney.format(Number(proposal.conditions.monthlyPriceEur))} · {proposal.conditions.months} meses.</p>
-      <p>Estimación aceptada: {membershipMoney.format(Number(proposal.conditions.estimatedAmountEur))}. Referencia: {formatMembershipDate(proposal.conditions.referenceDate)}. Fin previsto (no incluido): {formatMembershipDate(proposal.conditions.endDate)}.</p>
+      <div className={`${admin.content} ${styles.reviewContent}`}>
+      <div>
+        <strong>{proposal.applicant.name} {proposal.applicant.lastName}</strong>
+        <p className={styles.meta}>{proposal.applicant.email} · Solicitud {proposal.id} · Versión {proposal.conditionsVersion}</p>
+      </div>
+      <dl className={styles.details}>
+        <div><dt>Modalidad</dt><dd>{planLabels[proposal.plan]}</dd></div>
+        <div><dt>Duración</dt><dd>{proposal.conditions.months} {proposal.conditions.months === 1 ? "mes" : "meses"}</dd></div>
+        <div><dt>Tarifa total</dt><dd>{membershipMoney.format(Number(proposal.conditions.totalPriceEur))}</dd></div>
+        <div><dt>Equivalente mensual</dt><dd>{membershipMoney.format(Number(proposal.conditions.monthlyPriceEur))}</dd></div>
+        <div><dt>Estimación aceptada</dt><dd>{membershipMoney.format(Number(proposal.conditions.estimatedAmountEur))}</dd></div>
+        <div><dt>Fecha de referencia</dt><dd>{formatMembershipDate(proposal.conditions.referenceDate)}</dd></div>
+        <div><dt>Fin previsto (no incluido)</dt><dd>{formatMembershipDate(proposal.conditions.endDate)}</dd></div>
+      </dl>
       <p>El servidor determinará el inicio efectivo, el importe definitivo y los créditos que correspondan. Confirma expresamente después de revisar estos datos.</p>
       {!reviewed && mode === "reviewing" && <p>Los datos han cambiado. Cancela esta revisión y consulta la solicitud actual.</p>}
-      <div className={shared.actions}>
+      <div className={`${shared.actions} ${styles.reviewActions}`}>
         <button ref={confirmButton} type="button" className={shared.button} disabled={mode === "saving" || !reviewed} onClick={save}>Confirmar membresía</button>
-        <button type="button" className={shared.secondary} disabled={mode === "saving"} onClick={cancelReview}>Cancelar revisión</button>
       </div>
       </div>
     </AccountDialog>}

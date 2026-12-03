@@ -5,62 +5,29 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { sessionKey } from "../../../auth/session.js";
 import { listOptions, roleLabels } from "../users.js";
+import AdminUserFilters from "../AdminUserFilters.jsx";
+import { useAdminUserFilters } from "../useAdminUserFilters.js";
 import UserAdministration from "./UserAdministration/UserAdministration.jsx";
 import styles from "../../../workspace.module.css";
 import local from "./UsersPanel.module.css";
 
 export default function UsersPanel({ actor, onAccessError }) {
-  const [page, setPage] = useState(1), [selected, setSelected] = useState(null), [locked, setLocked] = useState(false);
-  const [search, setSearch] = useState(""), [debouncedSearch, setDebouncedSearch] = useState("");
-  const [role, setRole] = useState(""), [status, setStatus] = useState("");
+  const [selected, setSelected] = useState(null), [locked, setLocked] = useState(false);
+  const filterForm = useAdminUserFilters();
+  const { page, setPage, filters, waitingForSearch } = filterForm;
   const opener = useRef(null), listHeading = useRef(null);
   const client = useQueryClient(), source = client.getQueryData(sessionKey);
-  const searchTerm = search.trim();
-  const waitingForSearch = searchTerm !== debouncedSearch;
-  const filters = {
-    ...(debouncedSearch && { search: debouncedSearch }),
-    ...(role && { role }),
-    ...(status && { status }),
-  };
   const query = useQuery({ ...listOptions(actor.id, page, filters), enabled: !waitingForSearch });
   const loading = waitingForSearch || query.isFetching || query.isPending;
   useEffect(() => {
-    if (!waitingForSearch) return;
-    const timer = setTimeout(() => setDebouncedSearch(searchTerm), 300);
-    return () => clearTimeout(timer);
-  }, [searchTerm, waitingForSearch]);
-  useEffect(() => {
     if ([401, 403].includes(query.error?.status)) void onAccessError(query.error.status, source);
   }, [query.error, source, onAccessError]);
-
-  function changeFilter(event, setFilter) {
-    setFilter(event.target.value);
-    setPage(1);
-  }
 
   return <div className={styles.stack}>
     <section className={workbench.panel} aria-labelledby="users-list-title">
       <h2 ref={listHeading} tabIndex={-1} id="users-list-title" className={local.srOnly}>Cuentas de usuario</h2>
       <div className={admin.filters}>
-        <div className={styles.field}>
-          <label htmlFor="user-search">Buscar</label>
-          <input id="user-search" type="search" value={search} disabled={locked} onChange={event => changeFilter(event, setSearch)} />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="user-role-filter">Rol administrativo</label>
-          <select id="user-role-filter" value={role} disabled={locked} onChange={event => changeFilter(event, setRole)}>
-            <option value="">Todos</option>
-            {Object.entries(roleLabels).map(([value, label]) => <option key={value} value={value || "none"}>{label}</option>)}
-          </select>
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="user-status-filter">Estado</label>
-          <select id="user-status-filter" value={status} disabled={locked} onChange={event => changeFilter(event, setStatus)}>
-            <option value="">Todos</option>
-            <option value="active">Activas</option>
-            <option value="inactive">Inactivas</option>
-          </select>
-        </div>
+        <AdminUserFilters value={filterForm} disabled={locked} />
       </div>
       <div className={local.results} aria-busy={loading}>
         {loading ? <p role="status">Cargando usuarios…</p>

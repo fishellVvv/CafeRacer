@@ -37,15 +37,18 @@ function http(handler, session = () => Response.json(authenticated)) {
   vi.stubGlobal("fetch", fetch); return fetch;
 }
 const posts = fetch => fetch.mock.calls.filter(([, options]) => options?.method === "POST");
+const accountType = () => screen.getByRole("combobox", { name: "Tipo de cuenta" });
+const account = (name = "Eva García") => within(screen.getByRole("dialog", { name, exact: true }));
+const adjustment = () => within(screen.getByRole("dialog", { name: "Ajustar créditos" }));
 async function select(kind = "user") {
-  if (kind === "establishment") await user.click(await screen.findByRole("button", { name: "Establecimientos", exact: true }));
+  if (kind === "establishment") await user.selectOptions(await screen.findByRole("combobox", { name: "Tipo de cuenta" }), kind);
   await user.click(await screen.findByRole("button", { name: kind === "user" ? "Seleccionar Eva García" : "Seleccionar CafeRacer inactivo" }));
-  await waitFor(() => expect(screen.getByRole("region", { name: /Eva García|CafeRacer inactivo/u })).toHaveTextContent("100 créditos"));
-  await user.click(screen.getByRole("button", { name: "Ajuste administrativo" }));
+  await waitFor(() => expect(screen.getByRole("dialog", { name: /Eva García|CafeRacer inactivo/u })).toHaveTextContent("100 créditos"));
+  await user.click(screen.getByRole("button", { name: "Ajustar créditos" }));
   await waitFor(() => expect(screen.getByRole("button", { name: "Revisar ajuste" })).toBeEnabled());
 }
 async function review(increase = true) {
-  if (!increase) await user.click(screen.getByRole("button", { name: "Reducir créditos" }));
+  if (!increase) await user.selectOptions(adjustment().getByRole("combobox", { name: "Tipo de operación" }), "decrease");
   await user.type(screen.getByLabelText("Cantidad de créditos"), "25");
   await user.selectOptions(screen.getByLabelText("Motivo del ajuste"), "correction");
   await user.type(screen.getByLabelText("Comentario justificativo"), "Rectificación controlada.");
@@ -62,14 +65,15 @@ describe("IF-29 administrative adjustments with controlled HTTP", () => {
     expect(screen.queryByText(target.email)).not.toBeInTheDocument();
     await act(async () => resolve(Response.json(authenticated)));
     expect(await screen.findByRole("button", { name: "Seleccionar Eva García" })).toBeVisible();
-    expect(screen.getByText("Inactivo · ID 25")).toBeVisible();
+    expect(screen.getByText("Inactiva")).toBeVisible();
+    expect(screen.queryByText(/ID 25/u)).not.toBeInTheDocument();
     expect(within(screen.getByRole("navigation", { name: "Navegación de administración general" })).getByRole("link", { name: "Créditos" })).toHaveAttribute("href", "/admin/creditos");
   });
 
   it.each([null, "establishment_manager"])("denies non-administrative role %s before private queries", async administrativeRole => {
     const fetch = http(undefined, () => Response.json({ authenticated: true, user: { ...actor, administrativeRole } }));
     page(); expect(await screen.findByRole("alert")).toHaveTextContent("Acceso denegado"); expect(fetch).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("button", { name: "Usuarios", exact: true })).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Tipo de cuenta" })).not.toBeInTheDocument();
   });
 
   it("preserves the exact administrative destination when authentication is missing", async () => {
@@ -94,6 +98,39 @@ describe("IF-29 administrative adjustments with controlled HTTP", () => {
     expect(fetch.mock.calls.some(([path]) => path === promotionalApi)).toBe(true);
   });
 
+  it("uses server filters for users and local filters for the authorized establishment collection", async () => {
+    const activeEstablishment = { ...establishment, id: "14", tradeName: "CafeRacer activo", active: true };
+    const fetch = http(path => {
+      if (path === "/api/v1/admin/establishments") return Response.json({ items: [establishment, activeEstablishment] });
+      if (!path.startsWith("/api/v1/admin/users?")) return;
+      const { searchParams } = new URL(path, "https://example.test");
+      const page = Number(searchParams.get("page"));
+      return Response.json(userList(page, searchParams.has("search") && searchParams.get("status") === "active" ? [] : [target], true));
+    });
+    page();
+    await screen.findByRole("button", { name: "Seleccionar Eva García" });
+    await user.click(within(screen.getByRole("navigation", { name: "Paginación de destinatarios" })).getByRole("button", { name: "Siguiente" }));
+    await screen.findByText("Página 2");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Rol administrativo" }), "none");
+    await screen.findByText("Página 1");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Estado" }), "active");
+    await user.type(screen.getByRole("searchbox", { name: "Buscar", exact: true }), "García");
+    expect(await screen.findByText("No hay destinatarios que coincidan con los filtros.")).toBeVisible();
+    const [url] = fetch.mock.calls.filter(([path]) => path.startsWith("/api/v1/admin/users?")).at(-1);
+    expect(Object.fromEntries(new URL(url, "https://example.test").searchParams)).toEqual({
+      page: "1", pageSize: "20", search: "García", role: "none", status: "active",
+    });
+
+    await user.selectOptions(accountType(), "establishment");
+    await screen.findByRole("button", { name: "Seleccionar CafeRacer inactivo" });
+    await user.type(screen.getByRole("searchbox", { name: "Buscar por nombre" }), "CAFERACER");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Estado" }), "active");
+    expect(screen.getByRole("button", { name: "Seleccionar CafeRacer activo" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Seleccionar CafeRacer inactivo" })).not.toBeInTheDocument();
+    expect(fetch.mock.calls.filter(([path]) => path.startsWith("/api/v1/admin/establishments")).map(([path]) => path))
+      .toEqual(["/api/v1/admin/establishments"]);
+  });
+
   it.each([["user", true], ["user", false], ["establishment", true], ["establishment", false]])("confirms a %s account adjustment, increase=%s, with the exact body and CSRF", async (kind, increase) => {
     let changed = false, confirmed;
     const endpoint = `/api/v1/admin/${kind === "user" ? "users/25" : "establishments/" + establishment.id}/credits/${increase ? "increases" : "decreases"}`;
@@ -107,6 +144,8 @@ describe("IF-29 administrative adjustments with controlled HTTP", () => {
     page(); await select(kind); await review(increase);
     const confirmation = within(screen.getByRole("dialog", { name: "Revisión del ajuste" }));
     expect(confirmation.getByText(/^(Incremento|Reducción) para/u)).toHaveTextContent(`${increase ? "Incremento" : "Reducción"} para ${kind === "user" ? "Eva García" : establishment.tradeName}`);
+    expect(confirmation.getByText("Saldo actual").nextElementSibling).toHaveTextContent("100 créditos");
+    expect(confirmation.getByText("Saldo resultante estimado").nextElementSibling).toHaveTextContent(increase ? "125 créditos" : "75 créditos");
     expect(confirmation.getByText("Motivo: Corrección")).toBeVisible();
     expect(confirmation.getByText("Comentario: Rectificación controlada.")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Confirmar ajuste" }));
@@ -115,7 +154,8 @@ describe("IF-29 administrative adjustments with controlled HTTP", () => {
     expect(JSON.parse(posts(fetch)[0][1].body)).toEqual({ amount: 25, reasonType: "correction", comment: "Rectificación controlada." });
     expect(posts(fetch)[0][1]).toMatchObject({ credentials: "same-origin", cache: "no-store", headers: { "X-CSRF-Token": token } });
     expect(await screen.findByRole("list", { name: "Movimientos de la cuenta" })).toHaveTextContent(confirmed.concept);
-    expect(screen.getByRole("region", { name: kind === "user" ? "Eva García" : establishment.tradeName })).toHaveTextContent(`${confirmed.balanceAfter} créditos`);
+    await waitFor(() => expect(account(kind === "user" ? "Eva García" : establishment.tradeName)
+      .getByRole("region", { name: "Saldo disponible" })).toHaveTextContent(`${confirmed.balanceAfter} créditos`));
     expect(client.getQueryState(["private", "unrelated", actor.id]).isInvalidated).toBe(false);
   });
 
@@ -130,9 +170,19 @@ describe("IF-29 administrative adjustments with controlled HTTP", () => {
     await user.type(screen.getByLabelText("Comentario justificativo"), "Comentario");
     await user.click(screen.getByRole("button", { name: "Revisar ajuste" }));
     expect(await screen.findByRole("button", { name: "Confirmar ajuste" })).toHaveFocus();
-    expect(screen.getByRole("button", { name: "Establecimientos", exact: true })).toBeDisabled();
+    expect(accountType()).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Cancelar revisión" }));
-    expect(screen.getByLabelText("Cantidad de créditos")).toHaveValue("25"); expect(posts(fetch)).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Revisar ajuste" })).toHaveFocus();
+    expect(screen.getByLabelText("Cantidad de créditos")).toHaveValue("25");
+    const discard = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    await user.click(adjustment().getByRole("button", { name: "Cerrar ventana" }));
+    expect(screen.getByLabelText("Cantidad de créditos")).toHaveValue("25");
+    await user.click(adjustment().getByRole("button", { name: "Cerrar ventana" }));
+    expect(discard).toHaveBeenCalledTimes(2);
+    expect(account().getByRole("button", { name: "Ajustar créditos" })).toHaveFocus();
+    await user.click(account().getByRole("button", { name: "Cerrar ventana" }));
+    expect(screen.getByRole("button", { name: "Seleccionar Eva García" })).toHaveFocus();
+    expect(posts(fetch)).toHaveLength(0);
   });
 
   it("blocks duplicate confirmations until the server responds", async () => {
@@ -146,6 +196,34 @@ describe("IF-29 administrative adjustments with controlled HTTP", () => {
     await screen.findByRole("heading", { name: "Ajuste confirmado" });
   });
 
+  it("rejects a reduction exceeding the displayed balance before opening confirmation", async () => {
+    const fetch = http(); page(); await select();
+    await user.selectOptions(adjustment().getByRole("combobox", { name: "Tipo de operación" }), "decrease");
+    await user.type(screen.getByLabelText("Cantidad de créditos"), "101");
+    await user.selectOptions(screen.getByLabelText("Motivo del ajuste"), "correction");
+    await user.type(screen.getByLabelText("Comentario justificativo"), "Comprobación de saldo.");
+    await user.click(screen.getByRole("button", { name: "Revisar ajuste" }));
+    expect(adjustment().getByRole("alert")).toHaveTextContent("El saldo disponible no permite realizar la reducción.");
+    expect(screen.queryByRole("dialog", { name: "Revisión del ajuste" })).not.toBeInTheDocument();
+    expect(posts(fetch)).toHaveLength(0);
+  });
+
+  it("previews the signed adjustment only for a valid amount", async () => {
+    http(); page(); await select();
+    const form = adjustment();
+    expect(form.getByText(/Cuenta personal · Saldo disponible: 100 créditos/u)).toBeVisible();
+    const amount = form.getByLabelText("Cantidad de créditos");
+    expect(form.queryByText("Saldo resultante", { exact: true })).not.toBeInTheDocument();
+    await user.type(amount, "25");
+    expect(form.getByText("Ajuste", { exact: true }).nextElementSibling).toHaveTextContent("+25");
+    expect(form.getByText("Saldo resultante", { exact: true }).nextElementSibling).toHaveTextContent("125");
+    await user.selectOptions(form.getByRole("combobox", { name: "Tipo de operación" }), "decrease");
+    expect(form.getByText("Ajuste", { exact: true }).nextElementSibling).toHaveTextContent("−25");
+    expect(form.getByText("Saldo resultante", { exact: true }).nextElementSibling).toHaveTextContent("75");
+    await user.clear(amount); await user.type(amount, "0");
+    expect(form.queryByText("Saldo resultante", { exact: true })).not.toBeInTheDocument();
+  });
+
   it("retries list and financial errors without inventing a zero balance", async () => {
     let listed = false, loaded = false;
     http(path => path.startsWith("/api/v1/admin/users?") ? listed ? Response.json(userList()) : problem(500)
@@ -154,11 +232,11 @@ describe("IF-29 administrative adjustments with controlled HTTP", () => {
     listed = true; await user.click(screen.getByRole("button", { name: "Reintentar destinatarios" }));
     await user.click(await screen.findByRole("button", { name: "Seleccionar Eva García" }));
     await screen.findByRole("button", { name: "Reintentar historial" }); expect(screen.queryByText("0 créditos")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Ajuste administrativo" }));
+    await user.click(screen.getByRole("button", { name: "Ajustar créditos" }));
     expect(screen.getByRole("button", { name: "Revisar ajuste" })).toBeDisabled();
-    await user.click(screen.getByRole("button", { name: "Cerrar ventana" })); loaded = true;
+    await user.click(adjustment().getByRole("button", { name: "Cerrar ventana" })); loaded = true;
     await user.click(screen.getByRole("button", { name: "Actualizar saldo e historial" }));
-    await waitFor(() => expect(screen.getByRole("region", { name: "Eva García" })).toHaveTextContent("0 créditos"));
+    await waitFor(() => expect(account().getByRole("region", { name: "Saldo disponible" })).toHaveTextContent("0 créditos"));
     expect(await screen.findByText("No hay movimientos en esta página.")).toBeVisible();
   });
 
@@ -170,7 +248,13 @@ describe("IF-29 administrative adjustments with controlled HTTP", () => {
       return Response.json(history(next ? [] : [item], next ? 2 : 1, !next));
     });
     page(); await select();
-    await user.click(screen.getByRole("button", { name: "Cerrar ventana" }));
+    await user.click(adjustment().getByRole("button", { name: "Cerrar ventana" }));
+    const initialHistory = account().getByRole("list", { name: "Movimientos de la cuenta" });
+    expect(initialHistory).toHaveTextContent("02/03/2030 11:00");
+    expect(initialHistory).toHaveTextContent("+25");
+    expect(initialHistory).toHaveTextContent("Saldo: 125");
+    expect(initialHistory).not.toHaveTextContent("Abono");
+    expect(initialHistory).not.toHaveTextContent("créditos");
     const pagination = within(screen.getByRole("navigation", { name: "Paginación de movimientos de la cuenta" }));
     await user.click(pagination.getByRole("button", { name: "Siguiente" }));
     expect(await screen.findByText("No hay movimientos en esta página.")).toBeVisible();
@@ -206,9 +290,10 @@ describe("IF-29 administrative adjustments with controlled HTTP", () => {
     expect(screen.queryByText("Ajuste confirmado")).not.toBeInTheDocument(); expect(posts(fetch)).toHaveLength(1);
     expect(screen.queryByText(/private-marker/u)).not.toBeInTheDocument();
     // Leaving and selecting the same account cannot silently turn this into a new attempt.
-    await user.click(screen.getByRole("button", { name: "Cerrar ventana" }));
-    await user.click(screen.getByRole("button", { name: "Establecimientos", exact: true }));
-    await user.click(screen.getByRole("button", { name: "Usuarios", exact: true }));
+    await user.click(adjustment().getByRole("button", { name: "Cerrar ventana" }));
+    await user.click(account().getByRole("button", { name: "Cerrar ventana" }));
+    await user.selectOptions(accountType(), "establishment");
+    await user.selectOptions(accountType(), "user");
     await user.click(await screen.findByRole("button", { name: "Seleccionar Eva García" }));
     await screen.findByRole("button", { name: "Consultar estado del ajuste" });
     expect(screen.queryByRole("button", { name: "Revisar ajuste" })).not.toBeInTheDocument(); expect(posts(fetch)).toHaveLength(1);

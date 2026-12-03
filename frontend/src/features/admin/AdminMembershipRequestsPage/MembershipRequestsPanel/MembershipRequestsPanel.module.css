@@ -1,15 +1,22 @@
-.stack { display: grid; gap: var(--space-32); }
-.list { list-style: none; padding: 0; margin-block: var(--space-24); display: grid; gap: var(--space-16); }
-.row { display: grid; gap: var(--space-16); align-items: center; padding: var(--space-16); border: var(--stroke-default) solid var(--color-border); border-radius: var(--radius-8); }
-.row p { margin-block-start: var(--space-8); }
-.row button { justify-self: start; }
-.name, .details dt { font-weight: var(--font-weight-semibold); }
-.sectionTitle { font-weight: var(--font-weight-bold); margin-block: var(--space-24) var(--space-16); }
-.details { display: grid; gap: var(--space-16); margin-block-end: var(--space-24); }
-.details dd { margin: var(--space-4) 0 0; }
-@media (min-width: 48rem) {
-  .details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 75rem) {
-  .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
-}
+.stack { display: grid; gap: var(--space-24); }
+.listTitle { font-size: var(--font-size-body); margin-block: 0 var(--space-12); }
+.requestList { gap: var(--space-8); }
+.requestList .requestRow { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 10rem 12rem; align-items: center; text-align: left; }
+.requestRow > :last-child { text-align: right; }
+.applicant { display: grid; gap: var(--space-4); }
+.applicant > span, .meta, .details dt { color: var(--color-text-secondary); font-weight: normal; }
+.success { color: var(--color-success-text); }
+.warning { color: var(--color-warning-text); }
+.sectionTitle { font-weight: var(--font-weight-bold); margin-block: var(--space-12) var(--space-8); padding-block-start: var(--space-12); border-block-start: var(--stroke-default) solid var(--color-border); }
+.details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-16); margin: 0; }
+.details dd { margin: var(--space-4) 0 0; overflow-wrap: anywhere; }
+.conditions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.period { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-8); padding: var(--space-8) var(--space-12); border: var(--stroke-default) solid var(--color-border); border-radius: var(--radius-8); }
+.confirmation > button { justify-self: end; }
+.confirmation section .details { margin-block-start: var(--space-12); }
+@container (max-width: 46rem) { .requestList .requestRow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 35rem) { .conditions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.listSection > nav { margin-block-start: var(--space-12); }
+.reviewContent { gap: var(--space-12); }
+.reviewActions { justify-content: flex-end; }

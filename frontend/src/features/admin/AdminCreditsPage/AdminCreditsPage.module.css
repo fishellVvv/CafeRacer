@@ -1,6 +1,33 @@
-.stack { display: grid; gap: var(--space-24); min-inline-size: 0; }
-.balance { color: var(--color-accent-text); font-size: var(--font-size-section); font-weight: var(--font-weight-bold); margin-block: var(--space-16); }
-.comment { min-inline-size: 0; inline-size: 100%; min-block-size: 6rem; resize: vertical; padding: var(--space-12); border: var(--stroke-default) solid var(--color-border-control); border-radius: var(--radius-8); color: var(--color-text-primary); background: var(--color-background); font: inherit; }
-.movements { list-style: none; margin: 0 0 var(--space-24); padding: 0; }
-.movements li { padding-block: var(--space-16); border-block-end: var(--stroke-default) solid var(--color-divider); }
-.movements h3 { font-weight: var(--font-weight-bold); }
+.stack { display: grid; gap: var(--space-16); min-inline-size: 0; }
+.meta, .movementBalance { color: var(--color-text-secondary); }
+.active { color: var(--color-success-text); }
+.balanceHeader { align-items: center; }
+.historyTitle { font-size: var(--font-size-body); margin-block: 0 var(--space-12); }
+.history > nav { margin-block-start: var(--space-12); }
+.recipients .recipientList { gap: var(--space-8); }
+.recipients > nav { margin-block-start: var(--space-12); }
+.refresh { justify-self: end; }
+.history { container-type: inline-size; }
+.debit { color: var(--color-error-text); }
+.movementBalance { display: block; }
+.history .movement > :last-child { white-space: normal; }
+.adjustmentFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+  margin-block-end: var(--space-16);
+}
+.adjustmentFields textarea { resize: vertical; }
+.reviewBalances { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); margin: 0; }
+.reviewBalances dd { margin: var(--space-4) 0 0; }
+.preview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); margin: 0 0 var(--space-16); }
+.preview dt { color: var(--color-text-secondary); }
+.preview dd { margin: var(--space-4) 0 0; overflow-wrap: anywhere; }
+@container (min-width: 39rem) {
+  .history .movement.movement {
+    grid-template-columns: minmax(0, 1fr) 9rem minmax(0, 1fr) 9rem;
+    grid-template-areas: 'concept date operation amount';
+  }
+  .history .movement > time { text-align: start; }
+  .history .movement > span { white-space: normal; }
+}
