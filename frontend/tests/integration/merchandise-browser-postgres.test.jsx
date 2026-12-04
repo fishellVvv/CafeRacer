@@ -2,6 +2,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import process from "node:process";
 import { chromium } from "@playwright/test";
+import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PostgresSandbox } from "../../../backend/tests/support/postgres-sandbox.js";
 import { startPublicFrontend } from "../support/public-frontend.js";
@@ -17,9 +18,15 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
       db = await new PostgresSandbox().open();
       expect(db.identity.version).toMatch(/^18\.6(?:\D|$)/u);
       await db.load();
-      for (const id of files) await db.owner.query(`INSERT INTO public.files
-        (fil_id,fil_file_kind,fil_storage_locator,fil_original_name,fil_mime_type,fil_size_bytes)
-        OVERRIDING SYSTEM VALUE VALUES ($1,'image',$2,'private-photo.png','image/png',123)`, [id, marker + id]);
+      const objects = new Map();
+      for (const [index, id] of files.entries()) {
+        const bytes = await sharp({ create: { width: 2, height: 2, channels: 3, background: index ? "blue" : "red" } }).png().toBuffer();
+        const locator = marker + id;
+        objects.set(locator, bytes);
+        await db.owner.query(`INSERT INTO public.files
+          (fil_id,fil_file_kind,fil_storage_locator,fil_original_name,fil_mime_type,fil_size_bytes,fil_width,fil_height)
+          OVERRIDING SYSTEM VALUE VALUES ($1,'image',$2,'private-photo.png','image/png',$3,2,2)`, [id, locator, bytes.length]);
+      }
       for (const [id, status, name, category, price] of [
         ["2", "published", "Camiseta Café", "clothing", "29.90"],
         ["10", "published", "CAMISETA Moto", "accessories", "0.01"],
@@ -38,7 +45,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
       await db.owner.query(`INSERT INTO public.merchandise_product_images
         (mpi_mpr_id,mpi_fil_id,mpi_is_primary,mpi_sort_order) VALUES ($1,$2,false,1)`, [ids[2], files[1]]);
       process.env.SESSION_SECRET = randomBytes(48).toString("base64url");
-      frontend = await startPublicFrontend(db.config.app);
+      frontend = await startPublicFrontend(db.config.app, { fileStorage: { read: async locator => {
+        const bytes = objects.get(locator);
+        return bytes ? new Blob([bytes]).stream() : null;
+      } } });
       browser = await chromium.launch({ channel: "chrome", headless: true });
       process.stdout.write(`Isolated integration: ${db.identity.database}, ${db.identity.role}, PostgreSQL ${db.identity.version}, Chrome ${browser.version()}\n`);
     }, 20000);
@@ -61,8 +71,14 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
     it.each([1440, 390])("checks public shopping catalogue journey and layout at %i px", async width => {
       const context = await browser.newContext({ viewport: { width, height: 900 } });
       const page = await context.newPage(), errors = [], requests = [];
+      const unavailable = ["30", "31", "9223372036854775807"];
       page.on("pageerror", error => errors.push(error.message));
-      page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+      page.on("console", message => {
+        if (message.type() !== "error") return;
+        const expected = unavailable.some(id => message.location().url === `${frontend.origin}/api/v1/merchandise/${id}`)
+          && /Failed to load resource: the server responded with a status of 404/u.test(message.text());
+        if (!expected) errors.push(message.text());
+      });
       page.on("request", request => requests.push(request));
       async function inspectLayout() {
         await page.evaluate(() => document.fonts.ready);
@@ -91,10 +107,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
         expect(await list.getByText("29,90 €").count()).toBe(1);
         expect(await list.getByText("0,01 €").count()).toBe(1);
         expect(await list.getByText("9999999999,99 €").count()).toBe(1);
-        expect(await list.getByText("Fotografía no disponible").count()).toBe(3);
+        await expect.poll(() => list.locator("img").count()).toBe(3);
+        await list.locator("img").evaluateAll(images => Promise.all(images.map(image => image.decode())));
         expect(await page.getByText("Camiseta borrador").count()).toBe(0);
         expect(await page.getByText("Camiseta retirada").count()).toBe(0);
-        expect(await list.locator("img").count()).toBe(0);
         await inspectLayout();
         const large = list.getByRole("link", { name: "Ver producto: Taza" });
         await large.focus(); await page.keyboard.press("Enter");
@@ -102,9 +118,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
         expect(new URL(page.url()).pathname).toBe(`/merchandising/${ids[2]}`);
         expect(await page.getByText("IVA incluido").locator("..").textContent()).toContain("9999999999,99 € IVA incluido");
         expect(await page.getByText("Descripción de prueba").count()).toBe(1);
-        expect(await page.getByText("S y M").count()).toBe(1);
-        expect(await page.getByText("Algodón").count()).toBe(1);
-        expect(await page.getByRole("dialog", { name: "Taza" }).getByText("Fotografía no disponible").count()).toBeGreaterThan(0);
+        const detail = page.getByRole("dialog", { name: "Taza" });
+        expect(await detail.getByText("S y M", { exact: true }).count()).toBe(1);
+        expect(await detail.getByText("Algodón", { exact: true }).count()).toBe(1);
+        await detail.getByRole("img", { name: "Fotografía de Taza" }).evaluate(image => image.decode());
         expect(await page.getByText("Consulta disponibilidad en tu establecimiento CafeRacer").count()).toBe(1);
         expect(await page.getByRole("dialog", { name: "Taza" }).getByRole("link", { name: "Ver establecimientos" }).count()).toBe(0);
         expect(await page.getByRole("button", { name: /comprar|reservar|pagar/i }).count()).toBe(0);
@@ -130,11 +147,15 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
         await page.getByText("No hay productos que coincidan con los filtros.").waitFor();
         await search.clear(); await chooseCategory("Todos"); await list.waitFor();
         const hidden = [];
-        for (const id of ["30", "31", "9223372036854775807"]) {
+        for (const id of unavailable) {
           const response = await context.request.get(`${frontend.origin}/api/v1/merchandise/${id}`);
           expect(response.status()).toBe(404); hidden.push(await response.json());
           await page.goto(`${frontend.origin}/merchandising/${id}`);
-          await page.getByRole("heading", { name: "Producto no disponible", level: 1 }).waitFor();
+          const unavailableProduct = page.getByRole("dialog", { name: "Producto", exact: true });
+          await unavailableProduct.getByRole("heading", { name: "Producto no disponible", exact: true, level: 1 }).waitFor();
+          await unavailableProduct.getByRole("button", { name: "Cerrar", exact: true }).click();
+          await unavailableProduct.waitFor({ state: "hidden" });
+          await page.waitForURL(`${frontend.origin}/merchandising`);
         }
         expect(hidden[0]).toEqual(hidden[1]); expect(hidden[1]).toEqual(hidden[2]);
         const body = await (await context.request.get(`${frontend.origin}/api/v1/merchandise/${ids[2]}`)).json();
@@ -145,7 +166,15 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
           return url.pathname === "/api/v1/merchandise" && url.searchParams.get("search") === "mIsEt" &&
             url.searchParams.get("category") === "clothing";
         })).toBe(true);
-        expect(requests.filter(request => request.resourceType() === "image" && !new URL(request.url()).pathname.startsWith("/images/brand/"))).toHaveLength(0);
+        const photos = requests.filter(request => new URL(request.url()).pathname.startsWith("/api/v1/images/"));
+        expect(photos.length).toBeGreaterThan(0);
+        for (const request of photos) {
+          const url = new URL(request.url());
+          expect(url.origin).toBe(frontend.origin);
+          expect(url.searchParams.get("resourceType")).toBe("merchandise");
+          expect(ids.slice(0, 3)).toContain(url.searchParams.get("resourceId"));
+          expect(url.pathname).toMatch(new RegExp(`^/api/v1/images/(?:${files.join("|")})/content$`, "u"));
+        }
         expect(requests.every(request => !new URL(request.url()).pathname.startsWith("/api/v1/files"))).toBe(true);
         expect(await context.cookies()).toEqual([]);
         if (width === 390) await page.getByRole("button", { name: "Menú principal" }).click();
@@ -157,7 +186,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
         if (width === 390) await page.getByRole("button", { name: "Menú principal" }).click();
         await navigation.getByRole("link", { name: "Agenda" }).click();
         await page.getByText("No hay actividades disponibles para este filtro.").waitFor();
-        expect(errors.filter(error => !/Failed to load resource: the server responded with a status of 404/u.test(error))).toEqual([]);
+        expect(errors).toEqual([]);
       } finally { await context.close(); }
     }, 45000);
 

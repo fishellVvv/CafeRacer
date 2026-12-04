@@ -93,7 +93,10 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.2 / IF-
     page.on("request", req => { if (req.method() === "POST" && req.url().endsWith(`/api/v1/events/${eventId}/reservations`)) posts.push(req.url()); });
     try {
       const path = `/agenda/eventos/${eventId}`; await page.goto(origin + path);
-      await page.getByRole("link", { name: "Iniciar sesión para reservar" }).click();
+      await page.getByRole("button", { name: "Reservar una plaza", exact: true }).click();
+      const signIn = page.getByRole("dialog", { name: "Iniciar sesión para reservar", exact: true });
+      await signIn.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+      await page.waitForURL(url => url.pathname === "/iniciar-sesion" && url.searchParams.get("returnTo") === path);
       await page.getByLabel("Correo electrónico", { exact: true }).fill(email("ordinary"));
       await page.getByLabel("Contraseña", { exact: true }).fill(password);
       await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click(); await page.waitForURL(origin + path);

@@ -2,8 +2,8 @@ import { createServer } from "vite";
 import { startPublicApi } from "../../../backend/tests/support/public-api.js";
 import { repoPath } from "../../../backend/tests/support/paths.js";
 
-export async function startPublicFrontend(config) {
-  const api = await startPublicApi(config);
+export async function startPublicFrontend(config, options) {
+  const api = await startPublicApi(config, options);
   let vite;
   try {
     vite = await createServer({ root: repoPath("frontend"),

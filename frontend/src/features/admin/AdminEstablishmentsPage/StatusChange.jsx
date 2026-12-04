@@ -17,10 +17,9 @@ export default function StatusChange({ actor, item, onAccessError, onLockChange,
   const active = !item.active, missingCoordinates = active && (item.latitude === null || item.longitude === null);
   useEffect(() => () => { request.current?.abort(); onLockChange(false); }, [onLockChange]);
   useEffect(() => {
-    if (mode === "review") (missingCoordinates ? cancel : confirm).current?.focus();
-    else if (mode === "conflict" || mode === "uncertain" || mode === "error") alert.current?.focus();
+    if (mode === "conflict" || mode === "uncertain" || mode === "error") alert.current?.focus();
     else if (mode === "idle" && restore.current) { trigger.current?.focus(); restore.current = false; }
-  }, [mode, missingCoordinates]);
+  }, [mode]);
 
   async function submit() {
     if (busy.current || missingCoordinates || mode !== "review") return;
@@ -63,7 +62,7 @@ export default function StatusChange({ actor, item, onAccessError, onLockChange,
     {["idle", "review", "saving"].includes(mode) && <button hidden={mode !== "idle"} ref={trigger} type="button" className={active ? workbench.secondary : styles.destructive} onClick={() => setMode("review")}>
       {active ? "Activar" : "Desactivar"}</button>}
     {(mode === "review" || mode === "saving") && <AccountDialog eyebrow="Administración general" title={active ? "Confirmar reactivación" : "Confirmar desactivación"}
-      titleId="status-confirmation-title" opener={trigger} pending={mode === "saving"} onClose={close}>
+      titleId="status-confirmation-title" opener={trigger} initialFocus={missingCoordinates ? cancel : confirm} pending={mode === "saving"} onClose={close}>
       <div className={admin.content}>
       <p>Establecimiento: {item.tradeName} ({item.id}).</p>
       {active ? <p>Recuperará su visibilidad pública. No se restaurarán reservas canceladas ni recursos retirados.</p>

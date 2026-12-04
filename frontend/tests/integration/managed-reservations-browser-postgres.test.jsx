@@ -101,7 +101,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.5 / IF-
       await page.getByRole("button", { name: "Cerrar ventana" }).click();
       await page.getByLabel("Tipo de recurso").selectOption("parking");
       await page.getByRole("option", { name: new RegExp(`Bloque ${block.padStart(3, "0")}`) }).waitFor({ state: "attached" });
-      await page.getByLabel("Recurso").selectOption(block);
+      await page.getByRole("combobox", { name: "Recurso", exact: true }).selectOption(block);
       await page.getByRole("button", { name: `Ver reserva ${reservation}` }).click();
       await page.getByRole("button", { name: "Cancelar reserva" }).click();
       await page.getByLabel("Motivo opcional").fill("Gestión de prueba");

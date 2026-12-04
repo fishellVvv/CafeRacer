@@ -101,34 +101,54 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-21 / Pre
     page.on("pageerror", error => errors.push(error.message));
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
     const name = marker + " salida", management = `/gestion/establecimientos/${venues[0]}/salidas`;
-    async function choose() { await page.goto(origin + management); await page.getByRole("button", { name: `Ver salida ${name}` }).click(); }
-    async function action(label, confirmation) { await page.getByRole("button", { name: label, exact: true }).click();
-      await page.getByRole("alertdialog").getByRole("button", { name: confirmation, exact: true }).click(); }
+    const creation = page.getByRole("dialog", { name: "Crear salida", exact: true });
+    const detail = page.getByRole("dialog", { name: "Editar salida", exact: true });
+    const row = tab => tab.getByRole("button", { name: `Ver salida ${name}, ID` });
+    async function choose() { await row(page).click(); }
+    async function changeState(field, checked, message) {
+      await detail.getByRole("checkbox", { name: field, exact: true }).setChecked(checked);
+      let prompt;
+      page.once("dialog", async dialog => { prompt = dialog.message(); await dialog.accept(); });
+      await detail.getByRole("button", { name: "Guardar", exact: true }).click();
+      await page.getByText("Salida guardada correctamente.", { exact: true }).waitFor();
+      await detail.waitFor({ state: "hidden" });
+      expect(prompt).toMatch(message);
+    }
     try {
-      await enter(page, "manager", management); await page.getByRole("button", { name: "Crear salida" }).click();
-      await page.getByLabel("Título", { exact: true }).fill(name); await page.getByLabel("Punto de encuentro").fill("Plaza");
-      await page.getByLabel("Inicio (Europe/Madrid)").fill("2099-06-02T12:00"); await page.getByLabel("Fin previsto (Europe/Madrid)").fill("2099-06-02T14:00");
-      await page.getByLabel("Apertura de inscripción (Europe/Madrid)").fill("2099-06-01T10:00"); await page.getByLabel("Cierre de inscripción (Europe/Madrid)").fill("2099-06-02T11:00");
-      await page.getByLabel("Capacidad", { exact: true }).fill("5"); await page.getByLabel("Coste en créditos").fill("0");
-      await page.getByRole("option", { name: new RegExp(marker + " ruta") }).waitFor({ state: "attached" });
-      await page.getByLabel("Ruta asociada").selectOption(routeId); await page.getByText("Recorrido completo.").waitFor();
-      await page.getByRole("button", { name: "Guardar salida" }).click(); await page.getByText("Salida guardada correctamente.").waitFor();
-      const row = (await db.owner.query("SELECT ord_id FROM public.organized_rides WHERE ord_title=$1", [name])).rows[0]; expect(row).toBeDefined(); const id = row.ord_id;
-      await page.getByRole("button", { name: "Editar salida" }).click(); await page.getByLabel("Descripción", { exact: true }).fill("Descripción modificada");
-      await page.getByRole("button", { name: "Guardar salida" }).click();
+      await enter(page, "manager", management);
+      await page.getByRole("button", { name: "Crear nuevo", exact: true }).click();
+      await creation.getByLabel("Título", { exact: true }).fill(name);
+      await creation.getByLabel("Punto de encuentro", { exact: true }).fill("Plaza");
+      await creation.getByLabel("Inicio", { exact: true }).fill("2099-06-02T12:00");
+      await creation.getByLabel("Fin previsto", { exact: true }).fill("2099-06-02T14:00");
+      await creation.getByLabel("Apertura de inscripción", { exact: true }).fill("2099-06-01T10:00");
+      await creation.getByLabel("Cierre de inscripción", { exact: true }).fill("2099-06-02T11:00");
+      await creation.getByLabel("Capacidad", { exact: true }).fill("5"); await creation.getByLabel("Coste en créditos").fill("0");
+      await creation.getByRole("option", { name: new RegExp(marker + " ruta") }).waitFor({ state: "attached" });
+      await creation.getByLabel("Ruta asociada").selectOption(routeId); await creation.getByText("Recorrido completo.").waitFor();
+      await creation.getByRole("button", { name: "Guardar", exact: true }).click();
+      await detail.getByLabel("Título", { exact: true }).waitFor();
+      const id = (await db.owner.query("SELECT ord_id FROM public.organized_rides WHERE ord_title=$1", [name])).rows[0].ord_id;
+      await detail.getByLabel("Descripción", { exact: true }).fill("Descripción modificada");
+      await detail.getByRole("button", { name: "Guardar", exact: true }).click();
+      await detail.waitFor({ state: "hidden" });
       await expect.poll(async () => (await db.owner.query("SELECT ord_description FROM public.organized_rides WHERE ord_id=$1", [id])).rows[0].ord_description).toBe("Descripción modificada");
-      await action("Publicar salida", "Confirmar publicación"); await page.getByText("Salida publicada.").waitFor();
+      await choose(); await changeState("Publicado", true, /publicación/u);
       await page.goto(origin + "/agenda"); await page.getByRole("link", { name: `Ver salida: ${name}` }).waitFor();
-      await choose(); await action("Retirar salida", "Confirmar retirada"); await page.getByText("Salida retirada.").waitFor();
+      await page.goto(origin + management); await choose(); await changeState("Publicado", false, /retirada/u);
       await Promise.all([page.waitForResponse(response => response.url().includes("/api/v1/activities?") && response.status() === 200), page.goto(origin + "/agenda")]);
       await expect.poll(() => page.getByRole("link", { name: `Ver salida: ${name}` }).count()).toBe(0);
-      await choose(); await action("Publicar salida", "Confirmar publicación"); await page.getByText("Salida publicada.").waitFor();
-      await action("Cancelar salida", "Confirmar cancelación"); await page.getByText("Salida cancelada.").waitFor();
+      await page.goto(origin + management); await choose(); await changeState("Publicado", true, /publicación/u);
+      await choose(); await changeState("Cancelado", true, /irreversible/u);
       expect((await db.owner.query("SELECT ord_publication_status,ord_cancelled,ord_rte_id FROM public.organized_rides WHERE ord_id=$1", [id])).rows[0]).toEqual({ ord_publication_status: "published", ord_cancelled: true, ord_rte_id: routeId });
       await page.goto(origin + `/agenda/salidas/${id}`); await page.getByText("Actividad cancelada").waitFor();
       const adminContext = await browser.newContext(), adminPage = await adminContext.newPage();
-      try { await enter(adminPage, "admin", management); await adminPage.getByRole("button", { name: `Ver salida ${name}` }).click();
-        await adminPage.getByText(/Publicada · Cancelada/u).waitFor(); } finally { await adminContext.close(); }
+      try { await enter(adminPage, "admin", management);
+        const cancelled = row(adminPage).filter({ hasText: "Publicada · Cancelada" });
+        await cancelled.click();
+        const editor = adminPage.getByRole("dialog", { name: "Editar salida", exact: true });
+        expect(await editor.getByRole("checkbox", { name: "Cancelado", exact: true }).isChecked()).toBe(true);
+      } finally { await adminContext.close(); }
       expect(errors).toEqual([]);
     } finally { await context.close(); }
   }, 60000);

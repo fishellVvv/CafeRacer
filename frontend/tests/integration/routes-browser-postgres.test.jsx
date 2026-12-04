@@ -111,34 +111,38 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
         expect(await page.getByText("Borrador privado").count()).toBe(0);
         expect(await page.getByText("Ruta retirada").count()).toBe(0);
         expect(await list.getByText("123,45 km").count()).toBe(1);
-        expect(await list.getByText("90 min").count()).toBe(1);
-        expect(await list.getByText("12,5 %").count()).toBe(1);
+        expect(await list.getByText("1 h 30 min", { exact: true }).count()).toBe(1);
         await checkLayout();
         const detailLink = list.locator(`a[href="/rutas/${ids[2]}"]`);
         await detailLink.focus(); await page.keyboard.press("Enter");
         await page.getByRole("heading", { name: "ALFA", level: 1 }).waitFor();
         expect(new URL(page.url()).pathname).toBe(`/rutas/${ids[2]}`);
         expect(await page.getByText("Descripción completa de prueba").count()).toBe(1);
-        expect(await page.locator("ol h3").allTextContents()).toEqual(["Salida · Salida", "Punto intermedio · Puerto", "Llegada"]);
-        expect(await page.getByText("Coordenadas: 40.416775, -3.70379").count()).toBe(1);
-        expect(await page.getByRole("link", { name: "Ver establecimiento" }).getAttribute("href")).toBe(`/establecimientos/${fixtures.venues.full.est_id}`);
-        expect(await page.getByText("Disponible", { exact: true }).count()).toBe(1);
+        const facts = page.getByRole("region", { name: "Datos de la ruta", exact: true });
+        expect(await facts.getByText("Offroad", { exact: true }).count()).toBe(1);
+        expect(await facts.getByText(/^12,5\s+%$/u).count()).toBe(1);
+        const points = page.getByRole("region", { name: "Puntos del recorrido" }).getByRole("listitem");
+        await expect.poll(() => points.count()).toBe(3);
+        expect(await points.nth(0).textContent()).toContain("40.41678, -3.70379");
+        expect(await points.nth(1).getByRole("heading", { name: "Puerto", exact: true }).count()).toBe(1);
+        expect(await points.nth(1).getByText("Paso", { exact: true }).count()).toBe(1);
+        expect(await points.nth(2).getByText("Llegada", { exact: true }).count()).toBe(1);
+        const map = new URL(await page.getByRole("link", { name: /^Abrir en Google Maps/u }).getAttribute("href"));
+        expect(map.searchParams.get("origin")).toBe("40.416775,-3.70379");
         expect(await page.getByRole("link", { name: /descargar/i }).count()).toBe(0);
-        expect(await page.getByRole("button", { name: "Descargar GPX" }).isEnabled()).toBe(true);
+        await expect.poll(() => page.getByRole("button", { name: "Descargar GPX", exact: true }).isEnabled()).toBe(true);
         await checkLayout();
-        await page.getByRole("link", { name: "Ver establecimiento" }).click();
-        await page.getByRole("heading", { name: fixtures.venues.full.est_trade_name, level: 1 }).waitFor();
-        await page.goto(`${frontend.origin}/rutas/${ids[2]}`);
-        await page.getByRole("heading", { name: "ALFA", level: 1 }).waitFor();
-        await page.getByRole("link", { name: "← Volver a rutas" }).click(); await list.waitFor();
+        expect(await page.getByRole("link", { name: "Ver establecimiento", exact: true }).count()).toBe(0);
+        await page.getByRole("link", { name: "Volver a rutas", exact: true }).click(); await list.waitFor();
         if (width === 390) await page.getByRole("button", { name: "Menú principal" }).click();
         await navigation.getByRole("link", { name: "Rutas" }).click();
         await list.waitFor();
         await page.goto(`${frontend.origin}/rutas/${ids[0]}`);
         await page.getByRole("heading", { name: "Alfa", level: 1 }).waitFor();
         expect(await page.getByText("No hay puntos disponibles.").count()).toBe(1);
-        expect(await page.getByRole("heading", { name: "Sobre la ruta" }).count()).toBe(0);
-        expect(await page.getByText("No disponible", { exact: true }).count()).toBe(1);
+        const description = page.getByRole("region", { name: "El recorrido", exact: true });
+        expect(await description.locator("p").allTextContents()).toEqual(["Descubre la ruta"]);
+        expect(await page.getByRole("region", { name: "Descarga GPX" }).getByText("No hay archivo GPX asociado.", { exact: true }).count()).toBe(1);
         expect(await page.getByRole("button", { name: "Descargar GPX" }).count()).toBe(0);
         const hidden = [];
         for (const id of [ids[3], ids[4], "9223372036854775807"]) {
@@ -155,7 +159,14 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")(
           return response.text();
         }));
         expect(JSON.stringify(bodies)).not.toMatch(new RegExp(`${marker}|private\\.gpx|rte_est_origin_id|rte_fil_gpx_id|rte_publication_status`));
-        expect(requests.every(([method, url]) => method === "GET" && new URL(url).search === "")).toBe(true);
+        for (const [method, requestUrl] of requests) {
+          const url = new URL(requestUrl);
+          expect(method, requestUrl).toBe("GET");
+          expect(url.origin, requestUrl).toBe(frontend.origin);
+          // Home requests the unified agenda using API-187's explicit default.
+          const expectedParameters = url.pathname === "/api/v1/activities" ? [["type", "all"]] : [];
+          expect([...url.searchParams], requestUrl).toEqual(expectedParameters);
+        }
         expect(await context.cookies()).toEqual([]);
         // Chrome reports expected 404 resource loads to the console; no other errors are permitted.
         expect(errors.filter(error => !/Failed to load resource: the server responded with a status of 404/u.test(error))).toEqual([]);

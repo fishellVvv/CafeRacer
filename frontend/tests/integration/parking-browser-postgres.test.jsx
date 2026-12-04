@@ -97,8 +97,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.1 / IF-
     try {
       await enter(manager, "manager", management);
       await manager.getByRole("button", { name: "Crear nuevo", exact: true }).click();
-      await manager.getByLabel("Inicio").fill("2030-06-01T10:00");
-      await manager.getByLabel("Fin").fill("2030-06-01T11:00");
+      const createDialog = manager.getByRole("dialog", { name: "Crear bloque de aparcamiento", exact: true });
+      await createDialog.getByLabel("Inicio", { exact: true }).fill("2030-06-01T10:00");
+      await createDialog.getByLabel("Fin", { exact: true }).fill("2030-06-01T11:00");
       await manager.getByLabel("Capacidad", { exact: true }).fill("4");
       await capture(manager, "create");
       const creation = manager.waitForResponse(response => response.request().method() === "POST" && response.url().endsWith("/parking-blocks"));
@@ -106,7 +107,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("I05.1 / IF-
       const createdResponse = await creation; expect(createdResponse.status()).toBe(201); const block = await createdResponse.json();
       expect(block).toMatchObject({ establishmentId: venues[0], startsAt: "2030-06-01T08:00:00.000Z", endsAt: "2030-06-01T09:00:00.000Z", capacity: 4, creditCost: 0 });
       await manager.getByRole("button", { name: `Consultar bloque ${block.id}`, exact: true }).click();
-      expect(await manager.getByLabel("Inicio").inputValue()).toBe("2030-06-01T10:00");
+      expect(await manager.getByRole("dialog", { name: `Bloque de aparcamiento ${block.id.padStart(3, "0")}` })
+        .getByLabel("Inicio", { exact: true }).inputValue()).toBe("2030-06-01T10:00");
       expect(await manager.getByLabel("Establecimiento de destino").count()).toBe(0);
       await manager.getByLabel("Capacidad", { exact: true }).fill("6"); await manager.getByLabel("Coste en créditos").fill("2");
       const editing = manager.waitForResponse(response => response.request().method() === "PATCH" && response.url().includes("/parking-blocks/"));

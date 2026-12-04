@@ -5,18 +5,19 @@ import authForm from "../auth/AuthForm.module.css";
 import heading from "../../styles/sectionHeading.module.css";
 import styles from "./AccountDialog.module.css";
 
-export default function AccountDialog({ title, titleId, opener, fallbackFocus, pending, onClose, children, eyebrow = "Área personal", wide = false }) {
+export default function AccountDialog({ title, titleId, opener, initialFocus, fallbackFocus, pending, onClose, children, eyebrow = "Área personal", wide = false }) {
   const dialog = useRef(null);
   useLayoutEffect(() => {
     const element = dialog.current, trigger = opener.current, fallback = fallbackFocus?.current;
     element.showModal();
-    element.querySelector('input:not([type="file"])')?.focus();
+    const first = initialFocus?.current ?? element.querySelector('input:not([type="file"])');
+    first?.focus();
     return () => {
       if (element.open) element.close();
       const target = trigger?.isConnected ? trigger : fallback;
       if (target?.isConnected) target.focus({ preventScroll: true });
     };
-  }, [opener, fallbackFocus]);
+  }, [opener, initialFocus, fallbackFocus]);
 
   return <dialog ref={dialog} className={`${dialogStyles.dialog} ${authDialog.dialog} ${wide === "large" ? styles.extraWide : wide ? styles.wide : ""}`} aria-labelledby={titleId}
     onCancel={event => { event.preventDefault(); event.stopPropagation(); if (!pending) onClose(); }}>

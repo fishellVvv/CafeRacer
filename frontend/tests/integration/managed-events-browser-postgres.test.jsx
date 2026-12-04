@@ -93,38 +93,52 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-20 / Pre
     page.on("pageerror", error => errors.push(error.message));
     page.on("console", message => { if (message.type() === "error" && !/409/u.test(message.text())) errors.push(message.text()); });
     const name = marker + " evento", management = `/gestion/establecimientos/${venues[0]}/eventos`;
-    async function choose() { await page.goto(origin + management); await page.getByRole("button", { name: `Ver evento ${name}` }).click(); }
-    async function action(label, confirmation) {
-      await page.getByRole("button", { name: label, exact: true }).click();
-      await page.getByRole("alertdialog").getByRole("button", { name: confirmation, exact: true }).click();
+    const creation = page.getByRole("dialog", { name: "Crear evento", exact: true });
+    const detail = page.getByRole("dialog", { name: "Editar evento", exact: true });
+    const row = tab => tab.getByRole("button", { name: `Ver evento ${name}, ID` });
+    async function choose() { await row(page).click(); }
+    async function changeState(field, checked, message) {
+      await detail.getByRole("checkbox", { name: field, exact: true }).setChecked(checked);
+      let prompt;
+      page.once("dialog", async dialog => { prompt = dialog.message(); await dialog.accept(); });
+      await detail.getByRole("button", { name: "Guardar", exact: true }).click();
+      await page.getByText("Evento guardado correctamente.", { exact: true }).waitFor();
+      await detail.waitFor({ state: "hidden" });
+      expect(prompt).toMatch(message);
     }
     try {
       await enter(page, "manager", management);
-      await page.getByRole("button", { name: "Crear evento" }).click();
-      await page.getByLabel("Título", { exact: true }).fill(name); await page.getByLabel("Descripción", { exact: true }).fill("Descripción integrada");
-      await page.getByLabel("Inicio (Europe/Madrid)").fill("2099-06-02T12:00");
-      await page.getByLabel("Fin previsto (Europe/Madrid)").fill("2099-06-02T14:00");
-      await page.getByRole("button", { name: "Guardar evento" }).click(); await page.getByText("Evento guardado correctamente.").waitFor();
-      const row = (await db.owner.query("SELECT evt_id FROM public.events WHERE evt_title=$1", [name])).rows[0]; expect(row).toBeDefined(); const id = row.evt_id;
-      await page.getByRole("button", { name: "Editar evento" }).click();
-      await page.getByLabel("Descripción", { exact: true }).fill("Descripción modificada");
-      await page.getByRole("button", { name: "Guardar evento" }).click();
+      await page.getByRole("button", { name: "Crear nuevo", exact: true }).click();
+      await creation.getByLabel("Título", { exact: true }).fill(name);
+      await creation.getByLabel("Descripción", { exact: true }).fill("Descripción integrada");
+      await creation.getByLabel("Inicio", { exact: true }).fill("2099-06-02T12:00");
+      await creation.getByLabel("Fin previsto", { exact: true }).fill("2099-06-02T14:00");
+      await creation.getByRole("button", { name: "Guardar", exact: true }).click();
+      await detail.getByLabel("Título", { exact: true }).waitFor();
+      const id = (await db.owner.query("SELECT evt_id FROM public.events WHERE evt_title=$1", [name])).rows[0].evt_id;
+      await detail.getByLabel("Descripción", { exact: true }).fill("Descripción modificada");
+      await detail.getByRole("button", { name: "Guardar", exact: true }).click();
+      await detail.waitFor({ state: "hidden" });
       await expect.poll(async () => (await db.owner.query("SELECT evt_description FROM public.events WHERE evt_id=$1", [id])).rows[0].evt_description).toBe("Descripción modificada");
-      await action("Publicar evento", "Confirmar publicación"); await page.getByText("Evento publicado.").waitFor();
+      await choose(); await changeState("Publicado", true, /publicación/u);
       await page.goto(origin + "/agenda"); await page.getByRole("link", { name: `Ver evento: ${name}` }).waitFor();
-      await choose(); await action("Retirar evento", "Confirmar retirada"); await page.getByText("Evento retirado.").waitFor();
+      await page.goto(origin + management); await choose(); await changeState("Publicado", false, /retirada/u);
       await Promise.all([page.waitForResponse(response => response.url().includes("/api/v1/activities?") && response.status() === 200), page.goto(origin + "/agenda")]);
       await expect.poll(() => page.getByRole("link", { name: `Ver evento: ${name}` }).count()).toBe(0);
-      await choose(); await action("Publicar evento", "Confirmar publicación"); await page.getByText("Evento publicado.").waitFor();
-      await action("Cancelar evento", "Confirmar cancelación"); await page.getByText("Evento cancelado.").waitFor();
+      await page.goto(origin + management); await choose(); await changeState("Publicado", true, /publicación/u);
+      await choose(); await changeState("Cancelado", true, /irreversible/u);
       expect((await db.owner.query("SELECT evt_publication_status,evt_cancelled FROM public.events WHERE evt_id=$1", [id])).rows[0]).toEqual({ evt_publication_status: "published", evt_cancelled: true });
       const denied = await page.evaluate(async url => { const token = (await (await fetch("/api/v1/auth/csrf")).json()).csrfToken;
         return (await fetch(url, { method: "POST", headers: { "X-CSRF-Token": token } })).status; }, `/api/v1/establishments/${venues[0]}/events/${id}/cancel`);
       expect(denied).toBe(409);
       await page.goto(origin + `/agenda/eventos/${id}`); await page.getByText("Actividad cancelada").waitFor();
       const adminContext = await browser.newContext(), adminPage = await adminContext.newPage();
-      try { await enter(adminPage, "admin", management); await adminPage.getByRole("button", { name: `Ver evento ${name}` }).click();
-        await adminPage.getByText(/Publicado · Cancelado/u).waitFor(); } finally { await adminContext.close(); }
+      try { await enter(adminPage, "admin", management);
+        const cancelled = row(adminPage).filter({ hasText: "Publicado · Cancelado" });
+        await cancelled.click();
+        const editor = adminPage.getByRole("dialog", { name: "Editar evento", exact: true });
+        expect(await editor.getByRole("checkbox", { name: "Cancelado", exact: true }).isChecked()).toBe(true);
+      } finally { await adminContext.close(); }
       expect(errors).toEqual([]);
     } finally { await context.close(); }
   }, 60000);

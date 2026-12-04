@@ -75,10 +75,23 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("Carga difer
   }, 30000);
 
   async function enter(page, label, path) {
-    await page.goto(origin + path); await page.getByRole("heading", { name: "Iniciar sesión", exact: true }).waitFor();
-    await page.getByLabel("Correo electrónico", { exact: true }).fill(email(label));
-    await page.getByLabel("Contraseña", { exact: true }).fill(password);
-    await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click(); await page.waitForURL(origin + path);
+    await page.goto(origin + path);
+    await page.waitForURL(url => url.pathname === "/iniciar-sesion" && url.searchParams.get("returnTo") === path);
+    const form = page.getByRole("form", { name: "Inicio de sesión", exact: true });
+    await form.getByLabel("Correo electrónico", { exact: true }).fill(email(label));
+    await form.getByLabel("Contraseña", { exact: true }).fill(password);
+    await form.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+    await page.waitForURL(origin + path);
+  }
+
+  async function signOut(page) {
+    const account = page.getByRole("button", { name: /Opciones de cuenta/u });
+    await account.click();
+    const logout = page.waitForResponse(response =>
+      response.request().method() === "POST" && new URL(response.url()).pathname === "/api/v1/auth/logout");
+    await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
+    expect((await logout).status()).toBe(204);
+    await account.waitFor({ state: "hidden" });
   }
   it("preserva sesión y autorización al navegar entre módulos diferidos", async () => {
     const context = await browser.newContext(), page = await context.newPage(), errors = [], requests = [], modules = [];
@@ -92,25 +105,20 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("Carga difer
       await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
       await page.getByRole("link", { name: "Gestionar establecimiento" }).click();
       await page.getByRole("navigation", { name: "Gestión del establecimiento" }).getByRole("link", { name: "Información" }).click();
-      await page.getByLabel("Horarios").waitFor();
+      await page.getByRole("group", { name: "Horarios", exact: true }).waitFor();
       await page.goto(origin + `/gestion/establecimientos/${venues[1]}/informacion`);
       await page.getByText(/Acceso denegado/u).waitFor();
       expect(await page.getByText(/No se ha podido cargar esta página/u).count()).toBe(0);
       await page.goto(origin + "/admin/establecimientos"); await page.getByText(/Acceso denegado/u).waitFor();
-      await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
-      await page.getByRole("button", { name: "Cerrar sesión" }).click();
+      await signOut(page);
       await enter(page, "admin", "/admin/establecimientos");
       await page.getByRole("button", { name: `Ver establecimiento ${marker} ${names[0]}` }).click();
-      await page.getByRole("link", { name: "Editar información operativa" }).click();
-      await page.getByLabel("Horarios").waitFor();
+      await page.getByRole("link", { name: "Gestión operativa", exact: true }).click();
+      await page.getByRole("group", { name: "Horarios", exact: true }).waitFor();
       await page.goto(origin + "/admin/establecimientos"); await page.reload();
       await page.getByRole("button", { name: `Ver establecimiento ${marker} ${names[0]}` }).waitFor();
-      await page.getByRole("button", { name: /Opciones de cuenta/u }).click();
-      await page.getByRole("button", { name: "Cerrar sesión" }).click();
-      await page.goto(origin + "/cuenta"); await page.getByRole("heading", { name: "Iniciar sesión", exact: true }).waitFor();
-      await page.getByLabel("Correo electrónico", { exact: true }).fill(email("ordinary"));
-      await page.getByLabel("Contraseña", { exact: true }).fill(password);
-      await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+      await signOut(page);
+      await enter(page, "ordinary", "/cuenta");
       await page.getByRole("button", { name: "Opciones de cuenta de ordinary" }).waitFor();
       expect(await page.getByRole("button", { name: "Opciones de cuenta de manager" }).count()).toBe(0);
       await page.goto(origin + "/admin/establecimientos"); await page.getByText(/Acceso denegado/u).waitFor();

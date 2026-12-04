@@ -93,9 +93,22 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("route image
     await request(app).get(path()).expect(404); await other.get(path()).expect(404);
     const reordered = await put(admin, [{ fileId: a.fileId, isPrimary: false, sortOrder: 2 }, { fileId: b.fileId, isPrimary: true, sortOrder: 8 }]);
     expect(reordered.status).toBe(200); expect(reordered.body.items[1].fileId).toBe(b.fileId);
+    const metadataBefore = (await db.owner.query("SELECT * FROM public.files WHERE fil_id=ANY($1::bigint[]) ORDER BY fil_id", [[a.fileId, b.fileId]])).rows;
+    expect(metadataBefore).toHaveLength(2);
+    const storedBefore = new Map();
+    for (const row of metadataBefore) {
+      expect(row.fil_mime_type).toBe("image/webp");
+      for (const locator of [row.fil_storage_locator, row.fil_thumbnail_storage_locator]) {
+        expect(objects.has(locator)).toBe(true);
+        const bytes = Buffer.from(objects.get(locator));
+        expect((await sharp(bytes).metadata()).format).toBe("webp");
+        storedBefore.set(locator, bytes);
+      }
+    }
     expect((await put(manager, [])).body).toEqual({ items: [] });
-    const stored = (await db.owner.query("SELECT fil_storage_locator FROM public.files WHERE fil_id=ANY($1::bigint[])", [[a.fileId, b.fileId]])).rows;
-    expect(stored).toHaveLength(2); for (const row of stored) expect(objects.get(row.fil_storage_locator)).toEqual(png);
+    const metadataAfter = (await db.owner.query("SELECT * FROM public.files WHERE fil_id=ANY($1::bigint[]) ORDER BY fil_id", [[a.fileId, b.fileId]])).rows;
+    expect(metadataAfter).toEqual(metadataBefore);
+    for (const [locator, bytes] of storedBefore) expect(objects.get(locator)).toEqual(bytes);
     expect((await db.owner.query("SELECT * FROM public.routes WHERE rte_id=$1", [ids.route])).rows[0]).toEqual(before);
     expect((await db.owner.query("SELECT * FROM public.route_points WHERE rpt_rte_id=$1 ORDER BY rpt_sort_order", [ids.route])).rows).toEqual(points);
     expect((await db.owner.query("SELECT count(*)::int AS n FROM public.operation_records WHERE orc_rte_id=$1 AND orc_operation_type='update'", [ids.route])).rows[0].n).toBe(3);

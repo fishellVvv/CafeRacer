@@ -1061,3 +1061,23 @@ La ampliación se vincula a [R12F03](03_requisitos_rftp.md#r12f03--consulta-admi
 El autor comunica una ejecución inicial con 212 pruebas superadas y una fallida en frontend, y 33 superadas en backend. La incidencia correspondía a una expectativa obsoleta sobre la clave de consulta de TanStack Query en IF-32. Tras corregirla, la ejecución posterior de [AdminAuditPage](../frontend/src/features/admin/AdminAuditPage/AdminAuditPage.test.jsx) obtiene 13 de 13 pruebas superadas en 5,25 segundos. El resultado consolidado comunicado es de 246 pruebas superadas sin fallos; la ejecución posterior se solapa con la selección inicial.
 
 El autor comunica ESLint correcto en frontend y backend, build correcto con 423 módulos en 1,48 segundos, y Markdownlint y `git diff --check` correctos. Los avisos de React `act`, PostCSS y conversión LF/CRLF no fueron bloqueantes. Las integraciones PostgreSQL y la validación general de CI quedan pendientes.
+
+### Cierre de la regresión local y revisión visual
+
+Se adaptan las pruebas de integración a los recorridos y diálogos de las interfaces definitivas. Las pruebas de conservación de imágenes comparan los bytes WebP almacenados antes y después de la desvinculación y mantienen las comprobaciones de formato y metadatos. La preparación de la API de pruebas utiliza el almacenamiento aislado de las suites de imágenes para servir los archivos de prueba. En IF-26 se corrige la asignación del foco bajo React StrictMode: el diálogo lo aplica al abrirse y la prueba comprueba tanto su destino inicial como su retorno al cancelar. El autor confirma que ha completado la revisión visual de las 34 interfaces.
+
+Resultados de la regresión completa local sobre la versión actual del código, comunicados por el autor:
+
+| Batería             | Suites superadas | Pruebas superadas | Duración |
+| ------------------- | ---------------- | ----------------- | -------- |
+| Frontend ordinarias | 66               | 1192              | 243,01 s |
+| Backend ordinarias  | 21               | 336               | 42,93 s  |
+| Backend PostgreSQL  | 52               | 639               | 155,94 s |
+| Frontend PostgreSQL | 19               | 39                | 255,90 s |
+| Total               | 158              | 2206              | 697,78 s |
+
+Se registran cero pruebas fallidas. Los totales cuentan ejecuciones y pueden incluir pruebas comunes a distintas baterías.
+
+El autor comunica ESLint correcto en ambos workspaces, build de producción correcto con 423 módulos transformados en 1,27 segundos y `git diff --check` sin errores. El preflight posterior a las integraciones confirmó PostgreSQL 18.6 en `caferacer_test`, 23 tablas vacías y restricciones de privilegios correctas. El propio preflight no escribió fixtures. Se observaron avisos no bloqueantes de React, React Router, PostCSS y conversión LF/CRLF.
+
+Se cierra la regresión local sobre la versión comprobada. Queda pendiente el cierre de la validación en producción. La revisión visual comunicada no acredita una evaluación completa de accesibilidad. Las comprobaciones de aplicación no se repiten en esta actualización documental.

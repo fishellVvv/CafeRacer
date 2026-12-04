@@ -5,6 +5,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import process from "node:process";
 import { preview } from "vite";
 import { chromium } from "@playwright/test";
+import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PostgresSandbox } from "../../../backend/tests/support/postgres-sandbox.js";
 import { installTestEnvironment } from "../../../backend/tests/support/postgres-target.js";
@@ -40,8 +41,9 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-31 / Pre
     await db.owner.query("UPDATE public.users SET usr_administrative_role='establishment_manager',usr_est_managed_id=$1 WHERE usr_id=$2", [venues[0], users.get("manager")]);
     await db.owner.query("UPDATE public.users SET usr_administrative_role='establishment_manager',usr_est_managed_id=$1 WHERE usr_id=$2", [venues[1], users.get("unassigned")]);
     await db.owner.query("UPDATE public.users SET usr_administrative_role='general_administrator' WHERE usr_id=$1", [users.get("admin")]);
-    fileId = (await db.owner.query(`INSERT INTO public.files(fil_file_kind,fil_storage_locator,fil_original_name,fil_mime_type,fil_size_bytes)
-      VALUES ('image',$1,'fixture.png','image/png',123) RETURNING fil_id`, [marker])).rows[0].fil_id;
+    const photo = await sharp({ create: { width: 2, height: 2, channels: 3, background: "red" } }).png().toBuffer();
+    fileId = (await db.owner.query(`INSERT INTO public.files(fil_file_kind,fil_storage_locator,fil_original_name,fil_mime_type,fil_size_bytes,fil_width,fil_height)
+      VALUES ('image',$1,'fixture.png','image/png',$2,2,2) RETURNING fil_id`, [marker, photo.length])).rows[0].fil_id;
     fixtureId = (await db.owner.query(`INSERT INTO public.merchandise_products(mpr_name,mpr_description,mpr_category,mpr_price_eur,mpr_publication_status)
       VALUES ($1,'Producto de prueba','other','19.90','published') RETURNING mpr_id`, [marker + " taza"])).rows[0].mpr_id;
     await db.owner.query("INSERT INTO public.merchandise_product_images(mpi_mpr_id,mpi_fil_id,mpi_is_primary,mpi_sort_order) VALUES ($1,$2,true,1)", [fixtureId, fileId]);
@@ -52,7 +54,8 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-31 / Pre
     const { createApp } = await import("../../../backend/src/app.js"), { createSessionStore } = await import("../../../backend/src/security/sessions.js");
     const { sessionConfiguration } = await import("../../../backend/src/security/session-config.js");
     store = createSessionStore(pool);
-    const app = createApp({ sessionConfig: sessionConfiguration({ SESSION_SECRET: randomBytes(48).toString("base64url"), APP_ORIGIN: origin }), sessionPool: pool, sessionStore: store });
+    const app = createApp({ sessionConfig: sessionConfiguration({ SESSION_SECRET: randomBytes(48).toString("base64url"), APP_ORIGIN: origin }),
+      sessionPool: pool, sessionStore: store, fileStorage: { read: async locator => locator === marker ? new Blob([photo]).stream() : null } });
     api.on("request", (req, res) => { res.on("finish", () => { if (req.sessionID) sessions.add(req.sessionID); }); app(req, res); });
     browser = await chromium.launch({ channel: "chrome", headless: true });
   }, 30000);
@@ -125,6 +128,7 @@ describe.skipIf(process.env.CAFERACER_POSTGRES_INTEGRATION !== "1")("IF-31 / Pre
       const product = (await db.owner.query("SELECT mpr_publication_status FROM public.merchandise_products WHERE mpr_id=$1", [fixtureId])).rows[0];
       expect(product.mpr_publication_status).toBe("published");
       await page.goto(origin + "/merchandising"); await page.getByRole("link", { name: `Ver producto: ${fixtureName}` }).waitFor();
+      await page.getByRole("link", { name: `Ver producto: ${fixtureName}` }).locator("img").evaluate(image => image.decode());
       expect(errors).toEqual([]);
     } finally { await context.close(); }
   }, 60000);
