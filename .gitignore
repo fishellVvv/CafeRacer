@@ -13,6 +13,16 @@ playwright-report/
 .env.*
 !.env.example
 
+# Claves privadas y exportaciones que pueden contener datos
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.pgdump
+*.sql.gz
+*.sql.bak
+
 # Logs
 *.log
 npm-debug.log*

@@ -22,7 +22,7 @@
   </p>
 
   <p>
-    <a href="https://caferacer-omega.vercel.app/">
+    <a href="https://caferacer-tfg.vercel.app/">
       <img src="https://img.shields.io/badge/EXPLORAR_APLICACIÓN-E87524?style=for-the-badge&logo=vercel&logoColor=white" alt="Explorar aplicación">
     </a>
   </p>
