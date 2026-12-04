@@ -19,6 +19,9 @@
     <img src="https://img.shields.io/badge/Express-5-24292f?style=flat-square&logo=express&logoColor=white" alt="Express">
     <img src="https://img.shields.io/badge/PostgreSQL-18-24292f?style=flat-square&logo=postgresql&logoColor=8CB4E2" alt="PostgreSQL">
     <img src="https://img.shields.io/badge/Vercel-24292f?style=flat-square&logo=vercel&logoColor=white" alt="Vercel">
+    <a href="https://github.com/fishellVvv/CafeRacer/actions/workflows/ci.yml">
+  <img src="https://github.com/fishellVvv/CafeRacer/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI">
+</a>
   </p>
 
   <p>
@@ -227,6 +230,7 @@ El proyecto cuenta con documentación funcional y técnica versionada junto al c
 ## Autoría
 
 <!-- El nombre se presenta en negrita dentro de la sección de autoría. -->
+
 <!-- markdownlint-disable-next-line MD033 -->
 <strong>Víctor García Vigil</strong>
 
