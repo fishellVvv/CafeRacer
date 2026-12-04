@@ -10,7 +10,7 @@ La planificación organiza el proyecto por fases, bloques de esfuerzo, dependenc
 
 **Requisito → Función → Tarea → Prueba → Código → Commit.**
 
-Las cifras se expresan como **horas estimadas por bloque de trabajo**. Se distinguen el esfuerzo estimado, la dedicación real agregada que pueda acreditarse y los resultados alcanzados. Una estimación no demuestra duración real, porcentaje de avance ni viabilidad de un plazo.
+Los apartados 3 y 4 expresan la planificación inicial en **horas estimadas por bloque de trabajo**. La [evaluación agregada de la dedicación](#82-evaluación-agregada-de-la-dedicación) distingue las estimaciones iniciales, la dedicación reconstruida y la previsión de cierre pendiente de confirmación. El seguimiento del apartado 7 recoge los resultados acreditados. Una estimación no demuestra duración real, porcentaje de avance ni viabilidad de un plazo.
 
 El [RFTP](03_requisitos_rftp.md), los [casos de uso](04_casos_de_uso.md) y la [arquitectura](06_arquitectura.md) delimitan alcance, permisos, reglas y verificación. Este documento organiza su ejecución y evaluación sin modificar esas decisiones. El [índice documental](00_indice.md) recoge su estado.
 
@@ -277,7 +277,7 @@ Los desgloses o decisiones incorporados posteriormente no se atribuirán retrosp
 Cada fase, requisito o bloque se evaluará mediante:
 
 - Estimación de referencia y alcance considerado.
-- Dedicación real agregada, únicamente cuando pueda acreditarse.
+- Dedicación agregada, con indicación del criterio de reconstrucción y del grado de confirmación de las cifras.
 - Entregables y resultados previstos frente a los alcanzados.
 - Cobertura de requisitos, casos de uso y pruebas, con sus evidencias.
 - Diferencias relevantes, causas conocidas y ajustes justificados de alcance o prioridades.
@@ -286,7 +286,7 @@ El diseño documental dispone de los entregables de 2.1. La implementación cuen
 
 #### 7.2.1. Seguimiento de implementación
 
-El seguimiento conserva el desglose y las estimaciones iniciales de 4.1. Las concreciones técnicas se consultan en [3.8 de arquitectura](06_arquitectura.md#38-concreciones-técnicas-realizadas-en-i001) y las operaciones, verificaciones e incidencias, en la [bitácora](10_bitacora_de_desarrollo.md#3-registro-cronológico-de-sesiones).
+El seguimiento conserva el desglose y las estimaciones iniciales de 4.1. La columna de dedicación real acreditada se refiere a cada incremento. La [evaluación de 8.2](#82-evaluación-agregada-de-la-dedicación) se realiza por requisito y actividad transversal. Las concreciones técnicas se consultan en [3.8 de arquitectura](06_arquitectura.md#38-concreciones-técnicas-realizadas-en-i001) y las operaciones, verificaciones e incidencias, en la [bitácora](10_bitacora_de_desarrollo.md#3-registro-cronológico-de-sesiones).
 
 | Incremento | Estado acreditado                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Horas estimadas por bloque de trabajo | Dedicación real acreditada | Pendientes de cierre                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------: | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -332,13 +332,13 @@ El seguimiento conserva el desglose y las estimaciones iniciales de 4.1. Las con
 | I06.4      | Desactivación completa, reservas, reintegros, sesiones, auditoría e IF-27 implementadas y cerradas localmente; `472964a`, `9ef0deb`; [evidencias](10_bitacora_de_desarrollo.md#i064--cierre-local-de-desactivación-completa-de-cuentas)                                                                                                                                                                                                                                                 |                                     3 | Pendiente de aportar       | I06.1–I06.3 cerrados localmente; I06.5 cerrado en su alcance técnico mínimo; AT-21 global y verificaciones productivas no exhaustivas; no cierra I06                                                                                                                                                                                                                                                                                                          |
 | I06.5      | CERRADO en su alcance técnico mínimo acordado; verificaciones técnicas mínimas acreditadas: Neon actualizado, cron configurado, CI satisfactoria en `0709d80`, rechazos de Preview y autenticación administrativa comprobados manualmente; [evidencias y límites](10_bitacora_de_desarrollo.md#i065--preparación-del-cierre-técnico). Posteriormente se completa la [regresión local y la revisión visual](10_bitacora_de_desarrollo.md#cierre-de-la-regresión-local-y-revisión-visual) |                                    12 | Pendiente de aportar       | Primera ejecución automática comprobada manualmente el 14/11/2026, HTTP 200; [anotación final](10_bitacora_de_desarrollo.md#primera-ejecución-automática-del-cron--anotación-final). Sin evidencia de asignaciones efectivas de créditos. Pendiente el cierre de la validación en producción                                                                                                                                                                  |
 
-El [cierre de entrega](10_bitacora_de_desarrollo.md#cierre-documental-de-la-entrega-final) consolida la aprobación visual de las 34 interfaces, la regresión local ordinaria y con PostgreSQL aislado, la CI de `15708bf` y las comprobaciones acotadas de Production. Esta evidencia actualiza las referencias anteriores a comprobaciones visuales e integraciones locales pendientes en los recorridos incluidos. Se mantienen las estimaciones, la dedicación real pendiente de aportar y el alcance de las comprobaciones remotas ya registradas.
+El [cierre de entrega](10_bitacora_de_desarrollo.md#cierre-documental-de-la-entrega-final) consolida la aprobación visual de las 34 interfaces, la regresión local ordinaria y con PostgreSQL aislado, la CI de `15708bf` y las comprobaciones acotadas de Production. Esta evidencia actualiza las referencias anteriores a comprobaciones visuales e integraciones locales pendientes en los recorridos incluidos. Se mantienen las estimaciones, la dedicación real pendiente de aportar por incremento y el alcance de las comprobaciones remotas ya registradas.
 
 El 04/12/2026 se completa la [publicación del repositorio en GitHub](10_bitacora_de_desarrollo.md#publicación-del-repositorio-en-github), con los metadatos de presentación y el badge de CI. El cierre de la validación en producción sigue pendiente.
 
 El resultado de I00.1 cubre React/Vite–Express y comunicación técnica local. I00.2 aporta la base PostgreSQL, fixtures SQL reproducibles, evidencia de restricciones, permisos y dos mecanismos de coordinación, y un [procedimiento local con datos mínimos](11_entorno_local.md). Ambos están publicados en `main`, conforme a los commits verificados y a la confirmación del usuario. I00.3 se prepara en dos unidades lógicas de Git: [infraestructura técnica del frontend](06_arquitectura.md#39-preparación-parcial-de-i003-navegación-y-proveedores), con navegación, proveedores y pruebas iniciales, y base visual y componentes de interfaz. La primera está publicada y dispone de comprobaciones automatizadas; la segunda materializa inicialmente los fundamentos descritos en 3.10 de arquitectura y sus verificaciones técnicas se registran en la bitácora. No se atribuye verificación manual al usuario. El cierre de entrega incorpora su aplicación a las interfaces aprobadas y conserva las 5 horas estimadas. No acredita interfaces funcionales completas. I01.1 implementa el listado público con los límites registrados en la [bitácora](10_bitacora_de_desarrollo.md#i011--api-de-listado-público-de-establecimientos); I01.2 incorpora la ficha y sus comprobaciones parciales conforme a su [registro](10_bitacora_de_desarrollo.md#i012--api-de-ficha-individual-con-servicios-validación-y-errores). I01.3 implementa el listado React con los límites de su [registro](10_bitacora_de_desarrollo.md#i013--listado-público-react-de-establecimientos), sin completar IF-02. I01.4 añade la [ficha pública React](10_bitacora_de_desarrollo.md#i014--ficha-pública-react-de-establecimiento), estados y navegación con HTTP real sobre el catálogo activo en jsdom; las variantes controladas no se presentan como datos persistidos. I01.5 verifica el recorrido mediante PostgreSQL independiente y Chrome real conforme a su [registro](10_bitacora_de_desarrollo.md#i015--integración-y-pruebas-del-recorrido-público); la aprobación visual posterior se recoge en el cierre de entrega y se mantienen los límites de accesibilidad y alcance. El alcance implementado de I02 queda verificado y cerrado localmente en I02.6, según la [bitácora](10_bitacora_de_desarrollo.md#i026--verificación-conjunta-y-cierre-local-de-identidad); API-73/I06.4 se incorpora posteriormente; la asignación inicial manual se comunicó posteriormente en desarrollo conforme al registro de integración; se mantienen aplazadas las funciones y datos de otros ámbitos. Se conservan el alcance y las estimaciones iniciales; el aviso histórico de `minimatch` se conserva como antecedente, diferenciado del resultado actual de npm registrado en la bitácora.
 
-Las 5 horas de I00.1 y las 6 de I00.2 expresan esfuerzo estimado por bloque, no dedicación real, plazo de ejecución ni capacidad temporal disponible. Sin dedicación acreditada no se calcula desviación de esfuerzo ni coste real, y no se reconstruyen fechas de sesiones individuales.
+Las 5 horas de I00.1 y las 6 de I00.2 expresan únicamente el esfuerzo estimado por bloque. La duración, la capacidad temporal disponible y la dedicación individual quedan fuera de esas estimaciones. El apartado 8 compara el esfuerzo y calcula la valoración económica de cierre con cifras agregadas.
 
 La preparación posterior de [Sevilla](10_bitacora_de_desarrollo.md#datos-de-demostración--caferacer-sevilla) confirma y carga el primer local aprobado, con su cuenta y seis servicios. Se verifican reversión de la validación, persistencia, segunda ejecución sin duplicados y lectura SQL/HTTP/React con datos reales. La [ampliación de Málaga y Granada](10_bitacora_de_desarrollo.md#datos-de-demostración--catálogo-completo-de-establecimientos) completa el catálogo aprobado sin alterar Sevilla y añade verificaciones del conjunto, publicado en `0e5ef3f`. La integración aislada se verifica posteriormente en I01.5 y la revisión visual se recoge en el cierre de entrega. No se crea un incremento nuevo ni se altera el desglose o se atribuye dedicación real a estas tareas.
 
@@ -350,7 +350,7 @@ El [refinamiento de IF-13–IF-17](10_bitacora_de_desarrollo.md#revisión-del-á
 
 La interdependencia de membresías, créditos y reservas, la concurrencia, la autorización y la infraestructura pueden alterar el esfuerzo previsto. La documentación y el cierre académico también requieren coordinación con la implementación.
 
-Las desviaciones compararán valores y resultados correspondientes al mismo alcance. Se explicarán sus causas cuando se conozcan y se revisarán las estimaciones o prioridades sin modificar por sí solas requisitos, permisos, modelo de datos ni decisiones técnicas confirmadas.
+Las desviaciones se evalúan comparando valores y resultados del mismo alcance. La [comparación de cierre](#82-evaluación-agregada-de-la-dedicación) conserva las estimaciones iniciales como referencia y relaciona la variación agregada con las actividades documentadas. Cualquier ajuste de estimaciones o prioridades mantiene como marco los requisitos, permisos, modelo de datos y decisiones técnicas confirmadas.
 
 Los ajustes editoriales no son desviaciones de ejecución. No se inventarán resultados para completar comparaciones ni se confundirá una previsión con una garantía de cumplimiento.
 
@@ -362,20 +362,96 @@ Las simplificaciones `4c4c370`, `29d1bd2` y `57973bb` reducen los verificadores 
 
 Se conserva el Gantt original y el desglose de B01–B09 e I00–I06 de los apartados 3 y 4. El Gantt representa la secuencia y el solapamiento de los bloques, con I06 transversal. Las horas estimadas no se deducen de la longitud de las barras. El seguimiento del apartado 7 recoge los resultados acreditados. El [cierre de entrega](10_bitacora_de_desarrollo.md#cierre-documental-de-la-entrega-final) documenta la regresión local, la revisión visual y las comprobaciones delimitadas de Production.
 
-### 8.2. Dedicación real agregada y totalización
+### 8.2. Evaluación agregada de la dedicación
 
-No se dispone de dedicación real agregada acreditada. Por tanto, la evaluación final conserva la estimación y no calcula desviaciones horarias ni porcentajes de ejecución a partir de Git. Para incluir un cálculo real en la memoria, el autor debe aportar las horas agregadas por requisito o actividad transversal y el criterio de asignación aplicado, evitando dobles imputaciones. Esta carencia se registra como límite de la evaluación económica del repositorio.
+Las **141 horas de definición y diseño** conservan la estimación original de B01–B09. La dedicación a implementación e integración se reconstruye a partir de los registros de trabajo aportados por el autor, los entregables y las evidencias documentadas. El contraste con Git y la bitácora se limita a las actividades, los entregables y sus resultados. La medición de la dedicación queda fuera del alcance de esas evidencias.
+
+La referencia de la segunda entrega parcial era de **255 horas**, con 141 de definición y diseño y 114 de implementación. La evaluación de cierre incorpora **92 horas adicionales** de implementación, integración y cierre técnico. De ellas, 80 corresponden a la dedicación reconstruida del 19/11/2026 al 03/12/2026 y 12 a la previsión de cierre técnico del 04/12/2026 al 07/12/2026. Las **347 horas** de la evaluación acordada por el autor combinan las 141 horas estimadas de diseño, 194 horas reconstruidas de implementación y 12 horas previstas, pendientes de confirmación antes del depósito.
+
+El cómputo incluye análisis, diseño, implementación, integración, pruebas, corrección de incidencias, documentación técnica y cierre técnico. La elaboración independiente de la memoria académica, la preparación específica del cronograma y la defensa se evalúan por separado, conforme al criterio de la planificación inicial.
+
+La distribución por [requisitos RFTP](03_requisitos_rftp.md#2-resumen-de-requisitos) reconstruye razonadamente la dedicación agregada. Las actividades compartidas sin atribución individual se contabilizan una sola vez como actividades transversales. El reparto tiene alcance agregado y carece del detalle necesario para imputar horas a incrementos, funciones, tareas, pruebas o commits, o para reconstruir cronológicamente las sesiones individuales.
+
+| Requisito o ámbito                          |   Horas |
+| ------------------------------------------- | ------: |
+| R01. Cuenta de usuario y perfil             |    12,0 |
+| R02. Autenticación, autorización y permisos |    12,5 |
+| R03. Membresía CafeRacer                    |     8,5 |
+| R04. Sistema de créditos                    |     9,5 |
+| R05. Franquicia y establecimientos          |    30,0 |
+| R06. Rutas para motos                       |    15,0 |
+| R07. Eventos                                |     7,0 |
+| R08. Salidas organizadas                    |     6,5 |
+| R09. Aparcamiento                           |     8,5 |
+| R10. Sistema de reservas                    |    14,0 |
+| R11. Merchandising                          |     9,0 |
+| R12. Trazabilidad de operaciones            |     8,0 |
+| Actividades transversales                   |    65,5 |
+| **TOTAL IMPLEMENTACIÓN**                    | **206** |
+| Definición y diseño (B01–B09)               |     141 |
+| **TOTAL PROYECTO**                          | **347** |
+
+La dedicación directamente atribuida a R01–R12 suma **140,5 horas**. Las **65,5 horas** de actividades transversales completan las **206 horas** evaluadas de implementación e integración, incluida la previsión de cierre.
+
+La desviación se calcula como la diferencia entre la evaluación final y la previsión inicial. La desviación relativa utiliza como base la previsión inicial de cada ámbito y se expresa con dos decimales.
+
+| Ámbito                       | Previsión inicial | Evaluación final | Desviación | Desviación relativa |
+| ---------------------------- | ----------------: | ---------------: | ---------: | ------------------: |
+| Definición y diseño          |             141 h |            141 h |        0 h |              0,00 % |
+| Implementación e integración |             190 h |            206 h |      +16 h |             +8,42 % |
+| **Total**                    |         **331 h** |        **347 h** |  **+16 h** |         **+4,83 %** |
+
+La diferencia de **0 horas** en definición y diseño resulta de conservar la estimación original de B01–B09. Su dedicación queda sin medición independiente en esta evaluación.
+
+El incremento de implementación e integración se relaciona con el refinamiento de las interfaces, la adaptación responsive y la consolidación de componentes compartidos, documentados en las revisiones del [área personal](10_bitacora_de_desarrollo.md#revisión-del-área-personal-if-13if-17) y de [administración y gestión de establecimientos](10_bitacora_de_desarrollo.md#revisión-de-administración-y-gestión-de-establecimientos). Entre las actividades de cierre también figuran las [pruebas de integración y regresión local](10_bitacora_de_desarrollo.md#cierre-de-la-regresión-local-y-revisión-visual), la [corrección de incidencias](10_bitacora_de_desarrollo.md#corrección-de-notificaciones-al-cerrar-un-modal) y la [preparación técnica de la entrega](10_bitacora_de_desarrollo.md#cierre-documental-de-la-entrega-final). La evidencia permite identificar estas actividades como factores del incremento sin cuantificar su contribución individual.
+
+La desviación global de **+4,83 %** es coherente con una planificación ajustada a la disponibilidad temporal, la priorización del alcance y la dedicación continuada durante el proyecto.
 
 ### 8.3. Presupuesto por requisito
 
-El presupuesto inicial de desarrollo se calcula a **25,00 €/h**. La preparación específica de la memoria y la defensa se evalúa por separado. La infraestructura tampoco se incluye en el coste de desarrollo.
+El presupuesto utiliza la tarifa de referencia de **25,00 €/h** y el alcance de desarrollo definido en 8.2. Expresa una valoración económica estimada del esfuerzo. Los desembolsos efectivos, el precio de venta y los costes de infraestructura quedan fuera de este cálculo.
 
-| Bloque de esfuerzo  | Horas estimadas | Coste estimado |
-| ------------------- | --------------: | -------------: |
-| Definición y diseño |             141 |     3.525,00 € |
-| Implementación      |             190 |     4.750,00 € |
-| Total               |             331 |     8.275,00 € |
+El presupuesto inicial se obtiene de las estimaciones de B01–B09 e I00–I06.
 
-El [RFTP](03_requisitos_rftp.md#5-seguimiento-de-implementación) permite vincular requisitos con entregables y evidencias. Los bloques de planificación agrupan varios requisitos y actividades transversales. Sin un reparto horario acreditado, no se asigna un coste a cada requisito ni se presenta el presupuesto estimado como gasto real.
+| Ámbito                       |   Horas |          Coste |
+| ---------------------------- | ------: | -------------: |
+| Definición y diseño          |     141 |     3.525,00 € |
+| Implementación e integración |     190 |     4.750,00 € |
+| **TOTAL**                    | **331** | **8.275,00 €** |
+
+La valoración final aplica la misma tarifa a las horas de la evaluación de cierre, incluida la previsión pendiente de confirmación.
+
+| Ámbito                       |   Horas |          Coste |
+| ---------------------------- | ------: | -------------: |
+| Definición y diseño          |     141 |     3.525,00 € |
+| Implementación e integración |     206 |     5.150,00 € |
+| **TOTAL**                    | **347** | **8.675,00 €** |
+
+El incremento respecto al presupuesto inicial es de **400,00 €**, equivalente al **4,83 %** de los 8.275,00 € previstos.
+
+El [seguimiento del RFTP](03_requisitos_rftp.md#5-seguimiento-de-implementación) permite vincular los requisitos con sus entregables y evidencias. El coste de implementación e integración por requisito se calcula con el reparto de horas del apartado 8.2.
+
+- El coste directo resulta de multiplicar las horas atribuidas al requisito por **25,00 €/h**.
+- El coste transversal asignado resulta de multiplicar los **1.637,50 €** correspondientes a las 65,5 horas compartidas por la proporción entre las horas directas del requisito y las **140,5 horas** directas totales.
+- El redondeo individual de las cuotas transversales a céntimos produce un exceso de **0,01 €**. El reparto aprobado descuenta ese céntimo de la cuota de R02 para que la suma coincida con el coste transversal total.
+- El coste total de cada requisito suma su coste directo y su cuota transversal ajustada.
+
+| Requisito                                   |  Coste directo | Coste transversal |    Coste total |
+| ------------------------------------------- | -------------: | ----------------: | -------------: |
+| R01. Cuenta de usuario y perfil             |       300,00 € |          139,86 € |       439,86 € |
+| R02. Autenticación, autorización y permisos |       312,50 € |          145,68 € |       458,18 € |
+| R03. Membresía CafeRacer                    |       212,50 € |           99,07 € |       311,57 € |
+| R04. Sistema de créditos                    |       237,50 € |          110,72 € |       348,22 € |
+| R05. Franquicia y establecimientos          |       750,00 € |          349,64 € |     1.099,64 € |
+| R06. Rutas para motos                       |       375,00 € |          174,82 € |       549,82 € |
+| R07. Eventos                                |       175,00 € |           81,58 € |       256,58 € |
+| R08. Salidas organizadas                    |       162,50 € |           75,76 € |       238,26 € |
+| R09. Aparcamiento                           |       212,50 € |           99,07 € |       311,57 € |
+| R10. Sistema de reservas                    |       350,00 € |          163,17 € |       513,17 € |
+| R11. Merchandising                          |       225,00 € |          104,89 € |       329,89 € |
+| R12. Trazabilidad de operaciones            |       200,00 € |           93,24 € |       293,24 € |
+| **TOTAL IMPLEMENTACIÓN**                    | **3.512,50 €** |    **1.637,50 €** | **5.150,00 €** |
+
+Los **5.150,00 €** corresponden exclusivamente a implementación e integración e incluyen el coste transversal ya distribuido entre los requisitos. La valoración total del desarrollo asciende a **8.675,00 €** al añadir los **3.525,00 €** de definición y diseño.
 
 La primera etapa de I02 prepara parcialmente I02.2 antes de implementar el registro: aporta infraestructura de sesiones y CSRF, sin declarar autenticación funcional ni modificar el desglose inicial de I02.1–I02.6. Sus resultados y límites se mantienen en la [bitácora](10_bitacora_de_desarrollo.md#i02--primera-etapa-infraestructura-de-sesiones-y-csrf); las 24 horas de I02 y las cinco de I02.2 siguen siendo estimaciones, no dedicación real.
