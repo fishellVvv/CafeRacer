@@ -2,7 +2,7 @@
 
 ## Estado del documento
 
-**Estado:** DISEÑO PREVIO APROBADO — INVENTARIO IF-01–IF-34 — IMPLEMENTACIÓN VERIFICADA POR INCREMENTOS. REVISIÓN VISUAL Y ACCESIBILIDAD GLOBAL PENDIENTES.
+**Estado:** DISEÑO PREVIO APROBADO — INVENTARIO IF-01–IF-34 — IMPLEMENTACIÓN VERIFICADA POR INCREMENTOS. REVISIÓN VISUAL DE LAS 34 INTERFACES APROBADA. EVALUACIÓN COMPLETA DE ACCESIBILIDAD NO ACREDITADA.
 
 Este documento define progresivamente la navegación, organización funcional, interfaces y sistema visual de CafeRacer.
 
@@ -632,7 +632,7 @@ La comprobación de sesión, su ausencia o expiración, la cuenta desactivada, e
 
 ## 6. Layouts y navegación compartida
 
-**Estado:** L-01–L-06 CONFIRMADAS Y DOCUMENTADAS — LAYOUTS PÚBLICOS Y PRIVADOS EN USO. REVISIÓN VISUAL GLOBAL PENDIENTE.
+**Estado:** L-01–L-06 CONFIRMADAS Y DOCUMENTADAS — LAYOUTS PÚBLICOS Y PRIVADOS EN USO. REVISIÓN VISUAL APROBADA EN EL CIERRE DE ENTREGA.
 
 Se define la estructura común de las áreas, coherente con las interfaces y rutas de 3 y 4. Según [AT-13, AT-14 y AT-15](06_arquitectura.md#34-at-13--renderizado-y-enrutamiento-del-frontend), se utilizarán React Router Data Mode, rutas anidadas, organización por funcionalidades y elementos reutilizables; la migración a `createBrowserRouter` y `RouterProvider` está implementada y verificada localmente. Estas decisiones no fijan todavía carpetas, nombres o inventario definitivo de componentes React, endpoints ni rutas adicionales.
 
@@ -845,7 +845,7 @@ Los semánticos `image-placeholder`, `divider`, `icon-muted`, `border-emphasis` 
 
 **Excepción pendiente — `color/icon-outline`:** Figma registra negro `#000000` en `VariableID:48:2`, con alcance `STROKE_COLOR` y sin descripción. No se encuentran vínculos directos a esa variable en las tres páginas consultadas, por lo que no se acredita su pertenencia a un recurso gráfico específico ni se generaliza su uso. Se conserva documentada y se excluye del CSS semántico del tema oscuro hasta aclarar el contexto; no se crea un primitivo negro ni se sustituye por otro color.
 
-Las medidas de tarjetas son referencias históricas, no tamaños obligatorios para todas las anchuras. Los componentes decidirán su aplicación responsive cuando se implementen. La disponibilidad de fundamentos todavía no consumidos es intencionada; no obliga a crear componentes ni nuevas abstracciones. `StatusBadge neutral`, la adopción de Lucide y la revisión visual siguen pendientes en sus apartados correspondientes.
+Las medidas de tarjetas son referencias históricas, no tamaños obligatorios para todas las anchuras. Los componentes decidirán su aplicación responsive cuando se implementen. La disponibilidad de fundamentos todavía no consumidos es intencionada; no obliga a crear componentes ni nuevas abstracciones. `StatusBadge neutral` y Lucide se mantienen como referencias de diseño.
 
 ### 7.6. Catálogo inicial de componentes conceptuales
 
@@ -952,7 +952,7 @@ La escala orienta el uso y no constituye una restricción absoluta para casos es
 
 ## 8. Diseño funcional de las pantallas
 
-**Estado:** OCHO FAMILIAS CON DISEÑO VISUAL REPRESENTATIVO ELABORADO — P-01–P-04 REGISTRADAS — PANTALLAS IMPLEMENTADAS POR INCREMENTOS. REVISIÓN VISUAL GLOBAL PENDIENTE.
+**Estado:** OCHO FAMILIAS CON DISEÑO VISUAL REPRESENTATIVO ELABORADO — P-01–P-04 REGISTRADAS — PANTALLAS IMPLEMENTADAS POR INCREMENTOS. REVISIÓN VISUAL APROBADA EN EL CIERRE DE ENTREGA.
 
 Las familias agrupan patrones reutilizables para IF-01–IF-34; no equivalen a ocho pantallas únicas ni fijan el número final de páginas. Se aplican L-01–L-06 y V-01–V-05. El inventario del apartado 3 mantiene la trazabilidad exacta con [RFTP](03_requisitos_rftp.md#3-requisitos-rftp) y [casos de uso](04_casos_de_uso.md#5-especificación-detallada-de-casos-de-uso); aquí se concretan presentación, agrupaciones y relaciones sin repetir todas sus reglas.
 
@@ -1112,7 +1112,7 @@ La revisión comprueba el saldo conocido, la disponibilidad y las reservas confi
 
 **IF-23 · Gestión de bloques:** el listado ocupa el contenido disponible e incluye también los históricos, con una fila compartida con los próximos bloques de IF-33 y el indicador de ocupación reutilizable. Los filtros combinables de estado y periodo se aplican en frontend al listado completo, conservan su orden y distinguen próximos, en curso y finalizados según los instantes de inicio y fin; no modifican el contrato de consulta. La acción «Crear nuevo» se sitúa junto a los filtros. Las filas abren el mismo modal de detalle sin abandonar su pantalla; la creación también se realiza en un modal. El formulario compartido muestra errores después del primer intento de guardado y cierra el modal con una notificación al guardar; los errores y resultados inciertos conservan la recuperación contextual. Los bloques cancelados o finalizados desde `endsAt` se muestran como solo lectura, sin acciones de guardar o cancelar. Un conflicto durante el guardado requiere consultar el estado actualizado; los controles no sustituyen la comprobación del servidor. El diseño de escritorio y móvil está aprobado por el autor; las verificaciones técnicas pendientes se registran en la [bitácora](10_bitacora_de_desarrollo.md#protección-de-bloques-de-aparcamiento-finalizados).
 
-**IF-24 · Reservas y participantes:** el listado presenta filas compactas accesibles y paginación en servidor. Los selectores dependientes aplican automáticamente el tipo y el recurso del establecimiento; mientras no exista una selección completa se consulta el listado general. Los eventos y salidas se recuperan recorriendo sus páginas y los bloques incluyen históricos y cancelados. El detalle se abre en una ventana modal y la cancelación administrativa, cuando está permitida, requiere una segunda confirmación con el reintegro histórico y motivo opcional. Se conservan la protección ante envíos duplicados y la consulta de resultados inciertos. El autor aprueba el diseño; las comprobaciones comunicadas y la integración PostgreSQL pendiente se detallan en la [bitácora](10_bitacora_de_desarrollo.md#revisión-de-if-24--reservas-y-participantes).
+**IF-24 · Reservas y participantes:** el listado presenta filas compactas accesibles y paginación en servidor. Los selectores dependientes aplican automáticamente el tipo y el recurso del establecimiento; mientras no exista una selección completa se consulta el listado general. Los eventos y salidas se recuperan recorriendo sus páginas y los bloques incluyen históricos y cancelados. El detalle se abre en una ventana modal y la cancelación administrativa, cuando está permitida, requiere una segunda confirmación con el reintegro histórico y motivo opcional. Se conservan la protección ante envíos duplicados y la consulta de resultados inciertos. El autor aprueba el diseño; el refinamiento se documenta en la [bitácora](10_bitacora_de_desarrollo.md#revisión-de-if-24--reservas-y-participantes) y el recorrido adaptado forma parte de la regresión local con PostgreSQL.
 
 **Refinamiento aprobado de IF-25 y galerías:** IF-25 presenta saldo e historial promocional y utiliza diálogos para preparar y confirmar la transferencia autorizada, conservando la identificación exacta y la recuperación de resultados inciertos. IF-22 utiliza el recorrido compartido de solo lectura cuando no existe permiso de edición. El editor compartido de imágenes para establecimientos, actividades, rutas y merchandising utiliza un borrador local con selección múltiple, orden, principal y confirmación de desvinculación; sustituye el guardado inmediato por una composición conjunta. Los detalles de recuperación y la evidencia pendiente se recogen en la [bitácora](10_bitacora_de_desarrollo.md#refinamiento-de-gestión-y-editor-de-galerías).
 
@@ -1254,7 +1254,7 @@ Tras errores de validación se conservarán razonablemente los valores que sea a
 
 ### 9.3. Comprobación prevista de RD-01 y AC-01
 
-**Estado de las comprobaciones:** I01.5 acredita comprobaciones puntuales en Chrome. La revisión detallada del conjunto de interfaces permanece pendiente.
+**Estado de las comprobaciones:** I01.5 acredita comprobaciones puntuales en Chrome. La aprobación visual posterior de las 34 interfaces se registra en el cierre de entrega.
 
 | Método previsto | Aspectos que deberá comprobar |
 | --- | --- |
@@ -1346,7 +1346,7 @@ Los diálogos deberán tener nombre comprensible, foco inicial adecuado, recorri
 
 Una consulta fallida podrá ofrecer reintento cuando sea seguro, sin convertirlo en reenvío de una operación de negocio. Las mutaciones sensibles no se reintentarán automáticamente sin garantías adecuadas de idempotencia, conforme a AT-14 y [AT-21](06_arquitectura.md#54-at-21--transacciones-concurrencia-e-idempotencia).
 
-Si se pierde la respuesta de una reserva, transferencia, ajuste o confirmación, no se asumirá que no hubo efectos. Se consultará el estado persistido autorizado antes de decidir si puede repetirse con seguridad. Una consulta de historial o un nuevo identificador de transferencia no garantizan por sí solos reconocer una operación anterior; los contratos para duplicados y resultados ambiguos están definidos en el documento 09, conforme a AT-21; su integración y verificación siguen pendientes.
+Si se pierde la respuesta de una reserva, transferencia, ajuste o confirmación, no se asumirá que no hubo efectos. Se consultará el estado persistido autorizado antes de decidir si puede repetirse con seguridad. Una consulta de historial o un nuevo identificador de transferencia no garantizan por sí solos reconocer una operación anterior; los contratos para duplicados y resultados ambiguos están definidos en el documento 09, conforme a AT-21; el seguimiento distingue los recorridos implementados y verificados localmente de la verificación integral en Production.
 
 La recuperación de sesión o de protección CSRF respetará AT-09 y AT-19, sin exponer tokens ni repetir indiscriminadamente operaciones sensibles. Se informará del estado conocido y de la continuación segura disponible. Mientras no pueda determinarse el resultado, no se presentará una confirmación de éxito ni se promoverá un reenvío que pueda duplicar efectos.
 
@@ -1356,7 +1356,7 @@ Los patrones se presentarán mediante mensajes de formulario, avisos contextuale
 
 EI-01 conecta los patrones de P-01–P-04 y los recorridos del apartado 5 con las condiciones de R02, R03, R04 y R07–R12 y sus casos de uso ya inventariados. El bloqueo de un botón o un mensaje de confirmación no sustituye validación, autorización, capacidad, saldo, protección de reservas, devolución única ni consistencia transaccional en el backend.
 
-Quedan definidos documentalmente el tratamiento general de estados, las confirmaciones selectivas y los criterios de continuación. Las maquetas y la biblioteca aportan referencias visuales. Los cierres locales delimitan las pruebas de estados, errores, sesiones, caché y recuperación en los recorridos implementados. Permanecen pendientes la comprobación transversal del foco, los anuncios accesibles y los ajustes visuales.
+Quedan definidos documentalmente el tratamiento general de estados, las confirmaciones selectivas y los criterios de continuación. Las maquetas y la biblioteca aportan referencias visuales. Los cierres locales delimitan las pruebas de estados, errores, sesiones, caché y recuperación en los recorridos implementados. La aprobación visual abarca las 34 interfaces. El foco y los anuncios accesibles se han comprobado en recorridos concretos y sigue sin acreditarse una evaluación transversal.
 
 ## 11. Diagramas, diseño visual y seguimiento
 
@@ -1432,7 +1432,7 @@ La memoria académica podrá incorporar una selección legible de estas maquetas
 
 N-01–N-05 se registran como decisiones confirmadas en [4.1](#41-criterios-y-arquitectura-de-navegación). Se mantienen los identificadores numéricos basados en PK `BIGINT`. P-03 revisa N-03 y L-04 para entrar a IF-33 en la base del establecimiento y N-04 y L-05 para mostrar IF-34 en `/admin`, conservando las secciones `informacion` y `/admin/establecimientos` y actualizando REC-08–REC-10. La exclusión anterior de dashboards y las entradas que fijaba quedan sustituidas por esta decisión expresa, sin nuevos requisitos, casos de uso ni entidades.
 
-V-01–V-05 se documentan en 7: dirección de garaje urbano, conservación de las cuatro paletas y tokens semánticos de Figma, colores sólidos con las excepciones fotográficas de 7.2, tema oscuro sin selector, selección y escalas de Antonio y Manrope para implementación y sistema de tokens y componentes. Las concreciones de controles y estados de 7.8, el estilo y la escala de iconografía de 7.9 y las dimensiones y criterios responsive de RD-01 quedan aprobados documentalmente y pendientes de implementación y verificación; Lucide permanece como biblioteca propuesta. Se conserva la referencia tipográfica histórica de Figma en 7.4.1, diferenciada de la selección vigente de 7.4.2. P-01–P-04 se registran en 8: aceptación inicial de ocho familias, fichas compartidas, dos dashboards y filtro de tipo en Agenda. La colección de 11.2 acredita diseño visual elaborado, revisado y aprobado; sus referencias y estados no acreditan implementación ni pruebas de interacción.
+V-01–V-05 se documentan en 7: dirección de garaje urbano, conservación de las cuatro paletas y tokens semánticos de Figma, colores sólidos con las excepciones fotográficas de 7.2, tema oscuro sin selector, selección y escalas de Antonio y Manrope para implementación y sistema de tokens y componentes. Las concreciones de controles y estados de 7.8, el estilo y la escala de iconografía de 7.9 y las dimensiones y criterios responsive de RD-01 se aprobaron en el diseño previo. La entrega incorpora su aplicación a las interfaces y conserva Lucide como biblioteca propuesta. Se conserva la referencia tipográfica histórica de Figma en 7.4.1, diferenciada de la selección vigente de 7.4.2. P-01–P-04 se registran en 8: aceptación inicial de ocho familias, fichas compartidas, dos dashboards y filtro de tipo en Agenda. La colección de 11.2 acredita diseño visual elaborado, revisado y aprobado; sus referencias y estados no acreditan implementación ni pruebas de interacción.
 
 Los apartados 9 y 10 quedan definidos documentalmente mediante RD-01, AC-01 y EI-01. El estado general se distingue de sus concreciones y verificaciones:
 
@@ -1448,14 +1448,9 @@ Los apartados 9 y 10 quedan definidos documentalmente mediante RD-01, AC-01 y EI
 | Accesibilidad | [AC-01](#92-ac-01--accesibilidad) | WCAG 2.2 AA como objetivo y comprobación prevista, sin conformidad acreditada. |
 | Estados | [EI-01](#101-ei-01--criterios-comunes-y-responsabilidades) | Tratamiento común y confirmaciones selectivas definidos. |
 
-Permanecen pendientes:
+En la entrega, el autor ha aprobado visualmente las 34 interfaces y la [regresión local](10_bitacora_de_desarrollo.md#cierre-documental-de-la-entrega-final) incluye recorridos adaptados al diseño definitivo. La revisión visual y los recorridos verificados conservan los límites propios de cada comprobación. Quedan fuera una evaluación completa de accesibilidad y responsive, la verificación transversal de seguridad y la validación integral en Production. Lucide permanece como referencia de diseño.
 
-- Verificación de carga visual, sustitución y rendimiento de las fuentes locales incorporadas en I00.3; aplicación de la base CSS a componentes y pantallas; recursos gráficos y recurso del logotipo definitivos, selección concreta de iconos y adopción técnica de Lucide como biblioteca propuesta; correspondencia cromática de `StatusBadge` neutral y materialización de estados e interacciones.
-- Verificación visual de las escalas CSS y de la interpolación inicial de `clamp()` documentada en arquitectura, breakpoints y adaptación responsive, incluidos objetivos táctiles, uso concreto de Container Queries y comportamiento móvil y accesible de notificaciones; comprobación de contraste, ampliación, movimiento reducido y estabilidad visual en navegador. Cualquier cambio de valores aprobados requerirá revisión previa.
-- Revisión de las rutas secundarias y de la navegación entre espacios en los contextos aún sin comprobar. I06.3 incorpora las entradas de gestión y administración.
-- Verificación transversal de seguridad, responsive y accesibilidad de las interfaces. El diseño de los resúmenes IF-33 e IF-34 y del área personal se ha refinado y aprobado en las iteraciones indicadas; permanecen pendientes las comprobaciones visuales y accesibles restantes de IF-32 e IF-33 y la revisión individual de los aspectos no aprobados de IF-19–IF-25.
-
-El 01/11/2026 queda cerrado el diseño previo de navegación e interfaces, con ambos mapas y el diseño visual representativo revisados y aprobados por el autor. Los pendientes anteriores corresponden a su implementación y comprobación. No declara conformidad WCAG ni funcionalidades implementadas o verificadas.
+El 01/11/2026 queda cerrado el diseño previo de navegación e interfaces, con ambos mapas y el diseño visual representativo revisados y aprobados por el autor. Ese hito acredita la aprobación del diseño previo. El estado implementado y verificado se recoge en los apartados de seguimiento y no se declara conformidad WCAG.
 
 Registrar las relaciones con los requisitos, casos de uso y decisiones técnicas afectadas cuando corresponda.
 

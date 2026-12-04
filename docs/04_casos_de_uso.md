@@ -8,7 +8,7 @@ Este documento identifica y describe los casos de uso de CafeRacer, estableciend
 
 Su finalidad es servir como referencia funcional durante el diseño, la implementación y las pruebas, así como proporcionar una base contrastada para elaborar los diagramas y el apartado correspondiente de la memoria académica del TFG.
 
-El documento se mantendrá actualizado durante el desarrollo, conservando la coherencia con los requisitos y las decisiones confirmadas durante el proyecto.
+Las fichas conservan los resultados específicos de cada recorrido y distinguen los escenarios previstos de los ejecutados. El [cierre de entrega](10_bitacora_de_desarrollo.md#cierre-documental-de-la-entrega-final) consolida la regresión local y la revisión visual, con comprobaciones productivas de alcance limitado.
 
 ---
 
@@ -90,7 +90,7 @@ Los siguientes comportamientos se integrarán en los casos de uso correspondient
 
 Las operaciones automáticas sin interacción directa de un actor se documentarán dentro de los requisitos y comportamientos funcionales que las originan.
 
-### 2.5 Diseño documental completado y aspectos pendientes de implementación
+### 2.5 Diseño documental y evidencia de implementación
 
 Las especificaciones podrán identificar entidades conceptuales y recursos implicados cuando estén definidos funcionalmente.
 
@@ -268,7 +268,7 @@ La documentación evitará reproducir innecesariamente las tareas y pruebas que 
 
 ### CU-01 · Consultar información de la franquicia y establecimientos
 
-**Estado:** PARCIAL — PORTADA ESTÁTICA I03.1 Y CONSULTA PÚBLICA I01 IMPLEMENTADAS Y VERIFICADAS LOCALMENTE; RECURSOS GRÁFICOS Y REVISIÓN GLOBAL PENDIENTES
+**Estado:** PARCIAL — PORTADA Y CONSULTA PÚBLICA IMPLEMENTADAS Y VERIFICADAS LOCALMENTE; REVISIÓN VISUAL INCLUIDA EN EL CIERRE DE ENTREGA
 
 | Campo                   | Descripción                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------- |
@@ -519,7 +519,7 @@ Se identifican las siguientes interfaces a nivel funcional:
 
 ### CU-03 · Consultar catálogo y fichas de rutas
 
-**Estado:** IMPLEMENTACIÓN LOCAL PARCIAL — CONSULTAS E IF-04/IF-05 VERIFICADAS — GALERÍAS INCORPORADAS EN I06.1. REVISIÓN GLOBAL PENDIENTE.
+**Estado:** IMPLEMENTACIÓN LOCAL PARCIAL — CONSULTAS E IF-04/IF-05 VERIFICADAS — GALERÍAS INCORPORADAS EN I06.1. VERIFICACIÓN INTEGRAL EN PRODUCTION NO ACREDITADA.
 
 | Campo                   | Descripción                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------- |
@@ -603,7 +603,7 @@ Las [consultas públicas API-162–API-167](api/b06_rutas_y_archivos_gpx.md#esta
 
 ### CU-04 · Consultar eventos y salidas organizadas
 
-**Estado:** CONSULTA PÚBLICA IMPLEMENTADA Y VERIFICADA LOCALMENTE — GALERÍAS INCORPORADAS EN I06.1. REVISIÓN GLOBAL PENDIENTE.
+**Estado:** CONSULTA PÚBLICA IMPLEMENTADA Y VERIFICADA LOCALMENTE — GALERÍAS INCORPORADAS EN I06.1. VERIFICACIÓN INTEGRAL EN PRODUCTION NO ACREDITADA.
 
 | Campo                   | Descripción                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------- |
@@ -686,7 +686,7 @@ Las [consultas API-187–API-189](api/b07_eventos_y_salidas_organizadas.md#estad
 
 ### CU-05 · Consultar catálogo de merchandising
 
-**Estado:** CONSULTAS E INTERFACES IMPLEMENTADAS Y VERIFICADAS LOCALMENTE — GALERÍAS INCORPORADAS EN I06.1. REVISIÓN GLOBAL PENDIENTE.
+**Estado:** CONSULTAS E INTERFACES IMPLEMENTADAS Y VERIFICADAS LOCALMENTE — GALERÍAS INCORPORADAS EN I06.1. VERIFICACIÓN INTEGRAL EN PRODUCTION NO ACREDITADA.
 
 | Campo                   | Descripción                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------- |
@@ -1674,7 +1674,7 @@ Se requerirá una operación protegida que compruebe la identidad, vigencia de m
 
 ### CU-16 · Gestionar información operativa del establecimiento
 
-**Estado:** IMPLEMENTACIÓN LOCAL DE INFORMACIÓN OPERATIVA Y SERVICIOS VERIFICADA — GALERÍAS INCORPORADAS EN I06.1. REVISIÓN GLOBAL PENDIENTE.
+**Estado:** IMPLEMENTACIÓN LOCAL DE INFORMACIÓN OPERATIVA Y SERVICIOS VERIFICADA — GALERÍAS INCORPORADAS EN I06.1. VERIFICACIÓN INTEGRAL EN PRODUCTION NO ACREDITADA.
 
 API-151–API-153 e IF-19 están implementadas localmente; el [cierre de I03.5](10_bitacora_de_desarrollo.md#i035--cierre-local-de-gestión-de-establecimientos-y-servicios) delimita permisos, pruebas y dependencias de imágenes.
 

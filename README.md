@@ -159,7 +159,7 @@ El desarrollo incorpora pruebas automatizadas, validaciones de seguridad, compro
 
 La regresión local se completó sin fallos, junto con la compilación de producción y las comprobaciones de limpieza y privilegios de la base de datos aislada.
 
-Los totales contabilizan ejecuciones de pruebas y pueden incluir casos comunes a distintas baterías. La validación integral del entorno de producción permanece pendiente.
+Los totales contabilizan ejecuciones de pruebas y pueden incluir casos comunes a distintas baterías. GitHub Actions completó correctamente la CI ordinaria de `15708bf`. El autor verificó el inicio de sesión en el dominio definitivo y comprobó por lectura las cinco migraciones y los permisos de las columnas de miniatura en Neon Production. La validación integral del entorno de producción permanece pendiente. El [cierre de entrega](./docs/10_bitacora_de_desarrollo.md#cierre-documental-de-la-entrega-final) delimita esas evidencias.
 
 Consulta la [bitácora de desarrollo](./docs/10_bitacora_de_desarrollo.md) y las [ejecuciones de integración continua](https://github.com/fishellVvv/CafeRacer/actions) para conocer el alcance y los resultados de las verificaciones.
 

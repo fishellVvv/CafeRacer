@@ -6,7 +6,7 @@
 
 Los modelos conceptual y lógico-relacional están documentados y revisados. La especificación física vigente comprende 23 tablas, 210 columnas y 51 relaciones. La revisión formal de normalización y dependencias funcionales se recoge en 4.5, incluida la excepción controlada a 3FN de `membership_requests`. El dictamen documental de integridad se recoge en 6.
 
-El diseño documental está cerrado. La migración inicial y la política SQL separada se han aplicado en `caferacer_test` y `caferacer_dev`, con comprobación del catálogo y de los permisos efectivos. En pruebas se han ejecutado restricciones, reversión y reconstrucción y una validación focalizada de coordinación concurrente. La [bitácora de I00.2](10_bitacora_de_desarrollo.md#i002--materialización-y-validación-local) recoge esos resultados; los servicios implementados posteriormente se delimitan en el [seguimiento](08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación). La [materialización de Neon](10_bitacora_de_desarrollo.md#i065--materialización-de-postgresql-en-neon) acredita la instalación de `btree_gist` 1.8 y la verificación del catálogo remoto, sin pruebas exhaustivas de comportamiento de todas las restricciones. En el [cierre técnico de I06.5](10_bitacora_de_desarrollo.md#i065--preparación-del-cierre-técnico) se verificaron cuatro migraciones aplicadas y ninguna pendiente en Neon Production. El protocolo global de concurrencia y el rendimiento conservan los límites de 5.6.
+El diseño documental está cerrado. La migración inicial y la política SQL separada se han aplicado en `caferacer_test` y `caferacer_dev`, con comprobación del catálogo y de los permisos efectivos. En pruebas se han ejecutado restricciones, reversión y reconstrucción y una validación focalizada de coordinación concurrente. La [bitácora de I00.2](10_bitacora_de_desarrollo.md#i002--materialización-y-validación-local) recoge esos resultados; los servicios implementados posteriormente se delimitan en el [seguimiento](08_planificacion_y_seguimiento.md#721-seguimiento-de-implementación). La [materialización de Neon](10_bitacora_de_desarrollo.md#i065--materialización-de-postgresql-en-neon) acredita la instalación de `btree_gist` 1.8 y la verificación del catálogo remoto, sin pruebas exhaustivas de comportamiento de todas las restricciones. En el [cierre técnico de I06.5](10_bitacora_de_desarrollo.md#i065--preparación-del-cierre-técnico) se verificaron cuatro migraciones aplicadas y ninguna pendiente en Neon Production. El 04/12/2026 se verificaron las cinco migraciones de Neon Production y los permisos efectivos de `caferacer_app` sobre las columnas de miniatura de `files`, según el [cierre de entrega](10_bitacora_de_desarrollo.md#cierre-documental-de-la-entrega-final). El protocolo global de concurrencia y el rendimiento conservan los límites de 5.6.
 
 El modelo deberá representar los requisitos funcionales y las reglas de negocio ya establecidos, manteniendo la integridad de la información, la conservación de los históricos y las restricciones de acceso correspondientes.
 
@@ -1962,16 +1962,16 @@ La categoría pertenecerá a ropa, accesorios, complementos u otros. Un precio i
 
 Conserva los metadatos comunes de imágenes y GPX, conforme a D05.
 
-| Campo o campos                         | Tipo lógico                         | Carácter | Finalidad y relación                                             |
-| -------------------------------------- | ----------------------------------- | -------- | ---------------------------------------------------------------- |
-| `fil_id`                               | BIGINT GENERATED ALWAYS AS IDENTITY | O · PK   | Identificación estable del archivo                               |
-| `fil_file_kind`, `fil_storage_locator` | TEXT                                | O        | Distinción entre imagen y GPX y referencia al recurso almacenado |
-| `fil_original_name`, `fil_mime_type`   | TEXT                                | O        | Metadatos de identificación y validación                         |
-| `fil_size_bytes`                       | BIGINT                              | O        | Metadatos de identificación y validación                         |
-| `fil_width`, `fil_height`              | INTEGER                             | Opcional | Dimensiones de imágenes cuando sean necesarias                   |
-| `fil_thumbnail_storage_locator` | TEXT | Opcional | Localizador privado de la miniatura WebP |
-| `fil_thumbnail_size_bytes` | BIGINT | Opcional | Tamaño de la miniatura |
-| `fil_thumbnail_width`, `fil_thumbnail_height` | INTEGER | Opcional | Dimensiones de la miniatura |
+| Campo o campos                                | Tipo lógico                         | Carácter | Finalidad y relación                                             |
+| --------------------------------------------- | ----------------------------------- | -------- | ---------------------------------------------------------------- |
+| `fil_id`                                      | BIGINT GENERATED ALWAYS AS IDENTITY | O · PK   | Identificación estable del archivo                               |
+| `fil_file_kind`, `fil_storage_locator`        | TEXT                                | O        | Distinción entre imagen y GPX y referencia al recurso almacenado |
+| `fil_original_name`, `fil_mime_type`          | TEXT                                | O        | Metadatos de identificación y validación                         |
+| `fil_size_bytes`                              | BIGINT                              | O        | Metadatos de identificación y validación                         |
+| `fil_width`, `fil_height`                     | INTEGER                             | Opcional | Dimensiones de imágenes cuando sean necesarias                   |
+| `fil_thumbnail_storage_locator`               | TEXT                                | Opcional | Localizador privado de la miniatura WebP                         |
+| `fil_thumbnail_size_bytes`                    | BIGINT                              | Opcional | Tamaño de la miniatura                                           |
+| `fil_thumbnail_width`, `fil_thumbnail_height` | INTEGER                             | Opcional | Dimensiones de la miniatura                                      |
 
 Los tipos y validaciones se detallan en 5.1.17 y 5.3.15. Para imágenes nuevas, los campos principales describen la variante grande. Las dos variantes comparten `fil_id` y las mismas asociaciones. API-B11 define los formatos de entrada y salida y [AT-10](06_arquitectura.md#71-at-10--almacenamiento-privado-mediante-vercel-blob) establece la entrega desde el almacén privado.
 
@@ -2569,17 +2569,17 @@ Todos los textos informados deberán contener caracteres no blancos. La omisión
 
 #### 5.1.17. `files`
 
-| Columnas de 4.1.17                   | Concreción física confirmada                                                                          |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `fil_id`                             | PK identity, no nula                                                                                  |
-| `fil_file_kind`                      | `TEXT NOT NULL`, dominio `image`/`gpx`                                                                |
-| `fil_storage_locator`                | `TEXT NOT NULL UNIQUE`, identificador interno, opaco y no blanco; nunca URL pública de acceso directo |
-| `fil_original_name`, `fil_mime_type` | `TEXT NOT NULL`, no blancos; metadatos registrados por el backend                                     |
-| `fil_size_bytes`                     | `BIGINT NOT NULL`, mayor o igual a cero                                                               |
-| `fil_width`, `fil_height`            | `INTEGER` anulable, cada dimensión informada mayor que cero                                           |
-| `fil_thumbnail_storage_locator` | `TEXT` anulable y único cuando se informa |
-| `fil_thumbnail_size_bytes` | `BIGINT` anulable, de 1 a 4 194 304 bytes cuando se informa |
-| `fil_thumbnail_width`, `fil_thumbnail_height` | `INTEGER` anulables, de 1 a 640 px cuando se informan |
+| Columnas de 4.1.17                            | Concreción física confirmada                                                                          |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `fil_id`                                      | PK identity, no nula                                                                                  |
+| `fil_file_kind`                               | `TEXT NOT NULL`, dominio `image`/`gpx`                                                                |
+| `fil_storage_locator`                         | `TEXT NOT NULL UNIQUE`, identificador interno, opaco y no blanco; nunca URL pública de acceso directo |
+| `fil_original_name`, `fil_mime_type`          | `TEXT NOT NULL`, no blancos; metadatos registrados por el backend                                     |
+| `fil_size_bytes`                              | `BIGINT NOT NULL`, mayor o igual a cero                                                               |
+| `fil_width`, `fil_height`                     | `INTEGER` anulable, cada dimensión informada mayor que cero                                           |
+| `fil_thumbnail_storage_locator`               | `TEXT` anulable y único cuando se informa                                                             |
+| `fil_thumbnail_size_bytes`                    | `BIGINT` anulable, de 1 a 4 194 304 bytes cuando se informa                                           |
+| `fil_thumbnail_width`, `fil_thumbnail_height` | `INTEGER` anulables, de 1 a 640 px cuando se informan                                                 |
 
 Los cuatro campos de miniatura son todos nulos para imágenes anteriores y GPX, o todos informados para imágenes optimizadas. En las filas optimizadas, `fil_mime_type` es `image/webp`, el tamaño principal está entre 1 y 4 194 304 bytes y sus dos dimensiones están entre 1 y 1920 px. Los localizadores de la pareja comparten un prefijo generado por el backend y usan sufijos distintos para cada variante. PostgreSQL comprueba consistencia de la fila y el backend valida los bytes. Los formatos y los límites de carga están definidos en [API-B11](api/b11_archivos_e_imagenes.md).
 
@@ -3062,11 +3062,11 @@ I02 implementa las sesiones de servidor, el contexto autenticado y la protecció
 
 ### 5.6. Decisiones consolidadas y dependencias reales
 
-El esquema inicial de **23 tablas, 206 columnas y 51 FK** se materializó en PostgreSQL local y Neon según las evidencias históricas. La ampliación de `files` eleva el total a 210 columnas. La migración y los permisos están verificados en `caferacer_test` y `caferacer_dev`. La aplicación en Production sigue pendiente. La [bitácora](10_bitacora_de_desarrollo.md#revisión-posterior-a-la-segunda-entrega-parcial) distingue los resultados por entorno.
+El esquema inicial de **23 tablas, 206 columnas y 51 FK** se materializó en PostgreSQL local y Neon según las evidencias históricas. La ampliación de `files` eleva el total a 210 columnas. La migración y los permisos están verificados en `caferacer_test` y `caferacer_dev`. La aplicación de las cinco migraciones y los permisos efectivos de las cuatro columnas WebP se comprobaron por lectura en Neon Production. El [cierre de entrega](10_bitacora_de_desarrollo.md#cierre-documental-de-la-entrega-final) delimita esta evidencia por entorno.
 
 | Decisión confirmada                          | Concreción                                                                                                                                                      |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Archivos y metadatos | Bytes en Vercel Blob privado según AT-10 y metadatos de las variantes en `files` según 5.1.17 |
+| Archivos y metadatos                         | Bytes en Vercel Blob privado según AT-10 y metadatos de las variantes en `files` según 5.1.17                                                                   |
 | Localizador                                  | Identificador interno, opaco, único y no público; `TEXT NOT NULL UNIQUE`                                                                                        |
 | Operaciones de auditoría                     | Exactamente los 15 códigos y su correspondencia con principal de 5.3.16, sin códigos nuevos                                                                     |
 | Resumen y cambios                            | `orc_change_summary` sigue `TEXT`; `orc_previous_values` y `orc_new_values` son objetos `JSONB`, opcionales cuando no hacen falta                               |

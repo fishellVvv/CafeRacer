@@ -2,6 +2,8 @@
 
 **Estado:** política vigente; simplificación ejecutada en `4c4c370`, `29d1bd2` y `57973bb`, conforme a la revisión inicial de `5b2e73e`.
 
+El [cierre de entrega](10_bitacora_de_desarrollo.md#cierre-documental-de-la-entrega-final) reúne la regresión local, la CI ordinaria y las comprobaciones acotadas de Production. Los recuentos se expresan como ejecuciones y pueden incorporar casos comunes a varias baterías. El registro de resultados y la política de conservación mantienen alcances distintos.
+
 ## 1. Criterios generales
 
 Las pruebas y evidencias de CafeRacer deben ser suficientes para acreditar el funcionamiento de la aplicación, sus reglas de negocio y las competencias de DAW, con una complejidad proporcionada a su finalidad académica.
