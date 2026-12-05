@@ -215,6 +215,8 @@ Las pruebas de integración con PostgreSQL requieren un entorno aislado y su act
 
 El proyecto cuenta con documentación funcional y técnica versionada junto al código fuente, incluyendo los diagramas y sus fuentes editables.
 
+La [memoria académica del TFG (PDF)](./docs/academic/CafeRacer%20-%20Memoria%20TFG.pdf) sintetiza el desarrollo del proyecto. La versión `v1.0.0` corresponde a la entrega final.
+
 | Área                       | Documentación                                                                                                       |
 | :------------------------- | :------------------------------------------------------------------------------------------------------------------ |
 | **Visión general**         | [Índice de documentación](./docs/00_indice.md)                                                                      |

@@ -2,7 +2,7 @@
 
 **Proyecto:** CafeRacer — TFG de Desarrollo de Aplicaciones Web
 
-**Estado:** ENTREGA ACADÉMICA — PLANIFICACIÓN INICIAL CONSERVADA, IMPLEMENTACIÓN Y REGRESIÓN LOCAL CERRADAS, REVISIÓN VISUAL APROBADA Y DESPLIEGUE ACREDITADO EN SU ALCANCE DOCUMENTADO
+**Estado:** PROYECTO FINALIZADO EN SU ALCANCE ACADÉMICO (`v1.0.0`) — PLANIFICACIÓN INICIAL CONSERVADA, IMPLEMENTACIÓN Y REGRESIÓN LOCAL CERRADAS, REVISIÓN VISUAL APROBADA Y DESPLIEGUE ACREDITADO EN SU ALCANCE DOCUMENTADO
 
 ## 1. Metodología de planificación y estimación
 
@@ -10,7 +10,7 @@ La planificación organiza el proyecto por fases, bloques de esfuerzo, dependenc
 
 **Requisito → Función → Tarea → Prueba → Código → Commit.**
 
-Los apartados 3 y 4 expresan la planificación inicial en **horas estimadas por bloque de trabajo**. La [evaluación agregada de la dedicación](#82-evaluación-agregada-de-la-dedicación) distingue las estimaciones iniciales, la dedicación reconstruida y la previsión de cierre pendiente de confirmación. El seguimiento del apartado 7 recoge los resultados acreditados. Una estimación no demuestra duración real, porcentaje de avance ni viabilidad de un plazo.
+Los apartados 3 y 4 expresan la planificación inicial en **horas estimadas por bloque de trabajo**. La [evaluación agregada de la dedicación](#82-evaluación-agregada-de-la-dedicación), confirmada por el autor, distingue las estimaciones iniciales, la dedicación reconstruida y la reserva para el cierre técnico. El seguimiento del apartado 7 recoge los resultados acreditados. Una estimación no demuestra duración real, porcentaje de avance ni viabilidad de un plazo.
 
 El [RFTP](03_requisitos_rftp.md), los [casos de uso](04_casos_de_uso.md) y la [arquitectura](06_arquitectura.md) delimitan alcance, permisos, reglas y verificación. Este documento organiza su ejecución y evaluación sin modificar esas decisiones. El [índice documental](00_indice.md) recoge su estado.
 
@@ -366,7 +366,7 @@ Se conserva el Gantt original y el desglose de B01–B09 e I00–I06 de los apar
 
 Las **141 horas de definición y diseño** conservan la estimación original de B01–B09. La dedicación a implementación e integración se reconstruye a partir de los registros de trabajo aportados por el autor, los entregables y las evidencias documentadas. El contraste con Git y la bitácora se limita a las actividades, los entregables y sus resultados. La medición de la dedicación queda fuera del alcance de esas evidencias.
 
-La referencia de la segunda entrega parcial era de **255 horas**, con 141 de definición y diseño y 114 de implementación. La evaluación de cierre incorpora **92 horas adicionales** de implementación, integración y cierre técnico. De ellas, 80 corresponden a la dedicación reconstruida del 19/11/2026 al 03/12/2026 y 12 a la previsión de cierre técnico del 04/12/2026 al 07/12/2026. Las **347 horas** de la evaluación acordada por el autor combinan las 141 horas estimadas de diseño, 194 horas reconstruidas de implementación y 12 horas previstas, pendientes de confirmación antes del depósito.
+La referencia de la segunda entrega parcial era de **255 horas**, con 141 de definición y diseño y 114 de implementación. La evaluación de cierre incorpora **92 horas adicionales** de implementación, integración y cierre técnico. De ellas, 80 corresponden a la dedicación reconstruida del 19/11/2026 al 03/12/2026 y 12 a la reserva de dedicación para el cierre técnico del 04/12/2026 al 07/12/2026. El autor confirma las **347 horas** de la evaluación final, que comprenden **141 horas estimadas de definición y diseño** y **206 horas de implementación e integración**. Estas últimas incluyen 194 horas reconstruidas y las 12 horas reservadas, que se computan como previsión.
 
 El cómputo incluye análisis, diseño, implementación, integración, pruebas, corrección de incidencias, documentación técnica y cierre técnico. La elaboración independiente de la memoria académica, la preparación específica del cronograma y la defensa se evalúan por separado, conforme al criterio de la planificación inicial.
 
@@ -391,7 +391,7 @@ La distribución por [requisitos RFTP](03_requisitos_rftp.md#2-resumen-de-requis
 | Definición y diseño (B01–B09)               |     141 |
 | **TOTAL PROYECTO**                          | **347** |
 
-La dedicación directamente atribuida a R01–R12 suma **140,5 horas**. Las **65,5 horas** de actividades transversales completan las **206 horas** evaluadas de implementación e integración, incluida la previsión de cierre.
+La dedicación directamente atribuida a R01–R12 suma **140,5 horas**. Las **65,5 horas** de actividades transversales completan las **206 horas** evaluadas de implementación e integración, incluida la reserva para el cierre técnico.
 
 La desviación se calcula como la diferencia entre la evaluación final y la previsión inicial. La desviación relativa utiliza como base la previsión inicial de cada ámbito y se expresa con dos decimales.
 
@@ -419,7 +419,7 @@ El presupuesto inicial se obtiene de las estimaciones de B01–B09 e I00–I06.
 | Implementación e integración |     190 |     4.750,00 € |
 | **TOTAL**                    | **331** | **8.275,00 €** |
 
-La valoración final aplica la misma tarifa a las horas de la evaluación de cierre, incluida la previsión pendiente de confirmación.
+La valoración final confirmada por el autor aplica la misma tarifa a las horas de la evaluación de cierre, incluida la reserva para el cierre técnico.
 
 | Ámbito                       |   Horas |          Coste |
 | ---------------------------- | ------: | -------------: |

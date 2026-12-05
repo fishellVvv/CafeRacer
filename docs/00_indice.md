@@ -4,11 +4,13 @@ Este documento actúa como punto de entrada a la documentación estable de CafeR
 
 Su objetivo es facilitar la localización de la información, indicar el estado de cada documento y mostrar la relación general entre las distintas fases de definición, diseño, implementación y validación del proyecto.
 
-La documentación contenida en `docs/` constituye la referencia interna estable del proyecto y sirve como base para el desarrollo y para la elaboración progresiva de la memoria académica del TFG.
+La documentación técnica y funcional de `docs/` constituye la referencia interna estable del proyecto y sirve de base para su desarrollo.
+
+La [memoria académica del TFG (PDF)](academic/CafeRacer%20-%20Memoria%20TFG.pdf) se incorpora en `docs/academic/` como entregable académico independiente de la documentación técnica y funcional.
 
 ## Estado de entrega
 
-CafeRacer se entrega con el alcance implementado que recoge el [RFTP](03_requisitos_rftp.md#5-seguimiento-de-implementación). El autor ha aprobado visualmente IF-01–IF-34. El [cierre de entrega](10_bitacora_de_desarrollo.md#cierre-documental-de-la-entrega-final) reúne la regresión local, la CI, el despliegue público y la verificación acotada en Neon Production. La validación funcional integral en Production, la evaluación completa de accesibilidad y la validación global de AT-21 quedan fuera de la evidencia de entrega.
+CafeRacer está finalizado dentro de su alcance académico. La versión `v1.0.0` corresponde a la entrega final. El [RFTP](03_requisitos_rftp.md#5-seguimiento-de-implementación) recoge el alcance implementado. El autor ha aprobado visualmente IF-01–IF-34. El [cierre de entrega](10_bitacora_de_desarrollo.md#cierre-documental-de-la-entrega-final) reúne la regresión local, la CI, el despliegue público y la verificación acotada en Neon Production. La validación funcional integral en Production, la evaluación completa de accesibilidad y la validación global de AT-21 quedan fuera de la evidencia de entrega.
 
 ---
 
@@ -87,9 +89,9 @@ El flujo principal actual es: **Contexto y alcance → Actores y permisos → RF
 
 Cada documento debe apoyarse en las decisiones ya consolidadas en los anteriores sin duplicarlas innecesariamente.
 
-La [planificación y evaluación del esfuerzo](08_planificacion_y_seguimiento.md) organiza fases, bloques, dependencias y prioridades, con estimaciones agregadas y referencias a entregables. Distingue el esfuerzo estimado de la dedicación real acreditada y permite analizar resultados, desviaciones y presupuesto por requisito. Las fechas académicas oficiales se recogen por separado; la planificación evita cronologías internas innecesarias y mantiene comparables las estimaciones de referencia y los resultados.
+La [planificación y evaluación del esfuerzo](08_planificacion_y_seguimiento.md) organiza fases, bloques, dependencias y prioridades, con estimaciones agregadas y referencias a entregables. La evaluación final confirmada por el autor distingue la estimación inicial, la dedicación reconstruida y la reserva para el cierre técnico. Incluye las desviaciones y la valoración económica por requisito. Las fechas académicas oficiales se recogen por separado; la planificación evita cronologías internas innecesarias y mantiene comparables las estimaciones de referencia y los resultados.
 
-La [bitácora de desarrollo](10_bitacora_de_desarrollo.md) recoge la ejecución de los incrementos y sus evidencias, como apoyo al seguimiento agregado y a la memoria académica. Conserva la plantilla reutilizable e incorpora los registros desde I00.1 hasta el cierre técnico mínimo de I06.5, sin reconstruir fechas de sesiones ni dedicación real pendientes de confirmar. El [procedimiento local](11_entorno_local.md) reúne los comandos de reproducción y los límites de su validación sin duplicar las decisiones del modelo y la arquitectura.
+La [bitácora de desarrollo](10_bitacora_de_desarrollo.md) recoge la ejecución de los incrementos y sus evidencias, como apoyo al seguimiento agregado y a la memoria académica. Conserva la plantilla reutilizable e incorpora los registros desde I00.1 hasta el cierre técnico mínimo de I06.5. La dedicación individual por incremento sigue sin acreditarse. El [procedimiento local](11_entorno_local.md) reúne los comandos de reproducción y los límites de su validación sin duplicar las decisiones del modelo y la arquitectura.
 
 Cuando una decisión posterior obligue a modificar documentación previa, deberán actualizarse los documentos afectados para mantener la coherencia y la trazabilidad del proyecto.
 
